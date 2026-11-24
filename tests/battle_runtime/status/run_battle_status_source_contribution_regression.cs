@@ -331,7 +331,8 @@ public partial class run_battle_status_source_contribution_regression
             target.GetStatusEffect("burning"), sourceIdentity: sourceA);
         target.SetStatusEffect(refreshed);
         var equipmentResolver = new BattleEquipmentStatusActionResolver();
-        equipmentResolver.Setup(runtime, null, null, null);
+        equipmentResolver.Setup(runtime.GetDamageResolver(), null, null, null,
+            (unit, statusId) => runtime.MarkAppliedStatusesForTurnTiming(unit, new[] { statusId }));
         var binding = new EquipmentAbilityBindingDefinition { BindingId = "binding_b" };
         var payload = new ApplyStatusActionPayloadDefinition
         {
@@ -340,7 +341,7 @@ public partial class run_battle_status_source_contribution_regression
         };
         equipmentResolver.ResolveApplyStatusAction(null, binding,
             new EquipmentAbilityActionDefinition { ActionId = "apply_burning", Kind = EquipmentAbilityActionKind.ApplyStatus,
-                PayloadDefinition = payload }, payload, casterB, target, BattleSaveContext.Empty, null, state);
+                PayloadDefinition = payload }, payload, casterB, target, BattleSaveContext.Empty, null, state, null);
         equipmentResolver.DisposeRuntime();
         runtime.MarkAppliedStatusesForTurnTiming(target, new StringName[] { "burning", "burning" });
         BattleStatusEffectState anchored = target.GetStatusEffect("burning");

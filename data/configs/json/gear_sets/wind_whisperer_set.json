@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "wind_whisperer_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "wind_whisperer_set",
+      "display_name": "风语者",
+      "description": "世界唯一十件轻装；2/4/7/10件阈值。",
+      "member_item_ids": [
+        "armor_wind_whisperer_head",
+        "armor_wind_whisperer_body",
+        "armor_wind_whisperer_hands",
+        "armor_wind_whisperer_feet",
+        "acc_wind_whisperer_cloak",
+        "acc_wind_whisperer_necklace",
+        "acc_wind_whisperer_ring_1",
+        "acc_wind_whisperer_ring_2",
+        "acc_wind_whisperer_trinket",
+        "acc_wind_whisperer_badge"
+      ],
+      "usage_anchor_item_id": "acc_wind_whisperer_badge",
+      "thresholds": [
+        {
+          "threshold_id": "wind_whisperer_2",
+          "required_piece_count": 2,
+          "display_name": "听风辨向",
+          "description": "移动容量同组提升至+2；感知检定+2。",
+          "granted_trait_ids": [
+            "gear_set.wind_whisperer.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "wind_whisperer_4",
+          "required_piece_count": 4,
+          "display_name": "风幕护身",
+          "description": "对远程武器攻击AC同组提升至+2。",
+          "granted_trait_ids": [
+            "gear_set.wind_whisperer.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "wind_whisperer_7",
+          "required_piece_count": 7,
+          "display_name": "贯空风刃",
+          "description": "2 AP，4格直线敌方4D6斩击，敏捷DC16成功减半，每战1次。",
+          "granted_trait_ids": [
+            "gear_set.wind_whisperer.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "wind_whisperer_10",
+          "required_piece_count": 10,
+          "display_name": "顺风领域",
+          "description": "2 AP，每战1次：施放时2格内可见友方含自己获得120 TU顺风，移动容量+1、借机免疫；不补当前移动点，来源失效撤销。",
+          "granted_trait_ids": [
+            "gear_set.wind_whisperer.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_wind_whisperer_badge"
+          ]
+        }
+      ],
+      "allow_random_acquisition": false
+    }
+  ]
+}

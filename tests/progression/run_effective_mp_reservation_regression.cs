@@ -152,7 +152,7 @@ public partial class run_effective_mp_reservation_regression : LifecycleTestScen
         using BattleRuntimeModule runtime = new();
         runtime.setup(character_gateway: manager);
         BattleUnitFactory factory = new();
-        factory.Setup(runtime);
+        factory.Setup(runtime._moduleBorrowers.UnitFactoryBridge);
 
         IReadOnlyList<BattleUnitState> units = factory.BuildAllyUnits(
             partyState,

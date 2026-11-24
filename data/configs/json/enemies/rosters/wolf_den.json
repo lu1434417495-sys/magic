@@ -34,9 +34,15 @@
           "unit_entries": [
             {
               "actor_id": "",
-              "count": 4,
+              "count": 3,
               "display_name": "",
               "template_id": "wolf_raider"
+            },
+            {
+              "actor_id": "",
+              "count": 1,
+              "display_name": "",
+              "template_id": "wolf_vanguard"
             }
           ]
         },
@@ -45,9 +51,15 @@
           "unit_entries": [
             {
               "actor_id": "",
-              "count": 4,
+              "count": 3,
               "display_name": "",
               "template_id": "wolf_raider"
+            },
+            {
+              "actor_id": "",
+              "count": 1,
+              "display_name": "",
+              "template_id": "wolf_vanguard"
             },
             {
               "actor_id": "",
@@ -62,9 +74,15 @@
           "unit_entries": [
             {
               "actor_id": "",
-              "count": 4,
+              "count": 2,
               "display_name": "",
               "template_id": "wolf_raider"
+            },
+            {
+              "actor_id": "",
+              "count": 2,
+              "display_name": "",
+              "template_id": "wolf_vanguard"
             },
             {
               "actor_id": "",

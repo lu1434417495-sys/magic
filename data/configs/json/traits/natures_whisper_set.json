@@ -1,0 +1,210 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "natures_whisper_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.natures_whisper.head",
+      "display_name": "自然之语叶冠",
+      "description": "护甲AC+1；自然检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.natures_whisper.body",
+      "display_name": "自然之语树皮甲",
+      "description": "护甲AC+3、生命上限+30；自然检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.natures_whisper.hands",
+      "display_name": "自然之语根须手套",
+      "description": "护甲AC+1、自然检定+3；药草萌生每日三次，1 AP使1格友方恢复12%最大生命。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.natures_whisper.feet",
+      "display_name": "自然之语根系靴",
+      "description": "护甲AC+1、移动容量+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.natures_whisper.cloak",
+      "display_name": "自然之语绿叶披风",
+      "description": "自然检定+3、隐匿检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.natures_whisper.necklace",
+      "display_name": "自然之语生命之种项链",
+      "description": "意志+1、自然检定+3。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.natures_whisper.ring_1",
+      "display_name": "自然之语花粉之戒",
+      "description": "攻击+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.natures_whisper.ring_2",
+      "display_name": "自然之语根系之戒",
+      "description": "体质豁免+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "constitution",
+          "bonus": 2
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.natures_whisper.trinket",
+      "display_name": "自然之语精灵之瓶",
+      "description": "法力上限+30；四种精灵之力与八/十件仪式共享每日一次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.natures_whisper.badge",
+      "display_name": "自然之语徽章",
+      "description": "生命上限+20、自然检定+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.natures_whisper.2.bonus",
+      "display_name": "聆听万物",
+      "description": "意志+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.natures_whisper.5.bonus",
+      "display_name": "生息根脉",
+      "description": "移动容量+1；战斗内连续驻足每120 TU恢复2生命。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.natures_whisper.8.bonus",
+      "display_name": "翠绿仪式",
+      "description": "装备瓶子时可召唤根卫180 TU，与瓶子选项共享每日一次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.natures_whisper.10.bonus",
+      "display_name": "万物回响",
+      "description": "仪式另在施法地建立180 TU固定治疗区，每60 TU至多四友各恢复4%最大生命。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    }
+  ]
+}

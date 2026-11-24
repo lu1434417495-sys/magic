@@ -120,7 +120,7 @@ public partial class run_equipment_insight_regression : LifecycleTestSceneTree
             RefundPaidMpPercent = 20, RefundCapKind = EquipmentSpellRefundCapKind.PaidCostPercentOnly,
             RefundCooldownTu = 60, RefundMaxUsesPerBattle = 3 };
         fixture.Runtime._equipmentAbilityBindingIndex["binding"] = new EquipmentAbilityBindingDefinition
-        { BindingId = "binding", SpellModifiers = new[] { Insight(), refund } };
+        { BindingId = "binding", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { Insight(), refund })};
         owner.ReplaceEquipmentAbilityProjectionTyped(new[] { new BattleEquipmentAbilitySourceState
         { EffectiveInstanceKey = "source", SourceEquipmentInstanceId = "instance", SourceKind = EquipmentAbilitySourceKind.EnemyBattleOnlyEquipment,
             EquipmentDefId = "probe", AbilityIds = new() { "binding" } } }, null);

@@ -1,8 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/RuntimeLogDock.cs" id="1_runtime_log_dock"]
+[ext_resource type="Theme" path="res://scenes/ui/styles/chronicle_theme.tres" id="2_chronicle"]
 
 [node name="RuntimeLogDock" type="PanelContainer"]
+theme = ExtResource("2_chronicle")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -46,14 +48,66 @@ text = "—"
 [node name="MetaLabel" type="Label" parent="Margin/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 1
 autowrap_mode = 3
 text = "等待运行时。"
+
+[node name="FilterBar" type="HBoxContainer" parent="Margin/Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="FilterAllButton" type="Button" parent="Margin/Layout/FilterBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 0
+toggle_mode = true
+button_pressed = true
+text = "全部"
+
+[node name="FilterDamageButton" type="Button" parent="Margin/Layout/FilterBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 0
+toggle_mode = true
+text = "伤害"
+
+[node name="FilterStatusButton" type="Button" parent="Margin/Layout/FilterBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 0
+toggle_mode = true
+text = "状态"
+
+[node name="FilterActionButton" type="Button" parent="Margin/Layout/FilterBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 0
+toggle_mode = true
+text = "行动"
 
 [node name="LogOutput" type="RichTextLabel" parent="Margin/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-bbcode_enabled = false
+bbcode_enabled = true
 selection_enabled = true
 scroll_following = false
 autowrap_mode = 3
+
+[node name="JumpToBottomButton" type="Button" parent="Margin/Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "↓ 回到底部"

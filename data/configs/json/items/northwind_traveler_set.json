@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "northwind_traveler_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_northwind_traveler_head",
+      "display_name": "北风旅者风帽",
+      "description": "护甲AC+1；生存与感知检定各+2。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "northwind_traveler_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.northwind_traveler.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_northwind_traveler_head"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_northwind_traveler_body",
+      "display_name": "北风旅者旅袍",
+      "description": "护甲AC+3，生命上限+40，闪避AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 24000,
+      "buy_price": 24000,
+      "sell_price": 12000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "northwind_traveler_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.northwind_traveler.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 3,
+          "source_type": "equipment",
+          "source_id": "armor_northwind_traveler_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 40,
+          "source_type": "equipment",
+          "source_id": "armor_northwind_traveler_body"
+        },
+        {
+          "attribute_id": "dodge_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_northwind_traveler_body"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_northwind_traveler_hands",
+      "display_name": "北风旅者风行者手套",
+      "description": "护甲AC+1，运动检定+2；1 AP风刃造成3D6挥砍，每日3次。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "northwind_traveler_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.northwind_traveler.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_northwind_traveler_hands"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "armor_northwind_traveler_feet",
+      "display_name": "北风旅者永行靴",
+      "description": "护甲AC+1，同组移动容量+1；1 AP准备下一次正常行动额外移动+1，每战1次。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "northwind_traveler_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.northwind_traveler.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_northwind_traveler_feet"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "acc_northwind_traveler_cloak",
+      "display_name": "北风旅者风雪披风",
+      "description": "生存检定+3，寒冷伤害减半，对远程武器攻击AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "northwind_traveler_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.northwind_traveler.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_northwind_traveler_necklace",
+      "display_name": "北风旅者冰晶项链",
+      "description": "自然检定+3，生存检定+2；1 AP冰晶庇护，4格内一名友方获得15%最大生命临时生命与AC+2，120 TU，每日2次。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "northwind_traveler_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.northwind_traveler.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_northwind_traveler_ring_1",
+      "display_name": "北风旅者霜冻之戒",
+      "description": "攻击+1；近战攻击可选择附加1D6寒冷，每战3个命中段。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "northwind_traveler_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.northwind_traveler.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_northwind_traveler_ring_1"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_northwind_traveler_ring_2",
+      "display_name": "北风旅者寒风之戒",
+      "description": "敏捷+1；敏捷豁免+2。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "northwind_traveler_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.northwind_traveler.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "agility",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_northwind_traveler_ring_2"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_northwind_traveler_trinket",
+      "display_name": "北风旅者冰狼图腾",
+      "description": "法力上限+20；2 AP冰狼引路，使4格内一名其他可见友方净化移动控制、额外移动容量+3，持续120 TU，每战1次。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "northwind_traveler_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.northwind_traveler.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "acc_northwind_traveler_trinket"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_northwind_traveler_badge",
+      "display_name": "北风旅者徽章",
+      "description": "生命上限+20，自然与生存检定各+1；1 AP出发信号，使自身及2格友方攻击与豁免+1，120 TU，每战1次。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "northwind_traveler_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.northwind_traveler.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "acc_northwind_traveler_badge"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

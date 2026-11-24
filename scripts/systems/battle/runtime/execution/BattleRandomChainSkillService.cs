@@ -9,27 +9,27 @@ using GVector2IArray = Godot.Collections.Array<Godot.Vector2I>;
 
 internal sealed class BattleRandomChainSkillService
 {
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleSkillExecutionRuntimePort> _runtimeRef;
     private BattleSkillExecutionOrchestrator _owner;
     private BattleSkillTargetValidationService _targetValidationService;
     private readonly BattleNineEchoFinalHammerResolver _nineEchoFinalHammerResolver = new();
 
-    private BattleRuntimeModule _runtime
+    private IBattleSkillExecutionRuntimePort _runtime
     {
         get =>
             _runtimeRef != null
-            && _runtimeRef.TryGetTarget(out BattleRuntimeModule runtime)
+            && _runtimeRef.TryGetTarget(out IBattleSkillExecutionRuntimePort runtime)
                 ? runtime
                 : null;
         set =>
             _runtimeRef =
-                value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+                value != null ? new WeakReference<IBattleSkillExecutionRuntimePort>(value) : null;
     }
 
-    private BattleRuntimeModule Runtime => _runtime;
+    private IBattleSkillExecutionRuntimePort Runtime => _runtime;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
+        IBattleSkillExecutionRuntimePort runtime,
         BattleSkillExecutionOrchestrator owner,
         BattleSkillTargetValidationService targetValidationService
     )
@@ -65,7 +65,7 @@ internal sealed class BattleRandomChainSkillService
         var chainSuccessfulHitCounts = new Dictionary<StringName, int>();
         bool applied = false;
         int attemptCount = 0;
-        int skillLevel = Runtime?._get_unit_skill_level(
+        int skillLevel = Runtime?.GetUnitSkillLevel(
             active_unit,
             skillDefinition?.SkillId ?? new StringName("")
         ) ?? 0;
@@ -75,12 +75,12 @@ internal sealed class BattleRandomChainSkillService
             configuredAttackCount > 0
                 ? configuredAttackCount
                 : Math.Max(
-                    (Runtime?._state?.UnitCount ?? 0) * maxHitsPerTarget,
+                    (Runtime?.GetState()?.UnitCount ?? 0) * maxHitsPerTarget,
                     1
                 );
         bool continueOnMiss = combatProfile?.RandomChainContinueOnMiss == true;
         string skillLabel = BattleSkillTargetPlanRules._format_skill_variant_label(skillDefinition, castVariantDefinition);
-        BattleRepeatAttackResolver repeatAttackResolver = Runtime?._repeat_attack_resolver;
+        BattleRepeatAttackResolver repeatAttackResolver = Runtime?.GetRepeatAttackResolver();
         while (attemptCount < maxAttempts)
         {
             List<BattleUnitState> chainPool = _targetValidationService.BuildRandomChainTargetPool(

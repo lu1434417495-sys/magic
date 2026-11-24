@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "void_warden_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.void_warden",
+      "schema_version": 1,
+      "load_order": 100,
+      "bindings": [
+        {
+          "binding_id": "binding.gear_set.void_warden.2",
+          "trait_id": "gear_set.void_warden.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.gear_set.void_warden.2.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            },
+            {
+              "modifier_id": "binding.gear_set.void_warden.2.investigation",
+              "kind": "ability_check_bonus",
+              "check_kind": "investigation",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.void_warden.4",
+          "trait_id": "gear_set.void_warden.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "check_auras": [
+            {
+              "aura_id": "void_warden.fear",
+              "replacement_group_id": "void_warden_fear",
+              "self_only": true,
+              "save_bonus": 2,
+              "save_tags": [
+                "frightened"
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.void_warden.7",
+          "trait_id": "gear_set.void_warden.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.void_warden.quake",
+              "granted_kind": "skill",
+              "skill_id": "equipment_void_warden_fault",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "void_warden_quake",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.void_warden.10",
+          "trait_id": "gear_set.void_warden.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.void_warden.step",
+              "granted_kind": "skill",
+              "skill_id": "gear_set_void_warden_step",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "void_warden_step",
+              "display_category": "equipment",
+              "display_priority": 144
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

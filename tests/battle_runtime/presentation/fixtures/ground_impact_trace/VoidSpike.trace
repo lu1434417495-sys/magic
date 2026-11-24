@@ -15,11 +15,11 @@ caption 105 VoidSpikeResultpreview_target_3 "−30" Details="负能量 · 标记
 stage 112 Recovery
 stage 223 None
 end 223 finished=True
-hash tokens 8404da38 019bbe77 654d3813 014ef32b 9bbec936 aef72ce0 aef72ce0 2eb49e4f
+hash tokens bf93edaa b78d22d9 a69d36bb 19d8b118 df539cc9 6dec4a3a 6dec4a3a b1e6de8b
 hash effects 795b4f09 faf1fb46 f5d28d47 68c541a3 27965f50 7f52177e 66c9605d 373f76bd
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 bcdd56a4 15e6a867 65346028 f3ea60a1 22d0cd2c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 051cb7d4 9f319249 ca24c522 51fbe6c6 55237216
 hash camera bfefe986 bfefe986 bfefe986 01b487fc 6cbf9c08 bfefe986 bfefe986 aecc4643
-final 275b7410
+final 52bebd01
 case save
 player BattleVoidSpikePresentationPlayer ContactTime=0.8600 DurationSeconds=1.8500
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 105 VoidSpikeResultpreview_target_3 "−15" Details="负能量 · 豁免
 stage 112 Recovery
 stage 223 None
 end 223 finished=True
-hash tokens 8404da38 019bbe77 654d3813 71d875ab 4b1e5851 917b7311 917b7311 8e5e285c
+hash tokens bf93edaa b78d22d9 a69d36bb 0e8f3b6a 5899e98f 30edd127 30edd127 78614338
 hash effects 795b4f09 faf1fb46 f5d28d47 68c541a3 27965f50 7f52177e 66c9605d 373f76bd
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a15b2ef3 7a7e15af ac1addb1 586bcede b928cd49
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 bb0a89e6 a1d4afcb ba6274b2 19dd84ec ba5e1f56
 hash camera bfefe986 bfefe986 bfefe986 01b487fc 6cbf9c08 bfefe986 bfefe986 aecc4643
-final 50021496
+final 52da75f9
 case shield
 player BattleVoidSpikePresentationPlayer ContactTime=0.8600 DurationSeconds=1.8500
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 105 VoidSpikeResultpreview_target_3 "护盾 −30" Details="负能量 ·
 stage 112 Recovery
 stage 223 None
 end 223 finished=True
-hash tokens 8404da38 019bbe77 654d3813 08cf278a 85a6def6 b7da84b2 b7da84b2 3c40ba83
+hash tokens bb724f3c 35a51b0b 09fec498 840f811c 14196d1e 5b6514b6 5b6514b6 797f8c79
 hash effects 795b4f09 faf1fb46 f5d28d47 68c541a3 27965f50 7f52177e 66c9605d 373f76bd
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 fade4957 3f6aca1b ab1ddcfc 655775ba 97a286ea
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ca84a903 b881333f 13cf06d2 bd9f7517 005d533f
 hash camera bfefe986 bfefe986 bfefe986 01b487fc 6cbf9c08 bfefe986 bfefe986 aecc4643
-final f81419ff
+final bfd3e0f1
 case kill
 player BattleVoidSpikePresentationPlayer ContactTime=0.8600 DurationSeconds=1.8500
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 105 VoidSpikeResultpreview_target_3 "−18" Details="负能量"
 stage 112 Recovery
 stage 223 None
 end 223 finished=True
-hash tokens 398751d6 b8628bde a3eddf8e 26e23b4d ff793c4d dd559a8b a82cb20f 4424ca6e
+hash tokens 01e90cdc 1672b265 f67531e4 2cc5989c a78a1f6b f3640c56 43515366 e6f69f46
 hash effects 795b4f09 faf1fb46 f5d28d47 68c541a3 27965f50 7f52177e 66c9605d 373f76bd
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b28f242d 786814a4 e74606b4 092fd42b 8918bfec
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 870708b2 c6ba5423 95f395ef 210b4b2b 188aa176
 hash camera bfefe986 bfefe986 bfefe986 01b487fc 6cbf9c08 bfefe986 bfefe986 aecc4643
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattleVoidSpikePresentationPlayer ContactTime=0.8600 DurationSeconds=1.8500
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 105 VoidSpikeBarrierpreview_barrier "阻断"
 stage 112 Recovery
 stage 223 None
 end 223 finished=True
-hash tokens 8404da38 019bbe77 654d3813 8b9e87d7 82c78d1e b7da84b2 b7da84b2 3c40ba83
+hash tokens bf93edaa b78d22d9 a69d36bb b495058b 04e82f7d 7928aebe 7928aebe f23bfff1
 hash effects 69ef7844 d8bbe6b2 3a69caba 47be899e aef16ba7 75651d05 3a3ee0c3 146c21d2
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1db99cf7 c72faf4a 159f1be1 0921410e eae71f37
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9391033d e1923e0e 333b2f04 bb0a7673 a45d3626
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattleVoidSpikePresentationPlayer ContactTime=0.8600 DurationSeconds=0.7400
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 60 VoidSpike Fizzle -7.000 0.720
 stage 60 Strike
 stage 89 None
 end 89 finished=True
-hash tokens 8404da38 019bbe77 654d3813
+hash tokens bf93edaa b78d22d9 a69d36bb
 hash effects b3b5ae23 2d1fbcfe cebea43d
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986
-final f81419ff
+final 6eb7047a
 case north_height
 player BattleVoidSpikePresentationPlayer ContactTime=0.8600 DurationSeconds=1.8500
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 105 VoidSpikeResultpreview_target_1 "−30" Details="负能量 · 标记
 stage 112 Recovery
 stage 223 None
 end 223 finished=True
-hash tokens 4b9734fc 02e4f57a 2b5b6bc0 b30dcfa5 db60323f 969e209e 969e209e e2b92036
+hash tokens 31aa0be0 20134fcc 9c7c9fdc 2d81950c 836ebbed 2ed1f17c 2ed1f17c cb387411
 hash effects f101584c fb7ad8a6 cd031bac 668648d2 be8ee4fe 0219fa6e a278751a 8d898bcf
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8e4b6a5d 07bc0f4b b2fd40df 9c5f737c 90ee9916
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 2b07f6ab e6db6993 b6dbdfd1 30213996 f33a8155
 hash camera bfefe986 bfefe986 bfefe986 01b487fc 6cbf9c08 bfefe986 bfefe986 aecc4643
-final b0ee9a7e
+final 9de68695
 case artless_caster
 player BattleVoidSpikePresentationPlayer ContactTime=0.8600 DurationSeconds=1.8500
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 105 VoidSpikeResultpreview_target_3 "−30" Details="负能量 · 标记
 stage 112 Recovery
 stage 223 None
 end 223 finished=True
-hash tokens a89bbfe5 0c8ffd59 e71b6f4c a20ceb31 da66a7cf 0213654b bb3a18b6 46e0e9af
+hash tokens d8013ca8 777dae2b f22b49e0 c7046f41 3246fa7f 5f4eabf1 94878bc0 d94f30eb
 hash effects bad302e2 76745bca 471abd66 6b0c8021 0c9a02b5 27d1bd4c 0e18feff 38d23f72
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 bcdd56a4 15e6a867 65346028 f3ea60a1 22d0cd2c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 051cb7d4 9f319249 ca24c522 51fbe6c6 55237216
 hash camera bfefe986 bfefe986 bfefe986 01b487fc 6cbf9c08 bfefe986 bfefe986 aecc4643
-final 83755539
+final a922ed3f

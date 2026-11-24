@@ -9,7 +9,6 @@
       "display_name": "烈焰法师兜帽",
       "description": "法术攻击检定+1；火系法术主直接火焰段额外1D4火焰。",
       "icon_asset_id": "ui.item.flame_mage.head",
-      "is_stackable": false,
       "base_price": 15000,
       "buy_price": 15000,
       "sell_price": 7500,
@@ -24,12 +23,9 @@
         "cloth",
         "light_armor"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.flame_mage.head"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "head"
       ],
@@ -38,16 +34,11 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_flame_mage_head"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 6
     },
     {
@@ -55,7 +46,6 @@
       "display_name": "烈焰法袍",
       "description": "火焰伤害减半；每日一次致死时恢复20%最大生命。",
       "icon_asset_id": "ui.item.flame_mage.body",
-      "is_stackable": false,
       "base_price": 26000,
       "buy_price": 26000,
       "sell_price": 13000,
@@ -70,12 +60,9 @@
         "cloth",
         "light_armor"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.flame_mage.body"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "body"
       ],
@@ -84,7 +71,6 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 2,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_flame_mage_body"
         },
@@ -92,16 +78,11 @@
           "attribute_id": "mp_max",
           "mode": "flat",
           "value": 20,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_flame_mage_body"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 6
     },
     {
@@ -109,7 +90,6 @@
       "display_name": "烈焰法师护腕",
       "description": "火系法术主直接火焰段固定伤害+3；施法加速准备。",
       "icon_asset_id": "ui.item.flame_mage.hands",
-      "is_stackable": false,
       "base_price": 11000,
       "buy_price": 11000,
       "sell_price": 5500,
@@ -124,12 +104,9 @@
         "cloth",
         "light_armor"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.flame_mage.hands"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "hands"
       ],
@@ -138,24 +115,17 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_flame_mage_hands"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "armor_flame_mage_feet",
       "display_name": "烈焰法师便鞋",
       "description": "移动力+1；每日一次火焰致死后传送至安全位置。",
       "icon_asset_id": "ui.item.flame_mage.feet",
-      "is_stackable": false,
       "base_price": 11000,
       "buy_price": 11000,
       "sell_price": 5500,
@@ -170,12 +140,9 @@
         "cloth",
         "light_armor"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.flame_mage.feet"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "feet"
       ],
@@ -184,7 +151,6 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_flame_mage_feet"
         },
@@ -192,24 +158,17 @@
           "attribute_id": "move_point_capacity_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_flame_mage_feet"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "acc_flame_mage_cloak_4",
       "display_name": "烈焰法师斗篷",
       "description": "法术攻击检定+1；火焰伤害减半。",
       "icon_asset_id": "ui.item.flame_mage.cloak",
-      "is_stackable": false,
       "base_price": 10000,
       "buy_price": 10000,
       "sell_price": 5000,
@@ -222,29 +181,19 @@
         "flame_mage_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.flame_mage.cloak"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "cloak"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_flame_mage_necklace_4",
       "display_name": "烈焰法师项链",
       "description": "智力+1，最大法力+15。",
       "icon_asset_id": "ui.item.flame_mage.necklace",
-      "is_stackable": false,
       "base_price": 8000,
       "buy_price": 8000,
       "sell_price": 4000,
@@ -257,12 +206,9 @@
         "flame_mage_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.flame_mage.necklace"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "necklace"
       ],
@@ -271,7 +217,6 @@
           "attribute_id": "intelligence",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_flame_mage_necklace_4"
         },
@@ -279,24 +224,17 @@
           "attribute_id": "mp_max",
           "mode": "flat",
           "value": 15,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_flame_mage_necklace_4"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_flame_mage_ring_1_4",
       "display_name": "烈焰法师戒指·燃烧",
       "description": "火系法术主直接火焰段固定伤害+3；同一命令可选每目标+1D6，每日三次。",
       "icon_asset_id": "ui.item.flame_mage.ring_burning",
-      "is_stackable": false,
       "base_price": 6000,
       "buy_price": 6000,
       "sell_price": 3000,
@@ -309,12 +247,9 @@
         "flame_mage_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.flame_mage.ring_1"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "ring_1"
       ],
@@ -323,24 +258,17 @@
           "attribute_id": "mp_max",
           "mode": "flat",
           "value": 5,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_flame_mage_ring_1_4"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_flame_mage_ring_2_4",
       "display_name": "烈焰法师戒指·转化",
       "description": "最大法力+5；每日一次准备回焰，受到敌方外部来源造成的正生命伤害后恢复实际伤害50%。",
       "icon_asset_id": "ui.item.flame_mage.ring_conversion",
-      "is_stackable": false,
       "base_price": 6000,
       "buy_price": 6000,
       "sell_price": 3000,
@@ -353,12 +281,9 @@
         "flame_mage_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.flame_mage.ring_2"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "ring_2"
       ],
@@ -367,24 +292,17 @@
           "attribute_id": "mp_max",
           "mode": "flat",
           "value": 5,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_flame_mage_ring_2_4"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_flame_mage_trinket_4",
       "display_name": "烈焰法师灰烬之瓶",
       "description": "世界日一次释放灰烬之瓶：6格射程，范围3格敌人承受3D10火焰，敏捷DC16成功减半。探索检定加成尚未生效。",
       "icon_asset_id": "ui.item.flame_mage.ash_bottle",
-      "is_stackable": false,
       "base_price": 7000,
       "buy_price": 7000,
       "sell_price": 3500,
@@ -397,29 +315,19 @@
         "flame_mage_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.flame_mage.trinket"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "special_trinket"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_flame_mage_badge_4",
       "display_name": "烈焰法师徽章",
       "description": "灰烬之环的身份徽记；交涉、威吓与惩戒叙事尚未接入，不产生战斗效果。",
       "icon_asset_id": "ui.item.flame_mage.badge",
-      "is_stackable": false,
       "base_price": 5000,
       "buy_price": 5000,
       "sell_price": 2500,
@@ -432,22 +340,13 @@
         "flame_mage_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.flame_mage.badge"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "badge"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     }
   ]
 }

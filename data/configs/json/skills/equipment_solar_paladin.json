@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_solar_paladin",
+  "templates": {},
+  "entries": [
+    {
+      "skill_id": "equipment_solar_paladin_ray",
+      "icon_id": "mage_magic_shield",
+      "display_name": "日轮裁决",
+      "description": "1 AP，每战1次：6格单敌3D6光辉，敏捷DC16成功减半。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "solar_paladin_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每战1次：6格单敌3D6光辉，敏捷DC16成功减半。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_solar_paladin_ray",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 6,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "solar_paladin_set"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "radiant",
+            "damage_tags": [
+              "radiant"
+            ],
+            "dice_count": 3,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_solar_paladin_guard",
+      "icon_id": "mage_magic_shield",
+      "display_name": "日冕庇护",
+      "description": "1 AP，每世界日1次：4格内自己或一名可见友方获得其最大生命15%的临时生命与AC+2，持续120 TU，来源失效清理。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "solar_paladin_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每世界日1次：4格内自己或一名可见友方获得其最大生命15%的临时生命与AC+2，持续120 TU，来源失效清理。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_solar_paladin_guard",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "solar_paladin_set"
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    }
+  ]
+}

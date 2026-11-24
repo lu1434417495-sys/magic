@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "chrono_walker_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "chrono_walker_set",
+      "display_name": "时空旅者",
+      "description": "十件世界唯一传奇套装；平衡实现见当前设计文档。",
+      "member_item_ids": [
+        "armor_chrono_walker_head",
+        "armor_chrono_walker_body",
+        "armor_chrono_walker_hands",
+        "armor_chrono_walker_feet",
+        "acc_chrono_walker_cloak",
+        "acc_chrono_walker_necklace",
+        "acc_chrono_walker_ring_1",
+        "acc_chrono_walker_ring_2",
+        "acc_chrono_walker_trinket",
+        "acc_chrono_walker_badge"
+      ],
+      "usage_anchor_item_id": "acc_chrono_walker_badge",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "chrono_walker_2",
+          "required_piece_count": 2,
+          "display_name": "时间预知",
+          "description": "开战行动进度+5。",
+          "granted_trait_ids": [
+            "gear_set.chrono_walker.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "chrono_walker_4",
+          "required_piece_count": 4,
+          "display_name": "时间减缓",
+          "description": "1 AP每战2次，4格单敌意志豁免；失败移动成本+1、攻击-1，60 TU。",
+          "granted_trait_ids": [
+            "gear_set.chrono_walker.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "chrono_walker_7",
+          "required_piece_count": 7,
+          "display_name": "时间滑行",
+          "description": "1 AP每战1次，自身移动容量额外+1且免借机120 TU；来源解除即撤销。",
+          "granted_trait_ids": [
+            "gear_set.chrono_walker.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "chrono_walker_10",
+          "required_piece_count": 10,
+          "display_name": "时光修复",
+          "description": "2 AP每日一次，自疗3D8 HP，护甲AC+2持续60 TU；防护来源解除即撤销。",
+          "granted_trait_ids": [
+            "gear_set.chrono_walker.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_chrono_walker_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

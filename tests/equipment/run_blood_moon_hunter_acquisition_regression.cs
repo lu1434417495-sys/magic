@@ -24,7 +24,7 @@ public partial class run_blood_moon_hunter_acquisition_regression : LifecycleTes
             if (!session.HasActiveWorld()) return;
             var sets = session.GetContentCatalogTyped().GetGearSetDefinitionsTyped();
             GearSetDefinition set = sets[SetId];
-            _test.Eq(GameSession.GetRegisteredWorldUniqueEquipmentSetIds().Count(id => id == SetId), 1, "Registered once.");
+            _test.Eq(session.GetContentCatalogTyped().GetWorldUniqueGearSetIdsTyped().Count(id => id == SetId), 1, "Registered once.");
             WorldRuntimeData world;
             using (var lease = session.GetWorldDataLease()) world = WorldRuntimeData.FromDictionary(lease.Value);
             var originals = world.UniqueEquipmentPool.SnapshotInstances().Where(x => set.MemberItemIds.Contains(x.item_id)).ToArray();
@@ -34,7 +34,7 @@ public partial class run_blood_moon_hunter_acquisition_regression : LifecycleTes
             var main = party.GetMemberState(party.GetResolvedMainCharacterMemberId());
             main.progression.SetProfessionProgress(new UnitProfessionProgress { profession_id = "warrior", rank = 11 });
             foreach (StringName id in set.MemberItemIds)
-                _test.False(WorldUniqueEquipmentAcquisitionRules.Evaluate(id, party, sets, GameSession.GetRegisteredWorldUniqueEquipmentSetIds()).Satisfied, "Rank eleven cannot acquire members.");
+                _test.False(WorldUniqueEquipmentAcquisitionRules.Evaluate(id, party, sets).Satisfied, "Rank eleven cannot acquire members.");
             runtime = new GameRuntimeFacade(); runtime.Setup(session);
             IGameRuntimeBattleLootCommitPort loot = runtime;
             _test.True(loot.TryRollBattleLootEquipment(CloakId, 1, 0, out var rejected), "Rejected loot request resolves.");

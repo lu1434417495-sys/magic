@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_star_gazer",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_star_gazer_cataclysm",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "陨星坠落",
+      "description": "2 AP每日1次，6格目标点半径1格的敌人受到3D8光耀；敏捷豁免成功半伤。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "star_gazer_set",
+        "damage",
+        "magic",
+        "radiant"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP每日1次，6格目标点半径1格的敌人受到3D8光耀；敏捷豁免成功半伤。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_star_gazer_cataclysm",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 6,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "star_gazer_set",
+          "damage",
+          "radiant"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "radiant",
+            "damage_tags": [
+              "radiant"
+            ],
+            "dice_count": 3,
+            "dice_sides": 8,
+            "duration_tu": 0,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_dc_bonus": 0,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ],
+        "area_pattern": "radius",
+        "area_value": 1,
+        "area_origin_mode": "target"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

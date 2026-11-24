@@ -75,7 +75,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         bool changed = false;
         int now = context.BattleState.timeline.current_tu;
         foreach (var active in CollectActiveBindings(holder))
-            foreach (var profile in active.Binding.BattleResourceProfiles)
+            foreach (var profile in active.Binding.GetProfiles<EquipmentBattleResourceProfileDefinition>())
             {
                 var key = new BattleEquipmentResourceKey(holder.unit_id, profile.GearSetId, profile.PoolId);
                 // Reserve before all capacity/timing gates. Later segments may not retry.

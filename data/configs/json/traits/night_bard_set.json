@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "night_bard_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.night_bard.head",
+      "display_name": "夜幕吟游诗人夜之冠",
+      "description": "装备AC+1；表演检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.night_bard.body",
+      "display_name": "夜幕吟游诗人夜之袍",
+      "description": "装备AC+3；HP上限+20；为独奏与合奏准备的夜色轻袍。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.night_bard.hands",
+      "display_name": "夜幕吟游诗人音波手套",
+      "description": "装备AC+1；1 AP震弦：5格单敌2D6雷鸣，体质DC16成功减半，每世界日2次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.night_bard.feet",
+      "display_name": "夜幕吟游诗人静步靴",
+      "description": "装备AC+1；隐匿检定+2；不代表静音或隐形。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.night_bard.cloak",
+      "display_name": "夜幕吟游诗人斗篷",
+      "description": "交涉检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.night_bard.necklace",
+      "display_name": "夜幕吟游诗人项链",
+      "description": "HP上限+10；MP上限+10；洞悉检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.night_bard.ring_1",
+      "display_name": "夜幕吟游诗人戒指·旋律",
+      "description": "MP上限+10；表演检定+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.night_bard.ring_2",
+      "display_name": "夜幕吟游诗人戒指·诗篇",
+      "description": "MP上限+20；意志豁免+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.night_bard.trinket",
+      "display_name": "夜幕吟游诗人竖琴",
+      "description": "表演检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.night_bard.badge",
+      "display_name": "夜幕吟游诗人徽章",
+      "description": "交涉与洞悉检定各+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.night_bard.2.bonus",
+      "display_name": "夜曲学识",
+      "description": "表演与交涉检定各+2。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.night_bard.4.bonus",
+      "display_name": "夜幕合奏",
+      "description": "2 AP，每战2次：施放时2格内其他可见友方攻击与豁免各+1，持续120 TU；与终曲同组取最高，不含自己，无人数上限。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.night_bard.7.bonus",
+      "display_name": "挽歌",
+      "description": "2 AP，每战1次：5格目标半径2敌方3D6心灵，意志DC16成功减半，同次失败恐惧60 TU。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.night_bard.10.bonus",
+      "display_name": "终曲鼓舞",
+      "description": "2 AP，每世界日1次：施放时2格内其他可见友方攻击+2、豁免+1，120 TU；替换合奏入口，同组取最高，不含自己，无人数上限，已授予快照离开或卸装不撤销。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

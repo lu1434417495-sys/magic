@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "chrono_walker_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.chrono_walker.head",
+      "display_name": "时空旅者头冠",
+      "description": "护甲AC+1；洞悉检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.chrono_walker.body",
+      "display_name": "时空旅者长袍",
+      "description": "护甲AC+2；生命上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.chrono_walker.hands",
+      "display_name": "时空旅者手套",
+      "description": "护甲AC+1；奥秘检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.chrono_walker.feet",
+      "display_name": "时空旅者便鞋",
+      "description": "护甲AC+1；移动容量+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.chrono_walker.cloak",
+      "display_name": "时间行者时钟披风",
+      "description": "生命上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.chrono_walker.necklace",
+      "display_name": "时间行者时间沙漏项链",
+      "description": "法力上限+10；调查检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.chrono_walker.ring_1",
+      "display_name": "时间行者加速之戒",
+      "description": "法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.chrono_walker.ring_2",
+      "display_name": "时间行者减速之戒",
+      "description": "敏捷豁免+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "agility",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.chrono_walker.trinket",
+      "display_name": "时间行者时间碎片",
+      "description": "法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.chrono_walker.badge",
+      "display_name": "时间行者徽章",
+      "description": "察觉检定+2；意志豁免+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "gear_set.chrono_walker.2.bonus",
+      "display_name": "时间预知",
+      "description": "开战行动进度+5。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.chrono_walker.4.bonus",
+      "display_name": "时间减缓",
+      "description": "1 AP每战2次，4格单敌意志豁免；失败移动成本+1、攻击-1，60 TU。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.chrono_walker.7.bonus",
+      "display_name": "时间滑行",
+      "description": "1 AP每战1次，自身移动容量额外+1且免借机120 TU；来源解除即撤销。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.chrono_walker.10.bonus",
+      "display_name": "时光修复",
+      "description": "2 AP每日一次，自疗3D8 HP，护甲AC+2持续60 TU；防护来源解除即撤销。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

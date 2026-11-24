@@ -27,8 +27,6 @@
           "required_piece_count": 3,
           "display_name": "从疑问开始",
           "description": "奥秘、自然、宗教检定+4，同组取最高；正常法术及复现攻击+2、动态DC+2。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.eternal_apprentice.3"
           ]
@@ -38,13 +36,11 @@
           "required_piece_count": 6,
           "display_name": "读懂行间",
           "description": "MP上限+20；正常法术及复现MP费用减少20%。",
-          "mandatory_member_item_ids": [],
           "attribute_modifiers": [
             {
               "attribute_id": "mp_max",
               "mode": "flat",
-              "value": 20,
-              "value_per_rank": 0
+              "value": 20
             }
           ],
           "granted_trait_ids": [
@@ -56,8 +52,6 @@
           "required_piece_count": 9,
           "display_name": "预习批注",
           "description": "每战两次，可选在正常法术或复现正式费用基础上将MP费用再减半。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.eternal_apprentice.9"
           ]
@@ -67,8 +61,6 @@
           "required_piece_count": 10,
           "display_name": "未完之书",
           "description": "正常法术及复现伤害+20%；开战满套获得每战两页及固定5级幻身、解除魔法、闪现书目。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.eternal_apprentice.10"
           ]

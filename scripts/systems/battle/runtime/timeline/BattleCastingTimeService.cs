@@ -14,11 +14,11 @@ internal sealed class BattleCastingTimeService
     private static readonly StringName SpellControlResolutionOrdinaryMiss = "ordinary_miss";
     private static readonly StringName WillpowerModifier = "willpower_modifier";
 
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleCastingTimeRuntimePort> _runtimeRef;
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleCastingTimeRuntimePort runtime)
     {
-        _runtimeRef = runtime != null ? new WeakReference<BattleRuntimeModule>(runtime) : null;
+        _runtimeRef = runtime != null ? new WeakReference<IBattleCastingTimeRuntimePort>(runtime) : null;
     }
 
     internal void Dispose()
@@ -36,7 +36,7 @@ internal sealed class BattleCastingTimeService
         BattleEventBatch batch
     )
     {
-        BattleRuntimeModule runtime = ResolveRuntime();
+        IBattleCastingTimeRuntimePort runtime = ResolveRuntime();
         CombatSkillDefinition combatDefinition = skillDefinition?.CombatProfile;
         if (
             runtime == null
@@ -49,7 +49,7 @@ internal sealed class BattleCastingTimeService
             return false;
         }
 
-        int skillLevel = runtime._get_unit_skill_level(activeUnit, skillDefinition.SkillId);
+        int skillLevel = runtime.GetUnitSkillLevel(activeUnit, skillDefinition.SkillId);
         if (combatDefinition.Windup != null)
         {
             return TryHandleWindupStart(
@@ -99,7 +99,7 @@ internal sealed class BattleCastingTimeService
         }
 
         SkillCostTransaction transaction =
-            runtime._skill_turn_resolver.BuildSkillCostTransaction(activeUnit, skillDefinition);
+            runtime.GetSkillTurnResolver().BuildSkillCostTransaction(activeUnit, skillDefinition);
         BattleSpellControlMetadata spellControlMetadata = ResolveCastingSpellControl(
             runtime,
             activeUnit,
@@ -111,19 +111,19 @@ internal sealed class BattleCastingTimeService
         spellControlMetadata = ApplyCastingSpellControlDc(spellControlMetadata, spellControlDc);
         if (spellControlMetadata.CriticalFail)
         {
-            runtime._skill_turn_resolver.ConsumeCastingFailureApCost(
+            runtime.GetSkillTurnResolver().ConsumeCastingFailureApCost(
                 activeUnit,
                 transaction,
                 batch,
                 criticalFailure: true
             );
-            runtime._skill_turn_resolver.ConsumeTurnCooldownDelta(activeUnit);
-            runtime._skill_turn_resolver.StartSkillCooldownFromTransaction(
+            runtime.GetSkillTurnResolver().ConsumeTurnCooldownDelta(activeUnit);
+            runtime.GetSkillTurnResolver().StartSkillCooldownFromTransaction(
                 activeUnit,
                 transaction,
                 batch
             );
-            runtime._record_skill_attempt(activeUnit, skillDefinition.SkillId);
+            runtime.RecordSkillAttempt(activeUnit, skillDefinition.SkillId);
             batch?.AddLogLine(
                 $"{DisplayName(activeUnit)} 准备 {SkillLabel(skillDefinition)} 时法术控制大失败，读条中断。"
             );
@@ -131,8 +131,8 @@ internal sealed class BattleCastingTimeService
         }
         if (spellControlMetadata.OrdinaryMiss)
         {
-            runtime._skill_turn_resolver.ConsumeCastingFailureApCost(activeUnit, transaction, batch);
-            runtime._record_skill_attempt(activeUnit, skillDefinition.SkillId);
+            runtime.GetSkillTurnResolver().ConsumeCastingFailureApCost(activeUnit, transaction, batch);
+            runtime.RecordSkillAttempt(activeUnit, skillDefinition.SkillId);
             batch?.AddLogLine(
                 $"{DisplayName(activeUnit)} 准备 {SkillLabel(skillDefinition)} 时法术控制失败，本次行动只能移动、等待或取消读条。"
             );
@@ -143,7 +143,7 @@ internal sealed class BattleCastingTimeService
             payload.CastVariantDefinition
             ?? unitExecutionCastVariant;
         if (
-            !runtime._skill_turn_resolver.ConsumePendingCastResourceCosts(
+            !runtime.GetSkillTurnResolver().ConsumePendingCastResourceCosts(
                 activeUnit,
                 skillDefinition,
                 payloadCastVariantDefinition,
@@ -155,32 +155,33 @@ internal sealed class BattleCastingTimeService
             return true;
         }
 
-        runtime.OnStealthSkillCommitted(activeUnit, skillDefinition, batch);
-        transaction.AmbushPlan = runtime._attackActionCoordinator.CurrentRootDamageState?.GetAmbushPlan(activeUnit.unit_id)?.Clone();
+        runtime.OnEquipmentSkillCommitted(activeUnit, skillDefinition, batch);
+        transaction.MovementAttackPlan = runtime.GetAttackActionCoordinator().CurrentRootDamageState?.GetMovementAttackPlan(activeUnit.unit_id)?.Clone();
+        transaction.AmbushPlan = runtime.GetAttackActionCoordinator().CurrentRootDamageState?.GetAmbushPlan(activeUnit.unit_id)?.Clone();
         runtime.FaceCommittedSkill(activeUnit, command, batch, skillDefinition, payloadCastVariantDefinition);
 
         if (
-            runtime._skill_orchestrator.ResolveSpellReactionsAfterCost(
+            runtime.ResolveSpellReactionsAfterCostInterrupted(
                 activeUnit,
                 skillDefinition,
                 batch
-            ).Interrupted
+            )
         )
         {
             activeUnit.CommitActionTakenThisTurnTyped();
             activeUnit.SetCurrentAp(0);
-            runtime._skill_turn_resolver.StartSkillCooldownFromTransaction(
+            runtime.GetSkillTurnResolver().StartSkillCooldownFromTransaction(
                 activeUnit,
                 transaction,
                 batch
             );
-            runtime._record_skill_attempt(activeUnit, skillDefinition.SkillId);
-            runtime._record_action_issued(
+            runtime.RecordSkillAttempt(activeUnit, skillDefinition.SkillId);
+            runtime.RecordActionIssued(
                 activeUnit,
                 BattleTypedNames.ToStringName(BattleCommandKind.Skill),
                 transaction.ApCost
             );
-            runtime._append_changed_unit_id(batch, activeUnit.unit_id);
+            runtime.AppendChangedUnitId(batch, activeUnit.unit_id);
             return true;
         }
 
@@ -192,11 +193,11 @@ internal sealed class BattleCastingTimeService
             TargetMode = payload.TargetMode,
             BindingMode = combatDefinition.GetEffectivePendingCastBindingMode(skillLevel),
             StartedCoord = activeUnit.GetAnchorCoord(),
-            StartedTu = runtime._state?.timeline?.current_tu ?? 0,
+            StartedTu = runtime.GetState()?.timeline?.current_tu ?? 0,
             BaseCastingTimeTu = castingTimeTu,
             RemainingCastProgress = castingTimeTu * CastProgressPerTu,
             LastMaintenanceCheckpointHp = activeUnit.GetCurrentHp(),
-            CastSequence = runtime._state?.AllocateCastSequence() ?? 0,
+            CastSequence = runtime.GetState()?.AllocateCastSequence() ?? 0,
             CostTransaction = transaction,
             SpellControlMetadata = spellControlMetadata,
         };
@@ -206,13 +207,13 @@ internal sealed class BattleCastingTimeService
         activeUnit.SetPendingCast(pendingCast);
         activeUnit.CommitActionTakenThisTurnTyped();
         activeUnit.SetCurrentAp(0);
-        runtime._record_skill_attempt(activeUnit, skillDefinition.SkillId);
-        runtime._record_action_issued(
+        runtime.RecordSkillAttempt(activeUnit, skillDefinition.SkillId);
+        runtime.RecordActionIssued(
             activeUnit,
             BattleTypedNames.ToStringName(BattleCommandKind.Skill),
             0
         );
-        runtime._append_changed_unit_id(batch, activeUnit.unit_id);
+        runtime.AppendChangedUnitId(batch, activeUnit.unit_id);
         batch?.AddLogLine(
             $"{DisplayName(activeUnit)} 开始准备 {SkillLabel(skillDefinition)}（{castingTimeTu} TU）。"
         );
@@ -220,7 +221,7 @@ internal sealed class BattleCastingTimeService
     }
 
     private bool TryHandleWindupStart(
-        BattleRuntimeModule runtime,
+        IBattleCastingTimeRuntimePort runtime,
         BattleUnitState activeUnit,
         BattleCommand command,
         SkillDefinition skillDefinition,
@@ -273,7 +274,7 @@ internal sealed class BattleCastingTimeService
             payload.CastVariantDefinition
             ?? unitExecutionCastVariant;
         if (
-            !runtime._skill_turn_resolver.ConsumePendingCastResourceCosts(
+            !runtime.GetSkillTurnResolver().ConsumePendingCastResourceCosts(
                 activeUnit,
                 skillDefinition,
                 payloadCastVariantDefinition,
@@ -286,8 +287,9 @@ internal sealed class BattleCastingTimeService
             return true;
         }
 
-        runtime.OnStealthSkillCommitted(activeUnit, skillDefinition, batch);
-        transaction.AmbushPlan = runtime._attackActionCoordinator.CurrentRootDamageState?.GetAmbushPlan(activeUnit.unit_id)?.Clone();
+        runtime.OnEquipmentSkillCommitted(activeUnit, skillDefinition, batch);
+        transaction.MovementAttackPlan = runtime.GetAttackActionCoordinator().CurrentRootDamageState?.GetMovementAttackPlan(activeUnit.unit_id)?.Clone();
+        transaction.AmbushPlan = runtime.GetAttackActionCoordinator().CurrentRootDamageState?.GetAmbushPlan(activeUnit.unit_id)?.Clone();
         BattlePendingCastState pendingCast = new()
         {
             SourceUnitId = activeUnit.unit_id,
@@ -296,11 +298,11 @@ internal sealed class BattleCastingTimeService
             TargetMode = payload.TargetMode,
             BindingMode = PendingCastBindingModeKind.HardAnchor,
             StartedCoord = activeUnit.GetAnchorCoord(),
-            StartedTu = runtime._state?.timeline?.current_tu ?? 0,
+            StartedTu = runtime.GetState()?.timeline?.current_tu ?? 0,
             BaseCastingTimeTu = quote.TotalWindupTu,
             RemainingCastProgress = quote.TotalWindupTu * CastProgressPerTu,
             LastMaintenanceCheckpointHp = activeUnit.GetCurrentHp(),
-            CastSequence = runtime._state?.AllocateCastSequence() ?? 0,
+            CastSequence = runtime.GetState()?.AllocateCastSequence() ?? 0,
             CostTransaction = transaction,
             SpellControlMetadata = BattleSpellControlMetadata.Empty(),
             WindupSnapshot = new BattleWindupSnapshot(
@@ -321,13 +323,13 @@ internal sealed class BattleCastingTimeService
         runtime.FaceCommittedSkill(activeUnit, command, batch, skillDefinition, payload.CastVariantDefinition);
         activeUnit.CommitActionTakenThisTurnTyped();
         activeUnit.SetCurrentAp(0);
-        runtime._record_skill_attempt(activeUnit, skillDefinition.SkillId);
-        runtime._record_action_issued(
+        runtime.RecordSkillAttempt(activeUnit, skillDefinition.SkillId);
+        runtime.RecordActionIssued(
             activeUnit,
             BattleTypedNames.ToStringName(BattleCommandKind.Skill),
             transaction.ApCost
         );
-        runtime._append_changed_unit_id(batch, activeUnit.unit_id);
+        runtime.AppendChangedUnitId(batch, activeUnit.unit_id);
         batch?.AddLogLine(
             $"{DisplayName(activeUnit)} 开始为 {SkillLabel(skillDefinition)} 蓄力：{quote.Tier} 挡，{quote.TotalWindupTu} TU，{quote.WeaponDiceMultiplier}W。"
         );
@@ -342,9 +344,9 @@ internal sealed class BattleCastingTimeService
         {
             return;
         }
-        BattleRuntimeModule runtime = ResolveRuntime();
+        IBattleCastingTimeRuntimePort runtime = ResolveRuntime();
         BattleUnitState unitState = FindCommandUnit(runtime, command);
-        if (!CanManualCancel(unitState, runtime?._state, out string message))
+        if (!CanManualCancel(unitState, runtime?.GetState(), out string message))
         {
             preview.AddLogLine(message);
             return;
@@ -355,21 +357,21 @@ internal sealed class BattleCastingTimeService
 
     internal void HandleCancelCast(BattleCommand command, BattleEventBatch batch)
     {
-        BattleRuntimeModule runtime = ResolveRuntime();
+        IBattleCastingTimeRuntimePort runtime = ResolveRuntime();
         BattleUnitState unitState = FindCommandUnit(runtime, command);
-        if (!CanManualCancel(unitState, runtime?._state, out string message))
+        if (!CanManualCancel(unitState, runtime?.GetState(), out string message))
         {
             batch?.AddLogLine(message);
             return;
         }
         BattlePendingCastState pendingCast = unitState.ClearPendingCast();
         unitState.EquipmentChargeState.End(pendingCast?.CostTransaction?.EquipmentMeleeCommandId ?? 0);
-        runtime._equipmentRangedRuntimeService?.CancelPendingCommand(
+        runtime.CancelEquipmentRangedPendingCommand(
             unitState,
             pendingCast?.CostTransaction?.EquipmentRangedCommandState
         );
-        runtime._skill_turn_resolver.ConsumeTurnCooldownDelta(unitState);
-        runtime._skill_turn_resolver.RefundSkillCostTransaction(
+        runtime.GetSkillTurnResolver().ConsumeTurnCooldownDelta(unitState);
+        runtime.GetSkillTurnResolver().RefundSkillCostTransaction(
             unitState,
             pendingCast?.CostTransaction,
             PendingCastRefundPolicy.HalfResources,
@@ -388,14 +390,14 @@ internal sealed class BattleCastingTimeService
                 ["text"] = $"{DisplayName(unitState)} 取消了 {SkillLabel(runtime, pendingCast)} 的读条。",
             }
         );
-        runtime._append_changed_unit_id(batch, unitState.unit_id);
+        runtime.AppendChangedUnitId(batch, unitState.unit_id);
         batch?.AddLogLine($"{DisplayName(unitState)} 取消了 {SkillLabel(runtime, pendingCast)} 的读条。");
     }
 
     internal void ReconcilePendingCasts(BattleEventBatch batch)
     {
-        BattleRuntimeModule runtime = ResolveRuntime();
-        BattleState state = runtime?._state;
+        IBattleCastingTimeRuntimePort runtime = ResolveRuntime();
+        BattleState state = runtime?.GetState();
         if (runtime == null || state == null)
         {
             return;
@@ -432,7 +434,7 @@ internal sealed class BattleCastingTimeService
             }
             bool interruptedByStatus = pendingCast.IsWindup
                 ? BattleWindupRules.HasInterruptingStatus(unitState)
-                : runtime._skill_turn_resolver.IsCastInterruptedByStatus(unitState);
+                : runtime.GetSkillTurnResolver().IsCastInterruptedByStatus(unitState);
             if (interruptedByStatus)
             {
                 InterruptPendingCastWithCooldown(
@@ -494,8 +496,8 @@ internal sealed class BattleCastingTimeService
         ISet<StringName> stasisFrozenUnitIds = null
     )
     {
-        BattleRuntimeModule runtime = ResolveRuntime();
-        BattleState state = runtime?._state;
+        IBattleCastingTimeRuntimePort runtime = ResolveRuntime();
+        BattleState state = runtime?.GetState();
         if (runtime == null || state == null || elapsedTu <= 0)
         {
             return;
@@ -526,14 +528,14 @@ internal sealed class BattleCastingTimeService
                 pendingCast.RemainingCastProgress - progressDelta,
                 0
             );
-            runtime._append_changed_unit_id(batch, unitState.unit_id);
+            runtime.AppendChangedUnitId(batch, unitState.unit_id);
         }
     }
 
     internal void CompleteReadyPendingCasts(BattleEventBatch batch)
     {
-        BattleRuntimeModule runtime = ResolveRuntime();
-        BattleState state = runtime?._state;
+        IBattleCastingTimeRuntimePort runtime = ResolveRuntime();
+        BattleState state = runtime?.GetState();
         if (runtime == null || state == null)
         {
             return;
@@ -564,23 +566,23 @@ internal sealed class BattleCastingTimeService
                 // 静滞冻结读条：不中断也不结算，保持 pending 等待解除。
                 continue;
             }
-            runtime._skill_turn_resolver.ConsumeTurnCooldownDelta(unitState);
+            runtime.GetSkillTurnResolver().ConsumeTurnCooldownDelta(unitState);
             unitState.ClearPendingCast();
             bool applied;
             try
             {
-                applied = runtime._skill_orchestrator.ResolvePendingCast(unitState,pendingCast,batch);
+                applied = runtime.ResolvePendingCast(unitState, pendingCast, batch);
             }
             finally
             {
                 unitState.EquipmentChargeState.End(pendingCast.CostTransaction?.EquipmentMeleeCommandId ?? 0);
             }
-            runtime._skill_turn_resolver.StartSkillCooldownFromTransaction(
+            runtime.GetSkillTurnResolver().StartSkillCooldownFromTransaction(
                 unitState,
                 pendingCast.CostTransaction,
                 batch
             );
-            runtime._append_changed_unit_id(batch, unitState.unit_id);
+            runtime.AppendChangedUnitId(batch, unitState.unit_id);
             if (applied)
             {
                 batch?.AddLogLine($"{DisplayName(unitState)} 完成了 {SkillLabel(runtime, pendingCast)}。");
@@ -590,7 +592,7 @@ internal sealed class BattleCastingTimeService
     }
 
     private PendingCastStartPayload BuildStartPayload(
-        BattleRuntimeModule runtime,
+        IBattleCastingTimeRuntimePort runtime,
         BattleUnitState activeUnit,
         BattleCommand command,
         SkillDefinition skillDefinition,
@@ -602,7 +604,7 @@ internal sealed class BattleCastingTimeService
         if (routesToUnitTargeting || groundCastVariant == null)
         {
             BattleUnitSkillValidationResult validation =
-                runtime._skill_orchestrator._validate_unit_skill_targets_result(
+                runtime.ValidateUnitSkillTargetsResult(
                     activeUnit,
                     command,
                     skillDefinition,
@@ -646,7 +648,7 @@ internal sealed class BattleCastingTimeService
     }
 
     private BattleSpellControlMetadata ResolveCastingSpellControl(
-        BattleRuntimeModule runtime,
+        IBattleCastingTimeRuntimePort runtime,
         BattleUnitState activeUnit,
         SkillDefinition skillDefinition,
         CombatSkillDefinition combatProfile,
@@ -670,7 +672,7 @@ internal sealed class BattleCastingTimeService
             .GetDamageResolver()
             .ResolveSpellControlCheckTyped(
                 activeUnit,
-                runtime._state,
+                runtime.GetState(),
                 skillDefinition.SkillId,
                 dispatchEvents: false
             );
@@ -700,7 +702,7 @@ internal sealed class BattleCastingTimeService
     }
 
     private bool ShouldInterruptForHpLoss(
-        BattleRuntimeModule runtime,
+        IBattleCastingTimeRuntimePort runtime,
         BattleUnitState unitState,
         BattlePendingCastState pendingCast,
         BattleEventBatch batch
@@ -721,7 +723,7 @@ internal sealed class BattleCastingTimeService
         }
         int roll = TrueRandomSeedService.RandiRange(1, 20) + GetWillpowerModifier(unitState);
         pendingCast.LastMaintenanceCheckpointHp = unitState.GetCurrentHp();
-        runtime._append_changed_unit_id(batch, unitState.unit_id);
+        runtime.AppendChangedUnitId(batch, unitState.unit_id);
         if (roll >= dc)
         {
             return false;
@@ -731,7 +733,7 @@ internal sealed class BattleCastingTimeService
     }
 
     private bool ShouldInterruptForTargetBinding(
-        BattleRuntimeModule runtime,
+        IBattleCastingTimeRuntimePort runtime,
         BattleUnitState unitState,
         BattlePendingCastState pendingCast,
         BattleEventBatch batch
@@ -744,7 +746,7 @@ internal sealed class BattleCastingTimeService
         {
             return false;
         }
-        BattleState state = runtime?._state;
+        BattleState state = runtime?.GetState();
         if (state == null)
         {
             return true;
@@ -769,12 +771,12 @@ internal sealed class BattleCastingTimeService
         {
             pendingCast.RemoveTargetUnitId(invalidTargetId);
         }
-        runtime._append_changed_unit_id(batch, unitState.unit_id);
+        runtime.AppendChangedUnitId(batch, unitState.unit_id);
         return pendingCast.TargetUnitIds.Count == 0;
     }
 
     private void InterruptPendingCastWithCooldown(
-        BattleRuntimeModule runtime,
+        IBattleCastingTimeRuntimePort runtime,
         BattleUnitState unitState,
         BattlePendingCastState pendingCast,
         BattleEventBatch batch,
@@ -784,17 +786,17 @@ internal sealed class BattleCastingTimeService
     {
         unitState.ClearPendingCast();
         unitState.EquipmentChargeState.End(pendingCast?.CostTransaction?.EquipmentMeleeCommandId ?? 0);
-        runtime._equipmentRangedRuntimeService?.CancelPendingCommand(
+        runtime.CancelEquipmentRangedPendingCommand(
             unitState,
             pendingCast?.CostTransaction?.EquipmentRangedCommandState
         );
-        runtime._skill_turn_resolver.ConsumeTurnCooldownDelta(unitState);
-        runtime._skill_turn_resolver.StartSkillCooldownFromTransaction(
+        runtime.GetSkillTurnResolver().ConsumeTurnCooldownDelta(unitState);
+        runtime.GetSkillTurnResolver().StartSkillCooldownFromTransaction(
             unitState,
             pendingCast?.CostTransaction,
             batch
         );
-        runtime._append_changed_unit_id(batch, unitState.unit_id);
+        runtime.AppendChangedUnitId(batch, unitState.unit_id);
         batch?.AddLogLine(reason);
         RecordWindupLifecycle(runtime, unitState, pendingCast, batch,
             BattleWindupPresentationKind.Interrupted, stopReason, reason);
@@ -802,13 +804,13 @@ internal sealed class BattleCastingTimeService
 
     internal void CancelForDeath(BattleUnitState unitState, BattleEventBatch batch)
     {
-        BattleRuntimeModule runtime = ResolveRuntime();
+        IBattleCastingTimeRuntimePort runtime = ResolveRuntime();
         if (runtime == null || unitState?.IsAlive() != false || !unitState.HasPendingCast()) return;
         ClearPendingCastNoCooldown(runtime, unitState, batch, "施法者已倒下，读条中断。");
     }
 
     private void ClearPendingCastNoCooldown(
-        BattleRuntimeModule runtime,
+        IBattleCastingTimeRuntimePort runtime,
         BattleUnitState unitState,
         BattleEventBatch batch,
         string reason
@@ -816,41 +818,41 @@ internal sealed class BattleCastingTimeService
     {
         BattlePendingCastState pendingCast = unitState.ClearPendingCast();
         unitState.EquipmentChargeState.End(pendingCast?.CostTransaction?.EquipmentMeleeCommandId ?? 0);
-        runtime._equipmentRangedRuntimeService?.CancelPendingCommand(
+        runtime.CancelEquipmentRangedPendingCommand(
             unitState,
             pendingCast?.CostTransaction?.EquipmentRangedCommandState
         );
-        runtime._append_changed_unit_id(batch, unitState.unit_id);
+        runtime.AppendChangedUnitId(batch, unitState.unit_id);
         batch?.AddLogLine(reason);
         RecordWindupLifecycle(runtime, unitState, pendingCast, batch,
             BattleWindupPresentationKind.Interrupted, BattleWindupStopReason.SourceDead, reason);
     }
 
-    private static void RecordWindupLifecycle(BattleRuntimeModule runtime, BattleUnitState unitState,
+    private static void RecordWindupLifecycle(IBattleCastingTimeRuntimePort runtime, BattleUnitState unitState,
         BattlePendingCastState pendingCast, BattleEventBatch batch, BattleWindupPresentationKind kind,
         BattleWindupStopReason stopReason = BattleWindupStopReason.None, string stopMessage = "")
     {
         SkillDefinition skill = pendingCast == null ? null : runtime.GetSkillDefinitionTyped(pendingCast.SkillId);
-        BattleWindupPresentationCapture.RecordLifecycle(runtime._state, skill, unitState, pendingCast, batch,
+        BattleWindupPresentationCapture.RecordLifecycle(runtime.GetState(), skill, unitState, pendingCast, batch,
             kind, stopReason, stopMessage);
     }
 
-    private BattleRuntimeModule ResolveRuntime()
+    private IBattleCastingTimeRuntimePort ResolveRuntime()
     {
-        if (_runtimeRef != null && _runtimeRef.TryGetTarget(out BattleRuntimeModule runtime))
+        if (_runtimeRef != null && _runtimeRef.TryGetTarget(out IBattleCastingTimeRuntimePort runtime))
         {
             return runtime;
         }
         return null;
     }
 
-    private static BattleUnitState FindCommandUnit(BattleRuntimeModule runtime, BattleCommand command)
+    private static BattleUnitState FindCommandUnit(IBattleCastingTimeRuntimePort runtime, BattleCommand command)
     {
-        if (runtime?._state == null || command == null)
+        if (runtime?.GetState() == null || command == null)
         {
             return null;
         }
-        runtime._state.TryGetUnitTyped(command.unit_id, out BattleUnitState unitState);
+        runtime.GetState().TryGetUnitTyped(command.unit_id, out BattleUnitState unitState);
         return unitState;
     }
 
@@ -914,7 +916,7 @@ internal sealed class BattleCastingTimeService
         return skillId == "" ? "技能" : skillId.ToString();
     }
 
-    private static string SkillLabel(BattleRuntimeModule runtime, BattlePendingCastState pendingCast)
+    private static string SkillLabel(IBattleCastingTimeRuntimePort runtime, BattlePendingCastState pendingCast)
     {
         SkillDefinition skillDefinition = runtime?.GetSkillDefinitionTyped(
             pendingCast?.SkillId ?? ""

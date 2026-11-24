@@ -5,23 +5,47 @@ using Godot;
 internal sealed class BattleEquipmentSkillTriggerActionResolver
 {
     private const int MaxDetachedFatalTriggerSkillPreviewDepth = 1;
-    private BattleRuntimeModule _runtime;
-    private BattleEquipmentAbilityRuntimeService _owner;
+    private BattleDamageResolver _damageResolver;
+    private Func<StringName, SkillDefinition> _getSkillDefinition;
+    private Func<StringName, BattleUnitState, BattleUnitState, BattleUnitState> _resolveSubject;
+    private BattleTargetCollectionService _targetCollection;
+    private BattleGridService _grid;
+    private BattleReportFormatter _reportFormatter;
+    private Action<BattleUnitState, BattleUnitState, BattleEventBatch, string, BattleDefeatHandlingOptions>
+        _commitDefeat;
 
-    internal void Setup(BattleRuntimeModule runtime, BattleEquipmentAbilityRuntimeService owner)
+    internal void Setup(
+        BattleDamageResolver damageResolver,
+        Func<StringName, SkillDefinition> getSkillDefinition,
+        Func<StringName, BattleUnitState, BattleUnitState, BattleUnitState> resolveSubject,
+        BattleTargetCollectionService targetCollection,
+        BattleGridService grid,
+        BattleReportFormatter reportFormatter,
+        Action<BattleUnitState, BattleUnitState, BattleEventBatch, string, BattleDefeatHandlingOptions>
+            commitDefeat
+    )
     {
-        _runtime = runtime;
-        _owner = owner;
+        _damageResolver = damageResolver;
+        _getSkillDefinition = getSkillDefinition;
+        _resolveSubject = resolveSubject;
+        _targetCollection = targetCollection;
+        _grid = grid;
+        _reportFormatter = reportFormatter;
+        _commitDefeat = commitDefeat;
     }
 
     internal void DisposeRuntime()
     {
-        _runtime = null;
-        _owner = null;
+        _damageResolver = null;
+        _getSkillDefinition = null;
+        _resolveSubject = null;
+        _targetCollection = null;
+        _grid = null;
+        _reportFormatter = null;
+        _commitDefeat = null;
     }
 
     internal bool ResolveTriggerSkillAction(
-        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityBindingDefinition binding,
         EquipmentAbilityActionDefinition action,
         TriggerSkillActionPayloadDefinition payload,
@@ -33,31 +57,25 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
         Action<BattleEquipmentAbilityTriggeredSkillResult> addResult
     )
     {
-        BattleState state = battleState ?? _runtime?.GetState();
-        if (_owner.DamageResolver == null || state == null || sourceUnit == null || payload == null)
+        if (_damageResolver == null || battleState == null || sourceUnit == null || payload == null)
             return false;
-        SkillDefinition skillDefinition = _runtime?.GetSkillDefinitionTyped(payload.SkillId);
+        SkillDefinition skillDefinition = _getSkillDefinition?.Invoke(payload.SkillId);
         CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
         if (combatProfile?.Windup != null)
         {
             batch?.AddLogLine("蓄力技能不能通过装备 trigger_skill 自动触发。");
             return false;
         }
-        BattleUnitState anchorUnit = _owner.ResolveEquipmentActionTarget(
-            payload.TargetSelector,
+        BattleUnitState anchorUnit = _resolveSubject?.Invoke(
+            ProgressionDataUtils.to_string_name(payload.TargetSelector),
             sourceUnit,
-            contextTarget,
-            activeBinding,
-            binding,
-            "",
-            "",
-            state
+            contextTarget
         );
         if (combatProfile == null || anchorUnit == null)
             return false;
 
         IReadOnlyList<BattleUnitState> targets = CollectTriggeredSkillTargets(
-            state,
+            battleState,
             sourceUnit,
             anchorUnit,
             skillDefinition,
@@ -79,7 +97,7 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
             );
             if (effects.Count == 0)
                 continue;
-            AttackEffectResolutionResult resolution = _owner.DamageResolver.ResolveEffects(
+            AttackEffectResolutionResult resolution = _damageResolver.ResolveEffects(
                 sourceUnit,
                 targetUnit,
                 effects,
@@ -92,7 +110,7 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
                         sourceSkillLevel: Math.Max(payload.SkillLevel, 1),
                         saveRollOverrides: saveContext.SaveRollOverrides
                     )
-                    .WithBattleState(state)
+                    .WithBattleState(battleState)
                     .WithDamageOriginKind(BattleDamageOriginKind.EquipmentTriggeredSkill)
                     .WithDamageApplicationHookContext(
                         batch,
@@ -117,7 +135,7 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
 
             if (payload.HandleTargetDefeat && targetUnit.IsAlive() != true)
             {
-                _runtime?.HandleUnitDefeatedByRuntimeEffect(
+                _commitDefeat?.Invoke(
                     targetUnit,
                     sourceUnit,
                     batch,
@@ -134,7 +152,6 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
     }
 
     internal BattleEquipmentAbilityActionPreviewResult PreviewTriggerSkillAction(
-        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityBindingDefinition binding,
         EquipmentAbilityActionDefinition action,
         TriggerSkillActionPayloadDefinition payload,
@@ -146,7 +163,7 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
     )
     {
         int probability = Math.Clamp(triggerProbabilityBasisPoints, 0, 10000);
-        SkillDefinition skillDefinition = _runtime?.GetSkillDefinitionTyped(payload?.SkillId ?? "");
+        SkillDefinition skillDefinition = _getSkillDefinition?.Invoke(payload?.SkillId ?? "");
         CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
         var resultBase = new
         {
@@ -201,15 +218,10 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
             };
         }
 
-        BattleUnitState anchorUnit = _owner.ResolveEquipmentActionTarget(
-            payload.TargetSelector,
+        BattleUnitState anchorUnit = _resolveSubject?.Invoke(
+            ProgressionDataUtils.to_string_name(payload.TargetSelector),
             sourceUnit,
-            contextTarget,
-            activeBinding,
-            binding,
-            "",
-            "",
-            battleState
+            contextTarget
         );
         if (anchorUnit == null)
         {
@@ -282,7 +294,7 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
         var previews = new List<BattleDamagePreviewResult>();
         foreach (CombatEffectDefinition effect in damageEffects)
         {
-            BattleDamagePreviewResult damagePreview = _owner.DamageResolver
+            BattleDamagePreviewResult damagePreview = _damageResolver
                 ?.PreviewDamageEffectOnWorkingSetTyped(
                     workingSet,
                     effect,
@@ -329,9 +341,9 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
                 : Array.Empty<BattleUnitState>();
 
         BattleTargetCollectionResult collection =
-            _runtime?._target_collection_service?.CollectCombatProfileTargetCoords(
+            _targetCollection?.CollectCombatProfileTargetCoords(
                 state,
-                _runtime.GetGridService(),
+                _grid,
                 sourceUnit.GetAnchorCoord(),
                 combatProfile,
                 new[] { anchorUnit.GetAnchorCoord() },
@@ -414,7 +426,7 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
     {
         if (batch == null)
             return;
-        _runtime?._report_formatter?.AppendSaveRerollLogLines(
+        _reportFormatter?.AppendSaveRerollLogLines(
             batch,
             targetUnit?.display_name,
             resolution.SaveResults

@@ -4,37 +4,72 @@ using Godot;
 
 internal sealed class BattleEquipmentDirectEffectActionResolver
 {
-    private BattleRuntimeModule _runtime;
-    private BattleEquipmentAbilityRuntimeService _owner;
+    private BattleDamageResolver _damageResolver;
+    private BattleGridService _gridService;
+    private BattleEquipmentTargetMarkResolver _targetMarkResolver;
     private BattleEquipmentAbilityConditionEvaluator _conditionEvaluator;
     private BattleEquipmentAbilityStateResolver _abilityStateResolver;
+    private BattleEquipmentTargetMarkResolver.RollGatePasses _rollGatePasses;
+    private BattleEquipmentTargetMarkResolver.CooldownPasses _cooldownPasses;
+    private BattleEquipmentTargetMarkResolver.CommitCooldown _commitCooldown;
+    private Action<BattleUnitState, IReadOnlyList<StringName>> _markAppliedStatusesForTurnTiming;
+    private Func<EquipmentAbilityEquipmentTargetRef, EquipmentDurabilityDamageActionPayloadDefinition, bool>
+        _equipmentTargetMatchesRequirements;
+    private Func<BattleUnitState, BattleEventBatch, IReadOnlyList<StringName>>
+        _refreshEquipmentProjectionAfterDurabilityDestruction;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
-        BattleEquipmentAbilityRuntimeService owner,
+        BattleDamageResolver damageResolver,
+        BattleGridService gridService,
+        BattleEquipmentTargetMarkResolver targetMarkResolver,
         BattleEquipmentAbilityConditionEvaluator conditionEvaluator,
-        BattleEquipmentAbilityStateResolver abilityStateResolver
+        BattleEquipmentAbilityStateResolver abilityStateResolver,
+        BattleEquipmentTargetMarkResolver.RollGatePasses rollGatePasses,
+        BattleEquipmentTargetMarkResolver.CooldownPasses cooldownPasses,
+        BattleEquipmentTargetMarkResolver.CommitCooldown commitCooldown,
+        Action<BattleUnitState, IReadOnlyList<StringName>> markAppliedStatusesForTurnTiming,
+        Func<EquipmentAbilityEquipmentTargetRef, EquipmentDurabilityDamageActionPayloadDefinition, bool>
+            equipmentTargetMatchesRequirements,
+        Func<BattleUnitState, BattleEventBatch, IReadOnlyList<StringName>>
+            refreshEquipmentProjectionAfterDurabilityDestruction
     )
     {
-        _runtime = runtime;
-        _owner = owner;
+        _damageResolver = damageResolver;
+        _gridService = gridService;
+        _targetMarkResolver = targetMarkResolver;
         _conditionEvaluator = conditionEvaluator;
         _abilityStateResolver = abilityStateResolver;
+        _rollGatePasses = rollGatePasses;
+        _cooldownPasses = cooldownPasses;
+        _commitCooldown = commitCooldown;
+        _markAppliedStatusesForTurnTiming = markAppliedStatusesForTurnTiming;
+        _equipmentTargetMatchesRequirements = equipmentTargetMatchesRequirements;
+        _refreshEquipmentProjectionAfterDurabilityDestruction = refreshEquipmentProjectionAfterDurabilityDestruction;
     }
 
     internal void DisposeRuntime()
     {
-        _runtime = null;
-        _owner = null;
+        _damageResolver = null;
+        _gridService = null;
+        _targetMarkResolver = null;
         _conditionEvaluator = null;
         _abilityStateResolver = null;
+        _rollGatePasses = null;
+        _cooldownPasses = null;
+        _commitCooldown = null;
+        _markAppliedStatusesForTurnTiming = null;
+        _equipmentTargetMatchesRequirements = null;
+        _refreshEquipmentProjectionAfterDurabilityDestruction = null;
     }
 
+    // The caller resolves the target lookup state separately: legacy null action state
+    // may look up marks in the live battle while damage still receives the original null.
     internal void ResolveDealDamageAction(
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityBindingDefinition binding,
         DealDamageActionPayloadDefinition payload,
-        BattleEquipmentAbilityAfterHitContext context
+        BattleEquipmentAbilityAfterHitContext context,
+        BattleState actionTargetState
     )
     {
         ResolveDealDamageAction(
@@ -44,6 +79,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             context?.SourceUnit,
             context?.TargetUnit,
             context?.BattleState,
+            actionTargetState,
             context?.Batch
         );
     }
@@ -55,12 +91,13 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         BattleState battleState,
+        BattleState actionTargetState,
         BattleEventBatch batch = null
     )
     {
-        if (_owner.DamageResolver == null || payload?.Dice == null || sourceUnit == null)
+        if (_damageResolver == null || payload?.Dice == null || sourceUnit == null)
             return null;
-        BattleUnitState resolvedTarget = _owner.ResolveEquipmentActionTarget(
+        BattleUnitState resolvedTarget = _targetMarkResolver.ResolveActionTarget(
             payload.TargetSelector,
             sourceUnit,
             targetUnit,
@@ -68,14 +105,14 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             binding,
             "",
             "",
-            battleState
+            actionTargetState
         );
         if (resolvedTarget?.IsAlive() != true)
             return null;
         IReadOnlyList<CombatEffectDefinition> effects = BuildDamageEffects(payload);
         if (effects.Count == 0)
             return null;
-        _owner.DamageResolver.ResolveEffects(
+        _damageResolver.ResolveEffects(
             sourceUnit,
             resolvedTarget,
             effects,
@@ -97,10 +134,11 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         HealActionPayloadDefinition payload,
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
-        BattleState battleState
+        BattleState battleState,
+        BattleState actionTargetState
     )
     {
-        if (_owner.DamageResolver == null || payload == null || sourceUnit == null)
+        if (_damageResolver == null || payload == null || sourceUnit == null)
             return null;
         if (
             payload.Dice == null
@@ -109,7 +147,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         {
             return null;
         }
-        BattleUnitState resolvedTarget = _owner.ResolveEquipmentActionTarget(
+        BattleUnitState resolvedTarget = _targetMarkResolver.ResolveActionTarget(
             payload.TargetSelector,
             sourceUnit,
             targetUnit,
@@ -117,7 +155,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             binding,
             "",
             "",
-            battleState
+            actionTargetState
         );
         if (resolvedTarget == null)
             return null;
@@ -129,7 +167,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             return null;
         int previousHp = resolvedTarget.GetCurrentHp();
         bool previousAlive = resolvedTarget.IsAlive();
-        _owner.DamageResolver.ResolveEffects(
+        _damageResolver.ResolveEffects(
             sourceUnit,
             resolvedTarget,
             effects,
@@ -149,7 +187,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         HealActionPayloadDefinition payload,
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
-        BattleState battleState
+        BattleState battleState,
+        BattleState actionTargetState
     )
     {
         if (payload == null || sourceUnit == null)
@@ -161,7 +200,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         {
             return null;
         }
-        BattleUnitState resolvedTarget = _owner.ResolveEquipmentActionTarget(
+        BattleUnitState resolvedTarget = _targetMarkResolver.ResolveActionTarget(
             payload.TargetSelector,
             sourceUnit,
             targetUnit,
@@ -169,7 +208,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             binding,
             "",
             "",
-            battleState
+            actionTargetState
         );
         if (resolvedTarget?.IsAlive() != true)
             return null;
@@ -217,7 +256,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         BattleState battleState,
-        EquipmentAbilityFactContext factContext
+        EquipmentAbilityFactContext factContext,
+        BattleState actionTargetState
     )
     {
         if (payload == null || sourceUnit == null)
@@ -229,7 +269,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                 targetUnit,
                 factContext,
                 activeBinding,
-                out int factAmount
+                out int factAmount,
+                fallbackBattleState: actionTargetState
             )
         )
         {
@@ -243,7 +284,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         if (healAmount <= 0)
             return null;
 
-        BattleUnitState resolvedTarget = _owner.ResolveEquipmentActionTarget(
+        BattleUnitState resolvedTarget = _targetMarkResolver.ResolveActionTarget(
             payload.TargetSelector,
             sourceUnit,
             targetUnit,
@@ -251,7 +292,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             binding,
             "",
             "",
-            battleState
+            actionTargetState
         );
         if (resolvedTarget?.IsAlive() != true)
             return null;
@@ -435,9 +476,9 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             if (statusEntry == null)
                 return null;
             target.SetStatusEffect(statusEntry);
-            _runtime?.MarkAppliedStatusesForTurnTiming(
+            _markAppliedStatusesForTurnTiming?.Invoke(
                 target,
-                new Godot.Collections.Array<StringName> { statusId }
+                new[] { statusId }
             );
             return target;
         }
@@ -448,7 +489,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityReactionDefinition reaction,
         BattleEquipmentAbilityBonusDamageDiceContext context,
-        List<BattleEquipmentAbilityBonusDamageDiceResult> result
+        List<BattleEquipmentAbilityBonusDamageDiceResult> result,
+        BattleState fallbackBattleState = null
     )
     {
         EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
@@ -475,14 +517,15 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                     context.SourceUnit,
                     context.TargetUnit,
                     EquipmentAbilityFactContext.FromBonusDamageDice(context),
-                    activeBinding
+                    activeBinding,
+                    fallbackBattleState
                 )
             )
             {
                 continue;
             }
             if (
-                !_owner.RollGatePasses(
+                !_rollGatePasses(
                     action.RollGate,
                     binding.BindingId,
                     reaction.ReactionId,
@@ -511,7 +554,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                 0
             );
             if (
-                !_owner.ReactionActionCooldownPasses(
+                !_cooldownPasses(
                     activeBinding,
                     binding,
                     reaction,
@@ -531,9 +574,10 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                 context.SourceUnit,
                 context.TargetUnit,
                 EquipmentAbilityFactContext.FromBonusDamageDice(context),
-                result
+                result,
+                fallbackBattleState
             );
-            _owner.CommitReactionActionCooldown(
+            _commitCooldown(
                 activeBinding,
                 binding,
                 reaction,
@@ -543,7 +587,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             );
             if (!resolvedLinkedStateActions)
             {
-                ResolveBonusDamageLinkedSetStateActions(activeBinding, reaction, context);
+                ResolveBonusDamageLinkedSetStateActions(activeBinding, reaction, context, fallbackBattleState);
                 resolvedLinkedStateActions = true;
             }
         }
@@ -557,7 +601,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         EquipmentAbilityReactionDefinition reaction,
         BattleEquipmentAbilityDirectDamageContext context,
         EquipmentAbilityFactContext factContext,
-        List<BattleEquipmentAbilityBonusDamageDiceResult> result
+        List<BattleEquipmentAbilityBonusDamageDiceResult> result,
+        BattleState fallbackBattleState = null
     )
     {
         EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
@@ -597,7 +642,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                     context.SourceUnit,
                     context.TargetUnit,
                     factContext,
-                    activeBinding
+                    activeBinding,
+                    fallbackBattleState
                 )
                 || (context.DamageOriginKind == BattleDamageOriginKind.EquipmentTriggeredSkill
                     && !dicePayload.AllowEquipmentTriggeredSkill)
@@ -606,7 +652,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                 continue;
             }
             if (
-                !_owner.RollGatePasses(
+                !_rollGatePasses(
                     action.RollGate,
                     binding.BindingId,
                     reaction.ReactionId,
@@ -626,7 +672,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                 context.SourceUnit,
                 context.TargetUnit,
                 factContext,
-                result
+                result,
+                fallbackBattleState
             );
         }
     }
@@ -639,13 +686,14 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             || BattleGridDistanceService.GetDistanceBetweenUnits(source, target) > payload.TargetRadius)
             return false;
         return !payload.RequireTargetLineOfSight
-            || BattleEquipmentDefenseRules.InReach(state, _runtime?.GetGridService(), source, target, payload.TargetRadius);
+            || BattleEquipmentDefenseRules.InReach(state, _gridService, source, target, payload.TargetRadius);
     }
 
     private void ResolveBonusDamageLinkedSetStateActions(
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityReactionDefinition reaction,
-        BattleEquipmentAbilityBonusDamageDiceContext context
+        BattleEquipmentAbilityBonusDamageDiceContext context,
+        BattleState fallbackBattleState
     )
     {
         EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
@@ -661,14 +709,15 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                     context.SourceUnit,
                     context.TargetUnit,
                     EquipmentAbilityFactContext.FromBonusDamageDice(context),
-                    activeBinding
+                    activeBinding,
+                    fallbackBattleState
                 )
             )
             {
                 continue;
             }
             if (
-                !_owner.RollGatePasses(
+                !_rollGatePasses(
                     action.RollGate,
                     binding.BindingId,
                     reaction.ReactionId,
@@ -698,10 +747,10 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         BattleEquipmentAbilityAfterHitResult result
     )
     {
-        if (_owner.DamageResolver == null || payload == null)
+        if (_damageResolver == null || payload == null)
             return;
         BattleDamageResolver.EquipmentDurabilitySelectionResult selectionResult =
-            _owner.DamageResolver.SelectEquipmentForDurabilityDamage(
+            _damageResolver.SelectEquipmentForDurabilityDamage(
                 new BattleDamageResolver.EquipmentDurabilitySelectionQuery
                 {
                     TargetUnit = context.TargetUnit,
@@ -713,11 +762,11 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         if (!selectionResult.HasSelection)
             return;
         EquipmentAbilityEquipmentTargetRef target = selectionResult.SelectedTarget;
-        if (!_owner.EquipmentTargetMatchesRequirements(target, payload))
+        if (!_equipmentTargetMatchesRequirements(target, payload))
             return;
 
         EquipmentDurabilityCommitResult commit =
-            _owner.DamageResolver.ApplyEquipmentDurabilityDamageToSelection(
+            _damageResolver.ApplyEquipmentDurabilityDamageToSelection(
                 new EquipmentDurabilityDirectCommitRequest
                 {
                     SourceUnit = context.SourceUnit,
@@ -730,7 +779,7 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             );
         if (commit.Destroyed)
         {
-            _owner.RefreshEquipmentProjectionAfterDurabilityDestruction(
+            _refreshEquipmentProjectionAfterDurabilityDestruction(
                 context.TargetUnit,
                 context.Batch
             );
@@ -755,7 +804,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         EquipmentAbilityActionDefinition action,
         AddDamageDiceActionPayloadDefinition payload,
         BattleEquipmentAbilityAfterHitContext context,
-        BattleEquipmentAbilityAfterHitResult result
+        BattleEquipmentAbilityAfterHitResult result,
+        BattleState fallbackBattleState = null
     )
     {
         if (payload?.Dice == null)
@@ -782,7 +832,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
             context?.SourceUnit,
             context?.TargetUnit,
             EquipmentAbilityFactContext.FromAfterHit(context),
-            result
+            result,
+            fallbackBattleState
         );
     }
 
@@ -794,7 +845,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         EquipmentAbilityFactContext factContext,
-        BattleEquipmentAbilityAfterHitResult result
+        BattleEquipmentAbilityAfterHitResult result,
+        BattleState fallbackBattleState
     )
     {
         if (result == null)
@@ -807,7 +859,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                 payload,
                 sourceUnit,
                 targetUnit,
-                factContext
+                factContext,
+                fallbackBattleState
             )
         );
         result.AddBonusDamageDiceBundle(candidateBundle);
@@ -821,7 +874,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         EquipmentAbilityFactContext factContext,
-        List<BattleEquipmentAbilityBonusDamageDiceResult> result
+        List<BattleEquipmentAbilityBonusDamageDiceResult> result,
+        BattleState fallbackBattleState
     )
     {
         if (result == null)
@@ -836,7 +890,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                     payload,
                     sourceUnit,
                     targetUnit,
-                    factContext
+                    factContext,
+                    fallbackBattleState
                 )
             )
         );
@@ -849,7 +904,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
         AddDamageDiceActionPayloadDefinition payload,
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
-        EquipmentAbilityFactContext factContext
+        EquipmentAbilityFactContext factContext,
+        BattleState fallbackBattleState
     )
     {
         if (payload?.Dice == null)
@@ -868,7 +924,8 @@ internal sealed class BattleEquipmentDirectEffectActionResolver
                     targetUnit,
                     factContext,
                     activeBinding,
-                    out int factBonus
+                    out int factBonus,
+                    fallbackBattleState
                 )
             )
             {

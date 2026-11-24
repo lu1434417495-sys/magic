@@ -8,31 +8,18 @@
       "trait_id": "equipment.blood_knight.head.negative_energy_resistance",
       "display_name": "血骑士头盔负能抗性",
       "description": "血骑士头盔使装备者受到的 negative_energy 伤害减半。",
-      "categories": [],
       "allowed_source_kinds": [
         "equipment_fixed"
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
       "damage_resistance_entries": [
         {
           "damage_tag": "negative_energy",
           "mitigation_tier": "half"
         }
-      ],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "equipment.blood_knight.head.prey_taste",
@@ -46,20 +33,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.blood_knight.body.blood_reserve",
@@ -73,20 +47,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.blood_knight.body.blood_lance",
@@ -100,20 +61,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.blood_knight.hands.blood_siphon",
@@ -127,20 +75,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.blood_knight.feet.blood_trail",
@@ -154,50 +89,24 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.blood_knight.cloak.negative_energy_resistance",
       "display_name": "血骑士斗篷负能抗性",
       "description": "血骑士斗篷使装备者受到的 negative_energy 伤害减半；与头盔的同类抗性不叠加。",
-      "categories": [],
       "allowed_source_kinds": [
         "equipment_fixed"
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
       "damage_resistance_entries": [
         {
           "damage_tag": "negative_energy",
           "mitigation_tier": "half"
         }
-      ],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "equipment.blood_knight.cloak.blood_backlash",
@@ -211,20 +120,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.blood_knight.necklace.heart_resonance",
@@ -238,20 +134,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "gear_set.blood_knight.2.blood_drinking",
@@ -266,20 +149,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     },
     {
       "trait_id": "gear_set.blood_knight.4.blood_fury",
@@ -295,24 +165,12 @@
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
       "save_bonus_entries": [
         {
           "save_ability": "constitution",
           "bonus": 2
         }
-      ],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "gear_set.blood_knight.6.blood_frenzy",
@@ -327,20 +185,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     }
   ]
 }

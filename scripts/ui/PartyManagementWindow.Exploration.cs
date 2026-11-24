@@ -77,25 +77,10 @@ public partial class PartyManagementWindow
             Name = "ExplorationCheckKindOption",
             CustomMinimumSize = new Vector2(180, 40),
         };
-        foreach (
-            AbilityCheckKind kind in new[]
-            {
-                AbilityCheckKind.Strength,
-                AbilityCheckKind.Perception,
-                AbilityCheckKind.Arcana,
-                AbilityCheckKind.Nature,
-                AbilityCheckKind.Survival,
-                AbilityCheckKind.Medicine,
-                AbilityCheckKind.Intimidation,
-                AbilityCheckKind.Persuasion,
-                AbilityCheckKind.Performance,
-                AbilityCheckKind.Religion,
-                AbilityCheckKind.Athletics,
-                AbilityCheckKind.Stealth,
-                AbilityCheckKind.SleightOfHand,
-            }
-        )
+        foreach (AbilityCheckKind kind in Enum.GetValues<AbilityCheckKind>())
         {
+            if (kind == AbilityCheckKind.Unknown)
+                continue;
             _explorationCheckKindOption.AddItem(AbilityCheckService.GetDisplayName(kind));
             _explorationCheckKindOption.SetItemMetadata(
                 _explorationCheckKindOption.ItemCount - 1,
@@ -213,6 +198,7 @@ public partial class PartyManagementWindow
         string attributeName = modifierId switch
         {
             "strength_modifier" => "力量",
+            "agility_modifier" => "敏捷",
             "perception_modifier" => "感知",
             "intelligence_modifier" => "智力",
             "willpower_modifier" => "意志",

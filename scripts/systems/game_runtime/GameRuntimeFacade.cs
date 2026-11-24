@@ -14,6 +14,10 @@ public sealed partial class GameRuntimeFacade
     private static readonly StringName EncounterKindSettlement = "settlement";
     private const float WorldMoveRepeatInterval = 0.5f;
     private const int BattleAutoAdvanceTickMsec = 1000;
+    private const int BattleEmptyTuGapAutoAdvanceTickMsec = 120;
+    private const int BattleMaxEmptyTuGapFastForwardTicks = 20;
+    private const BattleChangeFlags BattleAutoFastForwardIgnorableFlags =
+        BattleChangeFlags.UnitState | BattleChangeFlags.Timeline;
     private const int MaxCommandWorldMoveCount = 256;
     private const string PartyWarehouseInteractionId = "party_warehouse";
 
@@ -184,6 +188,8 @@ public sealed partial class GameRuntimeFacade
         BattlePresentationDelta.None;
     private readonly Dictionary<string, object> _last_battle_loot_snapshot =
         new(StringComparer.Ordinal);
+    private BattleReportSummary _last_battle_report_summary = BattleReportSummary.Empty;
+    private bool _active_battle_retreat_requested;
     private GameRuntimeCharacterInfoContext _active_character_info_context;
     private GameRuntimeGameOverContext _active_game_over_context;
     private StringName _party_selected_member_id = "";
@@ -373,6 +379,7 @@ public sealed partial class GameRuntimeFacade
         _battle_session_facade.Setup(this);
         _battle_selection_state.ResetForBattleEnd();
         _battle_selection.Setup(this);
+        _battle_selection.ResetForBattleEnd();
         _settlement_command_handler.SetupRuntime(this);
         _warehouse_handler.Setup(this);
         _party_command_handler.Setup(this);
@@ -581,6 +588,110 @@ public sealed partial class GameRuntimeFacade
     public IReadOnlyDictionary<string, object> GetGameOverContextSnapshotPlain() =>
         _active_game_over_context?.BuildSnapshotPlain()
         ?? new Dictionary<string, object>(StringComparer.Ordinal);
+
+    public BattleReportSummary GetLastBattleReportSummary() =>
+        _last_battle_report_summary ?? BattleReportSummary.Empty;
+
+    internal bool CanCancelActiveUnitCast() =>
+        _battle_session_facade?.CanCancelActiveUnitCast() == true;
+
+    internal string GetActiveUnitPendingCastLabel() =>
+        _battle_session_facade?.GetActiveUnitPendingCastLabel() ?? "";
+
+    public bool HasLatestSaveToLoad() => TryGetLatestSaveId(out _);
+
+    public string GetLatestSaveId() => TryGetLatestSaveId(out string saveId) ? saveId : "";
+
+    public bool TryGetLatestSaveId(out string saveId)
+    {
+        saveId = "";
+        if (_game_session == null)
+            return false;
+
+        List<Dictionary<string, object>> slots = _game_session.ListSaveSlotsPlain();
+        string bestSaveId = "";
+        long bestUpdatedAt = long.MinValue;
+        long bestCreatedAt = long.MinValue;
+
+        if (slots != null)
+        {
+            foreach (Dictionary<string, object> slot in slots)
+            {
+                if (slot == null)
+                    continue;
+                string candidateId = PlainPayloadString(slot, "save_id").Trim();
+                if (string.IsNullOrEmpty(candidateId))
+                    continue;
+                string savePath = _game_session.BuildSaveFilePath(candidateId);
+                if (string.IsNullOrEmpty(savePath) || !FileAccess.FileExists(savePath))
+                    continue;
+                long updatedAt = ReadPlainLong(slot, "updated_at_unix_time", 0);
+                long createdAt = ReadPlainLong(slot, "created_at_unix_time", 0);
+                if (
+                    string.IsNullOrEmpty(bestSaveId)
+                    || updatedAt > bestUpdatedAt
+                    || (updatedAt == bestUpdatedAt && createdAt > bestCreatedAt)
+                )
+                {
+                    bestSaveId = candidateId;
+                    bestUpdatedAt = updatedAt;
+                    bestCreatedAt = createdAt;
+                }
+            }
+        }
+
+        if (!string.IsNullOrEmpty(bestSaveId))
+        {
+            saveId = bestSaveId;
+            return true;
+        }
+
+        string activeSaveId = (_game_session.GetActiveSaveId() ?? "").Trim();
+        if (!string.IsNullOrEmpty(activeSaveId))
+        {
+            string activeSavePath = _game_session.BuildSaveFilePath(activeSaveId);
+            if (!string.IsNullOrEmpty(activeSavePath) && FileAccess.FileExists(activeSavePath))
+            {
+                saveId = activeSaveId;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal IReadOnlyList<Dictionary<string, object>> ListSaveSlotsPlain() =>
+        _game_session?.ListSaveSlotsPlain() ?? new List<Dictionary<string, object>>();
+
+    internal void AbandonActiveBattleForMenuExit()
+    {
+        _active_battle_retreat_requested = false;
+        _game_session?.DiscardPendingSave();
+        _game_session?.SetBattleSaveLock(false);
+        if (IsBattleActive() || HasPendingBattleGenerationRequest())
+            ClearResolvedBattleRuntimeContext();
+    }
+
+    private static long ReadPlainLong(
+        IReadOnlyDictionary<string, object> payload,
+        string key,
+        long fallback = 0
+    )
+    {
+        if (payload == null || !payload.TryGetValue(key, out object value) || value == null)
+            return fallback;
+        return value switch
+        {
+            long longValue => longValue,
+            int intValue => intValue,
+            short shortValue => shortValue,
+            byte byteValue => byteValue,
+            double doubleValue => (long)doubleValue,
+            float floatValue => (long)floatValue,
+            string text when long.TryParse(text, out long parsed) => parsed,
+            _ => fallback,
+        };
+    }
 
     public string GetActiveSettlementId() => _active_settlement_id;
 
@@ -1022,6 +1133,240 @@ public sealed partial class GameRuntimeFacade
     internal SettlementServiceWindowData GetContractBoardWindowDataTyped() =>
         _settlement_command_handler.GetContractBoardWindowDataTyped();
 
+    internal QuestBoardWindowData GetActiveQuestBoardWindowDataTyped() =>
+        _settlement_command_handler.GetActiveQuestBoardWindowDataTyped();
+
+    internal RuntimeCommandResult CommandExecuteQuestBoardActionTyped(
+        SettlementQuestBoardActionRequest request
+    )
+    {
+        if (request.ActionKind == QuestBoardActionKind.CancelConfirmation)
+        {
+            return ExecuteLoggedCommandTyped(
+                "settlement.quest_board.cancel_confirmation",
+                "settlement",
+                new GDictionary
+                {
+                    ["board_kind"] = QuestBoardKinds.ToPayloadValue(request.BoardKind),
+                },
+                () => _settlement_command_handler.CancelActiveQuestBoardConfirmation()
+            );
+        }
+
+        if (request.ActionKind == QuestBoardActionKind.Abandon)
+        {
+            RuntimeCommandResult abandonResult = CommandAbandonQuestTyped(request.QuestId);
+            if (abandonResult.Ok)
+            {
+                _settlement_command_handler.RefreshActiveQuestBoardAfterExternalMutation(
+                    abandonResult.Message
+                );
+            }
+            return abandonResult;
+        }
+
+        return ExecuteLoggedCommandTyped(
+            "settlement.execute_action",
+            "settlement",
+            new GDictionary
+            {
+                ["settlement_id"] = SettlementActionRequest.ToText(request.Action.SettlementId),
+                ["service_id"] = SettlementActionRequest.ToText(request.Action.ServiceId),
+                ["action_id"] = SettlementActionRequest.ToText(request.Action.ActionId),
+                ["quest_id"] = SettlementActionRequest.ToText(request.QuestId),
+                ["confirm_accept"] = request.ConfirmAccept,
+                ["submission_source"] = SettlementSubmissionSources.ToPayloadValue(
+                    QuestBoardKinds.ToSubmissionSource(request.BoardKind)
+                ),
+            },
+            () => _settlement_command_handler.CommandExecuteQuestBoardActionRuntimeTyped(request)
+        );
+    }
+
+    internal RuntimeCommandResult CancelNpcQuestOfferConfirmationTyped() =>
+        ExecuteLoggedCommandTyped(
+            "settlement.npc_quest_offer.cancel_confirmation",
+            "settlement",
+            new GDictionary(),
+            () =>
+            {
+                if (_settlement_command_handler == null)
+                    return BuildCommandErrorResult("运行时尚未初始化。");
+                if (_active_modal_kind != RuntimeModalKind.NpcQuestOffer)
+                    return BuildCommandErrorResult("当前没有打开 NPC 委托面板。");
+                _settlement_command_handler.CancelActiveNpcQuestOfferConfirmation();
+                return BuildCommandOkResult(_current_status_message);
+            }
+        );
+
+    internal IReadOnlyDictionary<StringName, SettlementQuestBadgeKind>
+        GetSettlementQuestBadgesTyped()
+    {
+        var badges = new Dictionary<StringName, SettlementQuestBadgeKind>();
+        PartyState partyState = _party_state;
+        GameContentCatalog catalog = GetContentCatalogTyped();
+        WorldRuntimeData worldData = GetActiveWorldRuntimeData();
+        if (
+            partyState == null
+            || catalog == null
+            || _fog_system == null
+            || worldData?.Settlements == null
+            || worldData.Settlements.Count == 0
+        )
+        {
+            return badges;
+        }
+
+        IReadOnlyDictionary<StringName, QuestDefinition> questDefs = catalog.GetQuestDefsTyped();
+        if (questDefs == null || questDefs.Count == 0)
+            return badges;
+
+        var questsByProviderId = new Dictionary<string, List<QuestDefinition>>(
+            StringComparer.Ordinal
+        );
+        foreach (QuestDefinition questDef in questDefs.Values)
+        {
+            if (questDef == null)
+                continue;
+            string providerInteractionId = questDef.ProviderInteractionId.ToString().Trim();
+            if (string.IsNullOrEmpty(providerInteractionId))
+                continue;
+            if (!questsByProviderId.TryGetValue(providerInteractionId, out List<QuestDefinition> list))
+            {
+                list = new List<QuestDefinition>();
+                questsByProviderId[providerInteractionId] = list;
+            }
+            list.Add(questDef);
+        }
+        if (questsByProviderId.Count == 0)
+            return badges;
+
+        StringName worldGenerationId = GetGenerationDefinition()?.GenerationId ?? "";
+        int worldStep = GetWorldStep();
+        int partyGold = partyState.GetGold();
+
+        foreach (WorldMapSettlementRecordData settlement in worldData.Settlements)
+        {
+            if (settlement == null || string.IsNullOrEmpty(settlement.SettlementId))
+                continue;
+            WorldMapFogStateKind originFogState = WorldMapFogSystem.ToFogStateKind(
+                _fog_system.GetFogState(settlement.Origin, _player_faction_id)
+            );
+            if (originFogState == WorldMapFogStateKind.Unexplored)
+                continue;
+
+            Dictionary<string, object> snapshot = settlement.BuildSaveSnapshotPlain();
+            StringName settlementTemplateId = new(
+                PlainPayloadString(snapshot, "template_id").Trim()
+            );
+            if (
+                !snapshot.TryGetValue("available_services", out object rawServices)
+                || rawServices is not IReadOnlyList<object> services
+                || services.Count == 0
+            )
+            {
+                continue;
+            }
+
+            var acceptContext = new QuestAcceptContext
+            {
+                PartyState = partyState,
+                WarehouseService = _party_warehouse_service,
+                PartyGold = partyGold,
+                WorldStep = worldStep,
+                SettlementId = settlement.SettlementId,
+                SettlementTier = settlement.Tier,
+                QuestDefs = questDefs,
+            };
+
+            SettlementQuestBadgeKind badge = SettlementQuestBadgeKind.None;
+            for (int serviceIndex = 0; serviceIndex < services.Count; serviceIndex++)
+            {
+                if (services[serviceIndex] is not IReadOnlyDictionary<string, object> service)
+                    continue;
+                string interactionScriptId = PlainPayloadString(
+                    service,
+                    "interaction_script_id"
+                ).Trim();
+                if (
+                    string.IsNullOrEmpty(interactionScriptId)
+                    || !questsByProviderId.TryGetValue(
+                        interactionScriptId,
+                        out List<QuestDefinition> candidateQuests
+                    )
+                )
+                {
+                    continue;
+                }
+
+                bool isSupportedBoardProvider = QuestProviderContentRules.IsSupportedProviderId(
+                    interactionScriptId
+                );
+                QuestOfferChannelKind channel = isSupportedBoardProvider
+                    ? interactionScriptId == "service_bounty_registry"
+                        ? QuestOfferChannelKind.BountyBoard
+                        : QuestOfferChannelKind.ContractBoard
+                    : QuestOfferChannelKind.NpcOffer;
+
+                for (int questIndex = 0; questIndex < candidateQuests.Count; questIndex++)
+                {
+                    QuestDefinition questDef = candidateQuests[questIndex];
+                    if (
+                        !QuestBoardOfferService.MatchesOfferChannel(
+                            questDef,
+                            channel,
+                            interactionScriptId,
+                            worldGenerationId,
+                            settlementTemplateId
+                        )
+                    )
+                    {
+                        continue;
+                    }
+                    if (
+                        isSupportedBoardProvider
+                        && !QuestBoardOfferService.TryBuildQuestData(questDef, out _)
+                    )
+                    {
+                        continue;
+                    }
+                    string stateId = QuestBoardOfferService.ResolveQuestStateId(
+                        partyState,
+                        questDef.QuestId,
+                        questDef.IsRepeatable,
+                        questDef.CanRestartAfterFailure
+                    );
+                    if (stateId == "claimable")
+                    {
+                        badge = SettlementQuestBadgeKind.Claimable;
+                        break;
+                    }
+                    if (
+                        badge != SettlementQuestBadgeKind.Available
+                        && QuestBoardOfferService.IsAcceptState(stateId)
+                        && !QuestBoardOfferService.ShouldHideFromBoardListing(
+                            questDef,
+                            partyState,
+                            stateId
+                        )
+                        && _questAcceptEvaluator.Evaluate(questDef, acceptContext).CanAccept
+                    )
+                    {
+                        badge = SettlementQuestBadgeKind.Available;
+                    }
+                }
+
+                if (badge == SettlementQuestBadgeKind.Claimable)
+                    break;
+            }
+
+            if (badge != SettlementQuestBadgeKind.None)
+                badges[new StringName(settlement.SettlementId)] = badge;
+        }
+
+        return badges;
+    }
+
     public IReadOnlyDictionary<string, object> GetContractBoardWindowDataSnapshotPlain() =>
         _settlement_command_handler.GetContractBoardWindowDataSnapshotPlain();
 
@@ -1106,8 +1451,6 @@ public sealed partial class GameRuntimeFacade
     public BattleRuntimeModule GetBattleRuntime() => _battle_runtime;
 
     internal BattleGridService GetBattleGridService() => _battle_grid_service;
-
-    internal GameRuntimeBattleSelection GetBattleSelection() => _battle_selection;
 
     public GameSession GetGameSession() => _game_session;
 
@@ -1241,6 +1584,130 @@ public sealed partial class GameRuntimeFacade
         GetPredeterminedRollAssignments(StringName targetUnitId) =>
             _battle_session_facade?.GetPredeterminedRollAssignments(targetUnitId)
             ?? System.Array.Empty<BattlePredeterminedRollAssignmentView>();
+
+    internal void SetPredeterminedRollOptions(IReadOnlyList<BattlePredeterminedRollOption> options) =>
+        _battle_session_facade?.SetPredeterminedRollOptions(options);
+
+    internal IReadOnlyList<BattlePredeterminedRollOption> GetCachedPredeterminedRollOptions() =>
+        _battle_session_facade?.GetCachedPredeterminedRollOptions()
+        ?? System.Array.Empty<BattlePredeterminedRollOption>();
+
+    internal void SetPredeterminedRollDialogOverrides(
+        IReadOnlyList<BattlePredeterminedRollOption> options,
+        BattleState stateOverride,
+        Func<BattleCommand, BattlePreview> previewOverride = null
+    ) => _battle_session_facade?.SetPredeterminedRollDialogOverrides(
+        options,
+        stateOverride,
+        previewOverride
+    );
+
+    internal void ClearPredeterminedRollDialogOverrides() =>
+        _battle_session_facade?.ClearPredeterminedRollDialogOverrides();
+
+    internal IReadOnlyList<BattlePredeterminedRollOptionItemView> BuildPredeterminedRollOptionItems(
+        out int firstAvailableItemIndex
+    )
+    {
+        if (_battle_session_facade == null)
+        {
+            firstAvailableItemIndex = -1;
+            return System.Array.Empty<BattlePredeterminedRollOptionItemView>();
+        }
+        return _battle_session_facade.BuildPredeterminedRollOptionItems(out firstAvailableItemIndex);
+    }
+
+    internal IReadOnlyList<BattlePredeterminedRollTargetItemView> BuildPredeterminedRollTargetItems(
+        int optionIndex,
+        PredeterminedCheckKind kind,
+        StringName previousTarget,
+        BattleState fallbackState,
+        out int selectedIndex
+    )
+    {
+        if (_battle_session_facade == null)
+        {
+            selectedIndex = -1;
+            return System.Array.Empty<BattlePredeterminedRollTargetItemView>();
+        }
+        return _battle_session_facade.BuildPredeterminedRollTargetItems(
+            optionIndex,
+            kind,
+            previousTarget,
+            fallbackState,
+            out selectedIndex
+        );
+    }
+
+    internal BattlePredeterminedRollOption GetPredeterminedRollOptionAt(int optionIndex) =>
+        _battle_session_facade?.GetPredeterminedRollOptionAt(optionIndex);
+
+    internal StringName GetPredeterminedRollTargetIdAt(int targetItemIndex) =>
+        _battle_session_facade?.GetPredeterminedRollTargetIdAt(targetItemIndex)
+        ?? new StringName("");
+
+    internal int FindPredeterminedRollTargetIndex(StringName targetUnitId) =>
+        _battle_session_facade?.FindPredeterminedRollTargetIndex(targetUnitId) ?? -1;
+
+    internal BattleCommand BuildPredeterminedRollCommand(
+        int optionIndex,
+        PredeterminedCheckKind checkKind,
+        int targetItemIndex,
+        BattleState fallbackState = null
+    ) => _battle_session_facade?.BuildPredeterminedRollCommand(
+        optionIndex,
+        checkKind,
+        targetItemIndex,
+        fallbackState
+    );
+
+    internal BattlePreview PreviewPredeterminedRoll(
+        int optionIndex,
+        PredeterminedCheckKind checkKind,
+        int targetItemIndex,
+        BattleState fallbackState = null,
+        Func<BattleCommand, BattlePreview> fallbackPreview = null
+    ) => _battle_session_facade?.PreviewPredeterminedRoll(
+        optionIndex,
+        checkKind,
+        targetItemIndex,
+        fallbackState,
+        fallbackPreview
+    );
+
+    internal bool IsChoosingPreparedMovement() =>
+        _battle_session_facade?.IsChoosingPreparedMovement() ?? false;
+
+    internal void SyncPreparedMovementDock(
+        StringName actorId,
+        bool dockEnabled,
+        bool presentationBusy
+    ) => _battle_session_facade?.SyncPreparedMovementDock(actorId, dockEnabled, presentationBusy);
+
+    internal bool TogglePreparedMovementSelection(
+        StringName actorId,
+        bool dockEnabled,
+        bool presentationBusy
+    ) => _battle_session_facade?.TogglePreparedMovementSelection(
+        actorId,
+        dockEnabled,
+        presentationBusy
+    ) ?? false;
+
+    internal bool CancelPreparedMovementSelection() =>
+        _battle_session_facade?.CancelPreparedMovementSelection() ?? false;
+
+    internal BattlePreparedMovementHoverPreview PreviewPreparedMovementHover(
+        StringName actorId,
+        Vector2I coord,
+        int distance,
+        Func<BattleCommand, BattlePreview> fallbackPreview = null
+    ) => _battle_session_facade?.PreviewPreparedMovementHover(
+        actorId,
+        coord,
+        distance,
+        fallbackPreview
+    );
 
     internal string GetBattleSkillCastBlockMessage(
         BattleUnitState active_unit,
@@ -1696,7 +2163,7 @@ public sealed partial class GameRuntimeFacade
             int previousTu =
                 _battle_state?.timeline != null ? _battle_state.timeline.current_tu : -1;
             int tickCount = _resolve_battle_auto_tick_count(delta);
-            var batch = _battle_runtime.advance(tickCount);
+            BattleEventBatch batch = AdvanceBattleAutoTicks(tickCount);
             if (BatchHasUpdatesInternal(batch))
             {
                 BattlePresentationDelta presentationDelta =
@@ -1721,15 +2188,82 @@ public sealed partial class GameRuntimeFacade
         return PresentPendingRewardIfReady();
     }
 
+    private BattleEventBatch AdvanceBattleAutoTicks(int tickCount)
+    {
+        if (tickCount <= 0)
+            return _battle_runtime.advance(0);
+
+        if (!IsBattleInEmptyTuGap())
+            return _battle_runtime.advance(tickCount);
+
+        var combinedBatch = new BattleEventBatch();
+        for (int step = 0; step < BattleMaxEmptyTuGapFastForwardTicks; step++)
+        {
+            BattleEventBatch stepBatch = _battle_runtime.advance(1);
+            if (BatchHasUpdatesInternal(stepBatch))
+                combinedBatch.MergeFrom(stepBatch);
+            if (ShouldStopBattleAutoFastForward(stepBatch))
+                break;
+        }
+        return combinedBatch;
+    }
+
+    private bool IsBattleInEmptyTuGap()
+    {
+        if (!IsBattleActive() || _battle_state == null)
+            return false;
+        if (_battle_state.PhaseKind != BattlePhaseKind.TimelineRunning)
+            return false;
+        if (_battle_state.ModalStateKind != BattleModalStateKind.None)
+            return false;
+        BattleTimelineState timeline = _battle_state.timeline;
+        return timeline != null
+            && !timeline.frozen
+            && timeline.ready_unit_ids.Count == 0;
+    }
+
+    private bool ShouldStopBattleAutoFastForward(BattleEventBatch stepBatch)
+    {
+        if (!IsBattleActive() || _is_battle_finished() || IsBattleTimelineModalActive())
+            return true;
+        if (!IsBattleInEmptyTuGap())
+            return true;
+        if (stepBatch == null)
+            return false;
+        if (
+            stepBatch.phase_changed
+            || stepBatch.battle_ended
+            || stepBatch.modal_requested
+            || stepBatch.ActionPresentations.Count > 0
+            || stepBatch.LogLinesTyped.Count > 0
+            || stepBatch.ReportEntriesTyped.Count > 0
+            || stepBatch.ProgressionDeltaCount > 0
+            || stepBatch.ChangedCoordsTyped.Count > 0
+        )
+            return true;
+        return (stepBatch.ChangeFlags & ~BattleAutoFastForwardIgnorableFlags)
+            != BattleChangeFlags.None;
+    }
+
     private int _resolve_battle_auto_tick_count(float delta)
     {
         if (delta <= 0.0f)
             return 0;
+        int effectiveIntervalMsec = ResolveBattleAutoAdvanceTickIntervalMsec();
         _battle_auto_tick_remainder_msec += Math.Max((int)Math.Round(delta * 1000.0f), 0);
-        int tickCount = _battle_auto_tick_remainder_msec / BattleAutoAdvanceTickMsec;
+        int tickCount = _battle_auto_tick_remainder_msec / effectiveIntervalMsec;
         if (tickCount > 0)
-            _battle_auto_tick_remainder_msec -= tickCount * BattleAutoAdvanceTickMsec;
+            _battle_auto_tick_remainder_msec -= tickCount * effectiveIntervalMsec;
         return Mathf.Min(tickCount, 1);
+    }
+
+    private int ResolveBattleAutoAdvanceTickIntervalMsec()
+    {
+        float speedMultiplier = BattleAnimationTemplate.PlaybackSpeedMultiplier;
+        int baseIntervalMsec = IsBattleInEmptyTuGap()
+            ? BattleEmptyTuGapAutoAdvanceTickMsec
+            : BattleAutoAdvanceTickMsec;
+        return Math.Max(16, (int)Math.Round(baseIntervalMsec / speedMultiplier));
     }
 
     public IReadOnlyDictionary<string, object> BuildHeadlessSnapshotPlain() =>
@@ -2058,6 +2592,14 @@ public sealed partial class GameRuntimeFacade
             return;
         if (_fog_system.IsVisible(coord, _player_faction_id) && _try_open_resource_harvest_at(coord))
             return;
+        if (
+            _fog_system.IsVisible(coord, _player_faction_id)
+            && TryDescribeWorldEncounterAt(coord, out string encounterDescription)
+        )
+        {
+            UpdateStatusInternal(encounterDescription);
+            return;
+        }
         UpdateStatusInternal($"已选中格子 {FormatCoordInternal(coord)}。");
     }
 
@@ -2072,7 +2614,87 @@ public sealed partial class GameRuntimeFacade
         }
         if (_try_open_character_info_at_world_coord(coord))
             return;
+        if (TryDescribeWorldEncounterAt(coord, out string encounterDescription))
+        {
+            UpdateStatusInternal(encounterDescription);
+            return;
+        }
         UpdateStatusInternal("当前格没有可查看人物。");
+    }
+
+    private bool TryDescribeWorldEncounterAt(Vector2I coord, out string description)
+    {
+        description = "";
+        EncounterAnchorData anchor = _get_encounter_anchor_at(coord);
+        if (anchor == null || anchor.is_cleared)
+            return false;
+
+        string encounterName = string.IsNullOrWhiteSpace(anchor.display_name)
+            ? "敌对遭遇"
+            : anchor.display_name.Trim();
+        string coordText = FormatCoordInternal(coord);
+
+        if (_party_state != null)
+        {
+            GameContentCatalog catalog = GetContentCatalogTyped();
+            foreach (QuestState activeQuest in _party_state.EnumerateActiveQuestsReadOnly())
+            {
+                if (activeQuest == null || activeQuest.quest_id == "")
+                    continue;
+                QuestDefinition questDef = GetQuestDef(activeQuest.quest_id);
+                if (questDef == null)
+                    continue;
+
+                bool isBoundAnchor = QuestAcceptEncounterPlacement.IsAnchorForQuest(
+                    anchor.entity_id,
+                    questDef.QuestId
+                );
+                QuestObjectiveDefinition matchedObjective = null;
+                foreach (QuestObjectiveDefinition objective in questDef.Objectives)
+                {
+                    if (objective == null)
+                        continue;
+                    if (activeQuest.IsObjectiveComplete(objective.ObjectiveId, objective.TargetValue))
+                        continue;
+                    if (
+                        objective.ObjectiveKind == QuestObjectiveKind.EncounterSuccess
+                        && anchor.encounter_profile_id != ""
+                        && objective.TargetId == anchor.encounter_profile_id
+                    )
+                    {
+                        matchedObjective = objective;
+                        break;
+                    }
+                    if (
+                        isBoundAnchor
+                        && matchedObjective == null
+                        && objective.ObjectiveKind
+                            is QuestObjectiveKind.DefeatEnemy
+                                or QuestObjectiveKind.DefeatEnemyInSingleBattle
+                                or QuestObjectiveKind.EncounterSuccess
+                    )
+                    {
+                        matchedObjective = objective;
+                    }
+                }
+
+                if (isBoundAnchor || matchedObjective != null)
+                {
+                    string objectiveText =
+                        matchedObjective != null
+                            ? QuestDisplayTextFormatter.DescribeObjective(matchedObjective, catalog)
+                            : $"击败{encounterName}";
+                    description =
+                        $"{encounterName} {coordText} · 任务目标：{objectiveText}（《{questDef.DisplayName}》）。";
+                    return true;
+                }
+            }
+        }
+
+        description = anchor.entity_id.ToString().StartsWith("quest_", StringComparison.Ordinal)
+            ? $"{encounterName} {coordText} · 任务目标遭遇，移动到该格可迎战。"
+            : $"{encounterName} {coordText} · 敌对遭遇，移动到该格可迎战。";
+        return true;
     }
 
     private void _on_battle_cell_clicked(Vector2I coord) =>
@@ -2408,7 +3030,20 @@ public sealed partial class GameRuntimeFacade
     ) => _reward_flow_handler?.EnqueuePendingCharacterRewardsTyped(rewards);
 
     internal Func<StringName> GetEquipmentInstanceIdAllocator() =>
-        _game_session != null ? _game_session.AllocateEquipmentInstanceId : null;
+        _game_session != null ? AllocateRuntimeEquipmentInstanceId : null;
+
+    private StringName AllocateRuntimeEquipmentInstanceId()
+    {
+        if (_game_session == null)
+            return "";
+        WorldRuntimeData root = _world_map_data_context?.RootRuntimeData;
+        StringName instanceId = _game_session.AllocateEquipmentInstanceId(
+            root?.NextEquipmentInstanceSerial ?? 1
+        );
+        if (instanceId != "" && root != null)
+            root.AdvanceNextEquipmentInstanceSerial(_game_session.GetNextEquipmentInstanceSerial());
+        return instanceId;
+    }
 
     internal EquipmentTraitRollService GetEquipmentTraitRollService()
     {
@@ -2607,6 +3242,7 @@ public sealed partial class GameRuntimeFacade
         _pending_battle_generation_request.Clear();
         _pending_promotion_prompt = GameRuntimePromotionPromptContext.Empty;
         _battle_selection.ClearBattleSkillSelection(false);
+        _battle_selection.ResetForBattleEnd();
         ClearRuntimeBattleStateReference();
         _battle_auto_tick_remainder_msec = 0;
         _battle_selected_coord = new Vector2I(-1, -1);
@@ -2661,6 +3297,14 @@ public sealed partial class GameRuntimeFacade
             memberName.Length > 0
                 ? $"{memberName} 已在战斗中阵亡，本次旅程结束。"
                 : "主角已在战斗中阵亡，本次旅程结束。";
+        if (
+            _last_battle_report_summary != null
+            && !_last_battle_report_summary.IsEmpty
+            && !string.IsNullOrWhiteSpace(_last_battle_report_summary.SummaryText)
+        )
+        {
+            description = $"{description}\n\n{_last_battle_report_summary.SummaryText}";
+        }
         return new GameRuntimeGameOverContext(
             "Game Over",
             description,

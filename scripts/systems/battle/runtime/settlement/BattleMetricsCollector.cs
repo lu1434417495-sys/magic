@@ -50,13 +50,13 @@ internal sealed class BattleMetricsCollector
     private static readonly StringName TypeMove = "move";
     private static readonly StringName TypeWait = "wait";
 
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleSettlementRuntimePort> _runtimeRef;
 
-    private BattleRuntimeModule Runtime => ResolveWeakRef(_runtimeRef);
+    private IBattleSettlementRuntimePort Runtime => ResolveWeakRef(_runtimeRef);
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleSettlementRuntimePort runtime)
     {
-        _runtimeRef = runtime != null ? new WeakReference<BattleRuntimeModule>(runtime) : null;
+        _runtimeRef = runtime != null ? new WeakReference<IBattleSettlementRuntimePort>(runtime) : null;
     }
 
     internal void Dispose()
@@ -66,8 +66,8 @@ internal sealed class BattleMetricsCollector
 
     public void InitializeBattleMetrics()
     {
-        BattleRuntimeModule runtime = Runtime;
-        BattleState state = runtime?._state;
+        IBattleSettlementRuntimePort runtime = Runtime;
+        BattleState state = runtime?.GetState();
         var metrics = new BattleMetricsState
         {
             BattleId = state != null ? (state.battle_id ?? Empty).ToString() : "",
@@ -75,7 +75,7 @@ internal sealed class BattleMetricsCollector
         };
         if (runtime != null)
         {
-            runtime._battle_metrics = metrics;
+            runtime.SetBattleMetrics(metrics);
         }
         if (state == null)
         {
@@ -305,11 +305,11 @@ internal sealed class BattleMetricsCollector
         metricMap[key] = metricMap.GetValueOrDefault(key) + delta;
     }
 
-    private BattleMetricsState Metrics() => Runtime?._battle_metrics;
+    private BattleMetricsState Metrics() => Runtime?.GetBattleMetrics();
 
-    private static BattleRuntimeModule ResolveWeakRef(WeakReference<BattleRuntimeModule> weakRef)
+    private static IBattleSettlementRuntimePort ResolveWeakRef(WeakReference<IBattleSettlementRuntimePort> weakRef)
     {
-        if (weakRef == null || !weakRef.TryGetTarget(out BattleRuntimeModule target))
+        if (weakRef == null || !weakRef.TryGetTarget(out IBattleSettlementRuntimePort target))
         {
             return null;
         }

@@ -132,8 +132,7 @@ public partial class BattleDamageResolver
         }
         if (
             effectDefinition?.Power == 0
-            && _equipment_ability_damage_query
-                is IBattleEquipmentPreShieldSpellAbsorptionPort spellAbsorption
+            && _equipmentSpellAbsorptionPort is { } spellAbsorption
             && spellAbsorption.TryConsumeStoredSpellRelease(
                 sourceUnit,
                 damageContext?.SkillId ?? new StringName(""),

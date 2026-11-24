@@ -13,9 +13,9 @@ public partial class run_equipment_observation_sense_skill_regression : Lifecycl
         try
         {
             ContentSnapshot snapshot = GameSessionTestFactory.GetProcessSnapshot();
-            var binding = snapshot.EquipmentAbilityBindings.Values.Single(value => value.StealthProfiles.Any(profile =>
+            var binding = snapshot.EquipmentAbilityBindings.Values.Single(value => value.GetProfiles<EquipmentStealthProfileDefinition>().Any(profile =>
                 profile.SkillId == "equipment_blood_moon_flute_track"));
-            EquipmentStealthProfileDefinition profile = binding.StealthProfiles.Single(value => value.SkillId == "equipment_blood_moon_flute_track");
+            EquipmentStealthProfileDefinition profile = binding.GetProfiles<EquipmentStealthProfileDefinition>().Single(value => value.SkillId == "equipment_blood_moon_flute_track");
             _test.Eq(profile.Operation, EquipmentStealthOperationKind.SeeInvisible, "Production profile carries typed see-invisible operation.");
             _test.Eq(profile.DurationTu, 120, "Production tracking duration is 120 TU.");
             _test.Eq(profile.Radius, 4, "Production tracking radius is four cells.");

@@ -18,22 +18,22 @@ internal sealed class BattleNineEchoFinalHammerResolver
     private const int StunnedDurationTu = 30;
     private const int TerminalWeaponDiceMultiplier = 3;
 
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleSkillExecutionRuntimePort> _runtimeRef;
     private BattleSkillExecutionOrchestrator _owner;
 
-    private BattleRuntimeModule Runtime =>
+    private IBattleSkillExecutionRuntimePort Runtime =>
         _runtimeRef != null
-        && _runtimeRef.TryGetTarget(out BattleRuntimeModule runtime)
+        && _runtimeRef.TryGetTarget(out IBattleSkillExecutionRuntimePort runtime)
             ? runtime
             : null;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
+        IBattleSkillExecutionRuntimePort runtime,
         BattleSkillExecutionOrchestrator owner
     )
     {
         _runtimeRef =
-            runtime != null ? new WeakReference<BattleRuntimeModule>(runtime) : null;
+            runtime != null ? new WeakReference<IBattleSkillExecutionRuntimePort>(runtime) : null;
         _owner = owner;
     }
 
@@ -163,7 +163,7 @@ internal sealed class BattleNineEchoFinalHammerResolver
         string logLine
     )
     {
-        BattleSpecialSkillResolver resolver = Runtime?._special_skill_resolver;
+        BattleSpecialSkillResolver resolver = Runtime?.GetSpecialSkillResolver();
         if (resolver == null)
         {
             return;

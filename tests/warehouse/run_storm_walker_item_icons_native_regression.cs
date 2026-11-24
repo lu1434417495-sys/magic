@@ -8,29 +8,72 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
 {
     private readonly TestHarness _test = new();
 
-    private static readonly IconExpectation[] ExpectedIcons =
-    {
-        new("head", "armor_storm_walker_head", "item.storm_walker.head"),
-        new("body", "armor_storm_walker_body", "item.storm_walker.body"),
-        new("hands", "armor_storm_walker_hands", "item.storm_walker.hands"),
-        new("feet", "armor_storm_walker_feet", "item.storm_walker.feet"),
-        new("cloak", "acc_storm_walker_cloak_6", "item.storm_walker.cloak"),
-        new(
-            "necklace",
-            "acc_storm_walker_necklace_6",
-            "item.storm_walker.necklace"
-        ),
-        new("ring_1", "acc_storm_walker_ring_1_6", "item.storm_walker.ring_1"),
-        new("ring_2", "acc_storm_walker_ring_2_6", "item.storm_walker.ring_2"),
-        new(
-            "trinket",
-            "acc_storm_walker_trinket_6",
-            "item.storm_walker.trinket"
-        ),
-        new("badge", "acc_storm_walker_badge_6", "item.storm_walker.badge"),
-    };
+    private static readonly IconSet StormWalkerIconSet = new(
+        "storm_walker",
+        "storm_walker_set",
+        "Storm Walker",
+        "风暴行者",
+        new IconExpectation[]
+        {
+            new("head", "armor_storm_walker_head", "item.storm_walker.head"),
+            new("body", "armor_storm_walker_body", "item.storm_walker.body"),
+            new("hands", "armor_storm_walker_hands", "item.storm_walker.hands"),
+            new("feet", "armor_storm_walker_feet", "item.storm_walker.feet"),
+            new("cloak", "acc_storm_walker_cloak_6", "item.storm_walker.cloak"),
+            new(
+                "necklace",
+                "acc_storm_walker_necklace_6",
+                "item.storm_walker.necklace"
+            ),
+            new("ring_1", "acc_storm_walker_ring_1_6", "item.storm_walker.ring_1"),
+            new("ring_2", "acc_storm_walker_ring_2_6", "item.storm_walker.ring_2"),
+            new(
+                "trinket",
+                "acc_storm_walker_trinket_6",
+                "item.storm_walker.trinket"
+            ),
+            new("badge", "acc_storm_walker_badge_6", "item.storm_walker.badge"),
+        }
+    );
+
+    private static readonly IconSet ThunderGodIconSet = new(
+        "thunder_god",
+        "thunder_god_set",
+        "Thunder God",
+        "雷神之锤",
+        new IconExpectation[]
+        {
+            new("head", "armor_thunder_god_head", "item.thunder_god.head"),
+            new("body", "armor_thunder_god_body", "item.thunder_god.body"),
+            new("hands", "armor_thunder_god_hands", "item.thunder_god.hands"),
+            new("feet", "armor_thunder_god_feet", "item.thunder_god.feet"),
+            new("cloak", "acc_thunder_god_cloak", "item.thunder_god.cloak"),
+            new("necklace", "acc_thunder_god_necklace", "item.thunder_god.necklace"),
+            new("ring_1", "acc_thunder_god_ring_1", "item.thunder_god.ring_1"),
+            new("ring_2", "acc_thunder_god_ring_2", "item.thunder_god.ring_2"),
+            new("trinket", "acc_thunder_god_trinket", "item.thunder_god.trinket"),
+            new("badge", "acc_thunder_god_badge", "item.thunder_god.badge"),
+        }
+    );
+
+    private IconSet _iconSet = StormWalkerIconSet;
+
+    private IconExpectation[] ExpectedIcons => _iconSet.ExpectedIcons;
 
     public override void _Initialize() => RunAfterProcessStartup(Run);
+
+    private static IconSet ResolveIconSet()
+    {
+        string[] arguments = OS.GetCmdlineUserArgs();
+        if (arguments.Length == 0)
+            return StormWalkerIconSet;
+        if (arguments.Length == 1 && arguments[0] == "thunder_god")
+            return ThunderGodIconSet;
+
+        throw new InvalidOperationException(
+            "Expected no user arguments for Storm Walker, or '-- thunder_god' for Thunder God."
+        );
+    }
 
     private async void Run()
     {
@@ -38,6 +81,7 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
         Control overview = null;
         try
         {
+            _iconSet = ResolveIconSet();
             Root.ContentScaleSize = new Vector2I(1280, 720);
             Root.Size = new Vector2I(1280, 720);
 
@@ -54,8 +98,8 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
 
             window.ShowWarehouse(windowData);
             await Frames();
-            _test.True(window.Visible, "风暴行者十件装备应进入正式共享仓库窗口。 ");
-            _test.Eq(window.stack_list.ItemCount, ExpectedIcons.Length, "仓库应逐项列出风暴行者十件装备。 ");
+            _test.True(window.Visible, $"{_iconSet.ChineseName}十件装备应进入正式共享仓库窗口。");
+            _test.Eq(window.OccupiedSlotCount, ExpectedIcons.Length, $"仓库应逐项列出{_iconSet.ChineseName}十件装备。");
 
             var presentedTextures = new List<Texture2D>(ExpectedIcons.Length);
             var textureInstanceIds = new HashSet<ulong>();
@@ -65,59 +109,84 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
                 ItemDefinition definition = definitions[index];
                 await SelectWarehouseEntry(window, index);
 
-                Texture2D presented = window.item_icon.Texture;
+                PartyWarehouseSlotTile tile = window.GetSlotTileForEntry(index);
+                Texture2D tilePresented = tile?.IconTexture;
+                Texture2D previewPresented = window.item_icon.Texture;
+                Texture2D tooltipPresented = window.hover_tooltip.IconRect.Texture;
                 Texture2D canonical = EngineAssetAccess.ResolveContentAssetBorrowed<Texture2D>(
                     window,
                     expected.IconAssetId
                 );
-                _test.True(presented != null, $"{definition.DisplayName} 的正式仓库详情应显示图标。 ");
+                _test.True(tile != null && tilePresented != null, $"{definition.DisplayName} 的正式方格槽位应显示图标。 ");
+                _test.True(previewPresented != null, $"{definition.DisplayName} 的底部选中预览应显示图标。 ");
+                _test.True(
+                    window.hover_tooltip.Visible && tooltipPresented != null,
+                    $"{definition.DisplayName} 的悬停提示卡应可见并显示图标。 "
+                );
                 _test.True(canonical != null, $"{expected.IconAssetId} 应解析为正式 Texture2D。 ");
                 _test.Eq(
-                    presented?.GetInstanceId() ?? 0UL,
+                    tilePresented?.GetInstanceId() ?? 0UL,
                     canonical?.GetInstanceId() ?? 0UL,
-                    $"{definition.DisplayName} 的仓库详情应消费其 canonical 图标 ID。"
+                    $"{definition.DisplayName} 的方格槽位应消费其 canonical 图标 ID。"
+                );
+                _test.Eq(
+                    tooltipPresented?.GetInstanceId() ?? 0UL,
+                    canonical?.GetInstanceId() ?? 0UL,
+                    $"{definition.DisplayName} 的悬停提示卡应消费其 canonical 图标 ID。"
+                );
+                _test.Eq(
+                    previewPresented?.GetInstanceId() ?? 0UL,
+                    canonical?.GetInstanceId() ?? 0UL,
+                    $"{definition.DisplayName} 的底部选中预览应消费其 canonical 图标 ID。"
                 );
                 _test.Eq(
                     canonical?.ResourcePath ?? "",
-                    expected.ResourcePath,
-                    $"{expected.IconAssetId} 应指向风暴行者套装的正式贴图路径。"
+                    GetResourcePath(expected),
+                    $"{expected.IconAssetId} 应指向{_iconSet.ChineseName}套装的正式贴图路径。"
+                );
+                _test.Eq(
+                    window.hover_tooltip.TitleLabel.Text,
+                    definition.DisplayName,
+                    $"悬停索引 {index} 后提示卡标题应对应 {definition.DisplayName}。"
                 );
                 _test.True(
-                    window.details_label.Text.Contains(definition.DisplayName, StringComparison.Ordinal),
-                    $"选择索引 {index} 后仓库详情应对应 {definition.DisplayName}。"
+                    tile != null
+                        && Mathf.IsEqualApprox(tile.Size.X, PartyWarehouseSlotTile.TileSize)
+                        && Mathf.IsEqualApprox(tile.Size.Y, PartyWarehouseSlotTile.TileSize),
+                    $"{definition.DisplayName} 的方格槽位应为 {PartyWarehouseSlotTile.TileSize}x{PartyWarehouseSlotTile.TileSize} 正方形，实际 {tile?.Size}。"
+                );
+                Control tooltipIconFrame = window.hover_tooltip.IconFrame;
+                _test.True(
+                    tooltipIconFrame != null && tooltipIconFrame.Visible,
+                    $"{definition.DisplayName} 的悬停提示卡 64x64 图标框应可见。"
                 );
                 _test.True(
-                    window.item_icon.GetParent<Control>().Visible,
-                    $"{definition.DisplayName} 的 96x96 图标框应可见。"
-                );
-                Control iconFrame = window.item_icon.GetParent<Control>();
-                _test.True(
-                    Mathf.IsEqualApprox(iconFrame.Size.X, 96.0f)
-                        && Mathf.IsEqualApprox(iconFrame.Size.Y, 96.0f),
-                    $"{definition.DisplayName} 的正式详情图标外框应为 96x96，实际 {iconFrame.Size}。"
+                    tooltipIconFrame != null
+                        && Mathf.IsEqualApprox(tooltipIconFrame.Size.X, 64.0f)
+                        && Mathf.IsEqualApprox(tooltipIconFrame.Size.Y, 64.0f),
+                    $"{definition.DisplayName} 的悬停提示卡图标外框应为 64x64，实际 {tooltipIconFrame?.Size}。"
                 );
                 _test.True(
-                    Mathf.IsEqualApprox(window.item_icon.Size.X, 94.0f)
-                        && Mathf.IsEqualApprox(window.item_icon.Size.Y, 94.0f)
-                        && iconFrame.GetGlobalRect().Encloses(window.item_icon.GetGlobalRect()),
-                    $"{definition.DisplayName} 的贴图应填满扣除四边1px边框后的94x94内容区，实际 {window.item_icon.Size}。"
+                    tooltipIconFrame != null
+                        && tooltipIconFrame.GetGlobalRect().Encloses(window.hover_tooltip.IconRect.GetGlobalRect()),
+                    $"{definition.DisplayName} 的提示卡贴图应完整位于 64x64 图标框内。"
                 );
                 _test.True(
-                    presented != null && presented.GetWidth() > 0 && presented.GetHeight() > 0,
+                    tilePresented != null && tilePresented.GetWidth() > 0 && tilePresented.GetHeight() > 0,
                     $"{definition.DisplayName} 的正式贴图必须包含有效像素尺寸。"
                 );
 
-                if (presented != null)
+                if (tilePresented != null)
                 {
-                    presentedTextures.Add(presented);
-                    textureInstanceIds.Add(presented.GetInstanceId());
+                    presentedTextures.Add(tilePresented);
+                    textureInstanceIds.Add(tilePresented.GetInstanceId());
                 }
 
                 if (!string.IsNullOrEmpty(captureDirectory))
                 {
                     await Capture(
                         captureDirectory,
-                        $"storm_walker_{expected.Slot}_warehouse_detail_1280x720.png"
+                        $"{_iconSet.CapturePrefix}_{expected.Slot}_warehouse_detail_1280x720.png"
                     );
                 }
             }
@@ -125,7 +194,7 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
             _test.Eq(
                 textureInstanceIds.Count,
                 ExpectedIcons.Length,
-                "风暴行者十件装备应解析为十张不同的 canonical Texture2D，而不是复用默认图标。"
+                $"{_iconSet.ChineseName}十件装备应解析为十张不同的 canonical Texture2D。"
             );
 
             if (!string.IsNullOrEmpty(captureDirectory))
@@ -137,7 +206,7 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
                 await Frames();
                 await Capture(
                     captureDirectory,
-                    "storm_walker_item_icons_96_64_overview_1280x720.png"
+                    $"{_iconSet.CapturePrefix}_item_icons_96_64_overview_1280x720.png"
                 );
             }
         }
@@ -154,7 +223,7 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
                 window.QueueFree();
             }
             await ToSignal(this, SceneTree.SignalName.ProcessFrame);
-            RequestTestExit(_test.Finish("Storm Walker item icons native regression"));
+            RequestTestExit(_test.Finish($"{_iconSet.DisplayName} item icons native regression"));
         }
     }
 
@@ -172,7 +241,7 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
             _test.Eq(
                 definition.IconAssetId,
                 expected.IconAssetId.ToString(),
-                $"{expected.ItemId} 应绑定独立的风暴行者图标 ID。"
+                $"{expected.ItemId} 应绑定独立的{_iconSet.ChineseName}图标 ID。"
             );
             _test.True(
                 definition.IconAssetId != EngineAssetIds.DefaultItemIcon,
@@ -180,15 +249,18 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
             );
             _test.True(
                 iconIds.Add(new StringName(definition.IconAssetId)),
-                $"{definition.IconAssetId} 不得被风暴行者套装其他部件重复使用。"
+                $"{definition.IconAssetId} 不得被{_iconSet.ChineseName}套装其他部件重复使用。"
             );
             result.Add(definition);
         }
-        _test.Eq(result.Count, ExpectedIcons.Length, "应从正式快照解析全部十件风暴行者装备。 ");
+        _test.Eq(result.Count, ExpectedIcons.Length, $"应从正式快照解析全部十件{_iconSet.ChineseName}装备。");
         return result;
     }
 
-    private static WarehouseWindowData BuildWindowData(
+    private string GetResourcePath(IconExpectation expected) =>
+        $"res://assets/main/items/{_iconSet.AssetDirectory}/{expected.Slot}.png";
+
+    private WarehouseWindowData BuildWindowData(
         IReadOnlyList<ItemDefinition> definitions
     )
     {
@@ -212,7 +284,7 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
                     GrantedSkillId = "",
                     GrantedSkillName = "",
                     StorageMode = "instance",
-                    InstanceId = $"test_storm_walker_icon_{ExpectedIcons[index].Slot}",
+                    InstanceId = $"test_{_iconSet.CapturePrefix}_icon_{ExpectedIcons[index].Slot}",
                     Rarity = 4,
                     CurrentDurability = 200,
                     HasEquipmentInstance = true,
@@ -221,7 +293,7 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
         }
 
         return new WarehouseWindowData(
-            "风暴行者套装图标验收",
+            $"{_iconSet.ChineseName}套装图标验收",
             "正式 ContentSnapshot · PartyWarehouseWindow",
             "十件装备 · 逐项检查 96x96 详情图标",
             "只读视觉验收，不写入玩家仓库",
@@ -231,7 +303,7 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
                 entries.Count,
                 0,
                 false,
-                "风暴行者图标验收",
+                $"{_iconSet.ChineseName}图标验收",
                 "",
                 Array.Empty<WarehouseTargetMemberSnapshot>(),
                 entries
@@ -241,12 +313,12 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
 
     private async Task SelectWarehouseEntry(PartyWarehouseWindow window, int index)
     {
-        window.stack_list.Select(index);
-        window.stack_list.EmitSignal(ItemList.SignalName.ItemSelected, index);
+        window.SelectEntry(index);
+        window.HoverEntry(index);
         await Frames(3);
     }
 
-    private static Control BuildOverview(
+    private Control BuildOverview(
         IReadOnlyList<ItemDefinition> definitions,
         IReadOnlyList<Texture2D> textures
     )
@@ -270,7 +342,7 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
 
         var title = new Label
         {
-            Text = "风暴行者十件套 · 正式仓库绑定图标 96 / 64 可读性总览",
+            Text = $"{_iconSet.ChineseName}十件套 · 正式仓库绑定图标 96 / 64 可读性总览",
             HorizontalAlignment = HorizontalAlignment.Center,
         };
         title.AddThemeFontSizeOverride("font_size", 24);
@@ -384,7 +456,7 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using Image image = Root.GetTexture().GetImage();
         string path = Path.Combine(directory, fileName);
-        _test.Eq(image.SavePng(path), Error.Ok, $"保存风暴行者装备图标原生截图 {fileName}。 ");
+        _test.Eq(image.SavePng(path), Error.Ok, $"保存{_iconSet.ChineseName}装备图标原生截图 {fileName}。");
         ConsoleProcessOutput.WriteStandard($"STORM_WALKER_ITEM_ICON_CAPTURE={path}");
     }
 
@@ -394,13 +466,13 @@ public partial class run_storm_walker_item_icons_native_regression : LifecycleTe
             await ToSignal(this, SceneTree.SignalName.ProcessFrame);
     }
 
-    private sealed record IconExpectation(
-        string Slot,
-        StringName ItemId,
-        StringName IconAssetId
-    )
-    {
-        internal string ResourcePath =>
-            $"res://assets/main/items/storm_walker_set/{Slot}.png";
-    }
+    private sealed record IconSet(
+        string CapturePrefix,
+        string AssetDirectory,
+        string DisplayName,
+        string ChineseName,
+        IconExpectation[] ExpectedIcons
+    );
+
+    private sealed record IconExpectation(string Slot, StringName ItemId, StringName IconAssetId);
 }

@@ -1,0 +1,343 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_jungle_panther",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_panther_claw",
+      "icon_id": "basic_attack",
+      "display_name": "豹爪击",
+      "description": "消耗1 AP，对相邻敌人进行近战命中检定，命中造成1D6斩击伤害；每日三次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "jungle_panther_set",
+        "damage",
+        "melee"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_panther_claw",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 1,
+        "ap_cost": 1,
+        "requires_los": true,
+        "attack_resolution_mode": "auto",
+        "attack_delivery_kind": "melee_weapon",
+        "delivery_categories": [
+          "equipment",
+          "jungle_panther_set",
+          "damage",
+          "melee"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_slash",
+            "damage_tags": [
+              "physical_slash"
+            ],
+            "dice_count": 1,
+            "dice_sides": 6,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_panther_roar",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "豹吼",
+      "description": "消耗2 AP，使3格锥形内其他生物进行DC14意志豁免，失败恐惧60 TU；每日一次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "jungle_panther_set",
+        "control",
+        "area"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "消耗2 AP，3格锥形内其他生物进行DC14意志豁免，失败恐惧60 TU。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_panther_roar",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "target_selection_mode": "single_coord",
+        "range_value": 3,
+        "area_pattern": "cone",
+        "area_value": 3,
+        "area_origin_mode": "caster",
+        "area_direction_mode": "target_vector",
+        "ap_cost": 2,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "jungle_panther_set",
+          "control",
+          "area"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "frightened",
+            "duration_tu": 60,
+            "effect_target_team_filter": "any",
+            "save_dc": 14,
+            "save_ability": "willpower",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true,
+            "save_tag": "frightened"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_panther_chain_hunt",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "猎豹连猎",
+      "description": "每战一次消耗1 AP进入240 TU形态，扑击升级为3/4/4/5D6加非负敏捷；可追击至多两个不同目标。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "jungle_panther_set",
+        "gear_set",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_panther_chain_hunt",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "jungle_panther_set",
+          "gear_set",
+          "self"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "1": {
+          "details": "每战一次消耗1 AP进入240 TU形态，扑击升级为3/4/4/5D6加非负敏捷；可追击至多两个不同目标。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_panther_sidestep",
+      "icon_id": "basic_attack",
+      "display_name": "掠影回身",
+      "description": "命中后移动至多2格。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "jungle_panther_set",
+        "gear_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "命中后移动至多2格。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_panther_sidestep",
+        "target_mode": "ground",
+        "target_team_filter": "ally",
+        "target_selection_mode": "single_coord",
+        "range_value": 2,
+        "ap_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "jungle_panther_set",
+          "gear_set"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_panther_followup",
+      "icon_id": "basic_attack",
+      "display_name": "猎豹追击",
+      "description": "移动至多2格，使用当前近战武器攻击一个不同目标。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "jungle_panther_set",
+        "gear_set",
+        "melee"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "移动至多2格，使用当前近战武器攻击一个不同目标。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_panther_followup",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 2,
+        "weapon_range_policy": "current_weapon_plus_configured",
+        "ap_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "auto",
+        "attack_delivery_kind": "melee_weapon",
+        "delivery_categories": [
+          "equipment",
+          "jungle_panther_set",
+          "gear_set",
+          "melee"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "add_weapon_dice": true,
+            "use_weapon_physical_damage_tag": true,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_panther_summon",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "召唤豹灵",
+      "description": "消耗2 AP，每日一次；在身边2格内合法空格召唤一只豹灵，持续300 TU。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "jungle_panther_set",
+        "summon"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_panther_summon",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "jungle_panther_set",
+          "summon"
+        ],
+        "effect_defs": []
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{details}",
+      "level_description_configs": {
+        "1": {
+          "details": "消耗2 AP，每日一次；在身边2格内合法空格召唤一只豹灵，持续300 TU。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_panther_tail",
+      "icon_id": "basic_attack",
+      "display_name": "豹尾击",
+      "description": "消耗1 AP，对相邻敌人进行近战命中检定，命中造成1D6钝击伤害并使目标进行DC14敏捷豁免，失败定身60 TU；每日三次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "jungle_panther_set",
+        "damage",
+        "melee"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_panther_tail",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 1,
+        "ap_cost": 1,
+        "requires_los": true,
+        "attack_resolution_mode": "auto",
+        "attack_delivery_kind": "melee_weapon",
+        "delivery_categories": [
+          "equipment",
+          "jungle_panther_set",
+          "damage",
+          "melee"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_blunt",
+            "damage_tags": [
+              "physical_blunt"
+            ],
+            "dice_count": 1,
+            "dice_sides": 6,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

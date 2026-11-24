@@ -15,11 +15,11 @@ caption 114 ArcaneCataclysmResultpreview_target_3 "−30" Details="力场 · 奥
 stage 122 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens e21fee9d f9f39514 d987485c b2a2b085 5c823850 3daccefa 88b36ef6 020436f1
+hash tokens 69d779be 5720d13a eed709f3 67add22b 936fa041 768e3dda 29239595 71f0b886
 hash effects 0285a06b b182c484 fb2400f3 202d1a44 c12b4104 1bb8f012 4939df79 04fb2a24
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 53d33db9 52ff5480 91b9d91a bbf07ac4 dabf253f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e6832c71 b9b85861 55515a38 1d27a2af 94be15ab
 hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
-final 47568d13
+final 51ecfa39
 case save
 player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 114 ArcaneCataclysmResultpreview_target_3 "−15" Details="力场 · 豁
 stage 122 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens e21fee9d f9f39514 d987485c b2931e0c 8a0f51ec a7d40d8f 771b70cd 3b1da464
+hash tokens 69d779be 5720d13a eed709f3 3379472a 78a79212 682617e8 63497bc5 d16737c0
 hash effects 0285a06b b182c484 fb2400f3 202d1a44 c12b4104 1bb8f012 4939df79 04fb2a24
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 afe1c425 24092be8 d4681ddc 4ea9b626 a8d94008
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ab0f4b1d 48d4dbac 239279d8 5de93cd4 9fdfccf9
 hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
-final 085dd146
+final 95738239
 case shield
 player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 114 ArcaneCataclysmResultpreview_target_3 "护盾 −30" Details="力场
 stage 122 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens e21fee9d f9f39514 d987485c f9c193cd 8f9cdd98 6ec248c4 982ef428 1bce7a10
+hash tokens cfd03e53 e7df1e5d 12538791 17e579fb 61a08387 79bf0881 4dfeeeba 41d13248
 hash effects 0285a06b b182c484 fb2400f3 202d1a44 c12b4104 1bb8f012 4939df79 04fb2a24
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 3bcf5760 e4e04744 9a978140 c7f9dba7 306718d7
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f87cbe15 d1313b1e 11995739 906d7dfe d414c5d5
 hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
-final e9bfc009
+final d74e1c87
 case kill
 player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 114 ArcaneCataclysmResultpreview_target_3 "−18" Details="力场"
 stage 122 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens 57ef576e 0547b37e ac5e231c 1c9bc3a7 e3905686 1efde86d bfb1cb41 9a549770
+hash tokens 1db8fa66 193d5207 45126418 51ac9119 e3217481 986c6478 e0dfcb92 8a8e77ba
 hash effects 0285a06b b182c484 fb2400f3 202d1a44 c12b4104 1bb8f012 4939df79 04fb2a24
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 42db5e39 871aa084 e61c3508 81a26861 5ba2e591
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9cea1d81 82aedd32 8d23dc08 97e813ad 748dbe96
 hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 114 ArcaneCataclysmBarrierpreview_barrier "阻断"
 stage 122 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens e21fee9d f9f39514 d987485c e6ac4ef4 a494b9d1 6ec248c4 982ef428 1bce7a10
+hash tokens 69d779be 5720d13a eed709f3 64211624 944d4cb5 dc153669 bfe46bf6 10e4a717
 hash effects 5c48f8f1 857a0608 b79aa11a 71cc3c25 3871b4eb 4c518bd9 3db81fdf 2ab76e7c
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ac365aa4 698294cc 11718f8b 5b515250 700333b8
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4c640a8f 3ad931f4 0a5a4556 bc2f541e 725c1224
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 93920784
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=0.8400
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 72 ArcaneCataclysm Fizzle -6.000 0.900
 stage 72 Strike
 stage 101 None
 end 101 finished=True
-hash tokens e21fee9d f9f39514 d987485c 4cdff7dc
+hash tokens 69d779be 5720d13a eed709f3 fa1b0508
 hash effects e89b5f30 1da197c9 658a9e08 d3512ea8
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 6f6e354e
-final e9bfc009
+final 036051f8
 case north_height
 player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 114 ArcaneCataclysmResultpreview_target_1 "−30" Details="力场 · 奥
 stage 122 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens dd878f14 ec99fde7 f04e2ba4 26d67f17 3a3493f6 eaafd986 86c5a08f 30275c70
+hash tokens 297e2d9f ba249ffb dc9b8551 07795ef1 a0f07fe6 c9d9cdb7 f1495e3d 8ccf1a39
 hash effects c2606b85 82f4121c fce4c980 3062a985 1a47e4c9 45683380 1e6290d6 e89c77f6
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e14b0f52 93019276 b00ab6a8 143a7074 64c3991d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4b9b6b14 16c1fb3c e0cc5e78 5e3c2e8a 4b81fb00
 hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleArcaneCataclysmPresentationPlayer ContactTime=0.9312 DurationSeconds=1.9312
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 114 ArcaneCataclysmResultpreview_target_3 "−30" Details="力场 · 奥
 stage 122 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens b8f34c48 220e01f1 33ccbe09 7f830014 098a38d6 e20b9a22 f03fb59c e4a86ecf
+hash tokens a7f71a4d 349ba9b5 53c7ab83 11805cdf f535a130 29380ad7 9dfc023f 11988433
 hash effects c6dcdcdd 5a81cf70 13165537 b0c32d8a cde60b72 c4bb0eb3 79018b7b c1d35940
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 53d33db9 52ff5480 91b9d91a bbf07ac4 dabf253f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e6832c71 b9b85861 55515a38 1d27a2af 94be15ab
 hash camera bfefe986 bfefe986 bfefe986 29a6de41 a7972760 bfefe986 bfefe986 93920784
-final 868f243f
+final 1bd97cc4

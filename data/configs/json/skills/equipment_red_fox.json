@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_red_fox",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_red_fox_step",
+      "icon_id": "weapon_axe_lunareclipse_eclipse_shadowstep",
+      "display_name": "狐影步",
+      "description": "1 AP，每战2次，传送至3格内可见合法空位。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "red_fox_set",
+        "gear_set",
+        "mobility",
+        "stealth"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_red_fox_step",
+        "target_mode": "ground",
+        "target_team_filter": "ally",
+        "range_value": 3,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "cooldown_tu": 60,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "forced_move_mode": "blink",
+            "forced_move_distance": 4
+          }
+        ],
+        "requires_los": true,
+        "mastery_trigger_mode": "effect_applied",
+        "delivery_categories": [
+          "equipment",
+          "red_fox_set",
+          "gear_set",
+          "mobility"
+        ],
+        "target_selection_mode": "single_coord"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_red_fox_veil",
+      "icon_id": "mage_blur",
+      "display_name": "狐隐",
+      "description": "1 AP，每战一次获得隐形60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "red_fox_set",
+        "gear_set",
+        "invisibility",
+        "self"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_red_fox_veil",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "cooldown_tu": 120,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "red_fox_set",
+          "gear_set",
+          "invisibility",
+          "self"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

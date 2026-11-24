@@ -458,6 +458,14 @@ public class ProfessionContentRegistry : System.IDisposable
             errors.Add(
                 $"Profession {professionId} uses unsupported selection_role {tagRule.SelectionRole} in {contextLabel}."
             );
+        if (tagRule.LearnSourceFilterKind == TagRequirementLearnSourceFilter.Unknown)
+            errors.Add($"Profession {professionId} uses unsupported learn_source_filter {tagRule.LearnSourceFilter} in {contextLabel}.");
+        if (tagRule.MinSkillLevel < 0)
+            errors.Add($"Profession {professionId} min_skill_level must be non-negative in {contextLabel}.");
+        if (tagRule.RequirePreviousProfessionPromotion
+            && (tagRule.SkillStateKind != TagRequirementSkillState.CoreMax
+                || tagRule.SelectionRoleKind != TagRequirementSelectionRole.AssignedCore))
+            errors.Add($"Profession {professionId} previous promotion requires assigned core_max in {contextLabel}.");
     }
 
     private static void AppendProfessionGateErrors(

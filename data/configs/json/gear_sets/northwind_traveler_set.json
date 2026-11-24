@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "northwind_traveler_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "northwind_traveler_set",
+      "display_name": "无尽之路·北风长歌",
+      "description": "世界唯一十件轻装机动支援套装；2/3/6/9/10件阈值。",
+      "member_item_ids": [
+        "armor_northwind_traveler_head",
+        "armor_northwind_traveler_body",
+        "armor_northwind_traveler_hands",
+        "armor_northwind_traveler_feet",
+        "acc_northwind_traveler_cloak",
+        "acc_northwind_traveler_necklace",
+        "acc_northwind_traveler_ring_1",
+        "acc_northwind_traveler_ring_2",
+        "acc_northwind_traveler_trinket",
+        "acc_northwind_traveler_badge"
+      ],
+      "usage_anchor_item_id": "acc_northwind_traveler_badge",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "northwind_2",
+          "required_piece_count": 2,
+          "display_name": "顺风之路",
+          "description": "同组移动容量+2；忽略泥地、雪地和浅水的基础移动加耗。",
+          "granted_trait_ids": [
+            "gear_set.northwind_traveler.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "northwind_3",
+          "required_piece_count": 3,
+          "display_name": "行者脱缚",
+          "description": "1 AP主动解除自身束缚、钉固和缓慢的可净化贡献，每战2次。",
+          "granted_trait_ids": [
+            "gear_set.northwind_traveler.3.bonus"
+          ]
+        },
+        {
+          "threshold_id": "northwind_6",
+          "required_piece_count": 6,
+          "display_name": "余风续步",
+          "description": "1 AP选择敌人和远离它的正交方向，沿直线撤步至多3格，每战2次。",
+          "granted_trait_ids": [
+            "gear_set.northwind_traveler.6.bonus"
+          ]
+        },
+        {
+          "threshold_id": "northwind_9",
+          "required_piece_count": 9,
+          "display_name": "北风闪步",
+          "description": "1 AP主动传送至3格内合法可见空格，每战2次。",
+          "granted_trait_ids": [
+            "gear_set.northwind_traveler.9.bonus"
+          ]
+        },
+        {
+          "threshold_id": "northwind_10",
+          "required_piece_count": 10,
+          "display_name": "自由之风",
+          "description": "2 AP每日1次，自己及2格内友方解除移动控制并获得240 TU自由之风：额外移动容量+1、移动控制及借机免疫。",
+          "granted_trait_ids": [
+            "gear_set.northwind_traveler.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_northwind_traveler_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

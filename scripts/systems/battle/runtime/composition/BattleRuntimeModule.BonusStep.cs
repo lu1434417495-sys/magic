@@ -31,7 +31,7 @@ public sealed partial class BattleRuntimeModule
             && f.Origin?.OriginKind == "player_command" && f.SegmentRole == BattleAttackSegmentRole.Primary);
         if (!hit.ActionId.IsValid) return;
         var selected = _equipment_ability_runtime_service.CollectActiveBindings(actor)
-            .SelectMany(active => active.Binding.StealthProfiles
+            .SelectMany(active => active.Binding.GetProfiles<EquipmentStealthProfileDefinition>()
                 .Where(p => p.Operation == EquipmentStealthOperationKind.BonusStep && p.BonusStep != null
                     && (p.RequiredStatusId == "" || actor.HasStatusEffect(p.RequiredStatusId)))
                 .Select(p => (active, profile: p)))
@@ -69,7 +69,7 @@ public sealed partial class BattleRuntimeModule
         actor?.IsAlive() == true && _equipment_ability_runtime_service.CollectActiveBindings(actor).Any(active =>
                 active.Source.SourceEquipmentInstanceId == opportunity.AnchorInstanceId
                 && BattleEquipmentAbilityRuntimeService.ChargeSourceKey(active) == opportunity.SourceKey
-                && active.Binding.StealthProfiles.Any(p => p.Operation == EquipmentStealthOperationKind.BonusStep
+                && active.Binding.GetProfiles<EquipmentStealthProfileDefinition>().Any(p => p.Operation == EquipmentStealthOperationKind.BonusStep
                     && p.UsageGroupId == opportunity.UsageGroupId
                     && (p.RequiredStatusId == "" || actor.HasStatusEffect(p.RequiredStatusId))));
 

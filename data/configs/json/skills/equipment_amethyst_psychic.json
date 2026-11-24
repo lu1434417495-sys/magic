@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_amethyst_psychic",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_amethyst_psychic_mind_spike",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "思维尖刺",
+      "description": "1 AP，每战1次。4格内一名可见敌人承受2D8心灵伤害，智力施术的意志豁免成功减半。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "amethyst_psychic_set",
+        "gear_set",
+        "damage",
+        "control",
+        "psychic",
+        "mental_attack",
+        "magic"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每战1次。4格内一名可见敌人承受2D8心灵伤害，智力施术的意志豁免成功减半。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_amethyst_psychic_mind_spike",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "amethyst_psychic_set",
+          "gear_set",
+          "damage",
+          "control",
+          "psychic",
+          "mental_attack"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "psychic",
+            "damage_tags": [
+              "psychic"
+            ],
+            "effect_categories": [
+              "psychic",
+              "mental_attack"
+            ],
+            "dice_count": 2,
+            "dice_sides": 8,
+            "duration_tu": 0,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_dc_bonus": 0,
+            "save_ability": "willpower",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_amethyst_psychic_mental_break",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "心灵破壁",
+      "description": "2 AP，每世界日1次。6格内一名可见敌人承受4D10心灵伤害；智力施术的意志豁免成功减半且不恐惧，失败恐惧120 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "amethyst_psychic_set",
+        "damage",
+        "control",
+        "psychic",
+        "mental_attack",
+        "magic"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每世界日1次。6格内一名可见敌人承受4D10心灵伤害；智力施术的意志豁免成功减半且不恐惧，失败恐惧120 TU。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_amethyst_psychic_mental_break",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 6,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "amethyst_psychic_set",
+          "damage",
+          "control",
+          "psychic",
+          "mental_attack"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "psychic",
+            "damage_tags": [
+              "psychic"
+            ],
+            "effect_categories": [
+              "psychic",
+              "mental_attack"
+            ],
+            "dice_count": 4,
+            "dice_sides": 10,
+            "duration_tu": 120,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_dc_bonus": 0,
+            "save_ability": "willpower",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "save_failure_status_id": "frightened"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

@@ -9,7 +9,8 @@
       "tags": [
         "warrior",
         "melee",
-        "dot"
+        "dot",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_rip_and_tear",
@@ -58,7 +59,8 @@
         "warrior",
         "melee",
         "output",
-        "dot"
+        "dot",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_rip_slash",
@@ -965,7 +967,8 @@
         "warrior",
         "melee",
         "mobility",
-        "output"
+        "output",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_shadow_rope_step",
@@ -1027,7 +1030,8 @@
         "warrior",
         "melee",
         "output",
-        "control"
+        "control",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_shadow_sever",
@@ -1534,7 +1538,9 @@
         "melee",
         "heal",
         "defense",
-        "team"
+        "team",
+        "paladin",
+        "priest"
       ],
       "combat_profile": {
         "skill_id": "warrior_shelter_afterglow",
@@ -1586,7 +1592,9 @@
         "melee",
         "heal",
         "defense",
-        "team"
+        "team",
+        "paladin",
+        "priest"
       ],
       "combat_profile": {
         "skill_id": "warrior_shelter_light",

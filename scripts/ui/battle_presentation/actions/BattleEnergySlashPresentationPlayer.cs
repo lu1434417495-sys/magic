@@ -23,7 +23,7 @@ internal sealed class BattleEnergySlashPresentationPlayer : IBattleActionPresent
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied { get; private set; }
-    internal double DurationSeconds => _endAt;
+    public double DurationSeconds => _endAt;
     internal Vector2 ReleasePoint => _release;
 
     internal BattleEnergySlashPresentationPlayer(IBattlePresentationStage stage, BattleEnergySlashPresentation fact,

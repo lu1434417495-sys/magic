@@ -14,7 +14,8 @@ internal sealed class BattleBoardCellSnapshot
         StringName baseTerrain,
         IEnumerable<StringName> propIds,
         IEnumerable<StringName> terrainOverlayIds,
-        BattleLocalIlluminationResult localIllumination = default
+        BattleLocalIlluminationResult localIllumination = default,
+        BattleIlluminationKind illuminationKind = BattleIlluminationKind.Unknown
     )
     {
         Coord = coord;
@@ -25,6 +26,7 @@ internal sealed class BattleBoardCellSnapshot
             terrainOverlayIds ?? Array.Empty<StringName>()
         ).AsReadOnly();
         LocalIllumination = localIllumination;
+        IlluminationKind = illuminationKind;
     }
 
     internal Vector2I Coord { get; }
@@ -33,6 +35,7 @@ internal sealed class BattleBoardCellSnapshot
     internal IReadOnlyList<StringName> PropIds => _propIds;
     internal IReadOnlyList<StringName> TerrainOverlayIds => _terrainOverlayIds;
     internal BattleLocalIlluminationResult LocalIllumination { get; }
+    internal BattleIlluminationKind IlluminationKind { get; }
 }
 
 internal sealed class BattleBoardEdgeSnapshot
@@ -94,7 +97,10 @@ internal sealed class BattleBoardUnitSnapshot
         BattleWindupVisualSnapshot windup = null,
         IReadOnlyList<BattleStatusVisualSnapshot> statusVisuals = null,
         bool concealed = false,
-        bool locatedInvisible = false
+        bool locatedInvisible = false,
+        int currentShield = 0,
+        int maxShield = 0,
+        int shieldRemainingTu = -1
     )
     {
         UnitId = unitId;
@@ -114,6 +120,11 @@ internal sealed class BattleBoardUnitSnapshot
         StatusVisuals = statusVisuals;
         Concealed = concealed;
         LocatedInvisible = locatedInvisible;
+        CurrentShield = Math.Max(currentShield, 0);
+        MaxShield = CurrentShield > 0
+            ? Math.Max(maxShield, CurrentShield)
+            : Math.Max(maxShield, 0);
+        ShieldRemainingTu = CurrentShield > 0 ? shieldRemainingTu : -1;
     }
 
     internal StringName UnitId { get; }
@@ -131,6 +142,9 @@ internal sealed class BattleBoardUnitSnapshot
     internal IReadOnlyList<BattleStatusVisualSnapshot> StatusVisuals { get; }
     internal bool Concealed { get; }
     internal bool LocatedInvisible { get; }
+    internal int CurrentShield { get; }
+    internal int MaxShield { get; }
+    internal int ShieldRemainingTu { get; }
 
     internal bool OccupiesCoord(Vector2I coord)
     {
@@ -147,6 +161,8 @@ public sealed class BattleBoardUnitUpdateSnapshot
 {
     internal IReadOnlyDictionary<Vector2I, BattleLocalIlluminationResult> CellIllumination { get; init; }
         = new Dictionary<Vector2I, BattleLocalIlluminationResult>();
+    internal IReadOnlyDictionary<Vector2I, BattleIlluminationKind> CellIlluminationKinds { get; init; }
+        = new Dictionary<Vector2I, BattleIlluminationKind>();
     internal IReadOnlyList<BattleEquipmentAreaVisualSnapshot> EquipmentAreas { get; init; } = Array.Empty<BattleEquipmentAreaVisualSnapshot>();
     internal IReadOnlyList<Vector2I> SmokeCells { get; init; } = Array.Empty<Vector2I>();
     internal IReadOnlyList<BattleTerrainFieldVisualSnapshot> TerrainFields { get; init; }
@@ -316,9 +332,43 @@ public sealed class BattleBoardRenderSnapshot
 
         var nextCells = new Dictionary<Vector2I, BattleBoardCellSnapshot>(_cells);
         foreach (var entry in update.CellIllumination)
+        {
             if (nextCells.TryGetValue(entry.Key, out var cell))
-                nextCells[entry.Key] = new(cell.Coord, cell.Height, cell.BaseTerrain, cell.PropIds,
-                    cell.TerrainOverlayIds, entry.Value);
+            {
+                BattleIlluminationKind kind =
+                    update.CellIlluminationKinds.TryGetValue(entry.Key, out var updatedKind)
+                        ? updatedKind
+                        : cell.IlluminationKind;
+                nextCells[entry.Key] = new(
+                    cell.Coord,
+                    cell.Height,
+                    cell.BaseTerrain,
+                    cell.PropIds,
+                    cell.TerrainOverlayIds,
+                    entry.Value,
+                    kind
+                );
+            }
+        }
+        foreach (var entry in update.CellIlluminationKinds)
+        {
+            if (
+                !update.CellIllumination.ContainsKey(entry.Key)
+                && nextCells.TryGetValue(entry.Key, out var cell)
+                && cell.IlluminationKind != entry.Value
+            )
+            {
+                nextCells[entry.Key] = new(
+                    cell.Coord,
+                    cell.Height,
+                    cell.BaseTerrain,
+                    cell.PropIds,
+                    cell.TerrainOverlayIds,
+                    cell.LocalIllumination,
+                    entry.Value
+                );
+            }
+        }
 
         return new BattleBoardRenderSnapshot(
             BattleId,
@@ -459,6 +509,7 @@ internal sealed class BattleBoardSnapshotBuilder
             SmokeCells = BuildSmokeCells(battleState),
             EquipmentAreas = BattleEquipmentAreaVisualSnapshotCapture.Capture(battleState, EquipmentAbilityBindings),
             CellIllumination = BuildCellIllumination(battleState, observationGrid),
+            CellIlluminationKinds = BuildCellIlluminationKinds(battleState, observationGrid),
         };
     }
 
@@ -469,6 +520,15 @@ internal sealed class BattleBoardSnapshotBuilder
         foreach (var cell in state.Cells())
             result[cell.coord] = BattleLocalIlluminationRules.ResolveCellLight(state, grid, cell.coord);
         return new ReadOnlyDictionary<Vector2I, BattleLocalIlluminationResult>(result);
+    }
+
+    private static IReadOnlyDictionary<Vector2I, BattleIlluminationKind> BuildCellIlluminationKinds(
+        BattleState state, BattleGridService grid)
+    {
+        var result = new Dictionary<Vector2I, BattleIlluminationKind>();
+        foreach (var cell in state.Cells())
+            result[cell.coord] = BattleObservationRules.GetIllumination(state, grid, cell.coord);
+        return new ReadOnlyDictionary<Vector2I, BattleIlluminationKind>(result);
     }
 
     private static IReadOnlyList<Vector2I> BuildSmokeCells(BattleState state)
@@ -493,7 +553,8 @@ internal sealed class BattleBoardSnapshotBuilder
                 battleState,
                 grid,
                 cell.coord
-            )
+            ),
+            BattleObservationRules.GetIllumination(battleState, grid, cell.coord)
         );
 
     private static BattleBoardUnitSnapshot BuildUnit(BattleUnitState unit,
@@ -505,6 +566,11 @@ internal sealed class BattleBoardSnapshotBuilder
             unit.attribute_snapshot != null
                 ? unit.attribute_snapshot.GetValue(HpMaxAttributeId)
                 : 0;
+        BattleUnitShieldSnapshot shield = unit.GetShieldStateTyped();
+        bool hasShield = shield.CurrentHp > 0 && shield.Duration > 0;
+        int currentShield = hasShield ? shield.CurrentHp : 0;
+        int maxShield = hasShield ? Math.Max(shield.MaxHp, currentShield) : 0;
+        int shieldRemainingTu = hasShield ? shield.Duration : -1;
         return new BattleBoardUnitSnapshot(
             unit.unit_id,
             unit.display_name,
@@ -520,7 +586,10 @@ internal sealed class BattleBoardSnapshotBuilder
             BuildWindup(unit, resolveSkill),
             BattleActionUnitSnapshotCapture.StatusVisuals(unit),
             BattleConcealmentRules.IsHidden(unit) || BattleConcealmentRules.IsInvisible(unit),
-            observation.Kind == BattleObservationKind.LocatedInvisible
+            observation.Kind == BattleObservationKind.LocatedInvisible,
+            currentShield,
+            maxShield,
+            shieldRemainingTu
         );
     }
 

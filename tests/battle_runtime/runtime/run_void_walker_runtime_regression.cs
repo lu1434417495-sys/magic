@@ -79,6 +79,8 @@ public partial class run_void_walker_runtime_regression : LifecycleTestSceneTree
                 _test.Eq(value.ResourceTransferKind, new StringName("mp"), "preview selects MP from target max MP");
                 _test.True(value.MinResourceDrained > 0 && value.MaxResourceDrained > 0, "preview exposes positive MP drain");
                 _test.True(value.MinResourceRestored > 0 && value.MaxResourceRestored > 0, "preview exposes positive MP restoration");
+                _test.Eq(value.MaxResourceDrained, 7, "preview caps maximum drain at the target's current MP");
+                _test.Eq(value.MaxResourceRestored, 7, "preview restores the drained MP when the caster has capacity");
                 _test.False(value.HasDamage, "the MP branch reports no HP damage");
                 _test.Eq(value.MinDamage, 0, "the MP branch minimum HP damage stays zero");
                 _test.Eq(value.MaxDamage, 0, "the MP branch maximum HP damage stays zero");
@@ -110,6 +112,35 @@ public partial class run_void_walker_runtime_regression : LifecycleTestSceneTree
         finally
         {
             BattleTestFixture.DisposeBattlePreview(preview);
+        }
+
+        // The same legal command must cap restoration separately from the target's drain.
+        int casterMaxMp = fixture.Source.attribute_snapshot.HasValue(AttributeService.MP_MAX_UNRESERVED)
+            ? fixture.Source.attribute_snapshot.GetValue(AttributeService.MP_MAX_UNRESERVED)
+            : fixture.Source.attribute_snapshot.GetValue(AttributeService.MP_MAX);
+        _test.True(casterMaxMp >= 2, "the caster has at least two MP of capacity");
+        int capacityLimitedMp = Math.Max(casterMaxMp - 2, 0);
+        fixture.Source.SetCurrentMp(capacityLimitedMp);
+        BattlePreview cappedPreview = fixture.Runtime.PreviewCommand(command);
+        try
+        {
+            _test.True(cappedPreview?.allowed == true, "the capacity-limited preview remains legal");
+            BattleSkillDamagePreview? cappedDamage = cappedPreview?.DamagePreviewTyped;
+            _test.True(cappedDamage.HasValue, "the capacity-limited preview publishes resource values");
+            if (cappedDamage is { } value)
+            {
+                _test.Eq(value.ResourceTransferKind, new StringName("mp"), "the capacity-limited preview remains an MP transfer");
+                _test.Eq(value.MaxResourceDrained, 7, "caster capacity does not limit MP drained from the target");
+                _test.Eq(value.MaxResourceRestored, 2, "restored MP is capped by the caster's missing MP");
+                _test.False(value.HasDamage, "the capacity-limited MP branch reports no HP damage");
+            }
+            _test.Eq(fixture.Source.GetCurrentMp(), capacityLimitedMp, "capacity-limited preview does not mutate caster MP");
+            _test.Eq(fixture.Enemy.GetCurrentMp(), targetMpBefore, "capacity-limited preview does not mutate target MP");
+        }
+        finally
+        {
+            BattleTestFixture.DisposeBattlePreview(cappedPreview);
+            fixture.Source.SetCurrentMp(sourceMpBefore);
         }
 
         _test.Eq(fixture.Source.GetCurrentMp(), sourceMpBefore, "preview and AI scoring do not mutate source MP");
@@ -247,7 +278,7 @@ public partial class run_void_walker_runtime_regression : LifecycleTestSceneTree
             energy.Value,
             "release deals the exact stored value after a failed production save"
         );
-        DamageEventResult[] releaseEvents = fixture.Resolver.Results
+        DamageEventResult[] releaseEvents = fixture.Resolver.ExecutionResults
             .SelectMany(result => result.DamageEvents ?? Array.Empty<DamageEventResult>())
             .ToArray();
         _test.Eq(releaseEvents.Length, 1, "release publishes one typed damage event");
@@ -305,7 +336,7 @@ public partial class run_void_walker_runtime_regression : LifecycleTestSceneTree
             fixture.Source
         );
         string diagnostic = fixture.DescribeBatch(batch);
-        DamageEventResult fatalDamageEvent = fixture.Resolver.Results
+        DamageEventResult fatalDamageEvent = fixture.Resolver.ExecutionResults
             .SelectMany(result => result.DamageEvents ?? Array.Empty<DamageEventResult>())
             .Single();
         _test.Eq(
@@ -526,7 +557,7 @@ public partial class run_void_walker_runtime_regression : LifecycleTestSceneTree
                     $"{variantId} uses the correct base/form status duration"
                 );
             }
-            DamageEventResult damageEvent = fixture.Resolver.Results
+            DamageEventResult damageEvent = fixture.Resolver.ExecutionResults
                 .SelectMany(result => result.DamageEvents ?? Array.Empty<DamageEventResult>())
                 .Single();
             _test.Eq(
@@ -627,7 +658,8 @@ public partial class run_void_walker_runtime_regression : LifecycleTestSceneTree
 
     internal sealed class InspectDamageResolver : FixedRollDamageResolver
     {
-        internal readonly List<AttackEffectResolutionResult> Results = new();
+        // Command submission can query detached damage scenarios before committing the attack.
+        internal readonly List<AttackEffectResolutionResult> ExecutionResults = new();
         internal int SaveRoll { get; set; } = 1;
 
         internal override AttackEffectResolutionResult ResolveAttackEffects(
@@ -645,7 +677,8 @@ public partial class run_void_walker_runtime_regression : LifecycleTestSceneTree
                 attackCheck,
                 attackContext
             );
-            Results.Add(result);
+            if (attackContext?.IsPreview != true)
+                ExecutionResults.Add(result);
             return result;
         }
 
@@ -664,7 +697,8 @@ public partial class run_void_walker_runtime_regression : LifecycleTestSceneTree
                     new[] { SaveRoll }
                 )
             );
-            Results.Add(result);
+            if (context?.IsPreview != true)
+                ExecutionResults.Add(result);
             return result;
         }
     }
@@ -944,7 +978,7 @@ public partial class run_void_walker_runtime_regression : LifecycleTestSceneTree
                     );
                 }
             }
-            Resolver.Results.Clear();
+            Resolver.ExecutionResults.Clear();
             return Runtime.IssueCommand(command)
                 ?? throw new InvalidOperationException($"{command.skill_id} returned no event batch");
         }

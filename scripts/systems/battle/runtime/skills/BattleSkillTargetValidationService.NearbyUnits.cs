@@ -14,13 +14,13 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         var result = new GStringNameArray();
-        BattleState state = Runtime?._state;
+        BattleState state = Runtime?.GetState();
         BattleGridService grid = Runtime?.GetGridService();
         CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
         if (state == null || grid == null || activeUnit == null || combatProfile == null)
             return result;
 
-        IReadOnlyList<CombatEffectDefinition> effects = Runtime._skill_resolution_rules
+        IReadOnlyList<CombatEffectDefinition> effects = Runtime.GetSkillResolutionRules()
             .CollectUnitSkillEffectDefinitions(skillDefinition, castVariant, activeUnit);
         var candidates = new List<BattleUnitState>();
         foreach (BattleUnitState candidate in state.GetUnitsTyped())
@@ -75,13 +75,13 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         var result = new GStringNameArray();
-        BattleState state = Runtime?._state;
+        BattleState state = Runtime?.GetState();
         BattleGridService grid = Runtime?.GetGridService();
         CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
         if (state == null || grid == null || !activeUnit.IsValid || combatProfile == null)
             return result;
 
-        IReadOnlyList<CombatEffectDefinition> effects = Runtime._skill_resolution_rules
+        IReadOnlyList<CombatEffectDefinition> effects = Runtime.GetSkillResolutionRules()
             .CollectUnitSkillEffectDefinitions(skillDefinition, castVariant, activeUnit);
         var candidates = new List<BattleUnitReadView>();
         foreach (BattleUnitState candidateState in state.GetUnitsTyped())
@@ -151,7 +151,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
-        BattleState state = Runtime?._state;
+        BattleState state = Runtime?.GetState();
         BattleGridService grid = Runtime?.GetGridService();
         if (combatProfile == null || state == null || grid == null)
             return false;
@@ -162,7 +162,7 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             return false;
         }
-        BattleBarrierInteractionResult barrier = Runtime._layered_barrier_service
+        BattleBarrierInteractionResult barrier = Runtime.GetLayeredBarrierService()
             ?.PreviewSkillBarrierInteractionResult(
                 source,
                 target,

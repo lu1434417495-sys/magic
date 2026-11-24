@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_night_bard",
+  "templates": {},
+  "entries": [
+    {
+      "skill_id": "equipment_night_bard_chime",
+      "icon_id": "mage_magic_shield",
+      "display_name": "震弦",
+      "description": "1 AP震弦：5格单敌2D6雷鸣，体质DC16成功减半，每世界日2次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "night_bard_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP震弦：5格单敌2D6雷鸣，体质DC16成功减半，每世界日2次。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_night_bard_chime",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 5,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "night_bard_set"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "thunder",
+            "damage_tags": [
+              "thunder"
+            ],
+            "dice_count": 2,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "constitution",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_night_bard_chorus",
+      "icon_id": "mage_magic_shield",
+      "display_name": "夜幕合奏",
+      "description": "2 AP，每战2次：施放时2格内其他可见友方攻击与豁免各+1，持续120 TU；与终曲同组取最高，不含自己，无人数上限。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "night_bard_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每战2次：施放时2格内其他可见友方攻击与豁免各+1，持续120 TU；与终曲同组取最高，不含自己，无人数上限。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_night_bard_chorus",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "night_bard_set"
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_night_bard_lament",
+      "icon_id": "mage_magic_shield",
+      "display_name": "挽歌",
+      "description": "2 AP，每战1次：5格目标半径2敌方3D6心灵，意志DC16成功减半，同次失败恐惧60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "night_bard_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每战1次：5格目标半径2敌方3D6心灵，意志DC16成功减半，同次失败恐惧60 TU。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_night_bard_lament",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 5,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "night_bard_set"
+        ],
+        "requires_los": true,
+        "area_pattern": "radius",
+        "area_value": 2,
+        "area_origin_mode": "target",
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "psychic",
+            "damage_tags": [
+              "psychic"
+            ],
+            "dice_count": 3,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "willpower",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "duration_tu": 60,
+            "save_failure_status_id": "frightened",
+            "effect_categories": [
+              "psychic",
+              "mental_attack"
+            ]
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_night_bard_finale",
+      "icon_id": "mage_magic_shield",
+      "display_name": "终曲鼓舞",
+      "description": "2 AP，每世界日1次：施放时2格内其他可见友方攻击+2、豁免+1，120 TU；替换合奏入口，同组取最高，不含自己，无人数上限，已授予快照离开或卸装不撤销。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "night_bard_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每世界日1次：施放时2格内其他可见友方攻击+2、豁免+1，120 TU；替换合奏入口，同组取最高，不含自己，无人数上限，已授予快照离开或卸装不撤销。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_night_bard_finale",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "night_bard_set"
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    }
+  ]
+}

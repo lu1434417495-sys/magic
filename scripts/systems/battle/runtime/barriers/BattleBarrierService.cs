@@ -83,18 +83,18 @@ internal partial class BattleBarrierService
         }
     }
 
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleBarrierRuntimePort> _runtimeRef;
     private IReadOnlyDictionary<StringName, BarrierProfileDefinition> _profileDefinitions;
     private BattleBarrierOutcomeResolver _outcomeResolver = new();
     private bool _disposed;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
+        IBattleBarrierRuntimePort runtime,
         IReadOnlyDictionary<StringName, BarrierProfileDefinition> profileDefinitions
     )
     {
         ArgumentNullException.ThrowIfNull(profileDefinitions);
-        _runtimeRef = runtime != null ? new WeakReference<BattleRuntimeModule>(runtime) : null;
+        _runtimeRef = runtime != null ? new WeakReference<IBattleBarrierRuntimePort>(runtime) : null;
         _profileDefinitions = profileDefinitions;
         _outcomeResolver.Setup(runtime);
     }
@@ -121,9 +121,10 @@ internal partial class BattleBarrierService
     )
     {
         var runtime = _ResolveRuntime();
+        BattleState state = runtime?.GetState();
         if (
             runtime == null
-            || runtime._state == null
+            || state == null
             || sourceUnit == null
             || effectDefinition == null
         )
@@ -195,8 +196,8 @@ internal partial class BattleBarrierService
         var visual = CaptureVisual(instance);
         batch?.AddActionPresentation(new BattleBarrierPresentation(BattleBarrierPresentationKind.Created,
             previousVisual, visual, "", instance.AnchorCoord, visual.AnchorHeight,
-            BattleActionUnitSnapshotCapture.Snapshot(runtime._state, sourceUnit),
-            BattleActionUnitSnapshotCapture.Snapshot(runtime._state, sourceUnit)));
+            BattleActionUnitSnapshotCapture.Snapshot(state, sourceUnit),
+            BattleActionUnitSnapshotCapture.Snapshot(state, sourceUnit)));
         _AppendChangedCoords(batch, _GetBarrierCoords(instance));
         string areaLabel = BattleTypedNames.ToAreaPattern(areaPattern) == BattleAreaPattern.Square
             ? $"{radiusCells * 2 + 1}×{radiusCells * 2 + 1} 格正方形" : $"半径 {radiusCells} 格";
@@ -209,7 +210,7 @@ internal partial class BattleBarrierService
     internal void AdvanceBarrierDurations(int elapsedTu, BattleEventBatch batch)
     {
         var runtime = _ResolveRuntime();
-        if (runtime == null || runtime._state == null || elapsedTu <= 0)
+        if (runtime == null || runtime.GetState() == null || elapsedTu <= 0)
             return;
         var expiredIds = new StringNameList();
         foreach (StringName barrierKey in _SortedBarrierKeys())
@@ -245,23 +246,25 @@ internal partial class BattleBarrierService
         bool applied = false;
         var passages = new List<BattleBarrierPresentation>();
         var runtime = _ResolveRuntime();
+        BattleState state = runtime?.GetState();
         if (
             runtime == null
-            || runtime._state == null
+            || state == null
             || unitState == null
             || !unitState.IsAlive()
         )
             return new BattleBarrierInteractionResult(false, false);
+        BattleGridService gridService = runtime.GetGridService();
         foreach (StringName barrierKey in _SortedBarrierKeys())
         {
             if (!TryReadBarrier(barrierKey, out BattleBarrierInstanceState barrier))
                 continue;
             var barrierCoords = _GetBarrierCoords(barrier);
-            var fromFootprint = runtime._grid_service.GetFootprintCoords(
+            var fromFootprint = gridService.GetFootprintCoords(
                 fromCoord,
                 unitState.GetFootprintSize()
             );
-            var toFootprint = runtime._grid_service.GetFootprintCoords(
+            var toFootprint = gridService.GetFootprintCoords(
                 toCoord,
                 unitState.GetFootprintSize()
             );
@@ -277,7 +280,7 @@ internal partial class BattleBarrierService
             {
                 if (batch != null && _GetActiveLayer(barrier) != null)
                     passages.Add(RecordPassage(unitState, barrier, "", point, fromCoord, toCoord, false,
-                        BattleActionUnitSnapshotCapture.Snapshot(runtime._state, unitState), batch, creator: true));
+                        BattleActionUnitSnapshotCapture.Snapshot(state, unitState), batch, creator: true));
                 continue;
             }
             var passageResult = _ApplyBarrierPassage(unitState, barrier, batch, fromCoord, toCoord, point, passages);
@@ -297,7 +300,7 @@ internal partial class BattleBarrierService
     ) =>
         BattleBarrierBoundaryRules.HasUnitBoundaryBarrier(
             _GetBattleState(),
-            _ResolveRuntime()?._grid_service,
+            _ResolveRuntime()?.GetGridService(),
             unitState,
             fromCoord,
             toCoord
@@ -309,7 +312,7 @@ internal partial class BattleBarrierService
     ) =>
         BattleBarrierBoundaryRules.HasActiveBarrierBoundaryBetween(
             _GetBattleState(),
-            _ResolveRuntime()?._grid_service,
+            _ResolveRuntime()?.GetGridService(),
             fromCoord,
             toCoord
         );
@@ -408,7 +411,7 @@ internal partial class BattleBarrierService
         SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects)
     {
         if (state == null || state.LayeredBarrierStore.Count == 0) return false;
-        if (ReferenceEquals(state, _ResolveRuntime()?._state))
+        if (ReferenceEquals(state, _ResolveRuntime()?.GetState()))
             throw new InvalidOperationException("Expected damage must own a detached barrier state.");
         var keys = state.LayeredBarrierStore.SortedKeys();
         var barriers = new Dictionary<StringName, BattleBarrierInstanceState>();
@@ -621,16 +624,17 @@ internal partial class BattleBarrierService
         var barrierContacts = new List<BattleGroundBarrierContact>();
         bool applied = false;
 
-        BattleRuntimeModule runtime = _ResolveRuntime();
+        IBattleBarrierRuntimePort runtime = _ResolveRuntime();
+        BattleState state = runtime?.GetState();
         if (
             runtime != null
-            && runtime._state != null
+            && state != null
             && sourceUnit.IsValid
             && !_IsProjectedBarrierExempt(skillDefinition)
         )
         {
             IReadOnlyList<StringName> projectedWeaponCategories = hasUnitEffects
-                ? runtime.GetEquipmentAbilityRuntimeService().CollectProjectedWeaponEffectCategories(sourceUnit.DuplicateForPreview(),
+                ? runtime.CollectProjectedWeaponEffectCategories(sourceUnit.DuplicateForPreview(),
                         normalizedUnitEffects,
                         skillDefinition,
                         castVariantDefinition
@@ -719,13 +723,13 @@ internal partial class BattleBarrierService
                     var recorded = new HashSet<Vector2I>();
                     foreach (Vector2I coord in blockedUnitCoords)
                     {
-                        RecordGroundBarrierContact(runtime._state, barrierContacts, recorded,
+                        RecordGroundBarrierContact(state, barrierContacts, recorded,
                             barrierKey, (unitBlockingLayer ?? activeLayer).LayerId,
                             sourceCoord, coord, barrierCoords);
                     }
                     foreach (Vector2I coord in blockedTerrainCoords)
                     {
-                        RecordGroundBarrierContact(runtime._state, barrierContacts, recorded,
+                        RecordGroundBarrierContact(state, barrierContacts, recorded,
                             barrierKey, (terrainBlockingLayer ?? activeLayer).LayerId,
                             sourceCoord, coord, barrierCoords);
                     }
@@ -838,9 +842,10 @@ internal partial class BattleBarrierService
         if (_IsProjectedBarrierExempt(skillDefinition))
             return new BattleBarrierInteractionResult(false, false);
         var runtime = _ResolveRuntime();
+        BattleState state = runtime?.GetState();
         if (
             runtime == null
-            || runtime._state == null
+            || state == null
             || !sourceUnit.IsValid
         )
             return new BattleBarrierInteractionResult(false, false);
@@ -849,7 +854,7 @@ internal partial class BattleBarrierService
             ?? new List<CombatEffectDefinition>(
                 effectDefinitions ?? System.Array.Empty<CombatEffectDefinition>()
             );
-        IReadOnlyList<StringName> projectedWeaponCategories = runtime.GetEquipmentAbilityRuntimeService().CollectProjectedWeaponEffectCategories(sourceUnit.DuplicateForPreview(),
+        IReadOnlyList<StringName> projectedWeaponCategories = runtime.CollectProjectedWeaponEffectCategories(sourceUnit.DuplicateForPreview(),
                 normalizedEffects,
                 skillDefinition,
                 castVariantDefinition
@@ -874,7 +879,7 @@ internal partial class BattleBarrierService
             {
                 continue;
             }
-            var barrierCoords = BattleBarrierBoundaryRules.GetBarrierCoords(previewState ?? runtime._state,
+            var barrierCoords = BattleBarrierBoundaryRules.GetBarrierCoords(previewState ?? state,
                 runtime.GetGridService(), barrier);
             if (!BattleBarrierGeometryService.LineCrossesBarrierArea(effectOriginCoord, targetCoord, barrierCoords))
                 continue;
@@ -1300,7 +1305,7 @@ internal partial class BattleBarrierService
     private List<Vector2I> _GetBarrierCoords(BattleBarrierInstanceState barrier) =>
         BattleBarrierBoundaryRules.GetBarrierCoords(
             _GetBattleState(),
-            _ResolveRuntime()?._grid_service,
+            _ResolveRuntime()?.GetGridService(),
             barrier
         );
 
@@ -1322,10 +1327,7 @@ internal partial class BattleBarrierService
 
     private BattleState _GetBattleState()
     {
-        var runtime = _ResolveRuntime();
-        if (runtime == null || runtime._state == null)
-            return null;
-        return runtime._state;
+        return _ResolveRuntime()?.GetState();
     }
 
     private int _GetBarrierStoreCount()
@@ -1351,14 +1353,10 @@ internal partial class BattleBarrierService
 
     private int _GetCurrentTu()
     {
-        var runtime = _ResolveRuntime();
-        if (
-            runtime == null
-            || runtime._state == null
-            || runtime._state.timeline == null
-        )
+        BattleState state = _GetBattleState();
+        if (state?.timeline == null)
             return 0;
-        return runtime._state.timeline.current_tu;
+        return state.timeline.current_tu;
     }
 
     private string _GetBarrierLabel(BattleBarrierInstanceState barrier)
@@ -1386,7 +1384,7 @@ internal partial class BattleBarrierService
         var runtime = _ResolveRuntime();
         if (runtime == null || batch == null)
             return;
-        runtime._append_changed_coords_typed(batch, coords);
+        runtime.AppendChangedCoords(batch, coords);
     }
 
     private void _AppendLog(BattleEventBatch batch, string line)
@@ -1396,11 +1394,11 @@ internal partial class BattleBarrierService
         batch.AddLogLine(line);
     }
 
-    private BattleRuntimeModule _ResolveRuntime()
+    private IBattleBarrierRuntimePort _ResolveRuntime()
     {
         if (
             _runtimeRef == null
-            || !_runtimeRef.TryGetTarget(out BattleRuntimeModule target)
+            || !_runtimeRef.TryGetTarget(out IBattleBarrierRuntimePort target)
         )
             return null;
         return target;

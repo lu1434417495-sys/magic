@@ -299,7 +299,6 @@ public partial class run_silvermoon_ranged_option_ui_regression : LifecycleTestS
                     displayName: "精准射击",
                     shortName: "精准",
                     iconKey: "archer_arrow_rain",
-                    hotkey: "1",
                     accentColor: Colors.LightSkyBlue
                 ),
             },

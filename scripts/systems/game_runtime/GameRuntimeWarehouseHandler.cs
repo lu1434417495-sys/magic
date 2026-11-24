@@ -379,6 +379,16 @@ public sealed class GameRuntimeWarehouseHandler
                 );
             case WarehouseDiscardFailureKind.ItemNotFound:
                 return string.Format("未找到物品定义 {0}。", result.ItemId);
+            case WarehouseDiscardFailureKind.UniqueEquipmentCannotDiscard:
+                return string.Format(
+                    "{0} 是专属获取的世界唯一装备，不能直接丢弃；如需腾出空间，请前往据点商店出售并保留回购。",
+                    result.ItemName
+                );
+            case WarehouseDiscardFailureKind.UniqueEquipmentReturnFailed:
+                return string.Format(
+                    "{0} 无法退回世界唯一储备池，丢弃已取消。",
+                    result.ItemName
+                );
             default:
                 return string.Format("{0} 当前没有可丢弃的库存。", result.ItemName);
         }

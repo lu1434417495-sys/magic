@@ -54,7 +54,7 @@ internal static class BattleEquipmentSpellCompletionGuardRules
     {
         var result = new HashSet<BattleTemporaryHitPointSourceIdentity>();
         foreach (var active in owner.CollectActiveBindings(unit))
-            foreach (var modifier in active.Binding.SpellModifiers)
+            foreach (var modifier in active.Binding.GetProfiles<EquipmentSpellModifierDefinition>())
                 if (active.Source.SourceEquipmentInstanceId != "" && modifier.CompletedPaidSpellTemporaryHpAmount > 0)
                     result.Add(Identity(unit, new BattleEquipmentSpellSource(modifier, active.Binding.BindingId,
                         active.Source.SourceEquipmentInstanceId, active.Source.EffectiveInstanceKey)));

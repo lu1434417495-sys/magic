@@ -8,8 +8,6 @@
       "item_id": "armor_rusted_gear_head",
       "display_name": "锈蚀齿轮工程师帽",
       "description": "中甲头盔，护甲 AC +2；感知检定 +3。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 14000,
       "buy_price": 14000,
       "sell_price": 7000,
@@ -24,12 +22,9 @@
         "rusted_gear_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.rusted_gear.head"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "head"
       ],
@@ -38,24 +33,17 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 2,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_rusted_gear_head"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 3
     },
     {
       "item_id": "armor_rusted_gear_body",
       "display_name": "锈蚀齿轮机械铠甲",
       "description": "中甲身体护甲，护甲 AC +6、HP 上限 +30；可用应急装甲。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 26000,
       "buy_price": 26000,
       "sell_price": 13000,
@@ -70,12 +58,9 @@
         "rusted_gear_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.rusted_gear.body"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "body"
       ],
@@ -84,7 +69,6 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 6,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_rusted_gear_body"
         },
@@ -92,24 +76,17 @@
           "attribute_id": "hp_max",
           "mode": "flat",
           "value": 30,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_rusted_gear_body"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 3
     },
     {
       "item_id": "armor_rusted_gear_hands",
       "display_name": "锈蚀齿轮工具手套",
       "description": "护手，护甲 AC +1；力量豁免 +2、巧手检定 +3。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 11000,
       "buy_price": 11000,
       "sell_price": 5500,
@@ -124,12 +101,9 @@
         "rusted_gear_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.rusted_gear.hands"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "hands"
       ],
@@ -138,24 +112,16 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_rusted_gear_hands"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "armor_rusted_gear_feet",
       "display_name": "锈蚀齿轮蒸汽靴",
       "description": "护靴，护甲 AC +1、移动容量 +1、运动检定 +2。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 11000,
       "buy_price": 11000,
       "sell_price": 5500,
@@ -170,12 +136,9 @@
         "rusted_gear_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.rusted_gear.feet"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "feet"
       ],
@@ -184,7 +147,6 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_rusted_gear_feet"
         },
@@ -192,24 +154,16 @@
           "attribute_id": "move_point_capacity_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_rusted_gear_feet"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "acc_rusted_gear_cloak",
       "display_name": "锈蚀齿轮锈蚀披风",
       "description": "酸性伤害减半；力量豁免 +1。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 12000,
       "buy_price": 12000,
       "sell_price": 6000,
@@ -222,29 +176,18 @@
         "rusted_gear_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.rusted_gear.cloak"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "cloak"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_rusted_gear_necklace",
       "display_name": "锈蚀齿轮机械心脏项链",
       "description": "HP 上限 +10、体质豁免 +2；每日两次恢复 4D8 HP。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 10000,
       "buy_price": 10000,
       "sell_price": 5000,
@@ -257,12 +200,9 @@
         "rusted_gear_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.rusted_gear.necklace"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "necklace"
       ],
@@ -271,24 +211,16 @@
           "attribute_id": "hp_max",
           "mode": "flat",
           "value": 10,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_rusted_gear_necklace"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_rusted_gear_ring_1",
       "display_name": "锈蚀齿轮齿轮之戒",
       "description": "攻击检定 +1、力量检定 +2。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 8000,
       "buy_price": 8000,
       "sell_price": 4000,
@@ -301,12 +233,9 @@
         "rusted_gear_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.rusted_gear.ring_1"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "ring_1"
       ],
@@ -315,24 +244,16 @@
           "attribute_id": "attack_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_rusted_gear_ring_1"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_rusted_gear_ring_2",
       "display_name": "锈蚀齿轮锈蚀之戒",
       "description": "体质豁免 +1；每次正常行动首个合格武器命中附加 1D4 acid。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 8000,
       "buy_price": 8000,
       "sell_price": 4000,
@@ -345,29 +266,18 @@
         "rusted_gear_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.rusted_gear.ring_2"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "ring_2"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_rusted_gear_trinket",
       "display_name": "锈蚀齿轮机械乌鸦",
       "description": "最大 MP +10；每日三次以 1 AP 对 6 格内可见敌人造成 3D6 穿刺伤害，敏捷 DC18 成功半伤，失败 AC −1 持续 120 TU。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 10000,
       "buy_price": 10000,
       "sell_price": 5000,
@@ -380,12 +290,9 @@
         "rusted_gear_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.rusted_gear.special_trinket"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "special_trinket"
       ],
@@ -394,24 +301,16 @@
           "attribute_id": "mp_max",
           "mode": "flat",
           "value": 10,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_rusted_gear_trinket"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_rusted_gear_badge",
       "display_name": "锈蚀齿轮锈蚀齿轮徽章",
       "description": "奥秘检定 +3、运动检定 +1；2 格内其他可见友方体质豁免 +1。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 9000,
       "buy_price": 9000,
       "sell_price": 4500,
@@ -424,22 +323,13 @@
         "rusted_gear_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.rusted_gear.badge"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "badge"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     }
   ]
 }

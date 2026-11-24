@@ -13,9 +13,120 @@ public partial class run_equipment_ability_fact_contract_regression
     {
         TestMissingContextIsNotZero();
         TestEventTuPrecedesInjectedStateWithoutGlobalFallback();
+        TestNearbyCountsUseExplicitFallback();
+        TestDamageQueryFallbackBoundary();
         TestSummonAnchorIsResolvedPerReadAndNeverWidened();
         TestStatusPresenceAndUnavailableSubject();
         TestEquipmentTagDependenciesAndExistence();
+    }
+
+    private void TestDamageQueryFallbackBoundary()
+    {
+        EquipmentAbilityReactionDefinition[] Reactions(EquipmentConditionGroupDefinition condition) => new[]
+        {
+            new EquipmentAbilityReactionDefinition
+            {
+                ReactionId = "reaction.fact_query_fallback",
+                Trigger = EquipmentAbilityTriggerKind.OnDamageRoll,
+                Timing = EquipmentAbilityTimingKind.BeforeDamage,
+                Actions = new[]
+                {
+                    new EquipmentAbilityActionDefinition
+                    {
+                        ActionId = "action.fact_query_fallback",
+                        Kind = EquipmentAbilityActionKind.DamageReduction,
+                        ConditionGroup = condition,
+                        PayloadDefinition = new DamageReductionActionPayloadDefinition
+                        {
+                            TargetSelector = "holder",
+                            Amount = 2,
+                            DamageTags = new StringName[] { "fire" },
+                        },
+                    },
+                },
+            },
+        };
+        int Count(FactFixture fixture, BattleUnitState attacker, BattleUnitState holder, BattleState state) =>
+            fixture.Runtime.GetEquipmentAbilityRuntimeService().DamageQuery.CollectDamageReductions(
+                new BattleEquipmentAbilityDamageReductionContext
+                {
+                    SourceUnit = attacker,
+                    TargetUnit = holder,
+                    BattleState = state,
+                    DamageTag = "fire",
+                }
+            ).Count;
+
+        var nearby = SemanticsGroup(false, SemanticsCompare(new EquipmentAbilityFactQueryDefinition
+        {
+            QueryKind = "fact",
+            FactId = EquipmentAbilityFactKind.NearbyEnemyCount,
+            Subject = "source",
+            ValueKind = "int",
+            IntLiteral = 2,
+        }, "eq", 1));
+        using (FactFixture fixture = FactFixture.Create(Array.Empty<EquipmentAbilityActionDefinition>(), null, Reactions(nearby)))
+        {
+            _test.Eq(Count(fixture, fixture.Target, fixture.Holder, null), 1, "DamageQuery：附近敌人数从 fallback 战场读取。");
+            BattleDamagePreviewWorkingSet detached = BattleDamagePreviewWorkingSet.CreateDetached(fixture.Target, fixture.Holder, fixture.State);
+            try
+            {
+                detached.SourcePreview.SetAnchorCoord(new Vector2I(6, 5));
+                _test.Eq(Count(fixture, detached.SourcePreview, detached.TargetPreview, detached.BattleState), 0, "DamageQuery：detached 主战场优先于 live fallback。");
+            }
+            finally
+            {
+                BattleTestFixture.DisposeBattleState(detached.BattleState);
+            }
+        }
+
+        var currentTu = SemanticsGroup(false, SemanticsCompare(SemanticsIntFact("current_tu"), "eq", 0));
+        using (FactFixture fixture = FactFixture.Create(Array.Empty<EquipmentAbilityActionDefinition>(), null, Reactions(currentTu)))
+            _test.Eq(Count(fixture, fixture.Target, fixture.Holder, null), 0, "DamageQuery：fallback 不提供 current_tu 共享事实。");
+    }
+
+    private void TestNearbyCountsUseExplicitFallback()
+    {
+        using SemanticsFixture live = SemanticsFixture.Create(null);
+        using SemanticsFixture detached = SemanticsFixture.Create(null);
+        live.AddSummon("nearby_ally", new Vector2I(1, 2));
+        detached.Target.SetAnchorCoord(new Vector2I(6, 4));
+
+        EquipmentConditionGroupDefinition Count(EquipmentAbilityFactKind fact, int expected) =>
+            SemanticsGroup(false, SemanticsCompare(new EquipmentAbilityFactQueryDefinition
+            {
+                QueryKind = "fact",
+                FactId = fact,
+                Subject = "source",
+                ValueKind = "int",
+                IntLiteral = 2,
+            }, "eq", expected));
+
+        foreach (EquipmentAbilityFactKind fact in new[]
+        {
+            EquipmentAbilityFactKind.NearbyAllyCount,
+            EquipmentAbilityFactKind.NearbyEnemyCount,
+        })
+        {
+            _test.Eq(
+                TypedReaction(live, Count(fact, 1), EquipmentAbilityFactContext.Empty).Outcome,
+                EquipmentConditionOutcome.Pass,
+                $"{fact}：没有主战场时使用 live fallback 计数 1。"
+            );
+            _test.Eq(
+                TypedReaction(live, Count(fact, 0), EquipmentAbilityFactContext.FromBattleState(detached.State)).Outcome,
+                EquipmentConditionOutcome.Pass,
+                $"{fact}：主战场计数 0 优先于 fallback 计数 1。"
+            );
+        }
+
+        EquipmentConditionResult currentTu = TypedReaction(
+            live,
+            SemanticsGroup(false, SemanticsCompare(SemanticsIntFact("current_tu"), "eq", 0)),
+            EquipmentAbilityFactContext.Empty
+        );
+        _test.Eq(currentTu.Outcome, EquipmentConditionOutcome.Unavailable, "current_tu：即使存在 fallback，缺少主战场仍不可读取。");
+        _test.Eq(currentTu.Reason, EquipmentAbilitySharedFacts.ReasonCurrentTuMissing, "current_tu：缺少主战场原因码。");
     }
 
     // EA-F05: each pair is an unreadable input (left) and a successfully read 0 or empty
@@ -308,9 +419,9 @@ public partial class run_equipment_ability_fact_contract_regression
     )
     {
         var stateResolver = new BattleEquipmentAbilityStateResolver();
-        stateResolver.Setup(fixture.Runtime);
+        stateResolver.Setup(fixture.Runtime.GetEquipmentAbilityBindingIndexTyped);
         var evaluator = new BattleEquipmentAbilityConditionEvaluator();
-        evaluator.Setup(fixture.Runtime, null, stateResolver);
+        evaluator.Setup(fixture.Runtime.GetItemDefIndexTyped, null, stateResolver);
         var active = new BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding(
             sourcePresent ? fixture.SourceView : null,
             fixture.BindingDefinition
@@ -320,7 +431,8 @@ public partial class run_equipment_ability_fact_contract_regression
             holderPresent ? fixture.Holder : null,
             targetPresent ? fixture.Target : null,
             context,
-            active
+            active,
+            fallbackBattleState: fixture.Runtime.GetState()
         );
     }
 

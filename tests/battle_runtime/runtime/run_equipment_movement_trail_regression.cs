@@ -277,7 +277,7 @@ public partial class run_equipment_movement_trail_regression : LifecycleTestScen
         {
             BindingId = BindingId,
             TraitId = "trait.test.movement_trail",
-            MovementTrails = new[]
+            Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
             {
                 Trail(PassiveTrailId, priority: 100, requiredSkillId: "", diceCount: 1),
                 Trail(
@@ -286,7 +286,7 @@ public partial class run_equipment_movement_trail_regression : LifecycleTestScen
                     requiredSkillId: ChargeSkillId,
                     diceCount: 2
                 ),
-            },
+            }),
         };
 
         private static EquipmentMovementTrailDefinition Trail(

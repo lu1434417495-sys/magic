@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_wind_whisperer",
+  "templates": {},
+  "entries": [
+    {
+      "skill_id": "equipment_wind_whisperer_blade",
+      "icon_id": "mage_magic_shield",
+      "display_name": "风刃",
+      "description": "1 AP风刃：6格单敌2D6斩击，敏捷DC16成功减半，每世界日2次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "wind_whisperer_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP风刃：6格单敌2D6斩击，敏捷DC16成功减半，每世界日2次。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_wind_whisperer_blade",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 6,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "wind_whisperer_set"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_slash",
+            "damage_tags": [
+              "physical_slash"
+            ],
+            "dice_count": 2,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_wind_whisperer_gust",
+      "icon_id": "mage_magic_shield",
+      "display_name": "驱风",
+      "description": "1 AP驱风：4格单敌力量DC16失败击退2格，每世界日1次，至多大型。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "wind_whisperer_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP驱风：4格单敌力量DC16失败击退2格，每世界日1次，至多大型。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_wind_whisperer_gust",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "wind_whisperer_set"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "forced_move_mode": "knockback",
+            "forced_move_distance": 2,
+            "forced_move_max_target_body_size": 3,
+            "save_dc": 16,
+            "save_ability": "strength",
+            "save_tag": "forced_move"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_wind_whisperer_gale",
+      "icon_id": "mage_magic_shield",
+      "display_name": "贯空风刃",
+      "description": "2 AP，4格直线敌方4D6斩击，敏捷DC16成功减半，每战1次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "wind_whisperer_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，4格直线敌方4D6斩击，敏捷DC16成功减半，每战1次。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_wind_whisperer_gale",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "wind_whisperer_set"
+        ],
+        "requires_los": true,
+        "area_pattern": "line",
+        "area_value": 4,
+        "area_origin_mode": "caster",
+        "area_direction_mode": "target_vector",
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_slash",
+            "damage_tags": [
+              "physical_slash"
+            ],
+            "dice_count": 4,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_wind_whisperer_tailwind",
+      "icon_id": "mage_magic_shield",
+      "display_name": "顺风领域",
+      "description": "2 AP，每战1次：施放时2格内可见友方含自己获得120 TU顺风，移动容量+1、借机免疫；不补当前移动点，来源失效撤销。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "wind_whisperer_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每战1次：施放时2格内可见友方含自己获得120 TU顺风，移动容量+1、借机免疫；不补当前移动点，来源失效撤销。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_wind_whisperer_tailwind",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "wind_whisperer_set"
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    }
+  ]
+}

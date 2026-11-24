@@ -124,7 +124,7 @@ public partial class run_silvermoon_content_regression : LifecycleTestSceneTree
         var own = bindings.Values.Where(b => b.BindingId.ToString().Contains("silvermoon_ranger", StringComparison.Ordinal)).ToArray();
         _test.Eq(own.Length, 15, "十单件和五档阈值均进入正式能力目录。");
         EquipmentRangedModifierDefinition Ranged(string suffix) =>
-            bindings[new StringName("binding.gear_set.silvermoon_ranger." + suffix)].RangedModifiers.Single();
+            bindings[new StringName("binding.gear_set.silvermoon_ranger." + suffix)].GetProfiles<EquipmentRangedModifierDefinition>().Single();
         _test.Eq(Ranged("2.moon_hunter").AttackRollBonus, 1, "两件远程命中。");
         _test.Eq(Ranged("3.long_night").AttackRangeBonus, 3, "三件武器射程。");
         _test.Eq(Ranged("6.silver_aim").AttackRollBonus, 2, "六件命中升级。");
@@ -141,9 +141,9 @@ public partial class run_silvermoon_content_regression : LifecycleTestSceneTree
         AssertDice(full.FocusDice, 6, 8); AssertDice(full.EnhancedFocusDice, 8, 8);
         AssertDice(full.ScatterDice, 3, 8); AssertDice(full.EnhancedScatterDice, 4, 8);
         var pendant = bindings["binding.equipment.silvermoon_ranger.trinket"];
-        _test.True(pendant.SpellModifiers.Single().AttackBonus == 1
-            && pendant.SpellModifiers.Single().DynamicSaveDcBonus == 1
-            && pendant.RangedModifiers.Single().MarkDamageFlatBonus == 1, "吊坠分别投影法术和月标共鸣。");
+        _test.True(pendant.GetProfiles<EquipmentSpellModifierDefinition>().Single().AttackBonus == 1
+            && pendant.GetProfiles<EquipmentSpellModifierDefinition>().Single().DynamicSaveDcBonus == 1
+            && pendant.GetProfiles<EquipmentRangedModifierDefinition>().Single().MarkDamageFlatBonus == 1, "吊坠分别投影法术和月标共鸣。");
         var skills = GameSessionTestFactory.GetProcessSnapshot().Skills;
         var fixedArrow = skills["archer_far_horizon"].CombatProfile;
         _test.Eq(fixedArrow.AttackDeliveryKind, BattleSpellAttackDeliveryKind.RangedWeapon,

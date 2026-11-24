@@ -34,6 +34,12 @@
           "drop_type": "item",
           "item_id": "moonfern_sample",
           "quantity": 1
+        },
+        {
+          "drop_entry_id": "cathedral_burned_seal",
+          "drop_type": "item",
+          "item_id": "bandit_insignia",
+          "quantity": 1
         }
       ],
       "enemy_count": 1,

@@ -39,7 +39,7 @@ internal static class BattleEquipmentAreaVisualSnapshotCapture
                 {
                     if (!bindings.TryGetValue(bindingId, out EquipmentAbilityBindingDefinition binding)
                         || binding == null || binding.ActivationStatusId != "") continue;
-                    foreach (EquipmentCheckAuraDefinition aura in binding.CheckAuras)
+                    foreach (EquipmentCheckAuraDefinition aura in binding.GetProfiles<EquipmentCheckAuraDefinition>())
                     {
                         // Only temporary activated fields need a persistent range overlay.
                         if (aura.RequiredStatusId == "" || aura.SelfOnly || aura.Radius <= 0

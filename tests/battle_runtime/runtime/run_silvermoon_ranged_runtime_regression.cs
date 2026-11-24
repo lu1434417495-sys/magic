@@ -189,8 +189,7 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
             target
         );
         BattleCommand command = fixture.Command("basic_attack", target);
-        command.equipment_ranged_augment_modifier_id = options[0].ModifierId;
-        command.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+        command.SetEquipmentRangedAugment(options[0].ModifierId, BattleEquipmentRangedAugmentMode.Focus);
         BattlePreview preview = fixture.Runtime.PreviewCommand(command);
         BattleEquipmentRangedTargetDamagePreview targetPreview =
             preview.EquipmentRangedDamagePreviewTyped?.Targets[0];
@@ -238,8 +237,7 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
         if (focusOptions.Count == 0)
             return;
         BattleCommand focus = fixture.Command("basic_attack", target);
-        focus.equipment_ranged_augment_modifier_id = focusOptions[0].ModifierId;
-        focus.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+        focus.SetEquipmentRangedAugment(focusOptions[0].ModifierId, BattleEquipmentRangedAugmentMode.Focus);
         BattlePreview focusPreview = fixture.Runtime.PreviewCommand(focus);
         _test.True(focusPreview.allowed,
             "齐射命令应走正式预览。 ");
@@ -298,8 +296,7 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
             fixture.State.timeline.current_tu += 60;
             fixture.ResetActivation("basic_attack");
             BattleCommand next = fixture.Command("basic_attack", target);
-            next.equipment_ranged_augment_modifier_id = afterReequip[0].ModifierId;
-            next.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+            next.SetEquipmentRangedAugment(afterReequip[0].ModifierId, BattleEquipmentRangedAugmentMode.Focus);
             fixture.Runtime.IssueCommand(next);
         }
         var exhausted = fixture.Runtime.CollectEquipmentRangedAugmentOptions(
@@ -312,8 +309,7 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
         fixture.ResetActivation("basic_attack");
         int exhaustedHp = target.GetCurrentHp();
         BattleCommand rejected = fixture.Command("basic_attack", target);
-        rejected.equipment_ranged_augment_modifier_id = exhausted[0].ModifierId;
-        rejected.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+        rejected.SetEquipmentRangedAugment(exhausted[0].ModifierId, BattleEquipmentRangedAugmentMode.Focus);
         fixture.Runtime.IssueCommand(rejected);
         _test.Eq(target.GetCurrentHp(), exhaustedHp,
             "额度耗尽的伪造齐射命令应在扣费和伤害前被拒绝。 ");
@@ -384,13 +380,15 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
         if (options.Count == 0)
             return;
         BattleCommand scatter = fixture.Command("basic_attack", anchor);
-        scatter.equipment_ranged_augment_modifier_id = options[0].ModifierId;
-        scatter.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Scatter;
-        scatter.SetEquipmentRangedAugmentTargetUnitIds(new[]
-        {
-            selectedA.unit_id,
-            selectedB.unit_id,
-        });
+        scatter.SetEquipmentRangedAugment(
+            options[0].ModifierId,
+            BattleEquipmentRangedAugmentMode.Scatter,
+            new[]
+            {
+                selectedA.unit_id,
+                selectedB.unit_id,
+            }
+        );
         int anchorHp = anchor.GetCurrentHp();
         int aHp = selectedA.GetCurrentHp();
         int bHp = selectedB.GetCurrentHp();
@@ -418,8 +416,7 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
             anchor
         );
         BattleCommand focus = fixture.Command("basic_attack", anchor);
-        focus.equipment_ranged_augment_modifier_id = options[0].ModifierId;
-        focus.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+        focus.SetEquipmentRangedAugment(options[0].ModifierId, BattleEquipmentRangedAugmentMode.Focus);
         BattlePreview preview = fixture.Runtime.PreviewCommand(focus);
         _test.Eq(
             preview.EquipmentRangedDamagePreviewTyped?.Targets[0]
@@ -453,9 +450,11 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
             anchor
         );
         BattleCommand forged = fixture.Command("basic_attack", anchor);
-        forged.equipment_ranged_augment_modifier_id = options[0].ModifierId;
-        forged.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Scatter;
-        forged.SetEquipmentRangedAugmentTargetUnitIds(new[] { distant.unit_id });
+        forged.SetEquipmentRangedAugment(
+            options[0].ModifierId,
+            BattleEquipmentRangedAugmentMode.Scatter,
+            new[] { distant.unit_id }
+        );
         _test.False(fixture.Runtime.PreviewCommand(forged).allowed,
             "超出散射半径的伪造次目标必须在canonical preview被拒绝。 ");
         int hp = anchor.GetCurrentHp();
@@ -502,9 +501,11 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
             anchor
         );
         BattleCommand forged = fixture.Command("basic_attack", anchor);
-        forged.equipment_ranged_augment_modifier_id = options[0].ModifierId;
-        forged.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Scatter;
-        forged.SetEquipmentRangedAugmentTargetUnitIds(new[] { concealed.unit_id });
+        forged.SetEquipmentRangedAugment(
+            options[0].ModifierId,
+            BattleEquipmentRangedAugmentMode.Scatter,
+            new[] { concealed.unit_id }
+        );
         BattlePreview preview = fixture.Runtime.PreviewCommand(forged);
         _test.False(
             preview.allowed,
@@ -542,8 +543,7 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
         );
         BattleCommand command = fixture.Command("archer_long_draw", target);
         command.windup_tier = 1;
-        command.equipment_ranged_augment_modifier_id = options[0].ModifierId;
-        command.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+        command.SetEquipmentRangedAugment(options[0].ModifierId, BattleEquipmentRangedAugmentMode.Focus);
         fixture.Runtime.IssueCommand(command);
         _test.True(fixture.Source.HasPendingCast(), "满弦齐射应先进入真实pending cast。 ");
         var reserved = fixture.Runtime.CollectEquipmentRangedAugmentOptions(
@@ -579,8 +579,7 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
             target
         );
         BattleCommand command = fixture.Command("basic_attack", target);
-        command.equipment_ranged_augment_modifier_id = options[0].ModifierId;
-        command.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+        command.SetEquipmentRangedAugment(options[0].ModifierId, BattleEquipmentRangedAugmentMode.Focus);
         int hp = target.GetCurrentHp();
         fixture.Runtime.IssueCommand(command);
         _test.Eq(target.GetCurrentHp(), hp, "天然1失手不得触发主伤、2D8或齐射。 ");
@@ -606,8 +605,7 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
             target
         );
         BattleCommand command = fixture.Command("basic_attack", target);
-        command.equipment_ranged_augment_modifier_id = options[0].ModifierId;
-        command.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+        command.SetEquipmentRangedAugment(options[0].ModifierId, BattleEquipmentRangedAugmentMode.Focus);
         BattlePreview preview = fixture.Runtime.PreviewCommand(command);
         _test.Eq(
             preview.EquipmentRangedDamagePreviewTyped?.Targets[0]
@@ -643,8 +641,7 @@ public partial class run_silvermoon_ranged_runtime_regression : LifecycleTestSce
         );
         BattleCommand command = fixture.Command("archer_long_draw", target);
         command.windup_tier = 1;
-        command.equipment_ranged_augment_modifier_id = options[0].ModifierId;
-        command.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+        command.SetEquipmentRangedAugment(options[0].ModifierId, BattleEquipmentRangedAugmentMode.Focus);
         fixture.Runtime.IssueCommand(command);
         EquipmentInstanceState weapon = fixture.Source.GetEquipmentView()
             .PopEquippedInstance("main_hand");

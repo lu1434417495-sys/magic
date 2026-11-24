@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "green_viper_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "green_viper_set",
+      "display_name": "青蛇刺客",
+      "description": "十件世界唯一传奇套装。",
+      "member_item_ids": [
+        "armor_green_viper_head",
+        "armor_green_viper_body",
+        "armor_green_viper_hands",
+        "armor_green_viper_feet",
+        "acc_green_viper_cloak",
+        "acc_green_viper_necklace",
+        "acc_green_viper_ring_1",
+        "acc_green_viper_ring_2",
+        "acc_green_viper_trinket",
+        "acc_green_viper_badge"
+      ],
+      "usage_anchor_item_id": "acc_green_viper_badge",
+      "thresholds": [
+        {
+          "threshold_id": "green_viper_2",
+          "required_piece_count": 2,
+          "display_name": "蛇蜕",
+          "description": "毒伤减半。",
+          "granted_trait_ids": [
+            "gear_set.green_viper.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "green_viper_4",
+          "required_piece_count": 4,
+          "display_name": "淬毒",
+          "description": "主动近战每目标附加1D4毒，造成毒伤的首名存活目标体质豁免失败中毒120 TU。",
+          "granted_trait_ids": [
+            "gear_set.green_viper.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "green_viper_6",
+          "required_piece_count": 6,
+          "display_name": "毒牙追击",
+          "description": "攻击开始目标已中毒时，主动近战命中+1并追加1D6毒，每次主动攻击对每个目标一次。",
+          "granted_trait_ids": [
+            "gear_set.green_viper.6.bonus"
+          ]
+        },
+        {
+          "threshold_id": "green_viper_8",
+          "required_piece_count": 8,
+          "display_name": "敏锐",
+          "description": "敏捷+1。",
+          "granted_trait_ids": [
+            "gear_set.green_viper.8.bonus"
+          ],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "agility",
+              "mode": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "threshold_id": "green_viper_10",
+          "required_piece_count": 10,
+          "display_name": "蛇毒之域",
+          "description": "2 AP每日一次，随身2格毒域120 TU；t0/t60各1D6毒，体质豁免半伤，失败中毒120 TU。",
+          "granted_trait_ids": [
+            "gear_set.green_viper.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_green_viper_badge"
+          ]
+        }
+      ],
+      "allow_random_acquisition": false
+    }
+  ]
+}

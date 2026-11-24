@@ -4,12 +4,33 @@ using Godot;
 
 internal enum QuestJournalStage { Active, Claimable, Completed, Failed }
 
-internal sealed record QuestJournalObjectiveData(string Text, int Current, int Target);
+internal sealed record QuestJournalObjectiveData(
+    string Text,
+    int Current,
+    int Target,
+    int WarehouseOwnedCount = -1
+);
 
 internal sealed record QuestJournalEntryData(
-    StringName QuestId, string Title, string Description, QuestJournalStage Stage,
-    string Provider, string NextStep, IReadOnlyList<QuestJournalObjectiveData> Objectives,
-    IReadOnlyList<string> Rewards
+    StringName QuestId,
+    string Title,
+    string Description,
+    QuestJournalStage Stage,
+    string Provider,
+    string NextStep,
+    IReadOnlyList<QuestJournalObjectiveData> Objectives,
+    IReadOnlyList<string> Rewards,
+    string CategoryLabel = "委托",
+    int DangerStars = 0,
+    string DangerLabel = "",
+    bool IsRepeatable = false,
+    bool CanAbandon = false,
+    bool IsTracked = false,
+    string FailureReason = "",
+    string SettlementName = "",
+    bool HasTargetCoord = false,
+    Vector2I TargetCoord = default,
+    string TargetCoordLabel = ""
 )
 {
     internal string StateLabel => Stage switch

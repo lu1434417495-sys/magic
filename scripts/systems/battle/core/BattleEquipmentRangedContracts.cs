@@ -47,6 +47,17 @@ internal sealed record BattleEquipmentRangedAugmentOptionSnapshot
     internal int BurstWeaponDiceCopies { get; init; }
     internal DiceExpressionDefinition BurstBonusDice { get; init; }
     internal int MinimumHeightAdvantage { get; init; }
+    internal string DisplayName { get; init; } = "";
+    internal string MarkDisplayLabel { get; init; } = "";
+    internal StringName BonusDamageTag { get; init; } = "";
+    internal StringName BurstDamageTag { get; init; } = "";
+    internal string SummaryText { get; init; } = "";
+    internal string TooltipText { get; init; } = "";
+    internal string OffButtonLabel { get; init; } = "";
+    internal string FocusButtonLabel { get; init; } = "";
+    internal string ScatterButtonLabel { get; init; } = "";
+    internal string BurstButtonLabel { get; init; } = "";
+    internal string ConfirmButtonLabel { get; init; } = "";
     internal DiceExpressionDefinition CurrentFocusDice =>
         Enhanced ? EnhancedFocusDice ?? FocusDice : FocusDice;
     internal DiceExpressionDefinition CurrentScatterDice =>
@@ -116,9 +127,17 @@ internal sealed class BattleEquipmentRangedSourceRuntimeState
     }
 }
 
-internal sealed class BattleEquipmentRangedRuntimeState
+internal sealed class BattleEquipmentRangedRuntimeState : IBattleUnitStateComponent
 {
     private readonly Dictionary<StringName, BattleEquipmentRangedSourceRuntimeState> _sources = new();
+    string IBattleUnitStateComponent.ComponentKey => "equipment_ranged_runtime_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.EquipmentRangedRuntimeState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset() => _sources.Clear();
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
 
     internal BattleEquipmentRangedSourceRuntimeState GetOrCreate(StringName key)
     {
@@ -183,9 +202,17 @@ internal sealed record BattleEquipmentRangedMarkSnapshot(
     BattleEquipmentRangedModifierSource Source
 );
 
-internal sealed class BattleEquipmentRangedCommandState
+internal sealed class BattleEquipmentRangedCommandState : IBattleUnitStateComponent
 {
     private readonly HashSet<StringName> _firstHitBonusTargets = new();
+    string IBattleUnitStateComponent.ComponentKey => "equipment_ranged_command_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.EquipmentRangedCommandState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset() { }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
     private readonly HashSet<StringName> _consumedMarkSources = new();
     private readonly List<StringName> _hitTargetOrder = new();
     private readonly HashSet<StringName> _hitTargets = new();

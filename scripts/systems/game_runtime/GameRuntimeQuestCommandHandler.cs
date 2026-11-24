@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using Godot;
 using Godot.Collections;
 using GArray = Godot.Collections.Array;
@@ -80,53 +81,78 @@ public sealed class GameRuntimeQuestCommandHandler
         var transaction = new RuntimeTransaction().MarkPartyChanged();
         if (questDef.HasAcceptEncounterBinding)
             transaction.MarkWorldChanged();
-        RuntimeTransactionRollbackState rollbackState =
-            _port.CaptureQuestRollbackState(transaction);
-        QuestAcceptEncounterSpawnResult encounterSpawn = default;
-        if (questDef.HasAcceptEncounterBinding)
-        {
-            encounterSpawn = _port.TryAddQuestAcceptEncounter(
-                questId,
-                questDef.AcceptEncounterProfileId,
-                questDef.AcceptEncounterDisplayName,
-                questDef.AcceptEncounterGrowthStage
-            );
-            if (!encounterSpawn.Ok)
-            {
-                _port.RollbackQuestTransaction(transaction, rollbackState);
-                string encounterMessage = string.IsNullOrWhiteSpace(encounterSpawn.Message)
-                    ? string.Format("当前无法为任务《{0}》生成遭遇。", questLabel)
-                    : encounterSpawn.Message;
-                UpdateStatus(encounterMessage);
-                return CommandErrorTyped(encounterMessage);
-            }
-        }
-        if (!AcceptQuestAndSyncParty(questId, effectiveAllowReaccept))
-        {
-            if (encounterSpawn.Added)
-                _port.RemoveQuestAcceptEncounter(encounterSpawn.EncounterAnchorId);
-            _port.RollbackQuestTransaction(transaction, rollbackState);
-            return CommandErrorTyped(string.Format("当前无法接取任务《{0}》。", questLabel));
-        }
-        RuntimeCommitResult commitResult = _port.CommitQuestTransaction(transaction, "quest_accept");
-        var message =
+        var baseMessage =
             isRestartingFailedQuest
                 ? string.Format("已重新接取失败任务《{0}》。", questLabel)
                 : hasCompleted && effectiveAllowReaccept
                 ? string.Format("已重新接取任务《{0}》。", questLabel)
                 : string.Format("已接取任务《{0}》。", questLabel);
-        if (commitResult?.Ok != true)
-        {
-            _port.RollbackQuestTransaction(transaction, rollbackState);
-            message = string.Format("{0} 但任务状态持久化失败，已回滚。", message);
-            UpdateStatus(message);
-            return RuntimeCommandResult.Failure(
-                message,
-                RuntimeCommandCode.PersistenceFailure
-            );
-        }
-        UpdateStatus(message);
-        return CommandOkTyped(message);
+        return ExecuteQuestTransaction(
+            transaction,
+            "quest_accept",
+            () =>
+            {
+                List<StringName> addedAnchorIds = null;
+                List<Vector2I> spawnedCoords = null;
+                IReadOnlyList<QuestAcceptEncounterBindingData> bindings =
+                    questDef.EncounterBindings;
+                if (bindings != null && bindings.Count > 0)
+                {
+                    for (int index = 0; index < bindings.Count; index++)
+                    {
+                        QuestAcceptEncounterBindingData binding = bindings[index];
+                        StringName targetAnchorId = QuestAcceptEncounterPlacement.BuildAnchorId(
+                            questId,
+                            binding.ObjectiveId,
+                            index
+                        );
+                        QuestAcceptEncounterSpawnResult encounterSpawn =
+                            _port.TryAddQuestAcceptEncounter(
+                                questId,
+                                binding.EncounterProfileId,
+                                binding.EncounterDisplayName,
+                                binding.EncounterGrowthStage,
+                                targetAnchorId
+                            );
+                        if (!encounterSpawn.Ok)
+                        {
+                            RemoveAddedQuestAcceptEncounters(addedAnchorIds);
+                            string encounterMessage = string.IsNullOrWhiteSpace(
+                                encounterSpawn.Message
+                            )
+                                ? string.Format("当前无法为任务《{0}》生成遭遇。", questLabel)
+                                : encounterSpawn.Message;
+                            return QuestTransactionMutationResult.Abort(
+                                CommandErrorTyped(encounterMessage),
+                                updateStatus: true
+                            );
+                        }
+                        if (encounterSpawn.Added)
+                        {
+                            addedAnchorIds ??= new List<StringName>();
+                            addedAnchorIds.Add(encounterSpawn.EncounterAnchorId);
+                        }
+                        if (encounterSpawn.HasWorldCoord)
+                        {
+                            spawnedCoords ??= new List<Vector2I>();
+                            spawnedCoords.Add(encounterSpawn.WorldCoord);
+                        }
+                    }
+                }
+                if (!AcceptQuestAndSyncParty(questId, effectiveAllowReaccept))
+                {
+                    RemoveAddedQuestAcceptEncounters(addedAnchorIds);
+                    return QuestTransactionMutationResult.Abort(
+                        CommandErrorTyped(string.Format("当前无法接取任务《{0}》。", questLabel))
+                    );
+                }
+                string commitMessage = AppendEncounterCoordsToMessage(baseMessage, spawnedCoords);
+                return QuestTransactionMutationResult.Commit(
+                    commitMessage,
+                    string.Format("{0} 但任务状态持久化失败，已回滚。", commitMessage)
+                );
+            }
+        );
     }
 
     internal RuntimeCommandResult CommandProgressQuestTyped(
@@ -168,39 +194,50 @@ public sealed class GameRuntimeQuestCommandHandler
             return CommandErrorTyped(
                 string.Format("当前无法推进任务《{0}》的目标 {1}。", questLabel, objectiveId)
             );
-        QuestProgressApplyResultData progressSummary = ApplyDirectQuestProgressAndSyncParty(
-            questId,
-            objectiveId,
-            progressDelta,
-            progressPayload
+        var transaction = new RuntimeTransaction().MarkPartyChanged();
+        return ExecuteQuestTransaction(
+            transaction,
+            "quest_progress",
+            () =>
+            {
+                QuestProgressApplyResultData progressSummary = ApplyDirectQuestProgressAndSyncParty(
+                    questId,
+                    objectiveId,
+                    progressDelta,
+                    progressPayload
+                );
+                if (!progressSummary.ContainsProgressedQuest(questId))
+                {
+                    return QuestTransactionMutationResult.Abort(
+                        CommandErrorTyped(
+                            string.Format(
+                                "当前无法推进任务《{0}》的目标 {1}。",
+                                questLabel,
+                                objectiveId
+                            )
+                        )
+                    );
+                }
+                var message = string.Format(
+                    "已推进任务《{0}》的目标 {1}。",
+                    questLabel,
+                    objectiveId
+                );
+                return QuestTransactionMutationResult.Commit(
+                    message,
+                    string.Format("{0} 但队伍状态持久化失败，已回滚。", message)
+                );
+            }
         );
-        bool hasProgressed = progressSummary.ContainsProgressedQuest(questId);
-        if (!hasProgressed)
-            return CommandErrorTyped(
-                string.Format("当前无法推进任务《{0}》的目标 {1}。", questLabel, objectiveId)
-            );
-        var persistError = PersistPartyState();
-        var message = string.Format("已推进任务《{0}》的目标 {1}。", questLabel, objectiveId);
-        if (persistError != Error.Ok)
-        {
-            message = string.Format("{0} 但队伍状态持久化失败。", message);
-            UpdateStatus(message);
-            return RuntimeCommandResult.Failure(
-                message,
-                RuntimeCommandCode.PersistenceFailure
-            );
-        }
-        UpdateStatus(message);
-        return CommandOkTyped(message);
     }
 
-    internal RuntimeCommandResult CommandCompleteQuestTyped(StringName questId)
+    internal RuntimeCommandResult CommandAbandonQuestTyped(StringName questId)
     {
         if (!HasRuntime())
             return RuntimeUnavailableTypedResult();
         if (!IsRuntimeAvailable())
             return CommandErrorTyped("运行时尚未初始化。");
-        if (questId == "")
+        if (IsEmptyStringName(questId))
             return CommandErrorTyped("任务 ID 不能为空。");
         QuestCommandDefData questDef = GetQuestCommandDefData(questId);
         if (!questDef.Exists)
@@ -211,21 +248,89 @@ public sealed class GameRuntimeQuestCommandHandler
         string questLabel = questDef.DisplayName;
         if (string.IsNullOrEmpty(questLabel))
             return InvalidQuestDisplayNameTypedError();
-        if (!CompleteQuestAndSyncParty(questId))
-            return CommandErrorTyped(string.Format("当前无法完成任务《{0}》。", questLabel));
-        var persistError = PersistPartyState();
-        var message = string.Format("已完成任务《{0}》，奖励待领取。", questLabel);
-        if (persistError != Error.Ok)
-        {
-            message = string.Format("{0} 但队伍状态持久化失败。", message);
-            UpdateStatus(message);
-            return RuntimeCommandResult.Failure(
-                message,
-                RuntimeCommandCode.PersistenceFailure
+        QuestCommandStateData questState = GetQuestCommandStateData(questId);
+        if (questState.IsClaimable)
+            return CommandErrorTyped(
+                string.Format("任务《{0}》已完成，奖励待领取，不能放弃。", questLabel)
             );
-        }
-        UpdateStatus(message);
-        return CommandOkTyped(message);
+        if (questState.IsCompleted)
+            return CommandErrorTyped(
+                string.Format("任务《{0}》已完成，不能放弃。", questLabel)
+            );
+        if (!questState.IsActive)
+            return CommandErrorTyped(
+                string.Format("当前没有进行中的任务《{0}》，无法放弃。", questLabel)
+            );
+        if (!questDef.CanAbandon)
+            return CommandErrorTyped("主线或教学任务不可放弃。");
+
+        bool hasEncounters = HasQuestAcceptEncounters(questId);
+        var transaction = new RuntimeTransaction().MarkPartyChanged();
+        if (hasEncounters)
+            transaction.MarkWorldChanged();
+        var message = string.Format("已放弃任务《{0}》。", questLabel);
+        return ExecuteQuestTransaction(
+            transaction,
+            "quest_abandon",
+            () =>
+            {
+                if (!AbandonQuestAndSyncParty(questId))
+                {
+                    return QuestTransactionMutationResult.Abort(
+                        CommandErrorTyped(string.Format("当前无法放弃任务《{0}》。", questLabel))
+                    );
+                }
+                if (hasEncounters)
+                    RemoveAllQuestAcceptEncounters(questId);
+                return QuestTransactionMutationResult.Commit(
+                    message,
+                    string.Format("任务《{0}》放弃保存失败，已回滚。", questLabel)
+                );
+            }
+        );
+    }
+
+    internal RuntimeCommandResult CommandCompleteQuestTyped(StringName questId)
+    {
+        if (!HasRuntime())
+            return RuntimeUnavailableTypedResult();
+        if (!IsRuntimeAvailable())
+            return CommandErrorTyped("运行时尚未初始化。");
+        if (IsEmptyStringName(questId))
+            return CommandErrorTyped("任务 ID 不能为空。");
+        QuestCommandDefData questDef = GetQuestCommandDefData(questId);
+        if (!questDef.Exists)
+            return RuntimeCommandResult.Failure(
+                string.Format("未找到任务 {0}。", questId),
+                RuntimeCommandCode.NotFound
+            );
+        string questLabel = questDef.DisplayName;
+        if (string.IsNullOrEmpty(questLabel))
+            return InvalidQuestDisplayNameTypedError();
+        bool hasEncounters = HasQuestAcceptEncounters(questId);
+        var transaction = new RuntimeTransaction().MarkPartyChanged();
+        if (hasEncounters)
+            transaction.MarkWorldChanged();
+        return ExecuteQuestTransaction(
+            transaction,
+            "quest_complete",
+            () =>
+            {
+                if (!CompleteQuestAndSyncParty(questId))
+                {
+                    return QuestTransactionMutationResult.Abort(
+                        CommandErrorTyped(string.Format("当前无法完成任务《{0}》。", questLabel))
+                    );
+                }
+                if (hasEncounters)
+                    RemoveAllQuestAcceptEncounters(questId);
+                var message = string.Format("已完成任务《{0}》，奖励待领取。", questLabel);
+                return QuestTransactionMutationResult.Commit(
+                    message,
+                    string.Format("{0} 但队伍状态持久化失败，已回滚。", message)
+                );
+            }
+        );
     }
 
     internal RuntimeCommandResult CommandSubmitQuestItemTyped(
@@ -252,106 +357,43 @@ public sealed class GameRuntimeQuestCommandHandler
         if (!access.Ok)
             return access;
         var transaction = new RuntimeTransaction().MarkPartyChanged();
-        RuntimeTransactionRollbackState rollbackState = _port.CaptureQuestRollbackState(transaction);
-        QuestSubmitItemResultData submitData;
-        try
-        {
-            submitData = SubmitItemObjectiveAndSyncParty(questId, objectiveId);
-        }
-        catch
-        {
-            _port.RollbackQuestTransaction(transaction, rollbackState);
-            throw;
-        }
-        if (!submitData.Ok)
-        {
-            _port.RollbackQuestTransaction(transaction, rollbackState);
-            var missingItemId = submitData.ItemId;
-            var missingItemLabel = GetItemDisplayName(missingItemId);
-            var requiredQuantity = Mathf.Max(submitData.RequiredQuantity, 0);
-            var errorCode = submitData.ErrorCode;
-            switch (errorCode)
+        return ExecuteQuestTransaction(
+            transaction,
+            "quest_submit_item",
+            () =>
             {
-                case "invalid_quest_id":
-                    return CommandErrorTyped("任务 ID 不能为空。");
-                case "quest_not_active":
-                    return CommandErrorTyped(string.Format("当前没有进行中的任务《{0}》。", questLabel));
-                case "quest_def_missing":
-                    return CommandErrorTyped(
-                        string.Format("任务《{0}》缺少目标配置，当前无法提交。", questLabel)
+                QuestSubmitItemResultData submitData = SubmitItemObjectiveAndSyncParty(
+                    questId,
+                    objectiveId
+                );
+                if (!submitData.Ok)
+                {
+                    return QuestTransactionMutationResult.Abort(
+                        BuildSubmitQuestItemError(questLabel, submitData)
                     );
-                case "invalid_submit_item_objective":
-                    return CommandErrorTyped(
-                        string.Format(
-                            "任务《{0}》包含无效的物资提交目标，当前无法提交。",
-                            questLabel
-                        )
+                }
+                var itemId = submitData.ItemId;
+                var itemLabel = GetItemDisplayName(itemId);
+                var submittedQuantity = Mathf.Max(submitData.SubmittedQuantity, 0);
+                var message = string.Format(
+                    "已为任务《{0}》提交 {1} x{2}。",
+                    questLabel,
+                    itemLabel,
+                    submittedQuantity
+                );
+                if (submitData.ContainsClaimableQuest(questId))
+                    message = string.Format(
+                        "已为任务《{0}》提交 {1} x{2}，奖励待领取。",
+                        questLabel,
+                        itemLabel,
+                        submittedQuantity
                     );
-                case "objective_already_complete":
-                    return CommandErrorTyped(
-                        string.Format("任务《{0}》的物资目标已完成，无需重复提交。", questLabel)
-                    );
-                case "submit_item_missing_inventory":
-                    return CommandErrorTyped(
-                        string.Format(
-                            "共享仓库缺少{0} x{1}，无法提交给任务《{2}》。",
-                            missingItemLabel,
-                            requiredQuantity,
-                            questLabel
-                        )
-                    );
-                case "submit_item_commit_failed":
-                    return CommandErrorTyped(
-                        string.Format("当前无法从共享仓库扣除任务《{0}》所需物资。", questLabel)
-                    );
-                case "quest_progress_failed":
-                    return CommandErrorTyped(
-                        string.Format("共享仓库扣除已回滚，当前无法推进任务《{0}》。", questLabel)
-                    );
-                default:
-                    return CommandErrorTyped(
-                        string.Format("任务《{0}》当前没有可提交的物资目标。", questLabel)
-                    );
+                return QuestTransactionMutationResult.Commit(
+                    message,
+                    string.Format("任务《{0}》交付保存失败，物资与进度已回滚。", questLabel)
+                );
             }
-        }
-        var itemId = submitData.ItemId;
-        var itemLabel = GetItemDisplayName(itemId);
-        var submittedQuantity = Mathf.Max(submitData.SubmittedQuantity, 0);
-        var message = string.Format(
-            "已为任务《{0}》提交 {1} x{2}。",
-            questLabel,
-            itemLabel,
-            submittedQuantity
         );
-        if (submitData.ContainsClaimableQuest(questId))
-            message = string.Format(
-                "已为任务《{0}》提交 {1} x{2}，奖励待领取。",
-                questLabel,
-                itemLabel,
-                submittedQuantity
-            );
-        RuntimeCommitResult commitResult;
-        try
-        {
-            commitResult = _port.CommitQuestTransaction(transaction, "quest_submit_item");
-        }
-        catch
-        {
-            _port.RollbackQuestTransaction(transaction, rollbackState);
-            throw;
-        }
-        if (commitResult?.Ok != true)
-        {
-            _port.RollbackQuestTransaction(transaction, rollbackState);
-            message = string.Format("任务《{0}》交付保存失败，物资与进度已回滚。", questLabel);
-            UpdateStatus(message);
-            return RuntimeCommandResult.Failure(
-                message,
-                RuntimeCommandCode.PersistenceFailure
-            );
-        }
-        UpdateStatus(message);
-        return CommandOkTyped(message);
     }
 
     internal RuntimeCommandResult CommandClaimQuestTyped(StringName questId)
@@ -375,124 +417,271 @@ public sealed class GameRuntimeQuestCommandHandler
         if (!access.Ok)
             return access;
         var transaction = new RuntimeTransaction().MarkPartyChanged();
-        RuntimeTransactionRollbackState rollbackState = _port.CaptureQuestRollbackState(transaction);
-        QuestClaimResultData claimData;
-        try
-        {
-            claimData = ClaimQuestRewardAndSyncParty(questId);
-        }
-        catch
-        {
-            _port.RollbackQuestTransaction(transaction, rollbackState);
-            throw;
-        }
-        if (!claimData.Ok)
-        {
-            _port.RollbackQuestTransaction(transaction, rollbackState);
-            var errorCode = claimData.ErrorCode;
-            switch (errorCode)
+        if (questDef.MutatesWorldOnClaim)
+            transaction.MarkWorldChanged();
+        return ExecuteQuestTransaction(
+            transaction,
+            "quest_claim",
+            () =>
             {
-                case "quest_not_claimable":
-                    return CommandErrorTyped(
-                        string.Format("当前没有可领取的任务《{0}》奖励。", questLabel)
+                QuestClaimResultData claimData;
+                using (RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.QuestRewardMutation))
+                    claimData = ClaimQuestRewardAndSyncParty(questId);
+                if (!claimData.Ok)
+                {
+                    return QuestTransactionMutationResult.Abort(
+                        BuildClaimQuestError(questLabel, claimData)
                     );
-                case "quest_def_missing":
-                    return CommandErrorTyped(
-                        string.Format("任务《{0}》缺少奖励配置，当前无法领取。", questLabel)
+                }
+                var rewardSummary = claimData.BuildRewardSummaryText();
+                var message = string.Format("已领取任务《{0}》奖励。", questLabel);
+                if (!string.IsNullOrEmpty(rewardSummary))
+                    message = string.Format(
+                        "已领取任务《{0}》奖励，获得 {1}。",
+                        questLabel,
+                        rewardSummary
                     );
-                case "invalid_quest_display_name":
-                    return InvalidQuestDisplayNameTypedError();
-                case "invalid_gold_amount":
-                    return CommandErrorTyped(
-                        string.Format(
-                            "任务《{0}》包含无效的金币奖励配置，当前无法领取。",
-                            questLabel
-                        )
-                    );
-                case "invalid_item_reward":
-                    return CommandErrorTyped(
-                        string.Format(
-                            "任务《{0}》包含无效的物品奖励配置，当前无法领取。",
-                            questLabel
-                        )
-                    );
-                case "invalid_item_display_name":
-                    return CommandErrorTyped(
-                        string.Format(
-                            "任务《{0}》引用的物品奖励缺少 display_name，当前无法领取。",
-                            questLabel
-                        )
-                    );
-                case "invalid_pending_character_reward":
-                    return CommandErrorTyped(
-                        string.Format(
-                            "任务《{0}》包含无效的角色奖励配置，当前无法领取。",
-                            questLabel
-                        )
-                    );
-                case "item_reward_missing_def":
-                    return CommandErrorTyped(
-                        string.Format(
-                            "任务《{0}》引用了缺失的物品奖励配置，当前无法领取。",
-                            questLabel
-                        )
-                    );
-                case "reward_overflow":
-                    return CommandErrorTyped(
-                        string.Format(
-                            "共享仓库空间不足，领取任务《{0}》奖励会溢出，当前无法领取。",
-                            questLabel
-                        )
-                    );
-                case "quest_reward_commit_failed":
-                    return CommandErrorTyped(
-                        string.Format("任务《{0}》奖励写入共享仓库失败，当前无法领取。", questLabel)
-                    );
-                case "unsupported_reward_types":
-                    var unsupportedTypes = StringNameArrayToStringArray(
-                        claimData.CloneUnsupportedRewardTypes()
-                    );
-                    var unsupportedText =
-                        unsupportedTypes.Count > 0
-                            ? string.Join("。", unsupportedTypes)
-                            : "未知奖励";
-                    return CommandErrorTyped(
-                        string.Format(
-                            "任务《{0}》包含暂不支持的奖励类型：{1}。",
-                            questLabel,
-                            unsupportedText
-                        )
-                    );
-                default:
-                    return CommandErrorTyped(string.Format("当前无法领取任务《{0}》奖励。", questLabel));
-            }
+                return QuestTransactionMutationResult.Commit(
+                    message,
+                    string.Format("任务《{0}》奖励保存失败，操作已回滚，可重新领取。", questLabel)
+                );
+            },
+            measureCaptureTiming: true
+        );
+    }
+
+    private readonly struct QuestTransactionMutationResult
+    {
+        internal bool ShouldCommit { get; }
+        internal RuntimeCommandResult FailureResult { get; }
+        internal string SuccessMessage { get; }
+        internal string PersistFailureMessage { get; }
+        internal bool UpdateStatusOnFailure { get; }
+
+        private QuestTransactionMutationResult(
+            bool shouldCommit,
+            RuntimeCommandResult failureResult,
+            string successMessage,
+            string persistFailureMessage,
+            bool updateStatusOnFailure
+        )
+        {
+            ShouldCommit = shouldCommit;
+            FailureResult = failureResult;
+            SuccessMessage = successMessage ?? "";
+            PersistFailureMessage = persistFailureMessage ?? "";
+            UpdateStatusOnFailure = updateStatusOnFailure;
         }
+
+        internal static QuestTransactionMutationResult Commit(
+            string successMessage,
+            string persistFailureMessage
+        ) => new(true, null, successMessage, persistFailureMessage, false);
+
+        internal static QuestTransactionMutationResult Abort(
+            RuntimeCommandResult failureResult,
+            bool updateStatus = false
+        ) => new(false, failureResult, "", "", updateStatus);
+    }
+
+    private RuntimeCommandResult ExecuteQuestTransaction(
+        RuntimeTransaction transaction,
+        StringName commitReason,
+        Func<QuestTransactionMutationResult> mutate,
+        bool measureCaptureTiming = false
+    )
+    {
+        RuntimeTransactionRollbackState rollbackState;
+        if (measureCaptureTiming)
+        {
+            using (RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.QuestRollbackCapture))
+                rollbackState = _port.CaptureQuestRollbackState(transaction);
+        }
+        else
+        {
+            rollbackState = _port.CaptureQuestRollbackState(transaction);
+        }
+
+        QuestTransactionMutationResult mutation;
         RuntimeCommitResult commitResult;
         try
         {
-            commitResult = _port.CommitQuestTransaction(transaction, "quest_claim");
+            mutation = mutate();
+            if (!mutation.ShouldCommit)
+            {
+                _port.RollbackQuestTransaction(transaction, rollbackState);
+                if (mutation.UpdateStatusOnFailure)
+                    UpdateStatus(mutation.FailureResult.Message);
+                return mutation.FailureResult;
+            }
+            commitResult = _port.CommitQuestTransaction(transaction, commitReason);
         }
         catch
         {
             _port.RollbackQuestTransaction(transaction, rollbackState);
             throw;
         }
-        var rewardSummary = claimData.BuildRewardSummaryText();
-        var message = string.Format("已领取任务《{0}》奖励。", questLabel);
-        if (!string.IsNullOrEmpty(rewardSummary))
-            message = string.Format("已领取任务《{0}》奖励，获得 {1}。", questLabel, rewardSummary);
+
         if (commitResult?.Ok != true)
         {
             _port.RollbackQuestTransaction(transaction, rollbackState);
-            message = string.Format("任务《{0}》奖励保存失败，操作已回滚，可重新领取。", questLabel);
-            UpdateStatus(message);
+            UpdateStatus(mutation.PersistFailureMessage);
             return RuntimeCommandResult.Failure(
-                message,
+                mutation.PersistFailureMessage,
                 RuntimeCommandCode.PersistenceFailure
             );
         }
-        UpdateStatus(message);
-        return CommandOkTyped(message);
+
+        UpdateStatus(mutation.SuccessMessage);
+        return CommandOkTyped(mutation.SuccessMessage);
+    }
+
+    private RuntimeCommandResult BuildSubmitQuestItemError(
+        string questLabel,
+        QuestSubmitItemResultData submitData
+    )
+    {
+        var missingItemId = submitData.ItemId;
+        var missingItemLabel = GetItemDisplayName(missingItemId);
+        var requiredQuantity = Mathf.Max(submitData.RequiredQuantity, 0);
+        switch (submitData.ErrorCode)
+        {
+            case "invalid_quest_id":
+                return CommandErrorTyped("任务 ID 不能为空。");
+            case "quest_not_active":
+                return CommandErrorTyped(string.Format("当前没有进行中的任务《{0}》。", questLabel));
+            case "quest_def_missing":
+                return CommandErrorTyped(
+                    string.Format("任务《{0}》缺少目标配置，当前无法提交。", questLabel)
+                );
+            case "invalid_submit_item_objective":
+                return CommandErrorTyped(
+                    string.Format(
+                        "任务《{0}》包含无效的物资提交目标，当前无法提交。",
+                        questLabel
+                    )
+                );
+            case "objective_already_complete":
+                return CommandErrorTyped(
+                    string.Format("任务《{0}》的物资目标已完成，无需重复提交。", questLabel)
+                );
+            case "submit_item_missing_inventory":
+                return CommandErrorTyped(
+                    string.Format(
+                        "共享仓库缺少{0} x{1}，无法提交给任务《{2}》。",
+                        missingItemLabel,
+                        requiredQuantity,
+                        questLabel
+                    )
+                );
+            case "submit_item_commit_failed":
+                return CommandErrorTyped(
+                    string.Format("当前无法从共享仓库扣除任务《{0}》所需物资。", questLabel)
+                );
+            case "quest_progress_failed":
+                return CommandErrorTyped(
+                    string.Format("共享仓库扣除已回滚，当前无法推进任务《{0}》。", questLabel)
+                );
+            default:
+                return CommandErrorTyped(
+                    string.Format("任务《{0}》当前没有可提交的物资目标。", questLabel)
+                );
+        }
+    }
+
+    private RuntimeCommandResult BuildClaimQuestError(
+        string questLabel,
+        QuestClaimResultData claimData
+    )
+    {
+        switch (claimData.ErrorCode)
+        {
+            case "quest_not_claimable":
+                return CommandErrorTyped(
+                    string.Format("当前没有可领取的任务《{0}》奖励。", questLabel)
+                );
+            case "quest_def_missing":
+                return CommandErrorTyped(
+                    string.Format("任务《{0}》缺少奖励配置，当前无法领取。", questLabel)
+                );
+            case "invalid_quest_display_name":
+                return InvalidQuestDisplayNameTypedError();
+            case "invalid_gold_amount":
+                return CommandErrorTyped(
+                    string.Format(
+                        "任务《{0}》包含无效的金币奖励配置，当前无法领取。",
+                        questLabel
+                    )
+                );
+            case "invalid_item_reward":
+                return CommandErrorTyped(
+                    string.Format(
+                        "任务《{0}》包含无效的物品奖励配置，当前无法领取。",
+                        questLabel
+                    )
+                );
+            case "invalid_item_display_name":
+                return CommandErrorTyped(
+                    string.Format(
+                        "任务《{0}》引用的物品奖励缺少 display_name，当前无法领取。",
+                        questLabel
+                    )
+                );
+            case "invalid_pending_character_reward":
+                return CommandErrorTyped(
+                    string.Format(
+                        "任务《{0}》包含无效的角色奖励配置，当前无法领取。",
+                        questLabel
+                    )
+                );
+            case "invalid_racial_growth_reward":
+                return CommandErrorTyped(
+                    string.Format(
+                        "任务《{0}》包含无效的种族成长奖励配置，当前无法领取。",
+                        questLabel
+                    )
+                );
+            case "item_reward_missing_def":
+                return CommandErrorTyped(
+                    string.Format(
+                        "任务《{0}》引用了缺失的物品奖励配置，当前无法领取。",
+                        questLabel
+                    )
+                );
+            case "unique_equipment_unavailable":
+                return CommandErrorTyped("任务奖励的唯一装备原件当前不可领取，未消耗任务奖励。");
+            case "invalid_unique_equipment_quantity":
+                return CommandErrorTyped("任务奖励包含重复的唯一装备，未消耗任务奖励。");
+            case "reward_overflow":
+                return CommandErrorTyped(
+                    string.Format(
+                        "共享仓库空间不足，领取任务《{0}》奖励会溢出，当前无法领取。",
+                        questLabel
+                    )
+                );
+            case "quest_reward_commit_failed":
+                return CommandErrorTyped(
+                    string.Format("任务《{0}》奖励写入共享仓库失败，当前无法领取。", questLabel)
+                );
+            case "unsupported_reward_types":
+            {
+                var unsupportedRaw = claimData.CloneUnsupportedRewardTypes();
+                var unsupportedTypes = StringNameArrayToStringArray(unsupportedRaw);
+                var unsupportedText =
+                    unsupportedTypes.Count > 0
+                        ? string.Join("。", unsupportedTypes)
+                        : "未知奖励";
+                return CommandErrorTyped(
+                    string.Format(
+                        "任务《{0}》包含暂不支持的奖励类型：{1}。",
+                        questLabel,
+                        unsupportedText
+                    )
+                );
+            }
+            default:
+                return CommandErrorTyped(string.Format("当前无法领取任务《{0}》奖励。", questLabel));
+        }
     }
 
     private bool HasRuntime()
@@ -541,6 +730,55 @@ public sealed class GameRuntimeQuestCommandHandler
         return HasRuntime() && _port.AcceptQuestAndSyncParty(questId, allowReaccept);
     }
 
+    private bool AbandonQuestAndSyncParty(StringName questId)
+    {
+        return HasRuntime() && _port.AbandonQuestAndSyncParty(questId);
+    }
+
+    private bool HasQuestAcceptEncounters(StringName questId)
+    {
+        return HasRuntime() && _port.HasQuestAcceptEncounters(questId);
+    }
+
+    private int RemoveAllQuestAcceptEncounters(StringName questId)
+    {
+        return HasRuntime() ? _port.RemoveAllQuestAcceptEncounters(questId) : 0;
+    }
+
+    private void RemoveAddedQuestAcceptEncounters(List<StringName> addedAnchorIds)
+    {
+        if (!HasRuntime() || addedAnchorIds == null)
+            return;
+        for (int index = addedAnchorIds.Count - 1; index >= 0; index--)
+            _port.RemoveQuestAcceptEncounter(addedAnchorIds[index]);
+    }
+
+    private static string AppendEncounterCoordsToMessage(
+        string baseMessage,
+        List<Vector2I> coords
+    )
+    {
+        if (coords == null || coords.Count == 0)
+            return baseMessage;
+        string coordsText;
+        if (coords.Count == 1)
+        {
+            coordsText = string.Format("（位于坐标 {0}, {1}）", coords[0].X, coords[0].Y);
+        }
+        else
+        {
+            var parts = new string[coords.Count];
+            for (int index = 0; index < coords.Count; index++)
+                parts[index] = string.Format("{0}, {1}", coords[index].X, coords[index].Y);
+            coordsText = string.Format("（位于坐标 {0}）", string.Join("、", parts));
+        }
+        if (baseMessage.EndsWith("。", StringComparison.Ordinal))
+            return baseMessage.Substring(0, baseMessage.Length - 1) + coordsText + "。";
+        return baseMessage + coordsText;
+    }
+
+    private static bool IsEmptyStringName(StringName value) => value == null || value.IsEmpty;
+
     private QuestProgressApplyResultData ApplyDirectQuestProgressAndSyncParty(
         StringName questId,
         StringName objectiveId,
@@ -585,11 +823,6 @@ public sealed class GameRuntimeQuestCommandHandler
         return HasRuntime() ? _port.GetWorldStep() : 0;
     }
 
-    private Error PersistPartyState()
-    {
-        return HasRuntime() ? _port.PersistQuestPartyState() : Error.Unavailable;
-    }
-
     private void UpdateStatus(string message)
     {
         if (HasRuntime())
@@ -631,60 +864,123 @@ public sealed class GameRuntimeQuestCommandHandler
     }
 }
 
+internal readonly struct QuestAcceptEncounterBindingData
+{
+    public StringName ObjectiveId { get; }
+    public StringName EncounterProfileId { get; }
+    public string EncounterDisplayName { get; }
+    public int EncounterGrowthStage { get; }
+
+    internal QuestAcceptEncounterBindingData(
+        StringName objectiveId,
+        StringName encounterProfileId,
+        string encounterDisplayName,
+        int encounterGrowthStage
+    )
+    {
+        ObjectiveId = objectiveId ?? new StringName("");
+        EncounterProfileId = encounterProfileId ?? new StringName("");
+        EncounterDisplayName = encounterDisplayName ?? "";
+        EncounterGrowthStage = encounterGrowthStage;
+    }
+}
+
 internal sealed class QuestCommandDefData
 {
+    private static readonly IReadOnlyList<QuestAcceptEncounterBindingData> EmptyEncounterBindings =
+        System.Array.Empty<QuestAcceptEncounterBindingData>();
+
     public readonly bool Exists;
     public readonly string DisplayName;
     public readonly bool IsRepeatable;
     public readonly bool CanRestartAfterFailure;
+    public readonly bool CanAbandon;
+    public readonly IReadOnlyList<QuestAcceptEncounterBindingData> EncounterBindings;
     public readonly StringName AcceptEncounterProfileId;
     public readonly string AcceptEncounterDisplayName;
     public readonly int AcceptEncounterGrowthStage;
-    public bool HasAcceptEncounterBinding => AcceptEncounterProfileId != "";
+    public readonly bool MutatesWorldOnClaim;
+    public bool HasAcceptEncounterBinding =>
+        EncounterBindings.Count > 0 || AcceptEncounterProfileId != "";
 
     private QuestCommandDefData(
         bool exists,
         string displayName,
         bool isRepeatable,
         bool canRestartAfterFailure,
-        StringName acceptEncounterProfileId,
-        string acceptEncounterDisplayName,
-        int acceptEncounterGrowthStage
+        bool canAbandon,
+        IReadOnlyList<QuestAcceptEncounterBindingData> encounterBindings,
+        bool mutatesWorldOnClaim
     )
     {
         Exists = exists;
         DisplayName = displayName ?? "";
         IsRepeatable = isRepeatable;
         CanRestartAfterFailure = canRestartAfterFailure;
-        AcceptEncounterProfileId = acceptEncounterProfileId;
-        AcceptEncounterDisplayName = acceptEncounterDisplayName ?? "";
-        AcceptEncounterGrowthStage = acceptEncounterGrowthStage;
+        CanAbandon = canAbandon;
+        EncounterBindings = encounterBindings ?? EmptyEncounterBindings;
+        if (EncounterBindings.Count > 0)
+        {
+            QuestAcceptEncounterBindingData first = EncounterBindings[0];
+            AcceptEncounterProfileId = first.EncounterProfileId;
+            AcceptEncounterDisplayName = first.EncounterDisplayName;
+            AcceptEncounterGrowthStage = first.EncounterGrowthStage;
+        }
+        else
+        {
+            AcceptEncounterProfileId = "";
+            AcceptEncounterDisplayName = "";
+            AcceptEncounterGrowthStage = 0;
+        }
+        MutatesWorldOnClaim = mutatesWorldOnClaim;
     }
 
-    internal static QuestCommandDefData FromQuestDefinition(QuestDefinition questDefinition)
+    internal static QuestCommandDefData FromQuestDefinition(
+        QuestDefinition questDefinition,
+        bool mutatesWorldOnClaim = false
+    )
     {
         if (questDefinition == null || questDefinition.QuestId == "")
-            return new QuestCommandDefData(false, "", false, false, "", "", 0);
-        StringName encounterProfileId = "";
-        string encounterDisplayName = "";
-        int encounterGrowthStage = 0;
+        {
+            return new QuestCommandDefData(
+                exists: false,
+                displayName: "",
+                isRepeatable: false,
+                canRestartAfterFailure: false,
+                canAbandon: true,
+                encounterBindings: EmptyEncounterBindings,
+                mutatesWorldOnClaim: false
+            );
+        }
+        List<QuestAcceptEncounterBindingData> bindings = null;
         foreach (QuestObjectiveDefinition objective in questDefinition.Objectives)
         {
-            if (objective == null || objective.EncounterProfileId == "")
+            if (
+                objective == null
+                || objective.EncounterProfileId == null
+                || objective.EncounterProfileId.IsEmpty
+            )
                 continue;
-            encounterProfileId = objective.EncounterProfileId;
-            encounterDisplayName = objective.EncounterDisplayName;
-            encounterGrowthStage = objective.EncounterGrowthStage;
-            break;
+            bindings ??= new List<QuestAcceptEncounterBindingData>();
+            bindings.Add(
+                new QuestAcceptEncounterBindingData(
+                    objective.ObjectiveId,
+                    objective.EncounterProfileId,
+                    objective.EncounterDisplayName,
+                    objective.EncounterGrowthStage
+                )
+            );
         }
         return new QuestCommandDefData(
-            true,
-            questDefinition.DisplayName.Trim(),
-            questDefinition.IsRepeatable,
-            questDefinition.CanRestartAfterFailure,
-            encounterProfileId,
-            encounterDisplayName,
-            encounterGrowthStage
+            exists: true,
+            displayName: questDefinition.DisplayName.Trim(),
+            isRepeatable: questDefinition.IsRepeatable,
+            canRestartAfterFailure: questDefinition.CanRestartAfterFailure,
+            canAbandon: questDefinition.CanAbandon,
+            encounterBindings: bindings != null
+                ? new ReadOnlyCollection<QuestAcceptEncounterBindingData>(bindings)
+                : EmptyEncounterBindings,
+            mutatesWorldOnClaim: mutatesWorldOnClaim
         );
     }
 }

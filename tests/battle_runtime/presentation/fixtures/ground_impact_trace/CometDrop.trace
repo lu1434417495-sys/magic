@@ -15,11 +15,11 @@ caption 159 MeteorFallResultpreview_target_3 "−30" Details="火焰 · 标记"
 stage 166 Recovery
 stage 274 None
 end 274 finished=True
-hash tokens 69e6e408 6c95832e ebac3d91 5e1dd2fd 95be217c 42d27760 35b556ef be33ab0a cc8e42ef 4e27ee30
+hash tokens 31480426 13aa56b0 5aa35986 3492fc98 63f1aa00 15c695cd 67950edb e71a0214 6f2d590d 83062732
 hash effects 9f2aeb2b 03088c89 9773d601 381fcc44 ef578d0b 0ce8cefa 64e8f75b 9a045bb7 b7ce7850 34f1d331
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 1072e79f 90629fcd a270297e c64651af 5233458a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 1afa7b53 995400e0 9324e82e da3d8aa9 2f20c236
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 70c737f0 d7388fc8 bfefe986 bfefe986 69bf386d
-final 47568d13
+final 51ecfa39
 case save
 player BattleMeteorFallPresentationPlayer ContactTime=1.3000 DurationSeconds=2.2800
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 159 MeteorFallResultpreview_target_3 "−15" Details="火焰 · 豁免�
 stage 166 Recovery
 stage 274 None
 end 274 finished=True
-hash tokens 69e6e408 6c95832e ebac3d91 5e1dd2fd 95be217c 128d3941 b405bec4 aab4df82 48e24031 6a7bf56c
+hash tokens 31480426 13aa56b0 5aa35986 3492fc98 63f1aa00 a3d5c7b4 74d3a4f8 75e458d0 3a1c7f4a 529e46f7
 hash effects 9f2aeb2b 03088c89 9773d601 381fcc44 ef578d0b 0ce8cefa 64e8f75b 9a045bb7 b7ce7850 34f1d331
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 c163d4ac 37a9447d 22f1b9e2 111375d2 cc26f8ee
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 6ef28c02 5ed0f815 7830cea0 4364bca8 5ed01920
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 70c737f0 d7388fc8 bfefe986 bfefe986 69bf386d
-final 085dd146
+final 95738239
 case shield
 player BattleMeteorFallPresentationPlayer ContactTime=1.3000 DurationSeconds=2.2800
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 159 MeteorFallResultpreview_target_3 "护盾 −30" Details="火焰 · �
 stage 166 Recovery
 stage 274 None
 end 274 finished=True
-hash tokens 69e6e408 6c95832e ebac3d91 5e1dd2fd 95be217c 0cf409f3 64059766 66dfe9e0 292c9315 d1001ac0
+hash tokens 53fe77a8 0156c54d ee998095 13e76e06 cfe70d7e 090d83a0 58dd2c2a 1a3286c1 f3d22f15 3c542988
 hash effects 9f2aeb2b 03088c89 9773d601 381fcc44 ef578d0b 0ce8cefa 64e8f75b 9a045bb7 b7ce7850 34f1d331
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 626629a5 aa27b0fc 5286a700 47605bee 1815abe1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 e9f57f68 47960d43 45dbba7b 44843d47 aef923f3
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 70c737f0 d7388fc8 bfefe986 bfefe986 69bf386d
-final e9bfc009
+final d74e1c87
 case kill
 player BattleMeteorFallPresentationPlayer ContactTime=1.3000 DurationSeconds=2.2800
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 159 MeteorFallResultpreview_target_3 "−18" Details="火焰"
 stage 166 Recovery
 stage 274 None
 end 274 finished=True
-hash tokens 73917d93 6ef90c3b c118cf1f 8322dc12 b966041e 6c03e18b e36ee0c4 087c7282 00f842de 4992b60b
+hash tokens 3f95b5f2 3f5147e9 ed453c2d 4be6f7b7 026c37e8 5d89f6b5 3a8a6ddf bdbae8dc 0fba51f7 1c1d4082
 hash effects 9f2aeb2b 03088c89 9773d601 381fcc44 ef578d0b 0ce8cefa 64e8f75b 9a045bb7 b7ce7850 34f1d331
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 72b327f8 6acb0e56 955e0296 45e75628 7862ab18
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 51ba5546 f470386c 0039cb60 4521f14b f06f3711
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 70c737f0 d7388fc8 bfefe986 bfefe986 69bf386d
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleMeteorFallPresentationPlayer ContactTime=1.3000 DurationSeconds=2.2800
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 159 MeteorFallBarrierpreview_barrier "阻断"
 stage 166 Recovery
 stage 274 None
 end 274 finished=True
-hash tokens 69e6e408 6c95832e ebac3d91 5e1dd2fd 95be217c 8dfe4fee ba686080 bd5ceb0b 982ef428 d1001ac0
+hash tokens 31480426 13aa56b0 5aa35986 3492fc98 63f1aa00 c062d11f fd6b4d1a 45c39305 bfe46bf6 67073d8d
 hash effects 49f32307 110978a1 1295aaac 66295aa2 dc4a577a c1b93e1e 6126d243 657b1d35 1a131900 eb834f4e
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 2d61b6e0 5383b909 c487b2d9 e669eeea aa620060
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 794a1892 5d41f75a bd351696 a5373169 8b0bcf73
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 44666258 5876e1ba bfefe986 bfefe986 69bf386d
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleMeteorFallPresentationPlayer ContactTime=1.3000 DurationSeconds=0.7900
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 65 MeteorFall Fizzle -3.000 1.000
 stage 65 Strike
 stage 95 None
 end 95 finished=True
-hash tokens 69e6e408 6c95832e ebac3d91 cfbcfaf0
+hash tokens 31480426 13aa56b0 5aa35986 3d0649ab
 hash effects 184a5419 bfbddad2 433471e1 74d33ec2
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 69bf386d
-final e9bfc009
+final 036051f8
 case north_height
 player BattleMeteorFallPresentationPlayer ContactTime=1.3000 DurationSeconds=2.2800
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 159 MeteorFallResultpreview_target_1 "−30" Details="火焰 · 标记"
 stage 166 Recovery
 stage 274 None
 end 274 finished=True
-hash tokens 48398f6f de38ef91 90622989 d0a00439 0da9af87 2a652c23 f060339d 3d23cc9c 3ce908e3 3cfb22f5
+hash tokens 6ac1593f f122684d a396e68c 3a3fc78d cccaebc0 0866b776 ed75a8ff 80037b29 fd88fc0a afca59ac
 hash effects 6cc869c2 2f8ff0ef 2a93562e 8d6d8bc3 d2504c0e cf2ae5bc bc6c2025 8c48dd10 da8d14d4 4bad7038
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 b3556904 55a00bcb ccffb2be c58b3872 97c4c3f5
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 054e815b c5457b7d 412a6b21 af9f7a81 ad4a3645
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 70c737f0 d7388fc8 bfefe986 bfefe986 69bf386d
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleMeteorFallPresentationPlayer ContactTime=1.3000 DurationSeconds=2.2800
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 159 MeteorFallResultpreview_target_3 "−30" Details="火焰 · 标记"
 stage 166 Recovery
 stage 274 None
 end 274 finished=True
-hash tokens 70859b3e 9ff2f5f7 1807c7ce cc356766 5eb3c2e8 0d20c8a2 13c0e1a7 9012cc58 6554fef7 d33344e2
+hash tokens f77b8317 2bd8c3aa f20bea60 94f0dc55 8e9cce18 ee835088 80692146 f8359fa7 989b9b8e 5c0e05ae
 hash effects c6ed07ec 5ac7115d aadd5ecd dad98317 8e6725e6 a4d2a01f 0ac1ec47 b9fc2635 3e95ab89 6a5461ba
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 1072e79f 90629fcd a270297e c64651af 5233458a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 1afa7b53 995400e0 9324e82e da3d8aa9 2f20c236
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 70c737f0 d7388fc8 bfefe986 bfefe986 69bf386d
-final 868f243f
+final 1bd97cc4

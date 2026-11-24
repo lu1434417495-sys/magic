@@ -1,0 +1,651 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "northwind_traveler_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.northwind_traveler",
+      "schema_version": 1,
+      "load_order": 130,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.northwind_traveler.head",
+          "trait_id": "equipment.northwind_traveler.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "northwind_traveler_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "equipment.northwind_traveler.head.survival",
+              "kind": "ability_check_bonus",
+              "check_kind": "survival",
+              "bonus": 2
+            },
+            {
+              "modifier_id": "equipment.northwind_traveler.head.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.northwind_traveler.body",
+          "trait_id": "equipment.northwind_traveler.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "northwind_traveler_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.northwind_traveler.hands",
+          "trait_id": "equipment.northwind_traveler.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "northwind_traveler_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "equipment.northwind_traveler.hands.athletics",
+              "kind": "ability_check_bonus",
+              "check_kind": "athletics",
+              "bonus": 2
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.northwind.wind_blade",
+              "granted_kind": "skill",
+              "skill_id": "equipment_northwind_wind_blade",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 3,
+              "usage_group_id": "northwind_wind_blade",
+              "display_category": "equipment",
+              "display_priority": 133
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.northwind_traveler.feet",
+          "trait_id": "equipment.northwind_traveler.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "northwind_traveler_set"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "northwind_feet_movement",
+              "movement_capacity_bonus": 1,
+              "replacement_group_id": "northwind_move"
+            },
+            {
+              "profile_id": "northwind_tailwind_prepare",
+              "prepared_move_skill_id": "equipment_northwind_tailwind",
+              "prepared_move_bonus": 1
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.northwind.tailwind",
+              "granted_kind": "skill",
+              "skill_id": "equipment_northwind_tailwind",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "northwind_tailwind",
+              "display_category": "equipment",
+              "display_priority": 134
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.northwind_traveler.cloak",
+          "trait_id": "equipment.northwind_traveler.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "northwind_traveler_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "equipment.northwind_traveler.cloak.survival",
+              "kind": "ability_check_bonus",
+              "check_kind": "survival",
+              "bonus": 3
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "northwind_cloak_ranged",
+              "replacement_group_id": "northwind_ranged_ac",
+              "kind": "ranged_weapon_armor_class",
+              "payload": {
+                "armor_class_bonus": 1
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.northwind_traveler.necklace",
+          "trait_id": "equipment.northwind_traveler.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "northwind_traveler_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "equipment.northwind_traveler.necklace.nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 3
+            },
+            {
+              "modifier_id": "equipment.northwind_traveler.necklace.survival",
+              "kind": "ability_check_bonus",
+              "check_kind": "survival",
+              "bonus": 2
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.northwind.ice_guard",
+              "granted_kind": "skill",
+              "skill_id": "equipment_northwind_ice_guard",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 2,
+              "usage_group_id": "northwind_ice_guard",
+              "display_category": "equipment",
+              "display_priority": 136
+            }
+          ],
+          "temporary_hit_points": [
+            {
+              "profile_id": "northwind_guard_hp",
+              "trigger": "granted_action",
+              "radius": 4,
+              "max_targets": 1,
+              "target_max_hp_percent": 15,
+              "minimum": 1,
+              "maximum": 1000000,
+              "duration_tu": 120,
+              "replacement_group_id": "global_temporary_hit_points",
+              "priority": 100,
+              "granted_action_id": "grant.northwind.ice_guard",
+              "granted_selected_target": true,
+              "source_bound": true
+            }
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.northwind.ice_guard",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "condition_group": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "northwind_guard_skill",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "value_kind": "string_name"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "string_name",
+                        "string_name_literal": "equipment_northwind_ice_guard"
+                      }
+                    }
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "action_id": "action.northwind.ice_guard",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "skill_target",
+                    "status_id": "northwind_ice_guard",
+                    "duration_tu": 120,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "冰晶庇护",
+                    "armor_class_bonus_per_stack": 2,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "heal_multiplier_percent": 100,
+                    "counts_as_debuff_override": true,
+                    "remove_on_source_deactivated": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.northwind_traveler.ring_1",
+          "trait_id": "equipment.northwind_traveler.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "northwind_traveler_set"
+          ],
+          "melee_bursts": [
+            {
+              "modifier_id": "northwind_ring_frost",
+              "damage_tag": "freeze",
+              "dice_count": 1,
+              "dice_sides": 6,
+              "usage_key": "northwind_ring_frost",
+              "usage_period": "per_battle",
+              "max_uses": 3
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.northwind_traveler.ring_2",
+          "trait_id": "equipment.northwind_traveler.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "northwind_traveler_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.northwind_traveler.trinket",
+          "trait_id": "equipment.northwind_traveler.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "northwind_traveler_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.northwind.wolf_escort",
+              "granted_kind": "skill",
+              "skill_id": "equipment_northwind_wolf_escort",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "northwind_wolf_escort",
+              "display_category": "equipment",
+              "display_priority": 139
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "northwind_wolf_escort",
+              "replacement_group_id": "northwind_freedom_movement",
+              "kind": "temporary_ally_defense",
+              "payload": {
+                "activation_skill_id": "equipment_northwind_wolf_escort",
+                "status_id": "northwind_wolf_escort",
+                "radius": 4,
+                "duration_tu": 120,
+                "armor_class_bonus": 0,
+                "forced_move_immune": false,
+                "prone_immune": false,
+                "shove_only": false,
+                "include_source": false,
+                "clear_status_ids": [
+                  "rooted",
+                  "pinned",
+                  "slow"
+                ],
+                "single_target": true,
+                "movement_capacity_bonus": 3,
+                "source_bound": true
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.northwind_traveler.badge",
+          "trait_id": "equipment.northwind_traveler.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "northwind_traveler_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "equipment.northwind_traveler.badge.nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 1
+            },
+            {
+              "modifier_id": "equipment.northwind_traveler.badge.survival",
+              "kind": "ability_check_bonus",
+              "check_kind": "survival",
+              "bonus": 1
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.northwind.departure",
+              "granted_kind": "skill",
+              "skill_id": "equipment_northwind_departure",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "northwind_departure",
+              "display_category": "equipment",
+              "display_priority": 140
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "northwind_departure_rally",
+              "replacement_group_id": "northwind_departure",
+              "kind": "temporary_ally_rally",
+              "payload": {
+                "activation_skill_id": "equipment_northwind_departure",
+                "status_id": "northwind_departure",
+                "radius": 2,
+                "duration_tu": 120,
+                "attack_bonus": 1,
+                "save_bonus": 1
+              }
+            }
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.northwind.departure_self",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "condition_group": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "condition.northwind.departure_self",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "value_kind": "string_name"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "string_name",
+                        "string_name_literal": "equipment_northwind_departure"
+                      }
+                    }
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "action_id": "action.northwind.departure_self",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "northwind_departure_self",
+                    "duration_tu": 120,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "出发信号",
+                    "armor_class_bonus_per_stack": 0,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "heal_multiplier_percent": 100,
+                    "counts_as_debuff_override": true,
+                    "remove_on_source_deactivated": true,
+                    "attack_roll_bonus": 1,
+                    "save_bonus": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.northwind_traveler.2.bonus",
+          "trait_id": "gear_set.northwind_traveler.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "northwind_set_move",
+              "movement_capacity_bonus": 2,
+              "replacement_group_id": "northwind_move"
+            }
+          ],
+          "ignored_terrain_move_cost_surcharges": [
+            "snow",
+            "mud",
+            "shallow_water"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.northwind_traveler.3.bonus",
+          "trait_id": "gear_set.northwind_traveler.3.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.northwind.break_free",
+              "granted_kind": "skill",
+              "skill_id": "gear_set_northwind_break_free",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "northwind_break_free",
+              "display_category": "equipment",
+              "display_priority": 142,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "northwind_break_free",
+              "replacement_group_id": "northwind_break_free",
+              "kind": "temporary_ally_defense",
+              "payload": {
+                "activation_skill_id": "gear_set_northwind_break_free",
+                "status_id": "northwind_break_free",
+                "radius": 0,
+                "duration_tu": 0,
+                "armor_class_bonus": 0,
+                "forced_move_immune": false,
+                "prone_immune": false,
+                "shove_only": false,
+                "include_source": true,
+                "clear_status_ids": [
+                  "rooted",
+                  "pinned",
+                  "slow"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.northwind_traveler.6.bonus",
+          "trait_id": "gear_set.northwind_traveler.6.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.northwind.following_step",
+              "granted_kind": "skill",
+              "skill_id": "gear_set_northwind_following_step",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "northwind_following_step",
+              "display_category": "equipment",
+              "display_priority": 143,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.northwind_traveler.9.bonus",
+          "trait_id": "gear_set.northwind_traveler.9.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.northwind.step",
+              "granted_kind": "skill",
+              "skill_id": "gear_set_northwind_step",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "northwind_step",
+              "display_category": "equipment",
+              "display_priority": 144,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.northwind_traveler.10.bonus",
+          "trait_id": "gear_set.northwind_traveler.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.northwind.freedom",
+              "granted_kind": "skill",
+              "skill_id": "gear_set_northwind_freedom",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "northwind_freedom",
+              "display_category": "equipment",
+              "display_priority": 145
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "northwind_freedom",
+              "replacement_group_id": "northwind_freedom_movement",
+              "kind": "temporary_ally_defense",
+              "payload": {
+                "activation_skill_id": "gear_set_northwind_freedom",
+                "status_id": "northwind_freedom",
+                "radius": 2,
+                "duration_tu": 240,
+                "armor_class_bonus": 0,
+                "forced_move_immune": false,
+                "prone_immune": false,
+                "shove_only": false,
+                "include_source": true,
+                "clear_status_ids": [
+                  "rooted",
+                  "pinned",
+                  "slow"
+                ],
+                "status_immunity_ids": [
+                  "rooted",
+                  "pinned",
+                  "slow"
+                ],
+                "movement_capacity_bonus": 1,
+                "opportunity_attack_immunity": true,
+                "source_bound": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

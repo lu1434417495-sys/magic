@@ -77,23 +77,23 @@ internal sealed class EquipmentTemporalProfileJsonDto
     [JsonPropertyName("profile_id")]
     public string ProfileId { get; init; } = "";
     [JsonPropertyName("required_status_id")]
-    public string RequiredStatusId { get; init; } = "";
+    public string RequiredStatusId { get; set; } = "";
     [JsonPropertyName("initial_action_progress")]
     public int InitialActionProgress { get; init; }
     [JsonPropertyName("refill_charge_pool_id")]
-    public string RefillChargePoolId { get; init; } = "";
+    public string RefillChargePoolId { get; set; } = "";
     [JsonPropertyName("refill_on_skill_id")]
-    public string RefillOnSkillId { get; init; } = "";
+    public string RefillOnSkillId { get; set; } = "";
     [JsonPropertyName("prepared_move_skill_id")]
-    public string PreparedMoveSkillId { get; init; } = "";
+    public string PreparedMoveSkillId { get; set; } = "";
     [JsonPropertyName("prepared_move_bonus")]
     public int PreparedMoveBonus { get; init; }
     [JsonPropertyName("movement_capacity_bonus")]
     public int MovementCapacityBonus { get; init; }
     [JsonPropertyName("environment_tag")]
-    public string EnvironmentTag { get; init; } = "";
+    public string EnvironmentTag { get; set; } = "";
     [JsonPropertyName("replacement_group_id")]
-    public string ReplacementGroupId { get; init; } = "";
+    public string ReplacementGroupId { get; set; } = "";
     [JsonPropertyName("damage_aura_radius")]
     public int DamageAuraRadius { get; init; }
     [JsonPropertyName("damage_aura_dice_count")]
@@ -101,7 +101,7 @@ internal sealed class EquipmentTemporalProfileJsonDto
     [JsonPropertyName("damage_aura_dice_sides")]
     public int DamageAuraDiceSides { get; init; }
     [JsonPropertyName("damage_aura_tag")]
-    public string DamageAuraTag { get; init; } = "";
+    public string DamageAuraTag { get; set; } = "";
     [JsonPropertyName("damage_aura_interval_tu")]
     public int DamageAuraIntervalTu { get; init; }
 }
@@ -116,13 +116,13 @@ internal sealed class EquipmentExplorationModifierJsonDto
     [JsonPropertyName("kind")]
     public string Kind { get; init; } = "";
     [JsonPropertyName("check_kind")]
-    public string CheckKind { get; init; } = "";
+    public string CheckKind { get; set; } = "";
     [JsonPropertyName("bonus")]
     public int Bonus { get; init; }
     [JsonPropertyName("environment_tag")]
-    public string EnvironmentTag { get; init; } = "";
+    public string EnvironmentTag { get; set; } = "";
     [JsonPropertyName("replacement_group_id")]
-    public string ReplacementGroupId { get; init; } = "";
+    public string ReplacementGroupId { get; set; } = "";
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -131,7 +131,7 @@ internal sealed class EquipmentSaveModifierJsonDto
     [JsonPropertyName("modifier_id")]
     public string ModifierId { get; init; } = "";
     [JsonPropertyName("required_damage_tags")]
-    public IReadOnlyList<string> RequiredDamageTags { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> RequiredDamageTags { get; set; } = Array.Empty<string>();
     [JsonPropertyName("required_save_tags")]
     public IReadOnlyList<string> RequiredSaveTags { get; init; } = Array.Empty<string>();
     [JsonPropertyName("source_team_filter")]
@@ -143,7 +143,7 @@ internal sealed class EquipmentSaveModifierJsonDto
     [JsonPropertyName("priority")]
     public int Priority { get; init; }
     [JsonPropertyName("usage_period")]
-    public string UsagePeriod { get; init; } = "";
+    public string UsagePeriod { get; set; } = "";
     [JsonPropertyName("max_uses")]
     public int MaxUses { get; init; }
 }

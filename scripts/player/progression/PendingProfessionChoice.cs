@@ -43,6 +43,9 @@ public class PendingProfessionChoice
 
     public PromotionCommitRequest DefaultSelection { get; set; }
 
+    // Recomputed from current owners when offers are queried; never persisted as progression state.
+    public PromotionRequirementProgress RequirementProgress { get; set; }
+
     public int required_qualifier_count { get; set; }
     public int required_assigned_core_count { get; set; }
 
@@ -104,6 +107,7 @@ public class PendingProfessionChoice
         var copy = new PendingProfessionChoice
         {
             DefaultSelection = DefaultSelection,
+            RequirementProgress = RequirementProgress,
             required_qualifier_count = required_qualifier_count,
             required_assigned_core_count = required_assigned_core_count,
         };

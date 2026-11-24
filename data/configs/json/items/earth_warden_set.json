@@ -1,0 +1,375 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "earth_warden_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_earth_warden_head",
+      "display_name": "大地守护者头冠",
+      "description": "体质豁免+2。地下震动感知尚待世界侧接入。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 19000,
+      "buy_price": 19000,
+      "sell_price": 9500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "metal",
+        "heavy_armor",
+        "earth_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earth_warden.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "source_type": "equipment",
+          "source_id": "armor_earth_warden_head"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 1
+    },
+    {
+      "item_id": "armor_earth_warden_body",
+      "display_name": "大地守护者板甲",
+      "description": "完成未移动的正常行动后，驻足AC候选+2。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 34000,
+      "buy_price": 34000,
+      "sell_price": 17000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "metal",
+        "heavy_armor",
+        "earth_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earth_warden.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 7,
+          "source_type": "equipment",
+          "source_id": "armor_earth_warden_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 15,
+          "source_type": "equipment",
+          "source_id": "armor_earth_warden_body"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 1
+    },
+    {
+      "item_id": "armor_earth_warden_hands",
+      "display_name": "大地守护者拳套",
+      "description": "空手基础骰替换为1D8钝击。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 15000,
+      "buy_price": 15000,
+      "sell_price": 7500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "metal",
+        "heavy_armor",
+        "earth_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earth_warden.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_earth_warden_hands"
+        },
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_earth_warden_hands"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "armor_earth_warden_feet",
+      "display_name": "大地守护者重靴",
+      "description": "力量豁免+2；免疫强制位移与倒地。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 15000,
+      "buy_price": 15000,
+      "sell_price": 7500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "metal",
+        "heavy_armor",
+        "earth_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earth_warden.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_earth_warden_feet"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "acc_earth_warden_cloak_5",
+      "display_name": "大地守护者斗篷",
+      "description": "自然检定+3。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "earth_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earth_warden.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "deflection_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_earth_warden_cloak_5"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_earth_warden_necklace_5",
+      "display_name": "大地守护者项链",
+      "description": "地下震动与自然灾害预警是后续世界内容。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "earth_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earth_warden.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "willpower",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_earth_warden_necklace_5"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_earth_warden_necklace_5"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_earth_warden_ring_1_5",
+      "display_name": "大地守护者戒指·磐石",
+      "description": "力量检定+2；每日一次以1 AP获得12临时生命，持续120 TU。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "earth_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earth_warden.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "strength",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_earth_warden_ring_1_5"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "acc_earth_warden_ring_1_5"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_earth_warden_ring_2_5",
+      "display_name": "大地守护者戒指·扎根",
+      "description": "驻足AC候选+1，免疫强制位移与倒地。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "earth_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earth_warden.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "constitution",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_earth_warden_ring_2_5"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "acc_earth_warden_ring_2_5"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_earth_warden_trinket_5",
+      "display_name": "大地守护者种子袋",
+      "description": "自然检定+3、驯兽检定+2；每日一次以2 AP为自身1格内友方恢复2D8生命。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "earth_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earth_warden.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_earth_warden_badge_5",
+      "display_name": "大地守护者徽章",
+      "description": "说服检定+2、自然检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 5000,
+      "buy_price": 5000,
+      "sell_price": 2500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "earth_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earth_warden.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

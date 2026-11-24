@@ -342,9 +342,15 @@ internal sealed class GameRuntimeSettlementWindowDataBuilder
                 canAffordIntel ? "" : "金币不足"
             );
         }
-        if (QuestProviderContentRules.IsSupportedProviderId(interactionScriptId))
+        if (
+            TryBuildQuestProviderServiceMetadata(
+                settlement,
+                interactionScriptId,
+                out SettlementServiceMetadata questProviderMetadata
+            )
+        )
         {
-            return new SettlementServiceMetadata("查看任务", true);
+            return questProviderMetadata;
         }
         if (_owner._shop_service.HasShop(interactionScriptId))
         {
@@ -461,6 +467,164 @@ internal sealed class GameRuntimeSettlementWindowDataBuilder
                 ["track"] = practice.Item3,
             });
         return entries;
+    }
+
+    private bool TryBuildQuestProviderServiceMetadata(
+        GDictionary settlement,
+        string interactionScriptId,
+        out SettlementServiceMetadata metadata
+    )
+    {
+        metadata = null;
+        string normalizedInteractionId = (interactionScriptId ?? "").Trim();
+        if (string.IsNullOrEmpty(normalizedInteractionId))
+            return false;
+
+        StringName worldGenerationId = _owner.GetWorldGenerationId();
+        StringName settlementTemplateId = new(
+            GameRuntimeSettlementCommandHandler.ReadString(settlement, "template_id").Trim()
+        );
+        IReadOnlyDictionary<StringName, QuestDefinition> questDefs = _owner.GetQuestDefsTyped();
+
+        if (QuestProviderContentRules.IsSupportedProviderId(normalizedInteractionId))
+        {
+            QuestOfferChannelKind channel =
+                normalizedInteractionId == "service_bounty_registry"
+                    ? QuestOfferChannelKind.BountyBoard
+                    : QuestOfferChannelKind.ContractBoard;
+            List<QuestDefinition> boardQuests = QuestBoardOfferService.CollectOrderedQuests(
+                questDefs,
+                channel,
+                normalizedInteractionId,
+                worldGenerationId,
+                settlementTemplateId
+            );
+            (int claimableCount, int availableCount, int activeCount) = CountProviderQuests(
+                settlement,
+                boardQuests,
+                validateBoardQuestData: true
+            );
+            metadata = new SettlementServiceMetadata(
+                FormatQuestProviderSummaryLabel(claimableCount, availableCount, activeCount),
+                true
+            );
+            return true;
+        }
+
+        List<QuestDefinition> npcQuests = QuestBoardOfferService.CollectOrderedQuests(
+            questDefs,
+            QuestOfferChannelKind.NpcOffer,
+            normalizedInteractionId,
+            worldGenerationId,
+            settlementTemplateId
+        );
+        if (npcQuests.Count == 0)
+            return false;
+
+        (int npcClaimable, int npcAvailable, int npcActive) = CountProviderQuests(
+            settlement,
+            npcQuests,
+            validateBoardQuestData: false
+        );
+        metadata = new SettlementServiceMetadata(
+            FormatQuestProviderSummaryLabel(npcClaimable, npcAvailable, npcActive),
+            true
+        );
+        return true;
+    }
+
+    private (int Claimable, int Available, int Active) CountProviderQuests(
+        GDictionary settlement,
+        IReadOnlyList<QuestDefinition> quests,
+        bool validateBoardQuestData
+    )
+    {
+        if (quests == null || quests.Count == 0)
+            return (0, 0, 0);
+
+        PartyState partyState = _owner.GetPartyState();
+        QuestAcceptContext acceptContext = BuildQuestAcceptContextForSettlement(settlement);
+        int claimableCount = 0;
+        int availableCount = 0;
+        int activeCount = 0;
+
+        foreach (QuestDefinition questDefinition in quests)
+        {
+            if (questDefinition == null)
+                continue;
+            if (
+                validateBoardQuestData
+                && !QuestBoardOfferService.TryBuildQuestData(questDefinition, out _)
+            )
+            {
+                continue;
+            }
+            string stateId = QuestBoardOfferService.ResolveQuestStateId(
+                partyState,
+                questDefinition.QuestId,
+                questDefinition.IsRepeatable,
+                questDefinition.CanRestartAfterFailure
+            );
+            if (stateId == "claimable")
+            {
+                claimableCount++;
+                continue;
+            }
+            if (stateId == "active")
+            {
+                activeCount++;
+                continue;
+            }
+            if (
+                QuestBoardOfferService.IsAcceptState(stateId)
+                && !QuestBoardOfferService.ShouldHideFromBoardListing(
+                    questDefinition,
+                    partyState,
+                    stateId
+                )
+                && _owner._quest_accept_evaluator.Evaluate(questDefinition, acceptContext).CanAccept
+            )
+            {
+                availableCount++;
+            }
+        }
+        return (claimableCount, availableCount, activeCount);
+    }
+
+    private QuestAcceptContext BuildQuestAcceptContextForSettlement(GDictionary settlement)
+    {
+        string settlementId = GameRuntimeSettlementCommandHandler
+            .ReadString(settlement, "settlement_id")
+            .Trim();
+        if (string.IsNullOrEmpty(settlementId))
+            settlementId = _owner.GetActiveSettlementId();
+        return new QuestAcceptContext
+        {
+            PartyState = _owner.GetPartyState(),
+            WarehouseService = _owner.GetPartyWarehouseService(),
+            PartyGold = _owner.GetPartyGold(),
+            WorldStep = _owner.GetWorldStep(),
+            SettlementId = settlementId,
+            SettlementTier = GameRuntimeSettlementCommandHandler.ReadInt(settlement, "tier", 0),
+            QuestDefs = _owner.GetQuestDefsTyped(),
+        };
+    }
+
+    private static string FormatQuestProviderSummaryLabel(
+        int claimableCount,
+        int availableCount,
+        int activeCount
+    )
+    {
+        if (claimableCount > 0 && availableCount > 0)
+            return $"待交付 {claimableCount} · 新委托 {availableCount}";
+        if (claimableCount > 0)
+            return $"待交付 {claimableCount}";
+        if (availableCount > 0)
+            return $"新委托 {availableCount}";
+        if (activeCount > 0)
+            return $"进行中 {activeCount}";
+        return "查看任务";
     }
 
 }

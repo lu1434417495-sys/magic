@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "green_viper_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "gear_set.green_viper.2.bonus",
+      "display_name": "蛇蜕",
+      "description": "毒伤减半。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "poison",
+          "mitigation_tier": "half"
+        }
+      ]
+    },
+    {
+      "trait_id": "gear_set.green_viper.4.bonus",
+      "display_name": "淬毒",
+      "description": "主动近战每目标附加1D4毒，造成毒伤的首名存活目标体质豁免失败中毒120 TU。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.green_viper.6.bonus",
+      "display_name": "毒牙追击",
+      "description": "攻击开始目标已中毒时，主动近战命中+1并追加1D6毒，每次主动攻击对每个目标一次。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.green_viper.8.bonus",
+      "display_name": "敏锐",
+      "description": "敏捷+1。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.green_viper.10.bonus",
+      "display_name": "蛇毒之域",
+      "description": "2 AP每日一次，随身2格毒域120 TU；t0/t60各1D6毒，体质豁免半伤，失败中毒120 TU。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

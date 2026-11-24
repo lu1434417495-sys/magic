@@ -15,11 +15,11 @@ caption 111 RunicTrapResultpreview_target_3 "−30" Details="力场 · 标记"
 stage 118 Recovery
 stage 214 None
 end 214 finished=True
-hash tokens 009001ca 019bbe77 0bbf62aa b2ad8b07 eb3e7165 72a5cea3 aef72ce0 4d0776c9
+hash tokens 3448df4e b78d22d9 e476f24f e997ba66 2d8a4580 4de09281 6dec4a3a 954dbbd8
 hash effects 0c45e0e1 ca62c129 433629f7 58b8cf20 99affe5e 930410f5 d75bc541 3c14ffe1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f52654fa d6c5b18a a1566086 559a13b2 003e3bfe
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 72f9e502 ee24fe36 895e715e 1f29bad3 ecf4075e
 hash camera bfefe986 bfefe986 bfefe986 d841ee0b ab0bbcae bfefe986 bfefe986 69bf386d
-final 275b7410
+final 52bebd01
 case save
 player BattleRunicTrapPresentationPlayer ContactTime=0.9200 DurationSeconds=1.7800
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 111 RunicTrapResultpreview_target_3 "−15" Details="力场 · 豁免成
 stage 118 Recovery
 stage 214 None
 end 214 finished=True
-hash tokens 009001ca 019bbe77 0bbf62aa 1b42a04e 63e5e6e7 3dcb963e 917b7311 7320d625
+hash tokens 3448df4e b78d22d9 e476f24f 55f6162b 0d994bac 4c7bfda1 30edd127 597391f0
 hash effects 0c45e0e1 ca62c129 433629f7 58b8cf20 99affe5e 930410f5 d75bc541 3c14ffe1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 19b3ab29 78407d9b cb257f69 1b41643a 1f90cb75
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 406b5746 b12035f7 dfceffe0 339c8317 6b0e0369
 hash camera bfefe986 bfefe986 bfefe986 d841ee0b ab0bbcae bfefe986 bfefe986 69bf386d
-final 50021496
+final 52da75f9
 case shield
 player BattleRunicTrapPresentationPlayer ContactTime=0.9200 DurationSeconds=1.7800
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 111 RunicTrapResultpreview_target_3 "护盾 −30" Details="力场 · �
 stage 118 Recovery
 stage 214 None
 end 214 finished=True
-hash tokens 009001ca 019bbe77 0bbf62aa 54d4a3bc 2b85fec6 bea51ddf b7da84b2 60d6d44d
+hash tokens 6567410c 35a51b0b d4c4041c 5563fc7e 264a33df 5058999a 5b6514b6 3c0aec69
 hash effects 0c45e0e1 ca62c129 433629f7 58b8cf20 99affe5e 930410f5 d75bc541 3c14ffe1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 80c91077 e83efc65 f3debb41 c34e0a25 dbdfbe87
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9ea298ac 2688ae5e b9121735 73383c3b 21efa9b4
 hash camera bfefe986 bfefe986 bfefe986 d841ee0b ab0bbcae bfefe986 bfefe986 69bf386d
-final f81419ff
+final bfd3e0f1
 case kill
 player BattleRunicTrapPresentationPlayer ContactTime=0.9200 DurationSeconds=1.7800
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 111 RunicTrapResultpreview_target_3 "−18" Details="力场"
 stage 118 Recovery
 stage 214 None
 end 214 finished=True
-hash tokens ea13113e b8628bde 98a7d9c5 32e2c589 79866282 c0474c29 be69a8fe d0503449
+hash tokens ea080c93 1672b265 170cc4a2 40c23ca2 b454c565 a2388896 19a59453 a47cb735
 hash effects 0c45e0e1 ca62c129 433629f7 58b8cf20 99affe5e 930410f5 d75bc541 3c14ffe1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e6df18fe 7d990704 e4cd3f06 9211f579 1959dc27
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 650ca0a0 c710df56 302c605e 728ee978 10cedfb6
 hash camera bfefe986 bfefe986 bfefe986 d841ee0b ab0bbcae bfefe986 bfefe986 69bf386d
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattleRunicTrapPresentationPlayer ContactTime=0.9200 DurationSeconds=1.7800
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 111 RunicTrapBarrierpreview_barrier "阻断"
 stage 118 Recovery
 stage 214 None
 end 214 finished=True
-hash tokens 009001ca 019bbe77 0bbf62aa 9c6613fb e10a9619 bea51ddf b7da84b2 60d6d44d
+hash tokens 3448df4e b78d22d9 e476f24f 69c37054 4a9c9bd5 13d5b747 7928aebe c4c3a2a1
 hash effects 2c6b1de1 596807ac d84e32c8 5626ed1c ae745016 77107c2c 862520b1 46cea3bd
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c8f8cb7b 59058705 f4b0202a 611509c4 1a4a85c4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e1f63ac3 b4bd479b abffc10b 2a88621d bd798f37
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 69bf386d
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattleRunicTrapPresentationPlayer ContactTime=0.9200 DurationSeconds=0.7400
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 60 RunicTrap Fizzle -5.000 1.020
 stage 60 Strike
 stage 89 None
 end 89 finished=True
-hash tokens 009001ca 019bbe77 0bbf62aa
+hash tokens 3448df4e b78d22d9 e476f24f
 hash effects 7eab8ea1 9bcd957c 7efdfbee
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986
-final f81419ff
+final 6eb7047a
 case north_height
 player BattleRunicTrapPresentationPlayer ContactTime=0.9200 DurationSeconds=1.7800
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 111 RunicTrapResultpreview_target_1 "−30" Details="力场 · 标记"
 stage 118 Recovery
 stage 214 None
 end 214 finished=True
-hash tokens 1a35df8e 35f03d11 91c7481a c63e3765 71b24bfb cd185cff 4a53825b 0fb77786
+hash tokens d635377a 3e123d41 51142674 55ac4047 c01dfd6f a5ec67a3 ba4c7eb6 f2568c5a
 hash effects 5e379211 10585a26 ad8ea8c4 78a83de3 9278579f da1c1c2f 439ceb2d 90be8ade
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f177a0f7 98dcb66a 738001c7 e2c7d185 d5ff8aa6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8eef3619 af82db5a 2c05ce57 2422ae29 fa2c0107
 hash camera bfefe986 bfefe986 bfefe986 d841ee0b ab0bbcae bfefe986 bfefe986 69bf386d
-final c13d4ab5
+final 0956caec
 case artless_caster
 player BattleRunicTrapPresentationPlayer ContactTime=0.9200 DurationSeconds=1.7800
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 111 RunicTrapResultpreview_target_3 "−30" Details="力场 · 标记"
 stage 118 Recovery
 stage 214 None
 end 214 finished=True
-hash tokens 6aa21952 f605a807 e9f46d45 04b4df64 ea319b4c f708bc75 89f42d44 cfc37161
+hash tokens aa2f8a14 d54ec237 672e2025 d952bdef 5fbe15d1 74936eb1 6c6a33b4 eb7b959c
 hash effects d3334b31 0455a624 fb94647e 36a7da7c 463ddcd5 d15ef04f aa38da7d 255f7caa
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f52654fa d6c5b18a a1566086 559a13b2 003e3bfe
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 72f9e502 ee24fe36 895e715e 1f29bad3 ecf4075e
 hash camera bfefe986 bfefe986 bfefe986 d841ee0b ab0bbcae bfefe986 bfefe986 69bf386d
-final 83755539
+final a922ed3f

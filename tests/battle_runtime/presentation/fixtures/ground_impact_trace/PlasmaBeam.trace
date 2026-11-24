@@ -15,11 +15,11 @@ caption 93 PlasmaBeamResultpreview_target_3 "−30" Details="闪电 · 感电"
 stage 98 Recovery
 stage 180 None
 end 180 finished=True
-hash tokens 2b8cb409 049f2fcc 7b502038 f4ab8ce1 1a682f79 c365ba51 b7829e66
+hash tokens 68ca5173 844ac7eb 4db8942c 5a73685b 311525c1 c2d05a71 3d06d154
 hash effects 75725406 5ce98eb8 0b42554e c84e915f 1b01889c 97394d10 4fd0bfc1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 14409637 b687a80e 874ea415 4fd0bfc1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4e768f48 ff95e02f 2f0ea09c 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 59e4e3c1 bfefe986 bfefe986 6f565b1f
-final 275b7410
+final 52bebd01
 case save
 player BattlePlasmaBeamPresentationPlayer ContactTime=0.7500 DurationSeconds=1.4950
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 93 PlasmaBeamResultpreview_target_3 "−15" Details="闪电 · 豁免成
 stage 98 Recovery
 stage 180 None
 end 180 finished=True
-hash tokens 2b8cb409 049f2fcc 7b502038 1ae1482b d512c13b f0c00aee 12ca0a64
+hash tokens 68ca5173 844ac7eb 4db8942c 5b02c439 de05735f c2387c40 21f0e76c
 hash effects 75725406 5ce98eb8 0b42554e c84e915f 1b01889c 97394d10 4fd0bfc1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f5168b4d 383e9600 72b2ee62 4fd0bfc1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 20f701b0 ec26b4fb 21a74d94 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 59e4e3c1 bfefe986 bfefe986 6f565b1f
-final 50021496
+final 52da75f9
 case shield
 player BattlePlasmaBeamPresentationPlayer ContactTime=0.7500 DurationSeconds=1.4950
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 93 PlasmaBeamResultpreview_target_3 "护盾 −30" Details="闪电 · �
 stage 98 Recovery
 stage 180 None
 end 180 finished=True
-hash tokens 2b8cb409 049f2fcc 7b502038 e075b48e a54d8ef3 82c78d1e 786f90c3
+hash tokens 21107e22 441f6c22 25e5ce19 824b92aa 1d584b73 4d935955 90c7ffca
 hash effects 75725406 5ce98eb8 0b42554e c84e915f 1b01889c 97394d10 4fd0bfc1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 d7fdead3 e94422fb 63b1cd4c 4fd0bfc1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9a2ab186 ecc030d7 aa206b5b 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 59e4e3c1 bfefe986 bfefe986 6f565b1f
-final f81419ff
+final bfd3e0f1
 case kill
 player BattlePlasmaBeamPresentationPlayer ContactTime=0.7500 DurationSeconds=1.4950
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 93 PlasmaBeamResultpreview_target_3 "−18" Details="闪电"
 stage 98 Recovery
 stage 180 None
 end 180 finished=True
-hash tokens 0f86b434 823226ae 17420527 d24b25e6 0a1ebee7 22b11c54 15f576e3
+hash tokens 94dca9ca 75d63d07 5673c990 f1a07f42 939c62c6 50c0d8a4 4daeba85
 hash effects 75725406 5ce98eb8 0b42554e c84e915f 1b01889c 97394d10 4fd0bfc1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 07290774 865ad472 21006d8d 4fd0bfc1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f0666f0f c79179eb 20485afa 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 59e4e3c1 bfefe986 bfefe986 6f565b1f
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattlePlasmaBeamPresentationPlayer ContactTime=0.7500 DurationSeconds=1.4950
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 93 PlasmaBeamBarrierpreview_barrier "阻断"
 stage 98 Recovery
 stage 180 None
 end 180 finished=True
-hash tokens 2b8cb409 049f2fcc 7b502038 f0f707f6 a54d8ef3 82c78d1e 786f90c3
+hash tokens 68ca5173 844ac7eb 4db8942c 68ea00e5 e77f5e9e 04e82f7d 06af14ad
 hash effects 04454ae1 464c20f9 f36165a8 9ba06ac6 2b0a8e29 49c2f40a 4fd0bfc1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 fbee0523 f1768381 bd4a6666 4fd0bfc1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1c2e0505 88124822 f4033dff 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f565b1f
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattlePlasmaBeamPresentationPlayer ContactTime=0.7500 DurationSeconds=0.8600
 stage 0 Anticipation
@@ -111,11 +111,11 @@ stage 91 Impact
 stage 98 Recovery
 stage 104 None
 end 104 finished=True
-hash tokens 2b8cb409 049f2fcc 7b502038 96248753
+hash tokens 68ca5173 844ac7eb 4db8942c df923910
 hash effects de63ba0c 6dfbe1ae ff77b779 2eed8e33
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 aecc4643
-final f81419ff
+final 6eb7047a
 case north_height
 player BattlePlasmaBeamPresentationPlayer ContactTime=0.7500 DurationSeconds=1.4950
 stage 0 Anticipation
@@ -130,11 +130,11 @@ caption 93 PlasmaBeamResultpreview_target_1 "−30" Details="闪电 · 感电"
 stage 98 Recovery
 stage 180 None
 end 180 finished=True
-hash tokens 277e1d40 4916b70a 6f131e61 18f1101a 9c2ff8df 8a03d683 0fe977df
+hash tokens 3de5605e f458a895 048d0b23 6d624cad 42994053 745a4f85 5227075a
 hash effects 09634940 998204cd e1255ee2 75c3002c 91e9b235 97c74bf6 4fd0bfc1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 36563343 d3d25f86 2f6d0923 4fd0bfc1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 894a37db 161b8dc1 8f7a91b5 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 59e4e3c1 bfefe986 bfefe986 6f565b1f
-final b0ee9a7e
+final 9de68695
 case artless_caster
 player BattlePlasmaBeamPresentationPlayer ContactTime=0.7500 DurationSeconds=1.4950
 stage 0 Anticipation
@@ -151,8 +151,8 @@ caption 93 PlasmaBeamResultpreview_target_3 "−30" Details="闪电 · 感电"
 stage 98 Recovery
 stage 180 None
 end 180 finished=True
-hash tokens 9adf8843 7a87b68d 6942afef 6931c1f0 2db2912b e74a247b b612c599
+hash tokens f2d26d72 3006516f 3423e9c3 2a83b813 0cd72fbe 1e780a9a ebb59be2
 hash effects 8183f875 16c24a26 5dbfe44c a73a8fa8 371417dc 9ac62759 4fd0bfc1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 14409637 b687a80e 874ea415 4fd0bfc1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4e768f48 ff95e02f 2f0ea09c 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 59e4e3c1 bfefe986 bfefe986 6f565b1f
-final 83755539
+final a922ed3f

@@ -15,11 +15,11 @@ caption 120 ManaLeechResultpreview_target_3 "−30" Details="力场 · 标记"
 stage 126 Recovery
 stage 251 None
 end 251 finished=True
-hash tokens 2b8cb409 3c6bd074 e937aad5 2a55e5ff 36e9a738 e9f61ad0 aef72ce0 aef72ce0 4a6b7717
+hash tokens 68ca5173 d4e371a7 d10eb901 336de941 0db8b5b5 75d55f30 6dec4a3a 6dec4a3a c85f2df7
 hash effects 469776c4 518e1959 29840938 f7a4e183 66c43ce1 dbd47578 675f7f06 ea7eb82e 9b3c9bf0
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 dc24c379 eafadc4f 08f61e6c 95ed9222 c2938462
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5f9d3bc6 2feb52bc 3033933e 6e469588 0fbec175
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 edaeebdf bfefe986 bfefe986 bfefe986 6f6e354e
-final 275b7410
+final 52bebd01
 case save
 player BattleManaLeechPresentationPlayer ContactTime=0.9880 DurationSeconds=2.0880
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 120 ManaLeechResultpreview_target_3 "−15" Details="力场 · 豁免成
 stage 126 Recovery
 stage 251 None
 end 251 finished=True
-hash tokens 2b8cb409 3c6bd074 e937aad5 2a55e5ff 6206c808 4e0827c9 917b7311 917b7311 57a2c746
+hash tokens 68ca5173 d4e371a7 d10eb901 336de941 786a1a1a 0e256f1f 30edd127 30edd127 16c8d0b3
 hash effects 469776c4 518e1959 29840938 f7a4e183 66c43ce1 dbd47578 675f7f06 ea7eb82e 9b3c9bf0
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 0089948b 6d4e93da 8e2f2025 a613e6fc 01998fa2
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 c682c569 4573615d 673f9142 55d42c3e 88c1a07e
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 edaeebdf bfefe986 bfefe986 bfefe986 6f6e354e
-final 50021496
+final 52da75f9
 case shield
 player BattleManaLeechPresentationPlayer ContactTime=0.9880 DurationSeconds=2.0880
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 120 ManaLeechResultpreview_target_3 "护盾 −30" Details="力场 · �
 stage 126 Recovery
 stage 251 None
 end 251 finished=True
-hash tokens 2b8cb409 3c6bd074 e937aad5 2a55e5ff 55f4ff67 fa33e0ad b7da84b2 b7da84b2 28487e35
+hash tokens 21107e22 59d4b4da c763929e 0f060df3 16c29277 451f8440 5b6514b6 5b6514b6 6d4a56c1
 hash effects 469776c4 518e1959 29840938 f7a4e183 66c43ce1 dbd47578 675f7f06 ea7eb82e 9b3c9bf0
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 490bcc95 3fd4b816 1abdf6d7 3d2ebb9b 203fe0f9
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5dc74216 52211f54 c13c5390 01cdcdf3 bd0ff95a
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 edaeebdf bfefe986 bfefe986 bfefe986 6f6e354e
-final f81419ff
+final bfd3e0f1
 case kill
 player BattleManaLeechPresentationPlayer ContactTime=0.9880 DurationSeconds=2.0880
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 120 ManaLeechResultpreview_target_3 "−18" Details="力场"
 stage 126 Recovery
 stage 251 None
 end 251 finished=True
-hash tokens 0f86b434 b9ce4ac8 825157e5 29d3652d 98bc907e 28774eac d93d5261 78dd061d de0b0361
+hash tokens 94dca9ca 04cfc0a5 0f677d79 e7d4f1ae 69a5cb34 54a70836 9e568816 d15dbef0 46ed0142
 hash effects 469776c4 518e1959 29840938 f7a4e183 66c43ce1 dbd47578 675f7f06 ea7eb82e 9b3c9bf0
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 630ac268 a86bfb4a d5ad856e 03f3b69c 10e8291e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 e7984ea1 782a8867 ea9421d6 9d2dbc3b beb2e9c7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 edaeebdf bfefe986 bfefe986 bfefe986 6f6e354e
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattleManaLeechPresentationPlayer ContactTime=0.9880 DurationSeconds=2.0880
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 120 ManaLeechBarrierpreview_barrier "阻断"
 stage 126 Recovery
 stage 251 None
 end 251 finished=True
-hash tokens 2b8cb409 3c6bd074 e937aad5 2a55e5ff 1d228170 b7da84b2 b7da84b2 b7da84b2 28487e35
+hash tokens 68ca5173 d4e371a7 d10eb901 336de941 28aab550 7928aebe 7928aebe 7928aebe e877964a
 hash effects 8360ebe3 9279b75f 63689234 bd25d1c0 6a309aeb a8f73275 579fc789 56c4b34f 7ba64253
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4c436cfa d95afc19 067669d3 d1d4d025 8454baa5
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 be08c78b 094ca145 0b979afc 4fed8f91 a8f85bbf
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattleManaLeechPresentationPlayer ContactTime=0.9880 DurationSeconds=0.7000
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 56 ManaLeech Fizzle -6.000 0.760
 stage 56 Strike
 stage 84 None
 end 84 finished=True
-hash tokens 2b8cb409 3c6bd074 be2ac18c
+hash tokens 68ca5173 d4e371a7 0166933b
 hash effects d9d8e78f d9cabf84 1c0bd7ec
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 8e874a4d
-final f81419ff
+final 6eb7047a
 case north_height
 player BattleManaLeechPresentationPlayer ContactTime=0.9880 DurationSeconds=2.0880
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 120 ManaLeechResultpreview_target_1 "−30" Details="力场 · 标记"
 stage 126 Recovery
 stage 251 None
 end 251 finished=True
-hash tokens 9f89ec0f 2055f666 bcefa757 8f2b4d8c bd4034d5 232d8db8 4a53825b 4a53825b 18ffaac7
+hash tokens 27aa89d2 bac05271 ea2db225 cc6d566b c7502057 a5178f52 ba4c7eb6 ba4c7eb6 05acc5eb
 hash effects 4d4deb28 55ed5033 76b22c01 9048a80c eb8bb437 a3858e4e 7f3f059a 0c5371f3 5bfe1900
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 747175f4 9ef77fd4 23a317f1 8e355339 1cc9d351
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 ad54e8b2 1d783ca1 39e24b49 023e884d 72274a08
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 edaeebdf bfefe986 bfefe986 bfefe986 6f6e354e
-final c13d4ab5
+final 0956caec
 case artless_caster
 player BattleManaLeechPresentationPlayer ContactTime=0.9880 DurationSeconds=2.0880
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 120 ManaLeechResultpreview_target_3 "−30" Details="力场 · 标记"
 stage 126 Recovery
 stage 251 None
 end 251 finished=True
-hash tokens 64c4e7e5 a6d3cfaa 02d2b3b6 02d2b3b6 73f18e54 df5de05a 01a1f06c b9e9fb0e 5c896aa9
+hash tokens 21dfeee7 b9daccf6 9660ffb5 9660ffb5 260ad3e3 5ef62275 75ab2d19 c2c35c09 8d5e97c2
 hash effects 00281baf f8896368 a5d0e153 0ff076f7 720bd6a4 530ae97e b0841673 c2281cc6 16915316
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 dc24c379 eafadc4f 08f61e6c 95ed9222 c2938462
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5f9d3bc6 2feb52bc 3033933e 6e469588 0fbec175
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 edaeebdf bfefe986 bfefe986 bfefe986 6f6e354e
-final 83755539
+final a922ed3f

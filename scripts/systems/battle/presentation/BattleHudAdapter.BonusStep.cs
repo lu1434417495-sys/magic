@@ -12,12 +12,17 @@ internal sealed record BattleHudBonusStepChoice(Vector2I Destination, string Lab
 
 internal sealed record BattleHudBonusStepSnapshot(bool Visible, bool Choosing, bool Enabled,
     StringName ActorId, IReadOnlyList<BattleHudBonusStepChoice> Choices, int CooldownRemainingTu = 0,
-    string DisabledReason = "", bool HasOpportunity = false) : IBattlePresentationSnapshotValue
+    string DisabledReason = "", bool HasOpportunity = false,
+    string ActionLabel = "", string SkipLabel = "", string TooltipText = "",
+    string ChoosingHintText = "", string ChoosingEmptyHintText = "") : IBattlePresentationSnapshotValue
 {
     internal static BattleHudBonusStepSnapshot Empty { get; } = new(false, false, false, "", Array.Empty<BattleHudBonusStepChoice>());
     public IReadOnlyDictionary<string, object> CanonicalFacts => BattlePresentationSnapshotFacts.Map(
         ("visible", Visible), ("choosing", Choosing), ("enabled", Enabled), ("actor_id", ActorId), ("choices", Choices),
-        ("cooldown_remaining_tu", CooldownRemainingTu), ("disabled_reason", DisabledReason), ("has_opportunity", HasOpportunity));
+        ("cooldown_remaining_tu", CooldownRemainingTu), ("disabled_reason", DisabledReason), ("has_opportunity", HasOpportunity),
+        ("action_label", ActionLabel ?? ""), ("skip_label", SkipLabel ?? ""),
+        ("tooltip_text", TooltipText ?? ""), ("choosing_hint_text", ChoosingHintText ?? ""),
+        ("choosing_empty_hint_text", ChoosingEmptyHintText ?? ""));
 }
 
 public sealed partial class BattleHudAdapter
@@ -35,6 +40,7 @@ public sealed partial class BattleHudAdapter
             return BattleHudBonusStepSnapshot.Empty;
         var anchor = source == null ? null : actor.GetEquipmentAbilitySourcesReadViewTyped().FirstOrDefault(s =>
             s?.AbilityIds != null && s.AbilityIds.Any(binding => $"{s.EffectiveInstanceKey}::{binding}" == source.OwnerKey));
+        string actionName = ResolveBonusStepDisplayLabel(anchor);
         int cooldown = anchor == null ? 0 : state.GetEquipmentPeriodCooldownRemainingTu(
             BattleEquipmentUsageOwnerKey.EquipmentInstance(anchor.SourceEquipmentInstanceId), source.Profile.UsageGroupId,
             state.timeline?.current_tu ?? 0);
@@ -47,13 +53,53 @@ public sealed partial class BattleHudAdapter
             Vector2I delta = command.target_coord - actor.GetAnchorCoord();
             int distance = Math.Abs(delta.X) + Math.Abs(delta.Y);
             string direction = delta.X > 0 ? "东" : delta.X < 0 ? "西" : delta.Y > 0 ? "南" : "北";
-            choices.Add(new(command.target_coord, $"向{direction}撤步 {distance} 格",
+            choices.Add(new(command.target_coord, $"向{direction}{actionName} {distance} 格",
                 _context?.PreviewBattleCommand(command)?.allowed == true));
         }
-        string reason = state.BonusStep != null
-            ? choices.Any(c => c.Allowed) ? "" : "当前没有合法撤步落点，可跳过。"
-            : cooldown > 0 ? $"撤步冷却剩余 {cooldown} TU。" : "需要本次正常行动的基础或已学近战主段真实命中。";
+        bool hasOpportunity = state.BonusStep != null;
+        string reason = hasOpportunity
+            ? choices.Any(c => c.Allowed) ? "" : $"当前没有合法{actionName}落点，可跳过。"
+            : cooldown > 0 ? $"{actionName}冷却剩余 {cooldown} TU。" : "需要本次正常行动的基础或已学近战主段真实命中。";
+        string buttonLabel = cooldown > 0 && !hasOpportunity
+            ? $"{actionName} · {cooldown} TU"
+            : $"{actionName} · 0 AP";
+        string skipLabel = $"跳过{actionName}";
+        string tooltipText = !string.IsNullOrEmpty(reason)
+            ? reason
+            : $"选择远离命中目标的{actionName}落点（也可直接点击棋盘高亮落点）";
+        string choosingHint = $"{actionName}：点击棋盘高亮落点或右侧“{actionName}”菜单；Enter / Esc 跳过。";
+        string choosingEmptyHint = $"当前没有合法{actionName}落点；Enter / Esc 或点击“{skipLabel}”继续。";
         return new(true, state.PhaseKind == BattlePhaseKind.ChoosingBonusStep, enabled, actor.unit_id,
-            choices.AsReadOnly(), cooldown, reason, state.BonusStep != null);
+            choices.AsReadOnly(), cooldown, reason, hasOpportunity,
+            ActionLabel: buttonLabel,
+            SkipLabel: skipLabel,
+            TooltipText: tooltipText,
+            ChoosingHintText: choosingHint,
+            ChoosingEmptyHintText: choosingEmptyHint);
+    }
+
+    private string ResolveBonusStepDisplayLabel(BattleEquipmentAbilitySourceReadView anchor)
+    {
+        if (anchor?.AbilityIds != null)
+        {
+            IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings =
+                GetEquipmentAbilityBindings();
+            IReadOnlyDictionary<StringName, TraitDefinition> traits =
+                _context?.GetTraitDefinitions();
+            if (bindings != null && traits != null)
+            {
+                foreach (StringName bindingId in anchor.AbilityIds)
+                {
+                    if (bindings.TryGetValue(bindingId, out EquipmentAbilityBindingDefinition binding)
+                        && !BattleHudFormatting.IsEmpty(binding?.TraitId)
+                        && traits.TryGetValue(binding.TraitId, out TraitDefinition trait)
+                        && !string.IsNullOrWhiteSpace(trait?.DisplayName))
+                    {
+                        return trait.DisplayName.Trim();
+                    }
+                }
+            }
+        }
+        return "追加位移";
     }
 }

@@ -329,8 +329,8 @@ public partial class run_equipment_charge_command_regression : LifecycleTestScen
         var source=fixture.Source;var target=fixture.Target;
         source.EquipmentChargeState=new();fixture.Runtime.GetEquipmentAbilityRuntimeService().InitializeCharges(source);
         target.SetCurrentHp(10);
-        var command=new BattleCommand {command_type="skill",equipment_discharge_pool_id=PoolId,
-            equipment_melee_burst_modifier_id="burst",equipment_melee_burst_segments=1};
+        var command=new BattleCommand {command_type="skill"};
+        command.SetEquipmentMeleeAugment(PoolId,"burst",1);
         fixture.BeginCommand(command,out _);
         var working=BattleDamagePreviewWorkingSet.CreateDetached(source,target,fixture.State);
         var estimate=fixture.Runtime.GetDamageResolver().PreviewDamageEffectOnWorkingSetTyped(working,Damage("physical_slash",20,true),
@@ -372,9 +372,9 @@ public partial class run_equipment_charge_command_regression : LifecycleTestScen
             decision=new BattleAiUnitSkillCandidateEvaluator().Evaluate(action,context);
             _test.True(decision?.command!=null,"production evaluator produces melee command");
             if(decision?.command==null)return;
-            _test.Eq(decision.command.equipment_discharge_pool_id,PoolId,"production evaluator opts into charge discharge");
-            _test.Eq(decision.command.equipment_melee_burst_modifier_id,new StringName("burst"),"production evaluator opts into ring");
-            _test.Eq(decision.command.equipment_melee_burst_segments,1,"single-segment evaluator reserves only useful one use");
+            _test.Eq(decision.command.GetEquipmentDischargePoolId(),PoolId,"production evaluator opts into charge discharge");
+            _test.Eq(decision.command.GetEquipmentMeleeBurstModifierId(),new StringName("burst"),"production evaluator opts into ring");
+            _test.Eq(decision.command.GetEquipmentMeleeBurstSegments(),1,"single-segment evaluator reserves only useful one use");
             var selectedPreview=fixture.Runtime.PreviewCommand(decision.command);
             var selectedScore=scores.BuildSkillScoreInput(context,fixture.Skill,decision.command,selectedPreview,fixture.Skill.CombatProfile.EffectDefinitions);
             _test.True(selectedScore.estimated_enemy_damage>baselineScore.estimated_enemy_damage,"canonical scorer includes actual opt-in followup damage");
@@ -427,9 +427,8 @@ public partial class run_equipment_charge_command_regression : LifecycleTestScen
         fixture.State.timeline.tu_per_tick = 5;
         var command = new BattleCommand { command_type = "skill", unit_id = fixture.Source.unit_id,
             skill_id = fixture.Skill.SkillId, skill_entry_id = BattleSkillEntryIds.KnownSkill(fixture.Skill.SkillId),
-            target_unit_id = fixture.Target.unit_id, target_coord = fixture.Target.GetAnchorCoord(),
-            equipment_discharge_pool_id = PoolId, equipment_melee_burst_modifier_id = "burst",
-            equipment_melee_burst_segments = 2 };
+            target_unit_id = fixture.Target.unit_id, target_coord = fixture.Target.GetAnchorCoord() };
+        command.SetEquipmentMeleeAugment(PoolId, "burst", 2);
         command.AddTargetUnitId(fixture.Target.unit_id);
         using var started = fixture.Runtime.IssueCommand(command);
         _test.True(fixture.Source.HasPendingCast(), $"Real command starts delayed melee: {string.Join(" | ", started.LogLinesTyped)}");
@@ -475,8 +474,8 @@ public partial class run_equipment_charge_command_regression : LifecycleTestScen
             });
             var command = new BattleCommand { command_type = "skill", unit_id = fixture.Source.unit_id,
                 skill_id = skill.SkillId, skill_entry_id = BattleSkillEntryIds.KnownSkill(skill.SkillId),
-                target_unit_id = fixture.Target.unit_id, target_coord = fixture.Target.GetAnchorCoord(), windup_tier = 1,
-                equipment_discharge_pool_id = PoolId, equipment_melee_burst_modifier_id = "burst", equipment_melee_burst_segments = 1 };
+                target_unit_id = fixture.Target.unit_id, target_coord = fixture.Target.GetAnchorCoord(), windup_tier = 1 };
+            command.SetEquipmentMeleeAugment(PoolId, "burst", 1);
             command.AddTargetUnitId(fixture.Target.unit_id);
             using var started = fixture.Runtime.IssueCommand(command);
             _test.True(fixture.Source.pending_cast?.IsWindup == true,
@@ -529,15 +528,22 @@ public partial class run_equipment_charge_command_regression : LifecycleTestScen
         var source = fixture.Source; var target = fixture.Target;
         var service = fixture.Runtime.GetEquipmentAbilityRuntimeService();
         source.EquipmentChargeState = new(); service.InitializeCharges(source);
-        var command = new BattleCommand { command_type="skill", equipment_discharge_pool_id = PoolId,
-            equipment_melee_burst_modifier_id = "burst",equipment_melee_burst_segments = 3 };
-        _test.Eq(fixture.BeginCommand(new BattleCommand {command_type="skill",equipment_melee_burst_segments=-1},out _),0L,"negative reservation is rejected");
-        _test.Eq(fixture.BeginCommand(new BattleCommand {command_type="skill",equipment_melee_burst_modifier_id="burst"},out _),0L,"modifier without segment count is rejected");
-        _test.Eq(fixture.BeginCommand(new BattleCommand {command_type="move",equipment_discharge_pool_id=PoolId},out _),0L,"non-skill options are rejected");
-        long scope = fixture.BeginCommand(command,out var reason);
-        _test.True(scope > 0 && reason == "","command freezes charge candidates and reserves three daily uses");
-        long nested = fixture.BeginCommand(new BattleCommand
-            { command_type="skill", equipment_melee_burst_modifier_id = "burst",equipment_melee_burst_segments = 1 },out _);
+        var command = new BattleCommand { command_type="skill" };
+        command.SetEquipmentMeleeAugment(PoolId, "burst", 3);
+        var negativeReservation = new BattleCommand { command_type = "skill" };
+        negativeReservation.SetEquipmentMeleeAugment("", "", -1);
+        _test.Eq(fixture.BeginCommand(negativeReservation, out _), 0L, "negative reservation is rejected");
+        var missingSegments = new BattleCommand { command_type = "skill" };
+        missingSegments.SetEquipmentMeleeAugment("", "burst", 0);
+        _test.Eq(fixture.BeginCommand(missingSegments, out _), 0L, "modifier without segment count is rejected");
+        var nonSkillOption = new BattleCommand { command_type = "move" };
+        nonSkillOption.SetEquipmentMeleeAugment(PoolId, "", 0);
+        _test.Eq(fixture.BeginCommand(nonSkillOption, out _), 0L, "non-skill options are rejected");
+        long scope = fixture.BeginCommand(command, out var reason);
+        _test.True(scope > 0 && reason == "", "command freezes charge candidates and reserves three daily uses");
+        var nestedCommand = new BattleCommand { command_type = "skill" };
+        nestedCommand.SetEquipmentMeleeAugment("", "burst", 1);
+        long nested = fixture.BeginCommand(nestedCommand, out _);
         _test.Eq(nested,0L,"nested command cannot oversell reserved daily uses");
         var effect = Damage("physical_slash",1,true);
         var context = Context(fixture.State);
@@ -565,7 +571,9 @@ public partial class run_equipment_charge_command_regression : LifecycleTestScen
         service.EndMeleeCommand(source,scope);
         _test.Eq(source.EquipmentChargeState.Commands.Count,0,"scope end releases command state");
         source.EquipmentChargeState.Add(PoolId,3,SourceKey,false);
-        scope=fixture.BeginCommand(new BattleCommand {command_type="skill",equipment_discharge_pool_id=PoolId},out _);
+        var dischargeCommand = new BattleCommand { command_type = "skill" };
+        dischargeCommand.SetEquipmentMeleeAugment(PoolId, "", 0);
+        scope = fixture.BeginCommand(dischargeCommand, out _);
         target.SetCurrentHp(1);
         result=fixture.Runtime.GetDamageResolver().ResolveEffects(source,target,new[] {effect},context);
         _test.Eq(result.DamageEvents.Length,1,"primary lethal segment gets no corpse children");
@@ -597,17 +605,20 @@ public partial class run_equipment_charge_command_regression : LifecycleTestScen
                     RecoveryDice=new DiceExpressionDefinition {FlatBonus=5},RollGate=new EquipmentRollGateDefinition
                     {RngStream="test_revival",Compare="lte",Threshold=fatalChance,
                         Roll=new DiceExpressionDefinition {Terms=new[]{new DiceExpressionTermDefinition {DiceCount=1,DiceSides=10000}}}}}},
-                IncomingDamageConversions=convertFrom=="" ? Array.Empty<EquipmentIncomingDamageConversionDefinition>()
-                    : new[]{new EquipmentIncomingDamageConversionDefinition {ConversionId="test_conversion",FromDamageTag=convertFrom,
-                        ToDamageTag=convertTo,ConvertedPercentBasisPoints=5000,ChanceBasisPoints=10000,MainDirectOnly=true}},
-                BindingId=BindingId,ChargeProfiles=new[] {new EquipmentChargeProfileDefinition
-                {ProfileId="battery",PoolId=PoolId,Capacity=3,InitialTokens=1,MoveMinDistance=3,MoveCooldownTu=80,
-                 IncomingDamageTag="lightning",GainOnHpDamage=true,AbsorbChanceBasisPoints=5000,
-                 AllowsDischarge=true,DischargeDamageTag="lightning",DischargeDiceCount=1,DischargeDiceSides=6}},
-                MeleeBursts=new[] {new EquipmentMeleeBurstDefinition {ModifierId="burst",DamageTag="lightning",DiceCount=1,DiceSides=8,
-                    UsageKey="burst",UsagePeriod=EquipmentAbilityUsagePeriodKind.PerWorldDay,MaxUses=3}},
-                DamageResonances=new[] {new EquipmentDamageResonanceDefinition {ModifierId="resonance",ParentDamageTag="lightning",
-                    DamageTag="lightning",DiceCount=1,DiceSides=6,EnvironmentTag="storm"}},
+                BindingId=BindingId,
+                Profiles=new EquipmentAbilityBindingProfileSet.Builder()
+                    .Add(convertFrom=="" ? Array.Empty<EquipmentIncomingDamageConversionDefinition>()
+                        : new[]{new EquipmentIncomingDamageConversionDefinition {ConversionId="test_conversion",FromDamageTag=convertFrom,
+                            ToDamageTag=convertTo,ConvertedPercentBasisPoints=5000,ChanceBasisPoints=10000,MainDirectOnly=true}})
+                    .Add(new EquipmentChargeProfileDefinition
+                    {ProfileId="battery",PoolId=PoolId,Capacity=3,InitialTokens=1,MoveMinDistance=3,MoveCooldownTu=80,
+                     IncomingDamageTag="lightning",GainOnHpDamage=true,AbsorbChanceBasisPoints=5000,
+                     AllowsDischarge=true,DischargeDamageTag="lightning",DischargeDiceCount=1,DischargeDiceSides=6})
+                    .Add(new EquipmentMeleeBurstDefinition {ModifierId="burst",DamageTag="lightning",DiceCount=1,DiceSides=8,
+                        UsageKey="burst",UsagePeriod=EquipmentAbilityUsagePeriodKind.PerWorldDay,MaxUses=3})
+                    .Add(new EquipmentDamageResonanceDefinition {ModifierId="resonance",ParentDamageTag="lightning",
+                        DamageTag="lightning",DiceCount=1,DiceSides=6,EnvironmentTag="storm"})
+                    .Build(),
             };
             Bindings=new(){{BindingId,binding}};
             Skill=skillOverride ?? TestSkillDefinitionProjection.BuildSkill("test_melee",combatProfile:TestSkillDefinitionProjection.BuildCombatProfile(

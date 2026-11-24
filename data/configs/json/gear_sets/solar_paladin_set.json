@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "solar_paladin_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "solar_paladin_set",
+      "display_name": "太阳圣骑士",
+      "description": "十件世界唯一套装；主角最高单职业12级后获取。",
+      "member_item_ids": [
+        "armor_solar_paladin_head",
+        "armor_solar_paladin_body",
+        "armor_solar_paladin_hands",
+        "armor_solar_paladin_feet",
+        "acc_solar_paladin_cloak",
+        "acc_solar_paladin_necklace",
+        "acc_solar_paladin_ring_1",
+        "acc_solar_paladin_ring_2",
+        "acc_solar_paladin_trinket",
+        "acc_solar_paladin_badge"
+      ],
+      "usage_anchor_item_id": "acc_solar_paladin_badge",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "solar_paladin_2",
+          "required_piece_count": 2,
+          "display_name": "太阳圣骑士·洞察",
+          "description": "感知与调查检定各+2。",
+          "granted_trait_ids": [
+            "gear_set.solar_paladin.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "solar_paladin_4",
+          "required_piece_count": 4,
+          "display_name": "太阳圣骑士·日刃",
+          "description": "近战武器对敌人正式命中时每指令目标一次额外1D4光辉。",
+          "granted_trait_ids": [
+            "gear_set.solar_paladin.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "solar_paladin_7",
+          "required_piece_count": 7,
+          "display_name": "日轮裁决",
+          "description": "1 AP，每战1次：6格单敌3D6光辉，敏捷DC16成功减半。",
+          "granted_trait_ids": [
+            "gear_set.solar_paladin.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "solar_paladin_10",
+          "required_piece_count": 10,
+          "display_name": "日冕庇护",
+          "description": "1 AP，每世界日1次：4格内自己或一名可见友方获得其最大生命15%的临时生命与AC+2，持续120 TU，来源失效清理。",
+          "granted_trait_ids": [
+            "gear_set.solar_paladin.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_solar_paladin_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

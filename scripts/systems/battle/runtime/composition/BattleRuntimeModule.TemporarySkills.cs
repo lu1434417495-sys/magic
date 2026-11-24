@@ -17,9 +17,10 @@ public sealed partial class BattleRuntimeModule
     internal string GetBattleSkillEntryCastBlockMessage(BattleUnitState unit, BattleAvailableSkillEntry entry)
     {
         if (unit == null || entry?.SkillDefinition == null) return "技能入口无效。";
-        if (!entry.IsSelectable) return BattleSkillAvailabilityService.GetSkillEntryDisabledMessage(entry.DisabledReason);
+        if (!entry.IsSelectable) return BattleSkillAvailabilityService.GetSkillEntryDisabledMessage(entry.DisabledReason, entry);
         if (entry.IsTemporaryPreparation) return "";
         var detached = unit.DuplicateForPreview();
+        detached.ProfessionStartupDiscountEligible = entry.EntryRef.SourceKind == BattleSkillEntrySourceKind.KnownSkill;
         detached.SetKnownSkillLevelTyped(entry.EntryRef.SkillId, entry.SkillLevel);
         var cast = CaptureHudEquipmentSpellCast(detached, entry.SkillDefinition, null, entry);
         var prepared = BattlePreparedSpellRules.Query(_state, detached, cast, cast.NormalMpCost(cast.PreparedBaseMpCost));
@@ -51,7 +52,7 @@ public sealed partial class BattleRuntimeModule
             batch?.AddLogLine($"{unit.display_name} {grant.OriginLabel}了 {name}（等级 {grant.SkillLevel}），可施放 {grant.RemainingUses} 次，{remainingTu} TU 内有效。");
         }
         if (_equipmentAbilityBindingIndex.TryGetValue(entry.EquipmentBindingId, out var binding))
-            foreach (var recovery in binding.GrantedResourceRecoveries)
+            foreach (var recovery in binding.GetProfiles<EquipmentGrantedResourceRecoveryDefinition>())
                 if (recovery.GrantedActionId == entry.EquipmentGrantedActionId)
                 {
                     int mp = recovery.ResolveMpAmount(unit.attribute_snapshot?.GetValue("mp_max") ?? 0,

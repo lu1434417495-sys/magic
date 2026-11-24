@@ -14,11 +14,11 @@ internal static class BattleEquipmentMeleeOptionRules
         var seenPools = new HashSet<StringName>();
         foreach (var active in BattleEquipmentMeleeCommandRules.CollectProjectedMeleeBindings(unit,bindings))
         {
-            foreach (var p in active.Binding.ChargeProfiles)
+            foreach (var p in active.Binding.GetProfiles<EquipmentChargeProfileDefinition>())
                 if (p.AllowsDischarge && seenPools.Add(p.PoolId))
                     result.Add(new(p.PoolId,unit.EquipmentChargeState.Available(p.PoolId),
                         unit.EquipmentChargeState.Pending(p.PoolId),"",0));
-            foreach (var b in active.Binding.MeleeBursts)
+            foreach (var b in active.Binding.GetProfiles<EquipmentMeleeBurstDefinition>())
             {
                 string sourceKey = BattleEquipmentMeleeCommandRules.ChargeSourceKey(active);
                 int reserved = unit.EquipmentChargeState.Commands.Where(command => command.BurstSourceKey == sourceKey

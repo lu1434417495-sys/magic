@@ -3,8 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-internal sealed class BattleEquipmentRetaliationState
+internal sealed class BattleEquipmentRetaliationState : IBattleStateComponent
 {
+    string IBattleStateComponent.ComponentKey => "equipment_retaliations";
+    void IBattleStateComponent.CloneForPreview(BattleState targetState) => targetState?.CopyEquipmentRetaliationStateFrom(this);
+    void IBattleStateComponent.ClearForBattleReset() => Clear();
+    object IBattleStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     internal Dictionary<string, int> NextEligibleTuBySourceReactionAttacker { get; } =
         new(StringComparer.Ordinal);
 
@@ -49,6 +54,11 @@ public partial class BattleState
     internal void CopyEquipmentRetaliationStateFrom(BattleState source)
     {
         EquipmentRetaliationState = source?.EquipmentRetaliationState?.Clone() ?? new();
+    }
+
+    internal void CopyEquipmentRetaliationStateFrom(BattleEquipmentRetaliationState source)
+    {
+        EquipmentRetaliationState = source?.Clone() ?? new();
     }
 
     internal void ClearEquipmentRetaliationState() => EquipmentRetaliationState.Clear();

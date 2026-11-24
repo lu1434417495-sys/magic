@@ -10,7 +10,8 @@
         "mage",
         "magic",
         "defense",
-        "control"
+        "control",
+        "priest"
       ],
       "level_description_template": "创造一层固定虹光屏障（半径1格，持续{duration}TU）。消耗2AP/{mp}法力，冷却{cooldown}TU。",
       "level_description_configs": {
@@ -139,7 +140,8 @@
         "mage",
         "magic",
         "defense",
-        "control"
+        "control",
+        "priest"
       ],
       "level_description_template": "创造一层固定虹光屏障（半径1格，持续{duration}TU）。消耗2AP/{mp}法力，冷却{cooldown}TU。",
       "level_description_configs": {
@@ -268,7 +270,8 @@
         "mage",
         "magic",
         "defense",
-        "control"
+        "control",
+        "priest"
       ],
       "level_description_template": "创造一层固定虹光屏障（半径1格，持续{duration}TU）。消耗2AP/{mp}法力，冷却{cooldown}TU。",
       "level_description_configs": {
@@ -509,7 +512,8 @@
         "mage",
         "magic",
         "defense",
-        "control"
+        "control",
+        "priest"
       ],
       "level_description_template": "创造一层固定虹光屏障（半径1格，持续{duration}TU）。消耗2AP/{mp}法力，冷却{cooldown}TU。",
       "level_description_configs": {
@@ -638,7 +642,8 @@
         "mage",
         "magic",
         "defense",
-        "control"
+        "control",
+        "priest"
       ],
       "level_description_template": "创造一层固定虹光屏障（半径1格，持续{duration}TU）。消耗2AP/{mp}法力，冷却{cooldown}TU。",
       "level_description_configs": {

@@ -4,25 +4,25 @@ using Godot;
 
 internal sealed class BattleChainDamageService
 {
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleSkillExecutionRuntimePort> _runtimeRef;
     private BattleSkillExecutionOrchestrator _owner;
 
-    private BattleRuntimeModule _runtime
+    private IBattleSkillExecutionRuntimePort _runtime
     {
         get =>
             _runtimeRef != null
-            && _runtimeRef.TryGetTarget(out BattleRuntimeModule runtime)
+            && _runtimeRef.TryGetTarget(out IBattleSkillExecutionRuntimePort runtime)
                 ? runtime
                 : null;
         set =>
             _runtimeRef =
-                value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+                value != null ? new WeakReference<IBattleSkillExecutionRuntimePort>(value) : null;
     }
 
-    private BattleRuntimeModule Runtime => _runtime;
+    private IBattleSkillExecutionRuntimePort Runtime => _runtime;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
+        IBattleSkillExecutionRuntimePort runtime,
         BattleSkillExecutionOrchestrator owner
     )
     {
@@ -39,7 +39,7 @@ internal sealed class BattleChainDamageService
     internal BattlePreparedChainDamage BuildPreparedPlan(
         BattleUnitState sourceUnit, BattleUnitState primaryTarget, SkillDefinition skillDefinition,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions, bool backlashTriggered
-    ) => BattleChainDamagePreparationRules.BuildPreparedPlan(Runtime?._state, sourceUnit, primaryTarget, skillDefinition, effectDefinitions, backlashTriggered);
+    ) => BattleChainDamagePreparationRules.BuildPreparedPlan(Runtime?.GetState(), sourceUnit, primaryTarget, skillDefinition, effectDefinitions, backlashTriggered);
 
     internal void _apply_chain_damage_effects(
         BattleUnitState sourceUnit,
@@ -69,9 +69,9 @@ internal sealed class BattleChainDamageService
                 nameof(skillDefinition)
             );
         }
-        BattleDamageResolver damageResolver = Runtime?._damage_resolver;
-        BattleSkillMasteryService skillMasteryService = Runtime?._skill_mastery_service;
-        BattleRatingSystem ratingSystem = Runtime?._battle_rating_system;
+        BattleDamageResolver damageResolver = Runtime?.GetDamageResolver();
+        BattleSkillMasteryService skillMasteryService = Runtime?.GetSkillMasteryService();
+        BattleRatingSystem ratingSystem = Runtime?.GetBattleRatingSystem();
         BattleState state = _owner.RtState();
         foreach (BattleChainDamageHopPlan hop in preparedChain.Plan.Hops)
         {
@@ -82,7 +82,7 @@ internal sealed class BattleChainDamageService
             BattleActionUnitSnapshot originBefore = chainPresentation?.SnapshotOrigin(hop.OriginUnitId);
             BattleActionUnitSnapshot targetBefore = chainPresentation?.Snapshot(chainTarget);
             BattleBarrierInteractionResult barrierResult =
-                Runtime?._layered_barrier_service?.ResolveSkillBarrierInteractionBetweenCoordsResult(
+                Runtime?.GetLayeredBarrierService()?.ResolveSkillBarrierInteractionBetweenCoordsResult(
                     sourceUnit,
                     hop.OriginCoord,
                     chainTarget,
@@ -156,7 +156,7 @@ internal sealed class BattleChainDamageService
             _owner._append_changed_unit_id(batch, chainTarget.unit_id);
             _owner._append_changed_unit_coords(batch, chainTarget);
             _owner.append_result_source_status_effects(batch, sourceUnit, chainResolution);
-            Runtime?._report_formatter?.AppendDamageResultLogLines(
+            Runtime?.GetReportFormatter()?.AppendDamageResultLogLines(
                 batch,
                 $"{skillSubject} 的连锁闪电",
                 chainTarget.display_name,
@@ -170,7 +170,7 @@ internal sealed class BattleChainDamageService
             bool causedChainDefeat = !chainTarget.IsAlive();
             if (causedChainDefeat)
             {
-                Runtime?._apply_on_kill_gain_resources_effects(
+                Runtime?.ApplyOnKillGainResourcesEffects(
                     sourceUnit,
                     chainTarget,
                     skillDefinition,

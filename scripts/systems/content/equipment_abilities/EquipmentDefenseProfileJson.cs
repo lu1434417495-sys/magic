@@ -16,7 +16,7 @@ internal sealed class EquipmentDefenseProfileJsonDto
     [JsonPropertyName("replacement_group_id"), JsonRequired]
     public string ReplacementGroupId { get; init; } = "";
 
-    [JsonPropertyName("replacement_priority"), JsonRequired]
+    [JsonPropertyName("replacement_priority")]
     public int ReplacementPriority { get; init; }
 
     [JsonPropertyName("kind"), JsonRequired]
@@ -55,9 +55,9 @@ internal sealed class EquipmentStationaryDefenseJsonDto
 {
     [JsonPropertyName("armor_class_bonus"), JsonRequired]
     public int ArmorClassBonus { get; init; }
-    [JsonPropertyName("forced_move_immune"), JsonRequired]
+    [JsonPropertyName("forced_move_immune")]
     public bool ForcedMoveImmune { get; init; }
-    [JsonPropertyName("prone_immune"), JsonRequired]
+    [JsonPropertyName("prone_immune")]
     public bool ProneImmune { get; init; }
 }
 
@@ -68,7 +68,7 @@ internal sealed class EquipmentControlImmunityDefenseJsonDto
     public bool ForcedMoveImmune { get; init; }
     [JsonPropertyName("prone_immune"), JsonRequired]
     public bool ProneImmune { get; init; }
-    [JsonPropertyName("shove_only"), JsonRequired]
+    [JsonPropertyName("shove_only")]
     public bool ShoveOnly { get; init; }
 }
 
@@ -77,7 +77,7 @@ internal sealed class EquipmentControlSaveBonusDefenseJsonDto
 {
     [JsonPropertyName("bonus"), JsonRequired]
     public int Bonus { get; init; }
-    [JsonPropertyName("forced_move"), JsonRequired]
+    [JsonPropertyName("forced_move")]
     public bool ForcedMove { get; init; }
     [JsonPropertyName("prone"), JsonRequired]
     public bool Prone { get; init; }
@@ -97,19 +97,19 @@ internal sealed class EquipmentPreparedGuardDefenseJsonDto
     public string ActivationSkillId { get; init; } = "";
     [JsonPropertyName("self_reduction_basis_points"), JsonRequired]
     public int SelfReductionBasisPoints { get; init; }
-    [JsonPropertyName("ally_reduction_basis_points"), JsonRequired]
+    [JsonPropertyName("ally_reduction_basis_points")]
     public int AllyReductionBasisPoints { get; init; }
-    [JsonPropertyName("ally_radius"), JsonRequired]
+    [JsonPropertyName("ally_radius")]
     public int AllyRadius { get; init; }
-    [JsonPropertyName("max_allies"), JsonRequired]
+    [JsonPropertyName("max_allies")]
     public int MaxAllies { get; init; }
-    [JsonPropertyName("front_only"), JsonRequired]
+    [JsonPropertyName("front_only")]
     public bool FrontOnly { get; init; }
-    [JsonPropertyName("melee_only"), JsonRequired]
+    [JsonPropertyName("melee_only")]
     public bool MeleeOnly { get; init; }
     [JsonPropertyName("opportunity_group_id"), JsonRequired]
     public string OpportunityGroupId { get; init; } = "";
-    [JsonPropertyName("cooldown_tu"), JsonRequired]
+    [JsonPropertyName("cooldown_tu")]
     public int CooldownTu { get; init; }
 }
 
@@ -181,10 +181,24 @@ internal sealed class EquipmentTemporaryAllyDefenseJsonDto
     public int ArmorClassBonus { get; init; }
     [JsonPropertyName("forced_move_immune"), JsonRequired]
     public bool ForcedMoveImmune { get; init; }
-    [JsonPropertyName("prone_immune"), JsonRequired]
+    [JsonPropertyName("prone_immune")]
     public bool ProneImmune { get; init; }
     [JsonPropertyName("shove_only"), JsonRequired]
     public bool ShoveOnly { get; init; }
+    [JsonPropertyName("include_source")]
+    public bool IncludeSource { get; init; }
+    [JsonPropertyName("single_target")]
+    public bool SingleTarget { get; init; }
+    [JsonPropertyName("source_bound")]
+    public bool SourceBound { get; init; }
+    [JsonPropertyName("clear_status_ids")]
+    public IReadOnlyList<string> ClearStatusIds { get; set; } = Array.Empty<string>();
+    [JsonPropertyName("status_immunity_ids")]
+    public IReadOnlyList<string> StatusImmunityIds { get; set; } = Array.Empty<string>();
+    [JsonPropertyName("movement_capacity_bonus")]
+    public int MovementCapacityBonus { get; init; }
+    [JsonPropertyName("opportunity_attack_immunity")]
+    public bool OpportunityAttackImmunity { get; init; }
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -325,6 +339,13 @@ internal sealed class EquipmentTemporaryAllyDefenseImportModel : EquipmentDefens
     internal bool forced_move_immune { get; init; }
     internal bool prone_immune { get; init; }
     internal bool shove_only { get; init; }
+    internal bool include_source { get; init; }
+    internal bool single_target { get; init; }
+    internal bool source_bound { get; init; }
+    internal IReadOnlyList<string> clear_status_ids { get; init; } = Array.Empty<string>();
+    internal IReadOnlyList<string> status_immunity_ids { get; init; } = Array.Empty<string>();
+    internal int movement_capacity_bonus { get; init; }
+    internal bool opportunity_attack_immunity { get; init; }
 }
 
 internal sealed class EquipmentTemporaryAllyRallyImportModel : EquipmentDefenseProfileImportModel
@@ -431,7 +452,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
                 EquipmentDefenseProfileKindCatalog.DamageRedirect =>
                     MapRedirect(value, payload.Deserialize(EquipmentAbilityJsonSerializerContext.Default.EquipmentDamageRedirectDefenseJsonDto)),
                 EquipmentDefenseProfileKindCatalog.TemporaryAllyDefense =>
-                    MapTemporaryAllyDefense(value, payload.Deserialize(EquipmentAbilityJsonSerializerContext.Default.EquipmentTemporaryAllyDefenseJsonDto)),
+                    MapTemporaryAllyDefense(value, payload.Deserialize(EquipmentAbilityJsonSerializerContext.Default.EquipmentTemporaryAllyDefenseJsonDto), payload),
                 EquipmentDefenseProfileKindCatalog.TemporaryAllyRally =>
                     MapTemporaryAllyRally(value, payload.Deserialize(EquipmentAbilityJsonSerializerContext.Default.EquipmentTemporaryAllyRallyJsonDto)),
                 EquipmentDefenseProfileKindCatalog.LowHpRecovery =>
@@ -475,7 +496,15 @@ internal static partial class EquipmentAbilityImportGraphMapper
             EquipmentDamageRedirectDefenseImportModel v => Wrap(value, EquipmentDefenseProfileKindCatalog.DamageRedirect,
                 JsonSerializer.SerializeToElement(new EquipmentDamageRedirectDefenseJsonDto { ActivationSkillId = v.activation_skill_id, TargetRadius = v.target_radius, AttackBonusOnHpLoss = v.attack_bonus_on_hp_loss }, EquipmentAbilityJsonSerializerContext.Default.EquipmentDamageRedirectDefenseJsonDto)),
             EquipmentTemporaryAllyDefenseImportModel v => Wrap(value, EquipmentDefenseProfileKindCatalog.TemporaryAllyDefense,
-                JsonSerializer.SerializeToElement(new EquipmentTemporaryAllyDefenseJsonDto { ActivationSkillId = v.activation_skill_id, StatusId = v.status_id, Radius = v.radius, DurationTu = v.duration_tu, ArmorClassBonus = v.armor_class_bonus, ForcedMoveImmune = v.forced_move_immune, ProneImmune = v.prone_immune, ShoveOnly = v.shove_only }, EquipmentAbilityJsonSerializerContext.Default.EquipmentTemporaryAllyDefenseJsonDto)),
+                JsonSerializer.SerializeToElement(new EquipmentTemporaryAllyDefenseJsonDto
+                {
+                    ActivationSkillId = v.activation_skill_id, StatusId = v.status_id, Radius = v.radius,
+                    DurationTu = v.duration_tu, ArmorClassBonus = v.armor_class_bonus,
+                    ForcedMoveImmune = v.forced_move_immune, ProneImmune = v.prone_immune, ShoveOnly = v.shove_only,
+                    IncludeSource = v.include_source, SingleTarget = v.single_target, SourceBound = v.source_bound,
+                    ClearStatusIds = MapStringNamesToText(v.clear_status_ids), StatusImmunityIds = MapStringNamesToText(v.status_immunity_ids),
+                    MovementCapacityBonus = v.movement_capacity_bonus, OpportunityAttackImmunity = v.opportunity_attack_immunity,
+                }, EquipmentAbilityJsonSerializerContext.Default.EquipmentTemporaryAllyDefenseJsonDto)),
             EquipmentTemporaryAllyRallyImportModel v => Wrap(value, EquipmentDefenseProfileKindCatalog.TemporaryAllyRally,
                 JsonSerializer.SerializeToElement(new EquipmentTemporaryAllyRallyJsonDto { ActivationSkillId = v.activation_skill_id, StatusId = v.status_id, Radius = v.radius, DurationTu = v.duration_tu, AttackBonus = v.attack_bonus, SaveBonus = v.save_bonus }, EquipmentAbilityJsonSerializerContext.Default.EquipmentTemporaryAllyRallyJsonDto)),
             EquipmentLowHpRecoveryDefenseImportModel v => Wrap(value, EquipmentDefenseProfileKindCatalog.LowHpRecovery,
@@ -542,8 +571,22 @@ internal static partial class EquipmentAbilityImportGraphMapper
         p == null ? throw new JsonException("Payload is null.") : new EquipmentCoverInterceptionDefenseImportModel { profile_id = v.ProfileId ?? "", replacement_group_id = v.ReplacementGroupId ?? "", replacement_priority = v.ReplacementPriority, activation_skill_id = p.ActivationSkillId ?? "", target_radius = p.TargetRadius, cancel_direct_hit = p.CancelDirectHit };
     private static EquipmentDamageRedirectDefenseImportModel MapRedirect(EquipmentDefenseProfileJsonDto v, EquipmentDamageRedirectDefenseJsonDto? p) =>
         p == null ? throw new JsonException("Payload is null.") : new EquipmentDamageRedirectDefenseImportModel { profile_id = v.ProfileId ?? "", replacement_group_id = v.ReplacementGroupId ?? "", replacement_priority = v.ReplacementPriority, activation_skill_id = p.ActivationSkillId ?? "", target_radius = p.TargetRadius, attack_bonus_on_hp_loss = p.AttackBonusOnHpLoss };
-    private static EquipmentTemporaryAllyDefenseImportModel MapTemporaryAllyDefense(EquipmentDefenseProfileJsonDto v, EquipmentTemporaryAllyDefenseJsonDto? p) =>
-        p == null ? throw new JsonException("Payload is null.") : new EquipmentTemporaryAllyDefenseImportModel { profile_id = v.ProfileId ?? "", replacement_group_id = v.ReplacementGroupId ?? "", replacement_priority = v.ReplacementPriority, activation_skill_id = p.ActivationSkillId ?? "", status_id = p.StatusId ?? "", radius = p.Radius, duration_tu = p.DurationTu, armor_class_bonus = p.ArmorClassBonus, forced_move_immune = p.ForcedMoveImmune, prone_immune = p.ProneImmune, shove_only = p.ShoveOnly };
+    private static EquipmentTemporaryAllyDefenseImportModel MapTemporaryAllyDefense(
+        EquipmentDefenseProfileJsonDto v, EquipmentTemporaryAllyDefenseJsonDto? p, JsonElement payload) =>
+        p == null
+            || (payload.TryGetProperty("clear_status_ids", out var clearStatuses) && clearStatuses.ValueKind == JsonValueKind.Null)
+            || (payload.TryGetProperty("status_immunity_ids", out var immuneStatuses) && immuneStatuses.ValueKind == JsonValueKind.Null)
+            ? throw new JsonException("Payload and status ID lists must not be null.") : new EquipmentTemporaryAllyDefenseImportModel
+        {
+            profile_id = v.ProfileId ?? "", replacement_group_id = v.ReplacementGroupId ?? "",
+            replacement_priority = v.ReplacementPriority, activation_skill_id = p.ActivationSkillId ?? "",
+            status_id = p.StatusId ?? "", radius = p.Radius, duration_tu = p.DurationTu,
+            armor_class_bonus = p.ArmorClassBonus, forced_move_immune = p.ForcedMoveImmune,
+            prone_immune = p.ProneImmune, shove_only = p.ShoveOnly,
+            include_source = p.IncludeSource, single_target = p.SingleTarget, source_bound = p.SourceBound,
+            clear_status_ids = MapStringNames(p.ClearStatusIds), status_immunity_ids = MapStringNames(p.StatusImmunityIds),
+            movement_capacity_bonus = p.MovementCapacityBonus, opportunity_attack_immunity = p.OpportunityAttackImmunity,
+        };
     private static EquipmentTemporaryAllyRallyImportModel MapTemporaryAllyRally(EquipmentDefenseProfileJsonDto v, EquipmentTemporaryAllyRallyJsonDto? p) =>
         p == null ? throw new JsonException("Payload is null.") : new EquipmentTemporaryAllyRallyImportModel { profile_id = v.ProfileId ?? "", replacement_group_id = v.ReplacementGroupId ?? "", replacement_priority = v.ReplacementPriority, activation_skill_id = p.ActivationSkillId ?? "", status_id = p.StatusId ?? "", radius = p.Radius, duration_tu = p.DurationTu, attack_bonus = p.AttackBonus, save_bonus = p.SaveBonus };
     private static EquipmentLowHpRecoveryDefenseImportModel MapLowHpRecovery(

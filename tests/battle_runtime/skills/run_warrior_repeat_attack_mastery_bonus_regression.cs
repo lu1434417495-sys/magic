@@ -184,7 +184,7 @@ public partial class run_warrior_repeat_attack_mastery_bonus_regression : Lifecy
 
         var masteryService = new BattleSkillMasteryService();
         var resolver = new BattleRepeatAttackResolver();
-        resolver.Setup(runtime, masteryService);
+        resolver.Setup(runtime._moduleBorrowers.RepeatAttackBridge, masteryService);
 
         BattleUnitState activeUnit = BuildUnit("combo_mastery_user", new Vector2I(1, 1), 2);
         activeUnit.source_member_id = "hero";

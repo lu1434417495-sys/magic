@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "soul_reaper_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.soul_reaper.head",
+      "display_name": "灵魂收割者头冠",
+      "description": "护甲AC+1；察觉检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.soul_reaper.body",
+      "display_name": "灵魂收割者皮甲",
+      "description": "护甲AC+2；生命上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.soul_reaper.hands",
+      "display_name": "灵魂收割者手套",
+      "description": "护甲AC+1；攻击检定+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.soul_reaper.feet",
+      "display_name": "灵魂收割者软靴",
+      "description": "护甲AC+1；移动容量+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.soul_reaper.cloak",
+      "display_name": "灵魂收割者灵魂斗篷",
+      "description": "生命上限+10；宗教检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.soul_reaper.necklace",
+      "display_name": "灵魂收割者灵魂瓶项链",
+      "description": "法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.soul_reaper.ring_1",
+      "display_name": "灵魂收割者收割之戒",
+      "description": "生命上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.soul_reaper.ring_2",
+      "display_name": "灵魂收割者冥河之戒",
+      "description": "意志豁免+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.soul_reaper.trinket",
+      "display_name": "灵魂收割者灵魂灯笼",
+      "description": "宗教检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.soul_reaper.badge",
+      "display_name": "灵魂收割者徽章",
+      "description": "威吓检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.soul_reaper.2.bonus",
+      "display_name": "魂骨护佑",
+      "description": "负能伤害减半。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "negative_energy",
+          "mitigation_tier": "half"
+        }
+      ]
+    },
+    {
+      "trait_id": "gear_set.soul_reaper.4.bonus",
+      "display_name": "灵魂收割",
+      "description": "本人有效击杀恢复2D6 HP，120 TU冷却；构装、元素、软泥无效。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.soul_reaper.7.bonus",
+      "display_name": "亡魂咒印",
+      "description": "含负能伤害的普通非装备法术动态豁免DC+1。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.soul_reaper.10.bonus",
+      "display_name": "灵魂释放",
+      "description": "2 AP每日一次，4格内半径1敌人3D6负能；智力动态DC体质豁免，成功减半。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

@@ -63,7 +63,7 @@ internal sealed class RuntimeTransactionRollbackState
     private readonly PartyState _partyState;
     private readonly WorldRuntimeData _worldData;
     private readonly Vector2I _playerCoord;
-    private readonly GameSession.RuntimeSaveCheckpoint _sessionSnapshot;
+    private readonly GameSession.RuntimeStagingCheckpoint _sessionSnapshot;
     private readonly bool _capturedPartyState;
     private readonly bool _capturedWorldData;
 
@@ -82,7 +82,7 @@ internal sealed class RuntimeTransactionRollbackState
         _partyState = partyState?.DuplicateState();
         _worldData = worldData ?? WorldRuntimeData.Empty();
         _playerCoord = playerCoord;
-        _sessionSnapshot = session?.CaptureRuntimeSaveCheckpoint();
+        _sessionSnapshot = session?.CaptureRuntimeStagingCheckpoint();
         _capturedPartyState = capturedPartyState;
         _capturedWorldData = capturedWorldData;
     }
@@ -151,35 +151,30 @@ internal sealed class RuntimeTransactionRollbackState
         GameSession session = runtime.ActiveGameSession;
         if (session != null)
         {
-            session.RestoreRuntimeStateForRollback(
-                restoreParty ? _partyState?.DuplicateState() ?? new PartyState() : null,
-                transaction.PersistPlayerCoord ? _playerCoord : null
-            );
-            if (restoreWorld)
-                session.SetWorldData(_worldData);
             if (_sessionSnapshot != null)
-                session.RestoreRuntimeSaveCheckpoint(_sessionSnapshot);
+                session.RestoreRuntimeStagingCheckpoint(
+                    _sessionSnapshot,
+                    restoreParty ? _partyState?.DuplicateState() ?? new PartyState() : null
+                );
         }
 
-        if (restoreParty && _partyState != null)
-        {
-            PartyState restoredPartyState = session != null
-                ? session.GetPartyState()
-                : _partyState.DuplicateState();
-            runtime.SetPartyState(restoredPartyState);
-        }
+        if (session != null)
+            runtime.SetPartyState(session.GetPartyState());
+        else if (restoreParty && _partyState != null)
+            runtime.SetPartyState(_partyState.DuplicateState());
 
         bool worldOrCoordRestored = false;
         if (restoreWorld)
         {
-            runtime._world_map_data_context.BindRootWorldData(_worldData);
+            // BindRootWorldData duplicates the captured world, so later mutations
+            // and repeated restores cannot modify the rollback snapshot itself.
+            runtime.BindRootWorldData(_worldData);
             worldOrCoordRestored = true;
         }
 
         if (transaction.PersistPlayerCoord)
         {
-            Vector2I restoredPlayerCoord = session != null ? session.GetPlayerCoord() : _playerCoord;
-            runtime.SetPlayerCoord(restoredPlayerCoord);
+            runtime.SetPlayerCoord(_playerCoord);
             worldOrCoordRestored = true;
         }
 
@@ -239,11 +234,19 @@ internal sealed class RuntimeTransaction
         // SaveSerializer writes a total snapshot. Even a party-only mutation must stage
         // every canonical owner first, otherwise a delayed world/fog update in the runtime
         // would be overwritten by the session's older total-save payload.
-        int partyError = session.SetPartyState(source.GetPartyStateForCommit());
-        if (partyError == (int)Error.Ok)
-            source.AdoptPartyState(session.GetPartyState());
-        int worldError = session.SetWorldData(source.GetWorldDataForCommit());
-        int playerError = session.SetPlayerCoord(source.GetPlayerCoordForCommit());
+        int partyError;
+        using (RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.PartyStage))
+        {
+            partyError = session.SetPartyState(source.GetPartyStateForCommit());
+            if (partyError == (int)Error.Ok)
+                source.AdoptPartyState(session.GetPartyState());
+        }
+        int worldError;
+        using (RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.WorldStage))
+            worldError = session.SetWorldData(source.GetWorldDataForCommit());
+        int playerError;
+        using (RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.PlayerCoordStage))
+            playerError = session.SetPlayerCoord(source.GetPlayerCoordForCommit());
 
         bool staged =
             partyError == (int)Error.Ok

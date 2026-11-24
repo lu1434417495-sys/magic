@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "white_raven_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "white_raven_set",
+      "display_name": "白鸦信使",
+      "description": "世界唯一十件轻装；2/4/7/10件阈值。",
+      "member_item_ids": [
+        "armor_white_raven_head",
+        "armor_white_raven_body",
+        "armor_white_raven_hands",
+        "armor_white_raven_feet",
+        "acc_white_raven_cloak",
+        "acc_white_raven_necklace",
+        "acc_white_raven_ring_1",
+        "acc_white_raven_ring_2",
+        "acc_white_raven_trinket",
+        "acc_white_raven_badge"
+      ],
+      "usage_anchor_item_id": "acc_white_raven_badge",
+      "thresholds": [
+        {
+          "threshold_id": "white_raven_2",
+          "required_piece_count": 2,
+          "display_name": "鸦之眼",
+          "description": "感知与调查检定各+2。",
+          "granted_trait_ids": [
+            "gear_set.white_raven.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "white_raven_4",
+          "required_piece_count": 4,
+          "display_name": "轻羽遮护",
+          "description": "对远程武器攻击AC同组提升至+2，不影响法术。",
+          "granted_trait_ids": [
+            "gear_set.white_raven.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "white_raven_7",
+          "required_piece_count": 7,
+          "display_name": "安全传信",
+          "description": "1 AP，每战2次：自己获得120 TU移动容量+1及借机免疫，不补当前移动点；来源失效撤销。",
+          "granted_trait_ids": [
+            "gear_set.white_raven.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "white_raven_10",
+          "required_piece_count": 10,
+          "display_name": "群鸦护送",
+          "description": "2 AP，每战1次：施放时2格内可见友方含自己获得120 TU移动容量+1及借机免疫，与安全传信同组取最高，不补当前移动点；来源失效撤销。",
+          "granted_trait_ids": [
+            "gear_set.white_raven.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_white_raven_badge"
+          ]
+        }
+      ],
+      "allow_random_acquisition": false
+    }
+  ]
+}

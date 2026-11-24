@@ -3,7 +3,7 @@ using System.Linq;
 
 public sealed partial class GameRuntimeBattleSelection
 {
-    private static bool HasDeadOnlyRevivalEffect(BattleUnitState source, SkillDefinition skill,
+    internal static bool HasDeadOnlyRevivalEffect(BattleUnitState source, SkillDefinition skill,
         CombatCastVariantDefinition variant)
     {
         if (source == null || skill?.CombatProfile == null) return false;
@@ -12,7 +12,7 @@ public sealed partial class GameRuntimeBattleSelection
             .Any(effect => effect?.HealFatalDeadOnly == true);
     }
 
-    private BattleAvailableSkillEntry GetAffordanceSkillEntry(BattleUnitState source, StringName skillId)
+    internal BattleAvailableSkillEntry GetAffordanceSkillEntry(BattleUnitState source, StringName skillId)
     {
         BattleSkillAvailabilityView view = BuildSkillAvailabilityView(source, BattleSkillAvailabilityConsumer.PreviewExecution);
         if (GetSelectedSkillId() == skillId && GetSelectedSkillEntryId() != "")
@@ -20,7 +20,7 @@ public sealed partial class GameRuntimeBattleSelection
         return view.SkillEntries.FirstOrDefault(entry => entry.EntryRef.SkillId == skillId && entry.IsSelectable);
     }
 
-    private BattleUnitState FindSelectedRevivalTargetAtCoord(Vector2I coord)
+    internal BattleUnitState FindSelectedRevivalTargetAtCoord(Vector2I coord)
     {
         BattleState state = GetBattleState();
         BattleUnitState source = GetManualActiveUnit();
@@ -33,7 +33,7 @@ public sealed partial class GameRuntimeBattleSelection
             if (target?.IsAlive() != false || !target.OccupiesCoord(coord)
                 || !BattleObservationRules.IsKnownToPlayer(state, target)) continue;
             // The same full preview gates range, allegiance, corpse placement, AP and the selected entry.
-            if (CanSkillTargetUnit(source, target, skill, variant)) return target;
+            if (_targetHandler.CanSkillTargetUnit(source, target, skill, variant)) return target;
         }
         return null;
     }

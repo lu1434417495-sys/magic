@@ -16,20 +16,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.pirate_captain.hands",
@@ -43,20 +30,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.pirate_captain.feet",
@@ -70,20 +44,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.pirate_captain.cloak",
@@ -97,20 +58,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.pirate_captain.necklace",
@@ -124,20 +72,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.pirate_captain.ring_1",
@@ -151,20 +86,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.pirate_captain.ring_2",
@@ -178,20 +100,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.pirate_captain.trinket",
@@ -205,20 +114,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.pirate_captain.badge",
@@ -232,20 +128,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "pirate_captain_set_2",
@@ -261,24 +144,12 @@
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
       "damage_resistance_entries": [
         {
           "damage_tag": "acid",
           "mitigation_tier": "half"
         }
-      ],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "pirate_captain_set_5",
@@ -293,20 +164,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     },
     {
       "trait_id": "pirate_captain_set_8",
@@ -321,20 +179,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     },
     {
       "trait_id": "pirate_captain_set_10",
@@ -349,20 +194,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     }
   ]
 }

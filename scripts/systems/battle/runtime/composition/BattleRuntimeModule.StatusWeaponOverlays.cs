@@ -14,7 +14,7 @@ public sealed partial class BattleRuntimeModule
         if (_state == null || _unit_factory == null) return;
         var candidates = new List<EquipmentAbilityBindingDefinition>();
         foreach (EquipmentAbilityBindingDefinition binding in GetEquipmentAbilityBindingIndexTyped().Values)
-            if (binding?.WeaponProfileOverlays.Count > 0 && binding.ActivationStatusId != "") candidates.Add(binding);
+            if (binding?.GetProfiles<EquipmentWeaponProfileOverlayDefinition>().Count > 0 && binding.ActivationStatusId != "") candidates.Add(binding);
         if (candidates.Count == 0) return;
         candidates.Sort((left, right) => string.CompareOrdinal(left.BindingId.ToString(), right.BindingId.ToString()));
         var present = new HashSet<StringName>();

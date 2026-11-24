@@ -253,4 +253,31 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleSelectionPort
 
     void IGameRuntimeBattleSelectionPort.SetBattleSelectedCoord(Vector2I coord) =>
         _battle_selected_coord = coord;
+
+    BattleHuntCaptureQuote IGameRuntimeBattleSelectionPort.GetSelectedHuntCaptureQuote() =>
+        _battle_selection_state.selected_hunt_capture_quote;
+
+    void IGameRuntimeBattleSelectionPort.SetSelectedHuntCaptureQuote(BattleHuntCaptureQuote quote) =>
+        _battle_selection_state.selected_hunt_capture_quote = quote;
+
+    StringName IGameRuntimeBattleSelectionPort.GetHuntCaptureOwnerId() =>
+        _battle_selection_state.hunt_capture_owner_id;
+
+    void IGameRuntimeBattleSelectionPort.SetHuntCaptureOwnerId(StringName ownerId) =>
+        _battle_selection_state.hunt_capture_owner_id = ownerId;
+
+    StringName IGameRuntimeBattleSelectionPort.GetHuntCaptureSkillEntryId() =>
+        _battle_selection_state.hunt_capture_skill_entry_id;
+
+    void IGameRuntimeBattleSelectionPort.SetHuntCaptureSkillEntryId(StringName skillEntryId) =>
+        _battle_selection_state.hunt_capture_skill_entry_id = skillEntryId;
+
+    StringName IGameRuntimeBattleSelectionPort.GetHuntCaptureVariantId() =>
+        _battle_selection_state.hunt_capture_variant_id;
+
+    void IGameRuntimeBattleSelectionPort.SetHuntCaptureVariantId(StringName variantId) =>
+        _battle_selection_state.hunt_capture_variant_id = variantId;
+
+    void IGameRuntimeBattleSelectionPort.ClearHuntCaptureSelection() =>
+        _battle_selection_state.ClearHuntCaptureSelection();
 }

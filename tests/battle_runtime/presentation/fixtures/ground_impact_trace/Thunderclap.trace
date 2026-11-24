@@ -15,11 +15,11 @@ caption 42 ThunderclapResultpreview_target_3 "−30" Details="闪电 · 感电"
 stage 47 Recovery
 stage 102 None
 end 102 finished=True
-hash tokens 7701dc0a 0876756c f0cb52d0 832d6074
+hash tokens 656c6d21 ef2c71ac 2c1dd9f8 847f7e93
 hash effects deb45099 9c884453 2b296e9b c2b9f21c
-hash captions 4fd0bfc1 ec234823 93f15a65 5a239f34
+hash captions 4fd0bfc1 dc0b3ba1 30da7bfd 1b8f252a
 hash camera bfefe986 76f93f57 9c5ea106 aecc4643
-final 3ce7e0e2
+final 75c9e685
 case save
 player BattleThunderclapPresentationPlayer ContactTime=0.3450 DurationSeconds=0.8450
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 42 ThunderclapResultpreview_target_3 "−15" Details="闪电 · 豁免�
 stage 47 Recovery
 stage 102 None
 end 102 finished=True
-hash tokens 7701dc0a c32f77d8 d2a4b215 66e7ca40
+hash tokens 656c6d21 057c0345 d26f2fe9 395f2596
 hash effects deb45099 be452950 fcfc0f86 2b8ca879
-hash captions 4fd0bfc1 aa6b9ed8 b9757d03 21fe1de3
+hash captions 4fd0bfc1 50368a3a df4b9889 9d7ced2c
 hash camera bfefe986 76f93f57 9c5ea106 aecc4643
-final 49ace9f4
+final 9d474c47
 case shield
 player BattleThunderclapPresentationPlayer ContactTime=0.3450 DurationSeconds=0.8450
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 42 ThunderclapResultpreview_target_3 "护盾 −30" Details="闪电 · �
 stage 47 Recovery
 stage 102 None
 end 102 finished=True
-hash tokens 7701dc0a 1136d8eb 7056f5f1 89b5f883
+hash tokens b540c59d c00a5626 c7bcea5c f9063489
 hash effects deb45099 9c884453 2b296e9b c2b9f21c
-hash captions 4fd0bfc1 297368ce 0c721a7e 50d756a2
+hash captions 4fd0bfc1 f8a95e6f 732118de e4546340
 hash camera bfefe986 76f93f57 9c5ea106 aecc4643
-final d404f7a8
+final 1940d229
 case kill
 player BattleThunderclapPresentationPlayer ContactTime=0.3450 DurationSeconds=0.8450
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 42 ThunderclapResultpreview_target_3 "−18" Details="闪电"
 stage 47 Recovery
 stage 102 None
 end 102 finished=True
-hash tokens 9d2ee0a7 6623844e 702d6f53 a30730e3
+hash tokens b529a149 c987ae78 ca6df3f0 32879475
 hash effects deb45099 be452950 fcfc0f86 2b8ca879
-hash captions 4fd0bfc1 29f7a3d0 45912560 2554bddb
+hash captions 4fd0bfc1 430d4c02 e5e9b7d9 580d090d
 hash camera bfefe986 76f93f57 9c5ea106 aecc4643
-final fb200825
+final aad0290f
 case blocked
 player BattleThunderclapPresentationPlayer ContactTime=0.3450 DurationSeconds=0.8450
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 42 ThunderclapBarrierpreview_barrier "阻断"
 stage 47 Recovery
 stage 102 None
 end 102 finished=True
-hash tokens 7701dc0a c8e5a5ba 7056f5f1 89b5f883
+hash tokens 656c6d21 f85b71f1 9699b6da dccc2fff
 hash effects dd9fea88 8fe054a0 f7c63596 9be42f6b
-hash captions 4fd0bfc1 4327ffa5 3f3cc49c 99c792c5
+hash captions 4fd0bfc1 fb3096c4 b0ba6ba0 5cb0b7f1
 hash camera bfefe986 bfefe986 bfefe986 aecc4643
-final d404f7a8
+final 70bcd79f
 case fizzle
 player BattleThunderclapPresentationPlayer ContactTime=0.3450 DurationSeconds=0.4800
 stage 0 Anticipation
@@ -111,11 +111,11 @@ stage 42 Impact
 stage 47 Recovery
 stage 58 None
 end 58 finished=True
-hash tokens 7701dc0a c8e5a5ba
+hash tokens 656c6d21 f85b71f1
 hash effects dd9fea88 9a8031a8
 hash captions 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986
-final d404f7a8
+final 70bcd79f
 case north_height
 player BattleThunderclapPresentationPlayer ContactTime=0.3450 DurationSeconds=0.8450
 stage 0 Anticipation
@@ -130,11 +130,11 @@ caption 42 ThunderclapResultpreview_target_1 "−30" Details="闪电 · 感电"
 stage 47 Recovery
 stage 102 None
 end 102 finished=True
-hash tokens 26068c28 635a9417 eb95533c b5271463
+hash tokens 8cb6b153 78a4d4ab 323080a7 c37e1644
 hash effects 4271cad9 e266e4b7 28527d5e 4ef6cda9
-hash captions 4fd0bfc1 2744a86e fc34393e bb565d27
+hash captions 4fd0bfc1 dd25155a 500ad7c6 8d8204a7
 hash camera bfefe986 76f93f57 9c5ea106 aecc4643
-final fb5b019b
+final f8c655f9
 case artless_caster
 player BattleThunderclapPresentationPlayer ContactTime=0.3450 DurationSeconds=0.8450
 stage 0 Anticipation
@@ -151,8 +151,8 @@ caption 42 ThunderclapResultpreview_target_3 "−30" Details="闪电 · 感电"
 stage 47 Recovery
 stage 102 None
 end 102 finished=True
-hash tokens 2f8819c5 f9d4ae1d 148724cd 022c694f
+hash tokens 434e44f4 ad9cc279 6f5e8597 dc009b67
 hash effects 78316564 f8536c1f fc3c0922 e2be7e39
-hash captions 4fd0bfc1 ec234823 93f15a65 5a239f34
+hash captions 4fd0bfc1 dc0b3ba1 30da7bfd 1b8f252a
 hash camera bfefe986 76f93f57 9c5ea106 aecc4643
-final 67d84e5d
+final 8d343444

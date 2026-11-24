@@ -171,8 +171,7 @@ public partial class run_bounty_hunter_acquisition_regression : LifecycleTestSce
                 new Dictionary<StringName, GearSetDefinition>
                 {
                     [bountySet.GearSetId] = bountySet,
-                },
-                new[] { bountySet.GearSetId }
+                }
             );
         _test.False(
             locked.Satisfied,
@@ -182,22 +181,9 @@ public partial class run_bounty_hunter_acquisition_regression : LifecycleTestSce
             WorldUniqueEquipmentAcquisitionRules.Evaluate(
                 bountySet.MemberItemIds[0],
                 party,
-                null,
-                new[] { bountySet.GearSetId }
-            ).Satisfied,
-            "missing authoritative gear-set catalog must fail closed"
-        );
-        _test.False(
-            WorldUniqueEquipmentAcquisitionRules.Evaluate(
-                bountySet.MemberItemIds[0],
-                party,
-                new Dictionary<StringName, GearSetDefinition>
-                {
-                    [bountySet.GearSetId] = bountySet,
-                },
                 null
             ).Satisfied,
-            "missing authoritative registered-set list must fail closed"
+            "missing authoritative gear-set catalog must fail closed"
         );
         _test.Eq(locked.ActualHighestProfessionRank, 11, "gate should read the main character only");
         mainCharacter.progression.RemoveProfessionProgress(
@@ -212,8 +198,7 @@ public partial class run_bounty_hunter_acquisition_regression : LifecycleTestSce
                 new Dictionary<StringName, GearSetDefinition>
                 {
                     [bountySet.GearSetId] = bountySet,
-                },
-                new[] { bountySet.GearSetId }
+                }
             );
         _test.True(unlocked.Satisfied, "one main-character profession at rank 12 should unlock acquisition");
     }
@@ -268,8 +253,7 @@ public partial class run_bounty_hunter_acquisition_regression : LifecycleTestSce
             traitDefs,
             pool,
             party,
-            gearSets,
-            new[] { bountySet.GearSetId }
+            gearSets
         );
         _test.Eq(
             pool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop),
@@ -291,8 +275,7 @@ public partial class run_bounty_hunter_acquisition_regression : LifecycleTestSce
             traitDefs,
             pool,
             party,
-            gearSets,
-            new[] { bountySet.GearSetId }
+            gearSets
         );
         _test.Eq(
             pool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop),
@@ -329,8 +312,7 @@ public partial class run_bounty_hunter_acquisition_regression : LifecycleTestSce
             1,
             pool,
             "bounty_gate_settlement",
-            gearSets,
-            new[] { bountySet.GearSetId }
+            gearSets
         );
         _test.False(lockedPurchase.Success, "purchase submission should recheck the current rank gate");
         _test.Eq(
@@ -351,8 +333,7 @@ public partial class run_bounty_hunter_acquisition_regression : LifecycleTestSce
             1,
             pool,
             "bounty_gate_settlement",
-            gearSets,
-            new[] { bountySet.GearSetId }
+            gearSets
         );
         _test.True(purchase.Success, $"rank-12 purchase should succeed: {purchase.Message}");
         _test.True(

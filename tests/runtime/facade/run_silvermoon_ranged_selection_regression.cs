@@ -64,7 +64,7 @@ public partial class run_silvermoon_ranged_selection_regression : LifecycleTestS
             "集火悬停应通过正式预览显示高于普通射击的伤害。"
         );
         _test.True(
-            hoverCommand?.equipment_ranged_augment_mode == BattleEquipmentRangedAugmentMode.Focus
+            hoverCommand?.GetEquipmentRangedAugmentMode() == BattleEquipmentRangedAugmentMode.Focus
                 && hoverCommand.target_unit_id == anchor.unit_id,
             "未点击锚点前的悬停命令也应携带已选集火模式。"
         );
@@ -82,15 +82,15 @@ public partial class run_silvermoon_ranged_selection_regression : LifecycleTestS
         _test.Eq(refresh, BattleRefreshMode.Full, "集火目标点击应提交正式战斗命令。 ");
         _test.Eq(fixture.Port.IssueCount, 1, "集火目标点击只能提交一条命令。 ");
         _test.Eq(
-            fixture.Port.LastIssuedCommand?.equipment_ranged_augment_mode
+            fixture.Port.LastIssuedCommand?.GetEquipmentRangedAugmentMode()
                 ?? BattleEquipmentRangedAugmentMode.None,
             BattleEquipmentRangedAugmentMode.Focus,
             "最终命令应携带Focus枚举。"
         );
         _test.True(
-            fixture.Port.LastIssuedCommand?.equipment_ranged_augment_modifier_id != ""
+            fixture.Port.LastIssuedCommand?.GetEquipmentRangedAugmentModifierId() != ""
                 && fixture.Port.LastIssuedCommand.target_unit_id == anchor.unit_id
-                && fixture.Port.LastIssuedCommand.EquipmentRangedAugmentTargetUnitIdsTyped.Count
+                && fixture.Port.LastIssuedCommand.GetEquipmentRangedAugmentTargetUnitIds().Count
                     == 0,
             "集火命令应携带正式modifier与锚点，且不伪造散射次目标。"
         );
@@ -177,8 +177,8 @@ public partial class run_silvermoon_ranged_selection_regression : LifecycleTestS
                 && scatterHover.ContainsTargetUnitId(secondaryA.unit_id)
                 && scatterHover.ContainsTargetUnitId(secondaryB.unit_id)
                 && hoverCommand.target_unit_id == anchor.unit_id
-                && hoverCommand.equipment_ranged_augment_mode == BattleEquipmentRangedAugmentMode.Scatter
-                && hoverCommand.EquipmentRangedAugmentTargetUnitIdsTyped.SequenceEqual(
+                && hoverCommand.GetEquipmentRangedAugmentMode() == BattleEquipmentRangedAugmentMode.Scatter
+                && hoverCommand.GetEquipmentRangedAugmentTargetUnitIds().SequenceEqual(
                     new[] { secondaryA.unit_id, secondaryB.unit_id }
                 ),
             "散射悬停应保留原锚点和已选次目标，并预览合法悬停次目标。"
@@ -207,10 +207,10 @@ public partial class run_silvermoon_ranged_selection_regression : LifecycleTestS
         BattleCommand command = fixture.Port.LastIssuedCommand;
         _test.True(
             command != null
-                && command.equipment_ranged_augment_mode
+                && command.GetEquipmentRangedAugmentMode()
                     == BattleEquipmentRangedAugmentMode.Scatter
                 && command.target_unit_id == anchor.unit_id
-                && command.EquipmentRangedAugmentTargetUnitIdsTyped.SequenceEqual(
+                && command.GetEquipmentRangedAugmentTargetUnitIds().SequenceEqual(
                     new[] { secondaryA.unit_id, secondaryB.unit_id }
                 ),
             "最终散射命令应保留锚点及显式次目标顺序。"
@@ -309,7 +309,7 @@ public partial class run_silvermoon_ranged_selection_regression : LifecycleTestS
         _test.True(
             preview?.allowed == true
                 && hoverCommand.target_unit_id == second.unit_id
-                && hoverCommand.equipment_ranged_augment_mode == BattleEquipmentRangedAugmentMode.Focus
+                && hoverCommand.GetEquipmentRangedAugmentMode() == BattleEquipmentRangedAugmentMode.Focus
                 && hoverCommand.target_unit_ids.SequenceEqual(new[] { first.unit_id, second.unit_id }),
             "锚点悬停应保留完整原技能目标和顺序，仅选择本次集火锚点。"
         );
@@ -325,7 +325,7 @@ public partial class run_silvermoon_ranged_selection_regression : LifecycleTestS
         fixture.Selection.AttemptBattleMoveTo(second.GetAnchorCoord());
         _test.True(
             fixture.Port.LastIssuedCommand?.target_unit_id == hoverCommand.target_unit_id
-                && fixture.Port.LastIssuedCommand.equipment_ranged_augment_mode == hoverCommand.equipment_ranged_augment_mode
+                && fixture.Port.LastIssuedCommand.GetEquipmentRangedAugmentMode() == hoverCommand.GetEquipmentRangedAugmentMode()
                 && fixture.Port.LastIssuedCommand.target_unit_ids.SequenceEqual(hoverCommand.target_unit_ids),
             "选择同一锚点后的正式命令必须与悬停预览保持一致。"
         );
@@ -350,7 +350,7 @@ public partial class run_silvermoon_ranged_selection_regression : LifecycleTestS
         _test.True(
             anchorPreview?.allowed == true
                 && fixture.Port.LastPreviewCommand.target_coords.SequenceEqual(new[] { areaAnchor })
-                && fixture.Port.LastPreviewCommand.equipment_ranged_augment_mode == BattleEquipmentRangedAugmentMode.Scatter,
+                && fixture.Port.LastPreviewCommand.GetEquipmentRangedAugmentMode() == BattleEquipmentRangedAugmentMode.Scatter,
             "地面技能锚点预览应使用已确定的原始落区和散射模式。"
         );
         fixture.Selection.AttemptBattleMoveTo(anchor.GetAnchorCoord());
@@ -361,7 +361,7 @@ public partial class run_silvermoon_ranged_selection_regression : LifecycleTestS
                 && hoverCommand.target_unit_id == anchor.unit_id
                 && hoverCommand.target_coord == areaAnchor
                 && hoverCommand.target_coords.SequenceEqual(new[] { areaAnchor })
-                && hoverCommand.EquipmentRangedAugmentTargetUnitIdsTyped.SequenceEqual(new[] { secondary.unit_id }),
+                && hoverCommand.GetEquipmentRangedAugmentTargetUnitIds().SequenceEqual(new[] { secondary.unit_id }),
             "散射次目标悬停不能将箭雨落区移动到次目标位置。"
         );
         _test.Eq(fixture.Port.SelectionState.selected_equipment_ranged_augment_target_unit_ids.Count, 0,
@@ -371,8 +371,8 @@ public partial class run_silvermoon_ranged_selection_regression : LifecycleTestS
         _test.True(
             fixture.Port.LastIssuedCommand?.target_coord == hoverCommand.target_coord
                 && fixture.Port.LastIssuedCommand.target_coords.SequenceEqual(hoverCommand.target_coords)
-                && fixture.Port.LastIssuedCommand.EquipmentRangedAugmentTargetUnitIdsTyped.SequenceEqual(
-                    hoverCommand.EquipmentRangedAugmentTargetUnitIdsTyped
+                && fixture.Port.LastIssuedCommand.GetEquipmentRangedAugmentTargetUnitIds().SequenceEqual(
+                    hoverCommand.GetEquipmentRangedAugmentTargetUnitIds()
                 ),
             "地面散射执行必须保留悬停预览的原落区与次目标。"
         );

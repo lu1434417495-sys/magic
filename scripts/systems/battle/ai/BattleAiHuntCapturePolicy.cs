@@ -22,7 +22,7 @@ internal static class BattleAiHuntCapturePolicy
         if (context?.state == null || context.grid_service == null
             || context.unit_state == null || baselineCommand == null
             || baselinePreview?.allowed != true || baselineScore == null || buildScore == null
-            || baselineCommand.HuntCaptureMode != EquipmentHuntCaptureMode.None)
+            || baselineCommand.GetHuntCaptureMode() != EquipmentHuntCaptureMode.None)
             return null;
 
         BattleAiHuntCaptureChoice best = null;
@@ -37,8 +37,7 @@ internal static class BattleAiHuntCapturePolicy
                 context.state, context.grid_service, context.unit_state, target))
             {
                 BattleCommand candidate = baselineCommand.Clone();
-                candidate.HuntCaptureMode = quote.Mode;
-                candidate.HuntCaptureQuote = quote;
+                candidate.SetHuntCaptureAugment(quote.Mode, quote);
                 BattlePreview preview = context.PreviewCommand(candidate);
                 if (preview?.allowed != true || !preview.ContainsTargetUnitId(targetId))
                     continue;

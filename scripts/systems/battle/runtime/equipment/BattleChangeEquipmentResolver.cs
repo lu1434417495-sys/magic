@@ -102,15 +102,15 @@ internal class BattleChangeEquipmentResolver
 {
     private const int CHANGE_EQUIPMENT_AP_COST = 2;
 
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleChangeEquipmentRuntimePort> _runtimeRef;
 
-    private BattleRuntimeModule _runtime
+    private IBattleChangeEquipmentRuntimePort _runtime
     {
         get => ResolveWeakRef(_runtimeRef);
-        set => _runtimeRef = value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+        set => _runtimeRef = value != null ? new WeakReference<IBattleChangeEquipmentRuntimePort>(value) : null;
     }
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleChangeEquipmentRuntimePort runtime)
     {
         _runtime = runtime;
     }
@@ -216,7 +216,7 @@ internal class BattleChangeEquipmentResolver
         activeUnit.SetCurrentAp(activeUnit.GetCurrentAp() - CHANGE_EQUIPMENT_AP_COST);
         applyResult.ApBefore = apBefore;
         applyResult.ApAfter = activeUnit.GetCurrentAp();
-        _runtime?._record_action_issued(
+        _runtime?.RecordActionIssued(
             activeUnit,
             BattleTypedNames.ToStringName(BattleCommandKind.ChangeEquipment),
             CHANGE_EQUIPMENT_AP_COST
@@ -244,7 +244,7 @@ internal class BattleChangeEquipmentResolver
         )
         {
             IReadOnlyList<StringName> changedUnitIds =
-                _runtime._unit_factory?.RefreshEquipmentProjection(activeUnit)
+                _runtime.GetUnitFactory()?.RefreshEquipmentProjection(activeUnit)
                 ?? Array.Empty<StringName>();
             foreach (StringName changedUnitId in changedUnitIds)
                 batch?.AddChangedUnitId(changedUnitId);
@@ -931,7 +931,7 @@ internal class BattleChangeEquipmentResolver
                 : (hasUnit ? weaponProjection.PhysicalDamageTag.ToString() : ""),
             ["text"] = string.IsNullOrEmpty(result.Message) ? "换装命令无效。" : result.Message,
         };
-        _runtime?._append_report_entry_to_batch(batch, reportEntry);
+        _runtime?.AppendReportEntryToBatch(batch, reportEntry);
     }
 
     private string BuildChangeEquipmentSuccessMessage(

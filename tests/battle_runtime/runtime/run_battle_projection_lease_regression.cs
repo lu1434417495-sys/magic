@@ -287,11 +287,14 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
                 string.Join(",", BattleUnitStatePlainSnapshot.Build(damage.SourcePreviewAfter).Keys),
                 "damage source unit snapshot"
             );
+            AssertDefaultEquipmentSnapshotAdditions(sourceAfter);
+            using GDictionary targetAfter = lease.Value["target_preview_after"].AsGodotDictionary();
+            AssertDefaultEquipmentSnapshotAdditions(targetAfter);
             AssertDamageNestedSchema(lease.Value);
             // Freeze the complete current payload, including UnitCodec's detached ledgers.
             AssertGolden(
                 lease.Value,
-                "12510:938d6c9af3757c71b18453fb76042deb7cde1bc114121e9310e84270522da1d3",
+                "13182:af9fe702e69b709de9774fb376e6f780ddca950dfbad54593fa5c4f2323567b2",
                 "damage result fixed JSON golden"
             );
             fingerprint = Json.Stringify(lease.Value);
@@ -311,6 +314,52 @@ public partial class run_battle_projection_lease_regression : LifecycleTestScene
             fingerprint,
             "Repeated damage result projection must preserve its fingerprint."
         );
+    }
+
+    private void AssertDefaultEquipmentSnapshotAdditions(GDictionary unit)
+    {
+        _test.Eq(unit["pending_movement_attack_plan"].VariantType, Variant.Type.String,
+            "A unit without a pending cast projects the absent movement attack plan as a string.");
+        _test.Eq(unit["pending_movement_attack_plan"].AsString(), "",
+            "A unit without a pending cast has an empty movement attack plan.");
+        using GDictionary defense = unit["equipment_defense_state"].AsGodotDictionary();
+        _test.Eq(defense["evaluated_at_tu"].AsInt32(), 0,
+            "A fresh unit's defense evaluation starts at TU zero.");
+        using GArray timedGrants = defense["timed_grants"].AsGodotArray();
+        _test.Eq(timedGrants.Count, 0, "The fixed fixture has no timed defense grants.");
+
+        using GDictionary temporal = unit["equipment_temporal_state"].AsGodotDictionary();
+        _test.Eq(temporal["timed_defense_capacity_bonus"].AsInt32(), 0,
+            "A fresh unit has no timed defense movement capacity bonus.");
+        using GDictionary movement = temporal["movement_attack"].AsGodotDictionary();
+        AssertOrder(movement,
+            "steps,straight,direction,normal_action,expected_step,expected_direction,sources,consumed_actions,bleed_ready_at",
+            "movement attack default snapshot");
+        _test.Eq(movement["steps"].AsInt32(), 0, "A fresh unit has no movement attack steps.");
+        _test.Eq(movement["straight"].AsInt32(), 0, "A fresh unit has no straight movement attack steps.");
+        _test.Eq(movement["direction"].AsVector2I(), Vector2I.Zero,
+            "A fresh unit has no movement attack direction.");
+        _test.Eq(movement["normal_action"].AsInt64(), -1L,
+            "Movement attack has no accepted normal action in the fixed fixture.");
+        _test.Eq(movement["expected_step"].VariantType, Variant.Type.String,
+            "An absent expected movement step projects as a string.");
+        _test.Eq(movement["expected_step"].AsString(), "", "No movement step is pending.");
+        _test.Eq(movement["expected_direction"].AsVector2I(), Vector2I.Zero,
+            "No expected movement direction is pending.");
+        using GArray sources = movement["sources"].AsGodotArray();
+        using GDictionary consumed = movement["consumed_actions"].AsGodotDictionary();
+        using GDictionary bleed = movement["bleed_ready_at"].AsGodotDictionary();
+        _test.Eq(sources.Count, 0, "The fixed fixture has no movement attack sources.");
+        _test.Eq(consumed.Count, 0, "The fixed fixture has no consumed movement attack actions.");
+        _test.Eq(bleed.Count, 0, "The fixed fixture has no movement attack bleed clocks.");
+        using GDictionary followup = temporal["movement_followup"].AsGodotDictionary();
+        _test.Eq(followup.Count, 0, "The fixed fixture has no movement followup ledgers.");
+        using GDictionary healing = temporal["healing"].AsGodotDictionary();
+        AssertOrder(healing, "areas,stationary", "equipment healing default snapshot");
+        using GArray areas = healing["areas"].AsGodotArray();
+        using GArray stationary = healing["stationary"].AsGodotArray();
+        _test.Eq(areas.Count, 0, "The fixed fixture has no equipment healing areas.");
+        _test.Eq(stationary.Count, 0, "The fixed fixture has no stationary equipment healing clocks.");
     }
 
     private void AssertExtendedPreviewProjection(LifecycleAuditSnapshot baseline)

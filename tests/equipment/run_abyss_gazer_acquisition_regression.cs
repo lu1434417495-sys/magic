@@ -664,8 +664,7 @@ public partial class run_abyss_gazer_acquisition_regression : LifecycleTestScene
                 WorldUniqueEquipmentAcquisitionRules.Evaluate(
                     itemId,
                     party,
-                    productionSets,
-                    new[] { SetId }
+                    productionSets
                 );
             _test.False(blocked.Satisfied, $"{itemId} should remain sealed below rank {requiredRank}");
             _test.Eq(blocked.RequiredHighestProfessionRank, requiredRank, $"{itemId} reports its exact gate");
@@ -674,8 +673,7 @@ public partial class run_abyss_gazer_acquisition_regression : LifecycleTestScene
                 WorldUniqueEquipmentAcquisitionRules.Evaluate(
                     itemId,
                     party,
-                    productionSets,
-                    new[] { SetId }
+                    productionSets
                 ).Satisfied,
                 $"{itemId} should unlock at rank {requiredRank}"
             );
@@ -700,8 +698,7 @@ public partial class run_abyss_gazer_acquisition_regression : LifecycleTestScene
             WorldUniqueEquipmentAcquisitionRules.Evaluate(
                 HeadItemId,
                 party,
-                crossSetCatalog,
-                new[] { SetId, stricterSet.GearSetId }
+                crossSetCatalog
             );
         _test.False(crossSetBlocked.Satisfied, "a lower Abyss baseline must not override a stricter cross-set gate");
         _test.Eq(crossSetBlocked.RequiredHighestProfessionRank, 16, "cross-set aggregation selects the maximum gate");
@@ -805,8 +802,7 @@ public partial class run_abyss_gazer_acquisition_regression : LifecycleTestScene
             session.GetTraitDefsTyped(),
             pool,
             party,
-            gearSets,
-            new[] { set.GearSetId }
+            gearSets
         );
         _test.Eq(pool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop), 0, "rank-14 mirror stays in reserve during rank-13 refresh");
         _test.True(lockedWindow.StateChanged, "shop refresh still completes while the mirror is sealed");
@@ -824,8 +820,7 @@ public partial class run_abyss_gazer_acquisition_regression : LifecycleTestScene
             session.GetTraitDefsTyped(),
             pool,
             party,
-            gearSets,
-            new[] { set.GearSetId }
+            gearSets
         );
         _test.Eq(pool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop), 1, "rank 14 releases the mirror to shop custody");
         _test.True(
@@ -850,8 +845,7 @@ public partial class run_abyss_gazer_acquisition_regression : LifecycleTestScene
             1,
             pool,
             "abyss_gazer_gate_settlement",
-            gearSets,
-            new[] { set.GearSetId }
+            gearSets
         );
         _test.False(blockedPurchase.Success, "purchase submission rechecks the rank-14 member gate");
 
@@ -867,8 +861,7 @@ public partial class run_abyss_gazer_acquisition_regression : LifecycleTestScene
             1,
             pool,
             "abyss_gazer_gate_settlement",
-            gearSets,
-            new[] { set.GearSetId }
+            gearSets
         );
         _test.True(purchase.Success, $"rank-14 mirror purchase should succeed: {purchase.Message}");
         _test.True(

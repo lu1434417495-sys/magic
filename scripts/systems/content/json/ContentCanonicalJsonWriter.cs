@@ -212,7 +212,29 @@ internal abstract class ContentCanonicalJsonProperty<TObject>
         IEqualityComparer<TValue> comparer = null
     ) => new OptionalProperty<TValue>(jsonName, getter, defaultValue, valueSchema, comparer);
 
+    internal static ContentCanonicalJsonProperty<TObject> OptionalList<TItem>(
+        string jsonName,
+        Func<TObject, IReadOnlyList<TItem>> getter,
+        ContentCanonicalJsonValueSchema<IReadOnlyList<TItem>> valueSchema
+    ) => new OptionalProperty<IReadOnlyList<TItem>>(
+        jsonName,
+        getter,
+        Array.Empty<TItem>(),
+        valueSchema,
+        EmptyListComparer<TItem>.Instance
+    );
+
     internal abstract void Write(Utf8JsonWriter writer, TObject model);
+
+    private sealed class EmptyListComparer<TItem> : IEqualityComparer<IReadOnlyList<TItem>>
+    {
+        internal static EmptyListComparer<TItem> Instance { get; } = new();
+
+        public bool Equals(IReadOnlyList<TItem> left, IReadOnlyList<TItem> right) =>
+            (left?.Count ?? 0) == 0 && (right?.Count ?? 0) == 0;
+
+        public int GetHashCode(IReadOnlyList<TItem> value) => value?.Count ?? 0;
+    }
 
     private sealed class RequiredProperty<TValue> : ContentCanonicalJsonProperty<TObject>
     {

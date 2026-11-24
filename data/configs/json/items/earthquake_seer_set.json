@@ -1,0 +1,341 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "earthquake_seer_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_earthquake_seer_head",
+      "display_name": "地震先知感知头盔",
+      "description": "装备AC+1；感知检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 14000,
+      "buy_price": 14000,
+      "sell_price": 7000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "earthquake_seer_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.earthquake_seer.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_earthquake_seer_head"
+        }
+      ],
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_earthquake_seer_body",
+      "display_name": "地震先知岩石甲",
+      "description": "装备AC+5；HP上限+20；厚实石纹轻甲，减轻行动者的防御压力。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 25000,
+      "buy_price": 25000,
+      "sell_price": 12500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "earthquake_seer_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.earthquake_seer.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "armor_earthquake_seer_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "armor_earthquake_seer_body"
+        }
+      ],
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_earthquake_seer_hands",
+      "display_name": "地震先知震击手套",
+      "description": "装备AC+1；2 AP震荡：4格目标半径1敌方3D6钝击，敏捷DC16成功减半，每世界日2次。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "earthquake_seer_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.earthquake_seer.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_earthquake_seer_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_earthquake_seer_feet",
+      "display_name": "地震先知稳固靴",
+      "description": "装备AC+2；对强制移动及倒地豁免+2。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "earthquake_seer_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.earthquake_seer.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "source_type": "equipment",
+          "source_id": "armor_earthquake_seer_feet"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_earthquake_seer_cloak",
+      "display_name": "地震先知斗篷",
+      "description": "生存检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "earthquake_seer_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earthquake_seer.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_earthquake_seer_necklace",
+      "display_name": "地震先知项链",
+      "description": "HP上限+10；MP上限+10；自然检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "earthquake_seer_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earthquake_seer.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_earthquake_seer_necklace"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_earthquake_seer_necklace"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_earthquake_seer_ring_1",
+      "display_name": "地震先知戒指·震波",
+      "description": "MP上限+10；调查检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "earthquake_seer_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earthquake_seer.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_earthquake_seer_ring_1"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_earthquake_seer_ring_2",
+      "display_name": "地震先知戒指·矿脉",
+      "description": "体质豁免+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "earthquake_seer_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earthquake_seer.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_earthquake_seer_trinket",
+      "display_name": "地震先知罗盘",
+      "description": "HP上限+20；1 AP裂地：4格单敌力量DC16失败击退2格，每世界日1次，至多大型。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "earthquake_seer_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earthquake_seer.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "acc_earthquake_seer_trinket"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_earthquake_seer_badge",
+      "display_name": "地震先知徽章",
+      "description": "奥秘检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 5000,
+      "buy_price": 5000,
+      "sell_price": 2500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "earthquake_seer_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.earthquake_seer.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

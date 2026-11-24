@@ -7,6 +7,27 @@ public partial class BattleState
 {
     private readonly Dictionary<BattleEquipmentResourceKey, BattleEquipmentResourceState> _equipmentResources = new();
 
+    private sealed class EquipmentResourceStateComponent : IBattleStateComponent
+    {
+        private readonly BattleState _owner;
+        public EquipmentResourceStateComponent(BattleState owner) => _owner = owner;
+        public string ComponentKey => "equipment_resources";
+        public void CloneForPreview(BattleState targetState)
+        {
+            if (targetState == null)
+                return;
+            targetState.RestoreEquipmentResources(_owner.CaptureEquipmentResources());
+            targetState.EquipmentResourceBindings = _owner.EquipmentResourceBindings;
+            targetState.RestoreNormalWeaponHitBonuses(_owner.CaptureNormalWeaponHitBonuses());
+        }
+        public void ClearForBattleReset()
+        {
+            _owner.ClearEquipmentResources();
+            _owner.RestoreNormalWeaponHitBonuses(null);
+        }
+        public object CaptureMutationStableValue() => _owner.CaptureEquipmentResourcePlainSnapshot();
+    }
+
     internal BattleEquipmentResourceState GetOrCreateEquipmentResource(BattleEquipmentResourceKey key)
     {
         if (!_equipmentResources.TryGetValue(key, out var state))

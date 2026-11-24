@@ -11,7 +11,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             return Array.Empty<BattleNormalWeaponHitPacket>();
         int activation = source.EquipmentDefenseState.NormalActivationSequence;
         var candidates = CollectActiveBindings(source)
-            .SelectMany(active => active.Binding.NormalWeaponHitBonuses.Select(profile => (active, profile)))
+            .SelectMany(active => active.Binding.GetProfiles<EquipmentNormalWeaponHitBonusDefinition>().Select(profile => (active, profile)))
             .Where(x => NormalWeaponHitProfileQualifies(source, x.profile, hasWeaponDice, delivery))
             .Select(x => (x.active, x.profile, dice: NormalWeaponHitDiceCount(state, source, target, x.profile)))
             .Where(x => x.dice > 0)
@@ -68,19 +68,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
     internal bool IsNormalWeaponHitPacketActive(BattleUnitState source, BattleNormalWeaponHitPacket packet,
         BattleState state, BattleUnitState target) =>
         source?.IsAlive() == true && target != null && packet != null && CollectActiveBindings(source).Any(active =>
-            ChargeSourceKey(active) == packet.SourceKey && active.Binding.NormalWeaponHitBonuses.Any(profile =>
+            ChargeSourceKey(active) == packet.SourceKey && active.Binding.GetProfiles<EquipmentNormalWeaponHitBonusDefinition>().Any(profile =>
                 profile.ProfileId == packet.ProfileId
                 && NormalWeaponHitProfileQualifies(source, profile, packet.HasWeaponDice, packet.DeliveryKind)
                 && NormalWeaponHitDiceCount(state, source, target, profile) >= packet.DiceCount));
-}
-
-internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEquipmentNormalWeaponHitPort
-{
-    public IReadOnlyList<BattleNormalWeaponHitPacket> ConsumeNormalWeaponHitBonuses(BattleUnitState source,
-        BattleUnitState target, BattleState state, bool hasWeaponDice, BattleAttackDeliveryKind delivery) =>
-        _owner?.ConsumeNormalWeaponHitBonuses(source, target, state, hasWeaponDice, delivery)
-        ?? Array.Empty<BattleNormalWeaponHitPacket>();
-    public bool IsNormalWeaponHitPacketActive(BattleUnitState source, BattleNormalWeaponHitPacket packet,
-        BattleState state, BattleUnitState target) =>
-        _owner?.IsNormalWeaponHitPacketActive(source, packet, state, target) == true;
 }

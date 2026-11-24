@@ -8,31 +8,18 @@
       "trait_id": "armor.dragon_scale.head.fire_resistance",
       "display_name": "龙鳞头盔火焰抗性",
       "description": "龙鳞头盔使装备者受到的 fire 伤害减半。",
-      "categories": [],
       "allowed_source_kinds": [
         "equipment_fixed"
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
       "damage_resistance_entries": [
         {
           "damage_tag": "fire",
           "mitigation_tier": "half"
         }
-      ],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "armor.dragon_scale.head.dragon_slayer_focus",
@@ -46,41 +33,18 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "armor.dragon_scale.body.element_resistance",
       "display_name": "龙鳞胸甲元素抗性",
       "description": "龙鳞胸甲使装备者受到的 fire、freeze、lightning 伤害减半。",
-      "categories": [],
       "allowed_source_kinds": [
         "equipment_fixed"
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
       "damage_resistance_entries": [
         {
           "damage_tag": "fire",
@@ -94,10 +58,7 @@
           "damage_tag": "lightning",
           "mitigation_tier": "half"
         }
-      ],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "armor.dragon_scale.hands.dragon_rend",
@@ -111,45 +72,21 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "armor.dragon_scale.feet.fear_ward",
       "display_name": "龙鳞胫甲恐惧守护",
       "description": "龙鳞胫甲使装备者对 frightened 与 dragon_frightful_presence 豁免检定 \u002B3，并免疫龙威（dragon_frightful_presence）。",
-      "categories": [],
       "allowed_source_kinds": [
         "equipment_fixed"
       ],
       "effect_type": "save_advantage",
       "trigger_type": "passive",
       "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
       "save_immunity_tags": [
         "dragon_frightful_presence"
       ],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
       "save_tag_bonus_entries": [
         {
           "save_tag": "frightened",
@@ -161,9 +98,7 @@
           "bonus": 3,
           "stack_mode": "add"
         }
-      ],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "gear_set.dragon_scale.2.dragons_deterrence",
@@ -178,14 +113,6 @@
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
       "save_immunity_tags": [
         "dragon_frightful_presence"
       ],
@@ -195,7 +122,6 @@
           "mitigation_tier": "half"
         }
       ],
-      "save_bonus_entries": [],
       "save_tag_bonus_entries": [
         {
           "save_tag": "frightened",
@@ -207,9 +133,7 @@
           "bonus": 3,
           "stack_mode": "add"
         }
-      ],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "gear_set.dragon_scale.4.dragonslayer_oath",
@@ -224,20 +148,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     }
   ]
 }

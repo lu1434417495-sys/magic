@@ -223,8 +223,10 @@ public partial class run_silvermoon_items_regression : LifecycleTestSceneTree
             _test.True(options.Count == 1 && options[0].Enhanced, "夜晚或真实人工月光均启用强化档。");
             if (options.Count == 0) continue;
             var command = fixture.Command("basic_attack", target);
-            command.equipment_ranged_augment_modifier_id = options[0].ModifierId;
-            command.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+            command.SetEquipmentRangedAugment(
+                options[0].ModifierId,
+                BattleEquipmentRangedAugmentMode.Focus
+            );
             int hp = target.GetCurrentHp();
             fixture.Runtime.IssueCommand(command);
             _test.Eq(hp - target.GetCurrentHp(), 92,

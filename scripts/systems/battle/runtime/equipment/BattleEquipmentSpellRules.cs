@@ -35,7 +35,7 @@ internal static class BattleEquipmentSpellRules
                 if (DamageTagContentRules.ToDamageTagKind(tag) != DamageTagKind.Unknown) result.Tags.Add(tag);
         var sources = new List<BattleEquipmentSpellSource>();
         foreach (var binding in owner.CollectActiveBindings(unit))
-            foreach (var modifier in binding.Binding.SpellModifiers)
+            foreach (var modifier in binding.Binding.GetProfiles<EquipmentSpellModifierDefinition>())
             {
                 var source = new BattleEquipmentSpellSource(modifier, binding.Binding.BindingId, binding.Source.SourceEquipmentInstanceId, binding.Source.EffectiveInstanceKey, binding.Source.GearSetId);
                 sources.Add(source);
@@ -131,7 +131,7 @@ internal static class BattleEquipmentSpellRules
         BattleEquipmentInsightRuntime.Complete(owner, unit, cast, now);
         var active = new HashSet<StringName>();
         foreach (var b in owner.CollectActiveBindings(unit))
-            foreach (var m in b.Binding.SpellModifiers)
+            foreach (var m in b.Binding.GetProfiles<EquipmentSpellModifierDefinition>())
                 active.Add(new BattleEquipmentSpellSource(m,b.Binding.BindingId,b.Source.SourceEquipmentInstanceId,b.Source.EffectiveInstanceKey).StateKey("active"));
         foreach (var source in cast.Sources)
         {
@@ -171,7 +171,7 @@ internal static class BattleEquipmentSpellRules
         if (!unit.IsAlive()) { ClearReadiness(unit); return; }
         var active = new HashSet<StringName>();
         foreach (var binding in owner.CollectActiveBindings(unit))
-            foreach (var m in binding.Binding.SpellModifiers)
+            foreach (var m in binding.Binding.GetProfiles<EquipmentSpellModifierDefinition>())
             {
                 var source = new BattleEquipmentSpellSource(m, binding.Binding.BindingId, binding.Source.SourceEquipmentInstanceId, binding.Source.EffectiveInstanceKey);
                 active.Add(source.StateKey("followup")); active.Add(source.StateKey("casting"));

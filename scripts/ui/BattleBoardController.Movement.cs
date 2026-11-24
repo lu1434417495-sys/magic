@@ -84,13 +84,14 @@ public sealed partial class BattleBoardController
             return;
         }
         // Never skip intermediate cells after a slow frame or a window stall.
+        double stepDuration = BattleAnimationTemplate.ScaleDurationSeconds(MovementSecondsPerCell);
         _movementElapsed += Math.Clamp(delta, 0, 0.05);
-        float progress = (float)Math.Min(_movementElapsed / MovementSecondsPerCell, 1);
+        float progress = (float)Math.Min(_movementElapsed / stepDuration, 1);
         Vector2 position = track.Positions[_movementStep - 1].Lerp(
             track.Positions[_movementStep], progress);
         if (progress >= .5f && AdvanceMovementContacts(track, delta, terminal: false))
         {
-            _movementElapsed = MovementSecondsPerCell * .5;
+            _movementElapsed = stepDuration * .5;
             SetMovementPose(track, _movementStep - 1, _movementStep,
                 track.Positions[_movementStep - 1].Lerp(track.Positions[_movementStep], .5f));
             return;
@@ -133,7 +134,9 @@ public sealed partial class BattleBoardController
         var fact = _movementContacts[_movementContactIndex];
         if (_movementContactElapsed == 0) PresentBarrierContact(fact);
         _movementContactElapsed += Math.Clamp(delta, 0, .05);
-        double duration = _movementContactIndex == _movementContacts.Count - 1 && fact.PassageStopped ? .55 : .13;
+        double duration = BattleAnimationTemplate.ScaleDurationSeconds(
+            _movementContactIndex == _movementContacts.Count - 1 && fact.PassageStopped ? .55 : .13
+        );
         if (_movementContactElapsed >= duration)
         { _movementContactIndex++; _movementContactElapsed = 0; }
         return true;

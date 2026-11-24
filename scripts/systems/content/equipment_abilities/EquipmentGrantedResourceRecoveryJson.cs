@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 internal sealed class EquipmentGrantedResourceRecoveryJsonDto
 {
     [JsonPropertyName("granted_action_id"), JsonRequired] public string GrantedActionId { get; init; } = "";
-    [JsonPropertyName("mp_amount"), JsonRequired] public int MpAmount { get; init; }
+    [JsonPropertyName("mp_amount")] public int MpAmount { get; init; }
     [JsonPropertyName("hp_max_percent")] public int HpMaxPercent { get; init; }
     [JsonPropertyName("mp_max_percent")] public int MpMaxPercent { get; init; }
 }

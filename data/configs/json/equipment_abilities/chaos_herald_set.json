@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "chaos_herald_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "chaos_herald_set",
+      "schema_version": 1,
+      "load_order": 300,
+      "bindings": [
+        {
+          "binding_id": "binding.gear_set.chaos_herald.2.bonus",
+          "trait_id": "gear_set.chaos_herald.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.chaos_herald.4.bonus",
+          "trait_id": "gear_set.chaos_herald.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.equipment_chaos_herald_pulse",
+              "granted_kind": "skill",
+              "skill_id": "equipment_chaos_herald_pulse",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "chaos_herald_pulse",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.chaos_herald.7.bonus",
+          "trait_id": "gear_set.chaos_herald.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "spell_modifiers": [
+            {
+              "modifier_id": "chaos_herald_fire_dc",
+              "qualified_damage_tags_any": [
+                "fire"
+              ],
+              "dynamic_save_dc_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.chaos_herald.10.bonus",
+          "trait_id": "gear_set.chaos_herald.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.equipment_chaos_herald_cataclysm",
+              "granted_kind": "skill",
+              "skill_id": "equipment_chaos_herald_cataclysm",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "chaos_herald_cataclysm",
+              "display_category": "equipment",
+              "display_priority": 100
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

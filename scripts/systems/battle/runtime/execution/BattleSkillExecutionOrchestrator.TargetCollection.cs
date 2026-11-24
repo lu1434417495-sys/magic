@@ -19,8 +19,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleUnitState active_unit = null
     )
     {
-        return Runtime?._skill_resolution_rules != null
-            ? Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+        return Runtime?.GetSkillResolutionRules() != null
+            ? Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 active_unit
@@ -34,11 +34,11 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
         var units = new List<BattleUnitState>();
         HashSet<StringName> seenUnitIds = new();
-        BattleGridService gridService = Runtime?._grid_service;
+        BattleGridService gridService = Runtime?.GetGridService();
         foreach (Vector2I effectCoord in effectCoords ?? Array.Empty<Vector2I>())
         {
             BattleUnitState targetUnit = gridService?.GetUnitAtCoord(
-                Runtime?._state,
+                Runtime?.GetState(),
                 effectCoord
             );
             if (

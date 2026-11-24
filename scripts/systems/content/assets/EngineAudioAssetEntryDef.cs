@@ -7,5 +7,5 @@ public partial class EngineAudioAssetEntryDef : Resource
     public StringName asset_id { get; set; } = "";
 
     [Export]
-    public AudioStream audio { get; set; }
+    public string resource_path { get; set; } = "";
 }

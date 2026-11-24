@@ -8,94 +8,36 @@
       "pack_id": "equipment_ability.gear_set.rusted_gear",
       "schema_version": 1,
       "load_order": 320,
-      "dependencies": [],
       "bindings": [
         {
           "binding_id": "binding.equipment.rusted_gear.head",
           "trait_id": "equipment.rusted_gear.head",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
           "exploration_modifiers": [
             {
               "modifier_id": "rusted_gear_head_perception",
               "kind": "ability_check_bonus",
               "check_kind": "perception",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             }
-          ],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.equipment.rusted_gear.body",
           "trait_id": "equipment.rusted_gear.body",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.rusted_gear.emergency_plating",
@@ -106,229 +48,83 @@
               "max_uses_per_period": 2,
               "usage_group_id": "rusted_gear_emergency_plating",
               "display_category": "equipment",
-              "display_priority": 120,
-              "availability_conditions": null
+              "display_priority": 120
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
           "temporary_hit_points": [
             {
               "profile_id": "rusted_gear_emergency_plating",
               "trigger": "granted_action",
-              "radius": 0,
               "max_targets": 1,
-              "threshold_percent": 0,
-              "trigger_self_only": false,
-              "target_max_hp_percent": 0,
-              "attribute_modifier_id": "",
-              "attribute_multiplier": 0,
-              "attribute_maximum": 0,
               "minimum": 16,
               "maximum": 16,
               "duration_tu": 120,
               "replacement_group_id": "global_temporary_hit_points",
               "priority": 150,
               "granted_action_id": "grant.rusted_gear.emergency_plating",
-              "fatal_intercept_id": "",
-              "usage_key": "",
-              "usage_period": "",
-              "max_uses": 0,
-              "per_battle_scope_id": "",
-              "include_source_first": false,
               "granted_selected_target": true
             }
-          ],
-          "battle_resource_profiles": [],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.equipment.rusted_gear.hands",
           "trait_id": "equipment.rusted_gear.hands",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
           "exploration_modifiers": [
             {
               "modifier_id": "rusted_gear_hands_sleight_of_hand",
               "kind": "ability_check_bonus",
               "check_kind": "sleight_of_hand",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             }
-          ],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.equipment.rusted_gear.feet",
           "trait_id": "equipment.rusted_gear.feet",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
           "exploration_modifiers": [
             {
               "modifier_id": "rusted_gear_feet_athletics",
               "kind": "ability_check_bonus",
               "check_kind": "athletics",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
-          ],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.equipment.rusted_gear.cloak",
           "trait_id": "equipment.rusted_gear.cloak",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
-          ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.equipment.rusted_gear.necklace",
           "trait_id": "equipment.rusted_gear.necklace",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.rusted_gear.life_support",
@@ -339,115 +135,39 @@
               "max_uses_per_period": 2,
               "usage_group_id": "rusted_gear_life_support",
               "display_category": "equipment",
-              "display_priority": 150,
-              "availability_conditions": null
+              "display_priority": 150
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.equipment.rusted_gear.ring_1",
           "trait_id": "equipment.rusted_gear.ring_1",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
           "exploration_modifiers": [
             {
               "modifier_id": "rusted_gear_ring_strength",
               "kind": "ability_check_bonus",
               "check_kind": "strength",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
-          ],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.equipment.rusted_gear.ring_2",
           "trait_id": "equipment.rusted_gear.ring_2",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
           "normal_weapon_hit_bonuses": [
             {
               "profile_id": "rusted_gear_ring_acid",
@@ -455,7 +175,6 @@
               "dice_count": 1,
               "dice_sides": 4,
               "damage_tag": "acid",
-              "required_status_id": "",
               "required_trait_id": "equipment.rusted_gear.ring_2"
             }
           ]
@@ -464,41 +183,17 @@
           "binding_id": "binding.equipment.rusted_gear.special_trinket",
           "trait_id": "equipment.rusted_gear.special_trinket",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "max_uses_per_period": 3,
               "display_priority": 160,
               "usage_group_id": "rusted_gear_raven_strike",
-              "availability_conditions": null,
               "usage_period_kind": "per_world_day",
               "display_category": "equipment",
               "skill_id": "equipment_rusted_gear_raven_strike",
@@ -506,134 +201,60 @@
               "granted_action_id": "grant.rusted_gear.raven_strike",
               "skill_level": 1
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.equipment.rusted_gear.badge",
           "trait_id": "equipment.rusted_gear.badge",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
           "exploration_modifiers": [
             {
               "modifier_id": "rusted_gear_badge_arcana",
               "kind": "ability_check_bonus",
               "check_kind": "arcana",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             },
             {
               "modifier_id": "rusted_gear_badge_athletics",
               "kind": "ability_check_bonus",
               "check_kind": "athletics",
-              "bonus": 1,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 1
             }
           ],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "check_auras": [
             {
               "aura_id": "rusted_gear_badge_constitution_save",
               "replacement_group_id": "rusted_gear_badge_save",
               "radius": 2,
-              "self_only": false,
-              "attack_bonus": 0,
               "save_bonus": 1,
-              "armor_class_bonus": 0,
-              "damage_reduction": 0,
               "require_line_of_sight": true,
-              "attack_target_lower_cr": false,
-              "hostile_armor_class_penalty": 0,
-              "hostile_attack_penalty": 0,
-              "hostile_target_lower_cr": false,
-              "environment_tag": "",
-              "required_status_id": "",
-              "attack_target_creature_tags": [],
-              "hostile_creature_tags": [],
-              "damage_tags": [],
-              "save_tags": [],
               "exclude_source_unit": true
             }
-          ],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.rusted_gear.3",
           "trait_id": "gear_set.rusted_gear.3.old_city_engine",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.rusted_gear.overdrive.apply_status",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
-                "groups": [],
-                "negate": false,
                 "mode": "all",
                 "conditions": [
                   {
@@ -643,43 +264,19 @@
                       "compare": "eq",
                       "left": {
                         "value_kind": "string_name",
-                        "float_literal": 0,
                         "query_kind": "fact",
                         "fact_id": "skill_id",
-                        "int_literal": 0,
-                        "string_name_literal": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "state_key": "",
-                        "bool_literal": false,
-                        "aggregation": "",
-                        "subject": "source",
-                        "binding_id": "",
-                        "status_id": ""
+                        "subject": "source"
                       },
                       "right": {
                         "value_kind": "string_name",
-                        "float_literal": 0,
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "int_literal": 0,
-                        "string_name_literal": "equipment_rusted_gear_overdrive",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "state_key": "",
-                        "bool_literal": false,
-                        "aggregation": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "status_id": ""
+                        "string_name_literal": "equipment_rusted_gear_overdrive"
                       }
                     }
                   }
                 ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.rusted_gear.overdrive.apply_status",
@@ -687,108 +284,54 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "rusted_gear_overdrive",
-                    "duration_turns": 0,
                     "duration_tu": 180,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "不息机心",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
                     "undispellable": true,
-                    "dispellable_magic": false,
-                    "dispellable_harmful_magic": false,
-                    "dispellable_beneficial_magic": false,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.rusted_gear.prime",
               "granted_kind": "skill",
               "skill_id": "equipment_rusted_gear_prime",
               "skill_level": 1,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
-              "usage_group_id": "",
               "display_category": "equipment",
-              "display_priority": 300,
-              "availability_conditions": null
+              "display_priority": 300
             },
             {
               "granted_action_id": "grant.rusted_gear.pressure_guard",
               "granted_kind": "skill",
               "skill_id": "equipment_rusted_gear_pressure_guard",
               "skill_level": 1,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
-              "usage_group_id": "",
               "display_category": "equipment",
-              "display_priority": 301,
-              "availability_conditions": null
+              "display_priority": 301
             },
             {
               "granted_action_id": "grant.rusted_gear.steam_boost",
               "granted_kind": "skill",
               "skill_id": "equipment_rusted_gear_steam_boost",
               "skill_level": 1,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
-              "usage_group_id": "",
               "display_category": "equipment",
-              "display_priority": 302,
-              "availability_conditions": null
+              "display_priority": 302
             },
             {
               "granted_action_id": "grant.rusted_gear.pressure_vent",
               "granted_kind": "skill",
               "skill_id": "equipment_rusted_gear_pressure_vent",
               "skill_level": 1,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
-              "usage_group_id": "",
               "display_category": "equipment",
-              "display_priority": 303,
-              "availability_conditions": null
+              "display_priority": 303
             },
             {
               "granted_action_id": "grant.rusted_gear.overdrive",
@@ -800,17 +343,9 @@
               "usage_group_id": "rusted_gear_overdrive",
               "display_category": "equipment",
               "display_priority": 304,
-              "availability_conditions": null,
               "usage_owner_kind": "gear_set_battle"
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
           "battle_resource_profiles": [
             {
               "profile_id": "rusted_gear_pressure",
@@ -836,45 +371,27 @@
                   "granted_action_id": "grant.rusted_gear.prime",
                   "kind": "gain",
                   "required_trait_id": "gear_set.rusted_gear.3.old_city_engine",
-                  "resource_cost": 0,
                   "gain_amount": 2,
-                  "cooldown_tu": 60,
-                  "upgrade_required_trait_id": "",
-                  "amount": 0,
-                  "upgrade_amount": 0,
-                  "duration_tu": 0,
-                  "range": 0,
-                  "upgrade_range": 0,
-                  "move_bonus": 0
+                  "cooldown_tu": 60
                 },
                 {
                   "granted_action_id": "grant.rusted_gear.pressure_guard",
                   "kind": "temporary_hit_points",
                   "required_trait_id": "gear_set.rusted_gear.3.old_city_engine",
                   "resource_cost": 2,
-                  "gain_amount": 0,
                   "cooldown_tu": 60,
                   "upgrade_required_trait_id": "gear_set.rusted_gear.5.diverter_valves",
                   "amount": 16,
                   "upgrade_amount": 24,
                   "duration_tu": 120,
-                  "range": 0,
-                  "upgrade_range": 3,
-                  "move_bonus": 0
+                  "upgrade_range": 3
                 },
                 {
                   "granted_action_id": "grant.rusted_gear.steam_boost",
                   "kind": "movement_preparation",
                   "required_trait_id": "gear_set.rusted_gear.5.diverter_valves",
                   "resource_cost": 1,
-                  "gain_amount": 0,
                   "cooldown_tu": 60,
-                  "upgrade_required_trait_id": "",
-                  "amount": 0,
-                  "upgrade_amount": 0,
-                  "duration_tu": 0,
-                  "range": 0,
-                  "upgrade_range": 0,
                   "move_bonus": 3
                 },
                 {
@@ -882,177 +399,60 @@
                   "kind": "damage",
                   "required_trait_id": "gear_set.rusted_gear.7.riveted_shell",
                   "resource_cost": 3,
-                  "gain_amount": 0,
                   "cooldown_tu": 120,
-                  "upgrade_required_trait_id": "",
-                  "amount": 0,
-                  "upgrade_amount": 0,
-                  "duration_tu": 0,
-                  "range": 3,
-                  "upgrade_range": 0,
-                  "move_bonus": 0
+                  "range": 3
                 },
                 {
                   "granted_action_id": "grant.rusted_gear.overdrive",
                   "kind": "overdrive",
                   "required_trait_id": "gear_set.rusted_gear.10.heart",
                   "resource_cost": 4,
-                  "gain_amount": 0,
-                  "cooldown_tu": 0,
-                  "upgrade_required_trait_id": "",
-                  "amount": 0,
-                  "upgrade_amount": 0,
-                  "duration_tu": 180,
-                  "range": 0,
-                  "upgrade_range": 0,
-                  "move_bonus": 0
+                  "duration_tu": 180
                 }
               ]
             }
-          ],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.rusted_gear.5",
           "trait_id": "gear_set.rusted_gear.5.diverter_valves",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
           "temporal_profiles": [
             {
               "profile_id": "rusted_gear_steam_boost",
-              "required_status_id": "",
               "prepared_move_skill_id": "equipment_rusted_gear_steam_boost",
               "prepared_move_bonus": 3,
-              "movement_capacity_bonus": 0,
-              "initial_action_progress": 0,
-              "replacement_group_id": "rusted_gear_prepared_move",
-              "environment_tag": ""
+              "replacement_group_id": "rusted_gear_prepared_move"
             }
-          ],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.rusted_gear.7",
           "trait_id": "gear_set.rusted_gear.7.riveted_shell",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
-          ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
-          "normal_weapon_hit_bonuses": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.rusted_gear.10",
           "trait_id": "gear_set.rusted_gear.10.heart",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "defense_profiles": [],
-          "temporary_hit_points": [],
-          "battle_resource_profiles": [],
           "normal_weapon_hit_bonuses": [
             {
               "profile_id": "rusted_gear_overdrive_blunt",

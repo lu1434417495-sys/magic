@@ -298,7 +298,7 @@ public partial class run_phoenix_rebirth_single_item_content_regression
         if (feet == null)
             return;
 
-        _test.Eq(feet.MovementTrails.Count, 2, "凤凰胫甲应声明普通与冲锋两条互斥轨迹。 ");
+        _test.Eq(feet.GetProfiles<EquipmentMovementTrailDefinition>().Count, 2, "凤凰胫甲应声明普通与冲锋两条互斥轨迹。 ");
         EquipmentMovementTrailDefinition passive = FindMovementTrail(
             feet,
             "phoenix_rebirth_fire_step"
@@ -466,10 +466,10 @@ public partial class run_phoenix_rebirth_single_item_content_regression
         if (badge == null)
             return;
 
-        _test.Eq(badge.MitigationAuras.Count, 1, "凤凰徽章应声明一个动态减伤光环。");
-        if (badge.MitigationAuras.Count == 1)
+        _test.Eq(badge.GetProfiles<EquipmentMitigationAuraDefinition>().Count, 1, "凤凰徽章应声明一个动态减伤光环。");
+        if (badge.GetProfiles<EquipmentMitigationAuraDefinition>().Count == 1)
         {
-            EquipmentMitigationAuraDefinition aura = badge.MitigationAuras[0];
+            EquipmentMitigationAuraDefinition aura = badge.GetProfiles<EquipmentMitigationAuraDefinition>()[0];
             _test.Eq(aura.Radius, 2, "火焰庇护半径应为2格。");
             _test.Eq(aura.TargetTeamFilter, new StringName("ally"), "火焰庇护只作用友方且包含自身。");
             _test.Eq(aura.DamageTag, new StringName("fire"), "火焰庇护应查询fire伤害。");
@@ -947,7 +947,7 @@ public partial class run_phoenix_rebirth_single_item_content_regression
     {
         foreach (
             EquipmentMovementTrailDefinition trail
-            in binding?.MovementTrails ?? Array.Empty<EquipmentMovementTrailDefinition>()
+            in binding?.GetProfiles<EquipmentMovementTrailDefinition>() ?? Array.Empty<EquipmentMovementTrailDefinition>()
         )
         {
             if (trail?.TrailId == trailId)

@@ -15,11 +15,11 @@ caption 159 CrystalSentinelResultpreview_target_3 "−70" Details="钝击 · 标
 stage 168 Recovery
 stage 282 None
 end 282 finished=True
-hash tokens 89590313 65a8d9ec 1dfe66c1 58b0a32b cbca98d8 0f252acd faa6881e a58455cb a58455cb 950116ec
+hash tokens 211c44d2 5ce70d53 568bd8f7 3aadf141 ad2fb06a 51fa0fc1 42780abb 9a2d8b25 9a2d8b25 437a4b14
 hash effects 741b0c79 18442715 96a4083d 05a68659 ced81946 2dd51dac 0e983431 bdb0435b dfdbd911 50e31e9e
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 12ea69ba ba77b94a 95271114 414785cb 945c7f91
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4ba26c51 0b6c5cae adc03be4 f4a776e9 32dd38a7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
-final eecd0470
+final 03047648
 case save
 player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 159 CrystalSentinelResultpreview_target_3 "−35" Details="钝击 · 豁
 stage 168 Recovery
 stage 282 None
 end 282 finished=True
-hash tokens 89590313 65a8d9ec 1dfe66c1 58b0a32b cbca98d8 8ee71bba f4a50dc1 68d6f6d3 68d6f6d3 56550c92
+hash tokens 211c44d2 5ce70d53 568bd8f7 3aadf141 ad2fb06a b76a2095 327ecd2e 543d8e5c 543d8e5c 2f2094c8
 hash effects 741b0c79 18442715 96a4083d 05a68659 ced81946 2dd51dac 0e983431 bdb0435b dfdbd911 50e31e9e
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a344dbfb b04148ef 600ac48f a91fcff7 3f7a5483
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 985a1c9d d6ddf351 7c58961f 807e0029 7ab6b951
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
-final 27592c55
+final 992c4fa4
 case shield
 player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 159 CrystalSentinelResultpreview_target_3 "−30" Details="钝击 · 护
 stage 168 Recovery
 stage 282 None
 end 282 finished=True
-hash tokens 89590313 65a8d9ec 1dfe66c1 58b0a32b cbca98d8 df9da58b ec3d09da 71b1130d 71b1130d 074a3dde
+hash tokens 6f1b9460 1128c5e3 a0e38cef b396e48e 3c3edbe1 b5f1917f 8953a35e be77aed6 be77aed6 717f7e2c
 hash effects 741b0c79 18442715 96a4083d 05a68659 ced81946 2dd51dac 0e983431 bdb0435b dfdbd911 50e31e9e
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a9a69d09 43040a90 1ea16746 59554aaa d5230b3a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 9f27c605 8b2afe63 fa3106ce ca665dfd e115a853
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
-final 6bf52df5
+final 15cc933f
 case kill
 player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 159 CrystalSentinelResultpreview_target_3 "−18" Details="钝击"
 stage 168 Recovery
 stage 282 None
 end 282 finished=True
-hash tokens 1921d99d db00caba 79f13ee8 a8f45114 4c6aa6b1 58981a58 39649e04 5774dcf0 e8ade05f dec55458
+hash tokens 77cd2924 9ca40d2f ef8f900c a36e39eb 946b7c62 f2ea42d0 25f5ca2f 4aa7e49d bd5ee999 b3e0dd41
 hash effects 741b0c79 18442715 96a4083d 05a68659 ced81946 2dd51dac 0e983431 bdb0435b dfdbd911 50e31e9e
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 57ca7890 d65a1e1a 8972e6bf 9410f7aa ef6730fe
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5f7d4144 f7b857c6 67d2c5bf a743b36b 4e33dae1
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
-final 003c4f1c
+final 39a002a3
 case blocked
 player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 159 CrystalSentinelBarrierpreview_barrier "阻断"
 stage 168 Recovery
 stage 282 None
 end 282 finished=True
-hash tokens 89590313 65a8d9ec 1dfe66c1 58b0a32b cbca98d8 51449200 1b5c8a76 38ccb63c 38ccb63c 61ab9b0f
+hash tokens 211c44d2 5ce70d53 568bd8f7 3aadf141 ad2fb06a 71a6a63d d7c32861 67d9ebfa 67d9ebfa 70fa5ae5
 hash effects 4a81c3c7 6f73a087 bf8f3b7c f59d938d 63eda768 6570f3af 5a268ff1 3b84ebd0 c59e902c e4798bc9
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 101805be 68c9762b 57002245 a5dfb69d 44440156
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 37aaaa7c 8b5bf408 95576183 a17ff846 188376d4
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
-final ac6cd1e7
+final f216cf06
 case fizzle
 player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=0.8800
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 75 CrystalSentinel Fizzle -6.000 0.720
 stage 75 Strike
 stage 106 None
 end 106 finished=True
-hash tokens 89590313 65a8d9ec 1dfe66c1 22e194c5
+hash tokens 211c44d2 5ce70d53 568bd8f7 1c73c930
 hash effects 7376331f cdfb426a 6ef68f75 facdd1cd
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 c9b5f179
-final ac6cd1e7
+final f216cf06
 case north_height
 player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 159 CrystalSentinelResultpreview_target_1 "−70" Details="钝击 · 标
 stage 168 Recovery
 stage 282 None
 end 282 finished=True
-hash tokens b0089abb 546a3828 8c354a2a ef5b7e98 49300fa0 b75e06a4 a9ea2f18 a76912f9 a76912f9 72fba825
+hash tokens acd7402d eda462fd 122e4e8d 5304775f 6e3de0cc 761af03d b782bc4b fa327c52 fa327c52 6449b237
 hash effects c42d37fc 65863aef 3ac3ac9c 599d8c5f ae23ddee 013d4b5f 453dfcea ccd3cec0 a443e2c4 fd74d8ac
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 360c8504 2d7514eb 8b662e28 a0dcd7eb 00a800bb
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 db3ebb7a 545a2ab7 1816510b 99a099c3 f60c37b5
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
-final df56096a
+final c049313f
 case artless_caster
 player BattleCrystalSentinelPresentationPlayer ContactTime=1.3020 DurationSeconds=2.3420
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 159 CrystalSentinelResultpreview_target_3 "−70" Details="钝击 · 标
 stage 168 Recovery
 stage 282 None
 end 282 finished=True
-hash tokens a984623d 711f7649 131c1bcd fd9f3317 fd9f3317 82644d78 80e77b5c fb8de69c 3560e713 cc40c5ef
+hash tokens e4cfdf36 f60ec015 cb5e01fe 3ab88185 3ab88185 4e4e3a82 4379a04b 0a2edaf2 2872769f 3f988d4f
 hash effects 338386e3 be0de554 203aaa47 ceb9ddc9 1b24adb1 4d0e3969 b6739d69 e04dee53 f86122af a38e4591
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 12ea69ba ba77b94a 95271114 414785cb 945c7f91
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4ba26c51 0b6c5cae adc03be4 f4a776e9 32dd38a7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 270f4ecf 9ed650f1 bfefe986 bfefe986 aecc4643
-final 672f9021
+final fec973d9

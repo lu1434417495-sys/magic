@@ -28,8 +28,6 @@
           "required_piece_count": 2,
           "display_name": "海上老手",
           "description": "运动+3；酸伤减半。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "pirate_captain_set_2"
           ]
@@ -39,8 +37,6 @@
           "required_piece_count": 5,
           "display_name": "接舷钩索",
           "description": "1 AP，4格内力量DC18；失败拉近最多3格，体型上限3；每战两次，冷却60 TU。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "pirate_captain_set_5"
           ]
@@ -50,8 +46,6 @@
           "required_piece_count": 8,
           "display_name": "接舷号令",
           "description": "1 AP，指定6格内敌人；自身及3格内至多三名友军获得180 TU登船步，每战两次，冷却120 TU。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "pirate_captain_set_8"
           ]
@@ -61,8 +55,6 @@
           "required_piece_count": 10,
           "display_name": "黑帆升旗",
           "description": "2 AP，每战一次；240 TU内4格旗域攻击+2、豁免+1，立即发放登船步并将其上限强化至3格。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "pirate_captain_set_10"
           ]

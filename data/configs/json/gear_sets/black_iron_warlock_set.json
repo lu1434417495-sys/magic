@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "black_iron_warlock_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "black_iron_warlock_set",
+      "display_name": "黑铁咒术师",
+      "description": "十件世界唯一传奇套装。",
+      "member_item_ids": [
+        "armor_black_iron_warlock_head",
+        "armor_black_iron_warlock_body",
+        "armor_black_iron_warlock_hands",
+        "armor_black_iron_warlock_feet",
+        "acc_black_iron_warlock_cloak",
+        "acc_black_iron_warlock_necklace",
+        "acc_black_iron_warlock_ring_1",
+        "acc_black_iron_warlock_ring_2",
+        "acc_black_iron_warlock_trinket",
+        "acc_black_iron_warlock_badge"
+      ],
+      "usage_anchor_item_id": "acc_black_iron_warlock_badge",
+      "thresholds": [
+        {
+          "threshold_id": "black_iron_warlock_2",
+          "required_piece_count": 2,
+          "display_name": "契约意志",
+          "description": "意志豁免+1。",
+          "granted_trait_ids": [
+            "gear_set.black_iron_warlock.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "black_iron_warlock_5",
+          "required_piece_count": 5,
+          "display_name": "代价汲取",
+          "description": "1 AP每战2次，对相邻敌人造成2D6负能伤害并按实际伤害治疗；不死、构装、元素、软泥无治疗且反噬1D6心灵。",
+          "granted_trait_ids": [
+            "gear_set.black_iron_warlock.5.bonus"
+          ]
+        },
+        {
+          "threshold_id": "black_iron_warlock_8",
+          "required_piece_count": 8,
+          "display_name": "黑铁咒印",
+          "description": "含负能伤害的普通非装备法术动态豁免DC+1；不加成无豁免的代价汲取或装备领域。",
+          "granted_trait_ids": [
+            "gear_set.black_iron_warlock.8.bonus"
+          ]
+        },
+        {
+          "threshold_id": "black_iron_warlock_10",
+          "required_piece_count": 10,
+          "display_name": "黑铁领域",
+          "description": "2 AP每日一次，2格随身负能领域120 TU，t0/t60各1D6负能伤害，域内敌人攻击-1。",
+          "granted_trait_ids": [
+            "gear_set.black_iron_warlock.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_black_iron_warlock_badge"
+          ]
+        }
+      ],
+      "allow_random_acquisition": false
+    }
+  ]
+}

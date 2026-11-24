@@ -34,7 +34,7 @@ public partial class run_battle_ai_equipment_insight_regression : LifecycleTestS
         };
         context.preview_command_callback = command =>
         {
-            _test.Eq(command.equipment_insight_target_id, new StringName("marked_target"),
+            _test.Eq(command.GetEquipmentInsightTargetId(), new StringName("marked_target"),
                 "AI must write the shared default insight target before canonical preview.");
             return new BattlePreview { allowed = true };
         };
@@ -49,7 +49,7 @@ public partial class run_battle_ai_equipment_insight_regression : LifecycleTestS
 
         _test.True(preview?.allowed == true, "Canonical preview should receive the frozen command.");
         _test.Eq(captureCount, 1, "One candidate command freezes insight exactly once before preview.");
-        _test.Eq(command.equipment_insight_target_id, new StringName("marked_target"),
+        _test.Eq(command.GetEquipmentInsightTargetId(), new StringName("marked_target"),
             "The returned AI command must retain the target used by preview and execution.");
     }
 
@@ -136,8 +136,8 @@ public partial class run_battle_ai_equipment_insight_regression : LifecycleTestS
             unit_id = actor.unit_id,
             skill_id = skill.SkillId,
             target_unit_id = target.unit_id,
-            equipment_insight_target_id = target.unit_id,
         };
+        command.SetEquipmentInsightTargetId(target.unit_id);
         command.SetTargetUnitIds(new[] { target.unit_id });
         var preview = new BattlePreview { allowed = true };
         preview.AddTargetUnitId(target.unit_id);

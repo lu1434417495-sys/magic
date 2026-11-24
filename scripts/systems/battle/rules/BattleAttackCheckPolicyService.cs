@@ -321,6 +321,14 @@ internal class BattleAttackCheckPolicyService
             FatePreview = BattleFatePreviewData.FromAttackCheck(resolvedCheck),
         };
         AppendModifierBundlePayload(preview, modifierBundle);
+        BattleHitResolver.AttachHitBreakdown(
+            preview,
+            resolvedCheck,
+            modifierBundle.Breakdown,
+            context.battle_state,
+            context.attacker_view,
+            context.target_view
+        );
         return ApplyDefenderCriticalPreview(preview, context);
     }
 
@@ -465,6 +473,17 @@ internal class BattleAttackCheckPolicyService
         if (combinedBreakdown.Count != 0)
         {
             preview.SetAttackRollModifierBreakdown(combinedBreakdown);
+        }
+        if (summaryChecks.Count > 0)
+        {
+            BattleHitResolver.AttachHitBreakdown(
+                preview,
+                summaryChecks[0],
+                combinedBreakdown,
+                context.battle_state,
+                context.attacker_view,
+                context.target_view
+            );
         }
         return ApplyDefenderCriticalPreview(preview, context);
     }

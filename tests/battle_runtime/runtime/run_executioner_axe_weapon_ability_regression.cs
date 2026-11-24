@@ -72,6 +72,7 @@ public partial class run_executioner_axe_weapon_ability_regression : LifecycleTe
             TestDurabilityDestructionClearsMarkWithoutBacklash();
             TestConcurrentSourceMarksExpireIndependently();
             TestConsumingLatestSourceRestoresRemainingMirror();
+            TestUnequippingLatestSourceRestoresRemainingMirror();
             TestUnmarkedKillDoesNotTriggerExecutionFear();
             RequestTestExit(_test.Finish("Executioner Axe weapon ability regression"));
         }
@@ -1038,6 +1039,53 @@ public partial class run_executioner_axe_weapon_ability_regression : LifecycleTe
         _test.False(target.HasStatusEffect(DeathSentenceStatusId), "最后一份判决到期后镜像应消失。");
         AssertNoInternalSkillIdentity(consumeBatch);
         AssertNoInternalSkillIdentity(firstExpiry);
+    }
+
+    private void TestUnequippingLatestSourceRestoresRemainingMirror()
+    {
+        using ExecutionerFixture fixture = ExecutionerFixture.Build();
+        fixture.UseFixedDamageAndHit(new FixedHitResolver(10));
+        BattleUnitState firstHolder = fixture.BuildExecutionerUnit("unequip_mirror_first");
+        SetSaveAbility(firstHolder, "willpower", -100);
+        BattleUnitState secondHolder = fixture.BuildExecutionerUnit("unequip_mirror_second");
+        secondHolder.unit_id = "hero_unequip_mirror_second";
+        secondHolder.display_name = "hero_unequip_mirror_second";
+        secondHolder.SetAnchorCoord(new Vector2I(2, 2));
+        SetSaveAbility(secondHolder, "willpower", -100);
+        BattleUnitState target = BuildEnemy("unequip_mirror_target", new Vector2I(2, 1), 100, 100);
+        BattleState state = BuildState("executioner_unequip_mirror", firstHolder, target, secondHolder);
+        fixture.Runtime.SetupStateForTests(state);
+
+        IssueDeathSentence(fixture.Runtime, firstHolder, target, FindDeathSentenceEntry(fixture, firstHolder, state));
+        using (var firstHalf = new BattleEventBatch())
+            fixture.Runtime._skill_turn_resolver.AdvanceUnitStatusDurations(target, 30, firstHalf);
+        IssueDeathSentence(fixture.Runtime, secondHolder, target, FindDeathSentenceEntry(fixture, secondHolder, state));
+        _test.Eq(state.EquipmentTargetMarkCount, 2, "卸装前两个来源都应有判决标记。");
+        _test.Eq(ProgressionDataUtils.to_string_name(target.GetStatusEffect(DeathSentenceStatusId)?.source_unit_id),
+            secondHolder.unit_id, "卸装前镜像应属于后施放的来源。");
+
+        int firstHp = firstHolder.GetCurrentHp();
+        int secondHp = secondHolder.GetCurrentHp();
+        StringName instanceId = secondHolder.GetEquipmentView()?.GetEquippedInstanceId("main_hand") ?? new StringName("");
+        secondHolder.SetCurrentAp(2);
+        ForceUnitActing(state, secondHolder);
+        BattleCommand command = BuildUnequipCommand(secondHolder.unit_id, "main_hand", instanceId);
+        BattlePreview preview = fixture.Runtime.PreviewCommand(command);
+        if (preview?.allowed != true)
+            throw new InvalidOperationException($"executioner competing unequip preview blocked: {string.Join(" | ", preview?.LogLinesTyped ?? Array.Empty<string>())}");
+        BattleEventBatch batch = fixture.Runtime.IssueCommand(command);
+
+        _test.Eq(state.EquipmentTargetMarkCount, 1, "卸除后施放来源只应清除它的判决。");
+        AssertDeathSentenceMark(state, firstHolder, target, "首个来源的 typed 判决应保留。");
+        BattleStatusEffectState mirror = target.GetStatusEffect(DeathSentenceStatusId);
+        _test.True(mirror != null, "剩余判决应恢复镜像状态。");
+        _test.Eq(ProgressionDataUtils.to_string_name(mirror?.source_unit_id), firstHolder.unit_id,
+            "恢复后的镜像应属于剩余来源。");
+        _test.Eq(mirror?.duration ?? -1, 30, "恢复后的镜像应保留剩余 30TU。");
+        _test.Eq(firstHolder.GetCurrentHp(), firstHp, "卸装清理不得触发首个来源的到期反噬。");
+        _test.Eq(secondHolder.GetCurrentHp(), secondHp, "卸装清理不得触发被移除来源的到期反噬。");
+        _test.True(batch.ContainsChangedUnitId(target.unit_id), "恢复镜像的目标应出现在变更事件中。");
+        AssertNoInternalSkillIdentity(batch);
     }
 
     private void TestSelfExecutionCanDefeatWielder()

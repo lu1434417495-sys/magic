@@ -1,0 +1,3608 @@
+{
+  "schema": 1,
+  "domain": "quests",
+  "family": "sets_31_40_hunts",
+  "templates": {},
+  "entries": [
+    {
+      "quest_id": "wind_whisperer_hunt_1",
+      "display_name": "风语者遗物：第1次狩猎",
+      "description": "遗物猎团扣留了风语者的两件遗物。前往合同标记的猎场，击败8级的逆风盗猎者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "wind_whisperer_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "tutorial_wolf_alpha"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 2,
+      "accept_dialogue_text": "这份合同要求击败8级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记风语者第1处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "wind_whisperer_hunt_1",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "wind_whisperer_hunt_1",
+              "display_name": "风语者遗物猎场·1",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 100
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_wind_whisperer_body",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "wind_whisperer_hunt_2",
+      "display_name": "风语者遗物：第2次狩猎",
+      "description": "遗物猎团扣留了风语者的两件遗物。前往合同标记的猎场，击败11级的逆风盗猎者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "wind_whisperer_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "wind_whisperer_hunt_1"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 3,
+      "accept_dialogue_text": "这份合同要求击败11级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记风语者第2处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "wind_whisperer_hunt_2",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "wind_whisperer_hunt_2",
+              "display_name": "风语者遗物猎场·2",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 200
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_wind_whisperer_feet",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "wind_whisperer_hunt_3",
+      "display_name": "风语者遗物：第3次狩猎",
+      "description": "遗物猎团扣留了风语者的两件遗物。前往合同标记的猎场，击败14级的逆风盗猎者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "wind_whisperer_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "wind_whisperer_hunt_2"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 4,
+      "accept_dialogue_text": "这份合同要求击败14级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记风语者第3处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "wind_whisperer_hunt_3",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "wind_whisperer_hunt_3",
+              "display_name": "风语者遗物猎场·3",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 300
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_wind_whisperer_cloak",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "wind_whisperer_hunt_4",
+      "display_name": "风语者遗物：第4次狩猎",
+      "description": "遗物猎团扣留了风语者的两件遗物。前往合同标记的猎场，击败17级的逆风盗猎者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "wind_whisperer_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "wind_whisperer_hunt_3"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败17级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记风语者第4处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "wind_whisperer_hunt_4",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "wind_whisperer_hunt_4",
+              "display_name": "风语者遗物猎场·4",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 400
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_wind_whisperer_ring_1",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "wind_whisperer_hunt_5",
+      "display_name": "风语者遗物：第5次狩猎",
+      "description": "遗物猎团扣留了风语者的两件遗物。前往合同标记的猎场，击败20级的逆风盗猎者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "wind_whisperer_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "wind_whisperer_hunt_4"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败20级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记风语者第5处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "wind_whisperer_hunt_5",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "wind_whisperer_hunt_5",
+              "display_name": "风语者遗物猎场·5",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 500
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_wind_whisperer_trinket",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "wave_walker_hunt_1",
+      "display_name": "水波行者遗物：第1次狩猎",
+      "description": "遗物猎团扣留了水波行者的两件遗物。前往合同标记的猎场，击败8级的沉湾掠夺者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "wave_walker_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "tutorial_wolf_alpha"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 2,
+      "accept_dialogue_text": "这份合同要求击败8级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记水波行者第1处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "wave_walker_hunt_1",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "wave_walker_hunt_1",
+              "display_name": "水波行者遗物猎场·1",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 100
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_wave_walker_body",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "wave_walker_hunt_2",
+      "display_name": "水波行者遗物：第2次狩猎",
+      "description": "遗物猎团扣留了水波行者的两件遗物。前往合同标记的猎场，击败11级的沉湾掠夺者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "wave_walker_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "wave_walker_hunt_1"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 3,
+      "accept_dialogue_text": "这份合同要求击败11级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记水波行者第2处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "wave_walker_hunt_2",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "wave_walker_hunt_2",
+              "display_name": "水波行者遗物猎场·2",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 200
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_wave_walker_feet",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "wave_walker_hunt_3",
+      "display_name": "水波行者遗物：第3次狩猎",
+      "description": "遗物猎团扣留了水波行者的两件遗物。前往合同标记的猎场，击败14级的沉湾掠夺者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "wave_walker_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "wave_walker_hunt_2"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 4,
+      "accept_dialogue_text": "这份合同要求击败14级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记水波行者第3处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "wave_walker_hunt_3",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "wave_walker_hunt_3",
+              "display_name": "水波行者遗物猎场·3",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 300
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_wave_walker_cloak",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "wave_walker_hunt_4",
+      "display_name": "水波行者遗物：第4次狩猎",
+      "description": "遗物猎团扣留了水波行者的两件遗物。前往合同标记的猎场，击败17级的沉湾掠夺者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "wave_walker_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "wave_walker_hunt_3"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败17级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记水波行者第4处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "wave_walker_hunt_4",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "wave_walker_hunt_4",
+              "display_name": "水波行者遗物猎场·4",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 400
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_wave_walker_ring_1",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "wave_walker_hunt_5",
+      "display_name": "水波行者遗物：第5次狩猎",
+      "description": "遗物猎团扣留了水波行者的两件遗物。前往合同标记的猎场，击败20级的沉湾掠夺者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "wave_walker_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "wave_walker_hunt_4"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败20级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记水波行者第5处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "wave_walker_hunt_5",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "wave_walker_hunt_5",
+              "display_name": "水波行者遗物猎场·5",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 500
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_wave_walker_trinket",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "earthquake_seer_hunt_1",
+      "display_name": "地震先知遗物：第1次狩猎",
+      "description": "遗物猎团扣留了地震先知的两件遗物。前往合同标记的猎场，击败8级的裂岩守卫及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "earthquake_seer_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "tutorial_wolf_alpha"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 2,
+      "accept_dialogue_text": "这份合同要求击败8级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记地震先知第1处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "earthquake_seer_hunt_1",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "earthquake_seer_hunt_1",
+              "display_name": "地震先知遗物猎场·1",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 100
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_earthquake_seer_body",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "earthquake_seer_hunt_2",
+      "display_name": "地震先知遗物：第2次狩猎",
+      "description": "遗物猎团扣留了地震先知的两件遗物。前往合同标记的猎场，击败11级的裂岩守卫及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "earthquake_seer_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "earthquake_seer_hunt_1"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 3,
+      "accept_dialogue_text": "这份合同要求击败11级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记地震先知第2处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "earthquake_seer_hunt_2",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "earthquake_seer_hunt_2",
+              "display_name": "地震先知遗物猎场·2",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 200
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_earthquake_seer_feet",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "earthquake_seer_hunt_3",
+      "display_name": "地震先知遗物：第3次狩猎",
+      "description": "遗物猎团扣留了地震先知的两件遗物。前往合同标记的猎场，击败14级的裂岩守卫及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "earthquake_seer_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "earthquake_seer_hunt_2"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 4,
+      "accept_dialogue_text": "这份合同要求击败14级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记地震先知第3处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "earthquake_seer_hunt_3",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "earthquake_seer_hunt_3",
+              "display_name": "地震先知遗物猎场·3",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 300
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_earthquake_seer_cloak",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "earthquake_seer_hunt_4",
+      "display_name": "地震先知遗物：第4次狩猎",
+      "description": "遗物猎团扣留了地震先知的两件遗物。前往合同标记的猎场，击败17级的裂岩守卫及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "earthquake_seer_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "earthquake_seer_hunt_3"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败17级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记地震先知第4处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "earthquake_seer_hunt_4",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "earthquake_seer_hunt_4",
+              "display_name": "地震先知遗物猎场·4",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 400
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_earthquake_seer_ring_1",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "earthquake_seer_hunt_5",
+      "display_name": "地震先知遗物：第5次狩猎",
+      "description": "遗物猎团扣留了地震先知的两件遗物。前往合同标记的猎场，击败20级的裂岩守卫及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "earthquake_seer_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "earthquake_seer_hunt_4"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败20级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记地震先知第5处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "earthquake_seer_hunt_5",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "earthquake_seer_hunt_5",
+              "display_name": "地震先知遗物猎场·5",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 500
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_earthquake_seer_trinket",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "night_bard_hunt_1",
+      "display_name": "夜幕吟游诗人遗物：第1次狩猎",
+      "description": "遗物猎团扣留了夜幕吟游诗人的两件遗物。前往合同标记的猎场，击败8级的噤歌窃声者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "night_bard_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "tutorial_wolf_alpha"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 2,
+      "accept_dialogue_text": "这份合同要求击败8级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记夜幕吟游诗人第1处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "night_bard_hunt_1",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "night_bard_hunt_1",
+              "display_name": "夜幕吟游诗人遗物猎场·1",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 100
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_night_bard_body",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "night_bard_hunt_2",
+      "display_name": "夜幕吟游诗人遗物：第2次狩猎",
+      "description": "遗物猎团扣留了夜幕吟游诗人的两件遗物。前往合同标记的猎场，击败11级的噤歌窃声者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "night_bard_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "night_bard_hunt_1"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 3,
+      "accept_dialogue_text": "这份合同要求击败11级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记夜幕吟游诗人第2处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "night_bard_hunt_2",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "night_bard_hunt_2",
+              "display_name": "夜幕吟游诗人遗物猎场·2",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 200
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_night_bard_feet",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "night_bard_hunt_3",
+      "display_name": "夜幕吟游诗人遗物：第3次狩猎",
+      "description": "遗物猎团扣留了夜幕吟游诗人的两件遗物。前往合同标记的猎场，击败14级的噤歌窃声者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "night_bard_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "night_bard_hunt_2"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 4,
+      "accept_dialogue_text": "这份合同要求击败14级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记夜幕吟游诗人第3处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "night_bard_hunt_3",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "night_bard_hunt_3",
+              "display_name": "夜幕吟游诗人遗物猎场·3",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 300
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_night_bard_cloak",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "night_bard_hunt_4",
+      "display_name": "夜幕吟游诗人遗物：第4次狩猎",
+      "description": "遗物猎团扣留了夜幕吟游诗人的两件遗物。前往合同标记的猎场，击败17级的噤歌窃声者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "night_bard_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "night_bard_hunt_3"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败17级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记夜幕吟游诗人第4处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "night_bard_hunt_4",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "night_bard_hunt_4",
+              "display_name": "夜幕吟游诗人遗物猎场·4",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 400
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_night_bard_ring_1",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "night_bard_hunt_5",
+      "display_name": "夜幕吟游诗人遗物：第5次狩猎",
+      "description": "遗物猎团扣留了夜幕吟游诗人的两件遗物。前往合同标记的猎场，击败20级的噤歌窃声者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "night_bard_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "night_bard_hunt_4"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败20级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记夜幕吟游诗人第5处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "night_bard_hunt_5",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "night_bard_hunt_5",
+              "display_name": "夜幕吟游诗人遗物猎场·5",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 500
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_night_bard_trinket",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "white_raven_hunt_1",
+      "display_name": "白鸦信使遗物：第1次狩猎",
+      "description": "遗物猎团扣留了白鸦信使的两件遗物。前往合同标记的猎场，击败8级的灰誓弃誓者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "white_raven_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "tutorial_wolf_alpha"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 2,
+      "accept_dialogue_text": "这份合同要求击败8级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记白鸦信使第1处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "white_raven_hunt_1",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "white_raven_hunt_1",
+              "display_name": "白鸦信使遗物猎场·1",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 100
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_white_raven_body",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "white_raven_hunt_2",
+      "display_name": "白鸦信使遗物：第2次狩猎",
+      "description": "遗物猎团扣留了白鸦信使的两件遗物。前往合同标记的猎场，击败11级的灰誓弃誓者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "white_raven_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "white_raven_hunt_1"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 3,
+      "accept_dialogue_text": "这份合同要求击败11级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记白鸦信使第2处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "white_raven_hunt_2",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "white_raven_hunt_2",
+              "display_name": "白鸦信使遗物猎场·2",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 200
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_white_raven_feet",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "white_raven_hunt_3",
+      "display_name": "白鸦信使遗物：第3次狩猎",
+      "description": "遗物猎团扣留了白鸦信使的两件遗物。前往合同标记的猎场，击败14级的灰誓弃誓者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "white_raven_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "white_raven_hunt_2"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 4,
+      "accept_dialogue_text": "这份合同要求击败14级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记白鸦信使第3处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "white_raven_hunt_3",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "white_raven_hunt_3",
+              "display_name": "白鸦信使遗物猎场·3",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 300
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_white_raven_cloak",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "white_raven_hunt_4",
+      "display_name": "白鸦信使遗物：第4次狩猎",
+      "description": "遗物猎团扣留了白鸦信使的两件遗物。前往合同标记的猎场，击败17级的灰誓弃誓者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "white_raven_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "white_raven_hunt_3"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败17级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记白鸦信使第4处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "white_raven_hunt_4",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "white_raven_hunt_4",
+              "display_name": "白鸦信使遗物猎场·4",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 400
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_white_raven_ring_1",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "white_raven_hunt_5",
+      "display_name": "白鸦信使遗物：第5次狩猎",
+      "description": "遗物猎团扣留了白鸦信使的两件遗物。前往合同标记的猎场，击败20级的灰誓弃誓者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "white_raven_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "white_raven_hunt_4"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败20级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记白鸦信使第5处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "white_raven_hunt_5",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "white_raven_hunt_5",
+              "display_name": "白鸦信使遗物猎场·5",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 500
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_white_raven_trinket",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "red_fox_hunt_1",
+      "display_name": "红狐盗贼遗物：第1次狩猎",
+      "description": "遗物猎团扣留了红狐盗贼的两件遗物。前往合同标记的猎场，击败8级的赤影伪面者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "red_fox_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "tutorial_wolf_alpha"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 2,
+      "accept_dialogue_text": "这份合同要求击败8级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记红狐盗贼第1处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "red_fox_hunt_1",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "red_fox_hunt_1",
+              "display_name": "红狐盗贼遗物猎场·1",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 100
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_red_fox_body",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "red_fox_hunt_2",
+      "display_name": "红狐盗贼遗物：第2次狩猎",
+      "description": "遗物猎团扣留了红狐盗贼的两件遗物。前往合同标记的猎场，击败11级的赤影伪面者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "red_fox_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "red_fox_hunt_1"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 3,
+      "accept_dialogue_text": "这份合同要求击败11级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记红狐盗贼第2处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "red_fox_hunt_2",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "red_fox_hunt_2",
+              "display_name": "红狐盗贼遗物猎场·2",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 200
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_red_fox_feet",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "red_fox_hunt_3",
+      "display_name": "红狐盗贼遗物：第3次狩猎",
+      "description": "遗物猎团扣留了红狐盗贼的两件遗物。前往合同标记的猎场，击败14级的赤影伪面者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "red_fox_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "red_fox_hunt_2"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 4,
+      "accept_dialogue_text": "这份合同要求击败14级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记红狐盗贼第3处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "red_fox_hunt_3",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "red_fox_hunt_3",
+              "display_name": "红狐盗贼遗物猎场·3",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 300
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_red_fox_cloak",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "red_fox_hunt_4",
+      "display_name": "红狐盗贼遗物：第4次狩猎",
+      "description": "遗物猎团扣留了红狐盗贼的两件遗物。前往合同标记的猎场，击败17级的赤影伪面者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "red_fox_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "red_fox_hunt_3"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败17级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记红狐盗贼第4处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "red_fox_hunt_4",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "red_fox_hunt_4",
+              "display_name": "红狐盗贼遗物猎场·4",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 400
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_red_fox_ring_1",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "red_fox_hunt_5",
+      "display_name": "红狐盗贼遗物：第5次狩猎",
+      "description": "遗物猎团扣留了红狐盗贼的两件遗物。前往合同标记的猎场，击败20级的赤影伪面者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "red_fox_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "red_fox_hunt_4"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败20级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记红狐盗贼第5处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "red_fox_hunt_5",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "red_fox_hunt_5",
+              "display_name": "红狐盗贼遗物猎场·5",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 500
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_red_fox_trinket",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "green_viper_hunt_1",
+      "display_name": "青蛇刺客遗物：第1次狩猎",
+      "description": "遗物猎团扣留了青蛇刺客的两件遗物。前往合同标记的猎场，击败8级的腐牙巢卫及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "green_viper_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "tutorial_wolf_alpha"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 2,
+      "accept_dialogue_text": "这份合同要求击败8级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记青蛇刺客第1处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "green_viper_hunt_1",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "green_viper_hunt_1",
+              "display_name": "青蛇刺客遗物猎场·1",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 100
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_green_viper_body",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "green_viper_hunt_2",
+      "display_name": "青蛇刺客遗物：第2次狩猎",
+      "description": "遗物猎团扣留了青蛇刺客的两件遗物。前往合同标记的猎场，击败11级的腐牙巢卫及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "green_viper_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "green_viper_hunt_1"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 3,
+      "accept_dialogue_text": "这份合同要求击败11级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记青蛇刺客第2处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "green_viper_hunt_2",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "green_viper_hunt_2",
+              "display_name": "青蛇刺客遗物猎场·2",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 200
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_green_viper_feet",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "green_viper_hunt_3",
+      "display_name": "青蛇刺客遗物：第3次狩猎",
+      "description": "遗物猎团扣留了青蛇刺客的两件遗物。前往合同标记的猎场，击败14级的腐牙巢卫及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "green_viper_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "green_viper_hunt_2"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 4,
+      "accept_dialogue_text": "这份合同要求击败14级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记青蛇刺客第3处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "green_viper_hunt_3",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "green_viper_hunt_3",
+              "display_name": "青蛇刺客遗物猎场·3",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 300
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_green_viper_cloak",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "green_viper_hunt_4",
+      "display_name": "青蛇刺客遗物：第4次狩猎",
+      "description": "遗物猎团扣留了青蛇刺客的两件遗物。前往合同标记的猎场，击败17级的腐牙巢卫及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "green_viper_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "green_viper_hunt_3"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败17级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记青蛇刺客第4处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "green_viper_hunt_4",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "green_viper_hunt_4",
+              "display_name": "青蛇刺客遗物猎场·4",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 400
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_green_viper_ring_1",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "green_viper_hunt_5",
+      "display_name": "青蛇刺客遗物：第5次狩猎",
+      "description": "遗物猎团扣留了青蛇刺客的两件遗物。前往合同标记的猎场，击败20级的腐牙巢卫及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "green_viper_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "green_viper_hunt_4"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败20级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记青蛇刺客第5处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "green_viper_hunt_5",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "green_viper_hunt_5",
+              "display_name": "青蛇刺客遗物猎场·5",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 500
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_green_viper_trinket",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "golden_butterfly_hunt_1",
+      "display_name": "金蝶幻术师遗物：第1次狩猎",
+      "description": "遗物猎团扣留了金蝶幻术师的两件遗物。前往合同标记的猎场，击败8级的蜕蛹掠魂者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "golden_butterfly_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "tutorial_wolf_alpha"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 2,
+      "accept_dialogue_text": "这份合同要求击败8级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记金蝶幻术师第1处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "golden_butterfly_hunt_1",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "golden_butterfly_hunt_1",
+              "display_name": "金蝶幻术师遗物猎场·1",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 100
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_golden_butterfly_body",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "golden_butterfly_hunt_2",
+      "display_name": "金蝶幻术师遗物：第2次狩猎",
+      "description": "遗物猎团扣留了金蝶幻术师的两件遗物。前往合同标记的猎场，击败11级的蜕蛹掠魂者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "golden_butterfly_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "golden_butterfly_hunt_1"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 3,
+      "accept_dialogue_text": "这份合同要求击败11级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记金蝶幻术师第2处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "golden_butterfly_hunt_2",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "golden_butterfly_hunt_2",
+              "display_name": "金蝶幻术师遗物猎场·2",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 200
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_golden_butterfly_feet",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "golden_butterfly_hunt_3",
+      "display_name": "金蝶幻术师遗物：第3次狩猎",
+      "description": "遗物猎团扣留了金蝶幻术师的两件遗物。前往合同标记的猎场，击败14级的蜕蛹掠魂者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "golden_butterfly_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "golden_butterfly_hunt_2"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 4,
+      "accept_dialogue_text": "这份合同要求击败14级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记金蝶幻术师第3处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "golden_butterfly_hunt_3",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "golden_butterfly_hunt_3",
+              "display_name": "金蝶幻术师遗物猎场·3",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 300
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_golden_butterfly_cloak",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "golden_butterfly_hunt_4",
+      "display_name": "金蝶幻术师遗物：第4次狩猎",
+      "description": "遗物猎团扣留了金蝶幻术师的两件遗物。前往合同标记的猎场，击败17级的蜕蛹掠魂者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "golden_butterfly_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "golden_butterfly_hunt_3"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败17级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记金蝶幻术师第4处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "golden_butterfly_hunt_4",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "golden_butterfly_hunt_4",
+              "display_name": "金蝶幻术师遗物猎场·4",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 400
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_golden_butterfly_ring_1",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "golden_butterfly_hunt_5",
+      "display_name": "金蝶幻术师遗物：第5次狩猎",
+      "description": "遗物猎团扣留了金蝶幻术师的两件遗物。前往合同标记的猎场，击败20级的蜕蛹掠魂者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "golden_butterfly_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "golden_butterfly_hunt_4"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败20级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记金蝶幻术师第5处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "golden_butterfly_hunt_5",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "golden_butterfly_hunt_5",
+              "display_name": "金蝶幻术师遗物猎场·5",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 500
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_golden_butterfly_trinket",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "amethyst_psychic_hunt_1",
+      "display_name": "紫晶心灵师遗物：第1次狩猎",
+      "description": "遗物猎团扣留了紫晶心灵师的两件遗物。前往合同标记的猎场，击败8级的裂镜心狱者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "amethyst_psychic_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "tutorial_wolf_alpha"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 2,
+      "accept_dialogue_text": "这份合同要求击败8级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记紫晶心灵师第1处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "amethyst_psychic_hunt_1",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "amethyst_psychic_hunt_1",
+              "display_name": "紫晶心灵师遗物猎场·1",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 100
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_amethyst_psychic_body",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "amethyst_psychic_hunt_2",
+      "display_name": "紫晶心灵师遗物：第2次狩猎",
+      "description": "遗物猎团扣留了紫晶心灵师的两件遗物。前往合同标记的猎场，击败11级的裂镜心狱者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "amethyst_psychic_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "amethyst_psychic_hunt_1"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 3,
+      "accept_dialogue_text": "这份合同要求击败11级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记紫晶心灵师第2处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "amethyst_psychic_hunt_2",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "amethyst_psychic_hunt_2",
+              "display_name": "紫晶心灵师遗物猎场·2",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 200
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_amethyst_psychic_feet",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "amethyst_psychic_hunt_3",
+      "display_name": "紫晶心灵师遗物：第3次狩猎",
+      "description": "遗物猎团扣留了紫晶心灵师的两件遗物。前往合同标记的猎场，击败14级的裂镜心狱者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "amethyst_psychic_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "amethyst_psychic_hunt_2"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 4,
+      "accept_dialogue_text": "这份合同要求击败14级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记紫晶心灵师第3处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "amethyst_psychic_hunt_3",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "amethyst_psychic_hunt_3",
+              "display_name": "紫晶心灵师遗物猎场·3",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 300
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_amethyst_psychic_cloak",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "amethyst_psychic_hunt_4",
+      "display_name": "紫晶心灵师遗物：第4次狩猎",
+      "description": "遗物猎团扣留了紫晶心灵师的两件遗物。前往合同标记的猎场，击败17级的裂镜心狱者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "amethyst_psychic_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "amethyst_psychic_hunt_3"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败17级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记紫晶心灵师第4处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "amethyst_psychic_hunt_4",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "amethyst_psychic_hunt_4",
+              "display_name": "紫晶心灵师遗物猎场·4",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 400
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_amethyst_psychic_ring_1",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "amethyst_psychic_hunt_5",
+      "display_name": "紫晶心灵师遗物：第5次狩猎",
+      "description": "遗物猎团扣留了紫晶心灵师的两件遗物。前往合同标记的猎场，击败20级的裂镜心狱者及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "amethyst_psychic_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "amethyst_psychic_hunt_4"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败20级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记紫晶心灵师第5处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "amethyst_psychic_hunt_5",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "amethyst_psychic_hunt_5",
+              "display_name": "紫晶心灵师遗物猎场·5",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 500
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_amethyst_psychic_trinket",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "black_iron_warlock_hunt_1",
+      "display_name": "黑铁咒术师遗物：第1次狩猎",
+      "description": "遗物猎团扣留了黑铁咒术师的两件遗物。前往合同标记的猎场，击败8级的黑炉契约师及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "black_iron_warlock_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "tutorial_wolf_alpha"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 2,
+      "accept_dialogue_text": "这份合同要求击败8级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记黑铁咒术师第1处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "black_iron_warlock_hunt_1",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "black_iron_warlock_hunt_1",
+              "display_name": "黑铁咒术师遗物猎场·1",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 100
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_black_iron_warlock_body",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "black_iron_warlock_hunt_2",
+      "display_name": "黑铁咒术师遗物：第2次狩猎",
+      "description": "遗物猎团扣留了黑铁咒术师的两件遗物。前往合同标记的猎场，击败11级的黑炉契约师及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "black_iron_warlock_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "black_iron_warlock_hunt_1"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 3,
+      "accept_dialogue_text": "这份合同要求击败11级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记黑铁咒术师第2处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "black_iron_warlock_hunt_2",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "black_iron_warlock_hunt_2",
+              "display_name": "黑铁咒术师遗物猎场·2",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 200
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "armor_black_iron_warlock_feet",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "black_iron_warlock_hunt_3",
+      "display_name": "黑铁咒术师遗物：第3次狩猎",
+      "description": "遗物猎团扣留了黑铁咒术师的两件遗物。前往合同标记的猎场，击败14级的黑炉契约师及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "black_iron_warlock_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "black_iron_warlock_hunt_2"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 4,
+      "accept_dialogue_text": "这份合同要求击败14级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记黑铁咒术师第3处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "black_iron_warlock_hunt_3",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "black_iron_warlock_hunt_3",
+              "display_name": "黑铁咒术师遗物猎场·3",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 300
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_black_iron_warlock_cloak",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "black_iron_warlock_hunt_4",
+      "display_name": "黑铁咒术师遗物：第4次狩猎",
+      "description": "遗物猎团扣留了黑铁咒术师的两件遗物。前往合同标记的猎场，击败17级的黑炉契约师及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "black_iron_warlock_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "black_iron_warlock_hunt_3"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败17级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记黑铁咒术师第4处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "black_iron_warlock_hunt_4",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "black_iron_warlock_hunt_4",
+              "display_name": "黑铁咒术师遗物猎场·4",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 400
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_black_iron_warlock_ring_1",
+            "quantity": 1
+          }
+        }
+      ]
+    },
+    {
+      "quest_id": "black_iron_warlock_hunt_5",
+      "display_name": "黑铁咒术师遗物：第5次狩猎",
+      "description": "遗物猎团扣留了黑铁咒术师的两件遗物。前往合同标记的猎场，击败20级的黑炉契约师及其刀盾卫、咒术卫。目标掉落一件遗物；返回合同板领取另一件。胜利后请确认战利品，再返回交付。",
+      "provider_kind": "service_contract_board",
+      "provider_interaction_id": "service_contract_board",
+      "listing_channels": [
+        "contract_board"
+      ],
+      "listing_world_ids": [
+        "small",
+        "medium",
+        "giant"
+      ],
+      "listing_settlement_ids": [
+        "template_town",
+        "template_city",
+        "template_capital",
+        "template_world_stronghold",
+        "template_metropolis"
+      ],
+      "tags": [
+        "main_world",
+        "set_relic_hunt",
+        "black_iron_warlock_set"
+      ],
+      "accept_requirements": [
+        {
+          "kind": "quest_completed",
+          "payload": {
+            "quest_id": "black_iron_warlock_hunt_4"
+          }
+        }
+      ],
+      "is_repeatable": false,
+      "failure_policy": "restartable",
+      "danger_tier_override": 5,
+      "accept_dialogue_text": "这份合同要求击败20级遗物猎团。猎场已定位，装备只来自狩猎战利品与合同交付。",
+      "accept_feedback_success": "已标记黑铁咒术师第5处猎场。",
+      "accept_feedback_failure": "请先完成并领取前一份合同。",
+      "accept_confirmation_text": "",
+      "objectives": [
+        {
+          "objective_id": "clear_relic_hunt",
+          "kind": "encounter_success",
+          "payload": {
+            "target_id": "black_iron_warlock_hunt_5",
+            "target_value": 1,
+            "encounter": {
+              "profile_id": "black_iron_warlock_hunt_5",
+              "display_name": "黑铁咒术师遗物猎场·5",
+              "growth_stage": 0
+            }
+          }
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "gold",
+          "payload": {
+            "amount": 500
+          }
+        },
+        {
+          "kind": "item",
+          "payload": {
+            "item_id": "acc_black_iron_warlock_trinket",
+            "quantity": 1
+          }
+        }
+      ]
+    }
+  ]
+}

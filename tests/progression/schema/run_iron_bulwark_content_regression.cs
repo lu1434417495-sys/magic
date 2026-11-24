@@ -156,8 +156,8 @@ public partial class run_iron_bulwark_content_regression : LifecycleTestSceneTre
             "重靴应免疫全部敌方强制位移与倒地。");
 
         EquipmentAbilityBindingDefinition cloak = RequireBinding(bindings, "iron_bulwark_cloak_defense");
-        EquipmentAdjacentArmorClassDefenseDefinition encirclement = cloak?.DefenseProfiles.OfType<EquipmentAdjacentArmorClassDefenseDefinition>().SingleOrDefault();
-        EquipmentCoverInterceptionDefenseDefinition cover = cloak?.DefenseProfiles.OfType<EquipmentCoverInterceptionDefenseDefinition>().SingleOrDefault();
+        EquipmentAdjacentArmorClassDefenseDefinition encirclement = cloak?.GetProfiles<EquipmentDefenseProfileDefinition>().OfType<EquipmentAdjacentArmorClassDefenseDefinition>().SingleOrDefault();
+        EquipmentCoverInterceptionDefenseDefinition cover = cloak?.GetProfiles<EquipmentDefenseProfileDefinition>().OfType<EquipmentCoverInterceptionDefenseDefinition>().SingleOrDefault();
         _test.True(encirclement != null && encirclement.TeamFilter == EquipmentDefenseTeamFilterKind.Enemy
             && encirclement.MinUnitCount == 2 && encirclement.MaxUnitCount == 3 && encirclement.MaximumBonus == 3,
             "斗篷应在相邻敌人达到2名后按敌人数提供至多AC+3。");
@@ -175,8 +175,8 @@ public partial class run_iron_bulwark_content_regression : LifecycleTestSceneTre
             "项链恢复骰应为2D10。");
 
         EquipmentAbilityBindingDefinition ring1 = RequireBinding(bindings, "iron_bulwark_ring_1_stand_and_wall");
-        EquipmentStationaryDefenseDefinition stationary = ring1?.DefenseProfiles.OfType<EquipmentStationaryDefenseDefinition>().SingleOrDefault();
-        EquipmentTemporaryAllyDefenseDefinition wall = ring1?.DefenseProfiles.OfType<EquipmentTemporaryAllyDefenseDefinition>().SingleOrDefault();
+        EquipmentStationaryDefenseDefinition stationary = ring1?.GetProfiles<EquipmentDefenseProfileDefinition>().OfType<EquipmentStationaryDefenseDefinition>().SingleOrDefault();
+        EquipmentTemporaryAllyDefenseDefinition wall = ring1?.GetProfiles<EquipmentDefenseProfileDefinition>().OfType<EquipmentTemporaryAllyDefenseDefinition>().SingleOrDefault();
         _test.True(stationary != null && stationary.ArmorClassBonus == 1 && !stationary.ForcedMoveImmune && !stationary.ProneImmune,
             "坚守戒指的驻足效果应只提供AC+1。");
         _test.True(wall != null && wall.Radius == 3 && wall.DurationTu == 300 && wall.ArmorClassBonus == 1
@@ -232,7 +232,7 @@ public partial class run_iron_bulwark_content_regression : LifecycleTestSceneTre
         where T : EquipmentDefenseProfileDefinition
     {
         EquipmentAbilityBindingDefinition binding = RequireBinding(bindings, bindingId);
-        T profile = binding?.DefenseProfiles.OfType<T>().SingleOrDefault();
+        T profile = binding?.GetProfiles<EquipmentDefenseProfileDefinition>().OfType<T>().SingleOrDefault();
         _test.True(profile != null, $"{bindingId} 应投影 {typeof(T).Name}。");
         return profile;
     }
@@ -261,7 +261,7 @@ public partial class run_iron_bulwark_content_regression : LifecycleTestSceneTre
 
     private void AssertExploration(EquipmentAbilityBindingDefinition binding, StringName checkKind, int bonus, StringName group)
     {
-        _test.True(binding?.ExplorationModifiers.Any(modifier => modifier.CheckKind == checkKind
+        _test.True(binding?.GetProfiles<EquipmentExplorationModifierDefinition>().Any(modifier => modifier.CheckKind == checkKind
             && modifier.Bonus == bonus && modifier.ReplacementGroupId == group) == true,
             $"{binding?.BindingId} 应提供 {checkKind}+{bonus} 并使用替换组 {group}。");
     }

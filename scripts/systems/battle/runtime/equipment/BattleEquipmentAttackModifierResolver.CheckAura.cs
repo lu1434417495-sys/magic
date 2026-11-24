@@ -91,7 +91,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
     )
     {
         var result = new List<BattleEquipmentCheckAuraBonus>();
-        if (_owner == null || state == null || attacker?.IsAlive() != true)
+        if (_collectActiveBindings == null || state == null || attacker?.IsAlive() != true)
             return result;
         foreach (StringName sourceId in state.GetUnitIdsTyped(sorted: true))
         {
@@ -102,8 +102,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
                 continue;
             }
             foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active
-                in _owner.CollectActiveBindings(source))
-            foreach (EquipmentCheckAuraDefinition aura in active.Binding.CheckAuras)
+                in _collectActiveBindings(source))
+            foreach (EquipmentCheckAuraDefinition aura in active.Binding.GetProfiles<EquipmentCheckAuraDefinition>())
             {
                 if (aura.HostileAttackPenalty <= 0
                     || (aura.HostileCreatureTags.Count > 0
@@ -135,7 +135,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
     {
         var candidates = new List<BattleEquipmentCheckAuraBonus>();
         BattleState state = context?.battle_state;
-        if (_owner == null || state == null || target?.IsAlive() != true)
+        if (_collectActiveBindings == null || state == null || target?.IsAlive() != true)
             return 0;
         foreach (StringName sourceId in state.GetUnitIdsTyped(sorted: true))
         {
@@ -145,8 +145,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
             {
                 continue;
             }
-            foreach (var active in _owner.CollectActiveBindings(source))
-            foreach (var aura in active.Binding.CheckAuras)
+            foreach (var active in _collectActiveBindings(source))
+            foreach (var aura in active.Binding.GetProfiles<EquipmentCheckAuraDefinition>())
             {
                 if (aura.HostileArmorClassPenalty <= 0
                     || (aura.HostileCreatureTags.Count > 0
@@ -180,13 +180,13 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
         BattleUnitState beneficiary, BattleUnitState opponent, StringName conditionTag, CheckAuraBenefit benefit)
     {
         var result = new List<BattleEquipmentCheckAuraBonus>();
-        if (_owner == null || state == null || beneficiary?.IsAlive() != true) return result;
+        if (_collectActiveBindings == null || state == null || beneficiary?.IsAlive() != true) return result;
         foreach (StringName sourceId in state.GetUnitIdsTyped(sorted: true))
         {
             if (!state.TryGetUnitTyped(sourceId, out BattleUnitState source) || source?.IsAlive() != true
                 || !BattleTargetTeamRules.IsUnitValidForFilter(source, beneficiary, "ally")) continue;
-            foreach (var active in _owner.CollectActiveBindings(source))
-            foreach (var aura in active.Binding.CheckAuras)
+            foreach (var active in _collectActiveBindings(source))
+            foreach (var aura in active.Binding.GetProfiles<EquipmentCheckAuraDefinition>())
             {
                 int bonus = benefit switch
                 {
@@ -226,7 +226,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
         EquipmentCheckAuraDefinition aura
     )
     {
-        return BattleEquipmentCheckAuraRules.CoversTarget(state, _owner.GetBattleGridService(), source, target, aura);
+        return BattleEquipmentCheckAuraRules.CoversTarget(state, _gridService, source, target, aura);
     }
 
     private static bool MatchesCreatureType(BattleUnitState unit, IReadOnlyList<StringName> tags)

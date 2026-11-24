@@ -59,7 +59,7 @@ public partial class run_highland_eagle_mark_schema_regression : LifecycleTestSc
                         "Invalid lifetime policy fails in the typed hunt validator.");
                 else
                 {
-                    var definition = registry.GetBindingDefinitionsTyped()["binding.hunt"].HuntProfiles.Single();
+                    var definition = registry.GetBindingDefinitionsTyped()["binding.hunt"].GetProfiles<EquipmentHuntProfileDefinition>().Single();
                     _test.Eq(definition.RetargetPolicy, entry.Item1 == "preserve_mark_expiry"
                         ? EquipmentHuntRetargetPolicyKind.PreserveMarkExpiry : EquipmentHuntRetargetPolicyKind.NextNormalAction,
                         "Immutable projection retains the typed policy.");

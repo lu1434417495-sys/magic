@@ -113,7 +113,7 @@ public partial class run_command_start_equipment_damage_regression : LifecycleTe
     {
         using var f = new Fixture();
         var resolver = new BattleEquipmentStatusActionResolver();
-        resolver.Setup(f.Runtime, f.Runtime.GetEquipmentAbilityRuntimeService(), null, null);
+        resolver.Setup(f.Resolver, null, null, null, null);
         var binding = new EquipmentAbilityBindingDefinition { BindingId = "test.preview_status" };
         var action = new EquipmentAbilityActionDefinition { ActionId = "inject", Kind = EquipmentAbilityActionKind.ApplyStatus };
         var payload = new ApplyStatusActionPayloadDefinition

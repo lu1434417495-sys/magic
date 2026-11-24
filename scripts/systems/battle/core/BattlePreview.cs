@@ -50,6 +50,7 @@ public partial class BattlePreview
     private BattleRangedWeaponReactionPreviewData _rangedWeaponReactionPreview;
     private BattleChainDamagePreviewData _chainDamagePreview;
     private BattleEquipmentRangedDamagePreview _equipmentRangedDamagePreview;
+    private BattleSkillExpectedOutcomePreview _expectedOutcome;
 
     public bool allowed { get; set; } = false;
     public ReadOnlyCollection<string> log_lines => _logLinesView;
@@ -125,6 +126,7 @@ public partial class BattlePreview
         _chainDamagePreview;
     internal BattleEquipmentRangedDamagePreview EquipmentRangedDamagePreviewTyped =>
         _equipmentRangedDamagePreview?.Clone();
+    internal BattleSkillExpectedOutcomePreview ExpectedOutcomeTyped => _expectedOutcome;
 
     public BattlePreview()
     {
@@ -339,6 +341,16 @@ public partial class BattlePreview
     internal void SetEquipmentRangedDamagePreview(BattleEquipmentRangedDamagePreview value)
     {
         _equipmentRangedDamagePreview = value?.Clone();
+    }
+
+    internal void SetExpectedOutcome(BattleSkillExpectedOutcomePreview value)
+    {
+        _expectedOutcome = value;
+    }
+
+    internal void ClearExpectedOutcome()
+    {
+        _expectedOutcome = null;
     }
 
     internal void ClearDamagePreview()

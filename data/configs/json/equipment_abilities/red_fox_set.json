@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "red_fox_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.red_fox",
+      "schema_version": 1,
+      "load_order": 300,
+      "bindings": [
+        {
+          "binding_id": "binding.gear_set.red_fox.2.bonus",
+          "trait_id": "gear_set.red_fox.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "shadow.set2.stealth",
+              "kind": "ability_check_bonus",
+              "check_kind": "stealth",
+              "bonus": 2,
+              "replacement_group_id": "red_fox_stealth_bonus"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.red_fox.3.bonus",
+          "trait_id": "gear_set.red_fox.3.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "usage_owner_kind": "gear_set_battle",
+              "granted_action_id": "grant.equipment_red_fox_step",
+              "granted_kind": "skill",
+              "skill_id": "equipment_red_fox_step",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "red_fox_equipment_red_fox_step",
+              "display_category": "equipment",
+              "display_priority": 150
+            }
+          ],
+          "stealth_profiles": [
+            {
+              "profile_id": "red_fox.set3.step",
+              "skill_id": "equipment_red_fox_step",
+              "operation": "none",
+              "require_observed_landing": true,
+              "preserve_concealment": true,
+              "once_per_accepted_action": true,
+              "usage_group_id": "red_fox_step_action"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.red_fox.6.bonus",
+          "trait_id": "gear_set.red_fox.6.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.shadow.set6.ambush",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 200,
+              "actions": [
+                {
+                  "action_id": "action.shadow.set6.ambush_damage",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6
+                        }
+                      ]
+                    },
+                    "damage_type": "physical_pierce",
+                    "damage_type_mode": "explicit",
+                    "melee_only": true,
+                    "replacement_group_id": "red_fox_ambush",
+                    "replacement_priority": 200,
+                    "damage_tags": [
+                      "physical_pierce"
+                    ],
+                    "ambush": {
+                      "allow_rear": true,
+                      "once_per_accepted_action": true,
+                      "agility_modifier_multiplier": 0,
+                      "level_dice_steps": [
+                        {
+                          "min_character_level": 1,
+                          "dice_count": 1
+                        }
+                      ],
+                      "require_unseen": true,
+                      "require_ordinary_command": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.red_fox.10.bonus",
+          "trait_id": "gear_set.red_fox.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "usage_owner_kind": "gear_set_battle",
+              "granted_action_id": "grant.equipment_red_fox_veil",
+              "granted_kind": "skill",
+              "skill_id": "equipment_red_fox_veil",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "red_fox_equipment_red_fox_veil",
+              "display_category": "equipment",
+              "display_priority": 150
+            }
+          ],
+          "stealth_profiles": [
+            {
+              "profile_id": "red_fox.set10.veil",
+              "skill_id": "equipment_red_fox_veil",
+              "operation": "invisibility",
+              "duration_tu": 60,
+              "effect_group_id": "red_fox_veil",
+              "preserve_concealment": true,
+              "block_while_effect_active": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

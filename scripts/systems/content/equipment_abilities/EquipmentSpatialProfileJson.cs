@@ -10,9 +10,9 @@ internal sealed class EquipmentSpatialProfileJsonDto
     [JsonPropertyName("profile_id")] public string ProfileId { get; init; } = "";
     [JsonPropertyName("group_id")] public string GroupId { get; init; } = "";
     [JsonPropertyName("kind")] public string Kind { get; init; } = "";
-    [JsonPropertyName("activation_skill_id")] public string ActivationSkillId { get; init; } = "";
-    [JsonPropertyName("end_skill_id")] public string EndSkillId { get; init; } = "";
-    [JsonPropertyName("status_id")] public string StatusId { get; init; } = "";
+    [JsonPropertyName("activation_skill_id")] public string ActivationSkillId { get; set; } = "";
+    [JsonPropertyName("end_skill_id")] public string EndSkillId { get; set; } = "";
+    [JsonPropertyName("status_id")] public string StatusId { get; set; } = "";
     [JsonPropertyName("duration_tu")] public int DurationTu { get; init; }
     [JsonPropertyName("cooldown_tu")] public int CooldownTu { get; init; }
     [JsonPropertyName("radius")] public int Radius { get; init; }

@@ -253,7 +253,11 @@
           "type": "string"
         },
         "failure_policy": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "restartable",
+            "terminal"
+          ]
         },
         "is_repeatable": {
           "type": "boolean"
@@ -261,7 +265,12 @@
         "listing_channels": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "bounty_registry",
+              "contract_board",
+              "npc_offer"
+            ]
           }
         },
         "listing_settlement_ids": {
@@ -286,7 +295,12 @@
           "type": "string"
         },
         "provider_kind": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "npc",
+            "service_bounty_registry",
+            "service_contract_board"
+          ]
         },
         "quest_id": {
           "type": "string"
@@ -368,7 +382,11 @@
           "type": "string"
         },
         "failure_policy": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "restartable",
+            "terminal"
+          ]
         },
         "is_repeatable": {
           "type": "boolean"
@@ -376,7 +394,12 @@
         "listing_channels": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "bounty_registry",
+              "contract_board",
+              "npc_offer"
+            ]
           }
         },
         "listing_settlement_ids": {
@@ -401,7 +424,12 @@
           "type": "string"
         },
         "provider_kind": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "npc",
+            "service_bounty_registry",
+            "service_contract_board"
+          ]
         },
         "quest_id": {
           "type": "string"
@@ -457,7 +485,11 @@
           "type": "string"
         },
         "failure_policy": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "restartable",
+            "terminal"
+          ]
         },
         "is_repeatable": {
           "type": "boolean"
@@ -465,7 +497,12 @@
         "listing_channels": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "bounty_registry",
+              "contract_board",
+              "npc_offer"
+            ]
           }
         },
         "listing_settlement_ids": {
@@ -490,7 +527,12 @@
           "type": "string"
         },
         "provider_kind": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "npc",
+            "service_bounty_registry",
+            "service_contract_board"
+          ]
         },
         "quest_id": {
           "type": "string"

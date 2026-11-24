@@ -232,9 +232,10 @@ public class PartyEquipmentService
             return Array.Empty<AttributeModifierDefinition>();
         foreach (var esId in equipmentState.GetEntrySlotIdsTyped())
         {
-            var itemId = equipmentState.GetEquippedItemId(esId);
+            EquipmentEntryState entry = equipmentState.GetEntry(esId);
+            var itemId = entry?.item_id ?? new StringName("");
             var id = GetItemDef(itemId);
-            if (id == null || !id.IsEquipment())
+            if (!EquipmentRules.IsActiveEquipmentEntry(esId, equipmentState, entry, id))
                 continue;
             foreach (AttributeModifierDefinition definition in id.GetAttributeModifiersTyped())
                 if (definition != null)

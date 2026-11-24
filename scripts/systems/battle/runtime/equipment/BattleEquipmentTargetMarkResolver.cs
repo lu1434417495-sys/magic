@@ -4,34 +4,83 @@ using Godot;
 
 internal sealed class BattleEquipmentTargetMarkResolver
 {
-    private BattleRuntimeModule _runtime;
-    private BattleEquipmentAbilityRuntimeService _owner;
+    internal delegate bool RollGatePasses(
+        EquipmentRollGateDefinition rollGate,
+        StringName bindingId,
+        StringName reactionId,
+        StringName actionId,
+        int forcedRollValue,
+        BattleEquipmentAbilityAfterHitResult result
+    );
+
+    internal delegate bool CooldownPasses(
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
+        EquipmentAbilityBindingDefinition binding,
+        EquipmentAbilityReactionDefinition reaction,
+        EquipmentAbilityActionDefinition action,
+        BattleUnitState sourceUnit,
+        int currentTu
+    );
+
+    internal delegate void CommitCooldown(
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
+        EquipmentAbilityBindingDefinition binding,
+        EquipmentAbilityReactionDefinition reaction,
+        EquipmentAbilityActionDefinition action,
+        BattleUnitState sourceUnit,
+        int currentTu
+    );
+
     private BattleEquipmentAbilityConditionEvaluator _conditionEvaluator;
     private BattleEquipmentSkillTriggerActionResolver _skillTriggerActionResolver;
     private BattleEquipmentAbilityStateResolver _abilityStateResolver;
+    private Func<StringName, EquipmentAbilityBindingDefinition> _getBindingDefinition;
+    private Func<BattleUnitState, IEnumerable<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>>
+        _collectActiveBindings;
+    private Func<StringName, BattleUnitState, BattleUnitState, BattleUnitState> _resolveSubject;
+    private RollGatePasses _rollGatePasses;
+    private CooldownPasses _cooldownPasses;
+    private CommitCooldown _commitCooldown;
+    private Action<BattleUnitState, IReadOnlyList<StringName>> _markAppliedStatusesForTurnTiming;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
-        BattleEquipmentAbilityRuntimeService owner,
         BattleEquipmentAbilityConditionEvaluator conditionEvaluator,
         BattleEquipmentSkillTriggerActionResolver skillTriggerActionResolver,
-        BattleEquipmentAbilityStateResolver abilityStateResolver
+        BattleEquipmentAbilityStateResolver abilityStateResolver,
+        Func<StringName, EquipmentAbilityBindingDefinition> getBindingDefinition,
+        Func<BattleUnitState, IEnumerable<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>>
+            collectActiveBindings,
+        Func<StringName, BattleUnitState, BattleUnitState, BattleUnitState> resolveSubject,
+        RollGatePasses rollGatePasses,
+        CooldownPasses cooldownPasses,
+        CommitCooldown commitCooldown,
+        Action<BattleUnitState, IReadOnlyList<StringName>> markAppliedStatusesForTurnTiming
     )
     {
-        _runtime = runtime;
-        _owner = owner;
         _conditionEvaluator = conditionEvaluator;
         _skillTriggerActionResolver = skillTriggerActionResolver;
         _abilityStateResolver = abilityStateResolver;
+        _getBindingDefinition = getBindingDefinition;
+        _collectActiveBindings = collectActiveBindings;
+        _resolveSubject = resolveSubject;
+        _rollGatePasses = rollGatePasses;
+        _cooldownPasses = cooldownPasses;
+        _commitCooldown = commitCooldown;
+        _markAppliedStatusesForTurnTiming = markAppliedStatusesForTurnTiming;
     }
 
     internal void DisposeRuntime()
     {
-        _runtime = null;
-        _owner = null;
         _conditionEvaluator = null;
         _skillTriggerActionResolver = null;
         _abilityStateResolver = null;
+        _getBindingDefinition = null;
+        _collectActiveBindings = null;
+        _resolveSubject = null;
+        _rollGatePasses = null;
+        _cooldownPasses = null;
+        _commitCooldown = null;
+        _markAppliedStatusesForTurnTiming = null;
     }
 
     internal bool ResolveMarkTargetAction(
@@ -62,8 +111,8 @@ internal sealed class BattleEquipmentTargetMarkResolver
         BattleEventBatch batch
     )
     {
-        BattleState battleState = contextBattleState ?? _runtime?.GetState();
-        BattleUnitState targetUnit = BattleEquipmentAbilityRuntimeService.ResolveSubject(
+        BattleState battleState = contextBattleState;
+        BattleUnitState targetUnit = _resolveSubject?.Invoke(
             payload?.TargetSelector ?? "",
             sourceUnit,
             contextTargetUnit
@@ -158,9 +207,9 @@ internal sealed class BattleEquipmentTargetMarkResolver
         {
             return false;
         }
-        _runtime?.MarkAppliedStatusesForTurnTiming(
+        _markAppliedStatusesForTurnTiming?.Invoke(
             targetUnit,
-            new Godot.Collections.Array<StringName> { payload.MirrorStatusId }
+            new[] { payload.MirrorStatusId }
         );
         return true;
     }
@@ -284,6 +333,80 @@ internal sealed class BattleEquipmentTargetMarkResolver
         return null;
     }
 
+    internal BattleUnitState ResolveActionTarget(
+        StringName targetSelector,
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
+        EquipmentAbilityBindingDefinition fallbackBinding,
+        StringName markBindingId,
+        StringName markStateKey,
+        BattleState battleState
+    )
+    {
+        StringName selector = ProgressionDataUtils.to_string_name(targetSelector);
+        if (selector == "marked_target" || selector == "equipment_target_mark")
+        {
+            return ResolveMarkedTarget(
+                sourceUnit,
+                activeBinding,
+                fallbackBinding,
+                markBindingId,
+                markStateKey,
+                battleState
+            );
+        }
+        return _resolveSubject?.Invoke(selector, sourceUnit, targetUnit);
+    }
+
+    internal bool RemoveTargetMarkForClearStatus(
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
+        EquipmentAbilityBindingDefinition binding,
+        ClearStatusActionPayloadDefinition payload,
+        BattleUnitState sourceUnit,
+        BattleUnitState resolvedTarget,
+        BattleState state,
+        out bool mirrorHandledByMarkRemoval
+    )
+    {
+        mirrorHandledByMarkRemoval = false;
+        if (payload?.ClearTargetMark != true || sourceUnit == null || state == null)
+            return false;
+        EquipmentAbilityBindingDefinition markBinding = _abilityStateResolver.ResolveStateBinding(
+            activeBinding,
+            binding,
+            payload.MarkBindingId
+        );
+        if (
+            markBinding == null
+            || payload.MarkStateKey == ""
+            || !state.TryGetEquipmentTargetMark(
+                sourceUnit.unit_id,
+                activeBinding.Source?.SourceEquipmentInstanceId ?? "",
+                markBinding.BindingId,
+                payload.MarkStateKey,
+                out BattleEquipmentTargetMarkState removedMark
+            )
+            || !state.RemoveEquipmentTargetMark(
+                sourceUnit.unit_id,
+                activeBinding.Source?.SourceEquipmentInstanceId ?? "",
+                markBinding.BindingId,
+                payload.MarkStateKey
+            )
+        )
+        {
+            return false;
+        }
+
+        mirrorHandledByMarkRemoval = TargetMarkMirrorsStatus(
+            markBinding,
+            removedMark.StateKey,
+            payload.StatusId
+        );
+        ReconcileTargetMarkStatusesAfterRemoval(state, resolvedTarget, removedMark, markBinding);
+        return true;
+    }
+
     internal BattleUnitState ResolveMarkedTarget(
         BattleUnitState sourceUnit,
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
@@ -295,7 +418,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
     {
         if (sourceUnit == null)
             return null;
-        BattleState state = battleState ?? _runtime?.GetState();
+        BattleState state = battleState;
         if (state == null)
             return null;
         EquipmentAbilityBindingDefinition markBinding = _abilityStateResolver.ResolveStateBinding(
@@ -323,7 +446,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
         EquipmentAbilityFactQueryDefinition query,
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
-        EquipmentAbilityFactContext factContext,
+        BattleState state,
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         out BattleEquipmentTargetMarkState mark
     )
@@ -331,7 +454,6 @@ internal sealed class BattleEquipmentTargetMarkResolver
         mark = null;
         if (query == null || sourceUnit == null)
             return false;
-        BattleState state = factContext.BattleState ?? _runtime?.GetState();
         if (state == null)
             return false;
         EquipmentAbilityBindingDefinition stateBinding = _abilityStateResolver.ResolveStateBinding(
@@ -361,12 +483,12 @@ internal sealed class BattleEquipmentTargetMarkResolver
     }
 
     internal bool AdvanceTargetMarkDurations(
+        BattleState state,
         BattleUnitState targetUnit,
         int elapsedTu,
         BattleEventBatch batch = null
     )
     {
-        BattleState state = _runtime?.GetState();
         if (state == null || targetUnit == null || elapsedTu <= 0)
             return false;
 
@@ -414,12 +536,12 @@ internal sealed class BattleEquipmentTargetMarkResolver
     }
 
     internal bool ResolveTargetMarkExpired(
+        BattleState state,
         BattleUnitState targetUnit,
         BattleStatusEffectState expiredStatus,
         BattleEventBatch batch = null
     )
     {
-        BattleState state = _runtime?.GetState();
         if (state == null || targetUnit == null || expiredStatus == null)
             return false;
         bool changed = false;
@@ -463,7 +585,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
                 Batch = batch,
                 Mark = mark,
             };
-            foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(sourceUnit))
+            foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(sourceUnit))
             {
                 if (
                     activeBinding.Source?.SourceEquipmentInstanceId
@@ -486,7 +608,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
                             EquipmentAbilityFactContext.FromTargetMarkExpired(context),
                             activeBinding
                         )
-                        || !_owner.RollGatePasses(
+                        || !_rollGatePasses(
                             reaction.RollGate,
                             binding.BindingId,
                             reaction.ReactionId,
@@ -537,7 +659,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
         {
             if (
                 action == null
-                || !_owner.ReactionActionCooldownPasses(
+                || !_cooldownPasses(
                     activeBinding,
                     binding,
                     reaction,
@@ -552,7 +674,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
                     EquipmentAbilityFactContext.FromTargetMarkExpired(context),
                     activeBinding
                 )
-                || !_owner.RollGatePasses(
+                || !_rollGatePasses(
                     action.RollGate,
                     binding.BindingId,
                     reaction.ReactionId,
@@ -564,7 +686,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
             {
                 continue;
             }
-            _owner.CommitReactionActionCooldown(
+            _commitCooldown(
                 activeBinding,
                 binding,
                 reaction,
@@ -578,7 +700,6 @@ internal sealed class BattleEquipmentTargetMarkResolver
             )
             {
                 _skillTriggerActionResolver.ResolveTriggerSkillAction(
-                    activeBinding,
                     binding,
                     action,
                     triggerSkillPayload,
@@ -700,27 +821,6 @@ internal sealed class BattleEquipmentTargetMarkResolver
         return changedUnitIds;
     }
 
-    internal IReadOnlyList<StringName> RefreshEquipmentProjectionAfterDurabilityDestruction(
-        BattleUnitState targetUnit,
-        BattleEventBatch batch = null
-    )
-    {
-        if (
-            targetUnit == null
-            || _runtime?._unit_factory == null
-        )
-        {
-            return Array.Empty<StringName>();
-        }
-
-        IReadOnlyList<StringName> changedUnitIds =
-            _runtime._unit_factory.RefreshEquipmentProjection(targetUnit);
-        batch?.AddChangedUnitId(targetUnit.unit_id);
-        foreach (StringName changedUnitId in changedUnitIds)
-            batch?.AddChangedUnitId(changedUnitId);
-        return changedUnitIds;
-    }
-
     internal bool ClearStaleEquipmentTargetMarkIfNeeded(
         BattleState state,
         EquipmentAbilityBindingDefinition binding,
@@ -780,12 +880,7 @@ internal sealed class BattleEquipmentTargetMarkResolver
     {
         if (mark == null || mark.BindingId == "")
             return null;
-        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingIndex =
-            _runtime?.GetEquipmentAbilityBindingIndexTyped();
-        return bindingIndex != null
-            && bindingIndex.TryGetValue(mark.BindingId, out EquipmentAbilityBindingDefinition binding)
-            ? binding
-            : null;
+        return _getBindingDefinition?.Invoke(mark.BindingId);
     }
 
     private static bool IsLivingUnit(BattleUnitState unit) =>

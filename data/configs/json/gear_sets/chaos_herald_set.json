@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "chaos_herald_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "chaos_herald_set",
+      "display_name": "混沌使者",
+      "description": "十件世界唯一装备；2/4/7/10件累计，满套需徽章，主角最高单职业rank12起可获取。",
+      "minimum_main_character_highest_profession_rank": 12,
+      "member_item_ids": [
+        "armor_chaos_herald_head",
+        "armor_chaos_herald_body",
+        "armor_chaos_herald_hands",
+        "armor_chaos_herald_feet",
+        "acc_chaos_herald_cloak",
+        "acc_chaos_herald_necklace",
+        "acc_chaos_herald_ring_1",
+        "acc_chaos_herald_ring_2",
+        "acc_chaos_herald_trinket",
+        "acc_chaos_herald_badge"
+      ],
+      "usage_anchor_item_id": "acc_chaos_herald_badge",
+      "thresholds": [
+        {
+          "threshold_id": "chaos_herald_2",
+          "required_piece_count": 2,
+          "display_name": "共鸣",
+          "description": "法力上限+10。",
+          "granted_trait_ids": [
+            "gear_set.chaos_herald.2.bonus"
+          ],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "mp_max",
+              "mode": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "threshold_id": "chaos_herald_4",
+          "required_piece_count": 4,
+          "display_name": "混沌弹",
+          "description": "1 AP每战1次，4格单敌2D6火焰；敏捷豁免成功半伤。",
+          "granted_trait_ids": [
+            "gear_set.chaos_herald.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "chaos_herald_7",
+          "required_piece_count": 7,
+          "display_name": "无序火印",
+          "description": "含火焰伤害的普通非装备法术动态豁免DC+1。",
+          "granted_trait_ids": [
+            "gear_set.chaos_herald.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "chaos_herald_10",
+          "required_piece_count": 10,
+          "display_name": "混沌爆发",
+          "description": "2 AP每日1次，6格单敌3D8闪电；体质豁免成功半伤，失败等概率目眩、失衡或感电，持续最多60 TU。",
+          "granted_trait_ids": [
+            "gear_set.chaos_herald.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_chaos_herald_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

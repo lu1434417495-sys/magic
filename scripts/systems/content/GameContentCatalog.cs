@@ -33,6 +33,7 @@ public sealed class GameContentCatalog
     private IReadOnlyDictionary<StringName, BarrierProfileDefinition> _barrierProfileDefinitions;
     private IReadOnlyDictionary<StringName, ItemDefinition> _itemDefinitions;
     private IReadOnlyDictionary<StringName, GearSetDefinition> _gearSetDefinitions;
+    private IReadOnlyList<StringName> _worldUniqueGearSetIds;
     private IReadOnlyDictionary<StringName, RecipeDefinition> _recipeDefinitions;
     private IReadOnlyDictionary<StringName, WorldPresetDefinition> _worldPresets;
     private IReadOnlyDictionary<StringName, WorldGenerationDefinition> _worldGenerations;
@@ -90,6 +91,7 @@ public sealed class GameContentCatalog
         _barrierProfileDefinitions = snapshot.BarrierProfiles;
         _itemDefinitions = snapshot.Items;
         _gearSetDefinitions = snapshot.GearSets;
+        _worldUniqueGearSetIds = snapshot.WorldUniqueGearSetIds;
         _recipeDefinitions = snapshot.Recipes;
         _worldPresets = snapshot.WorldPresets;
         _worldGenerations = snapshot.WorldGenerations;
@@ -120,6 +122,7 @@ public sealed class GameContentCatalog
         _barrierProfileDefinitions = EmptyTyped<BarrierProfileDefinition>();
         _itemDefinitions = EmptyTyped<ItemDefinition>();
         _gearSetDefinitions = EmptyTyped<GearSetDefinition>();
+        _worldUniqueGearSetIds = Array.Empty<StringName>();
         _recipeDefinitions = EmptyTyped<RecipeDefinition>();
         _worldPresets = EmptyTyped<WorldPresetDefinition>();
         _worldGenerations = EmptyTyped<WorldGenerationDefinition>();
@@ -206,6 +209,9 @@ public sealed class GameContentCatalog
 
     public IReadOnlyDictionary<StringName, GearSetDefinition> GetGearSetDefinitionsTyped() =>
         _gearSetDefinitions;
+
+    internal IReadOnlyList<StringName> GetWorldUniqueGearSetIdsTyped() =>
+        _worldUniqueGearSetIds;
 
     public IReadOnlyDictionary<StringName, RecipeDefinition> GetRecipeDefsTyped() =>
         _recipeDefinitions;

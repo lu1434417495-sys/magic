@@ -8,41 +8,23 @@
       "pack_id": "equipment.highland_eagle_set",
       "schema_version": 1,
       "load_order": 110,
-      "dependencies": [],
       "bindings": [
         {
           "binding_id": "highland_eagle_head",
           "trait_id": "equipment.highland_eagle.head",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "eagle.highland_eagle_head.perception",
               "kind": "ability_check_bonus",
               "check_kind": "perception",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             }
           ]
         },
@@ -50,35 +32,18 @@
           "binding_id": "highland_eagle_hands",
           "trait_id": "equipment.highland_eagle.hands",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "eagle.highland_eagle_hands.athletics",
               "kind": "ability_check_bonus",
               "check_kind": "athletics",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             }
           ],
           "ranged_modifiers": [
@@ -93,35 +58,18 @@
           "binding_id": "highland_eagle_necklace",
           "trait_id": "equipment.highland_eagle.necklace",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "eagle.highland_eagle_necklace.perception",
               "kind": "ability_check_bonus",
               "check_kind": "perception",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ]
         },
@@ -129,22 +77,12 @@
           "binding_id": "highland_eagle_trinket",
           "trait_id": "equipment.highland_eagle.trinket",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.eagle.trinket",
@@ -153,24 +91,16 @@
               "skill_level": 1,
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 2,
-              "usage_group_id": "",
               "display_category": "equipment",
-              "display_priority": 120,
-              "availability_conditions": null
+              "display_priority": 120
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "eagle.highland_eagle_trinket.survival",
               "kind": "ability_check_bonus",
               "check_kind": "survival",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             }
           ]
         },
@@ -178,29 +108,20 @@
           "binding_id": "highland_eagle_badge",
           "trait_id": "equipment.highland_eagle.badge",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.eagle.steady",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.eagle.steady",
@@ -210,43 +131,18 @@
                         "query_kind": "fact",
                         "fact_id": "skill_id",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "equipment_highland_eagle_steady"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.eagle.steady",
@@ -256,16 +152,11 @@
                     "duration_tu": 120,
                     "replacement_group_id": "eagle_precision_preparation",
                     "attack_roll_bonus": 2
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.eagle.badge",
@@ -274,33 +165,23 @@
               "skill_level": 1,
               "usage_period_kind": "per_battle",
               "max_uses_per_period": 1,
-              "usage_group_id": "",
               "display_category": "equipment",
               "display_priority": 120,
-              "availability_conditions": null,
               "usage_owner_kind": "equipment_instance"
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "eagle.highland_eagle_badge.intimidation",
               "kind": "ability_check_bonus",
               "check_kind": "intimidation",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             },
             {
               "modifier_id": "eagle.highland_eagle_badge.survival",
               "kind": "ability_check_bonus",
               "check_kind": "survival",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ]
         },
@@ -308,35 +189,18 @@
           "binding_id": "highland_eagle_set2",
           "trait_id": "gear_set.highland_eagle.2.bonus",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "eagle.highland_eagle_set2.perception",
               "kind": "ability_check_bonus",
               "check_kind": "perception",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             }
           ],
           "ranged_modifiers": [
@@ -350,43 +214,24 @@
           "binding_id": "highland_eagle_ring1",
           "trait_id": "equipment.highland_eagle.ring_1",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "normal_weapon_hit_bonuses": [
             {
               "profile_id": "eagle.ring",
               "priority": 10,
-              "dice_count": 0,
               "dice_sides": 4,
               "damage_tag": "physical_pierce",
-              "required_status_id": "",
               "required_trait_id": "equipment.highland_eagle.ring_1",
               "ranged_only": true,
               "require_weapon_dice": false,
               "replacement_group_id": "eagle_opening_damage",
               "minimum_height_advantage": 2,
-              "high_ground_dice_count": 1,
-              "mark_logical_group_id": "",
-              "marked_bonus_dice_count": 0
+              "high_ground_dice_count": 1
             }
           ]
         },
@@ -394,43 +239,24 @@
           "binding_id": "highland_eagle_set3",
           "trait_id": "gear_set.highland_eagle.3.bonus",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "normal_weapon_hit_bonuses": [
             {
               "profile_id": "eagle.set3",
               "priority": 30,
-              "dice_count": 0,
               "dice_sides": 8,
               "damage_tag": "physical_pierce",
-              "required_status_id": "",
               "required_trait_id": "gear_set.highland_eagle.3.bonus",
               "ranged_only": true,
               "require_weapon_dice": false,
               "replacement_group_id": "eagle_opening_damage",
               "minimum_height_advantage": 2,
-              "high_ground_dice_count": 2,
-              "mark_logical_group_id": "",
-              "marked_bonus_dice_count": 0
+              "high_ground_dice_count": 2
             }
           ],
           "ranged_modifiers": [
@@ -445,27 +271,12 @@
           "binding_id": "highland_eagle_set6",
           "trait_id": "gear_set.highland_eagle.6.bonus",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "normal_weapon_hit_bonuses": [
             {
               "profile_id": "eagle.set6",
@@ -473,22 +284,18 @@
               "dice_count": 2,
               "dice_sides": 8,
               "damage_tag": "physical_pierce",
-              "required_status_id": "",
               "required_trait_id": "gear_set.highland_eagle.6.bonus",
               "ranged_only": true,
               "require_weapon_dice": false,
               "replacement_group_id": "eagle_opening_damage",
               "minimum_height_advantage": 2,
-              "high_ground_dice_count": 4,
-              "mark_logical_group_id": "",
-              "marked_bonus_dice_count": 0
+              "high_ground_dice_count": 4
             }
           ],
           "ranged_modifiers": [
             {
               "modifier_id": "eagle.attack.6",
-              "attack_roll_bonus": 2,
-              "minimum_height_advantage": 0
+              "attack_roll_bonus": 2
             }
           ]
         },
@@ -496,22 +303,12 @@
           "binding_id": "highland_eagle_set9",
           "trait_id": "gear_set.highland_eagle.9.bonus",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.eagle.mark",
@@ -523,14 +320,9 @@
               "usage_group_id": "eagle_mark",
               "usage_owner_kind": "gear_set_battle",
               "display_category": "equipment",
-              "display_priority": 120,
-              "availability_conditions": null
+              "display_priority": 120
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "normal_weapon_hit_bonuses": [
             {
               "profile_id": "eagle.set9",
@@ -538,7 +330,6 @@
               "dice_count": 2,
               "dice_sides": 8,
               "damage_tag": "physical_pierce",
-              "required_status_id": "",
               "required_trait_id": "gear_set.highland_eagle.9.bonus",
               "ranged_only": true,
               "require_weapon_dice": false,
@@ -569,27 +360,12 @@
           "binding_id": "highland_eagle_set10",
           "trait_id": "gear_set.highland_eagle.10.bonus",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "normal_weapon_hit_bonuses": [
             {
               "profile_id": "eagle.set10",
@@ -597,7 +373,6 @@
               "dice_count": 3,
               "dice_sides": 8,
               "damage_tag": "physical_pierce",
-              "required_status_id": "",
               "required_trait_id": "gear_set.highland_eagle.10.bonus",
               "ranged_only": true,
               "require_weapon_dice": false,
@@ -620,14 +395,9 @@
                 "terms": [
                   {
                     "dice_count": 4,
-                    "dice_sides": 8,
-                    "count_bonus_fact": null,
-                    "count_bonus_multiplier": 0,
-                    "max_dice_count": 0
+                    "dice_sides": 8
                   }
-                ],
-                "flat_bonus": 0,
-                "preview_policy": ""
+                ]
               },
               "burst_damage_tag": "physical_pierce"
             }
@@ -637,22 +407,12 @@
           "binding_id": "highland_eagle_feet",
           "trait_id": "equipment.highland_eagle.feet",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.eagle.feet",
@@ -661,18 +421,12 @@
               "skill_level": 1,
               "usage_period_kind": "per_battle",
               "max_uses_per_period": 2,
-              "usage_group_id": "",
               "display_category": "equipment",
               "display_priority": 120,
-              "availability_conditions": null,
               "usage_owner_kind": "equipment_instance",
               "first_use_ap_discount": 1
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         }
       ]
     }

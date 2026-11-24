@@ -18,24 +18,20 @@
       "thresholds": [
         {
           "threshold_id": "starlight_glimmer", "required_piece_count": 3, "display_name": "星光微照",
-          "description": "法力上限+20；正常法术攻击命中+2、动态豁免DC+2。", "mandatory_member_item_ids": [],
-          "attribute_modifiers": [{"attribute_id":"mp_max","mode":"flat","value":20,"value_per_rank":0}],
+          "description": "法力上限+20；正常法术攻击命中+2、动态豁免DC+2。", "attribute_modifiers": [{"attribute_id":"mp_max","mode":"flat","value":20}],
           "granted_trait_ids": ["gear_set.star_weaver_11.3.starlight_glimmer"]
         },
         {
           "threshold_id": "foresee_future", "required_piece_count": 6, "display_name": "预见未来",
-          "description": "正常法术伤害+30%；开战时获得四枚预兆[3,8,15,19]。", "mandatory_member_item_ids": [],
-          "attribute_modifiers": [], "granted_trait_ids": ["gear_set.star_weaver_11.6.foresee_future"]
+          "description": "正常法术伤害+30%；开战时获得四枚预兆[3,8,15,19]。", "granted_trait_ids": ["gear_set.star_weaver_11.6.foresee_future"]
         },
         {
           "threshold_id": "northern_array", "required_piece_count": 9, "display_name": "北天星阵",
-          "description": "正常法术法力费用减30%；3格内友方六类豁免+3；套装预兆兑现恢复10法力。", "mandatory_member_item_ids": [],
-          "attribute_modifiers": [], "granted_trait_ids": ["gear_set.star_weaver_11.9.northern_array"]
+          "description": "正常法术法力费用减30%；3格内友方六类豁免+3；套装预兆兑现恢复10法力。", "granted_trait_ids": ["gear_set.star_weaver_11.9.northern_array"]
         },
         {
           "threshold_id": "fate_veil", "required_piece_count": 10, "display_name": "命运织幕",
-          "description": "法术伤害升级为+50%，预兆池升级为[1,1,15,18,20,20]；每日一次致死保护恢复35%最大生命且至少30，并获得40临时生命。", "mandatory_member_item_ids": [],
-          "attribute_modifiers": [], "granted_trait_ids": ["gear_set.star_weaver_11.10.fate_veil"]
+          "description": "法术伤害升级为+50%，预兆池升级为[1,1,15,18,20,20]；每日一次致死保护恢复35%最大生命且至少30，并获得40临时生命。", "granted_trait_ids": ["gear_set.star_weaver_11.10.fate_veil"]
         }
       ]
     }

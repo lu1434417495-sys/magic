@@ -68,7 +68,17 @@ internal sealed partial class BattleSkillPreviewBridgeService
 
     BattleEquipmentAuraActivationPreview IBattleSkillPreviewRuntimePort.CaptureEquipmentAuraActivationPreview(
         BattleUnitState source, BattleCommand command, BattleAvailableSkillEntry entry) =>
-        BattleEquipmentAuraActivationPreviewRules.Build(_runtime, source, command, entry);
+        _runtime == null
+            ? null
+            : BattleEquipmentAuraActivationPreviewRules.Build(
+                _runtime.GetState(),
+                _runtime.GetDamageResolver(),
+                _runtime.GetEquipmentAbilityRuntimeService(),
+                _runtime.GetEquipmentAbilityBindingIndexTyped(),
+                source,
+                command,
+                entry
+            );
 
     BattleEquipmentSpellCast IBattleSkillPreviewRuntimePort.CaptureHealingPreviewCast(
         BattleUnitState source, SkillDefinition skill, BattleCommand command)

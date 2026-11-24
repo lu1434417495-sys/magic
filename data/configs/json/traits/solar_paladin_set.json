@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "solar_paladin_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.solar_paladin.head",
+      "display_name": "太阳圣骑士头盔",
+      "description": "护甲AC+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.solar_paladin.body",
+      "display_name": "太阳圣骑士板甲",
+      "description": "护甲AC+3；生命上限+30。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.solar_paladin.hands",
+      "display_name": "太阳圣骑士护手",
+      "description": "护甲AC+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.solar_paladin.feet",
+      "display_name": "太阳圣骑士胫甲",
+      "description": "护甲AC+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.solar_paladin.cloak",
+      "display_name": "太阳圣骑士日冕披风",
+      "description": "世界唯一套装部件。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.solar_paladin.necklace",
+      "display_name": "太阳圣骑士圣徽项链",
+      "description": "世界唯一套装部件。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.solar_paladin.ring_1",
+      "display_name": "太阳圣骑士黎明之戒",
+      "description": "攻击+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.solar_paladin.ring_2",
+      "display_name": "太阳圣骑士日蚀之戒",
+      "description": "世界唯一套装部件。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.solar_paladin.trinket",
+      "display_name": "太阳圣骑士太阳水晶",
+      "description": "法力上限+20。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.solar_paladin.badge",
+      "display_name": "太阳圣骑士徽章",
+      "description": "生命上限+20。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.solar_paladin.2.bonus",
+      "display_name": "太阳圣骑士·洞察",
+      "description": "感知与调查检定各+2。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.solar_paladin.4.bonus",
+      "display_name": "太阳圣骑士·日刃",
+      "description": "近战武器对敌人正式命中时每指令目标一次额外1D4光辉。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.solar_paladin.7.bonus",
+      "display_name": "日轮裁决",
+      "description": "1 AP，每战1次：6格单敌3D6光辉，敏捷DC16成功减半。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.solar_paladin.10.bonus",
+      "display_name": "日冕庇护",
+      "description": "1 AP，每世界日1次：4格内自己或一名可见友方获得其最大生命15%的临时生命与AC+2，持续120 TU，来源失效清理。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

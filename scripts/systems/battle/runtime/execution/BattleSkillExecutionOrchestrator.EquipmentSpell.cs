@@ -25,31 +25,31 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     internal BattleEquipmentSpellCast CaptureEquipmentInsightCommandCast(BattleUnitState unit, BattleCommand command)
     {
         var skill = Runtime?.GetSkillDefinitionTyped(command?.skill_id ?? new StringName(""));
-        var policy = skill?.CombatProfile == null ? null : Runtime._skill_resolution_rules.BuildSkillResolutionPolicy(
+        var policy = skill?.CombatProfile == null ? null : Runtime.GetSkillResolutionRules().BuildSkillResolutionPolicy(
             skill, unit, command.skill_variant_id,
             _normalize_target_unit_ids(command, skill.CombatProfile.AllowRepeatTarget));
         return CaptureEquipmentInsightCommandCast(unit, command, skill, policy);
     }
 
-    private BattleEquipmentSpellCast CaptureEquipmentInsightCommandCast(BattleUnitState unit, BattleCommand command,
+    internal BattleEquipmentSpellCast CaptureEquipmentInsightCommandCast(BattleUnitState unit, BattleCommand command,
         SkillDefinition skill, BattleSkillResolutionPolicy policy)
     {
         var cast = BattleEquipmentSpellRules.Capture(
-            Runtime?._equipment_ability_runtime_service, unit, skill, policy?.EffectDefinitions,
-            RtState()?.timeline?.current_tu ?? 0, command?.equipment_spell_modifier_id ?? new StringName(""));
+            Runtime?.GetEquipmentAbilityRuntimeService(), unit, skill, policy?.EffectDefinitions,
+            RtState()?.timeline?.current_tu ?? 0, command.GetEquipmentSpellModifierId());
         cast.IsEquipmentTriggered = IsEquipmentSkillCommand(command);
-        cast.PreparedModifierId = command?.equipment_prepared_spell_modifier_id ?? new StringName("");
+        cast.PreparedModifierId = command.GetEquipmentPreparedSpellModifierId();
         cast.PreparedBaseMpCost = skill?.CombatProfile == null ? 0 : BattleTargetSlotCostRules.Resolve(
             skill.CombatProfile, _get_unit_skill_level(unit, skill.SkillId),
             Math.Max(1, _normalize_target_unit_ids(command, skill.CombatProfile.AllowRepeatTarget).Count)).MpCost;
         if (cast.IsEquipmentTriggered) cast.IsSpell = false;
         if (cast.IsEquipmentTriggered && unit != null)
         {
-            var mindRead = Runtime._equipment_ability_runtime_service.CollectActiveBindings(unit)
+            var mindRead = Runtime.GetEquipmentAbilityRuntimeService().CollectActiveBindings(unit)
                 .Select(b => EquipmentMindReadRules.FindProfile(b.Binding, skill.SkillId)).FirstOrDefault(p => p != null);
             if (mindRead != null) cast.HostilePrimaryEffects = new[] { EquipmentMindReadRules.CreateSaveEffect(mindRead) };
         }
-        cast.InsightRequestedTargetId = command?.equipment_insight_target_id ?? new StringName("");
+        cast.InsightRequestedTargetId = command.GetEquipmentInsightTargetId();
         if (unit != null && command != null && skill?.CombatProfile != null && policy != null
             && cast.Sources.Any(s => s.Modifier.InsightDurationTu > 0))
         {
@@ -62,7 +62,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 if (!ground.Allowed) targets = Array.Empty<BattleUnitState>();
                 else
                 {
-                    var area = _skillPreviewService.PreviewGroundEffectBarrierClipContext(new BattleUnitReadView(unit),
+                    var area = PreviewGroundEffectBarrierClipContext(unit,
                         skill, policy.GroundCastVariantDefinition, ground.TargetCoords);
                     cast.HostilePrimaryEffects = BattleEquipmentSpellEffectRules.HostilePrimaryEffects(skill, area.UnitEffectDefinitions);
                     var targetIds = Runtime.CollectGroundPreviewUnitIdsTyped(unit, skill,
@@ -94,6 +94,6 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     }
 
     private void CompleteEquipmentSpell(BattleUnitState unit) =>
-        BattleEquipmentSpellRules.Complete(Runtime?._equipment_ability_runtime_service, unit,
+        BattleEquipmentSpellRules.Complete(Runtime?.GetEquipmentAbilityRuntimeService(), unit,
             RtState()?.timeline?.current_tu ?? 0);
 }

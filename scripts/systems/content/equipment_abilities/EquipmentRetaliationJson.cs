@@ -25,15 +25,15 @@ internal sealed class EquipmentRetaliationJsonDto
     [JsonPropertyName("damage_tag")]
     public string DamageTag { get; init; } = "";
     [JsonPropertyName("usage_key")]
-    public string UsageKey { get; init; } = "";
+    public string UsageKey { get; set; } = "";
     [JsonPropertyName("usage_period_kind")]
-    public string UsagePeriodKind { get; init; } = "";
+    public string UsagePeriodKind { get; set; } = "";
     [JsonPropertyName("max_uses_per_period")]
     public int MaxUsesPerPeriod { get; init; }
     [JsonPropertyName("target_cooldown_tu")]
     public int TargetCooldownTu { get; init; }
     [JsonPropertyName("mitigation_bypass_required_trait_id")]
-    public string MitigationBypassRequiredTraitId { get; init; } = "";
+    public string MitigationBypassRequiredTraitId { get; set; } = "";
 }
 
 internal sealed class EquipmentRetaliationImportModel

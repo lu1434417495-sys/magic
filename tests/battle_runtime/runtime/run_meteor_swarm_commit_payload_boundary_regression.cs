@@ -40,7 +40,7 @@ public partial class run_meteor_swarm_commit_payload_boundary_regression : Lifec
         BattleRuntimeModule runtime = fixture.Runtime;
 
         var committer = new BattleSkillOutcomeCommitter();
-        committer.Setup(runtime);
+        committer.Setup(runtime._moduleBorrowers.SkillOutcomeCommitBridge);
 
         var result = new MeteorSwarmCommitResult
         {

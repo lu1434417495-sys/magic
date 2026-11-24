@@ -1,43 +1,77 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 internal sealed partial class BattleEquipmentAttackModifierResolver
     : IBattleEquipmentAttackCheckQuery,
       IBattleEquipmentDamageQuery
 {
-    private BattleEquipmentAbilityRuntimeService _owner;
+    private BattleGridService _gridService;
     private BattleEquipmentAbilityConditionEvaluator _conditionEvaluator;
     private BattleEquipmentSummonResolver _summonResolver;
     private BattleEquipmentDirectEffectActionResolver _directEffectActionResolver;
+    private Func<BattleUnitState, IEnumerable<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>>
+        _collectActiveBindings;
+    private Func<StringName, ItemDefinition> _resolveItemDef;
+    private BattleEquipmentTargetMarkResolver.RollGatePasses _rollGatePasses;
+    private Func<BattleUnitState, bool> _supportsIndependentDefensePreview;
+    private Func<BattleState, BattleUnitState, BattleUnitState, SkillDefinition,
+        IReadOnlyList<CombatEffectDefinition>, bool> _resolveDetachedPreviewBarrier;
+    private Func<BattleState, BattleUnitState, IReadOnlyDictionary<StringName, bool>, bool,
+        BattleAmbushCommandPlan> _captureAmbushPlan;
+    private Func<BattleUnitState, SkillDefinition, BattleEquipmentSpellCast> _captureSpell;
 
     bool IBattleEquipmentDamageQuery.ResolveDetachedPreviewBarrier(BattleState state, BattleUnitState actor,
         BattleUnitState target, SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects) =>
-        _owner?.ResolveDetachedPreviewBarrier(state, actor, target, skill, effects) == true;
+        _resolveDetachedPreviewBarrier?.Invoke(state, actor, target, skill, effects) == true;
 
     BattleAmbushCommandPlan IBattleEquipmentDamageQuery.CaptureAmbushPlan(BattleState state, BattleUnitState actor,
         IReadOnlyDictionary<StringName, bool> unseenByFaction, bool ownNormalAction) =>
-        _owner?.CaptureAmbushPlan(state, actor, unseenByFaction, ownNormalAction);
+        _captureAmbushPlan?.Invoke(state, actor, unseenByFaction, ownNormalAction);
 
     internal void Setup(
-        BattleEquipmentAbilityRuntimeService owner,
+        BattleGridService gridService,
         BattleEquipmentAbilityConditionEvaluator conditionEvaluator,
         BattleEquipmentSummonResolver summonResolver,
-        BattleEquipmentDirectEffectActionResolver directEffectActionResolver
+        BattleEquipmentDirectEffectActionResolver directEffectActionResolver,
+        Func<BattleUnitState, IEnumerable<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>> collectActiveBindings,
+        Func<StringName, ItemDefinition> resolveItemDef,
+        BattleEquipmentTargetMarkResolver.RollGatePasses rollGatePasses,
+        Func<BattleUnitState, bool> supportsIndependentDefensePreview,
+        Func<BattleState, BattleUnitState, BattleUnitState, SkillDefinition,
+            IReadOnlyList<CombatEffectDefinition>, bool> resolveDetachedPreviewBarrier,
+        Func<BattleState, BattleUnitState, IReadOnlyDictionary<StringName, bool>, bool,
+            BattleAmbushCommandPlan> captureAmbushPlan,
+        Func<BattleUnitState, SkillDefinition, BattleEquipmentSpellCast> captureSpell
     )
     {
-        _owner = owner;
+        _gridService = gridService;
         _conditionEvaluator = conditionEvaluator;
         _summonResolver = summonResolver;
         _directEffectActionResolver = directEffectActionResolver;
+        _collectActiveBindings = collectActiveBindings;
+        _resolveItemDef = resolveItemDef;
+        _rollGatePasses = rollGatePasses;
+        _supportsIndependentDefensePreview = supportsIndependentDefensePreview;
+        _resolveDetachedPreviewBarrier = resolveDetachedPreviewBarrier;
+        _captureAmbushPlan = captureAmbushPlan;
+        _captureSpell = captureSpell;
     }
 
     internal void DisposeRuntime()
     {
-        _owner = null;
+        _gridService = null;
         _conditionEvaluator = null;
         _summonResolver = null;
         _directEffectActionResolver = null;
+        _collectActiveBindings = null;
+        _resolveItemDef = null;
+        _rollGatePasses = null;
+        _supportsIndependentDefensePreview = null;
+        _resolveDetachedPreviewBarrier = null;
+        _captureAmbushPlan = null;
+        _captureSpell = null;
     }
 
     IReadOnlyList<BattleAttackRollModifierSpec>
@@ -61,13 +95,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         ) => CollectBonusDamageDiceOnHit(context);
 
     bool IBattleEquipmentDamageQuery.SupportsIndependentDefensePreview(BattleUnitState unit) =>
-        _owner?.SupportsIndependentDefensePreview(unit) == true;
-
-    void IBattleEquipmentDamageQuery.ConsumeChargeOpportunityForAttack(
-        BattleUnitState sourceUnit,
-        BattleUnitState targetUnit,
-        BattleAttackActionContext actionContext
-    ) => _owner?.ConsumeChargeOpportunityForAttack(sourceUnit, targetUnit, actionContext);
+        _supportsIndependentDefensePreview?.Invoke(unit) == true;
 
     StringName IBattleEquipmentDamageQuery.ResolveDamageRollModeOverride(
         BattleEquipmentAbilityDamageRollModeContext context
@@ -94,7 +122,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         ) => CollectBonusDamageDiceForEffect(context);
 
     internal List<BattleAttackRollModifierSpec> CollectAttackRollModifierCandidates(
-        BattleAttackCheckPolicyContext context
+        BattleAttackCheckPolicyContext context,
+        BattleState fallbackBattleState = null
     )
     {
         var result = new List<BattleAttackRollModifierSpec>();
@@ -104,7 +133,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             return result;
 
         foreach (
-            BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(attacker)
+            BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(attacker)
         )
         {
             CollectAttackRollBonusActions(
@@ -113,7 +142,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 attacker,
                 target,
                 defensiveSource: false,
-                result
+                result,
+                fallbackBattleState
             );
             CollectAttackRollAdvantageActions(
                 context,
@@ -121,11 +151,12 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 attacker,
                 target,
                 defensiveSource: false,
-                result
+                result,
+                fallbackBattleState
             );
         }
         foreach (
-            BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(target)
+            BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(target)
         )
         {
             CollectAttackRollBonusActions(
@@ -134,7 +165,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 target,
                 attacker,
                 defensiveSource: true,
-                result
+                result,
+                fallbackBattleState
             );
         }
         var huntGroups = new HashSet<string>(StringComparer.Ordinal);
@@ -144,7 +176,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                     huntGroups.Add(BattleEquipmentHuntRules.AttackGroup(hunt.Profile));
         foreach (string group in huntGroups)
         {
-            int huntBonus = BattleEquipmentHuntRules.AttackBonus(context.battle_state, _owner.GetBattleGridService(), attacker, target, context.attack_action, context.delivery_kind, group, !context.has_repeat_stage_spec || context.repeat_stage_spec.stage_index == 0);
+            int huntBonus = BattleEquipmentHuntRules.AttackBonus(context.battle_state, _gridService, attacker, target, context.attack_action, context.delivery_kind, group, !context.has_repeat_stage_spec || context.repeat_stage_spec.stage_index == 0);
             if (huntBonus > 0) result.Add(new BattleAttackRollModifierSpec
             { source_domain = "equipment_hunt", source_id = "hunt_focus", label = "猎物专注", modifier_delta = huntBonus, stack_key = group, stack_mode = "max", target_team_filter = "enemy", endpoint_mode = "target", footprint_mode = "any_cell", applies_to = "attack_roll" });
         }
@@ -158,13 +190,22 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         int defenseAttackBonus = BattleEquipmentDefenseRules.TimedAttackBonus(attacker, context.battle_state?.timeline?.current_tu ?? 0);
         if (defenseAttackBonus > 0) result.Add(new BattleAttackRollModifierSpec
         { source_domain = "equipment_defense", source_id = "defense_attack_bonus", label = "鼓舞与牺牲", modifier_delta = defenseAttackBonus, stack_key = "equipment_defense_attack", stack_mode = "max", target_team_filter = "enemy", endpoint_mode = "target", footprint_mode = "any_cell", applies_to = "attack_roll" });
+        int environmentBonus = BattleEquipmentEnvironmentalModifierResolver.ResolveAttackRollBonus(
+            context.battle_state ?? fallbackBattleState, _gridService, new BattleUnitReadView(attacker),
+            _collectActiveBindings(attacker).Select(a => a.Binding));
+        if (environmentBonus > 0) result.Add(new BattleAttackRollModifierSpec
+        { source_domain = "equipment_environment", source_id = "environment_attack", label = "地形装备", modifier_delta = environmentBonus,
+            stack_key = "equipment_environment_attack", stack_mode = "max", target_team_filter = "enemy", endpoint_mode = "target", footprint_mode = "any_cell", applies_to = "attack_roll" });
         CollectCheckAuraAttackBonuses(context, attacker, target, result);
-        _summonResolver.CollectSummonedUnitAttackRollModifierActions(context, attacker, target, result);
+        _summonResolver.CollectSummonedUnitAttackRollModifierActions(
+            context?.battle_state ?? fallbackBattleState, context, attacker, target, result
+        );
         return result;
     }
 
     internal EquipmentAttackDefenseAdjustment CollectAttackDefenseAdjustment(
-        BattleAttackCheckPolicyContext context
+        BattleAttackCheckPolicyContext context,
+        BattleState fallbackBattleState = null
     )
     {
         var adjustment = new EquipmentAttackDefenseAdjustment();
@@ -173,26 +214,26 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         if (context == null || attacker == null || target == null)
             return adjustment;
 
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(attacker))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(attacker))
         {
-            CollectAttackDefenseModifierActions(context, activeBinding, attacker, target, adjustment);
+            CollectAttackDefenseModifierActions(context, activeBinding, attacker, target, adjustment, fallbackBattleState);
         }
         if (context.delivery_kind == BattleAttackDeliveryKind.RangedWeapon)
         {
             int critReduction = 0;
-            foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active in _owner.CollectActiveBindings(attacker))
-                foreach (EquipmentRangedModifierDefinition modifier in active.Binding?.RangedModifiers ?? Array.Empty<EquipmentRangedModifierDefinition>())
+            foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active in _collectActiveBindings(attacker))
+                foreach (EquipmentRangedModifierDefinition modifier in active.Binding?.GetProfiles<EquipmentRangedModifierDefinition>() ?? Array.Empty<EquipmentRangedModifierDefinition>())
                     critReduction = Math.Max(critReduction, modifier?.NaturalD20CritThresholdReduction ?? 0);
             adjustment.AddNaturalD20CritThresholdReduction(critReduction);
         }
         var targetBindings = new List<EquipmentAbilityBindingDefinition>();
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active in _owner.CollectActiveBindings(target))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active in _collectActiveBindings(target))
             if (active.Binding != null)
                 targetBindings.Add(active.Binding);
         adjustment.AddArmorClassBonus(
             BattleEquipmentEnvironmentalModifierResolver.ResolveArmorClassBonus(
                 context.battle_state,
-                _owner.GetBattleGridService(),
+                _gridService,
                 new BattleUnitReadView(target),
                 targetBindings
             )
@@ -200,10 +241,10 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         adjustment.AddArmorClassBonus(BattleEquipmentDefenseRules.ArmorClassBonus(
             context.battle_state,
             target,
-            _owner.GetBattleGridService(),
+            _gridService,
             context.delivery_kind
         ));
-        adjustment.AddArmorClassBonus(BattleEquipmentHuntRules.ArmorClassBonus(context.battle_state, _owner.GetBattleGridService(), target, attacker));
+        adjustment.AddArmorClassBonus(BattleEquipmentHuntRules.ArmorClassBonus(context.battle_state, _gridService, target, attacker));
         adjustment.AddArmorClassPenalty(CollectCheckAuraArmorClassPenalty(context, target));
         adjustment.AddArmorClassBonus(BattleEquipmentResourceRules.ArmorClassBonus(context.battle_state, target));
         adjustment.AddArmorClassBonus(CollectCheckAuraArmorClassBonus(context, target));
@@ -220,9 +261,9 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             return;
         int bonus = 0;
         StringName sourceId = "";
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active in _owner.CollectActiveBindings(attacker))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active in _collectActiveBindings(attacker))
         {
-            foreach (EquipmentRangedModifierDefinition modifier in active.Binding?.RangedModifiers ?? Array.Empty<EquipmentRangedModifierDefinition>())
+            foreach (EquipmentRangedModifierDefinition modifier in active.Binding?.GetProfiles<EquipmentRangedModifierDefinition>() ?? Array.Empty<EquipmentRangedModifierDefinition>())
             {
                 if (modifier == null || !BattleEquipmentHeightRules.HasMinimumHeightAdvantage(
                     context.battle_state, attacker, ResolveContextTarget(context), modifier.MinimumHeightAdvantage))
@@ -253,7 +294,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     }
 
     internal BattleEquipmentAbilityCriticalHitOverrideResult ResolveCriticalHitOverride(
-        BattleAttackCheckPolicyContext context
+        BattleAttackCheckPolicyContext context,
+        BattleState fallbackBattleState = null
     )
     {
         BattleUnitState attacker = ResolveContextAttacker(context);
@@ -261,7 +303,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         if (context == null || attacker == null || target == null || context.force_hit_no_crit)
             return BattleEquipmentAbilityCriticalHitOverrideResult.None;
 
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(attacker))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(attacker))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
             foreach (EquipmentAbilityReactionDefinition reaction in binding?.Reactions ?? Array.Empty<EquipmentAbilityReactionDefinition>())
@@ -275,7 +317,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                         attacker,
                         target,
                         EquipmentAbilityFactContext.FromAttackCheck(context),
-                        activeBinding
+                        activeBinding,
+                        fallbackBattleState
                     )
                 )
                 {
@@ -294,9 +337,10 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                             attacker,
                             target,
                             EquipmentAbilityFactContext.FromAttackCheck(context),
-                            activeBinding
+                            activeBinding,
+                            fallbackBattleState
                         )
-                        || !_owner.RollGatePasses(
+                        || !_rollGatePasses(
                             action.RollGate,
                             binding.BindingId,
                             reaction.ReactionId,
@@ -328,7 +372,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         bool defensiveSource,
-        List<BattleAttackRollModifierSpec> result
+        List<BattleAttackRollModifierSpec> result,
+        BattleState fallbackBattleState
     )
     {
         EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
@@ -345,7 +390,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                     sourceUnit,
                     targetUnit,
                     EquipmentAbilityFactContext.FromAttackCheck(context),
-                    activeBinding
+                    activeBinding,
+                    fallbackBattleState
                 )
             )
             {
@@ -368,9 +414,10 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                         sourceUnit,
                         targetUnit,
                         EquipmentAbilityFactContext.FromAttackCheck(context),
-                        activeBinding
+                        activeBinding,
+                        fallbackBattleState
                     )
-                    || !_owner.RollGatePasses(
+                    || !_rollGatePasses(
                         action.RollGate,
                         binding.BindingId,
                         reaction.ReactionId,
@@ -458,7 +505,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         bool defensiveSource,
-        List<BattleAttackRollModifierSpec> result
+        List<BattleAttackRollModifierSpec> result,
+        BattleState fallbackBattleState
     )
     {
         EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
@@ -475,7 +523,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                     sourceUnit,
                     targetUnit,
                     EquipmentAbilityFactContext.FromAttackCheck(context),
-                    activeBinding
+                    activeBinding,
+                    fallbackBattleState
                 )
             )
             {
@@ -494,7 +543,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                         sourceUnit,
                         targetUnit,
                         EquipmentAbilityFactContext.FromAttackCheck(context),
-                        activeBinding
+                        activeBinding,
+                        fallbackBattleState
                     )
                 )
                 {
@@ -528,7 +578,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
-        EquipmentAttackDefenseAdjustment result
+        EquipmentAttackDefenseAdjustment result,
+        BattleState fallbackBattleState
     )
     {
         EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
@@ -545,7 +596,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                     sourceUnit,
                     targetUnit,
                     EquipmentAbilityFactContext.FromAttackCheck(context),
-                    activeBinding
+                    activeBinding,
+                    fallbackBattleState
                 )
             )
             {
@@ -563,9 +615,10 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                         sourceUnit,
                         targetUnit,
                         EquipmentAbilityFactContext.FromAttackCheck(context),
-                        activeBinding
+                        activeBinding,
+                        fallbackBattleState
                     )
-                    || !_owner.RollGatePasses(
+                    || !_rollGatePasses(
                         action.RollGate,
                         binding.BindingId,
                         reaction.ReactionId,
@@ -625,7 +678,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         StringName itemId = ProgressionDataUtils.to_string_name(
             targetUnit.GetEquipmentView()?.GetEquippedItemId(slotId) ?? ""
         );
-        ItemDefinition itemDef = _owner.ResolveItemDef(itemId);
+        ItemDefinition itemDef = _resolveItemDef(itemId);
         if (itemDef == null)
             return false;
         if (!BattleEquipmentAbilityRuntimeService.AllTagsPresent(itemDef, payload.RequiredTargetItemTags))
@@ -705,7 +758,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             return Array.Empty<StringName>();
         }
 
-        ItemDefinition weaponDefinition = _owner.ResolveItemDef(weaponProjection.ItemId);
+        ItemDefinition weaponDefinition = _resolveItemDef(weaponProjection.ItemId);
         if (
             weaponDefinition == null
             || !weaponDefinition.IsWeapon()
@@ -717,7 +770,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
 
         var categories = new List<StringName>();
         var seen = new HashSet<StringName>();
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(sourceUnit))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(sourceUnit))
         {
             if (activeBinding.Source?.EquipmentDefId != weaponProjection.ItemId)
                 continue;
@@ -779,7 +832,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     }
 
     internal IReadOnlyList<BattleEquipmentAbilityBonusDamageDiceResult> CollectBonusDamageDiceOnHit(
-        BattleEquipmentAbilityBonusDamageDiceContext context
+        BattleEquipmentAbilityBonusDamageDiceContext context,
+        BattleState fallbackBattleState = null
     )
     {
         var result = new List<BattleEquipmentAbilityBonusDamageDiceResult>();
@@ -793,7 +847,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             return result;
         }
 
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(context.SourceUnit))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(context.SourceUnit))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
             if (binding?.Reactions == null)
@@ -810,14 +864,15 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                         context.SourceUnit,
                         context.TargetUnit,
                         EquipmentAbilityFactContext.FromBonusDamageDice(context),
-                        activeBinding
+                        activeBinding,
+                        fallbackBattleState
                     )
                 )
                 {
                     continue;
                 }
                 if (
-                    !_owner.RollGatePasses(
+                    !_rollGatePasses(
                         reaction.RollGate,
                         binding.BindingId,
                         reaction.ReactionId,
@@ -829,7 +884,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 {
                     continue;
                 }
-                _directEffectActionResolver.CollectBonusDamageDiceActions(activeBinding, reaction, context, result);
+                _directEffectActionResolver.CollectBonusDamageDiceActions(activeBinding, reaction, context, result, fallbackBattleState);
             }
         }
         return result;
@@ -842,7 +897,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     // HasAttackCheck && !AttackSucceeded 不触发；无攻击检定的豁免型主直接伤害仍触发。
     // query 纯读取：不消费 once scope、不推进 usage、不保存任何跨段去重状态。
     internal IReadOnlyList<BattleEquipmentAbilityBonusDamageDiceResult> CollectBonusDamageDiceForEffect(
-        BattleEquipmentAbilityDirectDamageContext context
+        BattleEquipmentAbilityDirectDamageContext context,
+        BattleState fallbackBattleState = null
     )
     {
         var result = new List<BattleEquipmentAbilityBonusDamageDiceResult>();
@@ -863,7 +919,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
 
         EquipmentAbilityFactContext factContext =
             EquipmentAbilityFactContext.FromDirectDamage(context);
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(context.SourceUnit))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(context.SourceUnit))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
             if (binding?.Reactions == null)
@@ -880,14 +936,15 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                         context.SourceUnit,
                         context.TargetUnit,
                         factContext,
-                        activeBinding
+                        activeBinding,
+                        fallbackBattleState
                     )
                 )
                 {
                     continue;
                 }
                 if (
-                    !_owner.RollGatePasses(
+                    !_rollGatePasses(
                         reaction.RollGate,
                         binding.BindingId,
                         reaction.ReactionId,
@@ -904,17 +961,20 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                     reaction,
                     context,
                     factContext,
-                    result
+                    result,
+                    fallbackBattleState
                 );
             }
         }
         BattleEquipmentAmbushRules.Collect(context, result);
+        BattleEquipmentMovementAttackRules.Collect(context, result);
         BattleEquipmentHuntRules.CollectBonusDamage(context, result);
         return result;
     }
 
     internal StringName ResolveDamageRollModeOverride(
-        BattleEquipmentAbilityDamageRollModeContext context
+        BattleEquipmentAbilityDamageRollModeContext context,
+        BattleState fallbackBattleState = null
     )
     {
         StringName rollMode = ProgressionDataUtils.to_string_name(
@@ -923,7 +983,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         if (context == null || context.SourceUnit == null || context.TargetUnit == null)
             return rollMode;
 
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(context.SourceUnit))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(context.SourceUnit))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
             if (binding?.Reactions == null)
@@ -939,9 +999,10 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                         context.SourceUnit,
                         context.TargetUnit,
                         EquipmentAbilityFactContext.FromDamageRollMode(context),
-                        activeBinding
+                        activeBinding,
+                        fallbackBattleState
                     )
-                    || !_owner.RollGatePasses(
+                    || !_rollGatePasses(
                         reaction.RollGate,
                         binding.BindingId,
                         reaction.ReactionId,
@@ -966,9 +1027,10 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                             context.SourceUnit,
                             context.TargetUnit,
                             EquipmentAbilityFactContext.FromDamageRollMode(context),
-                            activeBinding
+                            activeBinding,
+                            fallbackBattleState
                         )
-                        || !_owner.RollGatePasses(
+                        || !_rollGatePasses(
                             action.RollGate,
                             binding.BindingId,
                             reaction.ReactionId,
@@ -991,7 +1053,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     }
 
     internal IReadOnlyList<BattleEquipmentAbilityDamageReductionResult> CollectDamageReductions(
-        BattleEquipmentAbilityDamageReductionContext context
+        BattleEquipmentAbilityDamageReductionContext context,
+        BattleState fallbackBattleState = null
     )
     {
         var result = new List<BattleEquipmentAbilityDamageReductionResult>();
@@ -1003,7 +1066,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             EquipmentAbilityFactContext.FromDamageReduction(context);
         BattleUnitState holder = context.TargetUnit;
         BattleUnitState attacker = context.SourceUnit;
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(holder))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(holder))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
             if (binding?.Reactions == null)
@@ -1019,7 +1082,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                         holder,
                         attacker,
                         factContext,
-                        activeBinding
+                        activeBinding,
+                        fallbackBattleState
                     )
                     || !IncomingGatePasses(reaction.RollGate, activeBinding, reaction.ReactionId,
                         "", context.IncomingConversionRollSnapshot, context.IsPreview)
@@ -1042,7 +1106,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                             holder,
                             attacker,
                             factContext,
-                            activeBinding
+                            activeBinding,
+                            fallbackBattleState
                         )
                         || !IncomingGatePasses(action.RollGate, activeBinding, reaction.ReactionId,
                             action.ActionId, context.IncomingConversionRollSnapshot, context.IsPreview)
@@ -1069,7 +1134,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     }
 
     internal IReadOnlyList<BattleEquipmentAbilityMitigationTierResult> CollectMitigationTiers(
-        BattleEquipmentAbilityMitigationTierContext context
+        BattleEquipmentAbilityMitigationTierContext context,
+        BattleState fallbackBattleState = null
     )
     {
         var result = new List<BattleEquipmentAbilityMitigationTierResult>();
@@ -1092,7 +1158,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             EquipmentAbilityFactContext.FromMitigationTier(context);
         BattleUnitState holder = context.TargetUnit;
         BattleUnitState attacker = context.SourceUnit;
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(holder))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(holder))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
             if (binding?.Reactions == null)
@@ -1108,7 +1174,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                         holder,
                         attacker,
                         factContext,
-                        activeBinding
+                        activeBinding,
+                        fallbackBattleState
                     )
                     || !IncomingGatePasses(reaction.RollGate, activeBinding, reaction.ReactionId,
                         "", context.IncomingConversionRollSnapshot, context.IsPreview)
@@ -1133,7 +1200,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                             holder,
                             attacker,
                             factContext,
-                            activeBinding
+                            activeBinding,
+                            fallbackBattleState
                         )
                         || !IncomingGatePasses(action.RollGate, activeBinding, reaction.ReactionId,
                             action.ActionId, context.IncomingConversionRollSnapshot, context.IsPreview)
@@ -1188,7 +1256,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             context?.DamageTag ?? new StringName("")
         );
         if (
-            _owner == null
+            _collectActiveBindings == null
             || state == null
             || targetUnit == null
             || !targetUnit.IsAlive()
@@ -1212,13 +1280,13 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
 
             foreach (
                 BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding
-                    in _owner.CollectActiveBindings(sourceUnit)
+                    in _collectActiveBindings(sourceUnit)
             )
             {
                 EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
                 foreach (
                     EquipmentMitigationAuraDefinition aura
-                        in binding?.MitigationAuras
+                        in binding?.GetProfiles<EquipmentMitigationAuraDefinition>()
                             ?? Array.Empty<EquipmentMitigationAuraDefinition>()
                 )
                 {
@@ -1251,7 +1319,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                             && sourceUnit.unit_id != targetUnit.unit_id
                             && !BattleEquipmentDefenseRules.InReach(
                                 state,
-                                _owner.GetBattleGridService(),
+                                _gridService,
                                 sourceUnit,
                                 targetUnit,
                                 aura.Radius
@@ -1398,7 +1466,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         }
         if (payload.AnyItemTags == null || payload.AnyItemTags.Count == 0)
             return true;
-        ItemDefinition itemDef = _owner.ResolveItemDef(entry.ItemId);
+        ItemDefinition itemDef = _resolveItemDef(entry.ItemId);
         return BattleEquipmentAbilityRuntimeService.AnyTagPresent(itemDef, payload.AnyItemTags);
     }
 

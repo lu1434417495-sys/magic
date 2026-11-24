@@ -41,6 +41,7 @@ public partial class run_ability_check_service_regression : LifecycleTestSceneTr
             [AbilityCheckKind.Persuasion] = "willpower_modifier",
             [AbilityCheckKind.Religion] = "willpower_modifier",
             [AbilityCheckKind.Athletics] = "strength_modifier",
+            [AbilityCheckKind.Investigation] = "intelligence_modifier",
         };
         foreach ((AbilityCheckKind kind, StringName modifierId) in expected)
         {

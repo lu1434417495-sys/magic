@@ -20,6 +20,16 @@ public partial class BattleState
     // End intent belongs to the activation, so source loss or consuming the
     // retreat opportunity must not erase an explicit Wait request.
     internal bool BonusStepEndRequestedByWait { get; set; }
+
+    private sealed class BonusStepStateComponent : IBattleStateComponent
+    {
+        private readonly BattleState _owner;
+        public BonusStepStateComponent(BattleState owner) => _owner = owner;
+        public string ComponentKey => "bonus_step";
+        public void CloneForPreview(BattleState targetState) => targetState?.CopyBonusStepFrom(_owner);
+        public void ClearForBattleReset() => _owner.ClearBonusStep();
+        public object CaptureMutationStableValue() => _owner.CaptureBonusStep();
+    }
     internal void ClearBonusStep() { BonusStep = null; BonusStepEndsActivation = false; }
     internal void CopyBonusStepFrom(BattleState source)
     {

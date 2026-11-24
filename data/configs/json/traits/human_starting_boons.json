@@ -13,11 +13,6 @@
       "effect_type": "attribute_modifier",
       "trigger_type": "passive",
       "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
       "attribute_modifiers": [
         {
           "attribute_id": "hp_max",
@@ -27,14 +22,7 @@
           "source_type": "trait_character",
           "source_id": "human_brush_with_death_trait"
         }
-      ],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "human_veterans_lesson_trait",
@@ -45,11 +33,6 @@
       "effect_type": "attribute_modifier",
       "trigger_type": "passive",
       "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
       "attribute_modifiers": [
         {
           "attribute_id": "attack_bonus",
@@ -59,14 +42,7 @@
           "source_type": "trait_character",
           "source_id": "human_veterans_lesson_trait"
         }
-      ],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "human_wilderness_guide_trait",
@@ -77,11 +53,6 @@
       "effect_type": "attribute_modifier",
       "trigger_type": "passive",
       "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
       "attribute_modifiers": [
         {
           "attribute_id": "move_point_capacity_bonus",
@@ -91,14 +62,7 @@
           "source_type": "trait_character",
           "source_id": "human_wilderness_guide_trait"
         }
-      ],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "human_elusive_footwork_trait",
@@ -109,11 +73,6 @@
       "effect_type": "attribute_modifier",
       "trigger_type": "passive",
       "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
       "attribute_modifiers": [
         {
           "attribute_id": "dodge_bonus",
@@ -123,14 +82,7 @@
           "source_type": "trait_character",
           "source_id": "human_elusive_footwork_trait"
         }
-      ],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     }
   ]
 }

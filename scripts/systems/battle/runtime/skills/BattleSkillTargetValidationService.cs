@@ -9,25 +9,25 @@ using GVector2IArray = Godot.Collections.Array<Godot.Vector2I>;
 
 internal sealed partial class BattleSkillTargetValidationService
 {
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleSkillTargetValidationRuntimePort> _runtimeRef;
     private Func<BattleUnitState, StringName, int> _getScopedSkillLevel;
 
-    private BattleRuntimeModule _runtime
+    private IBattleSkillTargetValidationRuntimePort _runtime
     {
         get =>
             _runtimeRef != null
-            && _runtimeRef.TryGetTarget(out BattleRuntimeModule runtime)
+            && _runtimeRef.TryGetTarget(out IBattleSkillTargetValidationRuntimePort runtime)
                 ? runtime
                 : null;
         set =>
             _runtimeRef =
-                value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+                value != null ? new WeakReference<IBattleSkillTargetValidationRuntimePort>(value) : null;
     }
 
-    private BattleRuntimeModule Runtime => _runtime;
+    private IBattleSkillTargetValidationRuntimePort Runtime => _runtime;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
+        IBattleSkillTargetValidationRuntimePort runtime,
         Func<BattleUnitState, StringName, int> getScopedSkillLevel
     )
     {
@@ -49,7 +49,7 @@ internal sealed partial class BattleSkillTargetValidationService
         bool requireAp = true
     )
     {
-        BattleState state = Runtime?._state;
+        BattleState state = Runtime?.GetState();
         CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
         if (
             state == null
@@ -238,7 +238,7 @@ internal sealed partial class BattleSkillTargetValidationService
 
         IReadOnlyList<Vector2I> emptyTargetCoords = Array.Empty<Vector2I>();
         BattleTargetCollectionResult collectedTargetCoords =
-            Runtime?._target_collection_service.CollectCombatProfileTargetCoords(
+            Runtime?.GetTargetCollectionService().CollectCombatProfileTargetCoords(
                 state,
                 Runtime.GetGridService(),
                 active_unit != null
@@ -273,7 +273,7 @@ internal sealed partial class BattleSkillTargetValidationService
         CombatCastVariantDefinition cast_variant = null
     )
     {
-        BattleState state = Runtime?._state;
+        BattleState state = Runtime?.GetState();
         CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
         if (
             state == null
@@ -462,7 +462,7 @@ internal sealed partial class BattleSkillTargetValidationService
 
         IReadOnlyList<Vector2I> emptyTargetCoords = Array.Empty<Vector2I>();
         BattleTargetCollectionResult collectedTargetCoords =
-            Runtime?._target_collection_service.CollectCombatProfileTargetCoords(
+            Runtime?.GetTargetCollectionService().CollectCombatProfileTargetCoords(
                 state,
                 Runtime.GetGridService(),
                 active_unit.Coord,
@@ -497,7 +497,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         IReadOnlyList<CombatEffectDefinition> effectDefinitions =
-            Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -513,7 +513,7 @@ internal sealed partial class BattleSkillTargetValidationService
         if (targetUnits == null || targetUnits.Count != 1 || targetUnits[0] == null)
             return "后撤技能必须选择一个单位目标。";
 
-        BattleSourceRetreatPlan plan = Runtime?._movement_service.BuildSourceRetreatPlan(
+        BattleSourceRetreatPlan plan = Runtime?.GetMovementService().BuildSourceRetreatPlan(
             activeUnit,
             targetUnits[0].GetAnchorCoord(),
             command?.source_retreat_direction ?? Vector2I.Zero,
@@ -535,7 +535,7 @@ internal sealed partial class BattleSkillTargetValidationService
         if (targetUnits == null || targetUnits.Count != 1 || targetUnits[0] == null)
             return "踏步攻击必须选择一个敌方单位。";
 
-        BattleApproachAttackPlan plan = Runtime?._movement_service
+        BattleApproachAttackPlan plan = Runtime?.GetMovementService()
             .BuildApproachAttackPlan(activeUnit, targetUnits[0], skillDefinition);
         return plan?.Allowed == true
             ? ""
@@ -553,7 +553,7 @@ internal sealed partial class BattleSkillTargetValidationService
         if (targetUnits == null || targetUnits.Count != 1 || targetUnits[0] == null)
             return "连续直线攻击必须选择一个敌方首目标。";
         BattleSequentialLineHitPlan plan = BattleSequentialLineHitRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             targetUnits[0],
@@ -571,7 +571,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         IReadOnlyList<CombatEffectDefinition> effectDefinitions =
-            Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -588,7 +588,7 @@ internal sealed partial class BattleSkillTargetValidationService
         if (targetUnits == null || targetUnits.Count != 1 || targetUnits[0] == null)
             return "空中牵引必须选择一个单位目标。";
         BattleAirbornePullPlan plan = BattleAirbornePullRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             targetUnits[0],
@@ -607,7 +607,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         IReadOnlyList<CombatEffectDefinition> effectDefinitions =
-            Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -627,7 +627,7 @@ internal sealed partial class BattleSkillTargetValidationService
         )
             return "后撤技能必须选择一个单位目标。";
 
-        BattleSourceRetreatPlan plan = Runtime?._movement_service.BuildSourceRetreatPlan(
+        BattleSourceRetreatPlan plan = Runtime?.GetMovementService().BuildSourceRetreatPlan(
             activeUnit,
             targetUnits[0].Coord,
             command?.source_retreat_direction ?? Vector2I.Zero,
@@ -655,7 +655,7 @@ internal sealed partial class BattleSkillTargetValidationService
             return "踏步攻击必须选择一个敌方单位。";
         }
 
-        BattleApproachAttackPlan plan = Runtime?._movement_service
+        BattleApproachAttackPlan plan = Runtime?.GetMovementService()
             .BuildApproachAttackPlan(activeUnit, targetUnits[0], skillDefinition);
         return plan?.Allowed == true
             ? ""
@@ -679,10 +679,10 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             return "连续直线攻击必须选择一个敌方首目标。";
         }
-        BattleUnitState sourceUnit = Runtime?._state?.GetAliveUnit(activeUnit.UnitId);
-        BattleUnitState targetUnit = Runtime?._state?.GetAliveUnit(targetUnits[0].UnitId);
+        BattleUnitState sourceUnit = Runtime?.GetState()?.GetAliveUnit(activeUnit.UnitId);
+        BattleUnitState targetUnit = Runtime?.GetState()?.GetAliveUnit(targetUnits[0].UnitId);
         BattleSequentialLineHitPlan plan = BattleSequentialLineHitRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             sourceUnit,
             targetUnit,
@@ -700,7 +700,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         IReadOnlyList<CombatEffectDefinition> effectDefinitions =
-            Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -723,7 +723,7 @@ internal sealed partial class BattleSkillTargetValidationService
             return "空中牵引必须选择一个单位目标。";
         }
         BattleAirbornePullPlan plan = BattleAirbornePullRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             targetUnits[0],
@@ -770,7 +770,7 @@ internal sealed partial class BattleSkillTargetValidationService
 
     internal GStringNameArray _sort_target_unit_ids_for_execution(GStringNameArray target_unit_ids)
     {
-        BattleState state = Runtime?._state;
+        BattleState state = Runtime?.GetState();
         if (state == null)
         {
             return (GStringNameArray)target_unit_ids.Duplicate();
@@ -818,6 +818,13 @@ internal sealed partial class BattleSkillTargetValidationService
         foreach (var entry in source.ActiveDefenseSources())
         {
             if (BattleEquipmentDefenseActivationRules.ActivationSkill(entry.Profile) != skill?.SkillId) continue;
+            if (entry.Profile is EquipmentTemporaryAllyDefenseDefinition temporary && temporary.SingleTarget)
+            {
+                bool self = source.UnitId == target.UnitId;
+                if ((self ? !temporary.IncludeSource : !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "ally"))
+                    || !source.InDefenseReach(Runtime?.GetState(), Runtime?.GetGridService(), target, temporary.Radius)) return false;
+                continue;
+            }
             int radius = entry.Profile switch
             {
                 EquipmentCoverInterceptionDefenseDefinition cover => cover.TargetRadius,
@@ -826,7 +833,7 @@ internal sealed partial class BattleSkillTargetValidationService
             };
             if (radius >= 0 && (source.UnitId == target.UnitId
                 || !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "ally")
-                || !source.InDefenseReach(Runtime?._state, Runtime?.GetGridService(), target, radius))) return false;
+                || !source.InDefenseReach(Runtime?.GetState(), Runtime?.GetGridService(), target, radius))) return false;
         }
         return true;
     }
@@ -849,7 +856,7 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             return false;
         }
-        CombatSkillResourceCosts costs = Runtime._skill_turn_resolver.GetEffectiveSkillResourceCosts(
+        CombatSkillResourceCosts costs = Runtime.GetSkillTurnResolver().GetEffectiveSkillResourceCosts(
             active_unit,
             skillDefinition
         );
@@ -900,12 +907,12 @@ internal sealed partial class BattleSkillTargetValidationService
             return false;
         }
         if (!CanTargetEquipmentDefense(active_unit, target_unit, skillDefinition)) return false;
-        if (!BattleObservationRules.CanTarget(Runtime?._state, Runtime?.GetGridService(), active_unit, target_unit)) return false;
+        if (!BattleObservationRules.CanTarget(Runtime?.GetState(), Runtime?.GetGridService(), active_unit, target_unit)) return false;
         BattleGridService gridService = Runtime?.GetGridService();
         if (
             gridService == null
             || gridService.GetDistanceBetweenUnits(active_unit, target_unit)
-                > Runtime._get_effective_skill_range(active_unit, skillDefinition)
+                > Runtime.GetEffectiveSkillRange(active_unit, skillDefinition)
         )
         {
             return false;
@@ -931,7 +938,7 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             return false;
         }
-        CombatSkillResourceCosts costs = Runtime._skill_turn_resolver.GetEffectiveSkillResourceCosts(
+        CombatSkillResourceCosts costs = Runtime.GetSkillTurnResolver().GetEffectiveSkillResourceCosts(
             active_unit,
             skillDefinition
         );
@@ -979,12 +986,12 @@ internal sealed partial class BattleSkillTargetValidationService
             return false;
         }
         if (!CanTargetEquipmentDefense(active_unit, target_unit, skillDefinition)) return false;
-        if (!active_unit.CanObserveTarget(Runtime?._state, Runtime?.GetGridService(), target_unit)) return false;
+        if (!active_unit.CanObserveTarget(Runtime?.GetState(), Runtime?.GetGridService(), target_unit)) return false;
         BattleGridService gridService = Runtime?.GetGridService();
         if (
             gridService == null
             || gridService.GetDistanceBetweenUnits(active_unit, target_unit)
-                > Runtime._get_effective_skill_range(active_unit, skillDefinition)
+                > Runtime.GetEffectiveSkillRange(active_unit, skillDefinition)
         )
         {
             return false;
@@ -995,8 +1002,8 @@ internal sealed partial class BattleSkillTargetValidationService
     private bool SatisfiesRevivalTarget(BattleUnitReadView source, BattleUnitReadView target,
         SkillDefinition skill, CombatCastVariantDefinition variant)
     {
-        foreach (var effect in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(skill, variant, source))
-            if (effect?.HealFatalDeadOnly == true && !target.CanRevive(Runtime?._state)) return false;
+        foreach (var effect in Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(skill, variant, source))
+            if (effect?.HealFatalDeadOnly == true && !target.CanRevive(Runtime?.GetState())) return false;
         return true;
     }
 
@@ -1049,7 +1056,7 @@ internal sealed partial class BattleSkillTargetValidationService
 
         bool sawRelevantEffect = false;
         foreach (
-            CombatEffectDefinition effectDefinition in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            CombatEffectDefinition effectDefinition in Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -1097,7 +1104,7 @@ internal sealed partial class BattleSkillTargetValidationService
 
         bool sawRelevantEffect = false;
         foreach (
-            CombatEffectDefinition effectDefinition in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            CombatEffectDefinition effectDefinition in Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -1165,7 +1172,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         CombatEffectDefinition effect = BattlePositionSwapRules.FindEffect(
-            Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -1174,7 +1181,7 @@ internal sealed partial class BattleSkillTargetValidationService
         if (effect == null)
             return "";
         BattlePositionSwapPlan plan = BattlePositionSwapRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             targetUnit
@@ -1190,7 +1197,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         CombatEffectDefinition effect = BattlePositionSwapRules.FindEffect(
-            Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -1199,7 +1206,7 @@ internal sealed partial class BattleSkillTargetValidationService
         if (effect == null)
             return "";
         BattlePositionSwapPlan plan = BattlePositionSwapRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             targetUnit
@@ -1212,11 +1219,11 @@ internal sealed partial class BattleSkillTargetValidationService
         CombatCastVariantDefinition castVariant)
     {
         if (skill?.CombatProfile?.RequiresLos != true) return "";
-        foreach (CombatEffectDefinition effect in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+        foreach (CombatEffectDefinition effect in Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
             skill, castVariant, source))
         {
             if (effect?.LockFacing != true && effect?.HealFatalDeadOnly != true) continue;
-            return BattleSkillLineOfSightRules.HasClearTargetLine(Runtime._state, Runtime.GetGridService(), source, target)
+            return BattleSkillLineOfSightRules.HasClearTargetLine(Runtime.GetState(), Runtime.GetGridService(), source, target)
                 ? "" : "墙体或不可通行地形遮挡了目标。";
         }
         return "";
@@ -1229,7 +1236,7 @@ internal sealed partial class BattleSkillTargetValidationService
         CombatCastVariantDefinition cast_variant = null
     )
     {
-        string stealthMessage = BattleEquipmentStealthRules.GetBlockReason(Runtime?._state,
+        string stealthMessage = BattleEquipmentStealthRules.GetBlockReason(Runtime?.GetState(),
             Runtime?.GetGridService(), active_unit, skillDefinition?.SkillId ?? "", target_unit);
         if (stealthMessage != "") return stealthMessage;
         string lineOfSightMessage = GetFacingLockLineOfSightValidationMessage(
@@ -1237,7 +1244,7 @@ internal sealed partial class BattleSkillTargetValidationService
         if (lineOfSightMessage != "") return lineOfSightMessage;
         if (skillDefinition?.CombatProfile?.RearAttack != null)
         {
-            BattleRearAttackPlan plan = Runtime._movement_service.BuildRearAttackPlan(active_unit, target_unit, skillDefinition);
+            BattleRearAttackPlan plan = Runtime.GetMovementService().BuildRearAttackPlan(active_unit, target_unit, skillDefinition);
             if (!plan.Allowed) return plan.Message;
         }
         string positionSwapMessage = GetPositionSwapValidationMessage(
@@ -1296,13 +1303,13 @@ internal sealed partial class BattleSkillTargetValidationService
         }
         StringName skillId = skillDefinition?.SkillId ?? new StringName("");
         if (
-            Runtime._is_black_crown_seal_skill(skillId)
-            && !Runtime._is_black_crown_seal_target_eligible(active_unit, target_unit)
+            Runtime.IsBlackCrownSealSkill(skillId)
+            && !Runtime.IsBlackCrownSealTargetEligible(active_unit, target_unit)
         )
         {
             return "黑冠封印只能对 boss 施放。";
         }
-        if (Runtime._is_doom_shift_skill(skillId))
+        if (Runtime.IsDoomShiftSkill(skillId))
         {
             if (target_unit == null || active_unit == null)
             {
@@ -1314,15 +1321,15 @@ internal sealed partial class BattleSkillTargetValidationService
             }
         }
         if (
-            Runtime._is_crown_break_skill(skillId)
-            && !Runtime._is_crown_break_target_eligible(active_unit, target_unit)
+            Runtime.IsCrownBreakSkill(skillId)
+            && !Runtime.IsCrownBreakTargetEligible(active_unit, target_unit)
         )
         {
             return "折冠只能对已被黑星烙印的 elite / boss 施放。";
         }
         if (
-            Runtime._is_doom_sentence_skill(skillId)
-            && !Runtime._is_doom_sentence_target_eligible(active_unit, target_unit)
+            Runtime.IsDoomSentenceSkill(skillId)
+            && !Runtime.IsDoomSentenceTargetEligible(active_unit, target_unit)
         )
         {
             return "厄命宣判只能对 elite / boss 施放。";
@@ -1337,14 +1344,14 @@ internal sealed partial class BattleSkillTargetValidationService
         CombatCastVariantDefinition cast_variant = null
     )
     {
-        string stealthMessage = active_unit.StealthBlockReason(Runtime?._state, Runtime?.GetGridService(), skillDefinition?.SkillId ?? "", target_unit);
+        string stealthMessage = active_unit.StealthBlockReason(Runtime?.GetState(), Runtime?.GetGridService(), skillDefinition?.SkillId ?? "", target_unit);
         if (stealthMessage != "") return stealthMessage;
         string lineOfSightMessage = GetFacingLockLineOfSightValidationMessage(
             active_unit, target_unit, skillDefinition, cast_variant);
         if (lineOfSightMessage != "") return lineOfSightMessage;
         if (skillDefinition?.CombatProfile?.RearAttack != null)
         {
-            BattleRearAttackPlan plan = Runtime._movement_service.BuildRearAttackPlan(active_unit, target_unit, skillDefinition);
+            BattleRearAttackPlan plan = Runtime.GetMovementService().BuildRearAttackPlan(active_unit, target_unit, skillDefinition);
             if (!plan.Allowed) return plan.Message;
         }
         string positionSwapMessage = GetPositionSwapValidationMessage(
@@ -1405,7 +1412,7 @@ internal sealed partial class BattleSkillTargetValidationService
             return targetStatusRequirementMessage;
         }
         StringName skillId = skillDefinition?.SkillId ?? new StringName("");
-        if (Runtime._is_black_crown_seal_skill(skillId))
+        if (Runtime.IsBlackCrownSealSkill(skillId))
         {
             if (
                 !BattleSkillTargetPlanRules._is_unit_valid_for_effect(active_unit, target_unit, BattleTypedNames.TargetFilterEnemy)
@@ -1415,7 +1422,7 @@ internal sealed partial class BattleSkillTargetValidationService
                 return "黑冠封印只能对 boss 施放。";
             }
         }
-        if (Runtime._is_doom_shift_skill(skillId))
+        if (Runtime.IsDoomShiftSkill(skillId))
         {
             if (!target_unit.IsValid || !active_unit.IsValid)
             {
@@ -1426,7 +1433,7 @@ internal sealed partial class BattleSkillTargetValidationService
                 return "断命换位不能以自己为目标。";
             }
         }
-        if (Runtime._is_crown_break_skill(skillId))
+        if (Runtime.IsCrownBreakSkill(skillId))
         {
             if (
                 !BattleSkillTargetPlanRules._is_unit_valid_for_effect(active_unit, target_unit, BattleTypedNames.TargetFilterEnemy)
@@ -1436,7 +1443,7 @@ internal sealed partial class BattleSkillTargetValidationService
                 return "折冠只能对已被黑星烙印的 elite / boss 施放。";
             }
         }
-        if (Runtime._is_doom_sentence_skill(skillId))
+        if (Runtime.IsDoomSentenceSkill(skillId))
         {
             if (
                 !BattleSkillTargetPlanRules._is_unit_valid_for_effect(active_unit, target_unit, BattleTypedNames.TargetFilterEnemy)
@@ -1459,7 +1466,7 @@ internal sealed partial class BattleSkillTargetValidationService
         if (!HasVaultBehindTargetEffect(skillDefinition, castVariant, activeUnit))
             return "";
         BattleVaultBehindTargetPlan plan = BattleVaultBehindTargetRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             targetUnit
@@ -1477,7 +1484,7 @@ internal sealed partial class BattleSkillTargetValidationService
         if (!HasVaultBehindTargetEffect(skillDefinition, castVariant, activeUnit))
             return "";
         BattleVaultBehindTargetPlan plan = BattleVaultBehindTargetRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             targetUnit
@@ -1492,7 +1499,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         foreach (
-            CombatEffectDefinition effectDefinition in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            CombatEffectDefinition effectDefinition in Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -1512,7 +1519,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         foreach (
-            CombatEffectDefinition effectDefinition in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            CombatEffectDefinition effectDefinition in Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -1541,7 +1548,7 @@ internal sealed partial class BattleSkillTargetValidationService
         )
             return;
         BattleVaultBehindTargetPlan plan = BattleVaultBehindTargetRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             targetUnits[0]
@@ -1570,7 +1577,7 @@ internal sealed partial class BattleSkillTargetValidationService
         )
             return;
         BattleVaultBehindTargetPlan plan = BattleVaultBehindTargetRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             targetUnits[0]
@@ -1597,7 +1604,7 @@ internal sealed partial class BattleSkillTargetValidationService
         CombatEffectDefinition firstFailedRequirement = null;
         bool allowDeadTargets = SkillAllowsDeadUnitTargets(skillDefinition, castVariant);
         foreach (
-            CombatEffectDefinition effectDefinition in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            CombatEffectDefinition effectDefinition in Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -1622,7 +1629,7 @@ internal sealed partial class BattleSkillTargetValidationService
             {
                 sawRelevantRequirement = true;
                 firstFailedRequirement ??= effectDefinition;
-                BattleState state = Runtime?._state;
+                BattleState state = Runtime?.GetState();
                 if (state != null && state.TryGetUnitTyped(targetUnit.unit_id, out var tickTarget)
                     && Runtime.GetDamageResolver().BuildStatusTickAdvancePlanTyped(tickTarget, effectDefinition, state).Count > 0)
                     return "";
@@ -1667,7 +1674,7 @@ internal sealed partial class BattleSkillTargetValidationService
         CombatEffectDefinition firstFailedRequirement = null;
         bool allowDeadTargets = SkillAllowsDeadUnitTargets(skillDefinition, castVariant);
         foreach (
-            CombatEffectDefinition effectDefinition in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            CombatEffectDefinition effectDefinition in Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -1692,7 +1699,7 @@ internal sealed partial class BattleSkillTargetValidationService
             {
                 sawRelevantRequirement = true;
                 firstFailedRequirement ??= effectDefinition;
-                BattleState state = Runtime?._state;
+                BattleState state = Runtime?.GetState();
                 if (state != null && state.TryGetUnitTyped(targetUnit.UnitId, out var tickTarget)
                     && Runtime.GetDamageResolver().BuildStatusTickAdvancePlanTyped(tickTarget, effectDefinition, state).Count > 0)
                     return "";
@@ -1806,7 +1813,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         var lookup = FindSingleExecuteEffect(
-            Runtime?._skill_resolution_rules?.CollectUnitSkillEffectDefinitions(
+            Runtime?.GetSkillResolutionRules()?.CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -1854,7 +1861,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         var lookup = FindSingleExecuteEffect(
-            Runtime?._skill_resolution_rules?.CollectUnitSkillEffectDefinitions(
+            Runtime?.GetSkillResolutionRules()?.CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariant,
                 activeUnit
@@ -1924,7 +1931,7 @@ internal sealed partial class BattleSkillTargetValidationService
         CombatCastVariantDefinition cast_variant = null
     )
     {
-        BattleState state = Runtime?._state;
+        BattleState state = Runtime?.GetState();
         if (state == null || target_unit == null || skillDefinition == null)
         {
             return "";
@@ -1935,7 +1942,7 @@ internal sealed partial class BattleSkillTargetValidationService
             return "";
         }
         foreach (
-            CombatEffectDefinition effectDefinition in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            CombatEffectDefinition effectDefinition in Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 cast_variant,
                 active_unit
@@ -1979,7 +1986,7 @@ internal sealed partial class BattleSkillTargetValidationService
         CombatCastVariantDefinition cast_variant = null
     )
     {
-        BattleState state = Runtime?._state;
+        BattleState state = Runtime?.GetState();
         if (state == null || !target_unit.IsValid || skillDefinition == null)
         {
             return "";
@@ -1990,7 +1997,7 @@ internal sealed partial class BattleSkillTargetValidationService
             return "";
         }
         foreach (
-            CombatEffectDefinition effectDefinition in Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+            CombatEffectDefinition effectDefinition in Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 cast_variant,
                 active_unit
@@ -2036,7 +2043,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         var chainPool = new List<BattleUnitState>();
-        BattleState state = Runtime?._state;
+        BattleState state = Runtime?.GetState();
         if (state == null)
         {
             return chainPool;
@@ -2082,7 +2089,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         var chainPool = new List<BattleUnitReadView>();
-        BattleState state = Runtime?._state;
+        BattleState state = Runtime?.GetState();
         if (state == null || !active_unit.IsValid)
         {
             return chainPool;

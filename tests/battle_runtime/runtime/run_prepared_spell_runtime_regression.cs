@@ -41,7 +41,7 @@ public partial class run_prepared_spell_runtime_regression : LifecycleTestSceneT
         var noPreparation = f.Runtime.PreviewCommand(command);
         try { _test.False(noPreparation.allowed, "20 MP cannot pay normal 40 MP after set reduction"); }
         finally { BattleRuntimeModule.DisposeBattlePreview(noPreparation); }
-        command.equipment_prepared_spell_modifier_id = Preparation(f, "mage_blur");
+        command.SetEquipmentPreparedSpellModifierId(Preparation(f, "mage_blur"));
         var prepared = f.Runtime.PreviewCommand(command);
         try { _test.True(prepared.allowed, "20 MP can pay the selected half-cost spell"); }
         finally { BattleRuntimeModule.DisposeBattlePreview(prepared); }
@@ -58,7 +58,7 @@ public partial class run_prepared_spell_runtime_regression : LifecycleTestSceneT
         // refresh rebuilds that projection from its intentionally untrained member.
         command = Known(f, "mage_blur", f.Actor);
         f.Actor.UnlockCombatResource("mp");
-        command.equipment_prepared_spell_modifier_id = Preparation(f, "mage_blur");
+        command.SetEquipmentPreparedSpellModifierId(Preparation(f, "mage_blur"));
         using (f.Execute(command)) { }
         f.Prime(); f.Actor.SetCurrentMp(100); f.Actor.SetCooldownTyped("mage_blur", 0);
         var exhausted = f.Runtime.PreviewCommand(command);
@@ -74,7 +74,7 @@ public partial class run_prepared_spell_runtime_regression : LifecycleTestSceneT
         using var f = new TemporarySkillRuntimeFixture();
         using (f.Execute(f.UnitCommand(f.Actor, f.EquipmentEntry("study_blur"), f.Actor))) { }
         var command = f.UnitCommand(f.Actor, f.TemporaryEntry("mage_blur"), f.Actor);
-        command.equipment_prepared_spell_modifier_id = Preparation(f, "mage_blur");
+        command.SetEquipmentPreparedSpellModifierId(Preparation(f, "mage_blur"));
         f.Actor.SetCurrentMp(19);
         var rejected = f.Runtime.PreviewCommand(command);
         try { _test.False(rejected.allowed, "19 MP cannot pay the frozen level-five page"); }
@@ -99,7 +99,7 @@ public partial class run_prepared_spell_runtime_regression : LifecycleTestSceneT
         command.target_unit_id = "";
         command.AddTargetUnitId(f.Target.unit_id);
         command.AddTargetUnitId(f.Target.unit_id);
-        command.equipment_prepared_spell_modifier_id = Preparation(f, "mage_arcane_missile");
+        command.SetEquipmentPreparedSpellModifierId(Preparation(f, "mage_arcane_missile"));
         int mpBefore = f.Actor.GetCurrentMp(), staminaBefore = f.Actor.GetCurrentStamina();
         var raw = BattleTargetSlotCostRules.Resolve(f.Skills["mage_arcane_missile"].CombatProfile, 5, 3);
         int normal = (raw.MpCost * 80 + 99) / 100;

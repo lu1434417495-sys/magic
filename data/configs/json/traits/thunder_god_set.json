@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "thunder_god_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.thunder_god.head",
+      "display_name": "雷神之锤头盔",
+      "description": "护甲AC+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.thunder_god.body",
+      "display_name": "雷神之锤板甲",
+      "description": "护甲AC+3；生命上限+20。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.thunder_god.hands",
+      "display_name": "雷神之锤护手",
+      "description": "护甲AC+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.thunder_god.feet",
+      "display_name": "雷神之锤胫甲",
+      "description": "护甲AC+1；移动容量+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.thunder_god.cloak",
+      "display_name": "雷神之锤雷云披风",
+      "description": "生命上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.thunder_god.necklace",
+      "display_name": "雷神之锤雷霆护符项链",
+      "description": "感知检定+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.thunder_god.ring_1",
+      "display_name": "雷神之锤风暴之戒",
+      "description": "威吓检定+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.thunder_god.ring_2",
+      "display_name": "雷神之锤静电之戒",
+      "description": "运动检定+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.thunder_god.trinket",
+      "display_name": "雷神之锤雷电核心",
+      "description": "法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.thunder_god.badge",
+      "display_name": "雷神之锤徽章",
+      "description": "生命上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.thunder_god.2.bonus",
+      "display_name": "雷铸体魄",
+      "description": "生命上限+10。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.thunder_god.4.bonus",
+      "display_name": "导雷甲",
+      "description": "承受的闪电伤害减半；同一伤害的多个半伤来源共用同一档。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "lightning",
+          "mitigation_tier": "half"
+        }
+      ]
+    },
+    {
+      "trait_id": "gear_set.thunder_god.7.bonus",
+      "display_name": "召唤雷电",
+      "description": "1 AP，每战1次：3格内一名可见敌人受到2D8闪电伤害，敏捷豁免成功减半。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.thunder_god.10.bonus",
+      "display_name": "雷神之怒",
+      "description": "2 AP，每世界日1次：3格内可见目标格半径1格的敌人各受到3D8闪电伤害，敏捷豁免成功减半。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

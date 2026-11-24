@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "amethyst_psychic_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "amethyst_psychic_set",
+      "display_name": "紫晶心灵师",
+      "description": "十件轻甲法系套装，3/6/9/10件累计阈值；通过阶段狩猎任务和指定怪物掉落获取。",
+      "member_item_ids": [
+        "armor_amethyst_psychic_head",
+        "armor_amethyst_psychic_body",
+        "armor_amethyst_psychic_hands",
+        "armor_amethyst_psychic_feet",
+        "acc_amethyst_psychic_cloak",
+        "acc_amethyst_psychic_necklace",
+        "acc_amethyst_psychic_ring_1",
+        "acc_amethyst_psychic_ring_2",
+        "acc_amethyst_psychic_trinket",
+        "acc_amethyst_psychic_badge"
+      ],
+      "usage_anchor_item_id": "acc_amethyst_psychic_badge",
+      "thresholds": [
+        {
+          "threshold_id": "amethyst_psychic_3",
+          "required_piece_count": 3,
+          "display_name": "心灵共鸣",
+          "description": "法力上限+10；含心灵伤害的普通非装备法术动态豁免DC+1。",
+          "granted_trait_ids": [
+            "gear_set.amethyst_psychic.3.bonus"
+          ],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "mp_max",
+              "mode": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "threshold_id": "amethyst_psychic_6",
+          "required_piece_count": 6,
+          "display_name": "思维尖刺",
+          "description": "1 AP，每战1次。4格内一名可见敌人承受2D8心灵伤害，智力施术的意志豁免成功减半。",
+          "granted_trait_ids": [
+            "gear_set.amethyst_psychic.6.bonus"
+          ]
+        },
+        {
+          "threshold_id": "amethyst_psychic_9",
+          "required_piece_count": 9,
+          "display_name": "精神壁垒",
+          "description": "意志豁免+2。",
+          "granted_trait_ids": [
+            "gear_set.amethyst_psychic.9.bonus"
+          ]
+        },
+        {
+          "threshold_id": "amethyst_psychic_10",
+          "required_piece_count": 10,
+          "display_name": "心灵破壁",
+          "description": "2 AP，每世界日1次。6格内一名可见敌人承受4D10心灵伤害；智力施术的意志豁免成功减半且不恐惧，失败恐惧120 TU。",
+          "granted_trait_ids": [
+            "gear_set.amethyst_psychic.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_amethyst_psychic_badge"
+          ]
+        }
+      ],
+      "allow_random_acquisition": false
+    }
+  ]
+}

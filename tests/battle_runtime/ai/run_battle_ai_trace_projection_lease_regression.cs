@@ -12,6 +12,22 @@ public partial class run_battle_ai_trace_projection_lease_regression : Lifecycle
 
     private void Run()
     {
+        try
+        {
+            RunAssertions();
+        }
+        catch (Exception exception)
+        {
+            _test.Fail($"Unhandled exception: {exception}");
+        }
+        finally
+        {
+            RequestTestExit(_test.Finish("Battle AI trace projection lease regression"));
+        }
+    }
+
+    private void RunAssertions()
+    {
         LifecycleAuditSnapshot baseline = LifecycleAuditRegistry.Shared.CaptureSnapshot();
         BattleAiTurnTraceProjection trace = BuildTrace();
 
@@ -109,12 +125,47 @@ public partial class run_battle_ai_trace_projection_lease_regression : Lifecycle
         AssertProfileStringNameMaps(baseline);
         AssertRunMixedLegacySummaryView(trace);
         AssertFinalUnitsSnapshotIsolation();
+        AssertMovementAttackSnapshotProjection(baseline);
         Dictionary<string, object> unitSnapshot = AssertRealUnitSnapshot(baseline);
         AssertSimulationReportLease(baseline, trace, unitSnapshot);
         AssertCompactSaveEstimateEdgeParity(baseline);
         AssertJsonSafeFileBoundary(baseline, trace, unitSnapshot);
         AssertProgressLogExceptionCleanup(baseline);
-        RequestTestExit(_test.Finish("Battle AI trace projection lease regression"));
+    }
+
+    private void AssertMovementAttackSnapshotProjection(LifecycleAuditSnapshot baseline)
+    {
+        const long serial = (long)int.MaxValue + 42;
+        var unit = new BattleUnitState();
+        unit.MovementAttackState.ConsumedActions["group"] = serial;
+        unit.MovementAttackState.BleedReadyAtTu["group"] = 37;
+        BattleMovementAttackState clone = unit.MovementAttackState.Clone();
+        Dictionary<string, object> snapshot = BattleUnitStatePlainSnapshot.Build(unit);
+        unit.MovementAttackState.ConsumedActions["group"] = 1;
+        unit.MovementAttackState.BleedReadyAtTu["group"] = 2;
+        _test.Eq(clone.ConsumedActions["group"], serial, "Clone must detach consumed actions.");
+        _test.Eq(clone.BleedReadyAtTu["group"], 37, "Clone must detach bleed readiness.");
+        var temporal = (IReadOnlyDictionary<string, object>)snapshot["equipment_temporal_state"];
+        var movement = (IReadOnlyDictionary<string, object>)temporal["movement_attack"];
+        var consumed = (IReadOnlyDictionary<string, object>)movement["consumed_actions"];
+        var bleed = (IReadOnlyDictionary<string, object>)movement["bleed_ready_at"];
+        _test.Eq((long)consumed["group"], serial, "Snapshot must detach consumed actions.");
+        _test.Eq((int)bleed["group"], 37, "Snapshot must detach bleed readiness.");
+        foreach (bool jsonSafe in new[] { false, true })
+        {
+            using GodotProjectionLease<GDictionary> lease = jsonSafe
+                ? TraceDictionaryProjection.BuildJsonSafeLease(snapshot, "movement-snapshot", LifetimeDomain.Request, "movement-snapshot")
+                : TraceDictionaryProjection.BuildLease(snapshot, "movement-snapshot", LifetimeDomain.Request, "movement-snapshot");
+            _test.Eq(LifecycleAuditRegistry.Shared.CaptureSnapshot().ActiveOwnerCount - baseline.ActiveOwnerCount,
+                CountContainers(lease.Value), "Each nested projection container must belong to the lease.");
+            using GDictionary projectedTemporal = lease.Value["equipment_temporal_state"].AsGodotDictionary();
+            using GDictionary projectedMovement = projectedTemporal["movement_attack"].AsGodotDictionary();
+            using GDictionary projectedConsumed = projectedMovement["consumed_actions"].AsGodotDictionary();
+            using GDictionary projectedBleed = projectedMovement["bleed_ready_at"].AsGodotDictionary();
+            _test.Eq(projectedConsumed["group"].AsInt64(), serial, "Projection must retain 64-bit consumed action.");
+            _test.Eq(projectedBleed["group"].AsInt32(), 37, "Projection must retain bleed readiness.");
+        }
+        AssertReturnedToBaseline(baseline, "movement attack snapshot projections");
     }
 
     private void AssertRunMixedLegacySummaryView(BattleAiTurnTraceProjection source)

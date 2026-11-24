@@ -39,25 +39,25 @@ internal class BattleRuntimeLootResolver
         public bool IsValid => DropEntryId != "" && ItemId != "" && Quantity > 0;
     }
 
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleLootRuntimePort> _runtimeRef;
 
-    private BattleRuntimeModule _runtime
+    private IBattleLootRuntimePort _runtime
     {
         get => ResolveWeakRef(_runtimeRef);
-        set => _runtimeRef = value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+        set => _runtimeRef = value != null ? new WeakReference<IBattleLootRuntimePort>(value) : null;
     }
 
-    private static BattleRuntimeModule ResolveWeakRef(WeakReference<BattleRuntimeModule> weakRef)
+    private static IBattleLootRuntimePort ResolveWeakRef(WeakReference<IBattleLootRuntimePort> weakRef)
     {
         if (
             weakRef == null
-            || !weakRef.TryGetTarget(out BattleRuntimeModule target)
+            || !weakRef.TryGetTarget(out IBattleLootRuntimePort target)
         )
             return null;
         return target;
     }
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleLootRuntimePort runtime)
     {
         _runtime = runtime;
     }
@@ -98,13 +98,12 @@ internal class BattleRuntimeLootResolver
         var defeatedUnitId = ProgressionDataUtils.to_string_name(unitState.unit_id);
         if (defeatedUnitId == "" || _runtime == null)
             return;
-        var lootedIds = _runtime._looted_defeated_unit_ids;
+        var lootedIds = _runtime.GetLootedDefeatedUnitIds();
         if (lootedIds.Contains(defeatedUnitId))
             return;
         lootedIds.Add(defeatedUnitId);
         BattleEquipmentAbilityOnKillResult onKillResult = _runtime
-            .GetEquipmentAbilityRuntimeService()
-            ?.ResolveOnKill(
+            .ResolveEquipmentOnKill(
                 new BattleEquipmentAbilityOnKillContext
                 {
                     SourceUnit = killerUnit,
@@ -124,14 +123,13 @@ internal class BattleRuntimeLootResolver
             dropLuck
         );
         lootEntries = _runtime
-            .GetEquipmentAbilityRuntimeService()
-            ?.ApplyLootQuantityMultipliers(lootEntries, onKillResult)
+            .ApplyEquipmentLootQuantityMultipliers(lootEntries, onKillResult)
             ?? lootEntries;
         foreach (
             BattleLootEntry lootEntry in lootEntries
         )
         {
-            _runtime._active_loot_entries.Add(lootEntry.Duplicate());
+            _runtime.GetActiveLootEntries().Add(lootEntry.Duplicate());
         }
     }
 
@@ -247,7 +245,7 @@ internal class BattleRuntimeLootResolver
         var resolutionResult = new BattleResolutionResult();
         if (_runtime == null)
             return resolutionResult;
-        var state = _runtime._state;
+        var state = _runtime.GetState();
         if (state == null)
             return resolutionResult;
         resolutionResult.battle_id = state.battle_id;
@@ -270,7 +268,7 @@ internal class BattleRuntimeLootResolver
         var lootEntries = new List<BattleLootEntry>();
         if (_runtime == null)
             return lootEntries;
-        foreach (BattleLootEntry lootEntry in _runtime._active_loot_entries)
+        foreach (BattleLootEntry lootEntry in _runtime.GetActiveLootEntries())
         {
             BattleLootEntry victoryEntry = lootEntry?.Duplicate();
             if (victoryEntry != null)
@@ -359,7 +357,7 @@ internal class BattleRuntimeLootResolver
         if (_runtime == null)
             return 0;
         var totalCalamity = 0;
-        foreach (var calamityValue in _runtime.calamity_by_member_id.Values)
+        foreach (var calamityValue in _runtime.GetCalamityByMemberId().Values)
         {
             totalCalamity += Mathf.Max(calamityValue, 0);
         }
@@ -384,7 +382,7 @@ internal class BattleRuntimeLootResolver
         var defeatedUnits = new List<BattleUnitState>();
         if (_runtime == null)
             return defeatedUnits;
-        var state = _runtime._state;
+        var state = _runtime.GetState();
         if (state == null)
             return defeatedUnits;
         foreach (var enemyUnitId in state.enemy_unit_ids)
@@ -430,7 +428,7 @@ internal class BattleRuntimeLootResolver
     {
         if (_runtime == null)
             return false;
-        var state = _runtime._state;
+        var state = _runtime.GetState();
         if (state == null)
             return false;
         foreach (var enemyUnitId in state.enemy_unit_ids)

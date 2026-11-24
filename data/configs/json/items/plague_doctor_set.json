@@ -1,0 +1,331 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "plague_doctor_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_plague_doctor_head",
+      "display_name": "瘟疫医生面具",
+      "description": "医学检定+2，毒素豁免+2。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 17000,
+      "buy_price": 17000,
+      "sell_price": 8500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "leather",
+        "medium_armor",
+        "plague_doctor_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.plague_doctor.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "source_type": "equipment",
+          "source_id": "armor_plague_doctor_head"
+        }
+      ],
+      "max_dex_bonus": 4
+    },
+    {
+      "item_id": "armor_plague_doctor_body",
+      "display_name": "瘟疫医生长袍",
+      "description": "毒伤减半，同类抗性不叠乘。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 30000,
+      "buy_price": 30000,
+      "sell_price": 15000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "leather",
+        "medium_armor",
+        "plague_doctor_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.plague_doctor.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "armor_plague_doctor_body"
+        }
+      ],
+      "max_dex_bonus": 4
+    },
+    {
+      "item_id": "armor_plague_doctor_hands",
+      "display_name": "瘟疫医生手套",
+      "description": "巧手检定+2；每日两次缝合，1 AP使相邻存活友方恢复2D6。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "leather",
+        "medium_armor",
+        "plague_doctor_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.plague_doctor.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_plague_doctor_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_plague_doctor_feet",
+      "display_name": "瘟疫医生软靴",
+      "description": "移动容量+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "leather",
+        "medium_armor",
+        "plague_doctor_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.plague_doctor.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_plague_doctor_feet"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_plague_doctor_cloak",
+      "display_name": "瘟疫医生斗篷",
+      "description": "每日一次消毒雾，2 AP使2格内至多3友方恢复2D8并净化中毒与本套感染。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "plague_doctor_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.plague_doctor.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_plague_doctor_necklace",
+      "display_name": "瘟疫医生项链",
+      "description": "HP上限+10，医学检定+1。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "plague_doctor_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.plague_doctor.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_plague_doctor_necklace"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_plague_doctor_ring_1",
+      "display_name": "瘟疫医生戒指·解剖",
+      "description": "巧手检定+2，MP上限+5；每日三次解剖，1 AP对相邻敌方造成1D6斩击。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "plague_doctor_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.plague_doctor.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "acc_plague_doctor_ring_1"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_plague_doctor_ring_2",
+      "display_name": "瘟疫医生戒指·药剂",
+      "description": "MP上限+5；每日治疗2D8或麻醉60 TU共享一次。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "plague_doctor_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.plague_doctor.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "acc_plague_doctor_ring_2"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_plague_doctor_trinket",
+      "display_name": "瘟疫医生烧瓶",
+      "description": "奥秘与调查检定各+2；培养感染与8/10件感染共用每日一次。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "plague_doctor_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.plague_doctor.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_plague_doctor_badge",
+      "display_name": "瘟疫医生徽章",
+      "description": "每日一次安抚，2 AP使2格内至多3友方恢复1D10并净化恐惧。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "plague_doctor_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.plague_doctor.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

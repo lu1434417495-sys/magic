@@ -215,7 +215,7 @@ public partial class run_equipment_temporary_hp_rescue_regression : LifecycleTes
         EquipmentAbilityBindingDefinition binding = new()
         {
             BindingId = BindingId,
-            TemporaryHitPoints = new[] { profile },
+            Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { profile }),
             GrantedActions = new[]
             {
                 new EquipmentGrantedActionDefinition
@@ -385,7 +385,7 @@ public partial class run_equipment_temporary_hp_rescue_regression : LifecycleTes
         BattleRuntimeModule runtime = new();
         runtime.setup(equipment_ability_bindings: new Dictionary<StringName, EquipmentAbilityBindingDefinition>
         {
-            [BindingId] = new() { BindingId = BindingId, TemporaryHitPoints = profiles },
+            [BindingId] = new() { BindingId = BindingId, Profiles = EquipmentAbilityBindingProfileSet.Of(profiles)},
         });
         return runtime;
     }

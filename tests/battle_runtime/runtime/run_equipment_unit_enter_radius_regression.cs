@@ -75,8 +75,8 @@ public partial class run_equipment_unit_enter_radius_regression : LifecycleTestS
         _test.True(
             EquipmentAbilityClosedVocabulary.IsKnownTrigger("on_unit_enter_radius")
                 && EquipmentAbilityClosedVocabulary.IsKnownTiming("after_unit_enter")
-                && EquipmentAbilityClosedVocabulary.IsKnownFactId("entered_unit_id"),
-            "closed vocabulary should expose the new trigger, timing and entered_unit_id fact."
+                && !EquipmentAbilityClosedVocabulary.IsKnownFactId("entered_unit_id"),
+            "closed vocabulary should expose the enter-radius trigger/timing without dead entered_unit_id fact."
         );
         _test.True(
             EquipmentAbilityDefinitionProjection.TryParseTrigger(

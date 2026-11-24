@@ -14,6 +14,16 @@ public partial class BattleState
     private readonly Dictionary<BattleTerrainMoveMasteryKey, long> _terrainMoveMastery = new();
     private readonly HashSet<BattleTerrainAttackMasteryKey> _terrainAttackMastery = new();
 
+    private sealed class TerrainMasteryStateComponent : IBattleStateComponent
+    {
+        private readonly BattleState _owner;
+        public TerrainMasteryStateComponent(BattleState owner) => _owner = owner;
+        public string ComponentKey => "terrain_mastery";
+        public void CloneForPreview(BattleState targetState) => targetState?.CopyTerrainMasteryStateFrom(_owner);
+        public void ClearForBattleReset() { }
+        public object CaptureMutationStableValue() => _owner.CaptureTerrainMasteryStateForMutation();
+    }
+
     internal long GetTerrainMoveActivationSequence(StringName unitId) =>
         _terrainMoveActivations.GetValueOrDefault(unitId);
 

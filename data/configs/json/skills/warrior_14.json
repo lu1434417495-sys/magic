@@ -175,7 +175,8 @@
       "tags": [
         "warrior",
         "melee",
-        "aoe"
+        "aoe",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_sweeping_slash",
@@ -297,7 +298,9 @@
         "warrior",
         "melee",
         "buff",
-        "team"
+        "team",
+        "paladin",
+        "priest"
       ],
       "combat_profile": {
         "skill_id": "warrior_tactical_command",
@@ -432,7 +435,8 @@
       "tags": [
         "warrior",
         "melee",
-        "control"
+        "control",
+        "paladin"
       ],
       "level_description_template": "{{?range_desc}}{range_desc}{{/range_desc}}；仅对能理解挑衅的理性敌人有效，使其攻击其他单位时处于劣势，持续{duration}TU",
       "level_description_configs": {
@@ -664,7 +668,8 @@
       "tags": [
         "warrior",
         "melee",
-        "debuff"
+        "debuff",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_thin_blade_strip_armor",
@@ -827,7 +832,8 @@
       "tags": [
         "warrior",
         "melee",
-        "control"
+        "control",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_throat_seal_step",
@@ -875,7 +881,8 @@
       "tags": [
         "warrior",
         "melee",
-        "control"
+        "control",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_throat_slit",
@@ -1483,37 +1490,6 @@
         "strength": 60
       },
       "template": "max_level_7"
-    },
-    {
-      "skill_id": "warrior_toughness",
-      "icon_id": "warrior_toughness",
-      "display_name": "强健",
-      "description": "战士基础被动。纯人物生命值 +20%；战斗中体力自然恢复提高 50%。装备与临时技能效果提供的生命上限不被放大。",
-      "skill_type": "passive",
-      "learn_source": "profession",
-      "tags": [
-        "warrior",
-        "passive",
-        "survival"
-      ],
-      "non_core_max_level": 1,
-      "mastery_curve": [
-        1
-      ],
-      "attribute_modifiers": [
-        {
-          "attribute_id": "character_hp_max_percent_bonus",
-          "value": 20,
-          "source_type": "skill",
-          "source_id": "warrior_toughness"
-        },
-        {
-          "attribute_id": "stamina_recovery_percent_bonus",
-          "value": 50,
-          "source_type": "skill",
-          "source_id": "warrior_toughness"
-        }
-      ]
     },
     {
       "skill_id": "warrior_tread_crack",

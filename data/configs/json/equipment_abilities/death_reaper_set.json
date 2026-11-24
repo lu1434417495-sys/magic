@@ -8,40 +8,31 @@
       "pack_id": "equipment_ability.gear_set.death_reaper",
       "schema_version": 1,
       "load_order": 253,
-      "dependencies": [],
       "bindings": [
         {
           "binding_id": "binding.death_reaper.head.death_sight",
           "trait_id": "equipment.death_reaper.head.death_sight",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
           "required_item_tags": [
             "death_reaper_set"
           ],
           "supported_equipment_type_ids": [
             "armor"
           ],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.death_reaper.head.death_sight.before_hit",
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 200,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.death_reaper.target_is_undead",
@@ -51,43 +42,18 @@
                         "query_kind": "fact",
                         "fact_id": "creature_type_tags",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name_set",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name_set"
                       },
                       "compare": "contains",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "undead"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.undead_attack_bonus",
@@ -95,58 +61,39 @@
                   "payload": {
                     "target_selector": "attack_target",
                     "bonus": 2,
-                    "attribute_modifier_id": "",
                     "stack_mode": "max",
-                    "label": "猎亡",
-                    "require_weapon_damage": false
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "label": "猎亡"
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.death_reaper.body.soul_harvest",
           "trait_id": "equipment.death_reaper.body.soul_harvest",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
           "required_item_tags": [
             "death_reaper_set"
           ],
           "supported_equipment_type_ids": [
             "armor"
           ],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.death_reaper.body.soul_harvest.after_damage",
               "trigger": "on_damage_applied",
               "timing": "after_damage",
               "priority": 100,
-              "once_scope": "",
               "cooldown_tu": 120,
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.death_reaper.kill_blow",
@@ -156,34 +103,14 @@
                         "query_kind": "fact",
                         "fact_id": "hp_before",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "int"
                       },
                       "compare": "lte",
                       "right": {
                         "query_kind": "fact",
                         "fact_id": "hp_damage",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "int"
                       }
                     }
                   }
@@ -201,33 +128,12 @@
                             "query_kind": "fact",
                             "fact_id": "creature_type_tags",
                             "subject": "target",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
-                            "value_kind": "string_name_set",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
-                            "string_name_literal": ""
+                            "value_kind": "string_name_set"
                           },
                           "compare": "contains",
                           "right": {
                             "query_kind": "literal",
-                            "fact_id": "",
-                            "subject": "",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
                             "value_kind": "string_name",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
                             "string_name_literal": "construct"
                           }
                         }
@@ -240,33 +146,12 @@
                             "query_kind": "fact",
                             "fact_id": "creature_type_tags",
                             "subject": "target",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
-                            "value_kind": "string_name_set",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
-                            "string_name_literal": ""
+                            "value_kind": "string_name_set"
                           },
                           "compare": "contains",
                           "right": {
                             "query_kind": "literal",
-                            "fact_id": "",
-                            "subject": "",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
                             "value_kind": "string_name",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
                             "string_name_literal": "elemental"
                           }
                         }
@@ -279,45 +164,20 @@
                             "query_kind": "fact",
                             "fact_id": "creature_type_tags",
                             "subject": "target",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
-                            "value_kind": "string_name_set",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
-                            "string_name_literal": ""
+                            "value_kind": "string_name_set"
                           },
                           "compare": "contains",
                           "right": {
                             "query_kind": "literal",
-                            "fact_id": "",
-                            "subject": "",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
                             "value_kind": "string_name",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
                             "string_name_literal": "ooze"
                           }
                         }
                       }
-                    ],
-                    "groups": []
+                    ]
                   }
                 ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.body.soul_harvest.heal",
@@ -328,17 +188,11 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 8,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 8
                         }
                       ],
-                      "flat_bonus": 4,
-                      "preview_policy": ""
-                    },
-                    "attribute_modifier_id": "",
-                    "clamp_attribute_bonus_at_zero": false
+                      "flat_bonus": 4
+                    }
                   },
                   "condition_group": {
                     "mode": "all",
@@ -352,55 +206,37 @@
                           "status_id": "death_reaper_set_kill_heal_active"
                         }
                       }
-                    ],
-                    "groups": []
-                  },
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.death_reaper.hands.death_touch",
           "trait_id": "equipment.death_reaper.hands.death_touch",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
           "required_item_tags": [
             "death_reaper_set"
           ],
           "supported_equipment_type_ids": [
             "armor"
           ],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.death_reaper.hands.death_touch.before_damage",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.death_reaper.source_weapon_melee",
@@ -410,43 +246,18 @@
                         "query_kind": "fact",
                         "fact_id": "weapon_range_type",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "melee"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.hands.death_touch.bonus_dice",
@@ -457,75 +268,44 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "negative_energy",
                     "damage_type_mode": "explicit",
                     "require_weapon_damage": true,
-                    "subtract": false,
-                    "replacement_group_id": "",
-                    "replacement_priority": 0,
                     "damage_tags": [
                       "negative_energy"
-                    ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": []
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.death_reaper.ring_1.soul_drain",
           "trait_id": "equipment.death_reaper.ring_1.soul_drain",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
           "required_item_tags": [
             "death_reaper_set"
           ],
           "supported_equipment_type_ids": [
             "accessory"
           ],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.death_reaper.ring_1.life_drain.after_skill",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.ring_1.life_drain.heal",
@@ -535,24 +315,11 @@
                     "amount_fact": {
                       "query_kind": "fact",
                       "fact_id": "skill_hp_damage_dealt",
-                      "subject": "",
-                      "binding_id": "",
-                      "state_key": "",
-                      "status_id": "",
-                      "require_source_unit_match": false,
-                      "attribute_id": "",
-                      "aggregation": "",
-                      "value_kind": "int",
-                      "bool_literal": false,
-                      "int_literal": 0,
-                      "float_literal": 0,
-                      "string_name_literal": ""
+                      "value_kind": "int"
                     },
                     "multiplier_percent": 100,
                     "max_amount": 12
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             },
@@ -561,12 +328,9 @@
               "trigger": "on_damage_applied",
               "timing": "after_damage",
               "priority": 100,
-              "once_scope": "",
               "cooldown_tu": 120,
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.death_reaper.kill_blow",
@@ -576,34 +340,14 @@
                         "query_kind": "fact",
                         "fact_id": "hp_before",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "int"
                       },
                       "compare": "lte",
                       "right": {
                         "query_kind": "fact",
                         "fact_id": "hp_damage",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "int"
                       }
                     }
                   }
@@ -621,33 +365,12 @@
                             "query_kind": "fact",
                             "fact_id": "creature_type_tags",
                             "subject": "target",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
-                            "value_kind": "string_name_set",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
-                            "string_name_literal": ""
+                            "value_kind": "string_name_set"
                           },
                           "compare": "contains",
                           "right": {
                             "query_kind": "literal",
-                            "fact_id": "",
-                            "subject": "",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
                             "value_kind": "string_name",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
                             "string_name_literal": "construct"
                           }
                         }
@@ -660,33 +383,12 @@
                             "query_kind": "fact",
                             "fact_id": "creature_type_tags",
                             "subject": "target",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
-                            "value_kind": "string_name_set",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
-                            "string_name_literal": ""
+                            "value_kind": "string_name_set"
                           },
                           "compare": "contains",
                           "right": {
                             "query_kind": "literal",
-                            "fact_id": "",
-                            "subject": "",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
                             "value_kind": "string_name",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
                             "string_name_literal": "elemental"
                           }
                         }
@@ -699,45 +401,20 @@
                             "query_kind": "fact",
                             "fact_id": "creature_type_tags",
                             "subject": "target",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
-                            "value_kind": "string_name_set",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
-                            "string_name_literal": ""
+                            "value_kind": "string_name_set"
                           },
                           "compare": "contains",
                           "right": {
                             "query_kind": "literal",
-                            "fact_id": "",
-                            "subject": "",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
                             "value_kind": "string_name",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
                             "string_name_literal": "ooze"
                           }
                         }
                       }
-                    ],
-                    "groups": []
+                    ]
                   }
                 ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.ring_1.soul_harvest.heal",
@@ -748,17 +425,10 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 8,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 8
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
-                    },
-                    "attribute_modifier_id": "",
-                    "clamp_attribute_bonus_at_zero": false
+                      ]
+                    }
                   },
                   "condition_group": {
                     "mode": "any",
@@ -780,17 +450,12 @@
                           "status_id": "death_reaper_set_kill_heal_active"
                         }
                       }
-                    ],
-                    "groups": []
-                  },
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.death_reaper.ring_1.life_drain",
@@ -800,39 +465,26 @@
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 3,
               "display_category": "equipment",
-              "display_priority": 130,
-              "availability_conditions": null
+              "display_priority": 130
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.death_reaper.trinket.soul_release",
           "trait_id": "equipment.death_reaper.trinket.soul_release",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
           "required_item_tags": [
             "death_reaper_set"
           ],
           "supported_equipment_type_ids": [
             "accessory"
           ],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.death_reaper.trinket.soul_release",
@@ -842,43 +494,28 @@
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 1,
               "display_category": "equipment",
-              "display_priority": 130,
-              "availability_conditions": null
+              "display_priority": 130
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.death_reaper.2.grave_whisper",
           "trait_id": "gear_set.death_reaper.2.grave_whisper",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.death_reaper.grave_whisper.before_hit",
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.death_reaper.target_is_undead",
@@ -888,43 +525,18 @@
                         "query_kind": "fact",
                         "fact_id": "creature_type_tags",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name_set",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name_set"
                       },
                       "compare": "contains",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "undead"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.undead_attack_bonus",
@@ -932,54 +544,33 @@
                   "payload": {
                     "target_selector": "attack_target",
                     "bonus": 1,
-                    "attribute_modifier_id": "",
                     "stack_mode": "max",
-                    "label": "亡者的低语",
-                    "require_weapon_damage": false
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "label": "亡者的低语"
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.death_reaper.4.soul_harvest",
           "trait_id": "gear_set.death_reaper.4.soul_harvest",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.death_reaper.soul_harvest.after_damage",
               "trigger": "on_damage_applied",
               "timing": "after_damage",
               "priority": 100,
-              "once_scope": "",
               "cooldown_tu": 120,
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.death_reaper.kill_blow",
@@ -989,34 +580,14 @@
                         "query_kind": "fact",
                         "fact_id": "hp_before",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "int"
                       },
                       "compare": "lte",
                       "right": {
                         "query_kind": "fact",
                         "fact_id": "hp_damage",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "int"
                       }
                     }
                   }
@@ -1034,33 +605,12 @@
                             "query_kind": "fact",
                             "fact_id": "creature_type_tags",
                             "subject": "target",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
-                            "value_kind": "string_name_set",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
-                            "string_name_literal": ""
+                            "value_kind": "string_name_set"
                           },
                           "compare": "contains",
                           "right": {
                             "query_kind": "literal",
-                            "fact_id": "",
-                            "subject": "",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
                             "value_kind": "string_name",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
                             "string_name_literal": "construct"
                           }
                         }
@@ -1073,33 +623,12 @@
                             "query_kind": "fact",
                             "fact_id": "creature_type_tags",
                             "subject": "target",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
-                            "value_kind": "string_name_set",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
-                            "string_name_literal": ""
+                            "value_kind": "string_name_set"
                           },
                           "compare": "contains",
                           "right": {
                             "query_kind": "literal",
-                            "fact_id": "",
-                            "subject": "",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
                             "value_kind": "string_name",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
                             "string_name_literal": "elemental"
                           }
                         }
@@ -1112,45 +641,20 @@
                             "query_kind": "fact",
                             "fact_id": "creature_type_tags",
                             "subject": "target",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
-                            "value_kind": "string_name_set",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
-                            "string_name_literal": ""
+                            "value_kind": "string_name_set"
                           },
                           "compare": "contains",
                           "right": {
                             "query_kind": "literal",
-                            "fact_id": "",
-                            "subject": "",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
                             "value_kind": "string_name",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
                             "string_name_literal": "ooze"
                           }
                         }
                       }
-                    ],
-                    "groups": []
+                    ]
                   }
                 ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.soul_harvest.heal",
@@ -1161,20 +665,13 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "attribute_modifier_id": "willpower_modifier",
                     "clamp_attribute_bonus_at_zero": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             },
@@ -1183,12 +680,8 @@
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.death_reaper.target_hp_lte_50",
@@ -1198,34 +691,13 @@
                         "query_kind": "fact",
                         "fact_id": "hp_percent_bp",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "int"
                       },
                       "compare": "lte",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 5000,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "int_literal": 5000
                       }
                     }
                   },
@@ -1237,43 +709,18 @@
                         "query_kind": "fact",
                         "fact_id": "weapon_range_type",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "melee"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.soul_harvest.lowhp_die",
@@ -1284,70 +731,41 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 4,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 4
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "negative_energy",
                     "damage_type_mode": "explicit",
                     "require_weapon_damage": true,
-                    "subtract": false,
                     "replacement_group_id": "death_lowhp_die",
                     "replacement_priority": 100,
                     "damage_tags": [
                       "negative_energy"
-                    ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": []
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.death_reaper.6.harvest_mark",
           "trait_id": "gear_set.death_reaper.6.harvest_mark",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
           "state_schemas": [
             {
               "state_key": "death_reaper_mark",
               "owner_scope": "target_mark",
               "value_kind": "int",
-              "initial_int_value": 0,
               "max_int_value": 1,
-              "reset_timing": "battle",
-              "persist_outside_battle": false,
-              "visible_to_ui": false,
-              "sync_source_state_key": "",
-              "sync_aggregation": "",
-              "sync_int_literal": 0
+              "reset_timing": "battle"
             }
           ],
           "reactions": [
@@ -1356,13 +774,6 @@
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.harvest_mark.apply_mark",
@@ -1383,9 +794,7 @@
                     "clear_status_ids_on_replace": [
                       "death_reaper_harvest_mark_status"
                     ]
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             },
@@ -1394,12 +803,8 @@
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.death_reaper.target_mark_matches",
@@ -1411,41 +816,18 @@
                         "subject": "target",
                         "binding_id": "binding.gear_set.death_reaper.6.harvest_mark",
                         "state_key": "death_reaper_mark",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "int"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 1,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "int_literal": 1
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.harvest_mark.attack_bonus",
@@ -1453,20 +835,13 @@
                   "payload": {
                     "target_selector": "attack_target",
                     "bonus": 1,
-                    "attribute_modifier_id": "",
                     "stack_mode": "add",
-                    "label": "收割标记",
-                    "require_weapon_damage": false
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "label": "收割标记"
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.death_reaper.6.harvest_mark",
@@ -1474,46 +849,30 @@
               "skill_id": "gear_set_death_reaper_harvest_mark",
               "skill_level": 1,
               "usage_period_kind": "per_battle",
+              "usage_owner_kind": "gear_set_battle",
+              "usage_group_id": "death_reaper_harvest_mark",
               "max_uses_per_period": 1,
               "display_category": "equipment",
-              "display_priority": 200,
-              "availability_conditions": null
+              "display_priority": 200
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.death_reaper.8.reaper_manifest",
           "trait_id": "gear_set.death_reaper.8.reaper_manifest",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.death_reaper.reaper_manifest.after_skill",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.reaper_manifest.apply_form",
@@ -1521,46 +880,18 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "death_reaper_reaper_manifest",
-                    "duration_turns": 0,
                     "duration_tu": 300,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "收割者显形",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
                     "undispellable": true,
-                    "dispellable_magic": false,
-                    "dispellable_harmful_magic": false,
-                    "dispellable_beneficial_magic": false,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             },
@@ -1569,14 +900,11 @@
               "trigger": "on_unit_enter_radius",
               "timing": "after_unit_enter",
               "priority": 100,
-              "once_scope": "",
               "cooldown_tu": 120,
               "radius": 2,
               "target_team_filter": "enemy",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.death_reaper.source_manifest_active",
@@ -1586,12 +914,8 @@
                       "status_id": "death_reaper_reaper_manifest"
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.reaper_manifest.fear_pulse",
@@ -1600,13 +924,9 @@
                     "skill_id": "gear_set_death_reaper_fear_pulse",
                     "skill_level": 1,
                     "target_selector": "source",
-                    "merge_into_parent_result": false,
-                    "handle_target_defeat": false,
                     "activation_log": "收割者显形的死亡气息震颤开来，半径内的敌人感到刺骨恐惧。",
                     "save_log_label": "意志豁免"
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             },
@@ -1615,12 +935,8 @@
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.death_reaper.target_hp_lte_50",
@@ -1630,34 +946,13 @@
                         "query_kind": "fact",
                         "fact_id": "hp_percent_bp",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "int"
                       },
                       "compare": "lte",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 5000,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "int_literal": 5000
                       }
                     }
                   },
@@ -1669,33 +964,12 @@
                         "query_kind": "fact",
                         "fact_id": "weapon_range_type",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "melee"
                       }
                     }
@@ -1708,12 +982,8 @@
                       "status_id": "death_reaper_reaper_manifest"
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.death_reaper.reaper_manifest.lowhp_die",
@@ -1724,36 +994,23 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 8,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 8
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "negative_energy",
                     "damage_type_mode": "explicit",
                     "require_weapon_damage": true,
-                    "subtract": false,
                     "replacement_group_id": "death_lowhp_die",
                     "replacement_priority": 200,
                     "damage_tags": [
                       "negative_energy"
-                    ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": []
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.death_reaper.8.reaper_manifest",
@@ -1763,14 +1020,9 @@
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 1,
               "display_category": "equipment",
-              "display_priority": 210,
-              "availability_conditions": null
+              "display_priority": 210
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         }
       ]
     }

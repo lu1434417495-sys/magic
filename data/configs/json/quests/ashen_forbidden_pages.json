@@ -45,18 +45,10 @@
           }
         },
         {
-          "kind": "pending_character_reward",
+          "kind": "item",
           "payload": {
-            "member_id": "player_sword_01",
-            "entries": [
-              {
-                "kind": "skill_unlock",
-                "payload": {
-                  "target_id": "mage_dispel_magic",
-                  "amount": 1
-                }
-              }
-            ]
+            "item_id": "skill_book_mage_dispel_magic",
+            "quantity": 1
           }
         }
       ]

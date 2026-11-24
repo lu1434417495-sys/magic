@@ -183,7 +183,7 @@ internal sealed class BattleAiGroundSkillActionEvaluator
 
             BattleSkillCastBlockReasonKind blockReason = skillEntry.EntryRef.SourceKind == BattleSkillEntrySourceKind.TemporaryStudy
                 ? BattleSkillCastBlockReasonKind.None
-                : GetSkillCastBlockReason(context, skillDefinition);
+                : _helper.GetSkillCastBlockReason(context, skillDefinition, skillEntry);
             if (BattleSkillCastBlockReasonKinds.IsBlocked(blockReason))
             {
                 TraceAddBlockReason(
@@ -336,10 +336,24 @@ internal sealed class BattleAiGroundSkillActionEvaluator
                         command,
                         skillDefinition
                     );
-                    positionMetadata["action_label"] = FormatSkillVariantLabel(
+                    string baseLabel = FormatSkillVariantLabel(
                         skillDefinition,
                         castVariant
                     );
+                    positionMetadata["action_label"] = baseLabel;
+                    BattleAiSkillCandidateScoreFacts? candidateScoreFacts =
+                        combatProfile.DirectionalPiercing != null
+                            ? new BattleAiSkillCandidateScoreFacts(
+                                BattleDirectionalPiercingRules.CalculateStaminaCost(
+                                    combatProfile.DirectionalPiercing,
+                                    effectiveSkillRange,
+                                    unitState.attribute_snapshot?.GetValue(
+                                        new StringName("strength_modifier")
+                                    ) ?? 0
+                                ),
+                                0
+                            )
+                            : null;
                     BattleAiScoreInput scoreInput;
                     AiTraceRecorder.Enter("ground_skill:score_input");
                     try
@@ -351,18 +365,7 @@ internal sealed class BattleAiGroundSkillActionEvaluator
                             preview,
                             effectDefs.Effects,
                             positionMetadata,
-                            combatProfile.DirectionalPiercing != null
-                                ? new BattleAiSkillCandidateScoreFacts(
-                                    BattleDirectionalPiercingRules.CalculateStaminaCost(
-                                        combatProfile.DirectionalPiercing,
-                                        effectiveSkillRange,
-                                        unitState.attribute_snapshot?.GetValue(
-                                            new StringName("strength_modifier")
-                                        ) ?? 0
-                                    ),
-                                    0
-                                )
-                                : null
+                            candidateScoreFacts
                         );
                     }
                     finally
@@ -370,167 +373,34 @@ internal sealed class BattleAiGroundSkillActionEvaluator
                         AiTraceRecorder.Exit("ground_skill:score_input");
                     }
 
-                    BattleEquipmentSpellOptionSnapshot equipmentSpellOption =
-                        context.QueryEquipmentSpellOption(
-                            skillDefinition,
-                            effectDefs.Effects
-                        );
-                    if (
-                        scoreInput != null
-                        && equipmentSpellOption.IsValid
-                        && equipmentSpellOption.Available
-                    )
-                    {
-                        command.equipment_spell_modifier_id = equipmentSpellOption.ModifierId;
-                        BattlePreview boostedPreview = context.PreviewCommand(command);
-                        BattleAiScoreInput boostedScoreInput = boostedPreview?.allowed == true
-                            ? BuildTypedSkillScoreInput(
+                    BattleAiEquipmentAugmentSearchResult augmentResult =
+                        BattleAiEquipmentAugmentSearcher.Search(
+                            new BattleAiEquipmentAugmentSearchRequest(
                                 context,
                                 skillDefinition,
-                                command,
-                                boostedPreview,
                                 effectDefs.Effects,
-                                positionMetadata,
-                                combatProfile.DirectionalPiercing != null
-                                    ? new BattleAiSkillCandidateScoreFacts(
-                                        BattleDirectionalPiercingRules.CalculateStaminaCost(
-                                            combatProfile.DirectionalPiercing,
-                                            effectiveSkillRange,
-                                            unitState.attribute_snapshot?.GetValue(
-                                                new StringName("strength_modifier")
-                                            ) ?? 0
-                                        ),
-                                        0
-                                    )
-                                    : null
-                            )
-                            : null;
-                        if (
-                            BattleAiEquipmentSpellModifierPolicy.ShouldSpendRareUse(
+                                command,
+                                preview,
                                 scoreInput,
-                                boostedScoreInput
+                                baseLabel,
+                                (candidateCommand, candidatePreview) =>
+                                    BuildTypedSkillScoreInput(
+                                        context,
+                                        skillDefinition,
+                                        candidateCommand,
+                                        candidatePreview,
+                                        effectDefs.Effects,
+                                        positionMetadata,
+                                        candidateScoreFacts
+                                    ),
+                                updatedLabel => positionMetadata["action_label"] = updatedLabel,
+                                ActionTrace: actionTrace
                             )
-                        )
-                        {
-                            preview = boostedPreview;
-                            scoreInput = boostedScoreInput;
-                            rawHitCount = preview.TargetUnitIdsTyped.Count;
-                            positionMetadata["action_label"] =
-                                $"{positionMetadata["action_label"]}（{equipmentSpellOption.DiceCount}D{equipmentSpellOption.DiceSides} 强化）";
-                            TraceCountIncrement(
-                                actionTrace,
-                                "equipment_spell_modifier_selected_count"
-                            );
-                        }
-                        else
-                        {
-                            command.equipment_spell_modifier_id = "";
-                        }
-                    }
-                    BattleAiEquipmentMeleeChoice meleeChoice =
-                        BattleAiEquipmentMeleePolicy.SelectBest(
-                            context,
-                            skillDefinition,
-                            effectDefs.Effects,
-                            command,
-                            preview,
-                            scoreInput,
-                            (candidateCommand, candidatePreview) =>
-                                BuildTypedSkillScoreInput(
-                                    context,
-                                    skillDefinition,
-                                    candidateCommand,
-                                    candidatePreview,
-                                    effectDefs.Effects,
-                                    positionMetadata,
-                                    combatProfile.DirectionalPiercing != null
-                                        ? new BattleAiSkillCandidateScoreFacts(
-                                            BattleDirectionalPiercingRules.CalculateStaminaCost(
-                                                combatProfile.DirectionalPiercing,
-                                                effectiveSkillRange,
-                                                unitState.attribute_snapshot?.GetValue(
-                                                    new StringName("strength_modifier")
-                                                ) ?? 0
-                                            ),
-                                            0
-                                        )
-                                        : null
-                                )
                         );
-                    if (meleeChoice != null)
-                    {
-                        command = meleeChoice.Command;
-                        preview = meleeChoice.Preview;
-                        scoreInput = meleeChoice.ScoreInput;
-                    }
-                    BattleAiEquipmentRangedAugmentChoice rangedChoice =
-                        BattleAiEquipmentRangedAugmentPolicy.SelectBest(
-                            context,
-                            skillDefinition,
-                            effectDefs.Effects,
-                            command,
-                            preview,
-                            scoreInput,
-                            (candidateCommand, candidatePreview) =>
-                                BuildTypedSkillScoreInput(
-                                    context,
-                                    skillDefinition,
-                                    candidateCommand,
-                                    candidatePreview,
-                                    effectDefs.Effects,
-                                    positionMetadata,
-                                    combatProfile.DirectionalPiercing != null
-                                        ? new BattleAiSkillCandidateScoreFacts(
-                                            BattleDirectionalPiercingRules.CalculateStaminaCost(
-                                                combatProfile.DirectionalPiercing,
-                                                effectiveSkillRange,
-                                                unitState.attribute_snapshot?.GetValue(
-                                                    new StringName("strength_modifier")
-                                                ) ?? 0
-                                            ),
-                                            0
-                                        )
-                                        : null
-                                )
-                        );
-                    if (rangedChoice != null)
-                    {
-                        command = rangedChoice.Command;
-                        preview = rangedChoice.Preview;
-                        scoreInput = rangedChoice.ScoreInput;
-                        rawHitCount = preview.TargetUnitIdsTyped.Count;
-                        positionMetadata["action_label"] = rangedChoice.Mode
-                            == BattleEquipmentRangedAugmentMode.Focus
-                            ? $"{positionMetadata["action_label"]}（月神齐射·集火）"
-                            : $"{positionMetadata["action_label"]}（月神齐射·散射 {command.EquipmentRangedAugmentTargetUnitIdsTyped.Count} 次目标）";
-                        TraceCountIncrement(
-                            actionTrace,
-                            "equipment_ranged_augment_selected_count"
-                        );
-                    }
-
-                    BattleAiHuntCaptureChoice captureChoice = BattleAiHuntCapturePolicy.SelectBest(
-                        context, command, preview, scoreInput,
-                        (candidateCommand, candidatePreview) => BuildTypedSkillScoreInput(
-                            context, skillDefinition, candidateCommand, candidatePreview,
-                            effectDefs.Effects, positionMetadata,
-                            combatProfile.DirectionalPiercing != null
-                                ? new BattleAiSkillCandidateScoreFacts(
-                                    BattleDirectionalPiercingRules.CalculateStaminaCost(
-                                        combatProfile.DirectionalPiercing, effectiveSkillRange,
-                                        unitState.attribute_snapshot?.GetValue(new StringName("strength_modifier")) ?? 0),
-                                    0)
-                                : null));
-                    if (captureChoice != null)
-                    {
-                        command = captureChoice.Command;
-                        preview = captureChoice.Preview;
-                        scoreInput = captureChoice.ScoreInput;
-                        rawHitCount = preview.TargetUnitIdsTyped.Count;
-                        positionMetadata["action_label"] += captureChoice.Quote.Mode == EquipmentHuntCaptureMode.Complete
-                            ? "（完整收网）" : "（简式收网）";
-                        TraceCountIncrement(actionTrace, "hunt_capture_selected_count");
-                    }
+                    command = augmentResult.Command;
+                    preview = augmentResult.Preview;
+                    scoreInput = augmentResult.ScoreInput;
+                    rawHitCount = preview.TargetUnitIdsTyped.Count;
                     if (scoreInput == null)
                     {
                         if (fallbackDecision == null && rawHitCount > 0)

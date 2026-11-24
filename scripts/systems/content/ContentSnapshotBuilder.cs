@@ -136,6 +136,8 @@ internal sealed class ContentSnapshotBuilder
             validationErrors,
             BarrierSkillContentValidator.Validate(skillDefinitions, barrierDefinitions)
         );
+        IReadOnlySet<StringName> knownNpcInteractionIds =
+            QuestContentValidator.CollectKnownNpcInteractionIds(worldGenerations);
         AppendErrors(
             validationErrors,
             QuestContentValidator.ValidateTyped(
@@ -145,7 +147,8 @@ internal sealed class ContentSnapshotBuilder
                 enemyDefinitions.EnemyTemplates,
                 progression.GetQuestRegistrationErrorsTyped(),
                 battleEncounterDefinitions,
-                enemyDefinitions.EncounterRosters
+                enemyDefinitions.EncounterRosters,
+                knownNpcInteractionIds
             )
         );
         AppendErrors(validationErrors, QuestContentValidator.ValidateRacialGrowthRewards(

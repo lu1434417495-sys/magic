@@ -67,7 +67,16 @@ public sealed partial class BattleBoardController
         // with its full rock body extending down to zero. Never raise the base to
         // follow the lowest surface. Only extend it downward for zero/negative terrain.
         int floor = 0;
-        foreach (BattleBoardCellSnapshot cell in cells) floor = Math.Min(floor, cell.Height - 1);
+        int minCellHeight = int.MaxValue;
+        int maxCellHeight = int.MinValue;
+        foreach (BattleBoardCellSnapshot cell in cells)
+        {
+            if (cell == null || !_is_cell_inside_battle(cell.Coord)) continue;
+            floor = Math.Min(floor, cell.Height - 1);
+            minCellHeight = Math.Min(minCellHeight, cell.Height);
+            maxCellHeight = Math.Max(maxCellHeight, cell.Height);
+        }
+        bool hasElevationVariation = minCellHeight < maxCellHeight;
         DrawBattleBackground(origin, axisX, axisY, floor);
         foreach (BattleBoardCellSnapshot cell in cells)
         {
@@ -97,6 +106,10 @@ public sealed partial class BattleBoardController
             top.Patches.Add(new(points, uvs, Colors.White));
             grids[key].Patches.Add(new(points, uvs, Colors.White));
             PaintedSurfaceCount++;
+            if (cell.IlluminationKind == BattleIlluminationKind.Dark)
+                DrawDarknessCell(cell, anchor, points, axisX, axisY, depth);
+            else if (cell.IlluminationKind == BattleIlluminationKind.Dim)
+                DrawDimCell(cell, points, depth);
             if (cell.LocalIllumination.Kind == BattleLocalIlluminationKind.EquipmentLight)
                 AddTerrainArtNode(new Polygon2D
                 {
@@ -120,10 +133,16 @@ public sealed partial class BattleBoardController
                     );
                 }
             }
-            int overlaySource = _get_overlay_source_id(cell);
-            if (overlaySource >= 0)
-                AddTerrainArtNode(CreateGroundTileSprite(cell.Coord, overlaySource, depth + 3,
-                    $"PaintOverlay_{cell.Coord.X}_{cell.Coord.Y}"));
+            List<int> overlaySources = _collect_overlay_source_ids(cell);
+            for (int i = overlaySources.Count - 1; i >= 0; i--)
+            {
+                string overlayName = i == 0
+                    ? $"PaintOverlay_{cell.Coord.X}_{cell.Coord.Y}"
+                    : $"PaintOverlay_{cell.Coord.X}_{cell.Coord.Y}_{i}";
+                AddTerrainArtNode(CreateGroundTileSprite(cell.Coord, overlaySources[i], depth + 3, overlayName));
+            }
+            if (hasElevationVariation)
+                TryDrawElevationCue(cell, anchor, axisX, axisY, depth, maxCellHeight);
             if (cell.BaseTerrain == TERRAIN_FOREST)
                 DrawPaintedTree(cell, anchor);
         }
@@ -354,6 +373,165 @@ public sealed partial class BattleBoardController
         PaintedSurfaceCount = 0;
     }
 
+    private void DrawDarknessCell(
+        BattleBoardCellSnapshot cell,
+        Vector2 anchor,
+        Vector2[] points,
+        Vector2 axisX,
+        Vector2 axisY,
+        int depth
+    )
+    {
+        AddTerrainArtNode(new Polygon2D
+        {
+            Name = $"DarknessShade_{cell.Coord.X}_{cell.Coord.Y}",
+            Polygon = points,
+            Color = new Color(0.035f, 0.025f, 0.095f, 0.64f),
+            ZIndex = depth + 2,
+        });
+        var corePoints = new Vector2[4];
+        for (int i = 0; i < 4; i++)
+            corePoints[i] = anchor.Lerp(points[i], 0.72f);
+        AddTerrainArtNode(new Polygon2D
+        {
+            Name = $"DarknessCore_{cell.Coord.X}_{cell.Coord.Y}",
+            Polygon = corePoints,
+            Color = new Color(0.015f, 0.01f, 0.055f, 0.28f),
+            ZIndex = depth + 2,
+        });
+
+        // Subtle perimeter boundary on edges adjoining non-dark cells.
+        (Vector2I Dir, int StartIdx, int EndIdx)[] edges =
+        {
+            (Vector2I.Up, 0, 1),
+            (Vector2I.Right, 1, 2),
+            (Vector2I.Down, 2, 3),
+            (Vector2I.Left, 3, 0),
+        };
+        BattleTerrainPaintLayer boundary = null;
+        foreach ((Vector2I dir, int startIdx, int endIdx) in edges)
+        {
+            BattleBoardCellSnapshot neighbor = _snapshot.GetCell(cell.Coord + dir);
+            if (neighbor != null && neighbor.IlluminationKind == BattleIlluminationKind.Dark)
+                continue;
+            boundary ??= AddTerrainPaintLayer(
+                $"DarknessBoundary_{cell.Coord.X}_{cell.Coord.Y}",
+                depth + 3,
+                null,
+                null
+            );
+            Vector2 a = points[startIdx].Lerp(anchor, 0.03f);
+            Vector2 b = points[endIdx].Lerp(anchor, 0.03f);
+            boundary.Strokes.Add(new(new[] { a, b }, new Color(0.05f, 0.03f, 0.14f, 0.66f), 6.2f));
+            boundary.Strokes.Add(new(new[] { a, b }, new Color(0.58f, 0.44f, 0.88f, 0.80f), 2.1f));
+            Vector2 mid = a.Lerp(b, 0.5f);
+            Vector2 inward = (anchor - mid).Normalized();
+            boundary.Strokes.Add(
+                new(
+                    new[] { mid, mid + inward * 6.5f },
+                    new Color(0.76f, 0.64f, 0.98f, 0.74f),
+                    1.6f
+                )
+            );
+        }
+    }
+
+    private void DrawDimCell(BattleBoardCellSnapshot cell, Vector2[] points, int depth)
+    {
+        AddTerrainArtNode(new Polygon2D
+        {
+            Name = $"DimShade_{cell.Coord.X}_{cell.Coord.Y}",
+            Polygon = points,
+            Color = new Color(0.05f, 0.07f, 0.15f, 0.22f),
+            ZIndex = depth + 2,
+        });
+        (Vector2I Dir, int StartIdx, int EndIdx)[] edges =
+        {
+            (Vector2I.Up, 0, 1),
+            (Vector2I.Right, 1, 2),
+            (Vector2I.Down, 2, 3),
+            (Vector2I.Left, 3, 0),
+        };
+        BattleTerrainPaintLayer boundary = null;
+        foreach ((Vector2I dir, int startIdx, int endIdx) in edges)
+        {
+            BattleBoardCellSnapshot neighbor = _snapshot.GetCell(cell.Coord + dir);
+            if (neighbor == null || neighbor.IlluminationKind != BattleIlluminationKind.Bright)
+                continue;
+            boundary ??= AddTerrainPaintLayer(
+                $"DimBoundary_{cell.Coord.X}_{cell.Coord.Y}",
+                depth + 3,
+                null,
+                null
+            );
+            boundary.Strokes.Add(
+                new(
+                    new[] { points[startIdx], points[endIdx] },
+                    new Color(0.76f, 0.80f, 0.92f, 0.28f),
+                    1.6f
+                )
+            );
+        }
+    }
+
+    private void TryDrawElevationCue(
+        BattleBoardCellSnapshot cell,
+        Vector2 anchor,
+        Vector2 axisX,
+        Vector2 axisY,
+        int depth,
+        int maxMapHeight
+    )
+    {
+        BattleBoardCellSnapshot east = _snapshot.GetCell(cell.Coord + Vector2I.Right);
+        BattleBoardCellSnapshot south = _snapshot.GetCell(cell.Coord + Vector2I.Down);
+        BattleBoardCellSnapshot west = _snapshot.GetCell(cell.Coord + Vector2I.Left);
+        BattleBoardCellSnapshot north = _snapshot.GetCell(cell.Coord + Vector2I.Up);
+
+        bool dropEast = east != null && east.Height < cell.Height;
+        bool dropSouth = south != null && south.Height < cell.Height;
+        bool riseWest = west != null && west.Height < cell.Height;
+        bool riseNorth = north != null && north.Height < cell.Height;
+        bool hasHigherRim = dropEast || dropSouth || riseWest || riseNorth;
+
+        bool isDepressionRim =
+            cell.Height < 0
+            && cell.Height < maxMapHeight
+            && (
+                (east != null && east.Height > cell.Height)
+                || (south != null && south.Height > cell.Height)
+                || (west != null && west.Height > cell.Height)
+                || (north != null && north.Height > cell.Height)
+            );
+
+        if (!hasHigherRim && !isDepressionRim)
+            return;
+
+        // Tuck the elevation pip cleanly near the terrace rim so flat ground stays uncluttered
+        // and the tile center remains clear for units and water contrast sampling.
+        Vector2 offset = Vector2.Zero;
+        if (dropEast) offset += axisX * 0.28f;
+        if (dropSouth) offset += axisY * 0.28f;
+        if (offset == Vector2.Zero)
+        {
+            if (riseWest) offset -= axisX * 0.28f;
+            if (riseNorth) offset -= axisY * 0.28f;
+        }
+        if (offset == Vector2.Zero)
+            offset = (axisX + axisY) * 0.24f;
+        if (offset.Length() > axisX.Length() * 0.34f)
+            offset = offset.Normalized() * (axisX.Length() * 0.34f);
+
+        var badge = new BattleElevationCueBadge
+        {
+            Name = $"ElevationCue_{cell.Coord.X}_{cell.Coord.Y}",
+            Position = anchor + offset,
+            ZIndex = depth + 4,
+        };
+        badge.Configure(cell.Height, isDepression: cell.Height < 0);
+        AddTerrainArtNode(badge);
+    }
+
     private void ClearTerrainArtResources()
     {
         _terrainArtData = null;
@@ -364,5 +542,64 @@ public sealed partial class BattleBoardController
         _paintedScrub = null;
         _paintedCliffMaterial = null;
         _paintedGridMaterial = null;
+    }
+}
+
+/// <summary>Compact ground-plane terrace elevation pip with zero owned native resources.</summary>
+internal sealed partial class BattleElevationCueBadge : Node2D
+{
+    private static readonly Color ElevatedBg = new(0.06f, 0.055f, 0.045f, 0.78f);
+    private static readonly Color ElevatedBorder = new(0.78f, 0.66f, 0.40f, 0.80f);
+    private static readonly Color ElevatedText = new(0.95f, 0.90f, 0.76f, 0.96f);
+    private static readonly Color DepressionBg = new(0.05f, 0.07f, 0.10f, 0.80f);
+    private static readonly Color DepressionBorder = new(0.50f, 0.70f, 0.86f, 0.82f);
+    private static readonly Color DepressionText = new(0.84f, 0.92f, 0.98f, 0.96f);
+
+    private string _label = "";
+    private bool _isDepression;
+
+    internal void Configure(int height, bool isDepression)
+    {
+        _label = $"H{height}";
+        _isDepression = isDepression;
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        if (string.IsNullOrEmpty(_label))
+            return;
+        float halfW = _label.Length >= 3 ? 17.0f : 14.0f;
+        const float halfH = 9.0f;
+        const float bevel = 3.0f;
+        Vector2[] pill =
+        {
+            new(-halfW + bevel, -halfH),
+            new(halfW - bevel, -halfH),
+            new(halfW, -halfH + bevel),
+            new(halfW, halfH - bevel),
+            new(halfW - bevel, halfH),
+            new(-halfW + bevel, halfH),
+            new(-halfW, halfH - bevel),
+            new(-halfW, -halfH + bevel),
+        };
+        Color bg = _isDepression ? DepressionBg : ElevatedBg;
+        Color border = _isDepression ? DepressionBorder : ElevatedBorder;
+        Color textColor = _isDepression ? DepressionText : ElevatedText;
+        DrawColoredPolygon(pill, bg);
+        var outline = new Vector2[pill.Length + 1];
+        Array.Copy(pill, outline, pill.Length);
+        outline[pill.Length] = pill[0];
+        DrawPolyline(outline, border, 1.3f, true);
+
+        Font font = ThemeDB.FallbackFont;
+        if (font == null)
+            return;
+        const int fontSize = 12;
+        Vector2 textSize = font.GetStringSize(_label, HorizontalAlignment.Center, -1, fontSize);
+        float ascent = font.GetAscent(fontSize);
+        Vector2 pos = new(-textSize.X * 0.5f, (ascent - font.GetDescent(fontSize)) * 0.5f);
+        DrawStringOutline(font, pos, _label, HorizontalAlignment.Left, -1, fontSize, 3, new Color(0.02f, 0.02f, 0.02f, 0.92f));
+        DrawString(font, pos, _label, HorizontalAlignment.Left, -1, fontSize, textColor);
     }
 }

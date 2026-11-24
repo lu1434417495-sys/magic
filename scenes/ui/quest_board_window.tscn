@@ -1,0 +1,234 @@
+[gd_scene load_steps=5 format=3]
+; Scene purpose: Unified quest board modal for contract board and bounty registry entries.
+; Review focus: verify external resources, root-node ownership, and major subtrees stay aligned.
+
+; External scripts, scenes, and shared assets referenced by this scene.
+[ext_resource type="Script" path="res://scripts/ui/QuestBoardWindow.cs" id="1_quest_board"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/styles/chronicle_panel.tres" id="2_panel_default"]
+
+; Root node and primary scene tree.
+[ext_resource type="Theme" path="res://scenes/ui/styles/chronicle_theme.tres" id="90_chronicle"]
+[ext_resource type="Texture2D" path="res://assets/ui/windows/settlement_vignette.png" id="91_art"]
+
+[node name="QuestBoardWindow" type="Control"]
+theme = ExtResource("90_chronicle")
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_quest_board")
+HeaderArtwork = ExtResource("91_art")
+
+[node name="Shade" type="ColorRect" parent="."]
+color = Color(0.018, 0.023, 0.03, 0.48)
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(980, 600)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("2_panel_default")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/Panel"]
+theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_left = 26
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer"]
+theme_override_constants/separation = 12
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderText" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Header/HeaderText"]
+theme_type_variation = &"ChronicleTitle"
+unique_name_in_owner = true
+layout_mode = 2
+text = "任务板"
+
+[node name="MetaLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Header/HeaderText"]
+theme_override_colors/font_color = Color(0.69, 0.68, 0.62, 1)
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+text = ""
+
+[node name="CloseButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Header"]
+theme_type_variation = &"ChronicleQuiet"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 40)
+layout_mode = 2
+size_flags_vertical = 0
+text = "关闭"
+
+[node name="Body" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="EntryList" type="ItemList" parent="CenterContainer/Panel/MarginContainer/Content/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 15
+allow_reselect = true
+
+[node name="Detail" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="QuestTitleLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail"]
+theme_type_variation = &"ChronicleSection"
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+autowrap_mode = 3
+text = "任务标题"
+
+[node name="MetaRow" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="CategoryDangerLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail/MetaRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.72, 0.46, 1)
+theme_override_font_sizes/font_size = 15
+text = "委托"
+
+[node name="StateLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail/MetaRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 2
+text = "状态"
+
+[node name="ObjectiveTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail"]
+theme_type_variation = &"ChronicleSection"
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "任务目标"
+
+[node name="ObjectiveLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+text = ""
+
+[node name="RewardTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail"]
+theme_type_variation = &"ChronicleSection"
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "任务报酬"
+
+[node name="RewardLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.82, 0.54, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+text = ""
+
+[node name="DetailsTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail"]
+theme_type_variation = &"ChronicleSection"
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "委托正文"
+
+[node name="DetailsScroll" type="ScrollContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DetailsLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail/DetailsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_constants/line_spacing = 4
+autowrap_mode = 3
+text = ""
+
+[node name="DisabledReasonLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.56, 0.36, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+text = ""
+
+[node name="FeedbackLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Detail"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.83, 0.46, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+text = ""
+
+[node name="Footer" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AbandonButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Footer"]
+theme_type_variation = &"ChronicleQuiet"
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+text = "放弃任务"
+
+[node name="FooterSpacer" type="Control" parent="CenterContainer/Panel/MarginContainer/Content/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CancelButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Footer"]
+theme_type_variation = &"ChronicleQuiet"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+text = "返回"
+
+[node name="ConfirmButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Footer"]
+theme_type_variation = &"ChroniclePrimary"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 44)
+layout_mode = 2
+text = "接取委托"

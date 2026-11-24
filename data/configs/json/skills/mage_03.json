@@ -4552,7 +4552,8 @@
         "mage",
         "magic",
         "support",
-        "defense"
+        "defense",
+        "priest"
       ],
       "level_description_template": "射程{range}，附加magic_shield（{duration}TU），法术/能量伤害减半{{?shield}}，并获得{shield}护盾骰{{/shield}}。消耗1AP/{mp}法力，冷却{cooldown}TU",
       "level_description_configs": {

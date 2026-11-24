@@ -34,7 +34,7 @@ internal static class ItemIconAssetCatalogValidator
 
             try
             {
-                _ = engineAssets.ResolveContentAssetBorrowed<Texture2D>(
+                engineAssets.ValidateContentAssetReference<Texture2D>(
                     new StringName(iconAssetId)
                 );
             }

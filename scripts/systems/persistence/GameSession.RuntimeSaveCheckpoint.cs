@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 public partial class GameSession
@@ -51,5 +52,61 @@ public partial class GameSession
     {
         ArgumentNullException.ThrowIfNull(checkpoint);
         checkpoint.Restore(this);
+    }
+
+    // Session staging is independent of a command's runtime mutation scope. Every
+    // total-save commit stages world/coord, and allocators may stage world state
+    // even before commit. Keep only a private top-level copy: these session payloads
+    // are replaced whole, and their nested graphs are never exposed for mutation.
+    internal sealed class RuntimeStagingCheckpoint
+    {
+        private readonly GameSession _owner;
+        private readonly Dictionary<string, object> _worldData;
+        private readonly Dictionary<string, object> _activeSaveMeta;
+        private readonly Vector2I _playerCoord;
+        private readonly RuntimeSaveCheckpoint _saveCheckpoint;
+
+        internal RuntimeStagingCheckpoint(GameSession session)
+        {
+            _owner = session;
+            _worldData = new Dictionary<string, object>(session._worldData, StringComparer.Ordinal);
+            _activeSaveMeta = new Dictionary<string, object>(session._activeSaveMeta, StringComparer.Ordinal);
+            _playerCoord = session._player_coord;
+            _saveCheckpoint = session.CaptureRuntimeSaveCheckpoint();
+        }
+
+        internal void Restore(GameSession session, PartyState partyState)
+        {
+            if (!ReferenceEquals(_owner, session))
+                throw new InvalidOperationException("A staging checkpoint belongs to its capturing session.");
+
+            if (partyState != null)
+                session.ReplacePartyStateOutOfBand(partyState);
+            session.ReplaceWorldDataOwnedPlain(_worldData);
+            session.ReplaceActiveSaveMetaPlain(_activeSaveMeta);
+            session._player_coord = _playerCoord;
+            _saveCheckpoint.Restore(session);
+        }
+    }
+
+    internal RuntimeStagingCheckpoint CaptureRuntimeStagingCheckpoint() => new(this);
+
+    internal void RestoreRuntimeStagingCheckpoint(
+        RuntimeStagingCheckpoint checkpoint,
+        PartyState partyState = null
+    )
+    {
+        ArgumentNullException.ThrowIfNull(checkpoint);
+        checkpoint.Restore(this, partyState);
+    }
+
+    // Party-only rollback must retire the displaced graph just like full session
+    // restoration. Other borrowers may still hold it and must not write it back.
+    internal void RestorePartyStateForRollback(PartyState partyState, RuntimeSaveCheckpoint checkpoint)
+    {
+        ArgumentNullException.ThrowIfNull(partyState);
+        ArgumentNullException.ThrowIfNull(checkpoint);
+        checkpoint.Restore(this); // Verify the session owner before replacing any graph.
+        ReplacePartyStateOutOfBand(partyState);
     }
 }

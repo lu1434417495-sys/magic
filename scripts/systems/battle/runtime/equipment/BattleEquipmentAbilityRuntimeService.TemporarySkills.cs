@@ -4,13 +4,14 @@ using Godot;
 
 internal sealed partial class BattleEquipmentAbilityRuntimeService
 {
-    internal void SettleTemporarySkillObservations(BattleUnitState caster, BattleEquipmentSpellCast cast)
+    internal void SettleTemporarySkillObservations(BattleUnitState caster, BattleEquipmentSpellCast cast, BattleState state = null)
     {
         if (cast?.CanProvideTemporaryObservation != true || _runtime == null) return;
-        cast.TemporarySkillObservations = BattleTemporarySkillObservationRules.Capture(_runtime._state,
+        BattleState resolvedState = state ?? _runtime.GetState();
+        cast.TemporarySkillObservations = BattleTemporarySkillObservationRules.Capture(resolvedState,
             _runtime.GetGridService(), caster, _runtime.GetSkillDefinitionTyped(cast.SkillId),
-            cast.ObservationSkillLevel, _runtime._equipmentAbilityBindingIndex);
-        BattleTemporarySkillObservationRules.Settle(_runtime._state, cast, _runtime._equipmentAbilityBindingIndex);
+            cast.ObservationSkillLevel, _runtime.GetEquipmentAbilityBindingIndexTyped());
+        BattleTemporarySkillObservationRules.Settle(resolvedState, cast, _runtime.GetEquipmentAbilityBindingIndexTyped());
     }
 
     private bool PreviewTemporarySkillPreparation(BattleEquipmentAbilityGrantedSkillUsedContext context)
@@ -26,10 +27,10 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 EquipmentBindingId = context.BindingId, EquipmentGrantedActionId = context.GrantedActionId,
             };
             bool prepared = BattleTemporarySkillRules.TryPrepare(context.SourceUnit, entry,
-                _runtime._equipmentAbilityBindingIndex, context.BattleState?.timeline?.current_tu ?? 0, out var grant, context.BattleState);
+                _runtime.GetEquipmentAbilityBindingIndexTyped(), context.BattleState?.timeline?.current_tu ?? 0, out var grant, context.BattleState);
             int recovered = 0;
             int healed = 0;
-            foreach (var recovery in active.Binding.GrantedResourceRecoveries)
+            foreach (var recovery in active.Binding.GetProfiles<EquipmentGrantedResourceRecoveryDefinition>())
                 if (recovery.GrantedActionId == context.GrantedActionId)
                 {
                     var unit = context.SourceUnit;

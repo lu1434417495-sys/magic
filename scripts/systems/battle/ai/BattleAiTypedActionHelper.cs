@@ -23,7 +23,7 @@ internal sealed class BattleAiTypedActionHelper
     private const int RoleThreatMaxApproachDistance = 7;
     private const int RoleThreatMaxContactRange = 2;
 
-    internal BattlePreview ResolveBarrierAwareUnitSkillPreview(
+    internal BattlePreview ResolveCanonicalUnitSkillPreview(
         BattleAiContext context,
         BattleCommand command,
         BattlePreview fastPreview,
@@ -34,104 +34,11 @@ internal sealed class BattleAiTypedActionHelper
             return context.PreviewCommand(command) ?? new BattlePreview();
         if (skillEntry?.EntryRef.SourceKind == BattleSkillEntrySourceKind.TemporaryStudy)
             return context?.PreviewCommand(command) ?? new BattlePreview();
-        if (
-            fastPreview?.allowed != true
-            || context?.state == null
-            || (
-                context.state.LayeredBarrierFieldCount <= 0
-                && !RequiresCanonicalUnitSkillPreview(context, command, skillEntry)
-            )
-        )
+        if (fastPreview?.allowed != true || context?.preview_command_callback == null)
         {
             return fastPreview;
         }
         return context.PreviewCommand(command) ?? new BattlePreview();
-    }
-
-    private static bool RequiresCanonicalUnitSkillPreview(
-        BattleAiContext context,
-        BattleCommand command,
-        BattleAvailableSkillEntry skillEntry
-    )
-    {
-        if (skillEntry?.EntryRef.SourceKind is BattleSkillEntrySourceKind.EquipmentSkill
-            or BattleSkillEntrySourceKind.TemporaryStudy)
-            return true;
-        SkillDefinition skillDefinition = context?.GetSkillDefinitionTyped(
-            command?.skill_id ?? new StringName("")
-        );
-        if (skillDefinition?.CombatProfile == null)
-            return false;
-        if (BattleEffectTargetRequirementRules.AllowsDeadUnitTarget(skillDefinition)) return true;
-        if (
-            skillDefinition.CombatProfile.TargetSelectionModeKind
-            == BattleTargetSelectionMode.NearbyUnits
-        )
-            return true;
-        // Ranged equipment passives are carried by the canonical preview even when
-        // no optional volley is selected. Compare ordinary and augmented candidates
-        // using that same projection, including multi-unit weapon-damage variants.
-        if (BattleAttackDeliveryRules.Resolve(skillDefinition, context.unit_state)
-            == BattleAttackDeliveryKind.RangedWeapon)
-            return true;
-        foreach (CombatCastVariantDefinition variant in skillDefinition.CombatProfile.CastVariants)
-        {
-            if (variant != null
-                && BattleAttackDeliveryRules.Resolve(
-                    skillDefinition, variant.EffectDefinitions, context.unit_state)
-                    == BattleAttackDeliveryKind.RangedWeapon)
-                return true;
-        }
-        if (
-            skillDefinition.CombatProfile.Windup != null
-            || skillDefinition.CombatProfile.ApproachAttack != null
-            || skillDefinition.CombatProfile.RearAttack != null
-            || skillDefinition.CombatProfile.LineThroughAttack != null
-            || skillDefinition.CombatProfile.SequentialLineHit != null
-            || skillDefinition.CombatProfile.ExcludedTargetCreatureTypeTags.Count > 0
-            || skillDefinition.CombatProfile.RequiredTargetCreatureTypeTags.Count > 0
-        )
-            return true;
-        // Single-unit damage candidates need canonical hit facts before scoring. The canonical
-        // resolver also decides whether direct/save effects require an attack check.
-        bool requiresHitPreview = skillDefinition.CombatProfile.TargetSelectionModeKind
-            == BattleTargetSelectionMode.SingleUnit;
-        foreach (CombatEffectDefinition effect in skillDefinition.CombatProfile.EffectDefinitions)
-        {
-            if (
-                (requiresHitPreview && effect?.EffectKind is BattleEffectKind.Damage
-                    or BattleEffectKind.RepeatAttackUntilFail
-                    or BattleEffectKind.FixedRepeatAttack)
-                || effect?.EffectKind
-                is BattleEffectKind.VaultBehindTarget
-                    or BattleEffectKind.SourceRetreat
-                    or BattleEffectKind.PositionSwap
-                    or BattleEffectKind.ChainDamage
-                || effect?.ForcedMoveModeKind == BattleForcedMoveMode.AirbornePull
-            )
-                return true;
-        }
-        foreach (CombatCastVariantDefinition castVariant in skillDefinition.CombatProfile.CastVariants)
-        {
-            if (castVariant == null)
-                continue;
-            foreach (CombatEffectDefinition effect in castVariant.EffectDefinitions)
-            {
-                if (
-                    (requiresHitPreview && effect?.EffectKind is BattleEffectKind.Damage
-                        or BattleEffectKind.RepeatAttackUntilFail
-                        or BattleEffectKind.FixedRepeatAttack)
-                    || effect?.EffectKind
-                    is BattleEffectKind.VaultBehindTarget
-                        or BattleEffectKind.SourceRetreat
-                        or BattleEffectKind.PositionSwap
-                        or BattleEffectKind.ChainDamage
-                    || effect?.ForcedMoveModeKind == BattleForcedMoveMode.AirbornePull
-                )
-                    return true;
-            }
-        }
-        return false;
     }
 
     public List<StringName> ResolveKnownSkillIds(
@@ -238,12 +145,19 @@ internal sealed class BattleAiTypedActionHelper
 
     public BattleSkillCastBlockReasonKind GetSkillCastBlockReason(
         BattleAiContext context,
-        SkillDefinition skillDefinition
+        SkillDefinition skillDefinition,
+        BattleAvailableSkillEntry entry = null
     )
     {
         BattleUnitState unitState = context?.unit_state;
         if (unitState == null || skillDefinition?.CombatProfile == null)
             return BattleSkillCastBlockReasonKind.InvalidSkillOrTarget;
+        if (entry != null && entry.EntryRef.SourceKind != BattleSkillEntrySourceKind.KnownSkill)
+        {
+            unitState = unitState.DuplicateForPreview();
+            unitState.ProfessionStartupDiscountEligible = false;
+            unitState.SetKnownSkillLevelTyped(entry.EntryRef.SkillId, entry.SkillLevel);
+        }
 
         BattleSkillCastBlockReasonKind reason = context.skill_cast_block_reason_callback == null
             ? BattleSkillCastBlockReasonKind.SkillCastCheckUnbound

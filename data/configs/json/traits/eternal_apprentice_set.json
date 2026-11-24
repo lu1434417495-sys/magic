@@ -16,20 +16,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.eternal_apprentice.body",
@@ -43,20 +30,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.eternal_apprentice.hands",
@@ -70,20 +44,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.eternal_apprentice.feet",
@@ -97,20 +58,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.eternal_apprentice.cloak",
@@ -125,24 +73,12 @@
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
       "save_bonus_entries": [
         {
           "save_ability": "willpower",
           "bonus": 2
         }
-      ],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "equipment.eternal_apprentice.necklace",
@@ -156,20 +92,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.eternal_apprentice.ring_1",
@@ -183,20 +106,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.eternal_apprentice.ring_2",
@@ -211,16 +121,6 @@
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
       "save_bonus_entries": [
         {
           "save_ability": "strength",
@@ -246,9 +146,7 @@
           "save_ability": "willpower",
           "bonus": 1
         }
-      ],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "equipment.eternal_apprentice.trinket",
@@ -262,20 +160,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.eternal_apprentice.badge",
@@ -290,19 +175,6 @@
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": [],
       "save_tag_bonus_entries": [
         {
           "save_tag": "magic",
@@ -324,20 +196,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     },
     {
       "trait_id": "gear_set.eternal_apprentice.6",
@@ -352,20 +211,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     },
     {
       "trait_id": "gear_set.eternal_apprentice.9",
@@ -380,20 +226,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     },
     {
       "trait_id": "gear_set.eternal_apprentice.10",
@@ -408,20 +241,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     }
   ]
 }

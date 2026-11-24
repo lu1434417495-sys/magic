@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "earthquake_seer_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "earthquake_seer_set",
+      "display_name": "地震先知",
+      "description": "世界唯一十件轻装；2/4/7/10件阈值。",
+      "member_item_ids": [
+        "armor_earthquake_seer_head",
+        "armor_earthquake_seer_body",
+        "armor_earthquake_seer_hands",
+        "armor_earthquake_seer_feet",
+        "acc_earthquake_seer_cloak",
+        "acc_earthquake_seer_necklace",
+        "acc_earthquake_seer_ring_1",
+        "acc_earthquake_seer_ring_2",
+        "acc_earthquake_seer_trinket",
+        "acc_earthquake_seer_badge"
+      ],
+      "usage_anchor_item_id": "acc_earthquake_seer_badge",
+      "thresholds": [
+        {
+          "threshold_id": "earthquake_seer_2",
+          "required_piece_count": 2,
+          "display_name": "石语预兆",
+          "description": "感知与调查检定各+2。",
+          "granted_trait_ids": [
+            "gear_set.earthquake_seer.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "earthquake_seer_4",
+          "required_piece_count": 4,
+          "display_name": "大地立足",
+          "description": "完整正常行动驻足时AC+2；真实移动后条件失效。",
+          "granted_trait_ids": [
+            "gear_set.earthquake_seer.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "earthquake_seer_7",
+          "required_piece_count": 7,
+          "display_name": "地震踏击",
+          "description": "2 AP，每战1次：4格目标半径2敌方4D6钝击，敏捷DC16成功减半，同次失败倒地60 TU。",
+          "granted_trait_ids": [
+            "gear_set.earthquake_seer.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "earthquake_seer_10",
+          "required_piece_count": 10,
+          "display_name": "先知驻足",
+          "description": "2 AP，每世界日1次，120 TU内自己驻足时斩/刺/钝每次伤害减2；元素伤害不减，真实移动使驻足条件失效，来源失效清理。",
+          "granted_trait_ids": [
+            "gear_set.earthquake_seer.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_earthquake_seer_badge"
+          ]
+        }
+      ],
+      "allow_random_acquisition": false
+    }
+  ]
+}

@@ -16,7 +16,7 @@ internal static class EnemySpriteAssetCatalogValidator
         {
             StringName assetId = template?.BattleSpriteAssetId ?? "";
             if (assetId == "") continue;
-            try { _ = engineAssets.ResolveContentAssetBorrowed<Texture2D>(assetId); }
+            try { engineAssets.ValidateContentAssetReference<Texture2D>(assetId); }
             catch (Exception exception) when (exception is ArgumentException or KeyNotFoundException or InvalidOperationException)
             {
                 errors.Add($"enemy_template.{templateId}.battle_sprite_asset_id '{assetId}' must reference a registered Texture2D engine asset: {exception.Message}");

@@ -32,7 +32,7 @@ public partial class run_star_weaver_acquisition_persistence_regression : Lifecy
             _test.True(sets.TryGetValue(SetId, out var definition), "production snapshot publishes Star Weaver set");
             if (definition == null) return;
             _test.Eq(definition.MinimumMainCharacterHighestProfessionRank, 12, "production Star Weaver acquisition rank is twelve");
-            _test.Eq(GameSession.GetRegisteredWorldUniqueEquipmentSetIds().Count(id => id == SetId), 1,
+            _test.Eq(session.GetContentCatalogTyped().GetWorldUniqueGearSetIdsTyped().Count(id => id == SetId), 1,
                 "production new-world registry contains the set exactly once");
             WorldRuntimeData initialWorld = ReadWorld(session);
             var initialInstances = initialWorld.UniqueEquipmentPool.SnapshotInstances()
@@ -53,12 +53,11 @@ public partial class run_star_weaver_acquisition_persistence_regression : Lifecy
             main.progression.character_level = 20;
             var secondary = new UnitProfessionProgress { profession_id = "mage", rank = 1 };
             main.progression.SetProfessionProgress(secondary);
-            var registered = GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
-            var blocked = WorldUniqueEquipmentAcquisitionRules.Evaluate(MirrorItemId, party, sets, registered);
+            var blocked = WorldUniqueEquipmentAcquisitionRules.Evaluate(MirrorItemId, party, sets);
             _test.False(blocked.Satisfied, "character level twenty and summed profession ranks twelve cannot satisfy highest-rank gate");
             _test.Eq(blocked.ActualHighestProfessionRank, 11, "gate uses highest single main-character profession rank");
             secondary.rank = 12;
-            _test.True(WorldUniqueEquipmentAcquisitionRules.Evaluate(MirrorItemId, party, sets, registered).Satisfied,
+            _test.True(WorldUniqueEquipmentAcquisitionRules.Evaluate(MirrorItemId, party, sets).Satisfied,
                 "a second main-character profession at twelve satisfies the highest-rank gate");
             main.progression.RemoveProfessionProgress(secondary.profession_id);
 
@@ -192,8 +191,13 @@ public partial class run_star_weaver_acquisition_persistence_regression : Lifecy
             var option = MirrorOption(runtime);
             _test.True(option.IsAvailable, "unused daily mirror charge is selectable in a fresh accepted action");
             BattleUnitState recipient = kind == PredeterminedCheckKind.Attack ? holder : target;
-            var command = new BattleCommand { CommandKind = BattleCommandKind.PrepareRoll, unit_id = holder.unit_id,
-                target_unit_id = recipient.unit_id, PredeterminedRollSelection = new(option.OptionId, kind) };
+            var command = new BattleCommand
+            {
+                CommandKind = BattleCommandKind.PrepareRoll,
+                unit_id = holder.unit_id,
+                target_unit_id = recipient.unit_id,
+            };
+            command.SetPredeterminedRollSelection(new(option.OptionId, kind));
             int before = Used(holder.GetEquipmentView(), BattleWorldStep);
             var preview = runtime.PreviewCommand(command);
             try

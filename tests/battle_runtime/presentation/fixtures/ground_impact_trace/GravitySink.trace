@@ -15,11 +15,11 @@ caption 135 GravitySinkResultpreview_target_3 "−30" Details="钝击 · 标记"
 stage 141 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens e21fee9d 1c5c2349 3bf969ac 9f7c0921 a7de7b6b 1cb4b3e9 af63000b 99d4a504
+hash tokens 69d779be f3344454 753cb367 a321cfe4 3bdc67f4 028bb91e 145cdd50 a29b281a
 hash effects 308c25c8 b79216b7 636e33a2 3076800e 8c8c27b4 59da4061 d084d347 8473fede
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 c969717b 5f72fcad 81464832 9a6e63ad
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5e30cc91 bf03e824 8a4385ac 2683d46e
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 017aac97 723cd512 bfefe986 93920784
-final 47568d13
+final 51ecfa39
 case save
 player BattleGravitySinkPresentationPlayer ContactTime=1.1000 DurationSeconds=1.9300
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 135 GravitySinkResultpreview_target_3 "−15" Details="钝击 · 豁免�
 stage 141 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens e21fee9d 1c5c2349 3bf969ac 9f7c0921 10638282 e2451e87 fb483b10 522e41d7
+hash tokens 69d779be f3344454 753cb367 a321cfe4 fe4475cd a813580a a4795d80 8ae8f30d
 hash effects 308c25c8 b79216b7 636e33a2 3076800e 8c8c27b4 59da4061 d084d347 8473fede
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 bb9f3130 46cc75ff cf308a75 d6a074f4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a870e55d afa7f627 f8e7fdc5 59d498b8
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 017aac97 723cd512 bfefe986 93920784
-final 085dd146
+final 95738239
 case shield
 player BattleGravitySinkPresentationPlayer ContactTime=1.1000 DurationSeconds=1.9300
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 135 GravitySinkResultpreview_target_3 "护盾 −30" Details="钝击 · 
 stage 141 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens e21fee9d 1c5c2349 3bf969ac 9f7c0921 d5f51c8a d1c6b0f4 626326bb 619911e3
+hash tokens cfd03e53 5684fe74 a03eec5f 372120ab ff3f64b3 a6dddc9b 3d5af882 cee24213
 hash effects 308c25c8 b79216b7 636e33a2 3076800e 8c8c27b4 59da4061 d084d347 8473fede
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 64334cfa 12154690 dab3f37c b0f94417
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 38dbc31e b72a1fce 2272429a c4ffb104
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 017aac97 723cd512 bfefe986 93920784
-final e9bfc009
+final d74e1c87
 case kill
 player BattleGravitySinkPresentationPlayer ContactTime=1.1000 DurationSeconds=1.9300
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 135 GravitySinkResultpreview_target_3 "−18" Details="钝击"
 stage 141 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens 57ef576e d78125fb 69e0ac37 f6ddbfdf 25e91666 2415e2b5 2a169ccf a8e0609e
+hash tokens 1db8fa66 0d90860f 8eb57a20 dfd0482d ec5388f3 5b74f6c8 7481aba3 420b99c0
 hash effects 308c25c8 b79216b7 636e33a2 3076800e 8c8c27b4 59da4061 d084d347 8473fede
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 ddd7d35e 30e4cfc9 20b71b11 00925ea0
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 64c22868 402dc03d 1bc39f40 660cf853
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 017aac97 723cd512 bfefe986 93920784
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleGravitySinkPresentationPlayer ContactTime=1.1000 DurationSeconds=1.9300
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 135 GravitySinkBarrierpreview_barrier "阻断"
 stage 141 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens e21fee9d 1c5c2349 3bf969ac 9f7c0921 fd30539d 982ef428 982ef428 1bce7a10
+hash tokens 69d779be f3344454 753cb367 a321cfe4 b48f4809 bfe46bf6 bfe46bf6 10e4a717
 hash effects 005076b0 10644c44 19f65fc2 cc216f73 85f9c7ae d2ed3cf6 09acb0fe 272cbbd4
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 ced8d7ba b56fc938 b3288afa 03c2ae95
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 cec8a95a 2ef3854c cf494469 17f73ad9
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 93920784
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleGravitySinkPresentationPlayer ContactTime=1.1000 DurationSeconds=0.7600
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 63 GravitySink Fizzle -5.000 0.720
 stage 63 Strike
 stage 92 None
 end 92 finished=True
-hash tokens e21fee9d 1c5c2349 3bf969ac cd811be5
+hash tokens 69d779be f3344454 753cb367 5d839e3f
 hash effects 5446645c 25344ff3 fa25aa12 580b319e
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 6f565b1f
-final e9bfc009
+final 036051f8
 case north_height
 player BattleGravitySinkPresentationPlayer ContactTime=1.1000 DurationSeconds=1.9300
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 135 GravitySinkResultpreview_target_1 "−30" Details="钝击 · 标记"
 stage 141 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens dd878f14 ea93314a 8f16c248 a1747ee5 0c4ab09a e4fc44aa de82d550 643f557e
+hash tokens 297e2d9f 2a3044d9 fcbc04e4 aebe848b d971c486 a92e73e8 ed0f5dd1 b8247bd0
 hash effects 6e730d85 bf588ca6 cf521e60 d3317c29 5d150287 edccbd82 30cd1d97 acc3e009
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 3f5ff57a 6e2c83bd 63615f46 941af4a6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 949a11e0 e09236dc a47874cc 66f98f26
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 017aac97 723cd512 bfefe986 93920784
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleGravitySinkPresentationPlayer ContactTime=1.1000 DurationSeconds=1.9300
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 135 GravitySinkResultpreview_target_3 "−30" Details="钝击 · 标记"
 stage 141 Recovery
 stage 232 None
 end 232 finished=True
-hash tokens d41fb76d 0fa440d9 9b9e5d49 273ce9d5 7f24607c a3c07272 3f6a1c1b d116c519
+hash tokens f5cfa379 5a060ade 8d5c44c2 91531bb3 e2a668a7 807542da f756b760 89b8e90a
 hash effects ed12df64 ba0321e8 66d4f4b4 2f4bcf8f 3354fa4d 019f460e 1f5390c1 8fe8c23e
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 c969717b 5f72fcad 81464832 9a6e63ad
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5e30cc91 bf03e824 8a4385ac 2683d46e
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 017aac97 723cd512 bfefe986 93920784
-final 868f243f
+final 1bd97cc4

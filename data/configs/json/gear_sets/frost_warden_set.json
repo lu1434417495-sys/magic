@@ -27,8 +27,6 @@
           "required_piece_count": 3,
           "display_name": "寒霜守护",
           "description": "寒冷伤害减半，体质豁免 +2，忽略冰雪地形移动加耗。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.frost_warden.3.cold_guard"
           ]
@@ -38,8 +36,6 @@
           "required_piece_count": 5,
           "display_name": "霜刃",
           "description": "近战主直接伤害附加 1D6 寒冷，替代单件附伤。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.frost_warden.5.frost_strike"
           ]
@@ -49,8 +45,6 @@
           "required_piece_count": 7,
           "display_name": "永冻之血",
           "description": "免疫寒冷伤害；有益时必定将主直接火焰伤害的一半转为寒冷。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.frost_warden.7.frozen_blood"
           ]
@@ -60,8 +54,6 @@
           "required_piece_count": 10,
           "display_name": "霜龙守望",
           "description": "常驻两格永冻领域；每战一次以 1 AP 获得 240 TU 霜龙披覆，AC +2、近战附伤升为 2D6，并可另花 1 AP 吐息一次。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.frost_warden.10.frost_dragon"
           ]

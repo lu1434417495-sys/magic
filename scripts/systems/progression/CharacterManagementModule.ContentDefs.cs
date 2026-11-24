@@ -574,7 +574,9 @@ public sealed partial class CharacterManagementModule
 
     private QuestRewardPreviewData _preview_quest_reward_claim(
         StringName quest_id,
-        QuestRewardData quest_reward_data
+        QuestRewardData quest_reward_data,
+        WorldUniqueEquipmentPoolState uniqueEquipmentPool = null,
+        Func<StringName, bool> canAcquireUniqueEquipment = null
     )
     {
         var quest_label = quest_reward_data.DisplayName.StripEdges();
@@ -637,9 +639,13 @@ public sealed partial class CharacterManagementModule
         }
         if (reward_item_ids.Count > 0)
         {
-            var warehouse_preview = _party_warehouse_service.PreviewBatchSwapTyped(
-                new List<StringName>(),
-                reward_item_ids
+            string depositError = BuildQuestRewardDeposits(reward_item_ids, uniqueEquipmentPool,
+                canAcquireUniqueEquipment, out var deposits, out _);
+            if (depositError.Length > 0)
+                return QuestRewardPreviewData.Failed(depositError);
+            var warehouse_preview = _party_warehouse_service.PreviewBatchSwapEntriesTyped(
+                Array.Empty<PartyWarehouseService.WarehouseBatchItemEntry>(),
+                deposits
             );
             if (!warehouse_preview.Allowed)
                 return QuestRewardPreviewData.Failed(
@@ -652,6 +658,40 @@ public sealed partial class CharacterManagementModule
             reward_item_ids,
             pending_character_rewards
         );
+    }
+
+    private string BuildQuestRewardDeposits(
+        IReadOnlyList<StringName> itemIds,
+        WorldUniqueEquipmentPoolState uniqueEquipmentPool,
+        Func<StringName, bool> canAcquireUniqueEquipment,
+        out List<PartyWarehouseService.WarehouseBatchItemEntry> deposits,
+        out List<StringName> uniqueItemIds
+    )
+    {
+        deposits = new();
+        uniqueItemIds = new();
+        var seenUnique = new HashSet<StringName>();
+        foreach (StringName itemId in itemIds)
+        {
+            if (!WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(GetItemDef(itemId)))
+            {
+                deposits.Add(new() { ItemId = itemId });
+                continue;
+            }
+            if (!seenUnique.Add(itemId))
+                return "invalid_unique_equipment_quantity";
+            if (uniqueEquipmentPool == null || canAcquireUniqueEquipment?.Invoke(itemId) != true
+                || !uniqueEquipmentPool.TryPeekReserveByItem(itemId, out EquipmentInstanceState original))
+                return "unique_equipment_unavailable";
+            uniqueItemIds.Add(itemId);
+            deposits.Add(new()
+            {
+                ItemId = itemId,
+                InstanceId = original.instance_id,
+                EquipmentInstance = original,
+            });
+        }
+        return "";
     }
 
     private QuestItemRewardPreviewData _preview_quest_item_reward_entry(

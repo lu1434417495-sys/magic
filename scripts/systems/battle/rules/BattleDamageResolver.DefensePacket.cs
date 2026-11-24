@@ -38,8 +38,7 @@ public partial class BattleDamageResolver
             DamageOriginKind = context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown,
         };
         BattlePreShieldSpellAbsorptionReservation spellAbsorption =
-            (_equipment_ability_damage_query as IBattleEquipmentPreShieldSpellAbsorptionPort)
-                ?.TryReserveSpellAbsorption(absorptionContext);
+            _equipmentSpellAbsorptionPort?.TryReserveSpellAbsorption(absorptionContext);
         bool hasRedirect = FindRedirect(context?.BattleState, attacker, target) != null;
         bool hasGuard = BattleEquipmentCommandSupportRules.HasEligibleGuard(
             context?.BattleState,
@@ -127,13 +126,11 @@ public partial class BattleDamageResolver
         if (packet?.SpellAbsorption == null || packet.PreShieldAbsorbedDamage <= 0 || packet.AbsorptionCommitted)
             return;
         if (
-            _equipment_ability_damage_query
-                is not IBattleEquipmentPreShieldSpellAbsorptionPort absorption
-            || !absorption.CommitReservedSpellAbsorption(
+            _equipmentSpellAbsorptionPort?.CommitReservedSpellAbsorption(
                 packet.SpellAbsorptionContext,
                 packet.SpellAbsorption,
                 packet.PreShieldAbsorbedDamage
-            )
+            ) != true
         )
             throw new InvalidOperationException(
                 "reserved pre-shield spell absorption could not be committed"
@@ -343,8 +340,9 @@ public partial class BattleDamageResolver
             if (SpellAbsorption.FirstPositiveSegmentOnly)
             {
                 if (PreShieldAbsorbedDamage > 0 || damageTag != SpellAbsorption.DamageTag) return 0;
-                if (_owner._equipment_ability_damage_query is not IBattleEquipmentPreShieldSpellAbsorptionPort port
-                    || !port.CommitReservedSpellAbsorption(SpellAbsorptionContext, SpellAbsorption, damage)) return 0;
+                if (_owner._equipmentSpellAbsorptionPort?.CommitReservedSpellAbsorption(
+                    SpellAbsorptionContext, SpellAbsorption, damage
+                ) != true) return 0;
                 AbsorptionCommitted = true;
             }
             int remaining = Math.Max(SpellAbsorption.Capacity - PreShieldAbsorbedDamage, 0);

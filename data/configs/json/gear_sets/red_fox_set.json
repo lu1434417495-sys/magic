@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "red_fox_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "red_fox_set",
+      "display_name": "红狐盗贼",
+      "description": "十件世界唯一传奇套装。",
+      "member_item_ids": [
+        "armor_red_fox_head",
+        "armor_red_fox_body",
+        "armor_red_fox_hands",
+        "armor_red_fox_feet",
+        "acc_red_fox_cloak",
+        "acc_red_fox_necklace",
+        "acc_red_fox_ring_1",
+        "acc_red_fox_ring_2",
+        "acc_red_fox_trinket",
+        "acc_red_fox_badge"
+      ],
+      "usage_anchor_item_id": "acc_red_fox_badge",
+      "thresholds": [
+        {
+          "threshold_id": "red_fox_2",
+          "required_piece_count": 2,
+          "display_name": "狐步",
+          "description": "隐匿检定+2。",
+          "granted_trait_ids": [
+            "gear_set.red_fox.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "red_fox_3",
+          "required_piece_count": 3,
+          "display_name": "狐影步",
+          "description": "1 AP，每战2次，传送至3格内可见合法空位。",
+          "granted_trait_ids": [
+            "gear_set.red_fox.3.bonus"
+          ]
+        },
+        {
+          "threshold_id": "red_fox_6",
+          "required_piece_count": 6,
+          "display_name": "狐袭",
+          "description": "每正常行动一次，隐匿、隐形或背面近战命中附加1D6穿刺伤害。",
+          "granted_trait_ids": [
+            "gear_set.red_fox.6.bonus"
+          ]
+        },
+        {
+          "threshold_id": "red_fox_9",
+          "required_piece_count": 9,
+          "display_name": "敏捷狐影",
+          "description": "敏捷豁免+1。",
+          "granted_trait_ids": [
+            "gear_set.red_fox.9.bonus"
+          ]
+        },
+        {
+          "threshold_id": "red_fox_10",
+          "required_piece_count": 10,
+          "display_name": "狐隐",
+          "description": "1 AP，每战一次获得隐形60 TU。",
+          "granted_trait_ids": [
+            "gear_set.red_fox.10.bonus"
+          ]
+        }
+      ],
+      "allow_random_acquisition": false
+    }
+  ]
+}

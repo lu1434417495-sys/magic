@@ -7,5 +7,5 @@ public partial class EngineSceneAssetEntryDef : Resource
     public StringName asset_id { get; set; } = "";
 
     [Export]
-    public PackedScene scene { get; set; }
+    public string resource_path { get; set; } = "";
 }

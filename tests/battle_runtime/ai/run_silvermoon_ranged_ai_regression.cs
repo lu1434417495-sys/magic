@@ -345,7 +345,7 @@ public partial class run_silvermoon_ranged_ai_regression : LifecycleTestSceneTre
             "两个合法次目标应使真实策略选择总净伤更高的散射。"
         );
         IReadOnlyList<StringName> selectedIds =
-            choice?.Command?.EquipmentRangedAugmentTargetUnitIdsTyped
+            choice?.Command?.GetEquipmentRangedAugmentTargetUnitIds()
             ?? Array.Empty<StringName>();
         _test.Eq(selectedIds.Count, 2, "散射策略应填满正式的两个次目标上限。 ");
         _test.True(
@@ -489,18 +489,18 @@ public partial class run_silvermoon_ranged_ai_regression : LifecycleTestSceneTre
             if (decision?.command == null)
                 return;
             _test.True(
-                decision.command.equipment_ranged_augment_modifier_id != ""
-                    && decision.command.equipment_ranged_augment_mode
+                decision.command.GetEquipmentRangedAugmentModifierId() != ""
+                    && decision.command.GetEquipmentRangedAugmentMode()
                         == BattleEquipmentRangedAugmentMode.Scatter
                     && decision.command.target_unit_id == anchor.unit_id
-                    && decision.command.EquipmentRangedAugmentTargetUnitIdsTyped.Count == 2,
+                    && decision.command.GetEquipmentRangedAugmentTargetUnitIds().Count == 2,
                 "实际evaluator最终命令应选择最近锚点及两个合法散射次目标。"
             );
             _test.True(
-                decision.command.EquipmentRangedAugmentTargetUnitIdsTyped.Contains(
+                decision.command.GetEquipmentRangedAugmentTargetUnitIds().Contains(
                     secondaryA.unit_id
                 )
-                    && decision.command.EquipmentRangedAugmentTargetUnitIdsTyped.Contains(
+                    && decision.command.GetEquipmentRangedAugmentTargetUnitIds().Contains(
                         secondaryB.unit_id
                     ),
                 "实际evaluator最终命令应携带两名合法次目标。"
@@ -593,8 +593,8 @@ public partial class run_silvermoon_ranged_ai_regression : LifecycleTestSceneTre
             if (decision?.command == null)
                 return;
             _test.True(
-                decision.command.equipment_ranged_augment_modifier_id == ""
-                    && decision.command.equipment_ranged_augment_mode
+                decision.command.GetEquipmentRangedAugmentModifierId() == ""
+                    && decision.command.GetEquipmentRangedAugmentMode()
                         == BattleEquipmentRangedAugmentMode.None,
                 "基础攻击已确保击倒且无额外有效HP收益时，实际evaluator应保留齐射。"
             );
@@ -653,8 +653,8 @@ public partial class run_silvermoon_ranged_ai_regression : LifecycleTestSceneTre
                 return;
             _test.Eq(decision.command.TargetUnitIdsTyped.Count, 2,
                 "连珠箭应选择两名被动伤害足以击倒的敌人。");
-            _test.True(decision.command.equipment_ranged_augment_modifier_id == ""
-                    && decision.command.equipment_ranged_augment_mode == BattleEquipmentRangedAugmentMode.None,
+            _test.True(decision.command.GetEquipmentRangedAugmentModifierId() == ""
+                    && decision.command.GetEquipmentRangedAugmentMode() == BattleEquipmentRangedAugmentMode.None,
                 "连珠箭基线必须先计银月被动，已有致死收益时保留齐射。");
             BattlePreview formalPreview = fixture.Runtime.PreviewCommand(decision.command);
             _test.True(formalPreview.EquipmentRangedDamagePreviewTyped?.IncrementalExpectedHpDamage > 0,
@@ -709,9 +709,7 @@ public partial class run_silvermoon_ranged_ai_regression : LifecycleTestSceneTre
     )
     {
         BattleCommand command = fixture.Command("basic_attack", anchor);
-        command.equipment_ranged_augment_modifier_id = modifierId;
-        command.equipment_ranged_augment_mode = mode;
-        command.SetEquipmentRangedAugmentTargetUnitIds(additionalTargetIds);
+        command.SetEquipmentRangedAugment(modifierId, mode, additionalTargetIds);
         return command;
     }
 

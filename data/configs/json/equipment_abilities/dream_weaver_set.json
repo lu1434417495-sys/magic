@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "dream_weaver_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.dream_weaver",
+      "schema_version": 1,
+      "load_order": 347,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.dream_weaver.head",
+          "trait_id": "equipment.dream_weaver.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "dream_weaver_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "dream_weaver_head_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "arcana",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.dream_weaver.body",
+          "trait_id": "equipment.dream_weaver.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "dream_weaver_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.dream_weaver.hands",
+          "trait_id": "equipment.dream_weaver.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "dream_weaver_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "dream_weaver_hands_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "insight",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.dream_weaver.feet",
+          "trait_id": "equipment.dream_weaver.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "dream_weaver_set"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "dream_weaver_feet_capacity",
+              "replacement_group_id": "dream_weaver_mobility",
+              "movement_capacity_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.dream_weaver.cloak",
+          "trait_id": "equipment.dream_weaver.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "dream_weaver_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.dream_weaver.necklace",
+          "trait_id": "equipment.dream_weaver.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "dream_weaver_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.dream_weaver.ring_1",
+          "trait_id": "equipment.dream_weaver.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "dream_weaver_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.dream_weaver.ring_2",
+          "trait_id": "equipment.dream_weaver.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "dream_weaver_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.dream_weaver.trinket",
+          "trait_id": "equipment.dream_weaver.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "dream_weaver_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.dream_weaver.badge",
+          "trait_id": "equipment.dream_weaver.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "dream_weaver_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "dream_weaver_badge_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "performance",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.dream_weaver.2.bonus",
+          "trait_id": "gear_set.dream_weaver.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "dream_weaver_dream_lore",
+              "kind": "ability_check_bonus",
+              "check_kind": "arcana",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.dream_weaver.4.bonus",
+          "trait_id": "gear_set.dream_weaver.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.equipment_dream_weaver_sleep",
+              "granted_kind": "skill",
+              "skill_id": "equipment_dream_weaver_sleep",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "dream_weaver_sleep",
+              "display_category": "equipment",
+              "display_priority": 150,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.dream_weaver.7.bonus",
+          "trait_id": "gear_set.dream_weaver.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "spell_modifiers": [
+            {
+              "modifier_id": "dream_weaver_psychic_dc",
+              "qualified_damage_tags_any": [
+                "psychic"
+              ],
+              "dynamic_save_dc_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.dream_weaver.10.bonus",
+          "trait_id": "gear_set.dream_weaver.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.equipment_dream_weaver_invasion",
+              "granted_kind": "skill",
+              "skill_id": "equipment_dream_weaver_invasion",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "dream_weaver_invasion",
+              "display_category": "equipment",
+              "display_priority": 150
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

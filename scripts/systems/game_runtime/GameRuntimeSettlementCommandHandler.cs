@@ -107,6 +107,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         private readonly SettlementServiceWindowData _activeStagecoachContext;
         private NpcQuestOfferWindowData _activeNpcQuestOfferContext;
         private BountyBoardWindowData _activeBountyBoardContext;
+        private readonly QuestBoardWindowData _activeQuestBoardContext;
         public RuntimeTransactionRollbackState RuntimeState { get; }
         public RuntimeModalKind ActiveModalKind { get; }
         public string ActiveSettlementId { get; }
@@ -123,6 +124,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             _activeStagecoachContext;
         internal NpcQuestOfferWindowData ActiveNpcQuestOfferContext => _activeNpcQuestOfferContext;
         internal BountyBoardWindowData ActiveBountyBoardContext => _activeBountyBoardContext;
+        internal QuestBoardWindowData ActiveQuestBoardContext => _activeQuestBoardContext;
 
         internal SettlementCommandRollbackSnapshot(
             RuntimeTransactionRollbackState runtimeState,
@@ -138,7 +140,8 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             SettlementServiceWindowData activeForgeContext,
             SettlementServiceWindowData activeStagecoachContext,
             NpcQuestOfferWindowData activeNpcQuestOfferContext,
-            BountyBoardWindowData activeBountyBoardContext
+            BountyBoardWindowData activeBountyBoardContext,
+            QuestBoardWindowData activeQuestBoardContext = null
         )
         {
             RuntimeState = runtimeState;
@@ -157,6 +160,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
                 activeStagecoachContext ?? SettlementServiceWindowData.Empty;
             _activeNpcQuestOfferContext = activeNpcQuestOfferContext;
             _activeBountyBoardContext = activeBountyBoardContext;
+            _activeQuestBoardContext = activeQuestBoardContext ?? QuestBoardWindowData.Empty;
         }
     }
 
@@ -263,6 +267,144 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
     internal BountyBoardWindowData GetActiveBountyBoardContextTyped() =>
         _contractBoardHandler.GetActiveBountyBoardContextTyped();
 
+    internal QuestBoardWindowData GetActiveQuestBoardWindowDataTyped() =>
+        _contractBoardHandler.GetActiveQuestBoardContextTyped();
+
+    internal IReadOnlyDictionary<string, object> GetQuestBoardWindowDataSnapshotPlain() =>
+        _contractBoardHandler.GetQuestBoardWindowDataSnapshotPlain();
+
+    internal RuntimeCommandResult CancelActiveQuestBoardConfirmation()
+    {
+        if (!_has_runtime())
+            return RuntimeCommandError("运行时尚未初始化。");
+
+        return GetActiveModalKind() switch
+        {
+            RuntimeModalKind.ContractBoard or RuntimeModalKind.BountyBoard =>
+                _contractBoardHandler.CancelActiveConfirmation(),
+            RuntimeModalKind.NpcQuestOffer =>
+                _npcQuestOfferHandler.CancelActiveConfirmation(),
+            _ => RuntimeCommandError("当前没有打开任务板、悬赏板或 NPC 委托面板。"),
+        };
+    }
+
+    internal void CancelActiveNpcQuestOfferConfirmation()
+    {
+        if (!_has_runtime())
+            return;
+        _npcQuestOfferHandler.CancelActiveConfirmation();
+    }
+
+    internal void RefreshActiveQuestBoardAfterExternalMutation(string feedbackText)
+    {
+        if (!_has_runtime())
+            return;
+
+        string message = feedbackText ?? "";
+        RuntimeModalKind activeModal = GetActiveModalKind();
+        if (activeModal == RuntimeModalKind.ContractBoard)
+        {
+            SettlementServiceWindowData context = GetActiveContractBoardContextTyped();
+            if (!context.IsValid)
+                return;
+            using var payload = new GDictionary
+            {
+                ["action_id"] = context.ActionId.ToString(),
+                ["interaction_script_id"] = context.InteractionScriptId.ToString(),
+                ["facility_id"] = context.FacilityId.ToString(),
+                ["facility_name"] = context.FacilityName,
+                ["npc_id"] = context.NpcId.ToString(),
+                ["npc_name"] = context.NpcName,
+                ["service_type"] = context.ServiceType,
+                ["feedback_text"] = message,
+            };
+            _contractBoardHandler._open_contract_board_modal(
+                context.SettlementId.ToString(),
+                payload
+            );
+            if (!string.IsNullOrEmpty(message))
+            {
+                SetSettlementFeedbackText(message);
+                UpdateStatus(message);
+            }
+            return;
+        }
+
+        if (activeModal == RuntimeModalKind.BountyBoard)
+        {
+            BountyBoardWindowData context = GetActiveBountyBoardContextTyped();
+            if (context == null || string.IsNullOrEmpty(context.SettlementId))
+                return;
+            ResolveBountyBoardServiceLabels(
+                context,
+                out string facilityName,
+                out string npcName,
+                out string serviceType
+            );
+            using var payload = new GDictionary
+            {
+                ["action_id"] = context.ActionId ?? "",
+                ["interaction_script_id"] = context.ProviderInteractionId ?? "",
+                ["facility_name"] = facilityName,
+                ["npc_name"] = npcName,
+                ["service_type"] = serviceType,
+                ["feedback_text"] = message,
+            };
+            _contractBoardHandler._open_bounty_board_modal(context.SettlementId, payload);
+            if (!string.IsNullOrEmpty(message))
+            {
+                SetSettlementFeedbackText(message);
+                UpdateStatus(message);
+            }
+        }
+    }
+
+    private void ResolveBountyBoardServiceLabels(
+        BountyBoardWindowData context,
+        out string facilityName,
+        out string npcName,
+        out string serviceType
+    )
+    {
+        facilityName = "悬赏板";
+        npcName = "登记员";
+        serviceType = "悬赏";
+        if (context == null)
+            return;
+
+        IReadOnlyDictionary<string, object> settlement = GetSettlementRecordSnapshotPlain(
+            context.SettlementId
+        );
+        foreach (object rawService in ReadPlainList(settlement, "available_services"))
+        {
+            if (rawService is not IReadOnlyDictionary<string, object> service)
+                continue;
+            if (ReadPlainString(service, "action_id") != context.ActionId)
+                continue;
+            string foundFacility = ReadPlainString(service, "facility_name").Trim();
+            string foundNpc = ReadPlainString(service, "npc_name").Trim();
+            string foundType = ReadPlainString(service, "service_type").Trim();
+            if (!string.IsNullOrEmpty(foundFacility))
+                facilityName = foundFacility;
+            if (!string.IsNullOrEmpty(foundNpc))
+                npcName = foundNpc;
+            if (!string.IsNullOrEmpty(foundType))
+                serviceType = foundType;
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(context.Meta))
+        {
+            string[] parts = context.Meta.Split(" · ");
+            if (parts.Length >= 1 && !string.IsNullOrWhiteSpace(parts[0]))
+                facilityName = parts[0].Trim();
+            if (parts.Length >= 2 && !string.IsNullOrWhiteSpace(parts[1]))
+                npcName = parts[1].Trim();
+            if (parts.Length >= 3 && !string.IsNullOrWhiteSpace(parts[2]))
+                serviceType = parts[2].Trim();
+        }
+    }
+
     internal void SetActiveBountyBoardContext(BountyBoardWindowData data) =>
         _contractBoardHandler.SetActiveBountyBoardContext(data);
 
@@ -314,6 +456,76 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         {
             payload["confirm_accept"] = true;
         }
+        return CommandExecuteSettlementActionRuntimeTyped(
+            SettlementActionRequest.ToText(request.Action.ActionId),
+            payload
+        );
+    }
+
+    internal RuntimeCommandResult CommandExecuteQuestBoardActionRuntimeTyped(
+        SettlementQuestBoardActionRequest request
+    )
+    {
+        if (!_has_runtime())
+            return RuntimeCommandError("运行时尚未初始化。");
+        if (!request.IsValid)
+            return RuntimeCommandError("任务板提交缺少据点、服务入口或任务 ID。");
+
+        if (request.ActionKind == QuestBoardActionKind.CancelConfirmation)
+            return CancelActiveQuestBoardConfirmation();
+        if (request.ActionKind == QuestBoardActionKind.Abandon)
+            return RuntimeCommandError("任务板放弃操作需通过任务命令端口执行。");
+
+        SettlementSubmissionSource source = QuestBoardKinds.ToSubmissionSource(request.BoardKind);
+        string providerInteractionId =
+            request.BoardKind == QuestBoardKind.BountyBoard
+                ? GetActiveBountyBoardContextTyped()?.ProviderInteractionId ?? ""
+                : GetActiveContractBoardContextTyped().InteractionScriptId.ToString();
+        var payload = new GDictionary
+        {
+            ["settlement_id"] = SettlementActionRequest.ToText(request.Action.SettlementId),
+            ["service_id"] = SettlementActionRequest.ToText(request.Action.ServiceId),
+            ["action_id"] = SettlementActionRequest.ToText(request.Action.ActionId),
+            ["quest_id"] = SettlementActionRequest.ToText(request.QuestId),
+            ["provider_interaction_id"] = providerInteractionId,
+            ["submission_source"] = SettlementSubmissionSources.ToPayloadValue(source),
+        };
+        if (!SettlementActionRequest.IsEmpty(request.Action.MemberId))
+            payload["member_id"] = SettlementActionRequest.ToText(request.Action.MemberId);
+        if (request.ConfirmAccept)
+            payload["confirm_accept"] = true;
+        return CommandExecuteSettlementActionRuntimeTyped(
+            SettlementActionRequest.ToText(request.Action.ActionId),
+            payload
+        );
+    }
+
+    internal RuntimeCommandResult CommandExecuteNpcQuestOfferActionRuntimeTyped(
+        NpcQuestOfferTypedActionRequest request
+    )
+    {
+        if (!_has_runtime())
+            return RuntimeCommandError("运行时尚未初始化。");
+        if (!request.IsValid)
+            return RuntimeCommandError("NPC 委托提交缺少据点、服务入口或任务 ID。");
+
+        if (request.ActionKind == QuestBoardActionKind.CancelConfirmation)
+            return CancelActiveQuestBoardConfirmation();
+        if (request.ActionKind == QuestBoardActionKind.Abandon)
+            return RuntimeCommandError("NPC 委托放弃操作需通过任务命令端口执行。");
+
+        var payload = new GDictionary
+        {
+            ["settlement_id"] = SettlementActionRequest.ToText(request.Action.SettlementId),
+            ["service_id"] = SettlementActionRequest.ToText(request.Action.ServiceId),
+            ["action_id"] = SettlementActionRequest.ToText(request.Action.ActionId),
+            ["quest_id"] = SettlementActionRequest.ToText(request.QuestId),
+            ["submission_source"] = SettlementSubmissionSources.ToPayloadValue(
+                SettlementSubmissionSource.NpcQuestOffer
+            ),
+        };
+        if (request.ConfirmAccept)
+            payload["confirm_accept"] = true;
         return CommandExecuteSettlementActionRuntimeTyped(
             SettlementActionRequest.ToText(request.Action.ActionId),
             payload
@@ -561,6 +773,10 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             {
                 return _contractBoardHandler._submit_contract_board_quest_action(settlement_id, action_id, payload);
             }
+            if (!TryApplyContractBoardOpenQuestProgress(settlement_id, action_id, payload))
+            {
+                return CommandPersistFailure();
+            }
             _contractBoardHandler._open_contract_board_modal(settlement_id, payload);
             return CommandOk(
                 $"已打开 {ReadString(payload, "facility_name", "据点任务板")} 的任务板。"
@@ -661,6 +877,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         SetSettlementFeedbackText("");
         ClearActiveContractBoardContext();
         ClearActiveBountyBoardContext();
+        _contractBoardHandler.ClearActiveQuestBoardContext();
         ClearActiveShopContext();
         ClearActiveForgeContext();
         ClearActiveStagecoachContext();
@@ -680,22 +897,122 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
     internal void OnContractBoardWindowClosed()
     {
         ClearActiveContractBoardContext();
-        SetActiveModalKind(RuntimeModalKind.Settlement);
-        UpdateStatus("已关闭任务板，返回据点服务。");
+        _contractBoardHandler.ClearActiveQuestBoardContext();
+        FinishSettlementSubModalReturn("已关闭任务板，返回据点服务。");
     }
 
     internal void OnBountyBoardWindowClosed()
     {
         ClearActiveBountyBoardContext();
-        SetActiveModalKind(RuntimeModalKind.Settlement);
-        UpdateStatus("已关闭悬赏板，返回据点服务。");
+        FinishSettlementSubModalReturn("已关闭悬赏板，返回据点服务。");
     }
 
     internal void OnNpcQuestOfferWindowClosed()
     {
         ClearActiveNpcQuestOfferContext();
+        FinishSettlementSubModalReturn("已关闭 NPC 委托面板，返回据点服务。");
+    }
+
+    private void FinishSettlementSubModalReturn(string baseStatusMessage)
+    {
+        if (!_has_runtime())
+        {
+            return;
+        }
+        if (string.IsNullOrEmpty(GetActiveSettlementId()))
+        {
+            SetActiveModalKind(RuntimeModalKind.None);
+            UpdateStatus(baseStatusMessage);
+            PresentPendingRewardIfReady();
+            return;
+        }
         SetActiveModalKind(RuntimeModalKind.Settlement);
-        UpdateStatus("已关闭 NPC 委托面板，返回据点服务。");
+        if (HasPendingRewardOrBattleLoot())
+        {
+            const string pendingHint = "有待确认的角色奖励或战利品，关闭据点窗口后将弹出领取。";
+            SetSettlementFeedbackText(pendingHint);
+            UpdateStatus($"{baseStatusMessage}{pendingHint}");
+            return;
+        }
+        UpdateStatus(baseStatusMessage);
+    }
+
+    private bool HasPendingRewardOrBattleLoot()
+    {
+        PartyState party = GetPartyState();
+        return party != null
+            && (party.GetNextPendingCharacterReward() != null || party.HasPendingBattleLoot);
+    }
+
+    private bool TryApplyContractBoardOpenQuestProgress(
+        string settlement_id,
+        string action_id,
+        GDictionary payload
+    )
+    {
+        if (!_has_runtime() || string.IsNullOrEmpty(action_id))
+        {
+            return true;
+        }
+        if (!ReadBool(payload, "emit_default_quest_progress_event", true))
+        {
+            return true;
+        }
+        PartyState partyBefore = GetPartyState();
+        if (partyBefore == null || partyBefore.GetActiveQuestsTyped().Count == 0)
+        {
+            return true;
+        }
+        QuestProgressService.QuestProgressEventData progressEvent =
+            QuestProgressService.QuestProgressEventData.CreateSettlementActionProgress(
+                new StringName(action_id),
+                new StringName(settlement_id),
+                GetWorldStep(),
+                ReadStringName(payload, "member_id")
+            );
+        if (progressEvent == null || !progressEvent.IsValid)
+        {
+            return true;
+        }
+
+        RuntimeTransaction rollbackScope = new RuntimeTransaction().MarkPartyChanged();
+        SettlementCommandRollbackSnapshot rollbackSnapshot = CaptureRollbackSnapshot(rollbackScope);
+        QuestProgressApplyResultData summary;
+        try
+        {
+            summary = Port.ApplyQuestProgressEventsToPartyTyped(
+                new[] { progressEvent },
+                "settlement"
+            );
+        }
+        catch
+        {
+            RestoreRollbackSnapshotForFailure(rollbackSnapshot, rollbackScope);
+            throw;
+        }
+
+        GStringNameArray acceptedIds = summary?.CloneAcceptedQuestIds();
+        GStringNameArray progressedIds = summary?.CloneProgressedQuestIds();
+        GStringNameArray claimableIds = summary?.CloneClaimableQuestIds();
+        GStringNameArray completedIds = summary?.CloneCompletedQuestIds();
+        bool hasQuestProgress =
+            (acceptedIds?.Count ?? 0) > 0
+            || (progressedIds?.Count ?? 0) > 0
+            || (claimableIds?.Count ?? 0) > 0
+            || (completedIds?.Count ?? 0) > 0;
+        if (!hasQuestProgress)
+        {
+            return true;
+        }
+
+        SyncPartyStateFromCharacterManagement();
+        SettlementPersistResult persistResult = PersistChangesTyped(
+            true,
+            false,
+            false,
+            rollbackSnapshot
+        );
+        return persistResult.Ok;
     }
 
     internal void OnForgeWindowClosed()
@@ -746,14 +1063,26 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         string action_id,
         GDictionary service_data,
         GDictionary overrides
-    ) =>
-        SettlementActionPayloadBuilder.BuildModalActionPayload(
+    )
+    {
+        GDictionary payload = SettlementActionPayloadBuilder.BuildModalActionPayload(
             action_id,
             service_data,
             overrides,
             ResolveCommandSettlementId(),
             ResolveDefaultSettlementMemberId()
         );
+        if (
+            payload.Count > 0
+            && ReadSubmissionSource(overrides) == SettlementSubmissionSource.BountyBoard
+            && overrides != null
+            && overrides.ContainsKey("confirm_accept")
+        )
+        {
+            payload["confirm_accept"] = overrides["confirm_accept"];
+        }
+        return payload;
+    }
 
     private SettlementActionRequest BuildSettlementActionRequestFromBoundaryPayload(
         string fallback_settlement_id,
@@ -1433,7 +1762,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         PartyState party = GetPartyState();
         if (party == null) return "当前不存在队伍数据。";
         if (party.GetNextPendingCharacterReward() != null || party.HasPendingBattleLoot)
-            return "请先完成待领取的奖励或战利品。";
+            return "请先关闭据点窗口，完成待领取的奖励或战利品。";
         Vector2I origin = ReadVector2I(settlement, "origin");
         Vector2I size = ReadVector2I(settlement, "footprint_size", Vector2I.One);
         SettlementEntryRuntimeSnapshot entry = Port.CaptureSettlementEntrySnapshot();
@@ -1883,21 +2212,12 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             return questProgressEvents;
         }
         QuestProgressService.QuestProgressEventData defaultEvent =
-            QuestProgressService.QuestProgressEventData.FromDictionary(
-                new GDictionary
-                {
-                    ["event_type"] = "progress",
-                    ["objective_type"] = QuestObjectiveContentRules.ToToken(
-                        QuestObjectiveKind.SettlementAction
-                    ),
-                    ["target_id"] = action_id,
-                    ["progress_delta"] = 1,
-                    ["world_step"] = worldStep,
-                    ["action_id"] = action_id,
-                    ["settlement_id"] = settlement_id,
-                    ["member_id"] = ReadString(payload, "member_id"),
-                }
-        );
+            QuestProgressService.QuestProgressEventData.CreateSettlementActionProgress(
+                new StringName(action_id),
+                new StringName(settlement_id),
+                worldStep,
+                ReadStringName(payload, "member_id")
+            );
         if (defaultEvent != null && defaultEvent.IsValid)
         {
             questProgressEvents.Add(defaultEvent);
@@ -1916,7 +2236,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         Port.ApplyQuestProgressEventsToPartyTyped(event_options, "settlement");
     }
 
-    private static RuntimeTransaction BuildSettlementActionRollbackScope(
+    private RuntimeTransaction BuildSettlementActionRollbackScope(
         string interactionScriptId
     )
     {
@@ -1926,6 +2246,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             || interactionScriptId == PracticeFocusInteractionId
             || interactionScriptId == "service_village_rumor"
             || interactionScriptId == "service_intel_network"
+            || _forge_service?.IsSupportedInteraction(interactionScriptId) == true
         )
         {
             scope.MarkWorldChanged();
@@ -1958,7 +2279,8 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             Port.GetActiveForgeContext(),
             Port.GetActiveStagecoachContext(),
             GetActiveNpcQuestOfferContextTyped(),
-            GetActiveBountyBoardContextTyped()
+            GetActiveBountyBoardContextTyped(),
+            _contractBoardHandler.GetStoredQuestBoardContextTyped()
         );
     }
 
@@ -1978,6 +2300,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             SetActiveNpcQuestOfferContext(snapshot.ActiveNpcQuestOfferContext);
         if (snapshot.ActiveBountyBoardContext != null)
             SetActiveBountyBoardContext(snapshot.ActiveBountyBoardContext);
+        _contractBoardHandler.SetActiveQuestBoardContext(snapshot.ActiveQuestBoardContext);
         if (snapshot.SettlementEntryActive)
             Port.SetSettlementEntryContext(
                 snapshot.SettlementEntrySourceCoord,
@@ -2424,6 +2747,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
     {
         _shop_service?.Dispose();
         _forge_service?.Dispose();
+        _contractBoardHandler.ClearActiveQuestBoardContext();
 
         if (recreate)
         {
@@ -2792,7 +3116,7 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         return fallback;
     }
 
-    private static int ReadInt(GDictionary data, string key, int fallback = 0)
+    internal static int ReadInt(GDictionary data, string key, int fallback = 0)
     {
         if (data == null || string.IsNullOrEmpty(key) || !data.ContainsKey(key))
             return fallback;

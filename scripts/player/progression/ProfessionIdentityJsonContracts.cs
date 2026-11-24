@@ -209,6 +209,17 @@ internal sealed class TagRequirementJsonDto
     [JsonPropertyName("skill_state"), JsonRequired] public string SkillState { get; init; } = "";
     [JsonPropertyName("origin_filter"), JsonRequired] public string OriginFilter { get; init; } = "";
     [JsonPropertyName("selection_role"), JsonRequired] public string SelectionRole { get; init; } = "";
+    [JsonPropertyName("learn_source_filter"), ContentJsonSchemaStableStringValues(typeof(TagRequirementLearnSourceSchemaValues))]
+    public string LearnSourceFilter { get; set; } = "any";
+    [JsonPropertyName("require_previous_profession_promotion")]
+    public bool RequirePreviousProfessionPromotion { get; init; }
+    [JsonPropertyName("min_skill_level")]
+    public int MinSkillLevel { get; init; }
+}
+
+internal sealed class TagRequirementLearnSourceSchemaValues : IContentJsonSchemaStableStringValues
+{
+    public IReadOnlyList<string> Values => new[] { "any", "book" };
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -277,6 +288,7 @@ internal sealed class ProfessionActiveConditionJsonDto
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class ProfessionJsonDto
 {
+    [JsonPropertyName("rank_features")] public IReadOnlyList<ProfessionRankFeatureJsonDto> RankFeatures { get; set; } = Array.Empty<ProfessionRankFeatureJsonDto>();
     [JsonPropertyName("profession_id"), JsonRequired] public string ProfessionId { get; init; } = "";
     [JsonPropertyName("display_name"), JsonRequired] public string DisplayName { get; init; } = "";
     [JsonPropertyName("description"), JsonRequired] public string Description { get; init; } = "";

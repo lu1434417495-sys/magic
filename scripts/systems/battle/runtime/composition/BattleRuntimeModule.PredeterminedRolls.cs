@@ -19,7 +19,7 @@ public sealed partial class BattleRuntimeModule
     {
         if (unit == null || _equipment_ability_runtime_service == null) yield break;
         foreach (var active in _equipment_ability_runtime_service.CollectActiveBindings(unit))
-            foreach (var profile in active.Binding.PredeterminedRollProfiles)
+            foreach (var profile in active.Binding.GetProfiles<EquipmentPredeterminedRollProfileDefinition>())
                 yield return new(active, profile);
     }
 
@@ -134,15 +134,14 @@ public sealed partial class BattleRuntimeModule
             bool available = EquipmentAbilityUsageRuntime.IsPeriodUseAvailable(unit, instanceId,
                 definition.UsageGroupId, definition.UsagePeriodKind, definition.MaxUsesPerPeriod,
                 GetBattleWorldStep(), _state);
-            int period = EquipmentAbilityUsageRuntime.ResolvePeriodIndex(definition.UsagePeriodKind, GetBattleWorldStep());
-            int used = EquipmentAbilityUsageRuntime.GetUsedCount(
-                EquipmentAbilityUsageRuntime.FindEquipmentInstance(unit, instanceId),
-                definition.UsageGroupId, definition.UsagePeriodKind, period);
+            int remainingUses = EquipmentAbilityUsageRuntime.GetRemainingPeriodUses(unit, instanceId,
+                definition.UsageGroupId, definition.UsagePeriodKind, definition.MaxUsesPerPeriod,
+                GetBattleWorldStep(), _state);
             string reason = !available ? "此装备的本期使用次数已用完或实例不可用。" : windowFailure;
             result.Add(new(new($"fixed:{instanceId}:{profile.Active.Binding.BindingId}:{definition.ProfileId}",
                 definition.DisplayName, definition.NaturalRoll, reason.Length == 0, reason, definition.AllowEnemySave)
                 { Range = definition.Range, DurationTu = definition.DurationTu,
-                    RemainingUses = Math.Max(definition.MaxUsesPerPeriod - used, 0) }, profile, ""));
+                    RemainingUses = remainingUses }, profile, ""));
         }
         return result;
     }
@@ -155,7 +154,7 @@ public sealed partial class BattleRuntimeModule
         selected = null;
         reason = PredeterminedWindowFailure(source);
         if (reason.Length != 0) return false;
-        var selection = command?.PredeterminedRollSelection;
+        var selection = command.GetPredeterminedRollSelection();
         if (selection == null || !Enum.IsDefined(selection.CheckKind))
         { reason = "请选择预兆槽和检定类别。"; return false; }
         selected = GetPredeterminedOptions(source).FirstOrDefault(o => o.View.OptionId == selection.OptionId);
@@ -194,7 +193,7 @@ public sealed partial class BattleRuntimeModule
         if (!preview.allowed) { preview.AddLogLine(reason); return; }
         preview.AddTargetUnitId(target.unit_id);
         preview.resolved_anchor_coord = target.GetAnchorCoord();
-        string check = command.PredeterminedRollSelection.CheckKind == PredeterminedCheckKind.Attack ? "攻击检定" : "豁免";
+        string check = command.GetPredeterminedRollSelection().CheckKind == PredeterminedCheckKind.Attack ? "攻击检定" : "豁免";
         preview.AddLogLine($"{target.display_name} 的下一次{check}自然骰固定为 {selected.View.NaturalRoll}，持续 {selected.View.DurationTu} TU。免费准备，每次正常行动限一次。");
     }
 
@@ -218,13 +217,13 @@ public sealed partial class BattleRuntimeModule
                 source, profile.Active.Source.SourceEquipmentInstanceId, definition.UsageGroupId,
                 definition.UsagePeriodKind, definition.MaxUsesPerPeriod, GetBattleWorldStep(), _state);
             if (!BattlePredeterminedRollRules.TryAssign(_state, source, target,
-                command.PredeterminedRollSelection, _state.PredeterminedRolls.GetNormalActivation(source.unit_id),
+                command.GetPredeterminedRollSelection(), _state.PredeterminedRolls.GetNormalActivation(source.unit_id),
                 selected.View, isPool ? profile.Active.Source.GearSetId : new StringName(""),
                 isPool ? definition.PoolId : new StringName(""), selected.SlotId, recovery, commitUsage, out reason))
             { batch.AddLogLine(PredeterminedFailureText(reason)); return; }
             batch.AddChangedUnitId(source.unit_id);
             batch.AddChangedUnitId(target.unit_id);
-            string check = command.PredeterminedRollSelection.CheckKind == PredeterminedCheckKind.Attack ? "攻击检定" : "豁免";
+            string check = command.GetPredeterminedRollSelection().CheckKind == PredeterminedCheckKind.Attack ? "攻击检定" : "豁免";
             batch.AddLogLine($"{source.display_name} 使用{selected.View.DisplayName}：{target.display_name} 下一次{check}的自然骰为 {selected.View.NaturalRoll}。");
         }
         finally { _preparingPredeterminedRoll = false; }

@@ -25,7 +25,7 @@ internal sealed class EquipmentTemporaryHitPointJsonDto
     [JsonPropertyName("target_max_hp_percent")]
     public int TargetMaxHpPercent { get; init; } = 0;
     [JsonPropertyName("attribute_modifier_id")]
-    public string AttributeModifierId { get; init; } = "";
+    public string AttributeModifierId { get; set; } = "";
     [JsonPropertyName("attribute_multiplier")]
     public int AttributeMultiplier { get; init; } = 0;
     [JsonPropertyName("attribute_maximum")]
@@ -41,19 +41,19 @@ internal sealed class EquipmentTemporaryHitPointJsonDto
     [JsonPropertyName("priority")]
     public int Priority { get; init; } = 0;
     [JsonPropertyName("granted_action_id")]
-    public string GrantedActionId { get; init; } = "";
+    public string GrantedActionId { get; set; } = "";
     [JsonPropertyName("granted_selected_target")]
     public bool GrantedSelectedTarget { get; init; }
     [JsonPropertyName("fatal_intercept_id")]
-    public string FatalInterceptId { get; init; } = "";
+    public string FatalInterceptId { get; set; } = "";
     [JsonPropertyName("usage_key")]
-    public string UsageKey { get; init; } = "";
+    public string UsageKey { get; set; } = "";
     [JsonPropertyName("usage_period")]
-    public string UsagePeriod { get; init; } = "";
+    public string UsagePeriod { get; set; } = "";
     [JsonPropertyName("max_uses")]
     public int MaxUses { get; init; } = 0;
     [JsonPropertyName("per_battle_scope_id")]
-    public string PerBattleScopeId { get; init; } = "";
+    public string PerBattleScopeId { get; set; } = "";
 }
 
 internal sealed class EquipmentTemporaryHitPointImportModel

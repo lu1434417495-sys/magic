@@ -52,18 +52,10 @@
           }
         },
         {
-          "kind": "pending_character_reward",
+          "kind": "item",
           "payload": {
-            "member_id": "player_sword_01",
-            "entries": [
-              {
-                "kind": "skill_unlock",
-                "payload": {
-                  "target_id": "mage_black_flame",
-                  "amount": 1
-                }
-              }
-            ]
+            "item_id": "skill_book_mage_black_flame",
+            "quantity": 1
           }
         }
       ]

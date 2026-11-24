@@ -31,6 +31,8 @@ internal sealed class BattleTeleportPresentationPlayer : IBattleActionPresentati
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied { get; private set; }
+    public double DurationSeconds => _source != null
+        ? (_fact.Relocated ? Duration : 0.28) + _barrierPassages.DurationSeconds : 0;
 
     internal BattleTeleportPresentationPlayer(IBattlePresentationStage stage, BattleTeleportPresentation fact,
         BattlePresentationPlaybackOptions options)

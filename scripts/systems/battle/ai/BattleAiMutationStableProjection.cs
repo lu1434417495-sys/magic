@@ -1182,6 +1182,8 @@ internal static class BattleAiMutationStableProjection
         result.Set("equipment_melee_command_id", StableValue.FromInteger(transaction.EquipmentMeleeCommandId));
         result.Set("ambush_plan", transaction.AmbushPlan == null ? StableValue.Nil()
             : StableValue.FromMap(StableMap.FromTypedDictionary(transaction.AmbushPlan.ToPlainSnapshot())));
+        result.Set("movement_attack_plan", transaction.MovementAttackPlan == null ? StableValue.Nil()
+            : StableValue.FromMap(StableMap.FromTypedDictionary(transaction.MovementAttackPlan.ToPlainSnapshot())));
         var huntPlans = new List<StableValue>();
         foreach (BattleHuntRootPlan plan in transaction.HuntPlans)
             huntPlans.Add(plan == null ? StableValue.Nil() : StableValue.FromText(plan.Signature()));

@@ -15,11 +15,11 @@ caption 66 RadialWaveResultpreview_target_3 "−30" Details="负能量 · 恐惧
 stage 71 Recovery
 stage 163 None
 end 163 finished=True
-hash tokens 97b8bfd2 101b7f32 5e76e259 d6069587 5c6f0e4c 0071ff4e
+hash tokens ddc87243 3b044931 ef08ad72 db2fce7a 9530580c 819c7da0
 hash effects 7d67afc7 0904a250 6288f1a6 2912e59d 339e387f 3c43420e
-hash captions 4fd0bfc1 4fd0bfc1 e4a34524 32cf8813 620e99d9 070c79c5
+hash captions 4fd0bfc1 4fd0bfc1 d5b17e76 b74afa55 5a440f6c f489f909
 hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
-final ff0f7ced
+final 1d64e452
 case save
 player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 66 RadialWaveResultpreview_target_3 "−15" Details="负能量 · 豁免
 stage 71 Recovery
 stage 163 None
 end 163 finished=True
-hash tokens 97b8bfd2 101b7f32 f7953586 393b8425 efff3254 ec09d2cd
+hash tokens ddc87243 3b044931 00626eac d09351bf aeb8e1f8 2687f563
 hash effects 7d67afc7 0904a250 6288f1a6 2912e59d 339e387f 3c43420e
-hash captions 4fd0bfc1 4fd0bfc1 39564d0d 32bf510d aca0e2e7 39b0d95f
+hash captions 4fd0bfc1 4fd0bfc1 be0e531c f92fda1d 1e0cdcbb c6c62597
 hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
-final 49ace9f4
+final 9d474c47
 case shield
 player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 66 RadialWaveResultpreview_target_3 "护盾 −30" Details="负能量 ·
 stage 71 Recovery
 stage 163 None
 end 163 finished=True
-hash tokens 97b8bfd2 101b7f32 a2c0a3ce 66e46503 baaf2d81 95ba29cb
+hash tokens 4d08ad25 090c39a7 91393ced 30d6e5f8 833b3111 50d50fcf
 hash effects 7d67afc7 0904a250 6288f1a6 2912e59d 339e387f 3c43420e
-hash captions 4fd0bfc1 4fd0bfc1 a6230ebf 2979005c 7a48ef0e e2a2af20
+hash captions 4fd0bfc1 4fd0bfc1 f5b73770 a24ce147 9030ee36 22ee7e94
 hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
-final 529d245b
+final 82cc6edd
 case kill
 player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 66 RadialWaveResultpreview_target_3 "−18" Details="负能量"
 stage 71 Recovery
 stage 163 None
 end 163 finished=True
-hash tokens 8d65b522 887da4bb 326ca1c7 94412a91 06883606 88b636b5
+hash tokens 460ce864 a23b1b94 7b4bab6a 84da5441 8b00dc96 655add2e
 hash effects 7d67afc7 0904a250 6288f1a6 2912e59d 339e387f 3c43420e
-hash captions 4fd0bfc1 4fd0bfc1 16d1efa0 ccd05762 4b0b26d2 4941e4c3
+hash captions 4fd0bfc1 4fd0bfc1 baef5460 8f6365bd d8868cc1 f6977eb7
 hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
-final fb200825
+final aad0290f
 case blocked
 player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 66 RadialWaveBarrierpreview_barrier "阻断"
 stage 71 Recovery
 stage 163 None
 end 163 finished=True
-hash tokens 97b8bfd2 101b7f32 1dda1693 b46b6289 fb4f501d 4b2450de
+hash tokens ddc87243 3b044931 4a2bca0a 7dd1df79 c337c564 39bcafe4
 hash effects 48204918 076836a4 e258be92 015b0b9c cdb24f84 e2421f95
-hash captions 4fd0bfc1 4fd0bfc1 fbdd9411 5919a565 d6be6183 5da44a34
+hash captions 4fd0bfc1 4fd0bfc1 09b5fc49 ebfd803a 04731f42 d472b36e
 hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
-final d404f7a8
+final 70bcd79f
 case fizzle
 player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=0.6500
 stage 0 Anticipation
@@ -111,11 +111,11 @@ stage 65 Impact
 stage 71 Recovery
 stage 78 None
 end 78 finished=True
-hash tokens 97b8bfd2 101b7f32 e3d57bcd
+hash tokens ddc87243 3b044931 04955d80
 hash effects 48204918 38f798e7 1eb75c6e
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 fcc4e920
-final d404f7a8
+final 70bcd79f
 case north_height
 player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
 stage 0 Anticipation
@@ -130,11 +130,11 @@ caption 66 RadialWaveResultpreview_target_1 "−30" Details="负能量 · 恐惧
 stage 71 Recovery
 stage 163 None
 end 163 finished=True
-hash tokens 4ca7fb86 0e22ec54 af74375c 21e1a22a 82000cd2 8ebb93b2
+hash tokens f7d43fa8 0c415cd7 a96fa946 560f863c 452e5e03 c0e63616
 hash effects 57b4632d 059d374a 79bd2a6f 742e7d50 a6e21820 b1874f69
-hash captions 4fd0bfc1 4fd0bfc1 fed80589 4ef817b5 fa05eb31 9001930b
+hash captions 4fd0bfc1 4fd0bfc1 cf9d7dc3 89dfa936 fa446f7d 80a45f27
 hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
-final 1eaa3026
+final 3ae39c11
 case artless_caster
 player BattleRadialWavePresentationPlayer ContactTime=0.5400 DurationSeconds=1.3500
 stage 0 Anticipation
@@ -151,8 +151,8 @@ caption 66 RadialWaveResultpreview_target_3 "−30" Details="负能量 · 恐惧
 stage 71 Recovery
 stage 163 None
 end 163 finished=True
-hash tokens f099163c f099163c c8ac410e 596b8c71 a25b4a4c 813072c0
+hash tokens 70ec798e 70ec798e 15c88925 57a6dcfa 11a7d413 4b08f660
 hash effects 76c7f80f f344c2e4 43a6370b 29b540c5 c14a9ff8 9b41c071
-hash captions 4fd0bfc1 4fd0bfc1 e4a34524 32cf8813 620e99d9 070c79c5
+hash captions 4fd0bfc1 4fd0bfc1 d5b17e76 b74afa55 5a440f6c f489f909
 hash camera bfefe986 bfefe986 4236d3fc bfefe986 bfefe986 aecc4643
-final 8f3e366d
+final 3022b445

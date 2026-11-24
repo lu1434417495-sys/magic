@@ -1,0 +1,362 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "night_bard_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.night_bard",
+      "schema_version": 1,
+      "load_order": 100,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.night_bard.head",
+          "trait_id": "equipment.night_bard.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "night_bard_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.night_bard.head.performance",
+              "kind": "ability_check_bonus",
+              "check_kind": "performance",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.night_bard.body",
+          "trait_id": "equipment.night_bard.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "night_bard_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.night_bard.hands",
+          "trait_id": "equipment.night_bard.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "night_bard_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.night_bard.chime",
+              "granted_kind": "skill",
+              "skill_id": "equipment_night_bard_chime",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 2,
+              "usage_group_id": "night_bard_chime",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.night_bard.feet",
+          "trait_id": "equipment.night_bard.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "night_bard_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.night_bard.feet.stealth",
+              "kind": "ability_check_bonus",
+              "check_kind": "stealth",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.night_bard.cloak",
+          "trait_id": "equipment.night_bard.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "night_bard_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.night_bard.cloak.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.night_bard.necklace",
+          "trait_id": "equipment.night_bard.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "night_bard_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.night_bard.necklace.insight",
+              "kind": "ability_check_bonus",
+              "check_kind": "insight",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.night_bard.ring_1",
+          "trait_id": "equipment.night_bard.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "night_bard_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.night_bard.ring_1.performance",
+              "kind": "ability_check_bonus",
+              "check_kind": "performance",
+              "bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.night_bard.ring_2",
+          "trait_id": "equipment.night_bard.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "night_bard_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.night_bard.trinket",
+          "trait_id": "equipment.night_bard.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "night_bard_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.night_bard.trinket.performance",
+              "kind": "ability_check_bonus",
+              "check_kind": "performance",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.night_bard.badge",
+          "trait_id": "equipment.night_bard.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "night_bard_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.night_bard.badge.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 1
+            },
+            {
+              "modifier_id": "binding.equipment.night_bard.badge.insight",
+              "kind": "ability_check_bonus",
+              "check_kind": "insight",
+              "bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.night_bard.2",
+          "trait_id": "gear_set.night_bard.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.gear_set.night_bard.2.performance",
+              "kind": "ability_check_bonus",
+              "check_kind": "performance",
+              "bonus": 2
+            },
+            {
+              "modifier_id": "binding.gear_set.night_bard.2.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.night_bard.4",
+          "trait_id": "gear_set.night_bard.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.night_bard.chorus",
+              "granted_kind": "skill",
+              "skill_id": "equipment_night_bard_chorus",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "night_bard_chorus",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "binding.gear_set.night_bard.4.temporary_ally_rally",
+              "replacement_group_id": "night_bard_inspiration",
+              "kind": "temporary_ally_rally",
+              "payload": {
+                "activation_skill_id": "equipment_night_bard_chorus",
+                "status_id": "night_bard_chorus",
+                "radius": 2,
+                "duration_tu": 120,
+                "attack_bonus": 1,
+                "save_bonus": 1
+              }
+            }
+          ],
+          "excluded_effective_trait_ids": [
+            "gear_set.night_bard.10.bonus"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.night_bard.7",
+          "trait_id": "gear_set.night_bard.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.night_bard.lament",
+              "granted_kind": "skill",
+              "skill_id": "equipment_night_bard_lament",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "night_bard_lament",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.night_bard.10",
+          "trait_id": "gear_set.night_bard.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.night_bard.finale",
+              "granted_kind": "skill",
+              "skill_id": "equipment_night_bard_finale",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "night_bard_finale",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "binding.gear_set.night_bard.10.temporary_ally_rally",
+              "replacement_group_id": "night_bard_inspiration",
+              "kind": "temporary_ally_rally",
+              "payload": {
+                "activation_skill_id": "equipment_night_bard_finale",
+                "status_id": "night_bard_finale",
+                "radius": 2,
+                "duration_tu": 120,
+                "attack_bonus": 2,
+                "save_bonus": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

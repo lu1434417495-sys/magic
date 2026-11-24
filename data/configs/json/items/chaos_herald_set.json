@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "chaos_herald_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_chaos_herald_head",
+      "display_name": "混沌使者头冠",
+      "description": "护甲AC+1；意志豁免+1。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 19000,
+      "buy_price": 19000,
+      "sell_price": 9500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "cloth",
+        "light_armor",
+        "chaos_herald_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chaos_herald.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_chaos_herald_head"
+        }
+      ],
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_chaos_herald_body",
+      "display_name": "混沌使者长袍",
+      "description": "护甲AC+2；生命上限+10；法力上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 34000,
+      "buy_price": 34000,
+      "sell_price": 17000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "cloth",
+        "light_armor",
+        "chaos_herald_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chaos_herald.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "source_type": "equipment",
+          "source_id": "armor_chaos_herald_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "armor_chaos_herald_body"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "armor_chaos_herald_body"
+        }
+      ],
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_chaos_herald_hands",
+      "display_name": "混沌使者手套",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 15000,
+      "buy_price": 15000,
+      "sell_price": 7500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "cloth",
+        "light_armor",
+        "chaos_herald_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chaos_herald.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_chaos_herald_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_chaos_herald_feet",
+      "display_name": "混沌使者便鞋",
+      "description": "护甲AC+1；移动容量+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 15000,
+      "buy_price": 15000,
+      "sell_price": 7500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "cloth",
+        "light_armor",
+        "chaos_herald_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chaos_herald.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_chaos_herald_feet"
+        },
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_chaos_herald_feet"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_chaos_herald_cloak",
+      "display_name": "混沌使者混沌披风",
+      "description": "生命上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "chaos_herald_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chaos_herald.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_chaos_herald_cloak"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_chaos_herald_necklace",
+      "display_name": "混沌使者混沌之心项链",
+      "description": "法力上限+15。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "chaos_herald_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chaos_herald.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 15,
+          "source_type": "equipment",
+          "source_id": "acc_chaos_herald_necklace"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_chaos_herald_ring_1",
+      "display_name": "混沌使者概率之戒",
+      "description": "法力上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "chaos_herald_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chaos_herald.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_chaos_herald_ring_1"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_chaos_herald_ring_2",
+      "display_name": "混沌使者熵之戒",
+      "description": "意志豁免+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "chaos_herald_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chaos_herald.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_chaos_herald_trinket",
+      "display_name": "混沌使者混沌骰子",
+      "description": "法力上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "chaos_herald_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chaos_herald.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_chaos_herald_trinket"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_chaos_herald_badge",
+      "display_name": "混沌使者徽章",
+      "description": "套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "chaos_herald_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chaos_herald.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

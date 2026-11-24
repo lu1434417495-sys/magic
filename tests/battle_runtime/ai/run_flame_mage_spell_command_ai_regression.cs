@@ -40,7 +40,7 @@ public partial class run_flame_mage_spell_command_ai_regression : LifecycleTestS
             decision = BattleAiDecisionResult.Capture(context, Evaluate(route, context), captureTrace: false).Decision;
             _test.True(decision?.command != null, $"{route}: real evaluator should produce a legal command.");
             if (decision?.command == null) return;
-            _test.Eq(decision.command.equipment_spell_modifier_id,
+            _test.Eq(decision.command.GetEquipmentSpellModifierId(),
                 expectedSelected ? fixture.Option(route).ModifierId : new StringName(""),
                 $"{route}: spend only when the real boosted score gains a lethal target.");
             _test.True(before.MatchesCurrentState(context),

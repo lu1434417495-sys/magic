@@ -392,7 +392,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             reactionEvent.Owner,
             reactionEvent.EventTarget,
             reactionEvent.Facts,
-            activeBinding
+            activeBinding,
+            fallbackBattleState: reactionEvent.Facts.BattleState ?? _runtime?.GetState()
         );
 
     private static bool ActionConsumesOnceScopeItself(EquipmentAbilityActionDefinition action) =>

@@ -28,6 +28,8 @@ public partial class run_game_session_transaction_regression : LifecycleTestScen
         TestUnloadCommitsPendingRuntimeState();
         TestReloadRetiresPreviousPartyGraph();
         TestSessionOwnsReusableSaveCheckpoint();
+        TestSessionOwnsReusableStagingCheckpoint();
+        TestRuntimeRollbackKeepsSessionAndRuntimeBaselinesSeparate();
 
         RequestTestExit(_test.Finish("GameSession transaction regression"));
     }
@@ -422,6 +424,230 @@ public partial class run_game_session_transaction_regression : LifecycleTestScen
             CleanupTestSession(session);
             CleanupTestSession(other);
         }
+    }
+
+    private void TestSessionOwnsReusableStagingCheckpoint()
+    {
+        GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        GameSession other = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        try
+        {
+            _test.Eq((Error)session.CreateNewSave(TestWorldConfig), Error.Ok,
+                "staging checkpoint 回归应能创建存档。");
+            SetCheckpointTestSaveTimestamp(session, 1);
+            session.QueuePostDecodeSave("staging.baseline");
+            session.SetBattleSaveLock(true);
+            session.SetPlayerCoord(session.GetPlayerCoord() + Vector2I.Right);
+            session.FlushGameState();
+            Vector2I baselineCoord = session.GetPlayerCoord();
+            Dictionary<string, object> baselineWorld = session.CaptureWorldDataPlain();
+            SaveStatusSnapshot baselineStatus = CaptureSaveStatus(session);
+            GameSession.RuntimeStagingCheckpoint checkpoint = session.CaptureRuntimeStagingCheckpoint();
+
+            PartyState otherParty = other.GetPartyState();
+            bool rejected = false;
+            try { other.RestoreRuntimeStagingCheckpoint(checkpoint, new PartyState()); }
+            catch (InvalidOperationException) { rejected = true; }
+            _test.True(rejected, "staging checkpoint 必须先验证 session owner。");
+            _test.True(ReferenceEquals(other.GetPartyState(), otherParty),
+                "owner 不匹配不得替换任何 party 图。");
+
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                PartyState displaced = session.GetPartyState();
+                session.DiscardPendingSave();
+                session.SetBattleSaveLock(false);
+                session.QueuePostDecodeSave("staging.later");
+                WorldRuntimeData laterWorld = WorldRuntimeData.Empty();
+                laterWorld.SetWorldStep(100 + attempt);
+                session.SetWorldData(laterWorld);
+                session.SetPlayerCoord(baselineCoord + Vector2I.Down);
+                session.fail_payload_write = true;
+                _test.Eq((Error)session.CommitRuntimeState("staging.failure"), Error.CantCreate,
+                    "staging checkpoint 测试应命中真实写盘失败。");
+                session.RestoreRuntimeStagingCheckpoint(checkpoint, displaced.DuplicateState());
+
+                Dictionary<string, object> restoredWorld = session.CaptureWorldDataPlain();
+                _test.Eq(Convert.ToInt32(restoredWorld[WorldRuntimeSaveSchema.WorldStep]),
+                    Convert.ToInt32(baselineWorld[WorldRuntimeSaveSchema.WorldStep]),
+                    "重复恢复必须恢复 checkpoint 世界，而不是后续 staged 世界。");
+                _test.Eq(Convert.ToInt32(restoredWorld[WorldRuntimeSaveSchema.NextEquipmentInstanceSerial]),
+                    Convert.ToInt32(baselineWorld[WorldRuntimeSaveSchema.NextEquipmentInstanceSerial]),
+                    "恢复必须还原 allocator serial。");
+                _test.Eq(session.GetPlayerCoord(), baselineCoord, "恢复必须还原 session 坐标。");
+                _test.Eq(Convert.ToInt32(session.CaptureActiveSaveMetaPlain()["updated_at_unix_time"]),
+                    1, "写盘前更新的 active save metadata 必须恢复。");
+                _test.True(session.IsBattleSaveLocked(), "恢复必须还原 battle save lock。");
+                using GodotProjectionLease<GDictionary> status = session.GetSaveStatusLease();
+                _test.Eq(DictError(status.Value, "last_error", Error.Ok), Error.Busy,
+                    "恢复必须保留原 error 状态。");
+                _test.True(ArrayHasStringName(status.Value["dirty_scopes"], "player_coord"),
+                    "恢复必须保留原 dirty scope。");
+                _test.Eq(CaptureSaveStatus(session), baselineStatus,
+                    "恢复必须精确保留捕获时的 pending、dirty scopes 与保存元数据。");
+                _test.True(ArrayHasStringName(status.Value["post_decode_save_reasons"], "staging.baseline"),
+                    "恢复必须保留原 post-decode reason。");
+                _test.False(ArrayHasStringName(status.Value["post_decode_save_reasons"], "staging.later"),
+                    "恢复不得受后续 checkpoint 使用影响。");
+                _test.Eq((Error)session.SetPartyState(displaced), Error.InvalidData,
+                    "回滚替换后的 party 旧根必须拒绝写回。");
+            }
+        }
+        finally
+        {
+            session.fail_payload_write = false;
+            session.SetBattleSaveLock(false);
+            CleanupTestSession(session);
+            CleanupTestSession(other);
+        }
+    }
+
+    private void TestRuntimeRollbackKeepsSessionAndRuntimeBaselinesSeparate()
+    {
+        foreach (bool includeWorldScope in new[] { false, true })
+        {
+            GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+            GameRuntimeFacade runtime = new();
+            try
+            {
+                _test.Eq((Error)session.CreateNewSave(TestWorldConfig), Error.Ok,
+                    "runtime rollback 回归应能创建存档。");
+                runtime.Setup(session);
+                Vector2I sessionCoord = session.GetPlayerCoord();
+                int sessionStep = Convert.ToInt32(session.CaptureWorldDataPlain()[WorldRuntimeSaveSchema.WorldStep]);
+                int sessionSerial = Convert.ToInt32(session.CaptureWorldDataPlain()[WorldRuntimeSaveSchema.NextEquipmentInstanceSerial]);
+                Vector2I runtimeCoord = sessionCoord + Vector2I.Right;
+                int runtimeStep = sessionStep + 10;
+                int runtimeSerial = sessionSerial + 10;
+                runtime._world_map_data_context.SetWorldStep(runtimeStep);
+                runtime._world_map_data_context.RootRuntimeData.AdvanceNextEquipmentInstanceSerial(runtimeSerial);
+                runtime.SetPlayerCoord(runtimeCoord);
+                var transaction = new RuntimeTransaction().MarkPartyChanged();
+                if (includeWorldScope)
+                    transaction.MarkWorldChanged().MarkPlayerCoordChanged();
+                SaveStatusSnapshot baselineStatus = CaptureSaveStatus(session);
+                RuntimeTransactionRollbackState checkpoint = RuntimeTransactionRollbackState.Capture(runtime, transaction);
+                int originalGold = runtime.GetPartyState().GetGold();
+                PartyState retiredParty = null;
+
+                for (int attempt = 0; attempt < 2; attempt++)
+                {
+                    runtime.GetPartyState().AddGold(7);
+                    if (includeWorldScope)
+                    {
+                        runtime._world_map_data_context.SetWorldStep(runtimeStep + 30);
+                        runtime.SetPlayerCoord(runtimeCoord + Vector2I.Down);
+                        _test.True(runtime.GetEquipmentInstanceIdAllocator().Invoke() != "",
+                            "world scope 回归应经过真实 allocator mutation。");
+                    }
+                    session.fail_payload_write = true;
+                    RuntimeCommitResult result = runtime.CommitRuntimeTransaction(transaction, "test.scoped_rollback");
+                    _test.Eq((Error)result.CommitError, Error.CantCreate,
+                        "runtime rollback 回归应命中写盘失败。");
+                    PartyState displaced = session.GetPartyState();
+                    transaction.Rollback(runtime, checkpoint);
+                    retiredParty = displaced;
+
+                    _test.Eq(runtime.GetPartyState().GetGold(), originalGold, "重复回滚必须恢复原 party 内容。");
+                    _test.Eq(session.GetPlayerCoord(), sessionCoord, "session 坐标应恢复自身 baseline。");
+                    _test.Eq(Convert.ToInt32(session.CaptureWorldDataPlain()[WorldRuntimeSaveSchema.WorldStep]),
+                        sessionStep, "session world 应恢复自身 baseline。");
+                    _test.Eq(runtime.GetWorldStep(), runtimeStep,
+                        "runtime world 必须保留自身 baseline，不能回灌旧 session world。");
+                    _test.Eq(Convert.ToInt32(session.CaptureWorldDataPlain()[WorldRuntimeSaveSchema.NextEquipmentInstanceSerial]),
+                        sessionSerial, "session allocator serial 应恢复 session baseline。");
+                    _test.Eq(runtime._world_map_data_context.RootRuntimeData.NextEquipmentInstanceSerial,
+                        runtimeSerial, "runtime allocator serial 应恢复或保留 runtime baseline。");
+                    _test.Eq(runtime.GetPlayerCoord(), runtimeCoord,
+                        "runtime 坐标必须保留自身 baseline，不能使用旧 session 坐标。");
+                    _test.Eq(CaptureSaveStatus(session), baselineStatus,
+                        "完整 staging rollback 必须还原真实保存状态 baseline。");
+                    _test.True(ReferenceEquals(session.GetPartyState(), runtime.GetPartyState()),
+                        "回滚后 runtime/session 必须持有同一 party 根。");
+                    _test.True(ReferenceEquals(session.GetPartyState(), runtime.GetCharacterManagement().GetPartyState()),
+                        "回滚后服务必须采用 canonical party 根。");
+                    _test.Eq((Error)session.SetPartyState(displaced), Error.InvalidData,
+                        "generic rollback 必须退休被替换的 party 根。");
+                }
+
+                runtime.SetPartyState(retiredParty);
+                RuntimeCommitResult stageFailure = runtime.CommitRuntimeTransaction(transaction, "test.scoped_stage_failure");
+                _test.Eq((Error)stageFailure.PartyError, Error.InvalidData,
+                    "失效 party 图必须产生真实 staging failure。");
+                transaction.Rollback(runtime, checkpoint);
+                _test.Eq(session.GetPlayerCoord(), sessionCoord,
+                    "party staging 失败后也必须撤销后续 coord staging。");
+                _test.Eq(Convert.ToInt32(session.CaptureWorldDataPlain()[WorldRuntimeSaveSchema.WorldStep]),
+                    sessionStep, "party staging 失败后也必须撤销后续 world staging。");
+                _test.True(ReferenceEquals(session.GetPartyState(), runtime.GetPartyState()),
+                    "staging 失败后必须恢复 canonical party 根。");
+                _test.Eq(CaptureSaveStatus(session), baselineStatus,
+                    "staging 失败后必须还原真实保存状态 baseline。");
+
+                var worldOnly = new RuntimeTransaction().MarkWorldChanged();
+                RuntimeTransactionRollbackState worldCheckpoint = RuntimeTransactionRollbackState.Capture(runtime, worldOnly);
+                runtime.GetPartyState().AddGold(5);
+                runtime.CommitRuntimeTransaction(worldOnly, "test.world_only_rollback");
+                PartyState currentParty = session.GetPartyState();
+                worldOnly.Rollback(runtime, worldCheckpoint);
+                _test.True(ReferenceEquals(currentParty, session.GetPartyState()),
+                    "world-only 回滚不得主动撤销未声明的 party 业务。");
+                _test.Eq(runtime.GetPartyState().GetGold(), originalGold + 5,
+                    "world-only 回滚仍须重绑当前 canonical party。");
+            }
+            finally
+            {
+                session.fail_payload_write = false;
+                // A negative staging case temporarily binds a retired candidate.
+                // Cleanup must always flush the session's accepted root instead.
+                runtime.SetPartyState(session.GetPartyState());
+                runtime.Dispose();
+                CleanupTestSession(session);
+            }
+        }
+    }
+
+    private readonly record struct SaveStatusSnapshot(
+        bool Pending,
+        bool Locked,
+        int Error,
+        string ErrorReason,
+        bool PostDecodePending,
+        string DirtyScopes,
+        string PostDecodeReasons
+    );
+
+    private static SaveStatusSnapshot CaptureSaveStatus(GameSession session)
+    {
+        using GodotProjectionLease<GDictionary> lease = session.GetSaveStatusLease();
+        GDictionary status = lease.Value;
+        using GArray dirtyScopes = status["dirty_scopes"].AsGodotArray();
+        using GArray postDecodeReasons = status["post_decode_save_reasons"].AsGodotArray();
+        return new SaveStatusSnapshot(
+            status["has_pending_save"].AsBool(),
+            status["battle_save_locked"].AsBool(),
+            status["last_error"].AsInt32(),
+            status["last_error_reason"].AsString(),
+            status["post_decode_save_pending"].AsBool(),
+            JoinSaveStatusValues(dirtyScopes),
+            JoinSaveStatusValues(postDecodeReasons)
+        );
+    }
+
+    private static string JoinSaveStatusValues(GArray values)
+    {
+        var entries = new List<string>();
+        foreach (Variant value in values)
+            entries.Add(value.AsString());
+        return string.Join("\u001f", entries);
+    }
+
+    private static void SetCheckpointTestSaveTimestamp(GameSession session, int timestamp)
+    {
+        using GodotProjectionLease<GDictionary> state = session.CaptureRuntimeStateLease();
+        using GDictionary meta = state.Value["active_save_meta"].AsGodotDictionary();
+        meta["updated_at_unix_time"] = timestamp;
+        session.RestoreRuntimeState(state.Value);
     }
 
     private static Dictionary<string, object> ReadActiveSavePayload(GameSession gameSession)

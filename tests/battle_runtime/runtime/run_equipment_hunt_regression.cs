@@ -155,7 +155,7 @@ public partial class run_equipment_hunt_regression : LifecycleTestSceneTree
     private static EquipmentHuntProfileDefinition Profile(string id) => new()
     { ProfileId = id, LogicalGroupId = "hunt", MarkBindingId = "mark", MarkStateKey = "prey", SpecializedCreatureTag = "shapechanger" };
     private static EquipmentAbilityBindingDefinition Binding(string id, EquipmentHuntProfileDefinition profile) => new()
-    { BindingId = id, HuntProfiles = new[] { profile } };
+    { BindingId = id, Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { profile })};
     private static BattleUnitState Unit(string id, string faction, Vector2I coord)
     {
         var unit = new BattleUnitState { unit_id = id, faction_id = faction, display_name = id };

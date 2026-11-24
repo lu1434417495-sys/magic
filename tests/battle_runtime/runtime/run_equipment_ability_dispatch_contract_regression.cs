@@ -954,34 +954,34 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
         };
     }
 
-    // EA-D12: the enter-radius lane exposes entered_unit_id and passes the entered unit as
-    // the ordinary target; detached clones never trigger the canonical reaction.
+    // EA-D12: the enter-radius lane passes the entered unit as the ordinary target;
+    // detached clones never trigger the canonical reaction.
     private void TestEnterRadiusUsesEnteredFactAndTargetSelector()
     {
-        var enteredIsRadiusEnemy = new EquipmentConditionGroupDefinition
+        var enteredIsFullHpEnemy = new EquipmentConditionGroupDefinition
         {
             Mode = "all",
             Conditions = new[]
             {
                 new EquipmentAbilityConditionDefinition
                 {
-                    ConditionId = "condition.entered_is_radius_enemy",
+                    ConditionId = "condition.entered_is_full_hp",
                     Kind = EquipmentAbilityConditionKind.CompareFact,
                     PayloadDefinition = new CompareFactConditionPayloadDefinition
                     {
                         Left = new EquipmentAbilityFactQueryDefinition
                         {
                             QueryKind = "fact",
-                            FactId = EquipmentAbilityFactKind.EnteredUnitId,
-                            Subject = "source",
-                            ValueKind = "string_name",
+                            FactId = EquipmentAbilityFactKind.HpPercentBp,
+                            Subject = "target",
+                            ValueKind = "int",
                         },
                         Compare = "eq",
                         Right = new EquipmentAbilityFactQueryDefinition
                         {
                             QueryKind = "literal",
-                            ValueKind = "string_name",
-                            StringNameLiteral = "radius_enemy",
+                            ValueKind = "int",
+                            IntLiteral = 10000,
                         },
                     },
                 },
@@ -1005,7 +1005,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
                             Dice = Dice(1, 1),
                             DamageType = "lightning",
                         },
-                        condition: enteredIsRadiusEnemy
+                        condition: enteredIsFullHpEnemy
                     ),
                 },
                 radius: 2,
@@ -1015,6 +1015,7 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
         using DispatchFixture fixture = DispatchFixture.Create(binding);
         BattleUnitState entering = fixture.AddEnemy("radius_enemy", new Vector2I(5, 1), hp: 10);
         BattleUnitState decoy = fixture.AddEnemy("radius_decoy", new Vector2I(1, 5), hp: 10);
+        decoy.SetCurrentHp(8);
 
         using (BattleEventBatch batch = fixture.IssueMove(entering, new Vector2I(3, 1)))
         {
@@ -1033,8 +1034,8 @@ public partial class run_equipment_ability_dispatch_contract_regression : Lifecy
         using (BattleEventBatch batch = fixture.IssueMove(decoy, new Vector2I(1, 3)))
         {
             _test.True(
-                decoy.GetAnchorCoord() == new Vector2I(1, 3) && decoy.GetCurrentHp() == 10,
-                $"entered_unit_id 不匹配的进入者不应触发伤害。 coord={decoy.GetAnchorCoord()} hp={decoy.GetCurrentHp()}"
+                decoy.GetAnchorCoord() == new Vector2I(1, 3) && decoy.GetCurrentHp() == 8,
+                $"条件不匹配的进入者不应触发伤害。 coord={decoy.GetAnchorCoord()} hp={decoy.GetCurrentHp()}"
             );
         }
 

@@ -40,7 +40,7 @@ internal sealed class BattleSequentialLancePresentationPlayer : IBattleActionPre
     public bool ImpactApplied => AppliedContactCount > 0;
     public BattleActionPresentationStage Stage { get; private set; }
     internal int AppliedContactCount { get; private set; }
-    internal double DurationSeconds => _endAt;
+    public double DurationSeconds => _endAt;
     internal Vector2 ReleasePoint => _path.Length == 0 ? Vector2.Zero : _path[0];
     internal Vector2 EndPoint => _path.Length == 0 ? Vector2.Zero : _path[^1];
 

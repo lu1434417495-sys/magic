@@ -6,7 +6,7 @@ internal static class EquipmentMindReadRules
 {
     internal static EquipmentMindReadProfileDefinition FindProfile(
         EquipmentAbilityBindingDefinition binding, StringName skillId) =>
-        binding?.MindReadProfiles.FirstOrDefault(profile => profile.ActivationSkillId == skillId);
+        binding?.GetProfiles<EquipmentMindReadProfileDefinition>().FirstOrDefault(profile => profile.ActivationSkillId == skillId);
 
     internal static CombatEffectDefinition CreateSaveEffect(EquipmentMindReadProfileDefinition profile) =>
         BattleRuntimeEffectDefinitions.Create("status", saveAbility: "willpower", saveTag: "mind_read",

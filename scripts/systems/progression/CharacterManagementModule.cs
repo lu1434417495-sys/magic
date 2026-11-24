@@ -145,7 +145,8 @@ public sealed partial class CharacterManagementModule
         new Dictionary<StringName, SkillDefinition>();
     private IReadOnlyDictionary<StringName, StartingBoonDefinition> _starting_boon_definition_index =
         new Dictionary<StringName, StartingBoonDefinition>();
-    private Dictionary<StringName, ProfessionDefinition> _profession_def_index = new();
+    private ProgressionContentCatalog _progression_content_catalog = ProgressionContentCatalog.Create(null, null);
+    private IReadOnlyDictionary<StringName, ProfessionDefinition> _profession_def_index = new Dictionary<StringName, ProfessionDefinition>();
     private Dictionary<StringName, AchievementDefinition> _achievement_def_index = new();
     private Dictionary<StringName, ItemDefinition> _item_def_index = new();
     private IReadOnlyDictionary<StringName, ItemDefinition> _item_def_view =
@@ -203,7 +204,8 @@ public sealed partial class CharacterManagementModule
         _has_quest_def_catalog = false;
         _skill_definition_index = new Dictionary<StringName, SkillDefinition>();
         _starting_boon_definition_index = new Dictionary<StringName, StartingBoonDefinition>();
-        _profession_def_index.Clear();
+        _profession_def_index = new Dictionary<StringName, ProfessionDefinition>();
+        _progression_content_catalog = ProgressionContentCatalog.Create(null, null);
         _achievement_def_index.Clear();
         _item_def_index.Clear();
         _gear_set_def_index.Clear();
@@ -313,9 +315,10 @@ public sealed partial class CharacterManagementModule
     {
         _party_state = party_state ?? new PartyState();
         _progression_identity_catalog = progression_identity_catalog ?? new ProgressionIdentityCatalogData();
-        _skill_definition_index = CloneContentDefIndex(skill_definitions);
+        _progression_content_catalog = ProgressionContentCatalog.Create(skill_definitions, profession_defs);
+        _skill_definition_index = _progression_content_catalog.Skills;
         _starting_boon_definition_index = new Dictionary<StringName, StartingBoonDefinition>();
-        _profession_def_index = CloneContentDefIndex(profession_defs);
+        _profession_def_index = _progression_content_catalog.Professions;
         _achievement_def_index = CloneContentDefIndex(achievement_defs);
         _item_def_index = CloneContentDefIndex(item_defs);
         _item_def_view = new ReadOnlyDictionary<StringName, ItemDefinition>(_item_def_index);
@@ -586,12 +589,9 @@ public sealed partial class CharacterManagementModule
             return context;
 
         context.unit_progress = member_state.progression;
-        context.skill_definitions = new Dictionary<StringName, SkillDefinition>(
-            _skill_definition_index
-        );
-        context.profession_defs = new Dictionary<StringName, ProfessionDefinition>(
-            _profession_def_index
-        );
+        context.skill_definitions = _progression_content_catalog.Skills;
+        context.profession_defs = _progression_content_catalog.Professions;
+        context.TrustedProgressionCatalog = _progression_content_catalog;
         context.race_def = GetRaceDefForMember(member_id);
         context.subrace_def = GetSubraceDefForMember(member_id);
         context.age_stage_rule = GetAgeStageRuleForMember(member_id);
@@ -655,6 +655,7 @@ public sealed partial class CharacterManagementModule
             member_state = member_state,
             unit_progress = progression_state ?? member_state?.progression,
         };
+        context.profession_features = ProfessionRankFeatureRules.Resolve(context.unit_progress, _profession_def_index);
         context.race_def = GetRaceDefForMember(member_id);
         context.subrace_def = GetSubraceDefForMember(member_id);
         context.bloodline_def = GetBloodlineDefForMember(member_id);
@@ -896,6 +897,16 @@ public sealed partial class CharacterManagementModule
         return completed;
     }
 
+    public bool AbandonQuest(StringName quest_id)
+    {
+        if (_quest_progress_service == null)
+            return false;
+        bool abandoned = _quest_progress_service.AbandonQuest(quest_id);
+        if (abandoned)
+            _party_state = _quest_progress_service.GetPartyState();
+        return abandoned;
+    }
+
     internal bool FailQuest(QuestFailureRequest request)
     {
         if (_quest_progress_service == null)
@@ -1018,7 +1029,12 @@ public sealed partial class CharacterManagementModule
         );
     }
 
-    internal QuestClaimResultData ClaimQuestRewardTyped(StringName quest_id, int world_step)
+    internal QuestClaimResultData ClaimQuestRewardTyped(
+        StringName quest_id,
+        int world_step,
+        WorldUniqueEquipmentPoolState uniqueEquipmentPool = null,
+        Func<StringName, bool> canAcquireUniqueEquipment = null
+    )
     {
         if (_party_state == null || quest_id == "")
             return QuestClaimResultData.Failed("invalid_quest_id");
@@ -1029,7 +1045,8 @@ public sealed partial class CharacterManagementModule
             return QuestClaimResultData.Failed("quest_def_missing");
         if (!string.IsNullOrEmpty(quest_reward_data.ErrorCode))
             return QuestClaimResultData.Failed(quest_reward_data.ErrorCode);
-        var reward_preview = _preview_quest_reward_claim(quest_id, quest_reward_data);
+        var reward_preview = _preview_quest_reward_claim(quest_id, quest_reward_data,
+            uniqueEquipmentPool, canAcquireUniqueEquipment);
         if (!reward_preview.Ok)
         {
             return QuestClaimResultData.Failed(
@@ -1042,45 +1059,76 @@ public sealed partial class CharacterManagementModule
 
         var reward_item_ids = reward_preview.CloneWarehouseDepositItemIds();
         var warehouse_state_before = _party_state.warehouse_state?.DuplicateState();
-        if (reward_item_ids.Count > 0)
-        {
-            var warehouse_commit = _party_warehouse_service.CommitBatchSwapTyped(
-                new List<StringName>(),
-                reward_item_ids
-            );
-            if (!warehouse_commit.Allowed)
-            {
-                return QuestClaimResultData.Failed(
-                    _resolve_quest_reward_warehouse_error_code(
-                    warehouse_commit.ErrorCode
-                    )
-                );
-            }
-        }
-
-        var gold_delta = reward_preview.GoldDelta;
+        string depositError = BuildQuestRewardDeposits(reward_item_ids, uniqueEquipmentPool,
+            canAcquireUniqueEquipment, out var deposits, out var uniqueItemIds);
+        if (depositError.Length > 0)
+            return QuestClaimResultData.Failed(depositError);
+        WorldUniqueEquipmentPoolState uniquePoolBefore = uniqueItemIds.Count > 0
+            ? uniqueEquipmentPool.DuplicateState() : null;
         var gold_before_claim = _party_state.GetGold();
-        if (gold_delta > 0)
-            _party_state.AddGold(gold_delta);
-        if (!_party_state.MarkQuestRewardClaimed(quest_id, world_step))
+        try
         {
-            if (gold_delta > 0)
-                _party_state.SetGold(gold_before_claim);
-            _party_state.warehouse_state = warehouse_state_before;
-            return QuestClaimResultData.Failed("quest_claim_failed");
-        }
+            foreach (StringName itemId in uniqueItemIds)
+                if (!uniqueEquipmentPool.TryTakeReserveByItem(itemId, out _))
+                {
+                    uniqueEquipmentPool.RestoreFrom(uniquePoolBefore);
+                    return QuestClaimResultData.Failed("unique_equipment_unavailable");
+                }
+            if (reward_item_ids.Count > 0)
+            {
+                var warehouse_commit = _party_warehouse_service.CommitBatchSwapEntriesTyped(
+                    Array.Empty<PartyWarehouseService.WarehouseBatchItemEntry>(),
+                    deposits
+                );
+                if (!warehouse_commit.Allowed)
+                {
+                    if (uniquePoolBefore != null)
+                        uniqueEquipmentPool.RestoreFrom(uniquePoolBefore);
+                    return QuestClaimResultData.Failed(
+                        _resolve_quest_reward_warehouse_error_code(
+                        warehouse_commit.ErrorCode
+                        )
+                    );
+                }
+            }
 
-        var pending_character_rewards = reward_preview.ClonePendingCharacterRewards();
-        if (pending_character_rewards.Count > 0)
-            EnqueuePendingCharacterRewardsTyped(pending_character_rewards);
-        return QuestClaimResultData.Success(
-            gold_delta,
-            reward_preview.CloneItemRewardsPlain(),
-            RuntimePlainPayload.NormalizeDictionaryArray(
-                _pending_character_rewards_to_dicts(pending_character_rewards),
-                "CharacterManagementModule.pending_character_rewards"
+            var gold_delta = reward_preview.GoldDelta;
+            if (gold_delta > 0)
+                _party_state.AddGold(gold_delta);
+            if (
+                _quest_progress_service == null
+                || !_quest_progress_service.ClaimReward(quest_id, world_step)
             )
-        );
+            {
+                if (gold_delta > 0)
+                    _party_state.SetGold(gold_before_claim);
+                _party_state.warehouse_state = warehouse_state_before;
+                if (uniquePoolBefore != null)
+                    uniqueEquipmentPool.RestoreFrom(uniquePoolBefore);
+                return QuestClaimResultData.Failed("quest_claim_failed");
+            }
+            _party_state = _quest_progress_service.GetPartyState();
+
+            var pending_character_rewards = reward_preview.ClonePendingCharacterRewards();
+            if (pending_character_rewards.Count > 0)
+                EnqueuePendingCharacterRewardsTyped(pending_character_rewards);
+            return QuestClaimResultData.Success(
+                gold_delta,
+                reward_preview.CloneItemRewardsPlain(),
+                RuntimePlainPayload.NormalizeDictionaryArray(
+                    _pending_character_rewards_to_dicts(pending_character_rewards),
+                    "CharacterManagementModule.pending_character_rewards"
+                )
+            );
+        }
+        catch
+        {
+            _party_state.SetGold(gold_before_claim);
+            _party_state.warehouse_state = warehouse_state_before;
+            if (uniquePoolBefore != null)
+                uniqueEquipmentPool.RestoreFrom(uniquePoolBefore);
+            throw;
+        }
     }
 
     internal QuestProgressApplyResultData ApplyDirectQuestProgressTyped(
@@ -1172,18 +1220,33 @@ public sealed partial class CharacterManagementModule
         if (member_state == null)
             return new WeaponProjection();
         var resolved_equipment_view = equipment_view ?? new EquipmentState();
+        StringName mainHandEntrySlot = resolved_equipment_view.GetEntrySlotForSlot("main_hand");
+        EquipmentEntryState mainHandEntry = mainHandEntrySlot != ""
+            ? resolved_equipment_view.GetEntry(mainHandEntrySlot)
+            : null;
         var weapon_item_id = ProgressionDataUtils.to_string_name(
-            resolved_equipment_view.GetEquippedItemId("main_hand")
+            mainHandEntry?.item_id ?? new StringName("")
         );
         if (weapon_item_id == "")
             return _build_unarmed_weapon_projection();
         ItemDefinition itemDefinition = GetItemDef(weapon_item_id);
-        return itemDefinition == null || !itemDefinition.IsWeapon()
-            ? new WeaponProjection()
-            : _build_weapon_projection_from_item_definition(
-                itemDefinition,
-                resolved_equipment_view
-            );
+        if (itemDefinition == null || !itemDefinition.IsWeapon())
+            return new WeaponProjection();
+        if (
+            !EquipmentRules.IsActiveEquipmentEntry(
+                mainHandEntrySlot,
+                resolved_equipment_view,
+                mainHandEntry,
+                itemDefinition
+            )
+        )
+        {
+            return _build_unarmed_weapon_projection();
+        }
+        return _build_weapon_projection_from_item_definition(
+            itemDefinition,
+            resolved_equipment_view
+        );
     }
 
     public BattleEffectiveTraitProjection BuildEffectiveTraitProjectionForEquipmentView(
@@ -2368,11 +2431,7 @@ public sealed partial class CharacterManagementModule
 
     private ProgressionService BuildProgressionService(UnitProgress progression)
     {
-        return _progression_service_factory.Build(
-            progression,
-            _skill_definition_index,
-            _profession_def_index
-        );
+        return _progression_service_factory.Build(progression, _progression_content_catalog);
     }
 
     private PracticeGrowthService _build_practice_growth_service()

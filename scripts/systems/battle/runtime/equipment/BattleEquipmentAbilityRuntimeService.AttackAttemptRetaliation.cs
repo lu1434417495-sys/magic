@@ -161,7 +161,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         BattleState state,
         AttackAttemptPair pair
     ) => CollectActiveBindings(pair.Wearer)
-        .SelectMany(active => (active.Binding?.AttackAttemptRetaliations
+        .SelectMany(active => (active.Binding?.GetProfiles<EquipmentAttackAttemptRetaliationDefinition>()
                 ?? Array.Empty<EquipmentAttackAttemptRetaliationDefinition>())
             .Select(definition => new AttackAttemptCandidate(active, active.Binding, definition)))
         .Where(candidate => BattleEquipmentAttackAttemptRetaliationRules.IsAvailable(

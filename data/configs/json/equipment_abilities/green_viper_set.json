@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "green_viper_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.green_viper",
+      "schema_version": 1,
+      "load_order": 300,
+      "bindings": [
+        {
+          "binding_id": "binding.gear_set.green_viper.4.bonus",
+          "trait_id": "gear_set.green_viper.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.green_viper.set4.melee_poison",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "actions": [
+                {
+                  "action_id": "action.green_viper.set4.melee_poison",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 4
+                        }
+                      ]
+                    },
+                    "damage_type": "poison",
+                    "damage_type_mode": "explicit",
+                    "replacement_group_id": "green_viper_melee_die",
+                    "replacement_priority": 30,
+                    "damage_tags": [
+                      "poison"
+                    ],
+                    "once_per_command_target": true,
+                    "melee_only": true,
+                    "require_active_command": true,
+                    "damage_source_group": "green_viper"
+                  }
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.green_viper.set4.poisoned",
+              "trigger": "on_qualified_command_damage",
+              "timing": "after_damage",
+              "priority": 100,
+              "once_scope": "root_command",
+              "condition_group": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "condition.green_viper.set4.poison_damage_tag",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "damage_tag",
+                        "subject": "target",
+                        "value_kind": "string_name"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "string_name",
+                        "string_name_literal": "poison"
+                      }
+                    }
+                  },
+                  {
+                    "condition_id": "condition.green_viper.set4.positive_original_hp_damage",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "original_type_hp_damage",
+                        "subject": "target",
+                        "value_kind": "int"
+                      },
+                      "compare": "gt",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "int"
+                      }
+                    }
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "action_id": "action.green_viper.set4.poisoned",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "status_id": "poisoned",
+                    "duration_tu": 120,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "中毒",
+                    "attack_roll_penalty": -2,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "heal_multiplier_percent": 100,
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": true,
+                    "dispellable_harmful_magic": true,
+                    "save_ability": "constitution",
+                    "save_tag": "poison",
+                    "apply_on_save_failure": true,
+                    "save_dc_mode": "caster_spell",
+                    "save_dc_source_ability": "constitution",
+                    "save_dc_bonus": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.green_viper.6.bonus",
+          "trait_id": "gear_set.green_viper.6.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.green_viper.set6.poisoned_prey_hit",
+              "trigger": "on_hit",
+              "timing": "before_hit",
+              "priority": 100,
+              "actions": [
+                {
+                  "action_id": "action.green_viper.6.poisoned_prey_hit",
+                  "kind": "attack_roll_bonus",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "bonus": 1,
+                    "stack_mode": "max",
+                    "label": "乘毒而噬",
+                    "required_target_status_at_command_start": "poisoned",
+                    "require_active_command": true,
+                    "melee_only": true
+                  }
+                }
+              ]
+            },
+            {
+              "reaction_id": "reaction.green_viper.set6.poisoned_prey_damage",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "actions": [
+                {
+                  "action_id": "action.green_viper.set6.poisoned_prey_damage",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6
+                        }
+                      ]
+                    },
+                    "damage_type": "poison",
+                    "damage_type_mode": "explicit",
+                    "replacement_group_id": "green_viper_poisoned_prey_die",
+                    "replacement_priority": 40,
+                    "damage_tags": [
+                      "poison"
+                    ],
+                    "once_per_command_target": true,
+                    "melee_only": true,
+                    "required_target_status_at_command_start": "poisoned",
+                    "require_active_command": true,
+                    "damage_source_group": "green_viper"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.green_viper.10.bonus",
+          "trait_id": "gear_set.green_viper.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.equipment_green_viper_domain",
+              "granted_kind": "skill",
+              "skill_id": "equipment_green_viper_domain",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "green_viper_equipment_green_viper_domain",
+              "display_category": "equipment",
+              "display_priority": 150
+            }
+          ],
+          "moving_areas": [
+            {
+              "area_id": "viper.domain.mist",
+              "activation_skill_id": "equipment_green_viper_domain",
+              "replacement_group_id": "green_viper_toxic_domain_area",
+              "priority": 200,
+              "radius": 2,
+              "duration_tu": 120,
+              "contact_interval_tu": 60,
+              "target_team_filter": "enemy",
+              "damage_dice_count": 1,
+              "damage_dice_sides": 6,
+              "damage_tag": "poison",
+              "requires_save": true,
+              "save_ability": "constitution",
+              "save_tag": "poison",
+              "save_dc_mode": "caster_spell",
+              "save_dc_source_ability": "constitution",
+              "save_dc_bonus": 2,
+              "half_damage_on_save_success": true,
+              "save_failure_status_id": "poisoned",
+              "save_failure_status_duration_tu": 120
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

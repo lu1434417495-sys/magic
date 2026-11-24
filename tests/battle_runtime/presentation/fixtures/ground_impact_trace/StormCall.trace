@@ -15,11 +15,11 @@ caption 135 StormCallResultpreview_target_3 "−30" Details="闪电 · 感电"
 stage 145 Recovery
 stage 241 None
 end 241 finished=True
-hash tokens ebda1301 f9f39514 d987485c 46271898 0187bd7e 7df6c329 88b36ef6 88b36ef6 24dd3834
+hash tokens 060582fa 5720d13a eed709f3 4f855378 c52cbaa9 d9f13dec 29239595 29239595 86fd874e
 hash effects 19e141b9 3e4c800c e3cac0f0 7b775be6 f73e8a44 b7d3ee5a ac7612fa d6d04223 24ac4058
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 f62d267b de457911 a762ae9c ca9d28fb d14cc4ed
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 2ec7710f 8c6975e2 2c1884bf a6b5b50a 8c0ba0e5
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 2fa58207 32145007 bfefe986 bfefe986 6f565b1f
-final 47568d13
+final 51ecfa39
 case save
 player BattleStormCallPresentationPlayer ContactTime=1.1200 DurationSeconds=2.0050
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 135 StormCallResultpreview_target_3 "−15" Details="闪电 · 豁免成
 stage 145 Recovery
 stage 241 None
 end 241 finished=True
-hash tokens ebda1301 f9f39514 d987485c 46271898 28da1afe 2b48a0c9 771b70cd 771b70cd a80aeead
+hash tokens 060582fa 5720d13a eed709f3 4f855378 a7cf3144 99fc3769 63497bc5 63497bc5 501ab643
 hash effects 19e141b9 3e4c800c e3cac0f0 7b775be6 f73e8a44 b7d3ee5a ac7612fa d6d04223 24ac4058
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 44c04ad4 e3eebb3c 8e3c620f cf30b545 12b21c4d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 5fb2ba7f 94a28cd3 bf1992a9 c0071442 ff3d8b7c
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 2fa58207 32145007 bfefe986 bfefe986 6f565b1f
-final 085dd146
+final 95738239
 case shield
 player BattleStormCallPresentationPlayer ContactTime=1.1200 DurationSeconds=2.0050
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 135 StormCallResultpreview_target_3 "护盾 −30" Details="闪电 · �
 stage 145 Recovery
 stage 241 None
 end 241 finished=True
-hash tokens ebda1301 f9f39514 d987485c 46271898 c75f2356 a26f6156 982ef428 982ef428 3a534e1c
+hash tokens d435a6e2 e7df1e5d 12538791 8f92be04 5783b909 064bbc73 4dfeeeba 4dfeeeba 560a8200
 hash effects 19e141b9 3e4c800c e3cac0f0 7b775be6 f73e8a44 b7d3ee5a ac7612fa d6d04223 24ac4058
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 127f50f1 f6fdaf0f 956c5188 fe3a99fd 3f1faa9e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 165a6e16 6296d621 5fe0aaf6 2ce77558 bb2fc2a7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 2fa58207 32145007 bfefe986 bfefe986 6f565b1f
-final e9bfc009
+final d74e1c87
 case kill
 player BattleStormCallPresentationPlayer ContactTime=1.1200 DurationSeconds=2.0050
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 135 StormCallResultpreview_target_3 "−18" Details="闪电"
 stage 145 Recovery
 stage 241 None
 end 241 finished=True
-hash tokens 65d81327 0547b37e ac5e231c 95819bc6 ee3b6823 714b1d35 4d70e778 9f0baecb b0c6046b
+hash tokens 0d386072 193d5207 45126418 5ca57836 84df1949 48814786 9da8f97f 9a66c1cd 4d4c0707
 hash effects 19e141b9 3e4c800c e3cac0f0 7b775be6 f73e8a44 b7d3ee5a ac7612fa d6d04223 24ac4058
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 8bb899ff 5fc1ff6e 628778a3 7331b7ed ec311338
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 b4a37889 3000ea48 d80d3ef9 01b85f8c 161fe4b4
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 2fa58207 32145007 bfefe986 bfefe986 6f565b1f
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleStormCallPresentationPlayer ContactTime=1.1200 DurationSeconds=2.0050
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 135 StormCallBarrierpreview_barrier "阻断"
 stage 145 Recovery
 stage 241 None
 end 241 finished=True
-hash tokens ebda1301 f9f39514 d987485c 46271898 a9df616d 6ec248c4 982ef428 982ef428 3a534e1c
+hash tokens 060582fa 5720d13a eed709f3 4f855378 4fd10de6 dc153669 bfe46bf6 bfe46bf6 91de69dd
 hash effects 9585149d 068043b7 2f64e868 01b73134 21e0fde4 1134530d 18c455d8 40384bea fcb27509
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 93b65a20 7ffda0a5 a8c12add fe492944 27876a41
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 71ab94d5 5ec2ac04 655d757d da5ea62c ca2b1d7c
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f565b1f
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleStormCallPresentationPlayer ContactTime=1.1200 DurationSeconds=0.8200
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 70 StormCall Fizzle -5.000 1.000
 stage 70 Strike
 stage 99 None
 end 99 finished=True
-hash tokens ebda1301 f9f39514 d987485c 0fa338a1
+hash tokens 060582fa 5720d13a eed709f3 1fe414a0
 hash effects 08baec66 110049e0 d370beba c2a65145
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 6f6e354e
-final e9bfc009
+final 036051f8
 case north_height
 player BattleStormCallPresentationPlayer ContactTime=1.1200 DurationSeconds=2.0050
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 135 StormCallResultpreview_target_1 "−30" Details="闪电 · 感电"
 stage 145 Recovery
 stage 241 None
 end 241 finished=True
-hash tokens d4834084 ec99fde7 f04e2ba4 afed13c7 6aa2da6c 01df928d 86c5a08f 86c5a08f 0a5dc24d
+hash tokens 288e5756 ba249ffb dc9b8551 85725622 a2193dfc 01f999ff f1495e3d f1495e3d 8e664a49
 hash effects 04013653 74053d6f ed7f44fa 24372b1b 182df1af 3971f8d3 6e3f1f83 28aaf7b1 c5c1e7de
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 69d350f6 17a661f1 c68fc76c 3649d304 958b9193
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 7724f9a5 785ee89b ce9413c8 ea572955 521c2a4c
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 2fa58207 32145007 bfefe986 bfefe986 6f565b1f
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleStormCallPresentationPlayer ContactTime=1.1200 DurationSeconds=2.0050
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 135 StormCallResultpreview_target_3 "−30" Details="闪电 · 感电"
 stage 145 Recovery
 stage 241 None
 end 241 finished=True
-hash tokens eedea66a 646dcb21 f25b9116 789efa59 70bcbe9b bac47a22 6440e326 d73e9eba 3da6fbe8
+hash tokens 0bf6b245 7a35b7d6 109eb190 1a57ed41 a5e8aaae 88d2bbf6 2cf23415 b972d1b8 668445f6
 hash effects 9874b261 ec53d91f b09e36a0 7adb07f4 81c300e5 634b6cef 0b73a7c6 f3069d43 db64e98f
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 f62d267b de457911 a762ae9c ca9d28fb d14cc4ed
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 2ec7710f 8c6975e2 2c1884bf a6b5b50a 8c0ba0e5
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 2fa58207 32145007 bfefe986 bfefe986 6f565b1f
-final 868f243f
+final 1bd97cc4

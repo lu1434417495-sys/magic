@@ -160,7 +160,7 @@ public partial class run_equipment_spell_completion_guard_regression : Lifecycle
             var enemy = BattleTestFixture.BuildUnit("guard-enemy", "enemy", new(3, 1), currentHp: 100);
             _battle = BattleTestFixture.CreateFlatBattle("completion_guard", new(5, 5), new[] { Wearer, Ally }, new[] { enemy });
             Runtime._equipmentAbilityBindingIndex["guard-binding"] = new EquipmentAbilityBindingDefinition
-            { BindingId = "guard-binding", SpellModifiers = new[] { Modifier } };
+            { BindingId = "guard-binding", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { Modifier })};
             Equip(Wearer, "guard-source");
         }
 

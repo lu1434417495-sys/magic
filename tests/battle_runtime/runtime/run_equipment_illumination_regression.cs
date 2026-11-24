@@ -38,7 +38,7 @@ public partial class run_equipment_illumination_regression : LifecycleTestSceneT
         _test.True(result.Success, $"Strict light JSON publishes: {string.Join(" | ", result.Errors)}");
         if (result.Success)
         {
-            var aura = registry.GetBindingDefinitionsTyped()["binding.light"].IlluminationAuras[0];
+            var aura = registry.GetBindingDefinitionsTyped()["binding.light"].GetProfiles<EquipmentIlluminationAuraDefinition>()[0];
             _test.Eq(aura.Radius, 3, "Radius survives immutable projection.");
             _test.True(aura.SuppressMagicalDarkness, "Suppression survives immutable projection.");
         }
@@ -140,8 +140,8 @@ public partial class run_equipment_illumination_regression : LifecycleTestSceneT
 
     private static EquipmentAbilityBindingDefinition Binding(string id, int radius, bool suppress) => new()
     {
-        BindingId = id, IlluminationAuras = new[] { new EquipmentIlluminationAuraDefinition
-        { AuraId = "light", Radius = radius, RequireLineOfSight = true, SuppressMagicalDarkness = suppress } },
+        BindingId = id, Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { new EquipmentIlluminationAuraDefinition
+        { AuraId = "light", Radius = radius, RequireLineOfSight = true, SuppressMagicalDarkness = suppress } }),
     };
     private static BattleUnitState Unit(string id, Vector2I coord)
     {

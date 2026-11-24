@@ -12,6 +12,16 @@ public partial class BattleState
     private readonly Dictionary<BattleTemporarySkillModeKey, BattleTemporarySkillMode> _temporarySkillModes = new();
     private readonly HashSet<StringName> _temporarySkillOccupiedInstances = new();
 
+    private sealed class TemporarySkillModeStateComponent : IBattleStateComponent
+    {
+        private readonly BattleState _owner;
+        public TemporarySkillModeStateComponent(BattleState owner) => _owner = owner;
+        public string ComponentKey => "temporary_skill_modes";
+        public void CloneForPreview(BattleState targetState) => targetState?.CopyTemporarySkillModesFrom(_owner);
+        public void ClearForBattleReset() => _owner.ClearTemporarySkillModes();
+        public object CaptureMutationStableValue() => _owner.CaptureTemporarySkillModes();
+    }
+
     internal void InitializeTemporarySkillModes(IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings)
     {
         if (_temporarySkillModesInitialized) return;
@@ -20,7 +30,7 @@ public partial class BattleState
             foreach (var source in unit.GetEquipmentAbilitySourcesReadViewTyped())
                 foreach (var bindingId in source.AbilityIds)
                     if (bindings.TryGetValue(bindingId, out var binding))
-                        foreach (var profile in binding.TemporarySkillProfiles)
+                        foreach (var profile in binding.GetProfiles<EquipmentTemporarySkillProfileDefinition>())
                             if (profile.ModeGearSetId != "")
                             {
                                 bool full = unit.HasEffectiveTrait(profile.ModeRequiredTraitId);

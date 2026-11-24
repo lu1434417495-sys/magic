@@ -36,9 +36,9 @@ internal sealed partial class BattleEquipmentRangedRuntimeService
         {
             var modifier = selected.Modifier;
             if (modifier?.BurstUsesPerBattle <= 0 || !ids.Add(modifier.ModifierId)) continue;
-            int remaining = RemainingBurstUses(_runtime?._state, source, selected);
+            int remaining = RemainingBurstUses(_runtime?.GetState(), source, selected);
             bool high = anchor == null || BattleEquipmentHeightRules.HasMinimumHeightAdvantage(
-                _runtime?._state, source, anchor, modifier.BurstMinimumHeightAdvantage);
+                _runtime?.GetState(), source, anchor, modifier.BurstMinimumHeightAdvantage);
             string reason = !hasWeapon ? "本次主段没有可强化的武器骰。"
                 : remaining <= 0 ? "本场俯击次数已耗尽或已预留。"
                 : !high ? $"需要至少 {modifier.BurstMinimumHeightAdvantage} 层真实高度优势。" : "";
@@ -57,7 +57,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService
         BattleEquipmentRangedModifierSource selected)
     {
         var modifier = selected?.Modifier;
-        var state = _runtime?._state;
+        var state = _runtime?.GetState();
         return state != null && modifier?.BurstUsesPerBattle > 0 && command.HasWeaponDamageEffect
             && command.ScatterTargetUnitIds.Count == 0
             && state.TryGetUnitTyped(command.AnchorTargetUnitId, out var target)

@@ -94,7 +94,7 @@ internal sealed class BattleAiRandomChainSkillEvaluator
                     skillDefinition,
                     command
                 );
-                BattlePreview preview = _helper.ResolveBarrierAwareUnitSkillPreview(
+                BattlePreview preview = _helper.ResolveCanonicalUnitSkillPreview(
                     context,
                     command,
                     fastPreview,

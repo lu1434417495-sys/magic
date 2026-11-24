@@ -34,7 +34,7 @@ internal static class BattleAiPreparedMovementPolicy
                 continue;
             BattleAiScoreInput ScoreEndpoint(Vector2I endpoint)
             {
-                BattleAiScoreInput endpointScore = context.BuildActionScoreInputTyped("move", "登船步", "move",
+                BattleAiScoreInput endpointScore = context.BuildActionScoreInputTyped("move", "预备移动", "move",
                     command, preview, new Dictionary<string, object>(StringComparer.Ordinal)
                 {
                     ["position_target_unit_id"] = target.unit_id,
@@ -73,7 +73,7 @@ internal static class BattleAiPreparedMovementPolicy
             best?.ClearOwnedRuntimeReferences();
             best = new BattleAiDecision { command = command, action_id = "prepared_move",
                 score_bucket_id = score.score_bucket_id, score_input = score,
-                reason_text = $"{actor.display_name} 使用登船准备接近 {target.display_name}。" };
+                reason_text = $"{actor.display_name} 使用预备移动接近 {target.display_name}。" };
         }
         return best;
     }

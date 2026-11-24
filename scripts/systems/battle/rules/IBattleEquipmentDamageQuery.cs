@@ -9,14 +9,8 @@ internal interface IBattleEquipmentDamageQuery
         SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects) => false;
     IReadOnlyList<EquipmentImmunityRecoveryDefinition> CollectImmunityRecoveries(BattleUnitState target) =>
         System.Array.Empty<EquipmentImmunityRecoveryDefinition>();
-    bool RequiresCommandScopedPreview(BattleUnitState unit) => false;
+    bool RequiresCommandScopedPreview(BattleUnitState unit, BattleState state) => false;
     bool SupportsIndependentDefensePreview(BattleUnitState unit) => false;
-
-    void ConsumeChargeOpportunityForAttack(
-        BattleUnitState sourceUnit,
-        BattleUnitState targetUnit,
-        BattleAttackActionContext actionContext
-    ) { }
 
     IReadOnlyList<BattleEquipmentAbilityBonusDamageDiceResult> CollectBonusDamageDiceOnHit(
         BattleEquipmentAbilityBonusDamageDiceContext context

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "thunder_god_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "thunder_god_set",
+      "display_name": "雷神之锤",
+      "description": "十件世界唯一装备；2/4/7/10件累计，满套需徽章，主角最高单职业rank12起可获取。",
+      "minimum_main_character_highest_profession_rank": 12,
+      "member_item_ids": [
+        "armor_thunder_god_head",
+        "armor_thunder_god_body",
+        "armor_thunder_god_hands",
+        "armor_thunder_god_feet",
+        "acc_thunder_god_cloak",
+        "acc_thunder_god_necklace",
+        "acc_thunder_god_ring_1",
+        "acc_thunder_god_ring_2",
+        "acc_thunder_god_trinket",
+        "acc_thunder_god_badge"
+      ],
+      "usage_anchor_item_id": "acc_thunder_god_badge",
+      "thresholds": [
+        {
+          "threshold_id": "thunder_god_2",
+          "required_piece_count": 2,
+          "display_name": "雷铸体魄",
+          "description": "生命上限+10。",
+          "granted_trait_ids": [
+            "gear_set.thunder_god.2.bonus"
+          ],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "hp_max",
+              "mode": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "threshold_id": "thunder_god_4",
+          "required_piece_count": 4,
+          "display_name": "导雷甲",
+          "description": "承受的闪电伤害减半；同一伤害的多个半伤来源共用同一档。",
+          "granted_trait_ids": [
+            "gear_set.thunder_god.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "thunder_god_7",
+          "required_piece_count": 7,
+          "display_name": "召唤雷电",
+          "description": "1 AP，每战1次：3格内一名可见敌人受到2D8闪电伤害，敏捷豁免成功减半。",
+          "granted_trait_ids": [
+            "gear_set.thunder_god.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "thunder_god_10",
+          "required_piece_count": 10,
+          "display_name": "雷神之怒",
+          "description": "2 AP，每世界日1次：3格内可见目标格半径1格的敌人各受到3D8闪电伤害，敏捷豁免成功减半。",
+          "granted_trait_ids": [
+            "gear_set.thunder_god.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_thunder_god_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

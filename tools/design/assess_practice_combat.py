@@ -1,7 +1,8 @@
 """Controlled arithmetic for the v17 proposal; not a battle-runtime simulator.
 
 Run from any directory: python tools/design/assess_practice_combat.py
-Optional --html checks the embedded candidate against the authored proposal.
+Validates the embedded data in the project proposal HTML by default; --html can
+select a different HTML candidate.
 No production data is modified. All cost windows are [0, H).
 """
 
@@ -14,6 +15,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 PROPOSAL = ROOT / "docs/proposals/progression/practice_combat_v17.json"
+DEFAULT_HTML = ROOT / "docs/proposals/progression/cultivation-soft-threshold/index.html"
 
 
 def baseline(level, kind="aura"):
@@ -114,14 +116,21 @@ def validate(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--html", type=Path)
+    parser.add_argument(
+        "--html",
+        type=Path,
+        default=DEFAULT_HTML,
+        help=f"HTML proposal to validate (default: {DEFAULT_HTML})",
+    )
     args = parser.parse_args()
     data = json.loads(PROPOSAL.read_text(encoding="utf-8"))
     checks = validate(data)
-    if args.html:
+    try:
         html = args.html.read_text(encoding="utf-8")
-        match = re.search(r'<script[^>]*id="combatV17Data"[^>]*>(.*?)</script>', html, re.S)
-        assert match and json.loads(match.group(1)) == data, "HTML candidate differs from proposal"
+    except FileNotFoundError:
+        raise SystemExit(f"ERROR: required proposal HTML not found: {args.html}")
+    match = re.search(r'<script[^>]*id="combatV17Data"[^>]*>(.*?)</script>', html, re.S)
+    assert match and json.loads(match.group(1)) == data, "HTML candidate differs from proposal"
     print(f"PASS: 16 methods / 40 specialties / 8 profiles; {checks} debit-ledger probes; no balance claim.")
     aura = [m for m in data["methods"] if m["kind"] == "aura"]
     print("\nL1 prices and [0,H) gross costs; costs exclude weapon skills, recovery and interruptions:")

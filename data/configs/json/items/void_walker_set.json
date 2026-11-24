@@ -7,129 +7,107 @@
     {
       "item_id": "armor_void_walker_head", "display_name": "虚空行者虚空兜帽",
       "description": "界外遗步·无门之径。护甲AC+1，奥秘检定+3，意志豁免+2。",
-      "icon_asset_id": "ui.item.flame_mage.head", "is_stackable": false,
-      "base_price": 14000, "buy_price": 14000, "sell_price": 7000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.head", "base_price": 14000, "buy_price": 14000, "sell_price": 7000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["armor", "head", "void_walker_set", "world_unique_equipment", "cloth", "light_armor"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.void_walker.head"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["head"],
+      "trait_ids": ["equipment.void_walker.head"], "equipment_slot_ids": ["head"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_void_walker_head"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_void_walker_head"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": 6
+      "equipment_type_id": "armor", "max_dex_bonus": 6
     },
     {
       "item_id": "armor_void_walker_body", "display_name": "虚空行者虚空长袍",
       "description": "界外遗步·无门之径。护甲AC+2，生命上限+30，法力上限+35；每日一次准备吞法封印，吸收的力量可用于虚空释能。",
-      "icon_asset_id": "ui.item.flame_mage.body", "is_stackable": false,
-      "base_price": 25000, "buy_price": 25000, "sell_price": 12500, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.body", "base_price": 25000, "buy_price": 25000, "sell_price": 12500, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["armor", "body", "void_walker_set", "world_unique_equipment", "cloth", "light_armor"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.void_walker.body"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["body"],
+      "trait_ids": ["equipment.void_walker.body"], "equipment_slot_ids": ["body"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":2,"value_per_rank":0,"source_type":"equipment","source_id":"armor_void_walker_body"},
-        {"attribute_id":"hp_max","mode":"flat","value":30,"value_per_rank":0,"source_type":"equipment","source_id":"armor_void_walker_body"},
-        {"attribute_id":"mp_max","mode":"flat","value":35,"value_per_rank":0,"source_type":"equipment","source_id":"armor_void_walker_body"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":2,"source_type":"equipment","source_id":"armor_void_walker_body"},
+        {"attribute_id":"hp_max","mode":"flat","value":30,"source_type":"equipment","source_id":"armor_void_walker_body"},
+        {"attribute_id":"mp_max","mode":"flat","value":35,"source_type":"equipment","source_id":"armor_void_walker_body"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": 6
+      "equipment_type_id": "armor", "max_dex_bonus": 6
     },
     {
       "item_id": "armor_void_walker_hands", "display_name": "虚空行者扭曲护手",
       "description": "界外遗步·无门之径。护甲AC+1，正常法术攻击命中+1；每日三次施展扭曲之触。",
-      "icon_asset_id": "ui.item.flame_mage.hands", "is_stackable": false,
-      "base_price": 11000, "buy_price": 11000, "sell_price": 5500, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.hands", "base_price": 11000, "buy_price": 11000, "sell_price": 5500, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["armor", "hands", "void_walker_set", "world_unique_equipment", "cloth", "light_armor"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.void_walker.hands"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["hands"],
+      "trait_ids": ["equipment.void_walker.hands"], "equipment_slot_ids": ["hands"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_void_walker_hands"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_void_walker_hands"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "armor_void_walker_feet", "display_name": "虚空行者虚空步靴",
       "description": "界外遗步·无门之径。护甲AC+1，隐匿检定+2；每战两次施展虚空步。",
-      "icon_asset_id": "ui.item.flame_mage.feet", "is_stackable": false,
-      "base_price": 11000, "buy_price": 11000, "sell_price": 5500, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.feet", "base_price": 11000, "buy_price": 11000, "sell_price": 5500, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["armor", "feet", "void_walker_set", "world_unique_equipment", "cloth", "light_armor"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.void_walker.feet"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["feet"],
+      "trait_ids": ["equipment.void_walker.feet"], "equipment_slot_ids": ["feet"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_void_walker_feet"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_void_walker_feet"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "acc_void_walker_cloak", "display_name": "虚空行者虚空披风",
       "description": "界外遗步·无门之径。闪避+2，隐匿检定+3；每日一次施展无形帷幕。",
-      "icon_asset_id": "ui.item.flame_mage.cloak", "is_stackable": false,
-      "base_price": 12000, "buy_price": 12000, "sell_price": 6000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.cloak", "base_price": 12000, "buy_price": 12000, "sell_price": 6000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "cloak", "void_walker_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.void_walker.cloak"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["cloak"],
+      "trait_ids": ["equipment.void_walker.cloak"], "equipment_slot_ids": ["cloak"],
       "attribute_modifiers": [
-        {"attribute_id":"dodge_bonus","mode":"flat","value":2,"value_per_rank":0,"source_type":"equipment","source_id":"acc_void_walker_cloak"}
+        {"attribute_id":"dodge_bonus","mode":"flat","value":2,"source_type":"equipment","source_id":"acc_void_walker_cloak"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_void_walker_necklace", "display_name": "虚空行者虚空之眼项链",
       "description": "界外遗步·无门之径。感知检定+3，奥秘检定+2；每日一次施展虚空凝视。",
-      "icon_asset_id": "ui.item.flame_mage.necklace", "is_stackable": false,
-      "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.necklace", "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "necklace", "void_walker_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.void_walker.necklace"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["necklace"], "attribute_modifiers": [],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "trait_ids": ["equipment.void_walker.necklace"], "equipment_slot_ids": ["necklace"], "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_void_walker_ring_1", "display_name": "虚空行者吞噬之戒",
       "description": "界外遗步·无门之径。所有正式攻击检定+1；每日一次施展虚空吞噬。",
-      "icon_asset_id": "ui.item.flame_mage.ring_conversion", "is_stackable": false,
-      "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion", "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "ring_1", "void_walker_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.void_walker.ring_devour"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["ring_1"],
+      "trait_ids": ["equipment.void_walker.ring_devour"], "equipment_slot_ids": ["ring_1"],
       "attribute_modifiers": [
-        {"attribute_id":"attack_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"acc_void_walker_ring_1"}
+        {"attribute_id":"attack_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"acc_void_walker_ring_1"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_void_walker_ring_2", "display_name": "虚空行者虚无之戒",
       "description": "界外遗步·无门之径。意志豁免+2；每日一次施展虚无之触，封锁目标所选的一类新行动。",
-      "icon_asset_id": "ui.item.flame_mage.ring_burning", "is_stackable": false,
-      "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.ring_burning", "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "ring_2", "void_walker_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.void_walker.ring_touch"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["ring_2"],
-      "attribute_modifiers": [],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "trait_ids": ["equipment.void_walker.ring_touch"], "equipment_slot_ids": ["ring_2"],
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_void_walker_trinket", "display_name": "虚空行者虚空碎片",
       "description": "界外遗步·无门之径。法力上限+30；每日一次施展虚空黑洞。",
-      "icon_asset_id": "ui.item.flame_mage.ash_bottle", "is_stackable": false,
-      "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle", "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "special_trinket", "void_walker_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.void_walker.trinket"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["special_trinket"],
+      "trait_ids": ["equipment.void_walker.trinket"], "equipment_slot_ids": ["special_trinket"],
       "attribute_modifiers": [
-        {"attribute_id":"mp_max","mode":"flat","value":30,"value_per_rank":0,"source_type":"equipment","source_id":"acc_void_walker_trinket"}
+        {"attribute_id":"mp_max","mode":"flat","value":30,"source_type":"equipment","source_id":"acc_void_walker_trinket"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_void_walker_badge", "display_name": "虚空行者徽章",
       "description": "界外遗步·无门之径。生命上限+20，奥秘与隐匿检定+1；成功自愿传送可为落点附近友方提供60 TU力场防护，冷却120 TU。",
-      "icon_asset_id": "ui.item.flame_mage.badge", "is_stackable": false,
-      "base_price": 9000, "buy_price": 9000, "sell_price": 4500, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.badge", "base_price": 9000, "buy_price": 9000, "sell_price": 4500, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "badge", "void_walker_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.void_walker.badge"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["badge"],
+      "trait_ids": ["equipment.void_walker.badge"], "equipment_slot_ids": ["badge"],
       "attribute_modifiers": [
-        {"attribute_id":"hp_max","mode":"flat","value":20,"value_per_rank":0,"source_type":"equipment","source_id":"acc_void_walker_badge"}
+        {"attribute_id":"hp_max","mode":"flat","value":20,"source_type":"equipment","source_id":"acc_void_walker_badge"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     }
   ]
 }

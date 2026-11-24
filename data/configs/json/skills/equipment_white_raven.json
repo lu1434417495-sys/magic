@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_white_raven",
+  "templates": {},
+  "entries": [
+    {
+      "skill_id": "equipment_white_raven_step",
+      "icon_id": "mage_blink",
+      "display_name": "鸦步",
+      "description": "移动容量+1；1 AP鸦步传送至3格内可见合法空格，每战2次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "white_raven_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "移动容量+1；1 AP鸦步传送至3格内可见合法空格，每战2次。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_white_raven_step",
+        "target_mode": "ground",
+        "target_team_filter": "ally",
+        "target_selection_mode": "single_coord",
+        "range_value": 3,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "white_raven_set"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "effect_target_team_filter": "self",
+            "forced_move_mode": "blink",
+            "forced_move_distance": 3
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_white_raven_sight",
+      "icon_id": "mage_magic_shield",
+      "display_name": "识隐",
+      "description": "1 AP识隐：4格内识破隐形120 TU，每世界日1次，仍遵守个人观察和作用线；生效时不可重复。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "white_raven_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP识隐：4格内识破隐形120 TU，每世界日1次，仍遵守个人观察和作用线；生效时不可重复。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_white_raven_sight",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "white_raven_set"
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_white_raven_safe_passage",
+      "icon_id": "mage_magic_shield",
+      "display_name": "安全传信",
+      "description": "1 AP，每战2次：自己获得120 TU移动容量+1及借机免疫，不补当前移动点；来源失效撤销。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "white_raven_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每战2次：自己获得120 TU移动容量+1及借机免疫，不补当前移动点；来源失效撤销。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_white_raven_safe_passage",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "white_raven_set"
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_white_raven_flock",
+      "icon_id": "mage_magic_shield",
+      "display_name": "群鸦护送",
+      "description": "2 AP，每战1次：施放时2格内可见友方含自己获得120 TU移动容量+1及借机免疫，与安全传信同组取最高，不补当前移动点；来源失效撤销。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "white_raven_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每战1次：施放时2格内可见友方含自己获得120 TU移动容量+1及借机免疫，与安全传信同组取最高，不补当前移动点；来源失效撤销。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_white_raven_flock",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "white_raven_set"
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    }
+  ]
+}

@@ -211,7 +211,7 @@ public static class BattleTerrainRules
     internal static bool IsMoveCostSurchargeExemptible(StringName terrainId)
     {
         BattleTerrainKind kind = ToTerrainKind(terrainId);
-        return kind == BattleTerrainKind.Ice || kind == BattleTerrainKind.Snow;
+        return kind is BattleTerrainKind.Ice or BattleTerrainKind.Snow or BattleTerrainKind.Mud or BattleTerrainKind.ShallowWater;
     }
 
     internal static int GetUnitMoveCostWithSurchargeExemptions(

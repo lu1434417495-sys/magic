@@ -29,8 +29,8 @@ public partial class run_bounty_hunter_hud_regression : LifecycleTestSceneTree
             fixture.SetPoints(2);
             selection.GetHuntCaptureSelection();
             selection.AttemptBattleMoveTo(fixture.Prey.GetAnchorCoord());
-            _test.Eq(port.LastIssuedCommand.HuntCaptureQuote.PointsBefore, 3, "The final click retains the price actually displayed, even after HUD refresh.");
-            _test.Eq(port.LastIssuedCommand.HuntCaptureQuote.MarkEpoch, epoch, "The final click preserves the displayed target continuity identity.");
+            _test.Eq(port.LastIssuedCommand.GetHuntCaptureQuote().PointsBefore, 3, "The final click retains the price actually displayed, even after HUD refresh.");
+            _test.Eq(port.LastIssuedCommand.GetHuntCaptureQuote().MarkEpoch, epoch, "The final click preserves the displayed target continuity identity.");
             _test.Eq(BattleEquipmentHuntRules.GetProgress(fixture.State, fixture.Source, fixture.Group).Points, 2,
                 "An expired quote cannot spend progress or silently select another mode.");
             selection.ClearBattleSkillSelection();
@@ -62,7 +62,7 @@ public partial class run_bounty_hunter_hud_regression : LifecycleTestSceneTree
                 var preview = rangedSelection.PreviewSelectedBattleSkillAtCoord(ranged.Prey.GetAnchorCoord());
                 _test.True(preview.allowed, "A normal ranged weapon attack accepts the independently selected capture.");
                 rangedSelection.AttemptBattleMoveTo(ranged.NextPrey.GetAnchorCoord());
-                _test.Eq(rangedPort.LastIssuedCommand.HuntCaptureMode, EquipmentHuntCaptureMode.None, "Changing the target clears capture instead of attaching it to another enemy.");
+                _test.Eq(rangedPort.LastIssuedCommand.GetHuntCaptureMode(), EquipmentHuntCaptureMode.None, "Changing the target clears capture instead of attaching it to another enemy.");
                 _test.Eq(BattleEquipmentHuntRules.GetProgress(ranged.State, ranged.Source, ranged.Group).CapturesUsed, 0,
                     "The different target's ordinary attack never spends the prey's capture budget.");
             }

@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_earthquake_seer",
+  "templates": {},
+  "entries": [
+    {
+      "skill_id": "equipment_earthquake_seer_tremor",
+      "icon_id": "mage_magic_shield",
+      "display_name": "震荡",
+      "description": "2 AP震荡：4格目标半径1敌方3D6钝击，敏捷DC16成功减半，每世界日2次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "earthquake_seer_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP震荡：4格目标半径1敌方3D6钝击，敏捷DC16成功减半，每世界日2次。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_earthquake_seer_tremor",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "earthquake_seer_set"
+        ],
+        "requires_los": true,
+        "area_pattern": "radius",
+        "area_value": 1,
+        "area_origin_mode": "target",
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_blunt",
+            "damage_tags": [
+              "physical_blunt"
+            ],
+            "dice_count": 3,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_earthquake_seer_fault",
+      "icon_id": "mage_magic_shield",
+      "display_name": "裂地",
+      "description": "1 AP裂地：4格单敌力量DC16失败击退2格，每世界日1次，至多大型。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "earthquake_seer_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP裂地：4格单敌力量DC16失败击退2格，每世界日1次，至多大型。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_earthquake_seer_fault",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "earthquake_seer_set"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "forced_move_mode": "knockback",
+            "forced_move_distance": 2,
+            "forced_move_max_target_body_size": 3,
+            "save_dc": 16,
+            "save_ability": "strength",
+            "save_tag": "forced_move"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_earthquake_seer_quake",
+      "icon_id": "mage_magic_shield",
+      "display_name": "地震踏击",
+      "description": "2 AP，每战1次：4格目标半径2敌方4D6钝击，敏捷DC16成功减半，同次失败倒地60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "earthquake_seer_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每战1次：4格目标半径2敌方4D6钝击，敏捷DC16成功减半，同次失败倒地60 TU。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_earthquake_seer_quake",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "earthquake_seer_set"
+        ],
+        "requires_los": true,
+        "area_pattern": "radius",
+        "area_value": 2,
+        "area_origin_mode": "target",
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_blunt",
+            "damage_tags": [
+              "physical_blunt"
+            ],
+            "dice_count": 4,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "duration_tu": 60,
+            "save_failure_status_id": "prone"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_earthquake_seer_stance",
+      "icon_id": "mage_magic_shield",
+      "display_name": "先知驻足",
+      "description": "2 AP，每世界日1次，120 TU内自己驻足时斩/刺/钝每次伤害减2；元素伤害不减，真实移动使驻足条件失效，来源失效清理。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "earthquake_seer_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每世界日1次，120 TU内自己驻足时斩/刺/钝每次伤害减2；元素伤害不减，真实移动使驻足条件失效，来源失效清理。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_earthquake_seer_stance",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "earthquake_seer_set"
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    }
+  ]
+}

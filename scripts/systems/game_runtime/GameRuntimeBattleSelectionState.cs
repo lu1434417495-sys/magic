@@ -54,6 +54,14 @@ public sealed class GameRuntimeBattleSelectionState
 
     public StringName last_manual_unit_id { get; set; } = "";
 
+    public BattleHuntCaptureQuote selected_hunt_capture_quote { get; set; }
+
+    public StringName hunt_capture_owner_id { get; set; } = "";
+
+    public StringName hunt_capture_skill_entry_id { get; set; } = "";
+
+    public StringName hunt_capture_variant_id { get; set; } = "";
+
     public void SetTargetCoords(IEnumerable<Vector2I> targetCoords)
     {
         queued_target_coords.Clear();
@@ -115,6 +123,14 @@ public sealed class GameRuntimeBattleSelectionState
         selected_equipment_melee_burst_segments = 0;
     }
 
+    public void ClearHuntCaptureSelection()
+    {
+        selected_hunt_capture_quote = null;
+        hunt_capture_owner_id = "";
+        hunt_capture_skill_entry_id = "";
+        hunt_capture_variant_id = "";
+    }
+
     public void ClearTargets()
     {
         queued_target_coords.Clear();
@@ -128,6 +144,8 @@ public sealed class GameRuntimeBattleSelectionState
         queued_source_retreat_direction = Vector2I.Zero;
 
         queued_forced_move_destination_coord = new Vector2I(-1, -1);
+
+        ClearHuntCaptureSelection();
 
         selection_stage = GameRuntimeBattleSelectionStage.Target;
     }

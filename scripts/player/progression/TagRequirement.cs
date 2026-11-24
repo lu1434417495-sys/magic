@@ -36,12 +36,34 @@ public partial class TagRequirement : RefCounted
     private static readonly StringName OriginFilterMergedOnly = "merged_only";
     private static readonly StringName SelectionRoleAssignedCore = "assigned_core";
     private static readonly StringName SelectionRoleQualifier = "qualifier";
+    private static readonly StringName LearnSourceFilterAny = "any";
+    private static readonly StringName LearnSourceFilterBook = "book";
 
     [Export]
     public StringName tag = "";
 
     [Export]
     public int count = 1;
+
+    [Export]
+    public StringName learn_source_filter = LearnSourceFilterAny;
+
+    [Export]
+    public bool require_previous_profession_promotion;
+
+    [Export]
+    public int min_skill_level;
+
+    internal TagRequirementLearnSourceFilter LearnSourceFilterKind => ToLearnSourceFilter(learn_source_filter);
+
+    internal static TagRequirementLearnSourceFilter ToLearnSourceFilter(StringName value)
+    {
+        if (value == LearnSourceFilterAny)
+            return TagRequirementLearnSourceFilter.Any;
+        if (value == LearnSourceFilterBook)
+            return TagRequirementLearnSourceFilter.Book;
+        return TagRequirementLearnSourceFilter.Unknown;
+    }
 
     [Export]
     public StringName skill_state = SkillStateCoreMax;

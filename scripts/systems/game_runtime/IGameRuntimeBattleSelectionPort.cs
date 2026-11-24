@@ -89,6 +89,16 @@ internal interface IGameRuntimeBattleSelectionPort
     IReadOnlyList<StringName> GetTargetUnitIds();
     void SetTargetUnitIds(IEnumerable<StringName> targetUnitIds);
     void SetBattleSelectedCoord(Vector2I coord);
+
+    BattleHuntCaptureQuote GetSelectedHuntCaptureQuote() => null;
+    void SetSelectedHuntCaptureQuote(BattleHuntCaptureQuote quote) { }
+    StringName GetHuntCaptureOwnerId() => new StringName("");
+    void SetHuntCaptureOwnerId(StringName ownerId) { }
+    StringName GetHuntCaptureSkillEntryId() => new StringName("");
+    void SetHuntCaptureSkillEntryId(StringName skillEntryId) { }
+    StringName GetHuntCaptureVariantId() => new StringName("");
+    void SetHuntCaptureVariantId(StringName variantId) { }
+    void ClearHuntCaptureSelection() { }
 }
 
 internal readonly struct BattleSelectionCommandResult

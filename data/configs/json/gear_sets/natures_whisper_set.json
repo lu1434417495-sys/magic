@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "natures_whisper_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "natures_whisper_set",
+      "display_name": "翠绿之环·万物回响",
+      "description": "十件世界唯一支援套装；主角最高单职业达到12级后可获取。",
+      "member_item_ids": [
+        "armor_natures_whisper_head",
+        "armor_natures_whisper_body",
+        "armor_natures_whisper_hands",
+        "armor_natures_whisper_feet",
+        "acc_natures_whisper_cloak",
+        "acc_natures_whisper_necklace",
+        "acc_natures_whisper_ring_1",
+        "acc_natures_whisper_ring_2",
+        "acc_natures_whisper_trinket",
+        "acc_natures_whisper_badge"
+      ],
+      "usage_anchor_item_id": "acc_natures_whisper_trinket",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "natures_2",
+          "required_piece_count": 2,
+          "display_name": "聆听万物",
+          "description": "意志+1。",
+          "granted_trait_ids": [
+            "gear_set.natures_whisper.2.bonus"
+          ],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "willpower",
+              "mode": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "threshold_id": "natures_5",
+          "required_piece_count": 5,
+          "display_name": "生息根脉",
+          "description": "移动容量+1；驻足每120 TU恢复2生命。",
+          "granted_trait_ids": [
+            "gear_set.natures_whisper.5.bonus"
+          ],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "move_point_capacity_bonus",
+              "mode": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "threshold_id": "natures_8",
+          "required_piece_count": 8,
+          "display_name": "翠绿仪式",
+          "description": "装备瓶子后可召唤一只根卫180 TU，与瓶子选项共享每日一次。",
+          "granted_trait_ids": [
+            "gear_set.natures_whisper.8.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_natures_whisper_trinket"
+          ]
+        },
+        {
+          "threshold_id": "natures_10",
+          "required_piece_count": 10,
+          "display_name": "万物回响",
+          "description": "仪式额外在施法地建立固定治疗阵地，持续180 TU。",
+          "granted_trait_ids": [
+            "gear_set.natures_whisper.10.bonus"
+          ]
+        }
+      ]
+    }
+  ]
+}

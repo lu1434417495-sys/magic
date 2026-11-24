@@ -1,11 +1,7 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using GArray = Godot.Collections.Array;
-using GDictArray = Godot.Collections.Array<Godot.Collections.Dictionary>;
 using GDictionary = Godot.Collections.Dictionary;
-using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
 
 internal sealed class NpcQuestOfferActionRequest
 {
@@ -23,7 +19,11 @@ internal sealed class NpcQuestOfferActionRequest
         request = new NpcQuestOfferActionRequest
         {
             QuestId = questId,
-            ConfirmAccept = GameRuntimeSettlementCommandHandler.ReadBool(payload, "confirm_accept", false),
+            ConfirmAccept = GameRuntimeSettlementCommandHandler.ReadBool(
+                payload,
+                "confirm_accept",
+                false
+            ),
         };
         return true;
     }
@@ -46,12 +46,24 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
     internal IReadOnlyDictionary<string, object> GetNpcQuestOfferWindowDataSnapshotPlain()
     {
         NpcQuestOfferWindowData data = GetActiveNpcQuestOfferContextTyped();
-        return data?.BuildSnapshotPlain() ?? GameRuntimeSettlementCommandHandler.EmptyPlainDictionary();
+        return data?.BuildSnapshotPlain()
+            ?? GameRuntimeSettlementCommandHandler.EmptyPlainDictionary();
     }
 
-    internal NpcQuestOfferWindowData GetActiveNpcQuestOfferContextTyped()
+    internal NpcQuestOfferWindowData GetActiveNpcQuestOfferContextTyped() =>
+        _owner.GetActiveNpcQuestOfferData();
+
+    internal RuntimeCommandResult CancelActiveConfirmation()
     {
-        return _owner.GetActiveNpcQuestOfferData();
+        NpcQuestOfferWindowData context = GetActiveNpcQuestOfferContextTyped();
+        if (context == null || _owner.GetActiveModalKind() != RuntimeModalKind.NpcQuestOffer)
+            return _owner.RuntimeCommandError("当前没有打开 NPC 委托面板。");
+
+        _clear_npc_quest_offer_confirmation_context();
+        _refresh_active_npc_quest_offer_context("");
+        const string message = "已取消委托接受确认。";
+        _owner.UpdateStatus(message);
+        return _owner.RuntimeCommandOk(message);
     }
 
     internal bool _try_open_npc_quest_offer(
@@ -64,32 +76,20 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
         result = new GDictionary();
         if (_is_npc_quest_offer_modal_submission(payload))
             return false;
-        string interactionScriptId = GameRuntimeSettlementCommandHandler.ReadString(payload, "interaction_script_id");
+        string interactionScriptId = GameRuntimeSettlementCommandHandler.ReadString(
+            payload,
+            "interaction_script_id"
+        );
         if (interactionScriptId == "")
             return false;
-        StringName worldGenerationId = _owner.GetWorldGenerationId();
-        StringName settlementTemplateId = _resolve_settlement_template_id(settlement_id);
 
-        var npcQuests = new List<QuestDefinition>();
-        foreach (QuestDefinition questDefinition in _owner.GetQuestDefsTyped().Values)
-        {
-            if (questDefinition.ProviderKind != "npc")
-                continue;
-            if (questDefinition.ProviderInteractionId != interactionScriptId)
-                continue;
-            if (!questDefinition.ListingChannels.Contains(GameRuntimeSettlementCommandHandler.NPC_OFFER_LISTING_CHANNEL))
-                continue;
-            if (
-                !QuestListingScopeRules.IsListed(
-                    questDefinition,
-                    worldGenerationId,
-                    settlementTemplateId
-                )
-            )
-                continue;
-            npcQuests.Add(questDefinition);
-        }
-
+        List<QuestDefinition> npcQuests = QuestBoardOfferService.CollectOrderedQuests(
+            _owner.GetQuestDefsTyped(),
+            QuestOfferChannelKind.NpcOffer,
+            interactionScriptId,
+            _owner.GetWorldGenerationId(),
+            _resolve_settlement_template_id(settlement_id)
+        );
         if (npcQuests.Count == 0)
             return false;
 
@@ -100,7 +100,8 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
             npcQuests
         );
         string npcName = GameRuntimeSettlementCommandHandler.ReadString(payload, "npc_name");
-        if (!string.IsNullOrEmpty(npcName)) windowData.NpcName = npcName;
+        if (!string.IsNullOrEmpty(npcName))
+            windowData.NpcName = npcName;
         _owner.SetActiveNpcQuestOfferContext(windowData);
         _owner.SetActiveModalKind(RuntimeModalKind.NpcQuestOffer);
         _owner.UpdateStatus($"正在与{windowData.NpcName}交谈。");
@@ -123,49 +124,64 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
             NpcName = _resolve_npc_display_name(npcInteractionId),
         };
 
+        PartyState partyState = _owner.GetPartyState();
+        QuestAcceptContext acceptContext = _owner._build_quest_accept_context();
+        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates =
+            _owner.GetEnemyTemplateDefinitionsTyped();
+        IReadOnlyDictionary<StringName, ItemDefinition> items = _owner._GetItemDefsTyped();
+        IReadOnlyDictionary<StringName, SkillDefinition> skills = _owner.GetSkillDefinitionsTyped();
+
         foreach (QuestDefinition questDefinition in npcQuests)
         {
-            ContractBoardQuestData questData = _contractBoardHandler._build_contract_board_quest_data(
-                questDefinition
+            QuestBoardOfferService.TryBuildQuestData(
+                questDefinition,
+                out ContractBoardQuestData questData
             );
-            string stateId = _contractBoardHandler._resolve_contract_board_quest_state_id(
+            string stateId = QuestBoardOfferService.ResolveQuestStateId(
+                partyState,
                 questDefinition.QuestId,
                 questDefinition.IsRepeatable,
                 questDefinition.CanRestartAfterFailure
             );
-            bool hasSubmitItemObjective = questData != null
-                && _contractBoardHandler._quest_has_submit_item_objective(questData.ObjectiveEntries);
-            bool isEnabled;
-            string disabledReason;
-            StringName lockReasonId;
-            if (stateId is "available" or "repeatable" or "restartable_failed")
-            {
-                QuestAcceptAvailabilityResult availability = _owner._quest_accept_evaluator.Evaluate(
+            bool hasSubmitItemObjective =
+                questData != null
+                && QuestBoardOfferService.HasSubmitItemObjective(questData.ObjectiveEntries);
+            QuestOfferEntryAvailability availability =
+                QuestBoardOfferService.EvaluateEntryAvailability(
                     questDefinition,
-                    _owner._build_quest_accept_context()
+                    QuestOfferChannelKind.NpcOffer,
+                    stateId,
+                    hasSubmitItemObjective,
+                    _owner._quest_accept_evaluator,
+                    acceptContext
                 );
-                isEnabled = availability.CanAccept;
-                disabledReason = availability.DisabledReason;
-                lockReasonId = availability.LockReasonId;
-            }
-            else if (stateId == "active")
-            {
-                isEnabled = hasSubmitItemObjective;
-                disabledReason = isEnabled ? "" : "任务目标尚未完成。";
-                lockReasonId = "";
-            }
-            else if (stateId == "claimable")
-            {
-                isEnabled = true;
-                disabledReason = "";
-                lockReasonId = "";
-            }
-            else
-            {
-                isEnabled = false;
-                disabledReason = "任务已完成。";
-                lockReasonId = "";
-            }
+
+            string summaryText =
+                questData != null
+                    ? QuestBoardOfferService.BuildObjectiveSummary(
+                        questData,
+                        partyState,
+                        stateId,
+                        enemyTemplates,
+                        items,
+                        _owner.GetItemDisplayName
+                    )
+                    : "";
+            string costLabel =
+                questData != null
+                    ? QuestBoardOfferService.BuildRewardLabel(
+                        questData.RewardEntries,
+                        partyState,
+                        items,
+                        skills,
+                        _owner.GetItemDisplayName
+                    )
+                    : "奖励：无";
+            string stateLabel =
+                !availability.IsEnabled && QuestBoardOfferService.IsAcceptState(stateId)
+                    ? "未解锁"
+                    : QuestBoardOfferService.BuildStateLabel(stateId);
+
             windowData.Entries.Add(
                 new NpcQuestOfferEntryData
                 {
@@ -173,23 +189,18 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
                     DisplayName = questDefinition.DisplayName,
                     Description = questDefinition.Description,
                     AcceptDialogueText = questDefinition.AcceptDialogueText,
-                    SummaryText = questData != null
-                        ? _contractBoardHandler._build_contract_board_objective_summary(questData)
-                        : "",
-                    CostLabel = questData != null
-                        ? _contractBoardHandler._build_contract_board_reward_label(questData.RewardEntries)
-                        : "奖励：无",
+                    SummaryText = summaryText,
+                    CostLabel = costLabel,
                     StateId = stateId,
-                    StateLabel = !isEnabled && (stateId is "available" or "repeatable" or "restartable_failed")
-                        ? "未解锁"
-                        : _contractBoardHandler._build_contract_board_state_label(stateId),
-                    ActionLabel = _build_npc_quest_action_label(
+                    StateLabel = stateLabel,
+                    ActionLabel = QuestBoardOfferService.BuildActionLabel(
+                        QuestOfferChannelKind.NpcOffer,
                         stateId,
                         hasSubmitItemObjective
                     ),
-                    IsEnabled = isEnabled,
-                    DisabledReason = disabledReason,
-                    LockReasonId = lockReasonId,
+                    IsEnabled = availability.IsEnabled,
+                    DisabledReason = availability.DisabledReason,
+                    LockReasonId = availability.LockReasonId.ToString(),
                     AcceptFeedbackSuccess = questDefinition.AcceptFeedbackSuccess,
                     AcceptFeedbackFailure = questDefinition.AcceptFeedbackFailure,
                     AcceptConfirmationText = questDefinition.AcceptConfirmationText,
@@ -197,28 +208,10 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
             );
         }
 
-        NpcQuestOfferEntryData defaultEntry = windowData.Entries.FirstOrDefault(entry => entry.StateId == "claimable")
-            ?? windowData.Entries.FirstOrDefault(entry => entry.IsEnabled)
-            ?? windowData.Entries.FirstOrDefault(entry => entry.StateId == "active")
-            ?? windowData.Entries.FirstOrDefault();
-        windowData.SelectedQuestId = defaultEntry?.QuestId ?? "";
+        windowData.SelectedQuestId = QuestBoardOfferService.ResolveDefaultSelectedNpcQuestId(
+            windowData.Entries
+        );
         return windowData;
-    }
-
-    private static string _build_npc_quest_action_label(
-        string state_id,
-        bool has_submit_item_objective
-    )
-    {
-        return state_id switch
-        {
-            "active" => has_submit_item_objective ? "提交物品" : "进行中",
-            "claimable" => "领取奖励",
-            "completed" => "已完成",
-            "failed" => "已失败",
-            "restartable_failed" => "重新接取",
-            _ => "接受委托",
-        };
     }
 
     private static string _resolve_npc_display_name(string npcInteractionId)
@@ -229,8 +222,8 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
     }
 
     internal bool _is_npc_quest_offer_modal_submission(GDictionary payload) =>
-        GameRuntimeSettlementCommandHandler.ReadString(payload, "submission_source") == "npc_quest_offer";
-
+        GameRuntimeSettlementCommandHandler.ReadString(payload, "submission_source")
+        == "npc_quest_offer";
 
     // Reached only through the settlement action pipeline, which has already matched the
     // open NPC offer modal (non-null context) to settlement_id and action_id.
@@ -241,24 +234,22 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
     )
     {
         if (!NpcQuestOfferActionRequest.TryParse(payload, out NpcQuestOfferActionRequest request))
-        {
             return _reject_npc_quest_offer_submission("NPC 委托提交缺少 quest_id。");
-        }
 
         NpcQuestOfferWindowData npcContext = GetActiveNpcQuestOfferContextTyped();
         StringName questId = request.QuestId;
         QuestDefinition questDefinition = _owner.GetQuestDefinition(questId);
         if (questDefinition == null || questDefinition.ProviderKind != "npc")
-        {
             return _reject_npc_quest_offer_submission("该任务不是 NPC 委托。");
-        }
 
         if (questDefinition.ProviderInteractionId != npcContext.NpcInteractionId)
-        {
             return _reject_npc_quest_offer_submission("该任务不属于当前 NPC。");
-        }
 
-        if (!questDefinition.ListingChannels.Contains(GameRuntimeSettlementCommandHandler.NPC_OFFER_LISTING_CHANNEL))
+        if (
+            !questDefinition.ListingChannels.Contains(
+                new StringName(GameRuntimeSettlementCommandHandler.NPC_OFFER_LISTING_CHANNEL)
+            )
+        )
         {
             return _reject_npc_quest_offer_submission("该任务未配置为 NPC 委托。");
         }
@@ -277,20 +268,25 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
         // Keep refresh and confirmation tied to that validated entry, not the opening default.
         npcContext.SelectedQuestId = questId.ToString();
         _owner.SetActiveNpcQuestOfferContext(npcContext);
-        if (!string.IsNullOrEmpty(npcContext.PendingConfirmationQuestId)
-            && npcContext.PendingConfirmationQuestId != questId.ToString())
+        if (
+            !string.IsNullOrEmpty(npcContext.PendingConfirmationQuestId)
+            && npcContext.PendingConfirmationQuestId != questId.ToString()
+        )
+        {
             _clear_npc_quest_offer_confirmation_context();
+        }
 
-        string stateId = _contractBoardHandler._resolve_contract_board_quest_state_id(
+        PartyState partyState = _owner.GetPartyState();
+        string stateId = QuestBoardOfferService.ResolveQuestStateId(
+            partyState,
             questDefinition.QuestId,
             questDefinition.IsRepeatable,
             questDefinition.CanRestartAfterFailure
         );
-        bool isAcceptAction =
-            stateId is "available" or "repeatable" or "restartable_failed";
-        bool isConfirmationSubmission = request.ConfirmAccept;
+        bool isAcceptState = QuestBoardOfferService.IsAcceptState(stateId);
         bool hasPendingConfirmation = npcContext.PendingConfirmationQuestId == questId.ToString();
-        if (isAcceptAction)
+
+        if (isAcceptState)
         {
             QuestAcceptAvailabilityResult availability = _owner._quest_accept_evaluator.Evaluate(
                 questDefinition,
@@ -304,86 +300,57 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
                         : $"不满足接取条件：{availability.DisabledReason}"
                 );
             }
-
-            if (!string.IsNullOrEmpty(questDefinition.AcceptConfirmationText))
-            {
-                if (!isConfirmationSubmission && !hasPendingConfirmation)
-                {
-                    _set_npc_quest_offer_confirmation_context(
-                        questId,
-                        questDefinition.AcceptConfirmationText
-                    );
-                    return _owner.CommandOk("请确认是否接受该委托。");
-                }
-
-                if (isConfirmationSubmission && !hasPendingConfirmation)
-                {
-                    return _reject_npc_quest_offer_entry("该委托需要先在面板中确认。");
-                }
-
-                if (!isConfirmationSubmission && hasPendingConfirmation)
-                {
-                    string pendingMessage = "请确认是否接受该委托。";
-                    _refresh_active_npc_quest_offer_context(pendingMessage);
-                    _owner.UpdateStatus(pendingMessage);
-                    return _owner.CommandOk(pendingMessage);
-                }
-            }
         }
 
+        QuestConfirmationGateResult confirmationGate =
+            QuestBoardOfferService.EvaluateConfirmationGate(
+                QuestOfferChannelKind.NpcOffer,
+                stateId,
+                questDefinition.AcceptConfirmationText,
+                request.ConfirmAccept,
+                hasPendingConfirmation
+            );
+        if (confirmationGate.Outcome == QuestConfirmationGateOutcome.RequestConfirmation)
+        {
+            _set_npc_quest_offer_confirmation_context(
+                questId,
+                questDefinition.AcceptConfirmationText
+            );
+            return _owner.CommandOk(confirmationGate.Message);
+        }
+        if (confirmationGate.Outcome == QuestConfirmationGateOutcome.RejectBypass)
+        {
+            return _reject_npc_quest_offer_entry(confirmationGate.Message);
+        }
+        if (confirmationGate.Outcome == QuestConfirmationGateOutcome.RemindConfirmation)
+        {
+            _refresh_active_npc_quest_offer_context(confirmationGate.Message);
+            _owner.UpdateStatus(confirmationGate.Message);
+            return _owner.CommandOk(confirmationGate.Message);
+        }
         if (hasPendingConfirmation)
             _clear_npc_quest_offer_confirmation_context();
 
-        // Active offers without an item to submit, completed and failed offers route to
-        // accept; the quest command handler owns their rejection text.
-        RuntimeCommandResult commandResult;
-        if (stateId == "claimable")
-        {
-            commandResult = _owner.CommandClaimQuestTyped(questId);
-        }
-        else if (stateId == "active")
-        {
-            ContractBoardQuestData questData = _contractBoardHandler._build_contract_board_quest_data(questDefinition);
-            StringName submitItemObjectiveId = questData == null
-                ? ""
-                : _contractBoardHandler._resolve_active_submit_item_objective_id(
-                    questId,
-                    questData.ObjectiveEntries
-                );
-            if (
-                questData != null
-                && (
-                    submitItemObjectiveId != ""
-                    || _contractBoardHandler._quest_has_submit_item_objective(questData.ObjectiveEntries)
-                )
-            )
-            {
-                commandResult = _owner.CommandSubmitQuestItemTyped(
-                    questId,
-                    submitItemObjectiveId
-                );
-            }
-            else
-            {
-                commandResult = _owner.CommandAcceptQuestTyped(
-                    questId,
-                    questDefinition.IsRepeatable
-                );
-            }
-        }
-        else
-        {
-            commandResult = _owner.CommandAcceptQuestTyped(
+        QuestBoardOfferService.TryBuildQuestData(
+            questDefinition,
+            out ContractBoardQuestData questData
+        );
+        QuestOfferActionExecutionResult execution =
+            QuestBoardOfferService.ExecutePrimaryQuestAction(
                 questId,
-                questDefinition.IsRepeatable
+                questDefinition,
+                questData?.ObjectiveEntries ?? questDefinition.Objectives,
+                partyState,
+                stateId,
+                _owner.CommandAcceptQuestTyped,
+                _owner.CommandClaimQuestTyped,
+                _owner.CommandSubmitQuestItemTyped
             );
-        }
+        RuntimeCommandResult commandResult = execution.CommandResult;
         if (!commandResult.Ok)
-        {
             return _reject_npc_quest_offer_entry(commandResult.Message);
-        }
 
-        string successFeedback = isAcceptAction
+        string successFeedback = isAcceptState
             ? !string.IsNullOrEmpty(questDefinition.AcceptFeedbackSuccess)
                 ? questDefinition.AcceptFeedbackSuccess
                 : $"已接受委托 {questDefinition.DisplayName}。"
@@ -419,28 +386,13 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
 
         string settlementId = context.SettlementId;
         string npcInteractionId = context.NpcInteractionId;
-        StringName worldGenerationId = _owner.GetWorldGenerationId();
-        StringName settlementTemplateId = _resolve_settlement_template_id(settlementId);
-        var npcQuests = new List<QuestDefinition>();
-        foreach (QuestDefinition questDefinition in _owner.GetQuestDefsTyped().Values)
-        {
-            if (questDefinition.ProviderKind != "npc")
-                continue;
-            if (questDefinition.ProviderInteractionId != npcInteractionId)
-                continue;
-            if (!questDefinition.ListingChannels.Contains(GameRuntimeSettlementCommandHandler.NPC_OFFER_LISTING_CHANNEL))
-                continue;
-            if (
-                !QuestListingScopeRules.IsListed(
-                    questDefinition,
-                    worldGenerationId,
-                    settlementTemplateId
-                )
-            )
-                continue;
-            npcQuests.Add(questDefinition);
-        }
-
+        List<QuestDefinition> npcQuests = QuestBoardOfferService.CollectOrderedQuests(
+            _owner.GetQuestDefsTyped(),
+            QuestOfferChannelKind.NpcOffer,
+            npcInteractionId,
+            _owner.GetWorldGenerationId(),
+            _resolve_settlement_template_id(settlementId)
+        );
         if (npcQuests.Count == 0)
             return;
 
@@ -452,8 +404,10 @@ internal sealed class GameRuntimeNpcQuestOfferCommandHandler
         );
         refreshed.FeedbackText = feedback_text;
         refreshed.NpcName = context.NpcName;
-        if (npcQuests.Exists(q => q.QuestId.ToString() == context.SelectedQuestId))
-            refreshed.SelectedQuestId = context.SelectedQuestId;
+        refreshed.SelectedQuestId = QuestBoardOfferService.ResolveDefaultSelectedNpcQuestId(
+            refreshed.Entries,
+            context.SelectedQuestId
+        );
         refreshed.PendingConfirmationQuestId = context.PendingConfirmationQuestId;
         refreshed.PendingConfirmationText = context.PendingConfirmationText;
         refreshed.PendingConfirmationSource = context.PendingConfirmationSource;

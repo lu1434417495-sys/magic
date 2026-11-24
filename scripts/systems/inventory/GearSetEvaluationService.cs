@@ -37,7 +37,11 @@ public sealed class GearSetThresholdStatus
         int requiredPieceCount,
         string displayName,
         string description,
-        bool isActive
+        bool isActive,
+        IReadOnlyList<StringName> mandatoryMemberItemIds = null,
+        IReadOnlyList<StringName> missingMandatoryMemberItemIds = null,
+        IReadOnlyList<string> mandatoryMemberDisplayNames = null,
+        IReadOnlyList<string> missingMandatoryMemberDisplayNames = null
     )
     {
         ThresholdId = thresholdId;
@@ -45,6 +49,10 @@ public sealed class GearSetThresholdStatus
         DisplayName = displayName ?? "";
         Description = description ?? "";
         IsActive = isActive;
+        MandatoryMemberItemIds = Freeze(mandatoryMemberItemIds);
+        MissingMandatoryMemberItemIds = Freeze(missingMandatoryMemberItemIds);
+        MandatoryMemberDisplayNames = Freeze(mandatoryMemberDisplayNames);
+        MissingMandatoryMemberDisplayNames = Freeze(missingMandatoryMemberDisplayNames);
     }
 
     public StringName ThresholdId { get; }
@@ -52,6 +60,21 @@ public sealed class GearSetThresholdStatus
     public string DisplayName { get; }
     public string Description { get; }
     public bool IsActive { get; }
+    public IReadOnlyList<StringName> MandatoryMemberItemIds { get; }
+    public IReadOnlyList<StringName> MissingMandatoryMemberItemIds { get; }
+    public IReadOnlyList<string> MandatoryMemberDisplayNames { get; }
+    public IReadOnlyList<string> MissingMandatoryMemberDisplayNames { get; }
+
+    private static IReadOnlyList<T> Freeze<T>(IReadOnlyList<T> values)
+    {
+        var copy = new List<T>();
+        if (values != null)
+        {
+            foreach (T value in values)
+                copy.Add(value);
+        }
+        return new ReadOnlyCollection<T>(copy);
+    }
 }
 
 public sealed class GearSetActivationSummary
@@ -191,11 +214,32 @@ public static class GearSetEvaluationService
                 ? configuredAnchor
                 : firstContributingEntry;
 
+            var contributingSet = new HashSet<StringName>(contributingItems);
             var thresholdStatuses = new List<GearSetThresholdStatus>();
             foreach (GearSetThresholdDefinition threshold in definition.Thresholds)
             {
                 if (threshold == null)
                     continue;
+                var mandatoryIds = new List<StringName>();
+                var missingMandatoryIds = new List<StringName>();
+                var mandatoryDisplayNames = new List<string>();
+                var missingMandatoryDisplayNames = new List<string>();
+                foreach (StringName requiredItemId in threshold.MandatoryMemberItemIds)
+                {
+                    if (requiredItemId == "")
+                        continue;
+                    string itemDisplayName = ResolveItemDisplayName(
+                        requiredItemId,
+                        itemDefinitions
+                    );
+                    mandatoryIds.Add(requiredItemId);
+                    mandatoryDisplayNames.Add(itemDisplayName);
+                    if (!contributingSet.Contains(requiredItemId))
+                    {
+                        missingMandatoryIds.Add(requiredItemId);
+                        missingMandatoryDisplayNames.Add(itemDisplayName);
+                    }
+                }
                 bool active = contributingItems.Count >= threshold.RequiredPieceCount
                     && ContainsAll(contributingItems, threshold.MandatoryMemberItemIds);
                 thresholdStatuses.Add(
@@ -204,7 +248,11 @@ public static class GearSetEvaluationService
                         threshold.RequiredPieceCount,
                         threshold.DisplayName,
                         threshold.Description,
-                        active
+                        active,
+                        mandatoryIds,
+                        missingMandatoryIds,
+                        mandatoryDisplayNames,
+                        missingMandatoryDisplayNames
                     )
                 );
                 if (!active)
@@ -255,19 +303,15 @@ public static class GearSetEvaluationService
         foreach (StringName entrySlotId in equipment.GetEntrySlotIdsTyped())
         {
             EquipmentEntryState entry = equipment.GetEntry(entrySlotId);
-            EquipmentInstanceState instance = entry?.GetEquipmentInstance();
             if (
                 entry == null
                 || entry.IsEmpty()
-                || instance == null
-                || instance.current_durability <= 0
                 || result.ContainsKey(entry.item_id)
                 || !itemDefinitions.TryGetValue(entry.item_id, out ItemDefinition itemDefinition)
-                || itemDefinition == null
-                || !itemDefinition.IsEquipment()
-                || !EquipmentRules.HasValidEquipmentPlacement(
+                || !EquipmentRules.IsActiveEquipmentEntry(
                     entrySlotId,
                     equipment,
+                    entry,
                     itemDefinition
                 )
             )
@@ -293,6 +337,24 @@ public static class GearSetEvaluationService
                 return false;
         }
         return true;
+    }
+
+    private static string ResolveItemDisplayName(
+        StringName itemId,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
+    )
+    {
+        if (
+            itemId != ""
+            && itemDefinitions != null
+            && itemDefinitions.TryGetValue(itemId, out ItemDefinition definition)
+            && definition != null
+            && !string.IsNullOrEmpty(definition.DisplayName)
+        )
+        {
+            return definition.DisplayName;
+        }
+        return itemId.ToString();
     }
 
     private static List<GearSetDefinition> SortedDefinitions(

@@ -9,7 +9,7 @@ internal sealed class EquipmentMindReadProfileJsonDto
 {
     [JsonPropertyName("activation_skill_id"), JsonRequired] public string ActivationSkillId { get; init; } = "";
     [JsonPropertyName("save_dc_source_ability"), JsonRequired] public string SaveDcSourceAbility { get; init; } = "";
-    [JsonPropertyName("save_dc_bonus"), JsonRequired] public int SaveDcBonus { get; init; }
+    [JsonPropertyName("save_dc_bonus")] public int SaveDcBonus { get; init; }
     [JsonPropertyName("range"), JsonRequired] public int Range { get; init; }
 }
 internal sealed class EquipmentMindReadProfileImportModel

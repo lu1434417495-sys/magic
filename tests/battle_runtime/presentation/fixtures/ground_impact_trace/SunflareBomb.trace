@@ -15,11 +15,11 @@ caption 111 SunflareBombResultpreview_target_3 "−30" Details="火焰 · 灼烧
 stage 118 Recovery
 stage 217 None
 end 217 finished=True
-hash tokens cddcd545 1c5c2349 c668c2fd 5fe3a07f f7a61b6c 88b36ef6 88b36ef6 1b9f9bc4
+hash tokens c0ad447f f3344454 10c3f21a df4c2924 9c9e7928 29239595 29239595 970aabd8
 hash effects 6ba2b159 5df06c37 c7450c84 8f88547a 0da5dd0b f2c3b666 adf28a2d bdd7beb4
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c769b129 71041979 8fa5a400 60f2a659 78ca9848
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 225e57e7 73814b78 a0ad5ced 7dd220f3 2129fa92
 hash camera bfefe986 bfefe986 bfefe986 7437ec7b 8e46d0c2 bfefe986 bfefe986 aa6dd7fa
-final 47568d13
+final 51ecfa39
 case save
 player BattleSunflareBombPresentationPlayer ContactTime=0.9200 DurationSeconds=1.8000
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 111 SunflareBombResultpreview_target_3 "−15" Details="火焰 · 豁免
 stage 118 Recovery
 stage 217 None
 end 217 finished=True
-hash tokens cddcd545 1c5c2349 c668c2fd 70303e8a c496b12a 771b70cd 771b70cd 39ee8637
+hash tokens c0ad447f f3344454 10c3f21a e79d3173 72afbee7 63497bc5 63497bc5 b61b8b94
 hash effects 6ba2b159 5df06c37 c7450c84 8f88547a 0da5dd0b f2c3b666 adf28a2d bdd7beb4
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 dea91d48 dd8c14b0 db305724 02d700b4 4984ce44
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 26a55d1a 140f3dc2 93466d15 40bb3942 35218573
 hash camera bfefe986 bfefe986 bfefe986 7437ec7b 8e46d0c2 bfefe986 bfefe986 aa6dd7fa
-final 085dd146
+final 95738239
 case shield
 player BattleSunflareBombPresentationPlayer ContactTime=0.9200 DurationSeconds=1.8000
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 111 SunflareBombResultpreview_target_3 "护盾 −30" Details="火焰 ·
 stage 118 Recovery
 stage 217 None
 end 217 finished=True
-hash tokens cddcd545 1c5c2349 c668c2fd b7cc918f 5a296db2 982ef428 982ef428 1df39fe1
+hash tokens 94e40814 5684fe74 f029a78a 1096f48b 29073271 4dfeeeba 4dfeeeba 9cb83e65
 hash effects 6ba2b159 5df06c37 c7450c84 8f88547a 0da5dd0b f2c3b666 adf28a2d bdd7beb4
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 6feb811b b78609f2 b6716a86 edbd3a61 c795969c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e95f9422 bbdd2f49 8faec78b ed86d26d b1f13786
 hash camera bfefe986 bfefe986 bfefe986 7437ec7b 8e46d0c2 bfefe986 bfefe986 aa6dd7fa
-final e9bfc009
+final d74e1c87
 case kill
 player BattleSunflareBombPresentationPlayer ContactTime=0.9200 DurationSeconds=1.8000
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 111 SunflareBombResultpreview_target_3 "−18" Details="火焰"
 stage 118 Recovery
 stage 217 None
 end 217 finished=True
-hash tokens a9ac3636 d78125fb 84f9fcea dceb8650 587893b7 62079674 963535d6 7fff2a98
+hash tokens 3f990526 0d90860f 9f535026 15693211 4f16af8d 817bcc31 74f8b63d 358eac7b
 hash effects 6ba2b159 5df06c37 c7450c84 8f88547a 0da5dd0b f2c3b666 adf28a2d bdd7beb4
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f301670b ff28316b 9e89fda0 2ff1274d c1d11f11
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 100aacc0 722c2e38 115801e1 f87955c6 5f49bfab
 hash camera bfefe986 bfefe986 bfefe986 7437ec7b 8e46d0c2 bfefe986 bfefe986 aa6dd7fa
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleSunflareBombPresentationPlayer ContactTime=0.9200 DurationSeconds=1.8000
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 111 SunflareBombBarrierpreview_barrier "阻断"
 stage 118 Recovery
 stage 217 None
 end 217 finished=True
-hash tokens cddcd545 1c5c2349 c668c2fd 81c9dbb6 a964bae4 982ef428 982ef428 1df39fe1
+hash tokens c0ad447f f3344454 10c3f21a e310702a 912e0880 bfe46bf6 bfe46bf6 ef466497
 hash effects e7f3735c 390cd350 5826172c 0ceee7bd 8c832269 767b305d 5fad0c14 19ce9736
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c9f700ce 4b6ab79b cb187821 1f6b62e3 eedab311
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ea767621 8fa74330 58f08735 e8f42e47 ed7620c3
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleSunflareBombPresentationPlayer ContactTime=0.9200 DurationSeconds=0.7200
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 58 SunflareBomb Fizzle -7.000 0.780
 stage 58 Strike
 stage 87 None
 end 87 finished=True
-hash tokens cddcd545 1c5c2349 aefdc2ab
+hash tokens c0ad447f f3344454 7aba589c
 hash effects bd0ce0ef 1ef9edba bf04af4a
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986
-final e9bfc009
+final 036051f8
 case north_height
 player BattleSunflareBombPresentationPlayer ContactTime=0.9200 DurationSeconds=1.8000
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 111 SunflareBombResultpreview_target_1 "−30" Details="火焰 · 灼烧
 stage 118 Recovery
 stage 217 None
 end 217 finished=True
-hash tokens b97c67d2 ea93314a a371b72b b6f0f93b 80ec0d54 86c5a08f 86c5a08f bcb3b879
+hash tokens 698f20f5 2a3044d9 b4271a22 007e6971 f4ea176e f1495e3d f1495e3d 5b9990f8
 hash effects b3b64616 8be358ac b25b23ad 99dc5075 270f0bc9 737f53ef 0ec03b76 b649f463
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 28e6fbc0 298e4aa5 8190b997 3f25da7a fde6d8f7
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ecafa108 18e1dc21 e5c13a11 0bd89656 84af3c53
 hash camera bfefe986 bfefe986 bfefe986 7437ec7b 8e46d0c2 bfefe986 bfefe986 aa6dd7fa
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleSunflareBombPresentationPlayer ContactTime=0.9200 DurationSeconds=1.8000
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 111 SunflareBombResultpreview_target_3 "−30" Details="火焰 · 灼烧
 stage 118 Recovery
 stage 217 None
 end 217 finished=True
-hash tokens 2ecabc32 f521ebf3 5e35783a 98a69277 e886fa78 2ef8a636 66d310a6 346b717e
+hash tokens fe759494 09b24c2b 3539a5e8 b5fe6b96 3ef16394 a013b735 a10423ad bb0cb44b
 hash effects 9c568b0d 69e12352 b14aa85a 55f3bef6 5e8d8a0c b6800a9a a6ffd2a6 a11f7b94
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c769b129 71041979 8fa5a400 60f2a659 78ca9848
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 225e57e7 73814b78 a0ad5ced 7dd220f3 2129fa92
 hash camera bfefe986 bfefe986 bfefe986 7437ec7b 8e46d0c2 bfefe986 bfefe986 aa6dd7fa
-final 868f243f
+final 1bd97cc4

@@ -27,6 +27,8 @@ public sealed partial class GameRuntimeFacade
         _active_battle_encounter_id = encounter_anchor.entity_id;
         _active_battle_encounter_name = encounter_anchor.display_name;
         _last_battle_loot_snapshot.Clear();
+        _last_battle_report_summary = BattleReportSummary.Empty;
+        _active_battle_retreat_requested = false;
         _pending_battle_start_prompt.Clear();
         _pending_battle_generation_request.Clear();
         _pending_promotion_prompt = GameRuntimePromotionPromptContext.Empty;
@@ -134,15 +136,25 @@ public sealed partial class GameRuntimeFacade
     {
         if (!IsBattleActive() || _battle_state == null)
             return;
+        string encounterName = string.IsNullOrWhiteSpace(_active_battle_encounter_name)
+            ? ""
+            : _active_battle_encounter_name.Trim();
+        string title = string.IsNullOrEmpty(encounterName)
+            ? "准备进入战斗"
+            : $"准备迎战 · {encounterName}";
+        string briefing = BuildBattleStartBriefingText(_battle_state);
         ReplacePlainPayload(
             _pending_battle_start_prompt,
             new GDictionary
             {
-                ["title"] = "开始战斗",
-                ["description"] = "是否开始战斗？确认后 TU 将按整数 tick 推进。",
+                ["title"] = title,
+                ["briefing"] = briefing,
+                ["description"] = "战场已就绪。确认后将解除时间轴冻结，按行动时间（TU）推进战斗。",
                 ["confirm_text"] = "开始战斗",
+                ["shortcut_hint"] = "按 Enter 或 Space 开始战斗",
                 ["cancel_visible"] = false,
                 ["dismiss_on_shade"] = false,
+                ["accept_input_enabled"] = true,
             },
             "GameRuntimeFacade.pending_battle_start_prompt"
         );
@@ -162,6 +174,151 @@ public sealed partial class GameRuntimeFacade
             "战斗地图已载入，请确认开始战斗。",
             Json.Stringify(new GDictionary { ["runtime"] = _build_runtime_log_state() })
         );
+    }
+
+    private string BuildBattleStartBriefingText(BattleState battleState)
+    {
+        if (battleState == null)
+            return "";
+        var lines = new List<string>();
+
+        BattleHudObjectiveProgressSnapshot objective = new(
+            BattleObjectiveProgressSnapshot.Capture(battleState)
+        );
+        if (objective.IsValid && !string.IsNullOrWhiteSpace(objective.Title))
+        {
+            string objectiveLine = string.IsNullOrWhiteSpace(objective.ProgressText)
+                ? $"胜利目标：{objective.Title}"
+                : $"胜利目标：{objective.Title}（{objective.ProgressText}）";
+            lines.Add(objectiveLine);
+        }
+
+        int aliveEnemyCount = 0;
+        var enemyCountsByName = new Dictionary<string, int>(StringComparer.Ordinal);
+        var enemyNameOrder = new List<string>();
+        foreach (StringName enemyUnitId in battleState.GetEnemyUnitIdsTyped())
+        {
+            BattleUnitState unit = battleState.GetUnit(enemyUnitId);
+            if (unit == null || !unit.IsAlive())
+                continue;
+            aliveEnemyCount++;
+            string unitName = string.IsNullOrWhiteSpace(unit.display_name)
+                ? enemyUnitId.ToString()
+                : unit.display_name.Trim();
+            if (!enemyCountsByName.ContainsKey(unitName))
+            {
+                enemyCountsByName[unitName] = 0;
+                enemyNameOrder.Add(unitName);
+            }
+            enemyCountsByName[unitName]++;
+        }
+
+        int aliveAllyCount = 0;
+        foreach (StringName allyUnitId in battleState.GetAllyUnitIdsTyped())
+        {
+            if (battleState.GetUnit(allyUnitId)?.IsAlive() == true)
+                aliveAllyCount++;
+        }
+
+        if (aliveEnemyCount > 0)
+        {
+            var compositionParts = new List<string>();
+            int shownLimit = Math.Min(enemyNameOrder.Count, 4);
+            for (int index = 0; index < shownLimit; index++)
+            {
+                string name = enemyNameOrder[index];
+                int count = enemyCountsByName[name];
+                compositionParts.Add(count > 1 ? $"{name} ×{count}" : name);
+            }
+            if (enemyNameOrder.Count > shownLimit)
+                compositionParts.Add($"等 {enemyNameOrder.Count} 类单位");
+            string allySegment = aliveAllyCount > 0 ? $"  ·  我方出战 {aliveAllyCount} 人" : "";
+            lines.Add($"敌军编制：{aliveEnemyCount} 名（{string.Join("、", compositionParts)}）{allySegment}");
+        }
+        else if (aliveAllyCount > 0)
+        {
+            lines.Add($"参战部队：我方出战 {aliveAllyCount} 人");
+        }
+
+        string terrainName = FormatBattleTerrainProfileLabel(battleState.terrain_profile_id);
+        string mapSizeNote =
+            battleState.map_size.X > 0 && battleState.map_size.Y > 0
+                ? $"（{battleState.map_size.X}×{battleState.map_size.Y}）"
+                : "";
+        string envText = FormatBattleEnvironmentSummary(battleState);
+        string terrainLine = string.IsNullOrEmpty(envText)
+            ? $"地形环境：{terrainName}{mapSizeNote}"
+            : $"地形环境：{terrainName}{mapSizeNote}  ·  {envText}";
+        lines.Add(terrainLine);
+
+        return string.Join("\n", lines);
+    }
+
+    private static string FormatBattleTerrainProfileLabel(StringName terrainProfileId)
+    {
+        string raw = (terrainProfileId.ToString() ?? "").Trim().ToLowerInvariant();
+        return raw switch
+        {
+            "" or "default" => "荒野战场",
+            "canyon" => "峡谷高地",
+            "narrow_assault" => "狭道突击",
+            "holdout_push" => "据守阵地",
+            _ => terrainProfileId.ToString(),
+        };
+    }
+
+    private string FormatBattleEnvironmentSummary(BattleState battleState)
+    {
+        IReadOnlyList<StringName> tags =
+            battleState?.GetEnvironmentSnapshot()?.GlobalEnvironmentTags
+            ?? Array.Empty<StringName>();
+        var labels = new List<string>();
+        bool hasNight = false;
+        bool hasDawn = false;
+        bool hasStorm = false;
+        bool hasRain = false;
+        bool hasClear = false;
+        foreach (StringName rawTag in tags)
+        {
+            string tag = (rawTag.ToString() ?? "").Trim().ToLowerInvariant();
+            switch (tag)
+            {
+                case "night":
+                    hasNight = true;
+                    break;
+                case "dawn":
+                    hasDawn = true;
+                    break;
+                case "storm":
+                case "thunderstorm":
+                    hasStorm = true;
+                    break;
+                case "rain":
+                    hasRain = true;
+                    break;
+                case "clear":
+                    hasClear = true;
+                    break;
+            }
+        }
+        if (hasNight)
+            labels.Add("夜晚");
+        else if (hasDawn)
+            labels.Add("黎明");
+        if (hasStorm)
+            labels.Add("雷暴");
+        else if (hasRain)
+            labels.Add("降雨");
+        else if (hasClear)
+            labels.Add("晴朗");
+
+        if (labels.Count == 0)
+        {
+            WorldWeatherSnapshot weather = GetCurrentWorldWeather();
+            if (weather != null && !string.IsNullOrWhiteSpace(weather.DisplayName))
+                labels.Add(weather.AllowsNaturalWeather ? weather.DisplayName : $"{weather.DisplayName}（室内/地下）");
+        }
+        return string.Join(" · ", labels);
     }
 
     private PendingBattleStartAttemptKind _try_complete_pending_battle_start()
@@ -242,6 +399,27 @@ public sealed partial class GameRuntimeFacade
             : encounter_anchor.display_name;
     }
 
+    internal RuntimeCommandResult CommandBattleRetreatTyped() =>
+        ExecuteLoggedCommandTyped(
+            "battle.retreat",
+            "battle",
+            new GDictionary(),
+            () =>
+            {
+                _active_battle_retreat_requested = true;
+                try
+                {
+                    return _battle_session_facade != null
+                        ? _battle_session_facade.CommandBattleRetreatTyped()
+                        : BuildCommandErrorResult("运行时尚未初始化。");
+                }
+                finally
+                {
+                    _active_battle_retreat_requested = false;
+                }
+            }
+        );
+
     internal bool FinalizeBattleResolution(BattleResolutionResult battle_resolution_result)
     {
         if (
@@ -259,6 +437,14 @@ public sealed partial class GameRuntimeFacade
         string battleName = string.IsNullOrEmpty(_active_battle_encounter_name)
             ? "遭遇"
             : _active_battle_encounter_name;
+        bool isRetreat = _active_battle_retreat_requested;
+        BattleReportSummary battleReportSummary = BattleReportSummary.Build(
+            _battle_state,
+            battle_resolution_result,
+            _battle_runtime.GetBattleMetricsTyped(),
+            isRetreat: isRetreat,
+            battleName: battleName
+        );
         string winnerFactionId = battle_resolution_result.winner_faction_id.ToString();
         var battleSummary = _build_battle_log_state();
         RuntimeTransaction rollbackTransaction = new RuntimeTransaction()
@@ -536,6 +722,8 @@ public sealed partial class GameRuntimeFacade
         }
 
         ClearResolvedBattleRuntimeContext();
+        _last_battle_report_summary = battleReportSummary;
+        _active_battle_retreat_requested = false;
         if (mainCharacterDead)
         {
             _last_battle_loot_snapshot.Clear();
@@ -591,12 +779,14 @@ public sealed partial class GameRuntimeFacade
             && worldPersistError == (int)Error.Ok
             && flushError == (int)Error.Ok;
         UpdateStatusInternal(
-            BuildBattleResolutionStatusMessageTyped(
-                battleName,
-                winnerFactionId,
-                lootCommitResult,
-                persistedOk
-            )
+            isRetreat && persistedOk
+                ? $"已从 {battleName} 中撤退。"
+                : BuildBattleResolutionStatusMessageTyped(
+                    battleName,
+                    winnerFactionId,
+                    lootCommitResult,
+                    persistedOk
+                )
         );
         _log_runtime_event(
             persistedOk ? GameLogLevel.Info : GameLogLevel.Warning,

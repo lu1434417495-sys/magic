@@ -22,10 +22,12 @@ internal static class BattleStatusApplicationRules
         StringName statusId = statusIdOverride == default || statusIdOverride == ""
             ? effect.StatusId
             : statusIdOverride;
+        if (BattleEquipmentDefenseRules.StatusImmune(target, statusId)) return true;
         if (statusId == new StringName("prone") && BattleEquipmentDefenseRules.ProneImmune(target)) return true;
         StringName semanticTag = BattleStatusSemanticTable.GetApplicationImmunityTag(statusId);
         return semanticTag != "" && BattleSaveResolver.IsImmune(target, semanticTag);
     }
+
 
     internal static bool CanApply(
         BattleUnitState target,

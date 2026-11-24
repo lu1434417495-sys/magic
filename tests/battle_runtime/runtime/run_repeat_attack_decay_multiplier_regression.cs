@@ -93,7 +93,7 @@ public partial class run_repeat_attack_decay_multiplier_regression : LifecycleTe
             new FixedHitResolver(10)
         );
         var resolver = new BattleRepeatAttackResolver();
-        resolver.Setup(fixture.Runtime);
+        resolver.Setup(fixture.Runtime._moduleBorrowers.RepeatAttackBridge);
         try
         {
             int hpBefore = target.GetCurrentHp();

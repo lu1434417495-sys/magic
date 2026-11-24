@@ -15,11 +15,11 @@ caption 66 FireballDamage_preview_target_2 "−30" Details="火焰 · 灼烧"
 stage 89 Recovery
 stage 154 None
 end 154 finished=True
-hash tokens d2831f73 de8de063 b5b57e7a 146fa2d1 c6b2f38a 2b8bbe66
+hash tokens dba1c2c5 4bee9fbf b885d0c4 f2d53a0b 7fcd0e6d 31cc67a9
 hash effects 5b1e3028 6caf4295 cca68a59 a449e99e 0663a0e3 6d9dc6ac
-hash captions 4fd0bfc1 4fd0bfc1 8f9fbc98 33cecf1a 9e46c9c5 dd6f2e9e
+hash captions 4fd0bfc1 4fd0bfc1 a2c5e6c8 cffc2640 d5f29e6d 7c391d0a
 hash camera bfefe986 bfefe986 e52fb41d bfefe986 bfefe986 69bf386d
-final 10bb360b
+final 83f2cf63
 case save
 player BattleFireballPresentationPlayer ContactTime=0.5297 DurationSeconds=1.2797
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 66 FireballDamage_preview_target_2 "−15" Details="火焰 · 减伤"
 stage 89 Recovery
 stage 154 None
 end 154 finished=True
-hash tokens d2831f73 de8de063 35ba106d 592ba6b4 91539dd1 fc6c1fb6
+hash tokens dba1c2c5 4bee9fbf e6cf4d97 95ec2c6f 0682828c e5bdd071
 hash effects 5b1e3028 6caf4295 440819fd e3a45063 02f2460c 6d9dc6ac
-hash captions 4fd0bfc1 4fd0bfc1 eb04fe9a 719d191c 015a7b7a 43f6a063
+hash captions 4fd0bfc1 4fd0bfc1 32c2d994 1f2d7d81 b1096cc0 fda53d53
 hash camera bfefe986 bfefe986 e52fb41d bfefe986 bfefe986 69bf386d
-final 8a680f80
+final 150c67a6
 case shield
 player BattleFireballPresentationPlayer ContactTime=0.5297 DurationSeconds=1.2797
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 66 FireballDamage_preview_target_2 "护盾 −30" Details="火焰"
 stage 89 Recovery
 stage 154 None
 end 154 finished=True
-hash tokens d2831f73 de8de063 48cecf34 5f358a4d cf1106b9 2fc15697
+hash tokens 9076480c cd647a92 66f149e6 b6b08c18 d52ebdd8 a669775b
 hash effects 5b1e3028 6caf4295 088d29ff 351c7879 02f2460c 6d9dc6ac
-hash captions 4fd0bfc1 4fd0bfc1 29468a03 a8398494 e4522267 a3902b2a
+hash captions 4fd0bfc1 4fd0bfc1 eb6199d1 530313f1 00dee8a1 8f32e395
 hash camera bfefe986 bfefe986 e52fb41d bfefe986 bfefe986 69bf386d
-final a723105e
+final c8049019
 case kill
 player BattleFireballPresentationPlayer ContactTime=0.5297 DurationSeconds=1.2797
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 66 FireballDamage_preview_target_2 "−18" Details="火焰"
 stage 89 Recovery
 stage 154 None
 end 154 finished=True
-hash tokens aeff0b6a 4c07cd08 c62f58d3 6bcc7570 95152f9f de39a911
+hash tokens ae1a64b3 68f81e06 388d82a6 d062ff6b 7963ccce c9754c78
 hash effects 5b1e3028 6caf4295 440819fd e3a45063 02f2460c 6d9dc6ac
-hash captions 4fd0bfc1 4fd0bfc1 ecabaf2d 241abec5 058265de c5c33238
+hash captions 4fd0bfc1 4fd0bfc1 9aa45968 dc03b7ca 14092ace 272bd5cf
 hash camera bfefe986 bfefe986 e52fb41d bfefe986 bfefe986 69bf386d
-final af9d82ce
+final e57471b3
 case blocked
 player BattleFireballPresentationPlayer ContactTime=0.5139 DurationSeconds=1.2139
 stage 0 Anticipation
@@ -96,11 +96,11 @@ impact 62
 stage 81 Recovery
 stage 146 None
 end 146 finished=True
-hash tokens d2831f73 de8de063 cf1106b9 cf1106b9 11efb34e
+hash tokens dba1c2c5 4bee9fbf 02f6f0fd 02f6f0fd aa78b461
 hash effects 5b1e3028 65f0dc35 7358e172 49d645c1 850132c7
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 8e874a4d
-final a723105e
+final 8aa1de56
 case fizzle
 player BattleFireballPresentationPlayer ContactTime=0.5297 DurationSeconds=0.4200
 stage 0 Anticipation
@@ -108,11 +108,11 @@ sound 0 Fireball Charge -14.000 1.000
 sound 32 Fireball Fizzle -14.000 1.000
 stage 51 None
 end 51 finished=True
-hash tokens 85848804 6d4eba24
+hash tokens dad7f9ed c4f6caf6
 hash effects 5b543bb4 96e371e3
 hash captions 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 93920784
-final a723105e
+final 8aa1de56
 case north_height
 player BattleFireballPresentationPlayer ContactTime=0.5000 DurationSeconds=1.2500
 stage 0 Anticipation
@@ -129,11 +129,11 @@ caption 60 FireballDamage_preview_target_2 "−30" Details="火焰 · 灼烧"
 stage 86 Recovery
 stage 151 None
 end 151 finished=True
-hash tokens e0e07593 4b53c439 21305cca c0647738 7ab47df8 d0cdf93a
+hash tokens 4cdcd3eb fe082d0d 388ef8b8 04282579 b6e3941e f59d2805
 hash effects f39aea9d e41f6db8 ef68467b 0fbcc7fe e8a65709 9111c947
-hash captions 4fd0bfc1 4fd0bfc1 0bec62c8 4a0c701c 99d5f008 4fd0bfc1
+hash captions 4fd0bfc1 4fd0bfc1 60b29db1 8d69b64b 12ca02dc 4fd0bfc1
 hash camera bfefe986 bfefe986 229004bf bfefe986 bfefe986 6f565b1f
-final 183fd588
+final 9a4ebd45
 case artless_caster
 player BattleFireballPresentationPlayer ContactTime=0.5292 DurationSeconds=1.2792
 stage 0 Anticipation
@@ -150,8 +150,8 @@ caption 66 FireballDamage_preview_target_2 "−30" Details="火焰 · 灼烧"
 stage 89 Recovery
 stage 154 None
 end 154 finished=True
-hash tokens e712cbc3 c805a483 012344ca d899cb21 0b68348b d88afd1c
+hash tokens 6c471075 46b3db10 e7dc433d e3157536 51e669ab c31835be
 hash effects 2a279199 b0042b79 d5e44009 b422e40a b74df794 9d1da289
-hash captions 4fd0bfc1 4fd0bfc1 88d94219 4dc7d699 57bfa8de 98ec27c6
+hash captions 4fd0bfc1 4fd0bfc1 0d5fdad9 4fec6c80 72a99cac af1dd713
 hash camera bfefe986 bfefe986 14837b47 bfefe986 bfefe986 69bf386d
-final c65774f7
+final a6db8385

@@ -208,19 +208,6 @@ public sealed class EquipmentAbilityContentPackDefinition
 
 public sealed record EquipmentAbilityBindingDefinition
 {
-    public IReadOnlyList<EquipmentHuntProfileDefinition> HuntProfiles { get; init; } = Array.Empty<EquipmentHuntProfileDefinition>();
-    public IReadOnlyList<EquipmentIlluminationAuraDefinition> IlluminationAuras { get; init; } = Array.Empty<EquipmentIlluminationAuraDefinition>();
-    public IReadOnlySet<StringName> ExcludedEffectiveTraitIds { get; init; } =
-        EquipmentAbilityReadOnlySet<StringName>.Empty;
-    public IReadOnlyList<EquipmentRetaliationDefinition> Retaliations { get; init; } = Array.Empty<EquipmentRetaliationDefinition>();
-    public IReadOnlyList<EquipmentAttackAttemptRetaliationDefinition> AttackAttemptRetaliations { get; init; } = Array.Empty<EquipmentAttackAttemptRetaliationDefinition>();
-    public IReadOnlyList<EquipmentImmunityRecoveryDefinition> ImmunityRecoveries { get; init; } = Array.Empty<EquipmentImmunityRecoveryDefinition>();
-    public IReadOnlyList<EquipmentMovingAreaDefinition> MovingAreas { get; init; } = Array.Empty<EquipmentMovingAreaDefinition>();
-    public IReadOnlyList<EquipmentSpatialProfileDefinition> SpatialProfiles { get; init; } = Array.Empty<EquipmentSpatialProfileDefinition>();
-    public IReadOnlyList<EquipmentGrantedResourceRecoveryDefinition> GrantedResourceRecoveries { get; init; } = Array.Empty<EquipmentGrantedResourceRecoveryDefinition>();
-    public IReadOnlyList<EquipmentTemporarySkillProfileDefinition> TemporarySkillProfiles { get; init; } = Array.Empty<EquipmentTemporarySkillProfileDefinition>();
-    public IReadOnlyList<EquipmentMindReadProfileDefinition> MindReadProfiles { get; init; } = Array.Empty<EquipmentMindReadProfileDefinition>();
-    public IReadOnlyList<EquipmentSpellAbsorptionProfileDefinition> SpellAbsorptionProfiles { get; init; } = Array.Empty<EquipmentSpellAbsorptionProfileDefinition>();
     public StringName BindingId { get; init; } = "";
     public StringName TraitId { get; init; } = "";
     public EquipmentAbilityBindingOverrideMode OverrideMode { get; init; }
@@ -231,57 +218,29 @@ public sealed record EquipmentAbilityBindingDefinition
         EquipmentAbilityReadOnlySet<StringName>.Empty;
     public IReadOnlySet<StringName> RequiredEffectiveTraitIds { get; init; } =
         EquipmentAbilityReadOnlySet<StringName>.Empty;
+    public IReadOnlySet<StringName> ExcludedEffectiveTraitIds { get; init; } =
+        EquipmentAbilityReadOnlySet<StringName>.Empty;
     public IReadOnlySet<StringName> RequiredItemTags { get; init; } =
         EquipmentAbilityReadOnlySet<StringName>.Empty;
     public IReadOnlySet<StringName> SupportedEquipmentTypeIds { get; init; } =
         EquipmentAbilityReadOnlySet<StringName>.Empty;
     public StringName ActivationStatusId { get; init; } = "";
     public int ChargeRangeBonus { get; init; }
-    public IReadOnlyList<EquipmentChargeProfileDefinition> ChargeProfiles { get; init; } = Array.Empty<EquipmentChargeProfileDefinition>();
-    public IReadOnlyList<EquipmentBattleResourceProfileDefinition> BattleResourceProfiles { get; init; } = Array.Empty<EquipmentBattleResourceProfileDefinition>();
-    public IReadOnlyList<EquipmentNormalWeaponHitBonusDefinition> NormalWeaponHitBonuses { get; init; } = Array.Empty<EquipmentNormalWeaponHitBonusDefinition>();
-    public IReadOnlyList<EquipmentMeleeBurstDefinition> MeleeBursts { get; init; } = Array.Empty<EquipmentMeleeBurstDefinition>();
-    public IReadOnlyList<EquipmentDamageResonanceDefinition> DamageResonances { get; init; } = Array.Empty<EquipmentDamageResonanceDefinition>();
-    public IReadOnlyList<EquipmentTemporalProfileDefinition> TemporalProfiles { get; init; } = Array.Empty<EquipmentTemporalProfileDefinition>();
-    public IReadOnlyList<EquipmentPredeterminedRollProfileDefinition> PredeterminedRollProfiles { get; init; } =
-        Array.Empty<EquipmentPredeterminedRollProfileDefinition>();
-    public IReadOnlyList<EquipmentStealthProfileDefinition> StealthProfiles { get; init; } = Array.Empty<EquipmentStealthProfileDefinition>();
-    public IReadOnlyList<EquipmentExplorationModifierDefinition> ExplorationModifiers { get; init; } = Array.Empty<EquipmentExplorationModifierDefinition>();
-    public IReadOnlyList<EquipmentSaveModifierDefinition> SaveModifiers { get; init; } = Array.Empty<EquipmentSaveModifierDefinition>();
-    public IReadOnlyList<EquipmentCheckAuraDefinition> CheckAuras { get; init; } = Array.Empty<EquipmentCheckAuraDefinition>();
-    public IReadOnlyList<EquipmentTemporaryHitPointDefinition> TemporaryHitPoints { get; init; } = Array.Empty<EquipmentTemporaryHitPointDefinition>();
-    public IReadOnlyList<EquipmentDefenseProfileDefinition> DefenseProfiles { get; init; } = Array.Empty<EquipmentDefenseProfileDefinition>();
+    public IReadOnlySet<StringName> IgnoredTerrainMoveCostSurcharges { get; init; } =
+        EquipmentAbilityReadOnlySet<StringName>.Empty;
     public IReadOnlyList<EquipmentAbilityStateSchemaDefinition> StateSchemas { get; init; } =
         Array.Empty<EquipmentAbilityStateSchemaDefinition>();
     public IReadOnlyList<EquipmentAbilityReactionDefinition> Reactions { get; init; } =
         Array.Empty<EquipmentAbilityReactionDefinition>();
     public IReadOnlyList<EquipmentFatalInterceptDefinition> FatalIntercepts { get; init; } =
         Array.Empty<EquipmentFatalInterceptDefinition>();
-    public IReadOnlyList<EquipmentMitigationAuraDefinition> MitigationAuras { get; init; } =
-        Array.Empty<EquipmentMitigationAuraDefinition>();
-    public IReadOnlyList<EquipmentRescueRelocationDefinition> RescueRelocations { get; init; } = Array.Empty<EquipmentRescueRelocationDefinition>();
-    public IReadOnlyList<EquipmentSpellModifierDefinition> SpellModifiers { get; init; } = Array.Empty<EquipmentSpellModifierDefinition>();
-    public IReadOnlyList<EquipmentRangedModifierDefinition> RangedModifiers { get; init; } = Array.Empty<EquipmentRangedModifierDefinition>();
-    public IReadOnlyList<EquipmentEnvironmentalModifierDefinition> EnvironmentalModifiers { get; init; } =
-        Array.Empty<EquipmentEnvironmentalModifierDefinition>();
-    public IReadOnlyList<EquipmentIncomingDamageConversionDefinition> IncomingDamageConversions { get; init; } =
-        Array.Empty<EquipmentIncomingDamageConversionDefinition>();
-    public IReadOnlyList<EquipmentMovementCostAuraDefinition> MovementCostAuras { get; init; } =
-        Array.Empty<EquipmentMovementCostAuraDefinition>();
-    public IReadOnlySet<StringName> IgnoredTerrainMoveCostSurcharges { get; init; } =
-        EquipmentAbilityReadOnlySet<StringName>.Empty;
-    public IReadOnlyList<EquipmentMovementTrailDefinition> MovementTrails { get; init; } =
-        Array.Empty<EquipmentMovementTrailDefinition>();
     public IReadOnlyList<EquipmentGrantedActionDefinition> GrantedActions { get; init; } =
         Array.Empty<EquipmentGrantedActionDefinition>();
-    public IReadOnlyList<EquipmentTemporalProgressModifierDefinition> TemporalProgressModifiers { get; init; } =
-        Array.Empty<EquipmentTemporalProgressModifierDefinition>();
-    public IReadOnlyList<EquipmentCognitionCeilingModifierDefinition> CognitionCeilingModifiers { get; init; } =
-        Array.Empty<EquipmentCognitionCeilingModifierDefinition>();
-    public IReadOnlyList<EquipmentWeaponProfileOverlayDefinition> WeaponProfileOverlays { get; init; } =
-        Array.Empty<EquipmentWeaponProfileOverlayDefinition>();
-    public IReadOnlyList<EquipmentWorldEffectDefinition> WorldEffects { get; init; } =
-        Array.Empty<EquipmentWorldEffectDefinition>();
+    public EquipmentAbilityBindingProfileSet Profiles { get; init; } =
+        EquipmentAbilityBindingProfileSet.Empty;
+
+    public IReadOnlyList<T> GetProfiles<T>()
+        where T : class => (Profiles ?? EquipmentAbilityBindingProfileSet.Empty).Get<T>();
 }
 
 public sealed record EquipmentAbilityReactionDefinition
@@ -942,6 +901,7 @@ public sealed class EquipmentWeaponProfileOverlayDefinition
     public int Priority { get; init; }
     public EquipmentConditionGroupDefinition ConditionGroup { get; init; }
     public bool RequireEquippedWeapon { get; init; }
+    public StringName RequiredProfileKind { get; init; } = "";
     public IReadOnlySet<StringName> RequiredWeaponFamilies { get; init; } =
         EquipmentAbilityReadOnlySet<StringName>.Empty;
     public IReadOnlySet<StringName> RequiredWeaponTypeIds { get; init; } =

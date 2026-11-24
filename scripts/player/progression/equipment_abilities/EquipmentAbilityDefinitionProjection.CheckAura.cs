@@ -17,6 +17,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
                 AttackBonus = value.attack_bonus, SaveBonus = value.save_bonus,
                 ArmorClassBonus = value.armor_class_bonus, DamageReduction = value.damage_reduction,
                 RequireLineOfSight = value.require_line_of_sight,
+                RequireStationary = value.require_stationary,
                 AttackTargetLowerCr = value.attack_target_lower_cr,
                 HostileArmorClassPenalty = value.hostile_armor_class_penalty,
                 HostileAttackPenalty = value.hostile_attack_penalty,

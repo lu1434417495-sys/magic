@@ -139,8 +139,8 @@ public sealed class AttributeService
     }
 
     private UnitProgress _unit_progress;
-    private Dictionary<StringName, SkillDefinition> _skill_definitions = new();
-    private Dictionary<StringName, ProfessionDefinition> _profession_defs = new();
+    private IReadOnlyDictionary<StringName, SkillDefinition> _skill_definitions = new Dictionary<StringName, SkillDefinition>();
+    private IReadOnlyDictionary<StringName, ProfessionDefinition> _profession_defs = new Dictionary<StringName, ProfessionDefinition>();
     private IReadOnlyList<AttributeModifierDefinition> _trait_attribute_modifiers =
         System.Array.Empty<AttributeModifierDefinition>();
     private IReadOnlyList<AttributeModifierDefinition> _equipment_state =
@@ -177,11 +177,15 @@ public sealed class AttributeService
     {
         _context = context ?? new AttributeSourceContext();
         _unit_progress = _context.unit_progress;
-        _skill_definitions =
+        ProgressionContentCatalog catalog = _context.TrustedProgressionCatalog;
+        bool trusted = catalog != null
+            && ReferenceEquals(_context.skill_definitions, catalog.Skills)
+            && ReferenceEquals(_context.profession_defs, catalog.Professions);
+        _skill_definitions = trusted ? catalog.Skills :
             _context.skill_definitions != null
                 ? new Dictionary<StringName, SkillDefinition>(_context.skill_definitions)
                 : new Dictionary<StringName, SkillDefinition>();
-        _profession_defs =
+        _profession_defs = trusted ? catalog.Professions :
             _context.profession_defs != null
                 ? new Dictionary<StringName, ProfessionDefinition>(_context.profession_defs)
                 : new Dictionary<StringName, ProfessionDefinition>();
@@ -572,6 +576,15 @@ public sealed class AttributeService
     {
         if (_unit_progress == null)
             return;
+        foreach (ActiveProfessionFeature feature in ProfessionRankFeatureRules.Resolve(_unit_progress, _profession_defs))
+        {
+            if (feature.Effect is not ProfessionAttributeBonusEffect attributes)
+                continue;
+            entries.Add(new AttributeModifierEntry(HP_MAX, AttributeModifierMode.Flat,
+                attributes.HpMax, "profession", feature.SourceProfessionId));
+            entries.Add(new AttributeModifierEntry(STAMINA_MAX, AttributeModifierMode.Flat,
+                attributes.StaminaMax, "profession", feature.SourceProfessionId));
+        }
         foreach (StringName professionId in _unit_progress.GetSortedProfessionIdsTyped())
         {
             var professionProgress = GetProfessionProgress(professionId);

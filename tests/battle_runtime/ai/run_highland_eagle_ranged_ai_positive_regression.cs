@@ -45,7 +45,7 @@ public partial class run_highland_eagle_ranged_ai_positive_regression : Lifecycl
                 baselineCommand, baselinePreview, Score(baselineCommand, baselinePreview), Score);
             _test.True(choice?.Mode == BattleEquipmentRangedAugmentMode.Burst && choice.Preview?.allowed == true,
                 "Real scorer should choose the legal, beneficial Burst through canonical preview.");
-            _test.True(choice?.Command?.EquipmentRangedAugmentTargetUnitIdsTyped.Count == 0,
+            _test.True(choice?.Command?.GetEquipmentRangedAugmentTargetUnitIds().Count == 0,
                 "Burst should not add secondary targets.");
             _test.True(before.MatchesCurrentState(context),
                 $"Candidate evaluation must be read-only: {string.Join(" | ", before.CompareCurrentState(context))}");

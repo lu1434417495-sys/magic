@@ -155,7 +155,7 @@ public partial class run_typed_status_timeline_damage_regression : LifecycleTest
     {
         fixture.State.timeline.current_tu = currentTu;
         var turns = new BattleRuntimeSkillTurnResolver();
-        turns.Setup(fixture.Runtime);
+        turns.Setup(fixture.Runtime._moduleBorrowers.SkillTurnBridge);
         using var batch = new BattleEventBatch();
         turns.ApplyUnitStatusPeriodicTicksResult(fixture.Enemies[0], elapsedTu, batch);
     }

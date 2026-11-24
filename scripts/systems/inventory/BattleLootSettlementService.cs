@@ -26,7 +26,8 @@ internal sealed class BattleLootSettlementOutcome
         int capacity,
         IReadOnlyList<PendingBattleLootEntryState> takenEntries,
         IReadOnlyList<PendingBattleLootEntryState> leftEntries,
-        int discardedCount
+        int discardedCount,
+        IReadOnlyList<EquipmentInstanceState> discardedEquipmentInstances
     )
     {
         Ok = ok;
@@ -36,6 +37,8 @@ internal sealed class BattleLootSettlementOutcome
         TakenEntries = takenEntries ?? Array.Empty<PendingBattleLootEntryState>();
         LeftEntries = leftEntries ?? Array.Empty<PendingBattleLootEntryState>();
         DiscardedCount = discardedCount;
+        DiscardedEquipmentInstances =
+            discardedEquipmentInstances ?? Array.Empty<EquipmentInstanceState>();
     }
 
     internal bool Ok { get; }
@@ -46,17 +49,28 @@ internal sealed class BattleLootSettlementOutcome
     internal IReadOnlyList<PendingBattleLootEntryState> TakenEntries { get; }
     internal IReadOnlyList<PendingBattleLootEntryState> LeftEntries { get; }
     internal int DiscardedCount { get; }
+    internal IReadOnlyList<EquipmentInstanceState> DiscardedEquipmentInstances { get; }
 
     internal static BattleLootSettlementOutcome Failure(string errorCode, int capacity = 0) =>
-        new(false, errorCode, 0, capacity, null, null, 0);
+        new(false, errorCode, 0, capacity, null, null, 0, null);
 
     internal static BattleLootSettlementOutcome Success(
         int usedSlotsAfter,
         int capacity,
         IReadOnlyList<PendingBattleLootEntryState> takenEntries,
         IReadOnlyList<PendingBattleLootEntryState> leftEntries,
-        int discardedCount
-    ) => new(true, "", usedSlotsAfter, capacity, takenEntries, leftEntries, discardedCount);
+        int discardedCount,
+        IReadOnlyList<EquipmentInstanceState> discardedEquipmentInstances = null
+    ) => new(
+        true,
+        "",
+        usedSlotsAfter,
+        capacity,
+        takenEntries,
+        leftEntries,
+        discardedCount,
+        discardedEquipmentInstances
+    );
 }
 
 // 战后结算的纯规则：丢弃→按待领取顺序入库，堆叠/装备的占格、合并与唯一装备规则全部复用 PartyWarehouseService。
@@ -65,6 +79,7 @@ internal static class BattleLootSettlementService
 {
     internal const string ErrorUnknownEntry = "battle_loot_unknown_entry";
     internal const string ErrorDiscardMissing = "battle_loot_discard_missing";
+    internal const string ErrorDiscardUniqueProtected = "battle_loot_discard_unique_protected";
     internal const string ErrorCapacityExceeded = "battle_loot_capacity_exceeded";
     internal const string ErrorWarehouseRejected = "battle_loot_warehouse_rejected";
     internal const string ErrorNoPendingLoot = "battle_loot_not_pending";
@@ -74,7 +89,8 @@ internal static class BattleLootSettlementService
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
         PendingBattleLootState pending,
         IReadOnlyCollection<StringName> takeEntryIds,
-        IReadOnlyList<BattleLootDiscardRef> discards
+        IReadOnlyList<BattleLootDiscardRef> discards,
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions = null
     )
     {
         if (partyState == null || pending == null)
@@ -82,7 +98,14 @@ internal static class BattleLootSettlementService
         int capacity = MeasureCapacity(partyState, itemDefinitions);
         using var simulation = new PartyWarehouseService();
         simulation.SetupUnboundedStaging(itemDefinitions, null, null, partyState.warehouse_state);
-        BattleLootSettlementOutcome applied = ApplyTo(simulation, pending, takeEntryIds, discards, capacity);
+        BattleLootSettlementOutcome applied = ApplyTo(
+            simulation,
+            pending,
+            takeEntryIds,
+            discards,
+            capacity,
+            gearSetDefinitions
+        );
         if (!applied.Ok)
             return applied;
         return BattleLootSettlementOutcome.Success(
@@ -90,7 +113,8 @@ internal static class BattleLootSettlementService
             capacity,
             applied.TakenEntries,
             applied.LeftEntries,
-            applied.DiscardedCount
+            applied.DiscardedCount,
+            applied.DiscardedEquipmentInstances
         );
     }
 
@@ -126,13 +150,21 @@ internal static class BattleLootSettlementService
         PartyWarehouseService warehouse,
         PendingBattleLootState pending,
         IReadOnlyCollection<StringName> takeEntryIds,
-        IReadOnlyList<BattleLootDiscardRef> discards
+        IReadOnlyList<BattleLootDiscardRef> discards,
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions = null
     )
     {
         if (warehouse == null || pending == null)
             return BattleLootSettlementOutcome.Failure(ErrorNoPendingLoot);
         int capacity = warehouse.GetTotalCapacity();
-        BattleLootSettlementOutcome applied = ApplyTo(warehouse, pending, takeEntryIds, discards, capacity);
+        BattleLootSettlementOutcome applied = ApplyTo(
+            warehouse,
+            pending,
+            takeEntryIds,
+            discards,
+            capacity,
+            gearSetDefinitions
+        );
         if (!applied.Ok)
             return applied;
         int usedAfter = warehouse.GetUsedSlots();
@@ -143,7 +175,8 @@ internal static class BattleLootSettlementService
             capacity,
             applied.TakenEntries,
             applied.LeftEntries,
-            applied.DiscardedCount
+            applied.DiscardedCount,
+            applied.DiscardedEquipmentInstances
         );
     }
 
@@ -152,7 +185,8 @@ internal static class BattleLootSettlementService
         PendingBattleLootState pending,
         IReadOnlyCollection<StringName> takeEntryIds,
         IReadOnlyList<BattleLootDiscardRef> discards,
-        int capacity
+        int capacity,
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions
     )
     {
         var takeSet = new HashSet<StringName>();
@@ -165,13 +199,42 @@ internal static class BattleLootSettlementService
         }
 
         int discardedCount = 0;
+        var discardedEquipmentInstances = new List<EquipmentInstanceState>();
         foreach (BattleLootDiscardRef discard in discards ?? Array.Empty<BattleLootDiscardRef>())
         {
-            int removed = discard.IsEquipmentInstance
-                ? warehouse.RemoveEquipmentInstanceTyped(discard.ItemId, discard.InstanceId).RemovedQuantity
-                : RemoveAllStacks(warehouse, discard.ItemId);
-            if (removed <= 0)
-                return BattleLootSettlementOutcome.Failure(ErrorDiscardMissing, capacity);
+            if (discard.IsEquipmentInstance)
+            {
+                ItemDefinition itemDefinition = warehouse.GetItemDef(discard.ItemId);
+                if (
+                    WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(itemDefinition)
+                    && gearSetDefinitions != null
+                    && !WorldUniqueEquipmentAcquisitionRules.AllowsRandomAcquisition(
+                        discard.ItemId,
+                        gearSetDefinitions
+                    )
+                )
+                {
+                    return BattleLootSettlementOutcome.Failure(ErrorDiscardUniqueProtected, capacity);
+                }
+                EquipmentInstanceState existingInstance = warehouse.GetEquipmentInstanceById(
+                    discard.InstanceId,
+                    discard.ItemId
+                );
+                int removed = warehouse.RemoveEquipmentInstanceTyped(
+                    discard.ItemId,
+                    discard.InstanceId
+                ).RemovedQuantity;
+                if (removed <= 0)
+                    return BattleLootSettlementOutcome.Failure(ErrorDiscardMissing, capacity);
+                if (existingInstance != null)
+                    discardedEquipmentInstances.Add(existingInstance);
+            }
+            else
+            {
+                int removed = RemoveAllStacks(warehouse, discard.ItemId);
+                if (removed <= 0)
+                    return BattleLootSettlementOutcome.Failure(ErrorDiscardMissing, capacity);
+            }
             discardedCount++;
         }
 
@@ -191,7 +254,16 @@ internal static class BattleLootSettlementService
                 return BattleLootSettlementOutcome.Failure(ErrorWarehouseRejected, capacity);
             taken.Add(entry);
         }
-        return BattleLootSettlementOutcome.Success(0, capacity, taken, left, discardedCount);
+        return BattleLootSettlementOutcome.Success(
+            0,
+            capacity,
+            taken,
+            left,
+            discardedCount,
+            discardedEquipmentInstances.Count > 0
+                ? discardedEquipmentInstances.AsReadOnly()
+                : Array.Empty<EquipmentInstanceState>()
+        );
     }
 
     private static int RemoveAllStacks(PartyWarehouseService warehouse, StringName itemId)

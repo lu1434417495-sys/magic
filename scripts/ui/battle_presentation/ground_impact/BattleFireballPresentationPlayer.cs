@@ -97,7 +97,7 @@ internal sealed class BattleFireballPresentationPlayer : IBattleActionPresentati
     internal int AppliedUnitCount { get; private set; }
     internal Vector2 ProjectilePosition => _core?.Position ?? _to;
     internal double ContactTime => _contactAt;
-    internal double DurationSeconds => _endAt;
+    public double DurationSeconds => _endAt;
     internal bool UsesCastPoses => _castFrames != null;
     internal BattleFacing CastFacing => _attackFacing;
 
@@ -111,7 +111,7 @@ internal sealed class BattleFireballPresentationPlayer : IBattleActionPresentati
         if (_profile.Template != BattleAnimationTemplateKind.ProjectileBurst) throw new ArgumentException("Animation template does not match the facts.", nameof(profile));
         _shakeFeedback = new(stage);
         if (fact?.Style != BattleGroundPresentationStyle.Fireball || fact.SourceBefore == null) return;
-        _atlas = EngineAssetAccess.ResolveContentAssetBorrowed<Texture2D>(_profile.Assets.Atlas);
+        _atlas = BattleAnimationProfiles.ResolveValidatedAtlas("projectile_burst", _profile);
         RegisterToken(fact.SourceBefore);
         foreach (BattleActionUnitSnapshot unit in fact.UnitsBefore) RegisterToken(unit);
         if (!_tokens.TryGetValue(fact.SourceBefore.UnitId, out _source)) return;

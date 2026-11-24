@@ -7,12 +7,16 @@ using Godot;
 // damage probes and AI both use the canonical resolver, including existing protection.
 internal static class BattleEquipmentAuraActivationPreviewRules
 {
-    internal static BattleEquipmentAuraActivationPreview Build(BattleRuntimeModule runtime,
+    internal static BattleEquipmentAuraActivationPreview Build(
+        BattleState state,
+        BattleDamageResolver resolver,
+        BattleEquipmentAbilityRuntimeService service,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingIndex,
         BattleUnitState source, BattleCommand command, BattleAvailableSkillEntry entry)
     {
-        if (runtime == null || source?.IsAlive() != true || entry?.EquipmentBindingId == ""
+        if (state == null || resolver == null || service == null || bindingIndex == null
+            || source?.IsAlive() != true || entry?.EquipmentBindingId == ""
             || entry?.EntryRef.SourceKind != BattleSkillEntrySourceKind.EquipmentSkill) return null;
-        var service = runtime.GetEquipmentAbilityRuntimeService();
         var active = service.CollectActiveBindings(source).FirstOrDefault(value =>
             value.Binding.BindingId == entry.EquipmentBindingId
             && value.Source.SourceEquipmentInstanceId == entry.EntryRef.SourceEquipmentInstanceId);
@@ -31,10 +35,10 @@ internal static class BattleEquipmentAuraActivationPreviewRules
         }
         if (payloads.Count == 0) return null;
         var statusIds = new HashSet<StringName>(payloads.Select(p => p.StatusId));
-        var bindings = runtime.GetEquipmentAbilityBindingIndexTyped().Values.Where(binding =>
+        var bindings = bindingIndex.Values.Where(binding =>
             binding.BindingId == active.Binding.BindingId || statusIds.Contains(binding.ActivationStatusId)).ToArray();
-        if (!bindings.Any(binding => binding.CheckAuras.Count > 0 || binding.MitigationAuras.Count > 0)) return null;
-        var detached = BattleDetachedPreviewState.Create(runtime.GetState(), source);
+        if (!bindings.Any(binding => binding.GetProfiles<EquipmentCheckAuraDefinition>().Count > 0 || binding.GetProfiles<EquipmentMitigationAuraDefinition>().Count > 0)) return null;
+        var detached = BattleDetachedPreviewState.Create(state, source);
         var after = detached.GetUnit(source.unit_id);
         int now = detached.State.timeline.current_tu;
         foreach (var payload in payloads)
@@ -55,31 +59,31 @@ internal static class BattleEquipmentAuraActivationPreviewRules
         var saveTags = new HashSet<StringName>();
         foreach (var binding in bindings)
         {
-            foreach (var aura in binding.CheckAuras)
+            foreach (var aura in binding.GetProfiles<EquipmentCheckAuraDefinition>())
             {
                 foreach (var tag in aura.DamageTags) tags.Add(tag);
                 foreach (var tag in aura.SaveTags) saveTags.Add(tag);
             }
-            foreach (var aura in binding.MitigationAuras) tags.Add(aura.DamageTag);
+            foreach (var aura in binding.GetProfiles<EquipmentMitigationAuraDefinition>()) tags.Add(aura.DamageTag);
         }
         var benefits = new List<BattleEquipmentAuraBenefitPreview>();
-        foreach (var target in runtime.GetState().GetUnitsTyped())
+        foreach (var target in state.GetUnitsTyped())
         {
             if (target?.IsAlive() != true || !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "ally")) continue;
             var targetAfter = detached.GetUnit(target.unit_id);
             foreach (var tag in tags.OrderBy(t => t.ToString(), StringComparer.Ordinal))
             {
-                int previousReduction = Reduction(service, runtime.GetState(), source, target, tag);
+                int previousReduction = Reduction(service, state, source, target, tag);
                 int activatedReduction = Reduction(service, detached.State, after, targetAfter, tag);
-                int previousDamage = DamageProbe(runtime.GetDamageResolver(), runtime.GetState(), source, target, tag, 100);
-                int activatedDamage = DamageProbe(runtime.GetDamageResolver(), detached.State, after, targetAfter, tag, 100);
+                int previousDamage = DamageProbe(resolver, state, source, target, tag, 100);
+                int activatedDamage = DamageProbe(resolver, detached.State, after, targetAfter, tag, 100);
                 if (activatedReduction > previousReduction || activatedDamage < previousDamage)
                     benefits.Add(new(target.unit_id, tag, previousReduction, activatedReduction,
                         previousDamage, activatedDamage, "", 0, 0));
             }
             foreach (var tag in saveTags.OrderBy(t => t.ToString(), StringComparer.Ordinal))
             {
-                int previous = SaveBonus(service, runtime.GetState(), source, target, tag);
+                int previous = SaveBonus(service, state, source, target, tag);
                 int activated = SaveBonus(service, detached.State, after, targetAfter, tag);
                 if (activated > previous) benefits.Add(new(target.unit_id, "", 0, 0, 0, 0, tag, previous, activated));
             }

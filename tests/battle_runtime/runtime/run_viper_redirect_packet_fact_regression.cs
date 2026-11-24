@@ -216,7 +216,7 @@ public partial class run_viper_redirect_packet_fact_regression : LifecycleTestSc
         private static EquipmentAbilityBindingDefinition RedirectBinding() => new()
         {
             BindingId = "test.redirect_binding",
-            DefenseProfiles = new EquipmentDefenseProfileDefinition[]
+            Profiles = EquipmentAbilityBindingProfileSet.Of(new EquipmentDefenseProfileDefinition[]
             {
                 new EquipmentDamageRedirectDefenseDefinition
                 {
@@ -225,7 +225,7 @@ public partial class run_viper_redirect_packet_fact_regression : LifecycleTestSc
                     ActivationSkillId = "test.redirect_prepare",
                     TargetRadius = 1,
                 },
-            },
+            }),
         };
 
         private static EquipmentAbilityConditionDefinition StringFact(

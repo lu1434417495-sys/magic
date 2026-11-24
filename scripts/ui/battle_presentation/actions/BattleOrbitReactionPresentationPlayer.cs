@@ -22,7 +22,7 @@ internal sealed class BattleOrbitReactionPresentationPlayer : IBattleActionPrese
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied { get; private set; }
-    internal double DurationSeconds => _contactAt + _profile.ImpactHoldSeconds + _profile.RecoverySeconds;
+    public double DurationSeconds => _contactAt + _profile.ImpactHoldSeconds + _profile.RecoverySeconds;
 
     internal BattleOrbitReactionPresentationPlayer(IBattlePresentationStage stage, BattleOrbitReactionPresentation fact,
         BattleSpellVisualProfile profile, BattlePresentationPlaybackOptions options)

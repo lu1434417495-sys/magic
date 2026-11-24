@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "collection": "thunder_god_set",
+  "generator": "built-in ImageGen",
+  "format": "1254 x 1254 RGBA PNG",
+  "entries": [
+    {
+      "file": "head.png",
+      "asset_id": "item.thunder_god.head",
+      "prompt": "Square fantasy tactical RPG inventory item icon. Hand-painted semi-realistic dark fantasy, strong silhouette readable at 48 and 64 pixels, three-quarter object illustration with crisp upper-left highlights. Original Thunder God's Armor collection, black hammered iron, weathered red copper, restrained violet-white lightning inlays. Center isolated, completely visible, occupying 82–88% of the square, alpha at all edges. True transparent background. No ground shadow, frame, lettering, person, mannequin, props, floating particles or flare. One closed full-face heavy plate helmet, two short upward-curved iron horns, broad visor slit and one engraved violet lightning fissure down the forehead, three-quarter front."
+    },
+    {
+      "file": "body.png",
+      "asset_id": "item.thunder_god.body",
+      "prompt": "Square fantasy tactical RPG inventory item icon. Hand-painted semi-realistic dark fantasy, strong silhouette readable at 48 and 64 pixels, three-quarter object illustration with crisp upper-left highlights. Original Thunder God's Armor collection, black hammered iron, weathered red copper, restrained violet-white lightning inlays. Center isolated, completely visible, occupying 82–88% of the square, alpha at all edges. True transparent background. No ground shadow, frame, lettering, person, mannequin, props, floating particles or flare. One empty forged heavy cuirass, wide squared pauldrons and overlapping articulated black plates. A large small-contained violet lightning core sits in a copper triangular chest housing. Upper torso armor only, no limbs or mannequin."
+    },
+    {
+      "file": "hands.png",
+      "asset_id": "item.thunder_god.hands",
+      "prompt": "Square fantasy tactical RPG inventory item icon. Hand-painted semi-realistic dark fantasy, strong silhouette readable at 48 and 64 pixels, three-quarter object illustration with crisp upper-left highlights. Original Thunder God's Armor collection, black hammered iron, weathered red copper, restrained violet-white lightning inlays. Center isolated, completely visible, occupying 82–88% of the square, alpha at all edges. True transparent background. No ground shadow, frame, lettering, person, mannequin, props, floating particles or flare. A matched pair of articulated heavy plate gauntlets, knuckles facing viewer, one slightly behind the other. Heavy hammered plates, chunky copper knuckle caps linked by etched violet lightning channels."
+    },
+    {
+      "file": "feet.png",
+      "asset_id": "item.thunder_god.feet",
+      "prompt": "Square fantasy tactical RPG inventory item icon. Hand-painted semi-realistic dark fantasy, strong silhouette readable at 48 and 64 pixels, three-quarter object illustration with crisp upper-left highlights. Original Thunder God's Armor collection, black hammered iron, weathered red copper, restrained violet-white lightning inlays. Center isolated, completely visible, occupying 82–88% of the square, alpha at all edges. True transparent background. No ground shadow, frame, lettering, person, mannequin, props, floating particles or flare. A matched pair of heavy plated greaves with attached sabatons, upright three-quarter view, one slightly behind. Wide copper-rimmed shins, angular toes and a single violet branching etch on each shin."
+    },
+    {
+      "file": "cloak.png",
+      "asset_id": "item.thunder_god.cloak",
+      "prompt": "Square fantasy tactical RPG inventory item icon. Hand-painted semi-realistic dark fantasy, strong silhouette readable at 48 and 64 pixels, three-quarter object illustration with crisp upper-left highlights. Original Thunder God's Armor collection, black hammered iron, weathered red copper, restrained violet-white lightning inlays. Center isolated, completely visible, occupying 82–88% of the square, alpha at all edges. True transparent background. No ground shadow, frame, lettering, person, mannequin, props, floating particles or flare. One deep charcoal thundercloud wool cloak, three-quarter suspended view with broad draped silhouette, copper clasp under a high collar, thin embroidered jagged muted violet lightning at the hem. Strong fabric silhouette."
+    },
+    {
+      "file": "necklace.png",
+      "asset_id": "item.thunder_god.necklace",
+      "prompt": "Square fantasy tactical RPG inventory item icon. Hand-painted semi-realistic dark fantasy, strong silhouette readable at 48 and 64 pixels, three-quarter object illustration with crisp upper-left highlights. Original Thunder God's Armor collection, black hammered iron, weathered red copper, restrained violet-white lightning inlays. Center isolated, completely visible, occupying 82–88% of the square, alpha at all edges. True transparent background. No ground shadow, frame, lettering, person, mannequin, props, floating particles or flare. One necklace, complete large round cord loop with widely spaced copper links and a central triangular hammered copper pendant enclosing a single violet shard. Readable loop and pendant, not a ring."
+    },
+    {
+      "file": "ring_1.png",
+      "asset_id": "item.thunder_god.ring_1",
+      "prompt": "Square fantasy tactical RPG inventory item icon. Hand-painted semi-realistic dark fantasy, strong silhouette readable at 48 and 64 pixels, three-quarter object illustration with crisp upper-left highlights. Original Thunder God's Armor collection, black hammered iron, weathered red copper, restrained violet-white lightning inlays. Center isolated, completely visible, occupying 82–88% of the square, alpha at all edges. True transparent background. No ground shadow, frame, lettering, person, mannequin, props, floating particles or flare. One dark-forged thick signet ring, three-quarter macro view. Broad faceted VIOLET TWIN-PEAK GEM like a forked lightning bolt and copper shoulders. A wide bold stone silhouette."
+    },
+    {
+      "file": "ring_2.png",
+      "asset_id": "item.thunder_god.ring_2",
+      "prompt": "Square fantasy tactical RPG inventory item icon. Hand-painted semi-realistic dark fantasy, strong silhouette readable at 48 and 64 pixels, three-quarter object illustration with crisp upper-left highlights. Original Thunder God's Armor collection, black hammered iron, weathered red copper, restrained violet-white lightning inlays. Center isolated, completely visible, occupying 82–88% of the square, alpha at all edges. True transparent background. No ground shadow, frame, lettering, person, mannequin, props, floating particles or flare. One low-profile round blackened copper ring, three-quarter macro view. Three distinct pale-lavender metal bead contacts inset side-by-side across the flat top; no large gemstone. Circular opening clearly visible."
+    },
+    {
+      "file": "trinket.png",
+      "asset_id": "item.thunder_god.trinket",
+      "prompt": "Square fantasy tactical RPG inventory item icon. Hand-painted semi-realistic dark fantasy, strong silhouette readable at 48 and 64 pixels, three-quarter object illustration with crisp upper-left highlights. Original Thunder God's Armor collection, black hammered iron, weathered red copper, restrained violet-white lightning inlays. Center isolated, completely visible, occupying 82–88% of the square, alpha at all edges. True transparent background. No ground shadow, frame, lettering, person, mannequin, props, floating particles or flare. One spherical thunder core, glowing violet crystal sphere held tight inside three chunky weathered copper ribs with squared iron end caps. No chain or strap. Bold round silhouette."
+    },
+    {
+      "file": "badge.png",
+      "asset_id": "item.thunder_god.badge",
+      "prompt": "Square fantasy tactical RPG inventory item icon. Hand-painted semi-realistic dark fantasy, strong silhouette readable at 48 and 64 pixels, three-quarter object illustration with crisp upper-left highlights. Original Thunder God's Armor collection, black hammered iron, weathered red copper, restrained violet-white lightning inlays. Center isolated, completely visible, occupying 82–88% of the square, alpha at all edges. True transparent background. No ground shadow, frame, lettering, person, mannequin, props, floating particles or flare. One compact flat six-sided oath badge, beaten dark iron and thick burnished copper rim, embossed raised VERTICAL HAMMER emblem bisected by a tiny violet lightning engraving. Upright slight three-quarter, no chain or ring."
+    }
+  ]
+}

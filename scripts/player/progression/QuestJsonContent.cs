@@ -78,8 +78,52 @@ internal static class QuestJsonRules
     internal const string UnknownKind = "quest.kind.unknown";
     internal const string IdRequired = "quest.id.required";
     internal const string IdMismatch = "quest.id.mismatch";
+    internal const string DuplicateId = "quest.id.duplicate";
+    internal const string FieldRequired = "quest.field.required";
     internal const string CollectionRequired = "quest.collection.required";
+    internal const string InvalidValue = "quest.value.invalid";
     internal const string ValueOutOfRange = "quest.value.out_of_range";
+}
+
+internal sealed class QuestProviderKindSchemaValues : IContentJsonSchemaStableStringValues
+{
+    internal static readonly IReadOnlyList<string> AllValues = Array.AsReadOnly(
+        new[]
+        {
+            "npc",
+            "service_bounty_registry",
+            "service_contract_board",
+        }
+    );
+
+    public IReadOnlyList<string> Values => AllValues;
+}
+
+internal sealed class QuestFailurePolicySchemaValues : IContentJsonSchemaStableStringValues
+{
+    internal static readonly IReadOnlyList<string> AllValues = Array.AsReadOnly(
+        new[]
+        {
+            "restartable",
+            "terminal",
+        }
+    );
+
+    public IReadOnlyList<string> Values => AllValues;
+}
+
+internal sealed class QuestListingChannelSchemaValues : IContentJsonSchemaStableStringValues
+{
+    internal static readonly IReadOnlyList<string> AllValues = Array.AsReadOnly(
+        new[]
+        {
+            "bounty_registry",
+            "contract_board",
+            "npc_offer",
+        }
+    );
+
+    public IReadOnlyList<string> Values => AllValues;
 }
 
 [Description("Quest document envelope.")]
@@ -124,12 +168,14 @@ internal sealed class QuestJsonDto
     public string Description { get; init; } = "";
 
     [JsonPropertyName("provider_kind"), JsonRequired]
+    [ContentJsonSchemaStableStringValues(typeof(QuestProviderKindSchemaValues))]
     public string ProviderKind { get; init; } = "";
 
     [JsonPropertyName("provider_interaction_id"), JsonRequired]
     public string ProviderInteractionId { get; init; } = "";
 
     [JsonPropertyName("listing_channels"), JsonRequired]
+    [ContentJsonSchemaStableStringValues(typeof(QuestListingChannelSchemaValues))]
     public IReadOnlyList<string> ListingChannels { get; init; } = Array.Empty<string>();
 
     [JsonPropertyName("listing_world_ids"), JsonRequired]
@@ -157,6 +203,7 @@ internal sealed class QuestJsonDto
     public bool IsRepeatable { get; init; }
 
     [JsonPropertyName("failure_policy"), JsonRequired]
+    [ContentJsonSchemaStableStringValues(typeof(QuestFailurePolicySchemaValues))]
     public string FailurePolicy { get; init; } = "";
 
     [JsonPropertyName("danger_tier_override"), JsonRequired]
@@ -903,69 +950,588 @@ internal static class QuestImportValidator
             Add(diagnostics, context, QuestJsonRules.IdRequired, "quest_id is required.", "/quest_id");
         else if (!string.Equals(import.QuestId, context.EntryId, StringComparison.Ordinal))
             Add(diagnostics, context, QuestJsonRules.IdMismatch, "quest_id must match the envelope entry ID.", "/quest_id");
-        for (int index = 0; index < import.AcceptRequirements.Count; index++)
+
+        if (string.IsNullOrWhiteSpace(import.DisplayName))
+            Add(diagnostics, context, QuestJsonRules.FieldRequired, "display_name must not be blank.", "/display_name");
+
+        if (string.IsNullOrWhiteSpace(import.ProviderKind))
         {
-            QuestAcceptRequirementImportModel requirement = import.AcceptRequirements[index];
-            if (requirement?.RequirementType != "active_party_members_min")
+            Add(diagnostics, context, QuestJsonRules.FieldRequired, "provider_kind is required.", "/provider_kind");
+        }
+        else if (!ContainsExact(QuestProviderKindSchemaValues.AllValues, import.ProviderKind))
+        {
+            Add(
+                diagnostics,
+                context,
+                QuestJsonRules.InvalidValue,
+                $"provider_kind '{import.ProviderKind}' is not supported.",
+                "/provider_kind"
+            );
+        }
+
+        if (string.IsNullOrWhiteSpace(import.ProviderInteractionId))
+        {
+            Add(
+                diagnostics,
+                context,
+                QuestJsonRules.FieldRequired,
+                "provider_interaction_id is required.",
+                "/provider_interaction_id"
+            );
+        }
+        else if (
+            import.ProviderKind is "service_contract_board" or "service_bounty_registry"
+            && !string.Equals(import.ProviderInteractionId, import.ProviderKind, StringComparison.Ordinal)
+        )
+        {
+            Add(
+                diagnostics,
+                context,
+                QuestJsonRules.InvalidValue,
+                $"provider_kind '{import.ProviderKind}' requires provider_interaction_id '{import.ProviderKind}'.",
+                "/provider_interaction_id"
+            );
+        }
+
+        if (!ContainsExact(QuestFailurePolicySchemaValues.AllValues, import.FailurePolicy))
+        {
+            Add(
+                diagnostics,
+                context,
+                QuestJsonRules.InvalidValue,
+                "failure_policy must be terminal or restartable.",
+                "/failure_policy"
+            );
+        }
+
+        if (import.ListingChannels.Count == 0)
+        {
+            Add(diagnostics, context, QuestJsonRules.CollectionRequired, "listing_channels must not be empty.", "/listing_channels");
+        }
+        else
+        {
+            for (int index = 0; index < import.ListingChannels.Count; index++)
+            {
+                string channel = import.ListingChannels[index];
+                if (string.IsNullOrWhiteSpace(channel))
+                {
+                    Add(
+                        diagnostics,
+                        context,
+                        QuestJsonRules.FieldRequired,
+                        "listing_channels entry must not be blank.",
+                        $"/listing_channels/{index}"
+                    );
+                }
+                else if (!ContainsExact(QuestListingChannelSchemaValues.AllValues, channel))
+                {
+                    Add(
+                        diagnostics,
+                        context,
+                        QuestJsonRules.InvalidValue,
+                        $"listing_channels contains unsupported channel '{channel}'.",
+                        $"/listing_channels/{index}"
+                    );
+                }
+            }
+        }
+
+        for (int index = 0; index < import.ListingWorldIds.Count; index++)
+        {
+            if (string.IsNullOrWhiteSpace(import.ListingWorldIds[index]))
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.FieldRequired,
+                    "listing_world_ids entry must not be blank.",
+                    $"/listing_world_ids/{index}"
+                );
+            }
+        }
+
+        for (int index = 0; index < import.ListingSettlementIds.Count; index++)
+        {
+            if (string.IsNullOrWhiteSpace(import.ListingSettlementIds[index]))
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.FieldRequired,
+                    "listing_settlement_ids entry must not be blank.",
+                    $"/listing_settlement_ids/{index}"
+                );
+            }
+        }
+
+        if (import.DangerTierOverride is < 0 or > 5)
+            Add(diagnostics, context, QuestJsonRules.ValueOutOfRange, "danger_tier_override must be within 0..5.", "/danger_tier_override");
+
+        ValidateAcceptRequirements(context, import.AcceptRequirements, diagnostics);
+        ValidateObjectives(context, import.Objectives, diagnostics);
+        ValidateRewards(context, import.Rewards, diagnostics);
+        return diagnostics;
+    }
+
+    private static void ValidateAcceptRequirements(
+        JsonContentEntryContext context,
+        IReadOnlyList<QuestAcceptRequirementImportModel> requirements,
+        List<ContentJsonDiagnostic> diagnostics
+    )
+    {
+        for (int index = 0; index < requirements.Count; index++)
+        {
+            QuestAcceptRequirementImportModel requirement = requirements[index];
+            string pointer = $"/accept_requirements/{index}";
+            if (requirement == null)
+            {
+                Add(diagnostics, context, QuestJsonRules.InvalidPayload, "accept_requirements entry must not be null.", pointer);
                 continue;
-            if (!requirement.HasStrictCount || requirement.Count.GetValueOrDefault() <= 0)
+            }
+            if (requirement.RequirementType == "active_party_members_min")
+            {
+                if (!requirement.HasStrictCount || requirement.Count.GetValueOrDefault() <= 0)
+                {
+                    Add(
+                        diagnostics,
+                        context,
+                        QuestJsonRules.ValueOutOfRange,
+                        "active_party_members_min count must be positive.",
+                        $"{pointer}/payload/count"
+                    );
+                }
+            }
+            else if (
+                requirement.RequirementType
+                    is "quest_completed"
+                        or "quest_active"
+                        or "quest_not_completed"
+            )
+            {
+                if (string.IsNullOrWhiteSpace(requirement.QuestId))
+                {
+                    Add(
+                        diagnostics,
+                        context,
+                        QuestJsonRules.IdRequired,
+                        $"accept_requirements '{requirement.RequirementType}' requires quest_id.",
+                        $"{pointer}/payload/quest_id"
+                    );
+                }
+            }
+            else
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.UnknownKind,
+                    $"Unsupported accept requirement kind '{requirement.RequirementType}'.",
+                    $"{pointer}/kind"
+                );
+            }
+        }
+    }
+
+    private static void ValidateObjectives(
+        JsonContentEntryContext context,
+        IReadOnlyList<QuestObjectiveImportModel> objectives,
+        List<ContentJsonDiagnostic> diagnostics
+    )
+    {
+        if (objectives.Count == 0)
+        {
+            Add(diagnostics, context, QuestJsonRules.CollectionRequired, "objectives must not be empty.", "/objectives");
+            return;
+        }
+
+        var seenObjectiveIds = new HashSet<string>(StringComparer.Ordinal);
+        bool hasEncounterBinding = false;
+        for (int index = 0; index < objectives.Count; index++)
+        {
+            QuestObjectiveImportModel objective = objectives[index];
+            string objectivePointer = $"/objectives/{index}";
+            string payloadPointer = $"{objectivePointer}/payload";
+            if (objective == null)
+            {
+                Add(diagnostics, context, QuestJsonRules.InvalidPayload, "objectives entry must not be null.", objectivePointer);
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(objective.ObjectiveId))
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.IdRequired,
+                    "objective_id is required.",
+                    $"{objectivePointer}/objective_id"
+                );
+            }
+            else if (!seenObjectiveIds.Add(objective.ObjectiveId))
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.DuplicateId,
+                    $"Duplicate objective_id '{objective.ObjectiveId}'.",
+                    $"{objectivePointer}/objective_id"
+                );
+            }
+
+            QuestObjectiveKind objectiveKind = QuestObjectiveContentRules.FromToken(objective.ObjectiveType);
+            if (objectiveKind == QuestObjectiveKind.Unknown)
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.UnknownKind,
+                    $"Unsupported objective kind '{objective.ObjectiveType}'.",
+                    $"{objectivePointer}/kind"
+                );
+            }
+
+            if (!objective.HasStrictTargetValue || objective.TargetValue.GetValueOrDefault() <= 0)
+            {
                 Add(
                     diagnostics,
                     context,
                     QuestJsonRules.ValueOutOfRange,
-                    "active_party_members_min count must be positive.",
-                    $"/accept_requirements/{index}/payload/count"
+                    "target_value must be positive.",
+                    $"{payloadPointer}/target_value"
                 );
-        }
-        if (import.Objectives.Count == 0)
-            Add(diagnostics, context, QuestJsonRules.CollectionRequired, "objectives must not be empty.", "/objectives");
-        for (int index = 0; index < import.Objectives.Count; index++)
-        {
-            QuestObjectiveImportModel objective = import.Objectives[index];
+            }
+
             if (
-                objective == null
-                || !QuestObjectiveContentRules.RequiresEncounterAnchor(
-                    QuestObjectiveContentRules.FromToken(objective.ObjectiveType)
-                )
+                objectiveKind != QuestObjectiveKind.Unknown
+                && QuestObjectiveContentRules.RequiresTargetId(objectiveKind)
+                && string.IsNullOrWhiteSpace(objective.TargetId)
             )
-                continue;
-            string payloadPointer = $"/objectives/{index}/payload";
-            if (string.IsNullOrWhiteSpace(objective.EncounterProfileId))
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.FieldRequired,
+                    $"{objective.ObjectiveType} requires target_id.",
+                    $"{payloadPointer}/target_id"
+                );
+            }
+
+            bool hasEncounterProfile = !string.IsNullOrWhiteSpace(objective.EncounterProfileId);
+            bool hasEncounterDisplayName = !string.IsNullOrWhiteSpace(objective.EncounterDisplayName);
+            if (objective.HasEncounterGrowthStage && !objective.HasStrictEncounterGrowthStage)
+            {
                 Add(
                     diagnostics,
                     context,
                     QuestJsonRules.InvalidPayload,
-                    $"{objective.ObjectiveType} requires an encounter binding.",
-                    payloadPointer + "/encounter"
+                    "encounter.growth_stage must be an integer.",
+                    $"{payloadPointer}/encounter/growth_stage"
                 );
+            }
             else if (
-                !string.Equals(
-                    objective.TargetId,
-                    objective.EncounterProfileId,
-                    StringComparison.Ordinal
-                )
+                objective.HasStrictEncounterGrowthStage
+                && objective.EncounterGrowthStage.GetValueOrDefault() < 0
             )
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.ValueOutOfRange,
+                    "encounter.growth_stage must be non-negative.",
+                    $"{payloadPointer}/encounter/growth_stage"
+                );
+            }
+
+            if (hasEncounterProfile != hasEncounterDisplayName)
+            {
                 Add(
                     diagnostics,
                     context,
                     QuestJsonRules.InvalidPayload,
-                    $"{objective.ObjectiveType} target_id must match encounter.profile_id.",
-                    payloadPointer + "/target_id"
+                    "encounter.profile_id and encounter.display_name must be configured together.",
+                    $"{payloadPointer}/encounter"
                 );
-            if (objective.TargetValue != QuestObjectiveContentRules.EncounterAnchorTargetValue)
+            }
+
+            if (objective.HasEncounterGrowthStage && !hasEncounterProfile)
+            {
                 Add(
                     diagnostics,
                     context,
                     QuestJsonRules.InvalidPayload,
-                    $"{objective.ObjectiveType} target_value must be {QuestObjectiveContentRules.EncounterAnchorTargetValue}.",
-                    payloadPointer + "/target_value"
+                    "encounter.growth_stage requires an encounter binding.",
+                    $"{payloadPointer}/encounter"
                 );
+            }
+
+            if (
+                hasEncounterProfile
+                && objectiveKind != QuestObjectiveKind.Unknown
+                && !QuestObjectiveContentRules.SupportsEncounterBinding(objectiveKind)
+            )
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.InvalidPayload,
+                    $"{objective.ObjectiveType} does not support encounter binding.",
+                    $"{payloadPointer}/encounter"
+                );
+            }
+
+            if (hasEncounterProfile && hasEncounterBinding)
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.InvalidPayload,
+                    "A quest may contain at most one encounter binding.",
+                    $"{payloadPointer}/encounter"
+                );
+            }
+
+            if (
+                objectiveKind != QuestObjectiveKind.Unknown
+                && QuestObjectiveContentRules.RequiresEncounterAnchor(objectiveKind)
+            )
+            {
+                if (!hasEncounterProfile)
+                {
+                    Add(
+                        diagnostics,
+                        context,
+                        QuestJsonRules.InvalidPayload,
+                        $"{objective.ObjectiveType} requires an encounter binding.",
+                        $"{payloadPointer}/encounter"
+                    );
+                }
+                else if (
+                    !string.Equals(
+                        objective.TargetId,
+                        objective.EncounterProfileId,
+                        StringComparison.Ordinal
+                    )
+                )
+                {
+                    Add(
+                        diagnostics,
+                        context,
+                        QuestJsonRules.InvalidPayload,
+                        $"{objective.ObjectiveType} target_id must match encounter.profile_id.",
+                        $"{payloadPointer}/target_id"
+                    );
+                }
+
+                if (objective.TargetValue != QuestObjectiveContentRules.EncounterAnchorTargetValue)
+                {
+                    Add(
+                        diagnostics,
+                        context,
+                        QuestJsonRules.InvalidPayload,
+                        $"{objective.ObjectiveType} target_value must be {QuestObjectiveContentRules.EncounterAnchorTargetValue}.",
+                        $"{payloadPointer}/target_value"
+                    );
+                }
+            }
+
+            hasEncounterBinding |= hasEncounterProfile;
         }
-        if (import.ListingChannels.Count == 0)
-            Add(diagnostics, context, QuestJsonRules.CollectionRequired, "listing_channels must not be empty.", "/listing_channels");
-        if (import.DangerTierOverride is < 0 or > 5)
-            Add(diagnostics, context, QuestJsonRules.ValueOutOfRange, "danger_tier_override must be within 0..5.", "/danger_tier_override");
-        return diagnostics;
+    }
+
+    private static void ValidateRewards(
+        JsonContentEntryContext context,
+        IReadOnlyList<QuestRewardImportModel> rewards,
+        List<ContentJsonDiagnostic> diagnostics
+    )
+    {
+        for (int index = 0; index < rewards.Count; index++)
+        {
+            QuestRewardImportModel reward = rewards[index];
+            string rewardPointer = $"/rewards/{index}";
+            string payloadPointer = $"{rewardPointer}/payload";
+            if (reward == null)
+            {
+                Add(diagnostics, context, QuestJsonRules.InvalidPayload, "rewards entry must not be null.", rewardPointer);
+                continue;
+            }
+
+            switch (reward.RewardType)
+            {
+                case "gold":
+                    if (!reward.HasStrictGoldAmount || reward.GoldAmount.GetValueOrDefault() <= 0)
+                    {
+                        Add(
+                            diagnostics,
+                            context,
+                            QuestJsonRules.ValueOutOfRange,
+                            "gold reward amount must be positive.",
+                            $"{payloadPointer}/amount"
+                        );
+                    }
+                    break;
+                case "item":
+                    if (string.IsNullOrWhiteSpace(reward.ItemId))
+                    {
+                        Add(
+                            diagnostics,
+                            context,
+                            QuestJsonRules.IdRequired,
+                            "item reward item_id is required.",
+                            $"{payloadPointer}/item_id"
+                        );
+                    }
+                    if (!reward.HasStrictItemQuantity || reward.ItemQuantity.GetValueOrDefault() <= 0)
+                    {
+                        Add(
+                            diagnostics,
+                            context,
+                            QuestJsonRules.ValueOutOfRange,
+                            "item reward quantity must be positive.",
+                            $"{payloadPointer}/quantity"
+                        );
+                    }
+                    break;
+                case "pending_character_reward":
+                    if (string.IsNullOrWhiteSpace(reward.PendingRewardMemberId))
+                    {
+                        Add(
+                            diagnostics,
+                            context,
+                            QuestJsonRules.IdRequired,
+                            "pending_character_reward member_id is required.",
+                            $"{payloadPointer}/member_id"
+                        );
+                    }
+                    if (reward.PendingRewardEntries == null || reward.PendingRewardEntries.Count == 0)
+                    {
+                        Add(
+                            diagnostics,
+                            context,
+                            QuestJsonRules.CollectionRequired,
+                            "pending_character_reward entries must not be empty.",
+                            $"{payloadPointer}/entries"
+                        );
+                    }
+                    else
+                    {
+                        ValidatePendingRewardEntries(
+                            context,
+                            payloadPointer,
+                            reward.PendingRewardEntries,
+                            diagnostics
+                        );
+                    }
+                    break;
+                default:
+                    Add(
+                        diagnostics,
+                        context,
+                        QuestJsonRules.UnknownKind,
+                        $"Unsupported reward kind '{reward.RewardType}'.",
+                        $"{rewardPointer}/kind"
+                    );
+                    break;
+            }
+        }
+    }
+
+    private static void ValidatePendingRewardEntries(
+        JsonContentEntryContext context,
+        string rewardPayloadPointer,
+        IReadOnlyList<QuestPendingRewardImportModel> entries,
+        List<ContentJsonDiagnostic> diagnostics
+    )
+    {
+        for (int index = 0; index < entries.Count; index++)
+        {
+            QuestPendingRewardImportModel entry = entries[index];
+            string entryPointer = $"{rewardPayloadPointer}/entries/{index}";
+            if (entry == null || !entry.IsDictionaryEntry)
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.InvalidPayload,
+                    "pending_character_reward entry must be an object.",
+                    entryPointer
+                );
+                continue;
+            }
+
+            if (
+                entry.EntryType
+                    is not "knowledge_unlock"
+                        and not "skill_unlock"
+                        and not "skill_mastery"
+                        and not "attribute_delta"
+                        and not "attribute_progress"
+                        and not "racial_growth"
+            )
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.UnknownKind,
+                    $"Unsupported pending_character_reward entry kind '{entry.EntryType}'.",
+                    $"{entryPointer}/kind"
+                );
+            }
+
+            if (string.IsNullOrWhiteSpace(entry.TargetId))
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.IdRequired,
+                    "pending_character_reward entry target_id is required.",
+                    $"{entryPointer}/payload/target_id"
+                );
+            }
+
+            if (!entry.HasStrictAmount)
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.InvalidPayload,
+                    "pending_character_reward entry amount must be an integer.",
+                    $"{entryPointer}/payload/amount"
+                );
+            }
+            else if (entry.EntryType == "attribute_delta")
+            {
+                if (entry.Amount.GetValueOrDefault() == 0)
+                {
+                    Add(
+                        diagnostics,
+                        context,
+                        QuestJsonRules.ValueOutOfRange,
+                        "pending_character_reward attribute_delta amount must not be zero.",
+                        $"{entryPointer}/payload/amount"
+                    );
+                }
+            }
+            else if (entry.Amount.GetValueOrDefault() <= 0)
+            {
+                Add(
+                    diagnostics,
+                    context,
+                    QuestJsonRules.ValueOutOfRange,
+                    $"pending_character_reward {entry.EntryType} amount must be positive.",
+                    $"{entryPointer}/payload/amount"
+                );
+            }
+        }
+    }
+
+    private static bool ContainsExact(IReadOnlyList<string> values, string candidate)
+    {
+        for (int index = 0; index < values.Count; index++)
+        {
+            if (string.Equals(values[index], candidate, StringComparison.Ordinal))
+                return true;
+        }
+        return false;
     }
 
     private static void Add(

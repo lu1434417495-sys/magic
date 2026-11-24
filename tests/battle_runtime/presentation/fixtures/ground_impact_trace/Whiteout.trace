@@ -15,11 +15,11 @@ caption 132 WhiteoutResultpreview_target_3 "−30" Details="寒冰 · 减速"
 stage 133 Recovery
 stage 244 None
 end 244 finished=True
-hash tokens f51e850a d5daf2ff 2de74dee f4f3b5a7 287c59e4 0352ef35 88b36ef6 88b36ef6 4e27ee30
+hash tokens bc1904f2 a53d5d43 d750f64e 6f9b600e 1d8075bf df3860af 29239595 29239595 83062732
 hash effects dc1e9672 37ef5b44 913c08a7 4d58e087 ddc7c23b 5f4d43f8 6e77e512 82241cd8 c1a23365
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 50c37935 c91e0bb2 faa4079b cb007601 20ed9ea0
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 42e79a18 45ff3266 ce2057a1 b06d4634 7c07147f
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 ee968a89 bfefe986 bfefe986 bfefe986 69bf386d
-final 47568d13
+final 51ecfa39
 case save
 player BattleWhiteoutPresentationPlayer ContactTime=1.0800 DurationSeconds=2.0250
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 132 WhiteoutResultpreview_target_3 "−15" Details="寒冰 · 体质豁�
 stage 133 Recovery
 stage 244 None
 end 244 finished=True
-hash tokens f51e850a d5daf2ff 2de74dee f4f3b5a7 2841808a 82987e08 771b70cd 771b70cd 6a7bf56c
+hash tokens bc1904f2 a53d5d43 d750f64e 6f9b600e 559001ab 84c0ea97 63497bc5 63497bc5 529e46f7
 hash effects dc1e9672 37ef5b44 913c08a7 4d58e087 ddc7c23b 5f4d43f8 6e77e512 82241cd8 c1a23365
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 cee8ae71 a2f64c49 cbee34db 6d0a0cbf c78acfbc
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 d7f45c4e e8d59459 239b3d1e 93bd52de 0650c23d
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 ee968a89 bfefe986 bfefe986 bfefe986 69bf386d
-final 085dd146
+final 95738239
 case shield
 player BattleWhiteoutPresentationPlayer ContactTime=1.0800 DurationSeconds=2.0250
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 132 WhiteoutResultpreview_target_3 "护盾 −30" Details="寒冰 · 减
 stage 133 Recovery
 stage 244 None
 end 244 finished=True
-hash tokens f51e850a d5daf2ff 2de74dee f4f3b5a7 50215b5e a7fa6d73 982ef428 982ef428 d1001ac0
+hash tokens 72cb8209 ca3f6040 ade1a33a 02bb81ae 701d6f0b 375ba945 4dfeeeba 4dfeeeba 3c542988
 hash effects dc1e9672 37ef5b44 913c08a7 4d58e087 ddc7c23b 5f4d43f8 6e77e512 82241cd8 c1a23365
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 b3b01a4c 582364bd a858759c f21dbf29 fcc60241
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 2d7c0f8b 84a8f907 d3342547 8c8eea0d b20d11e7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 ee968a89 bfefe986 bfefe986 bfefe986 69bf386d
-final e9bfc009
+final d74e1c87
 case kill
 player BattleWhiteoutPresentationPlayer ContactTime=1.0800 DurationSeconds=2.0250
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 132 WhiteoutResultpreview_target_3 "−18" Details="寒冰"
 stage 133 Recovery
 stage 244 None
 end 244 finished=True
-hash tokens c4f4a297 003053c6 0bc87f34 741fa5fe 8848ad16 9e8a6598 0dd991bf 0257db4b 4992b60b
+hash tokens bd57f469 bf0ce988 e209e20d eea83b1e 69c46ab1 02d517c4 264172b7 eff8829c 1c1d4082
 hash effects dc1e9672 37ef5b44 913c08a7 4d58e087 ddc7c23b 5f4d43f8 6e77e512 82241cd8 c1a23365
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 404789b0 868cf830 74ffe3a3 db54ee53 62bbec99
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 dd542d85 e3f56664 e45d544a eb5ef38f 37c9e0a3
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 ee968a89 bfefe986 bfefe986 bfefe986 69bf386d
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleWhiteoutPresentationPlayer ContactTime=1.0800 DurationSeconds=2.0250
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 132 WhiteoutBarrierpreview_barrier "阻断"
 stage 133 Recovery
 stage 244 None
 end 244 finished=True
-hash tokens f51e850a d5daf2ff 2de74dee f4f3b5a7 1a1f8d78 982ef428 982ef428 982ef428 d1001ac0
+hash tokens bc1904f2 a53d5d43 d750f64e 6f9b600e 5d7a80b7 bfe46bf6 bfe46bf6 bfe46bf6 67073d8d
 hash effects bfc9edfc 35aefd26 e3f3f96d 7c9aaee9 e54d8523 e2c18d83 a2377c7c fd9ee134 d412cb96
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a89d384b 54dc05b0 01644811 0b675955 5ab8e012
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 d19c88a7 5ce2d195 55629492 caeb357e fdb250e7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 69bf386d
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleWhiteoutPresentationPlayer ContactTime=1.0800 DurationSeconds=0.6400
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 48 Whiteout Fizzle -6.000 1.000
 stage 48 Strike
 stage 77 None
 end 77 finished=True
-hash tokens f51e850a d5daf2ff 65f85e09
+hash tokens bc1904f2 a53d5d43 9f086cfa
 hash effects 5677d0fb 43add38a b4b3b3e3
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 c9b5f179
-final e9bfc009
+final 036051f8
 case north_height
 player BattleWhiteoutPresentationPlayer ContactTime=1.0800 DurationSeconds=2.0250
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 132 WhiteoutResultpreview_target_1 "−30" Details="寒冰 · 减速"
 stage 133 Recovery
 stage 244 None
 end 244 finished=True
-hash tokens 3b8abf88 80218cf2 20b19b75 a177106f dabe10be ca615c0d 86c5a08f 86c5a08f 3cfb22f5
+hash tokens c1ab6578 92145490 86a848fb a9bb0854 5a4473a7 06b4c42c f1495e3d f1495e3d afca59ac
 hash effects 769970b5 aba23e8a 7dc0453b 1a6bce09 e0259771 b5877562 3d4d3bf5 d37c855f 437b184a
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 38cea3d1 13954cdd b1500baa fcf05bf7 6fe2db46
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 75b0cdf7 3038d8c8 5a6394b4 4e8b7732 5801e9e0
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 ee968a89 bfefe986 bfefe986 bfefe986 69bf386d
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleWhiteoutPresentationPlayer ContactTime=1.0800 DurationSeconds=2.0250
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 132 WhiteoutResultpreview_target_3 "−30" Details="寒冰 · 减速"
 stage 133 Recovery
 stage 244 None
 end 244 finished=True
-hash tokens a7ff315d 3b4bbbe6 d1bd5b64 d1bd5b64 2882047a bb7838f8 735ddc9d 0f6ee8fa a5cd3894
+hash tokens 8a759b6b 8c582198 bda4bcdd bda4bcdd 8f9feb6d 3a20bca4 86b57f1d 33a0a0c8 fe3d93f5
 hash effects a9213912 7c2157b4 aa88306b ab0ca001 1e951832 f8ff1d48 30de9a50 627f666d f65db53e
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 50c37935 c91e0bb2 faa4079b cb007601 20ed9ea0
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 42e79a18 45ff3266 ce2057a1 b06d4634 7c07147f
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 ee968a89 bfefe986 bfefe986 bfefe986 69bf386d
-final 868f243f
+final 1bd97cc4

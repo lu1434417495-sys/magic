@@ -3,18 +3,40 @@ using System.Collections.Generic;
 using Godot;
 
 // Battle-only state. Source keys preserve the equipment instance across projections.
-internal sealed partial class BattleEquipmentTemporalState
+internal sealed partial class BattleEquipmentTemporalState : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "equipment_temporal_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.EquipmentTemporalState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset() => ClearTransient();
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     internal IReadOnlyList<EquipmentAbilityBindingDefinition> HuntBindings { get; set; } = Array.Empty<EquipmentAbilityBindingDefinition>();
     internal BattleHuntCaptureQuote HuntPreviewQuote { get; set; }
     internal bool InitialEvaluated { get; set; }
     internal int CapacityBonus { get; set; }
+    internal int TimedDefenseCapacityBonus { get; private set; }
     internal int MovingAreaCapacityDelta { get; set; }
     internal Dictionary<string, PreparedEquipmentMove> Moves { get; } = new(StringComparer.Ordinal);
     internal Dictionary<string, EquipmentDamageAuraClock> Auras { get; } = new(StringComparer.Ordinal);
     internal Dictionary<string, EquipmentBoundStatus> BoundStatuses { get; } = new(StringComparer.Ordinal);
     internal Dictionary<string, BattleEquipmentCommandSupportPreparation>
         CommandSupportPreparations { get; } = new(StringComparer.Ordinal);
+
+    internal void SetCapacityBonuses(int equipmentBonus, int timedDefenseBonus)
+    {
+        CapacityBonus = checked(equipmentBonus + timedDefenseBonus);
+        TimedDefenseCapacityBonus = timedDefenseBonus;
+    }
+
+    internal void UpdateTimedDefenseCapacityBonus(int timedDefenseBonus)
+    {
+        CapacityBonus = checked(CapacityBonus - TimedDefenseCapacityBonus + timedDefenseBonus);
+        TimedDefenseCapacityBonus = timedDefenseBonus;
+    }
 
     internal bool HasMovePreparation(StringName skillId)
     {
@@ -26,12 +48,17 @@ internal sealed partial class BattleEquipmentTemporalState
     internal void ClearTransient()
     {
         CapacityBonus = 0;
+        TimedDefenseCapacityBonus = 0;
         MovingAreaCapacityDelta = 0;
         Moves.Clear();
         Auras.Clear();
         BoundStatuses.Clear();
+        HealingAreas.Clear();
+        StationaryHealing.Clear();
         CommandSupportPreparations.Clear();
         ClearPreparedMovement();
+        MovementAttack.ClearPreparation();
+        ClearMovementFollowup();
         RetargetTokens.Clear();
         foreach (var ledger in HuntProgress.Values) ledger.Reconcile("", 0, false, false);
         ReconcileRetargetGroups(Array.Empty<string>());
@@ -44,6 +71,7 @@ internal sealed partial class BattleEquipmentTemporalState
             InitialEvaluated = InitialEvaluated,
             HuntPreviewQuote = HuntPreviewQuote,
             CapacityBonus = CapacityBonus,
+            TimedDefenseCapacityBonus = TimedDefenseCapacityBonus,
             MovingAreaCapacityDelta = MovingAreaCapacityDelta,
             HuntBindings = HuntBindings,
             NormalActionSerial = NormalActionSerial,
@@ -57,7 +85,10 @@ internal sealed partial class BattleEquipmentTemporalState
         foreach (var pair in RetargetTokens) copy.RetargetTokens.Add(pair.Key, pair.Value with { });
         foreach (var pair in RetargetLastConsumedAction) copy.RetargetLastConsumedAction.Add(pair.Key, pair.Value);
         copy.RetargetEnabledGroups.UnionWith(RetargetEnabledGroups);
+        CopyHealingTo(copy);
         CopyPreparedMovementTo(copy);
+        copy.MovementAttack = MovementAttack.Clone();
+        CopyMovementFollowupTo(copy);
         foreach (var pair in RetargetContinuityRevision) copy.RetargetContinuityRevision.Add(pair.Key, pair.Value);
         foreach (var pair in HuntProgress) copy.HuntProgress.Add(pair.Key, pair.Value.Clone());
         return copy;
@@ -104,7 +135,7 @@ internal sealed partial class BattleEquipmentTemporalState
                 ["attack_roll_bonus"] = value.AttackRollBonus,
             });
         }
-        return new Dictionary<string, object> { ["initial_evaluated"] = InitialEvaluated, ["capacity_bonus"] = CapacityBonus, ["moving_area_capacity_delta"] = MovingAreaCapacityDelta, ["moves"] = moves, ["auras"] = auras, ["bound_statuses"] = statuses, ["command_support_preparations"] = commandSupports, ["hunt"] = HuntPlainSnapshot(), ["prepared_movement"] = PreparedMovementSnapshot() };
+        return new Dictionary<string, object> { ["initial_evaluated"] = InitialEvaluated, ["capacity_bonus"] = CapacityBonus, ["timed_defense_capacity_bonus"] = TimedDefenseCapacityBonus, ["moving_area_capacity_delta"] = MovingAreaCapacityDelta, ["moves"] = moves, ["auras"] = auras, ["bound_statuses"] = statuses, ["command_support_preparations"] = commandSupports, ["hunt"] = HuntPlainSnapshot(), ["prepared_movement"] = PreparedMovementSnapshot(), ["movement_attack"] = MovementAttack.Snapshot(), ["movement_followup"] = MovementFollowupPlainSnapshot(), ["healing"] = HealingSnapshot() };
     }
 
     private static List<string> SortedKeys<T>(Dictionary<string, T> values)

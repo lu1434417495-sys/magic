@@ -777,9 +777,7 @@ public partial class run_game_runtime_settlement_command_handler_regression : Li
             {
                 GDictionary windowData = initialContractBoardLease.Value;
                 GDictionary lockedEntry = FindContractBoardEntry(DictArray(windowData, "entries"), "contract_locked_hunt");
-                _test.False(DictBool(lockedEntry, "is_enabled", true), "未满足前置任务时，契约条目应被禁用。");
-                _test.Eq(DictString(lockedEntry, "lock_reason_id", ""), "quest_not_completed", "禁用条目的 lock_reason_id 应来自 evaluator。");
-                _test.True(!string.IsNullOrEmpty(DictString(lockedEntry, "disabled_reason", "")), "禁用条目应包含 disabled_reason。");
+                _test.Eq(lockedEntry.Count, 0, "未满足前置任务时，契约条目应在任务板列表中隐藏且不提前提示前置条件。");
 
                 GDictionary dialogueEntry = FindContractBoardEntry(DictArray(windowData, "entries"), "contract_dialogue_quest");
                 string detailsText = DictString(dialogueEntry, "details_text", "");

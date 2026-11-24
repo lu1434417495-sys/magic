@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "night_bard_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "night_bard_set",
+      "display_name": "夜幕吟游诗人",
+      "description": "世界唯一十件轻装；2/4/7/10件阈值。",
+      "member_item_ids": [
+        "armor_night_bard_head",
+        "armor_night_bard_body",
+        "armor_night_bard_hands",
+        "armor_night_bard_feet",
+        "acc_night_bard_cloak",
+        "acc_night_bard_necklace",
+        "acc_night_bard_ring_1",
+        "acc_night_bard_ring_2",
+        "acc_night_bard_trinket",
+        "acc_night_bard_badge"
+      ],
+      "usage_anchor_item_id": "acc_night_bard_badge",
+      "thresholds": [
+        {
+          "threshold_id": "night_bard_2",
+          "required_piece_count": 2,
+          "display_name": "夜曲学识",
+          "description": "表演与交涉检定各+2。",
+          "granted_trait_ids": [
+            "gear_set.night_bard.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "night_bard_4",
+          "required_piece_count": 4,
+          "display_name": "夜幕合奏",
+          "description": "2 AP，每战2次：施放时2格内其他可见友方攻击与豁免各+1，持续120 TU；与终曲同组取最高，不含自己，无人数上限。",
+          "granted_trait_ids": [
+            "gear_set.night_bard.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "night_bard_7",
+          "required_piece_count": 7,
+          "display_name": "挽歌",
+          "description": "2 AP，每战1次：5格目标半径2敌方3D6心灵，意志DC16成功减半，同次失败恐惧60 TU。",
+          "granted_trait_ids": [
+            "gear_set.night_bard.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "night_bard_10",
+          "required_piece_count": 10,
+          "display_name": "终曲鼓舞",
+          "description": "2 AP，每世界日1次：施放时2格内其他可见友方攻击+2、豁免+1，120 TU；替换合奏入口，同组取最高，不含自己，无人数上限，已授予快照离开或卸装不撤销。",
+          "granted_trait_ids": [
+            "gear_set.night_bard.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_night_bard_badge"
+          ]
+        }
+      ],
+      "allow_random_acquisition": false
+    }
+  ]
+}

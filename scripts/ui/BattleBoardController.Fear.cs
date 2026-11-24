@@ -11,6 +11,13 @@ public sealed partial class BattleBoardController
         if (!frightened)
         { if (visual != null) { token.RemoveChild(visual); visual.QueueFree(); } return; }
         if (visual == null) { visual = new() { Name = "FearWisps", ZIndex = 1 }; token.AddChild(visual); }
-        visual.Configure(PresentationBodyCenter(token), PresentationTileWidth);
+        float spanScale = GetTokenFootprintSpanScale(token);
+        Vector2 center = PresentationBodyCenter(token);
+        if (spanScale > 1.01f)
+        {
+            Vector2 groundCenter = GetTokenFootprintGroundCenter(token);
+            center = new Vector2(groundCenter.X, center.Y);
+        }
+        visual.Configure(center, PresentationTileWidth * spanScale);
     }
 }

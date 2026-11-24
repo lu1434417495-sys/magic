@@ -18,6 +18,8 @@ internal interface IGameRuntimeQuestCommandPort
 
     bool AcceptQuestAndSyncParty(StringName questId, bool allowReaccept);
 
+    bool AbandonQuestAndSyncParty(StringName questId);
+
     RuntimeTransactionRollbackState CaptureQuestRollbackState(
         RuntimeTransaction transaction
     );
@@ -26,10 +28,15 @@ internal interface IGameRuntimeQuestCommandPort
         StringName questId,
         StringName encounterProfileId,
         string encounterDisplayName,
-        int encounterGrowthStage
+        int encounterGrowthStage,
+        StringName encounterAnchorId = default
     );
 
     void RemoveQuestAcceptEncounter(StringName encounterAnchorId);
+
+    bool HasQuestAcceptEncounters(StringName questId);
+
+    int RemoveAllQuestAcceptEncounters(StringName questId);
 
     RuntimeCommitResult CommitQuestTransaction(RuntimeTransaction transaction, StringName reason);
 
@@ -65,29 +72,45 @@ internal readonly struct QuestAcceptEncounterSpawnResult
     internal bool Added { get; }
     internal StringName EncounterAnchorId { get; }
     internal string Message { get; }
+    internal Vector2I WorldCoord { get; }
+    internal bool HasWorldCoord { get; }
 
     private QuestAcceptEncounterSpawnResult(
         bool ok,
         bool added,
         StringName encounterAnchorId,
-        string message
+        string message,
+        Vector2I worldCoord,
+        bool hasWorldCoord
     )
     {
         Ok = ok;
         Added = added;
         EncounterAnchorId = encounterAnchorId;
         Message = message ?? "";
+        WorldCoord = worldCoord;
+        HasWorldCoord = hasWorldCoord;
     }
 
     internal static QuestAcceptEncounterSpawnResult AddedAnchor(StringName encounterAnchorId) =>
-        new(true, true, encounterAnchorId, "");
+        new(true, true, encounterAnchorId, "", Vector2I.Zero, false);
+
+    internal static QuestAcceptEncounterSpawnResult AddedAnchor(
+        StringName encounterAnchorId,
+        Vector2I worldCoord
+    ) => new(true, true, encounterAnchorId, "", worldCoord, true);
 
     internal static QuestAcceptEncounterSpawnResult ExistingAnchor(
         StringName encounterAnchorId
-    ) => new(true, false, encounterAnchorId, "");
+    ) => new(true, false, encounterAnchorId, "", Vector2I.Zero, false);
+
+    internal static QuestAcceptEncounterSpawnResult ExistingAnchor(
+        StringName encounterAnchorId,
+        Vector2I worldCoord
+    ) => new(true, false, encounterAnchorId, "", worldCoord, true);
 
     internal static QuestAcceptEncounterSpawnResult Failure(string message) =>
-        new(false, false, "", message);
+        new(false, false, "", message, Vector2I.Zero, false);
 }
 
 internal readonly struct QuestCommandStateData

@@ -4,7 +4,7 @@ using Godot;
 public sealed class SkillMergeService
 {
     private UnitProgress _unit_progress;
-    private readonly Dictionary<StringName, SkillDefinition> _skillDefinitions = new();
+    private IReadOnlyDictionary<StringName, SkillDefinition> _skillDefinitions = new Dictionary<StringName, SkillDefinition>();
     private ProfessionAssignmentService _assignment_service;
 
     public void Setup(
@@ -13,16 +13,13 @@ public sealed class SkillMergeService
         ProfessionAssignmentService assignmentService = null
     )
     {
+        SetupWithCatalog(unitProgress, ProgressionContentCatalog.Create(skillDefinitions, null), assignmentService);
+    }
+
+    internal void SetupWithCatalog(UnitProgress unitProgress, ProgressionContentCatalog catalog, ProfessionAssignmentService assignmentService)
+    {
         _unit_progress = unitProgress;
-        _skillDefinitions.Clear();
-        if (skillDefinitions != null)
-        {
-            foreach (KeyValuePair<StringName, SkillDefinition> pair in skillDefinitions)
-            {
-                if (pair.Key != "" && pair.Value != null)
-                    _skillDefinitions[pair.Key] = pair.Value;
-            }
-        }
+        _skillDefinitions = catalog.Skills;
         _assignment_service = assignmentService;
     }
 

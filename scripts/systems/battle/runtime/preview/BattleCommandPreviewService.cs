@@ -33,8 +33,7 @@ internal sealed class BattleCommandPreviewService
             Runtime.PreviewTemporarySkillPreparation(command, preview);
             return preview;
         }
-        if (!command.IsSkill() && (command.equipment_discharge_pool_id != ""
-            || command.equipment_melee_burst_modifier_id != "" || command.equipment_melee_burst_segments != 0))
+        if (!command.IsSkill() && command.GetEquipmentMeleeAugment()?.HasAny == true)
         {
             preview.AddLogLine("装备近战附伤选项只适用于近战攻击技能。");
             return preview;
@@ -48,6 +47,7 @@ internal sealed class BattleCommandPreviewService
         if (!activeUnit.IsValid || !activeUnit.IsAlive)
             return preview;
         BattleStateReadView state = Runtime.GetStateView();
+        if (Runtime.TryPreviewMovementFollowup(command, preview)) return preview;
         if (state.PhaseKind == BattlePhaseKind.ChoosingBonusStep
             || command.CommandKind is BattleCommandKind.BonusStep or BattleCommandKind.SkipBonusStep)
         {
@@ -74,7 +74,7 @@ internal sealed class BattleCommandPreviewService
             preview.SetSourceRetreatPath(plan.Path);
             foreach (var coord in plan.Path) preview.AddTargetCoord(coord);
             if (plan.Allowed) preview.BonusStepPath = Runtime.PreviewBonusStepPath(activeUnit, plan.Path);
-            preview.AddLogLine(plan.Allowed ? "登船步不消耗AP或普通移动点，仅此次命令免借机；逐格承受地形，提交时重验。" : plan.Message);
+            preview.AddLogLine(plan.Allowed ? "预备移动不消耗AP或普通移动点，仅此次命令免借机；逐格承受地形，提交时重验。" : plan.Message);
             return preview;
         }
         if (state.PhaseKind == BattlePhaseKind.ChoosingFacing)
@@ -282,6 +282,14 @@ internal sealed class BattleCommandPreviewService
         );
         foreach (BattleEquipmentAbilityActionPreviewResult action in actions)
         {
+            if (action?.Applied == true && action.HealingArea is BattleEquipmentHealingAreaPreview area)
+            {
+                int potentialHealing = 0;
+                foreach (var grant in area.FirstTickPotential)
+                    potentialHealing += Math.Max(grant.ExpectedAmount, 0);
+                int delay = Math.Max(area.FirstTickTu - (detached.State.timeline?.current_tu ?? 0), 0);
+                preview.AddLogLine($"固定治疗区：中心({area.Center.X},{area.Center.Y})，半径{area.Radius}格，持续{area.DurationTu} TU；首跳在{delay} TU后，按当前站位预计总恢复{potentialHealing}生命。治疗延迟生效，实际收益随站位与状态变化。");
+            }
             if (action?.BlocksCommand == true)
             {
                 preview.allowed = false;

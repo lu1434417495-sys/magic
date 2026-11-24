@@ -1,0 +1,808 @@
+{
+  "schema": 1,
+  "domain": "battle_encounters",
+  "family": "sets_31_40_hunts",
+  "templates": {},
+  "entries": [
+    {
+      "encounter_id": "wind_whisperer_hunt_1",
+      "display_name": "风语者遗物狩猎·1",
+      "roster_profile_id": "wind_whisperer_hunt_1",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "wind_whisperer_hunt_2",
+      "display_name": "风语者遗物狩猎·2",
+      "roster_profile_id": "wind_whisperer_hunt_2",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "wind_whisperer_hunt_3",
+      "display_name": "风语者遗物狩猎·3",
+      "roster_profile_id": "wind_whisperer_hunt_3",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "wind_whisperer_hunt_4",
+      "display_name": "风语者遗物狩猎·4",
+      "roster_profile_id": "wind_whisperer_hunt_4",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "wind_whisperer_hunt_5",
+      "display_name": "风语者遗物狩猎·5",
+      "roster_profile_id": "wind_whisperer_hunt_5",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "wave_walker_hunt_1",
+      "display_name": "水波行者遗物狩猎·1",
+      "roster_profile_id": "wave_walker_hunt_1",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "wave_walker_hunt_2",
+      "display_name": "水波行者遗物狩猎·2",
+      "roster_profile_id": "wave_walker_hunt_2",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "wave_walker_hunt_3",
+      "display_name": "水波行者遗物狩猎·3",
+      "roster_profile_id": "wave_walker_hunt_3",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "wave_walker_hunt_4",
+      "display_name": "水波行者遗物狩猎·4",
+      "roster_profile_id": "wave_walker_hunt_4",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "wave_walker_hunt_5",
+      "display_name": "水波行者遗物狩猎·5",
+      "roster_profile_id": "wave_walker_hunt_5",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "earthquake_seer_hunt_1",
+      "display_name": "地震先知遗物狩猎·1",
+      "roster_profile_id": "earthquake_seer_hunt_1",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "earthquake_seer_hunt_2",
+      "display_name": "地震先知遗物狩猎·2",
+      "roster_profile_id": "earthquake_seer_hunt_2",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "earthquake_seer_hunt_3",
+      "display_name": "地震先知遗物狩猎·3",
+      "roster_profile_id": "earthquake_seer_hunt_3",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "earthquake_seer_hunt_4",
+      "display_name": "地震先知遗物狩猎·4",
+      "roster_profile_id": "earthquake_seer_hunt_4",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "earthquake_seer_hunt_5",
+      "display_name": "地震先知遗物狩猎·5",
+      "roster_profile_id": "earthquake_seer_hunt_5",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "night_bard_hunt_1",
+      "display_name": "夜幕吟游诗人遗物狩猎·1",
+      "roster_profile_id": "night_bard_hunt_1",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "night_bard_hunt_2",
+      "display_name": "夜幕吟游诗人遗物狩猎·2",
+      "roster_profile_id": "night_bard_hunt_2",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "night_bard_hunt_3",
+      "display_name": "夜幕吟游诗人遗物狩猎·3",
+      "roster_profile_id": "night_bard_hunt_3",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "night_bard_hunt_4",
+      "display_name": "夜幕吟游诗人遗物狩猎·4",
+      "roster_profile_id": "night_bard_hunt_4",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "night_bard_hunt_5",
+      "display_name": "夜幕吟游诗人遗物狩猎·5",
+      "roster_profile_id": "night_bard_hunt_5",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "white_raven_hunt_1",
+      "display_name": "白鸦信使遗物狩猎·1",
+      "roster_profile_id": "white_raven_hunt_1",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "white_raven_hunt_2",
+      "display_name": "白鸦信使遗物狩猎·2",
+      "roster_profile_id": "white_raven_hunt_2",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "white_raven_hunt_3",
+      "display_name": "白鸦信使遗物狩猎·3",
+      "roster_profile_id": "white_raven_hunt_3",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "white_raven_hunt_4",
+      "display_name": "白鸦信使遗物狩猎·4",
+      "roster_profile_id": "white_raven_hunt_4",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "white_raven_hunt_5",
+      "display_name": "白鸦信使遗物狩猎·5",
+      "roster_profile_id": "white_raven_hunt_5",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "red_fox_hunt_1",
+      "display_name": "红狐盗贼遗物狩猎·1",
+      "roster_profile_id": "red_fox_hunt_1",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "red_fox_hunt_2",
+      "display_name": "红狐盗贼遗物狩猎·2",
+      "roster_profile_id": "red_fox_hunt_2",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "red_fox_hunt_3",
+      "display_name": "红狐盗贼遗物狩猎·3",
+      "roster_profile_id": "red_fox_hunt_3",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "red_fox_hunt_4",
+      "display_name": "红狐盗贼遗物狩猎·4",
+      "roster_profile_id": "red_fox_hunt_4",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "red_fox_hunt_5",
+      "display_name": "红狐盗贼遗物狩猎·5",
+      "roster_profile_id": "red_fox_hunt_5",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "green_viper_hunt_1",
+      "display_name": "青蛇刺客遗物狩猎·1",
+      "roster_profile_id": "green_viper_hunt_1",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "green_viper_hunt_2",
+      "display_name": "青蛇刺客遗物狩猎·2",
+      "roster_profile_id": "green_viper_hunt_2",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "green_viper_hunt_3",
+      "display_name": "青蛇刺客遗物狩猎·3",
+      "roster_profile_id": "green_viper_hunt_3",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "green_viper_hunt_4",
+      "display_name": "青蛇刺客遗物狩猎·4",
+      "roster_profile_id": "green_viper_hunt_4",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "green_viper_hunt_5",
+      "display_name": "青蛇刺客遗物狩猎·5",
+      "roster_profile_id": "green_viper_hunt_5",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "golden_butterfly_hunt_1",
+      "display_name": "金蝶幻术师遗物狩猎·1",
+      "roster_profile_id": "golden_butterfly_hunt_1",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "golden_butterfly_hunt_2",
+      "display_name": "金蝶幻术师遗物狩猎·2",
+      "roster_profile_id": "golden_butterfly_hunt_2",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "golden_butterfly_hunt_3",
+      "display_name": "金蝶幻术师遗物狩猎·3",
+      "roster_profile_id": "golden_butterfly_hunt_3",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "golden_butterfly_hunt_4",
+      "display_name": "金蝶幻术师遗物狩猎·4",
+      "roster_profile_id": "golden_butterfly_hunt_4",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "golden_butterfly_hunt_5",
+      "display_name": "金蝶幻术师遗物狩猎·5",
+      "roster_profile_id": "golden_butterfly_hunt_5",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "amethyst_psychic_hunt_1",
+      "display_name": "紫晶心灵师遗物狩猎·1",
+      "roster_profile_id": "amethyst_psychic_hunt_1",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "amethyst_psychic_hunt_2",
+      "display_name": "紫晶心灵师遗物狩猎·2",
+      "roster_profile_id": "amethyst_psychic_hunt_2",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "amethyst_psychic_hunt_3",
+      "display_name": "紫晶心灵师遗物狩猎·3",
+      "roster_profile_id": "amethyst_psychic_hunt_3",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "amethyst_psychic_hunt_4",
+      "display_name": "紫晶心灵师遗物狩猎·4",
+      "roster_profile_id": "amethyst_psychic_hunt_4",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "amethyst_psychic_hunt_5",
+      "display_name": "紫晶心灵师遗物狩猎·5",
+      "roster_profile_id": "amethyst_psychic_hunt_5",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "black_iron_warlock_hunt_1",
+      "display_name": "黑铁咒术师遗物狩猎·1",
+      "roster_profile_id": "black_iron_warlock_hunt_1",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "black_iron_warlock_hunt_2",
+      "display_name": "黑铁咒术师遗物狩猎·2",
+      "roster_profile_id": "black_iron_warlock_hunt_2",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "black_iron_warlock_hunt_3",
+      "display_name": "黑铁咒术师遗物狩猎·3",
+      "roster_profile_id": "black_iron_warlock_hunt_3",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "black_iron_warlock_hunt_4",
+      "display_name": "黑铁咒术师遗物狩猎·4",
+      "roster_profile_id": "black_iron_warlock_hunt_4",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    },
+    {
+      "encounter_id": "black_iron_warlock_hunt_5",
+      "display_name": "黑铁咒术师遗物狩猎·5",
+      "roster_profile_id": "black_iron_warlock_hunt_5",
+      "objective": {
+        "kind": "elimination",
+        "payload": {}
+      },
+      "scenario_actors": [],
+      "world_resolution": {
+        "player_success_mode": "clear",
+        "player_failure_mode": "preserve",
+        "draw_mode": "preserve",
+        "suppression_steps": 0
+      }
+    }
+  ]
+}

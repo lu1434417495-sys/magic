@@ -73,20 +73,20 @@ public partial class run_equipment_melee_selection_regression : LifecycleTestSce
             );
             _test.True(preview?.allowed == true, "选中装备选项后应仍走正式预览。 ");
             _test.True(
-                port.LastPreviewCommand?.equipment_discharge_pool_id == "test_pool"
-                    && port.LastPreviewCommand?.equipment_melee_burst_modifier_id
+                port.LastPreviewCommand?.GetEquipmentDischargePoolId() == "test_pool"
+                    && port.LastPreviewCommand?.GetEquipmentMeleeBurstModifierId()
                         == "test_burst"
-                    && port.LastPreviewCommand?.equipment_melee_burst_segments == 3,
+                    && port.LastPreviewCommand?.GetEquipmentMeleeBurstSegments() == 3,
                 "预览命令应携带放电池与按剩余次数截断到3段的追击选择。"
             );
             BattleTestFixture.DisposeBattlePreview(preview);
 
             selection.AttemptBattleMoveTo(target.GetAnchorCoord());
             _test.True(
-                port.LastIssuedCommand?.equipment_discharge_pool_id == "test_pool"
-                    && port.LastIssuedCommand?.equipment_melee_burst_modifier_id
+                port.LastIssuedCommand?.GetEquipmentDischargePoolId() == "test_pool"
+                    && port.LastIssuedCommand?.GetEquipmentMeleeBurstModifierId()
                         == "test_burst"
-                    && port.LastIssuedCommand?.equipment_melee_burst_segments == 3,
+                    && port.LastIssuedCommand?.GetEquipmentMeleeBurstSegments() == 3,
                 "最终玩家命令应保留与预览相同的装备选项。"
             );
 

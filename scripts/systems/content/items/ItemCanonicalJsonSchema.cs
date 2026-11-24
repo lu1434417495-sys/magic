@@ -53,8 +53,9 @@ internal static class ItemCanonicalJsonSchema
                 ContentCanonicalJsonProperty<ItemAttributeModifierImportModel>.Required(
                     "value", static value => value.Value, ContentCanonicalJsonValue.Int32
                 ),
-                ContentCanonicalJsonProperty<ItemAttributeModifierImportModel>.Required(
+                ContentCanonicalJsonProperty<ItemAttributeModifierImportModel>.Optional(
                     "value_per_rank", static value => value.ValuePerRank,
+                    0,
                     ContentCanonicalJsonValue.Int32
                 ),
                 ContentCanonicalJsonProperty<ItemAttributeModifierImportModel>.Required(
@@ -173,11 +174,12 @@ internal static class ItemCanonicalJsonSchema
             ContentCanonicalJsonProperty<ItemImportModel>.Required(
                 "description", static value => value.Description, Text
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
-                "icon_asset_id", static value => value.IconAssetId, Text
+            ContentCanonicalJsonProperty<ItemImportModel>.Optional(
+                "icon_asset_id", static value => value.IconAssetId, "", Text
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
+            ContentCanonicalJsonProperty<ItemImportModel>.Optional(
                 "is_stackable", static value => value.IsStackable,
+                false,
                 ContentCanonicalJsonValue.Boolean
             ),
             ContentCanonicalJsonProperty<ItemImportModel>.Required(
@@ -201,16 +203,16 @@ internal static class ItemCanonicalJsonSchema
             ContentCanonicalJsonProperty<ItemImportModel>.Required(
                 "tags", static value => value.Tags, TextArray
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
+            ContentCanonicalJsonProperty<ItemImportModel>.OptionalList(
                 "crafting_groups", static value => value.CraftingGroups, TextArray
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
+            ContentCanonicalJsonProperty<ItemImportModel>.OptionalList(
                 "quest_groups", static value => value.QuestGroups, TextArray
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
+            ContentCanonicalJsonProperty<ItemImportModel>.OptionalList(
                 "trait_ids", static value => value.TraitIds, TextArray
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
+            ContentCanonicalJsonProperty<ItemImportModel>.OptionalList(
                 "trait_roll_groups",
                 static value => value.TraitRollGroups,
                 ContentCanonicalJsonValue.Array(TraitRollGroup)
@@ -218,32 +220,35 @@ internal static class ItemCanonicalJsonSchema
             ContentCanonicalJsonProperty<ItemImportModel>.Required(
                 "equipment_slot_ids", static value => value.EquipmentSlotIds, TextArray
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
+            ContentCanonicalJsonProperty<ItemImportModel>.OptionalList(
                 "attribute_modifiers",
                 static value => value.AttributeModifiers,
                 ContentCanonicalJsonValue.Array(AttributeModifier)
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
-                "granted_skill_id", static value => value.GrantedSkillId, Text
+            ContentCanonicalJsonProperty<ItemImportModel>.Optional(
+                "granted_skill_id", static value => value.GrantedSkillId, "", Text
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
+            ContentCanonicalJsonProperty<ItemImportModel>.OptionalList(
                 "occupied_slot_ids", static value => value.OccupiedSlotIds, TextArray
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
+            ContentCanonicalJsonProperty<ItemImportModel>.Optional(
                 "equip_requirement",
                 static value => value.EquipRequirement!,
+                null!,
                 ContentCanonicalJsonValue.NullableReference(EquipmentRequirement)
             ),
             ContentCanonicalJsonProperty<ItemImportModel>.Required(
                 "equipment_type_id", static value => value.EquipmentTypeId, Text
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
+            ContentCanonicalJsonProperty<ItemImportModel>.Optional(
                 "weapon_profile",
                 static value => value.WeaponProfile!,
+                null!,
                 ContentCanonicalJsonValue.NullableReference(WeaponProfile)
             ),
-            ContentCanonicalJsonProperty<ItemImportModel>.Required(
+            ContentCanonicalJsonProperty<ItemImportModel>.Optional(
                 "max_dex_bonus", static value => value.MaxDexBonus,
+                -1,
                 ContentCanonicalJsonValue.Int32
             )
         );

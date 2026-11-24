@@ -130,6 +130,18 @@ public partial class run_iron_bulwark_special_preview_regression : LifecycleTest
         }
         var actor = Unit("necklace_enemy", "hostile", new(1, 1));
         fixture.Start(targets, new[] { actor });
+        _test.True(actor.EquipmentTemporalState.HuntBindings.Any(binding =>
+                binding.GetProfiles<EquipmentHuntProfileDefinition>().Any(profile => profile.BonusOncePerRoot || profile.CaptureBattleLimit > 0)),
+            "攻击者应收到含命令级附伤或收网限次的正式猎物目录。");
+        _test.Eq(actor.GetEquipmentAbilitySourcesReadViewTyped().Count, 0,
+            "攻击者没有实际装备能力来源。");
+        _test.Eq(BattleEquipmentHuntRules.GetActiveProfiles(fixture.State, actor).Count, 0,
+            "投影目录中的猎物规则没有在攻击者身上生效。");
+        bool requiresCommandScope = fixture.Resolver.RequiresCommandScopedPreview(actor, fixture.State);
+        _test.False(requiresCommandScope, "未激活的猎物目录不得阻止独立目标预览分解。");
+        if (requiresCommandScope)
+            return;
+
         _test.True(targets.All(t => t.GetEquipmentAbilitySourcesReadViewTyped().Count > 0
             && t.EquipmentDefenseState.Sources.Any(s => s.Profile is EquipmentLowHpRecoveryDefenseDefinition)),
             "成本检查必须使用正式项链物品、能力binding和factory投影。");
@@ -146,6 +158,8 @@ public partial class run_iron_bulwark_special_preview_regression : LifecycleTest
         watch.Stop();
         GD.Print($"Production necklace save diagnostic: targets=8 effects=2 peak_branches={result.PeakBranchCount} packet_resolutions={result.PacketResolutionCount} elapsed_ms={watch.ElapsedMilliseconds}");
         _test.True(result.PeakBranchCount <= 4, "正式纯防守项链八目标也必须按独立目标分解，不能累乘为数千分支。");
+        _test.True(result.PacketResolutionCount <= targets.Length * 6,
+            "独立目标的两个二分豁免效果合计至多结算六个伤害包。");
         _test.True(targets.All(t => result.Units[t.unit_id].RecoveryHealing > 0), "每个项链目标都应实际进入恢复分支。");
         _test.True(targets.All(t => t.GetCurrentHp() == 30), "正式项链preview不得写回单位HP。");
         for (int index = 0; index < targets.Length; index++)

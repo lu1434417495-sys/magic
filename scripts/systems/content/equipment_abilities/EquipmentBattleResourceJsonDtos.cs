@@ -62,7 +62,7 @@ internal sealed class EquipmentBattleResourceActionJsonDto
     [JsonPropertyName("cooldown_tu")]
     public int CooldownTu { get; init; }
     [JsonPropertyName("upgrade_required_trait_id")]
-    public string UpgradeRequiredTraitId { get; init; } = "";
+    public string UpgradeRequiredTraitId { get; set; } = "";
     [JsonPropertyName("amount")]
     public int Amount { get; init; }
     [JsonPropertyName("upgrade_amount")]
@@ -91,7 +91,7 @@ internal sealed class EquipmentNormalWeaponHitBonusJsonDto
     [JsonPropertyName("damage_tag")]
     public string DamageTag { get; init; } = "";
     [JsonPropertyName("required_status_id")]
-    public string RequiredStatusId { get; init; } = "";
+    public string RequiredStatusId { get; set; } = "";
     [JsonPropertyName("required_trait_id")]
     public string RequiredTraitId { get; init; } = "";
     [JsonPropertyName("ranged_only")]
@@ -106,7 +106,7 @@ internal sealed class EquipmentNormalWeaponHitBonusJsonDto
     [JsonPropertyName("high_ground_dice_count")]
     public int HighGroundDiceCount { get; init; } = 0;
     [JsonPropertyName("mark_logical_group_id")]
-    public string MarkLogicalGroupId { get; init; } = "";
+    public string MarkLogicalGroupId { get; set; } = "";
     [JsonPropertyName("marked_bonus_dice_count")]
     public int MarkedBonusDiceCount { get; init; } = 0;
 }

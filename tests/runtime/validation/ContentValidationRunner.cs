@@ -338,7 +338,12 @@ internal static class ContentValidationRunner
         IReadOnlyList<QuestValidationEntry> questEntries,
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
-        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates
+        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates,
+        IReadOnlyDictionary<StringName, BattleEncounterDefinition> battleEncounterDefinitions = null,
+        IReadOnlyDictionary<StringName, WildEncounterRosterDefinition> encounterRosterDefinitions = null,
+        IReadOnlyDictionary<StringName, WorldGenerationDefinition> worldGenerations = null,
+        IReadOnlyDictionary<StringName, RacialGrowthProfileDefinition> racialGrowthProfiles = null,
+        IReadOnlySet<StringName> knownNpcInteractionIds = null
     )
     {
         List<string> errors = new();
@@ -369,13 +374,89 @@ internal static class ContentValidationRunner
             }
         }
 
+        IReadOnlyDictionary<StringName, ItemDefinition> effectiveItemDefinitions =
+            itemDefinitions ?? new Dictionary<StringName, ItemDefinition>();
+        IReadOnlyDictionary<StringName, SkillDefinition> effectiveSkillDefinitions =
+            skillDefinitions ?? new Dictionary<StringName, SkillDefinition>();
+        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> effectiveEnemyTemplates =
+            enemyTemplates ?? new Dictionary<StringName, EnemyTemplateDefinition>();
+
+        IReadOnlyDictionary<StringName, WildEncounterRosterDefinition> effectiveEncounterRosters =
+            encounterRosterDefinitions;
+        IReadOnlyDictionary<StringName, BattleEncounterDefinition> effectiveBattleEncounters =
+            battleEncounterDefinitions;
+        if (effectiveEncounterRosters == null || effectiveBattleEncounters == null)
+        {
+            using EnemyContentRegistry enemyRegistry = new(loadDefaultContent: false);
+            RebuildEnemyRegistry(
+                enemyRegistry,
+                effectiveItemDefinitions,
+                effectiveSkillDefinitions
+            );
+            effectiveEncounterRosters ??= new Dictionary<StringName, WildEncounterRosterDefinition>(
+                enemyRegistry.GetWildEncounterRostersTyped()
+            );
+            if (effectiveBattleEncounters == null)
+            {
+                IReadOnlyDictionary<StringName, EnemyTemplateDefinition> templatesForEncounters =
+                    effectiveEnemyTemplates.Count > 0
+                        ? effectiveEnemyTemplates
+                        : new Dictionary<StringName, EnemyTemplateDefinition>(
+                            enemyRegistry.GetEnemyTemplatesTyped()
+                        );
+                using BattleEncounterContentRegistry battleEncounterRegistry = new();
+                battleEncounterRegistry.Rebuild(
+                    effectiveEncounterRosters,
+                    templatesForEncounters
+                );
+                effectiveBattleEncounters =
+                    battleEncounterRegistry.ValidateTyped().Count == 0
+                        ? battleEncounterRegistry.ProjectDefinitions()
+                        : new Dictionary<StringName, BattleEncounterDefinition>();
+            }
+        }
+
+        IReadOnlyDictionary<StringName, WorldGenerationDefinition> effectiveWorldGenerations =
+            worldGenerations;
+        if (effectiveWorldGenerations == null)
+        {
+            WorldContentRegistry worldRegistry = new();
+            worldRegistry.Rebuild();
+            effectiveWorldGenerations = worldRegistry.GetGenerations();
+        }
+        IReadOnlySet<StringName> effectiveKnownNpcInteractionIds =
+            knownNpcInteractionIds
+            ?? QuestContentValidator.CollectKnownNpcInteractionIds(effectiveWorldGenerations);
+        IReadOnlyDictionary<StringName, RacialGrowthProfileDefinition> effectiveRacialGrowthProfiles =
+            racialGrowthProfiles;
+        if (effectiveRacialGrowthProfiles == null)
+        {
+            using RacialGrowthContentRegistry racialGrowthRegistry = new();
+            effectiveRacialGrowthProfiles = racialGrowthRegistry.GetDefinitionsTyped();
+        }
+
         errors.AddRange(
             QuestContentValidator.ValidateTyped(
                 questDefs,
-                itemDefinitions ?? new Dictionary<StringName, ItemDefinition>(),
-                skillDefinitions ?? new Dictionary<StringName, SkillDefinition>(),
-                enemyTemplates ?? new Dictionary<StringName, EnemyTemplateDefinition>(),
-                Array.Empty<string>()
+                effectiveItemDefinitions,
+                effectiveSkillDefinitions,
+                effectiveEnemyTemplates,
+                Array.Empty<string>(),
+                effectiveBattleEncounters,
+                effectiveEncounterRosters,
+                effectiveKnownNpcInteractionIds
+            )
+        );
+        errors.AddRange(
+            QuestContentValidator.ValidateRacialGrowthRewards(
+                questDefs,
+                effectiveRacialGrowthProfiles
+            )
+        );
+        errors.AddRange(
+            QuestContentValidator.ValidateListingScopes(
+                questDefs,
+                effectiveWorldGenerations
             )
         );
         return BuildDomainResult("quest", label, errors);

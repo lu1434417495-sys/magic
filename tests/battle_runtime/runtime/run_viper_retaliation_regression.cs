@@ -110,12 +110,12 @@ public partial class run_viper_retaliation_regression : LifecycleTestSceneTree
                         [HeadBindingId] = new()
                         {
                             BindingId = HeadBindingId,
-                            Retaliations = new[] { HeadDefinition() },
+                            Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { HeadDefinition() }),
                         },
                         [CloakBindingId] = new()
                         {
                             BindingId = CloakBindingId,
-                            Retaliations = new[] { CloakDefinition() },
+                            Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { CloakDefinition() }),
                         },
                     }
             );

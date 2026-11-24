@@ -9,8 +9,25 @@ using GStringArray = Godot.Collections.Array<string>;
 using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
 using GVector2IArray = Godot.Collections.Array<Godot.Vector2I>;
 
-internal sealed class BattleMetricsReportService : BattleRuntimeModuleBorrower
+internal sealed class BattleMetricsReportService
 {
+    private WeakReference<IBattleSettlementRuntimePort> _runtimeRef;
+
+    private IBattleSettlementRuntimePort _runtime =>
+        _runtimeRef != null
+        && _runtimeRef.TryGetTarget(out IBattleSettlementRuntimePort runtime)
+            ? runtime
+            : null;
+
+    internal void Setup(IBattleSettlementRuntimePort runtime)
+    {
+        _runtimeRef = runtime != null ? new WeakReference<IBattleSettlementRuntimePort>(runtime) : null;
+    }
+
+    internal void DisposeRuntime()
+    {
+        _runtimeRef = null;
+    }
     internal void AppendResultReportEntry(
         BattleEventBatch batch,
         AttackEffectResolutionResult result
@@ -62,7 +79,7 @@ internal sealed class BattleMetricsReportService : BattleRuntimeModuleBorrower
     }
 
     private BattleEffectOrigin CurrentEffectOrigin =>
-        _runtime.EffectExecutionContext.CurrentForReporting;
+        _runtime.GetCurrentEffectOriginForReporting();
 
     private void AttachCurrentEffectOrigin(Dictionary<string, object> reportEntry)
     {
@@ -74,7 +91,7 @@ internal sealed class BattleMetricsReportService : BattleRuntimeModuleBorrower
     internal void RecordEnemyDefeatedAchievement(
         BattleUnitState active_unit,
         BattleUnitState target_unit
-    ) => _runtime._battle_rating_system.RecordEnemyDefeatedAchievement(active_unit, target_unit);
+    ) => _runtime.GetBattleRatingSystem().RecordEnemyDefeatedAchievement(active_unit, target_unit);
 
     internal void RecordSkillEffectResult(
         BattleUnitState source_unit,
@@ -83,10 +100,10 @@ internal sealed class BattleMetricsReportService : BattleRuntimeModuleBorrower
         int kill_count
     )
     {
-        _runtime._battle_rating_system.RecordSkillEffectResult(source_unit, damage, healing, kill_count);
+        _runtime.GetBattleRatingSystem().RecordSkillEffectResult(source_unit, damage, healing, kill_count);
         if (source_unit == null)
             return;
-        _runtime._metrics_collector.RecordSkillEffectResult(source_unit, damage, healing, kill_count);
+        _runtime.GetMetricsCollector().RecordSkillEffectResult(source_unit, damage, healing, kill_count);
     }
 
     public void RecordBattleContributionResult(
@@ -99,7 +116,7 @@ internal sealed class BattleMetricsReportService : BattleRuntimeModuleBorrower
         StringName skillId
     )
     {
-        _runtime._battle_rating_system.RecordContributionFromUnits(
+        _runtime.GetBattleRatingSystem().RecordContributionFromUnits(
             source_unit,
             target_unit,
             damage,
@@ -113,13 +130,13 @@ internal sealed class BattleMetricsReportService : BattleRuntimeModuleBorrower
     internal void _initialize_battle_metrics()
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._metrics_collector.InitializeBattleMetrics();
+        _runtime.GetMetricsCollector().InitializeBattleMetrics();
     }
 
     internal void RecordTurnStartedMetrics(BattleUnitState unit_state)
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._metrics_collector.RecordTurnStarted(unit_state);
+        _runtime.GetMetricsCollector().RecordTurnStarted(unit_state);
     }
 
     internal void _record_action_issued(
@@ -129,19 +146,19 @@ internal sealed class BattleMetricsReportService : BattleRuntimeModuleBorrower
     )
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._metrics_collector.RecordActionIssued(unit_state, command_type, ap_cost);
+        _runtime.GetMetricsCollector().RecordActionIssued(unit_state, command_type, ap_cost);
     }
 
     internal void _record_skill_attempt(BattleUnitState unit_state, StringName skill_id)
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._metrics_collector.RecordSkillAttempt(unit_state, skill_id);
+        _runtime.GetMetricsCollector().RecordSkillAttempt(unit_state, skill_id);
     }
 
     internal void _record_skill_success(BattleUnitState unit_state, StringName skill_id)
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._metrics_collector.RecordSkillSuccess(unit_state, skill_id);
+        _runtime.GetMetricsCollector().RecordSkillSuccess(unit_state, skill_id);
     }
 
     internal void _record_effect_metrics(
@@ -153,7 +170,7 @@ internal sealed class BattleMetricsReportService : BattleRuntimeModuleBorrower
     )
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._metrics_collector.RecordEffectMetrics(
+        _runtime.GetMetricsCollector().RecordEffectMetrics(
             source_unit,
             target_unit,
             damage,
@@ -165,6 +182,6 @@ internal sealed class BattleMetricsReportService : BattleRuntimeModuleBorrower
     internal void _record_unit_defeated(BattleUnitState unit_state)
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._metrics_collector.RecordUnitDefeated(unit_state);
+        _runtime.GetMetricsCollector().RecordUnitDefeated(unit_state);
     }
 }

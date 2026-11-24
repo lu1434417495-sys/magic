@@ -20,7 +20,7 @@ public partial class run_equipment_battle_resource_schema_regression : Lifecycle
         {
             BindingId = "binding.resource", TraitId = "trait.binding",
             AllowedSourceKinds = new HashSet<StringName> { "gear_set_threshold" },
-            BattleResourceProfiles = new[] { new EquipmentBattleResourceProfileDefinition { GearSetId = "set", PoolId = "pool" } },
+            Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { new EquipmentBattleResourceProfileDefinition { GearSetId = "set", PoolId = "pool" } }),
         };
         var bindings = new Dictionary<StringName, EquipmentAbilityBindingDefinition> { [binding.BindingId] = binding };
         var sets = new Dictionary<StringName, GearSetDefinition>();

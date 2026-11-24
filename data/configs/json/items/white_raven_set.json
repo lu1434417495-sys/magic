@@ -1,0 +1,341 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "white_raven_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_white_raven_head",
+      "display_name": "白鸦信使白鸦冠",
+      "description": "装备AC+1；感知检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "white_raven_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.white_raven.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_white_raven_head"
+        }
+      ],
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_white_raven_body",
+      "display_name": "白鸦信使变色甲",
+      "description": "装备AC+3；HP上限+20；适于穿越战线的信使轻袍。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 24000,
+      "buy_price": 24000,
+      "sell_price": 12000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "white_raven_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.white_raven.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 3,
+          "source_type": "equipment",
+          "source_id": "armor_white_raven_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "armor_white_raven_body"
+        }
+      ],
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_white_raven_hands",
+      "display_name": "白鸦信使信使之手套",
+      "description": "装备AC+1；巧手检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "white_raven_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.white_raven.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_white_raven_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_white_raven_feet",
+      "display_name": "白鸦信使飞翔靴",
+      "description": "装备AC+1；移动容量+1；1 AP鸦步传送至3格内可见合法空格，每战2次。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "white_raven_set",
+        "world_unique_equipment",
+        "light_armor"
+      ],
+      "trait_ids": [
+        "equipment.white_raven.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_white_raven_feet"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_white_raven_cloak",
+      "display_name": "白鸦信使斗篷",
+      "description": "对远程武器攻击AC+1，同组取最高。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "white_raven_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.white_raven.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_white_raven_necklace",
+      "display_name": "白鸦信使项链",
+      "description": "HP上限+10；MP上限+10；调查检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "white_raven_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.white_raven.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_white_raven_necklace"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_white_raven_necklace"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_white_raven_ring_1",
+      "display_name": "白鸦信使戒指·密文",
+      "description": "MP上限+10；感知检定+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "white_raven_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.white_raven.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_white_raven_ring_1"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_white_raven_ring_2",
+      "display_name": "白鸦信使戒指·速度",
+      "description": "MP上限+5；隐匿检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "white_raven_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.white_raven.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "acc_white_raven_ring_2"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_white_raven_trinket",
+      "display_name": "白鸦信使哨笛",
+      "description": "1 AP识隐：4格内识破隐形120 TU，每世界日1次，仍遵守个人观察和作用线；生效时不可重复。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "white_raven_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.white_raven.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_white_raven_badge",
+      "display_name": "白鸦信使徽章",
+      "description": "交涉检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 5000,
+      "buy_price": 5000,
+      "sell_price": 2500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "white_raven_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.white_raven.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

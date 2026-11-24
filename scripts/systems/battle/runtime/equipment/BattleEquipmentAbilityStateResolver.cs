@@ -4,17 +4,12 @@ using Godot;
 
 internal sealed class BattleEquipmentAbilityStateResolver
 {
-    private BattleRuntimeModule _runtime;
+    private Func<IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>> _getBindingIndex;
 
-    internal void Setup(BattleRuntimeModule runtime)
-    {
-        _runtime = runtime;
-    }
+    internal void Setup(Func<IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>> getBindingIndex) =>
+        _getBindingIndex = getBindingIndex;
 
-    internal void DisposeRuntime()
-    {
-        _runtime = null;
-    }
+    internal void DisposeRuntime() => _getBindingIndex = null;
 
     private static readonly StringName OnceScopeTurn = "turn";
 
@@ -359,7 +354,7 @@ internal sealed class BattleEquipmentAbilityStateResolver
         if (normalizedBindingId == "")
             return fallbackBinding;
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingIndex =
-            _runtime?.GetEquipmentAbilityBindingIndexTyped();
+            _getBindingIndex?.Invoke();
         if (
             bindingIndex != null
             && bindingIndex.TryGetValue(normalizedBindingId, out EquipmentAbilityBindingDefinition binding)

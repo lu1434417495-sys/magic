@@ -134,7 +134,8 @@ public sealed class SettlementForgeService : System.IDisposable
                 ["facility_tags"] = _build_facility_tags(settlement, payload),
                 ["output_item_id"] = recipe.OutputItemId.ToString(),
                 ["output_quantity"] = recipe.OutputQuantity,
-            });
+            },
+            persistWorldData: outputItemDefinition?.IsEquipment() == true);
     }
 
     internal SettlementServiceWindowData BuildWindowDataTyped(
@@ -787,13 +788,15 @@ public sealed class SettlementForgeService : System.IDisposable
         IEnumerable<QuestProgressService.QuestProgressEventData> questProgressEvents,
         bool persistPartyState = false,
         GDictionary inventoryDelta = null,
-        GDictionary serviceSideEffects = null)
+        GDictionary serviceSideEffects = null,
+        bool persistWorldData = false)
     {
         var result = new SettlementServiceResult
         {
             Success = success,
             Message = message,
             PersistPartyState = persistPartyState,
+            PersistWorldData = persistWorldData,
         };
         result.SetInventoryDelta(inventoryDelta);
         result.SetQuestProgressEventsTyped(questProgressEvents);

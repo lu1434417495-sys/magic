@@ -19,8 +19,9 @@ public partial class run_quest_skill_reward_native_regression : LifecycleTestSce
     private static readonly StringName WolfAlphaQuestId = "tutorial_wolf_alpha";
     private static readonly StringName WolfAlphaObjectiveId = "defeat_alpha";
     private static readonly StringName ProtagonistId = "player_sword_01";
-    private static readonly StringName HeavyStrikeSkillId = "warrior_heavy_strike";
+    private static readonly StringName HeavyStrikeSkillBookId = "skill_book_warrior_heavy_strike";
     private static readonly StringName GuardSkillId = "warrior_guard";
+    private static readonly StringName GuardSkillBookId = "skill_book_warrior_guard";
     private static readonly StringName VillageChiefProviderId = "npc_village_chief";
     private static readonly StringName OldHunterProviderId = "npc_old_hunter";
 
@@ -122,24 +123,8 @@ public partial class run_quest_skill_reward_native_regression : LifecycleTestSce
                 "受控初阵待领取夹具应先通过正式存档边界落盘。"
             );
 
-            UnitSkillProgress heavyStrikeBefore = GetHeavyStrikeProgress(party);
-            _test.True(
-                heavyStrikeBefore != null,
-                "生产新档主角应拥有 warrior_heavy_strike 的进度。"
-            );
-            int masteryBeforeFirstBlood = heavyStrikeBefore?.total_mastery_earned ?? -1;
-            int expectedFirstBloodMasteryGain = ResolveExpectedMasteryGain(
-                runtime.GetCharacterManagement(),
-                session.GetTraitDefsTyped(),
-                protagonist,
-                80
-            );
-            _test.Eq(
-                expectedFirstBloodMasteryGain,
-                160,
-                "普通人类主角应把初阵基础 80 熟练度按人类多才结算为 160。"
-            );
             int goldBeforeFirstBlood = party.GetGold();
+            int heavyStrikeBooksBefore = runtime.GetPartyWarehouseService().CountItem(HeavyStrikeSkillBookId);
 
             world.RenderFromRuntime(true);
             await OpenVillageChiefThroughUiAsync(world, runtime);
@@ -168,29 +153,11 @@ public partial class run_quest_skill_reward_native_regression : LifecycleTestSce
                 goldBeforeFirstBlood + 50,
                 "通过真实村长领奖应发放初阵 50 金币。"
             );
-            _test.Eq(runtime.GetPendingRewardCount(), 1, "初阵领奖应排入唯一一项角色奖励。");
-            PendingCharacterReward firstBloodReward = party.pending_character_rewards.Single();
+            _test.Eq(runtime.GetPendingRewardCount(), 0, "技能书奖励应直接入仓，不排入角色待领队列。");
             _test.Eq(
-                firstBloodReward.member_id,
-                party.main_character_member_id,
-                "初阵熟练度奖励应发给正式主角。"
-            );
-            PendingCharacterRewardEntry firstBloodEntry = firstBloodReward.entries.Single();
-            _test.Eq(
-                firstBloodEntry.entry_type,
-                new StringName("skill_mastery"),
-                "初阵角色奖励应保持技能熟练度类型。"
-            );
-            _test.Eq(
-                firstBloodEntry.target_id,
-                HeavyStrikeSkillId,
-                "初阵角色奖励应指向 warrior_heavy_strike。"
-            );
-            _test.Eq(firstBloodEntry.amount, 80, "初阵待确认奖励应保持基础熟练度 80。");
-            _test.Eq(
-                GetHeavyStrikeProgress(party)?.total_mastery_earned ?? -1,
-                masteryBeforeFirstBlood,
-                "初阵熟练度必须等待奖励面板确认，不能在 NPC 领奖时提前生效。"
+                runtime.GetPartyWarehouseService().CountItem(HeavyStrikeSkillBookId),
+                heavyStrikeBooksBefore + 1,
+                "初阵领奖应发放 1 本重击技能书到共享仓库。"
             );
 
             await _input.ClickAsync(world.npc_quest_offer_dialog.return_button);
@@ -203,42 +170,10 @@ public partial class run_quest_skill_reward_native_regression : LifecycleTestSce
             );
             await _input.ClickAsync(world.settlement_window.close_button);
             await _wait.UntilAsync(
-                () =>
-                    runtime.GetActiveModalKind() == RuntimeModalKind.Reward
-                    && world.character_reward_window.IsVisibleInTree()
-                    && !world.character_reward_window.GetNode<Button>("%ConfirmButton").Disabled,
+                () => runtime.GetActiveModalKind() == RuntimeModalKind.None,
                 180,
-                "production first-blood mastery reward window"
+                "close settlement after skill-book claim"
             );
-
-            RichTextLabel firstBloodDetails = world.character_reward_window.GetNode<RichTextLabel>(
-                "CenterContainer/Panel/MarginContainer/Content/Body/DetailsLabel"
-            );
-            _test.True(
-                firstBloodDetails.Text.Contains("80", StringComparison.Ordinal)
-                    && firstBloodDetails.Text.Contains("重击", StringComparison.Ordinal),
-                "初阵奖励面板应显示基础 80 点重击熟练度。"
-            );
-            await CaptureAsync(world, "quest-first-blood-mastery-reward.png");
-
-            Button firstBloodConfirm = world.character_reward_window.GetNode<Button>(
-                "%ConfirmButton"
-            );
-            await _input.ClickAsync(firstBloodConfirm);
-            await _wait.UntilAsync(
-                () =>
-                    runtime.GetPendingRewardCount() == 0
-                    && !world.character_reward_window.Visible
-                    && (
-                        GetHeavyStrikeProgress(runtime.GetPartyState())?.total_mastery_earned ?? -1
-                    ) == masteryBeforeFirstBlood + expectedFirstBloodMasteryGain,
-                180,
-                "real first-blood reward confirmation and mastery settlement"
-            );
-            party = runtime.GetPartyState();
-            int masteryAfterFirstBlood =
-                GetHeavyStrikeProgress(party)?.total_mastery_earned ?? -1;
-            _test.Eq(runtime.GetPendingRewardCount(), 0, "初阵真实确认后角色奖励队列应清空。");
 
             WorldMapSettlementRecordData oldHunterSettlement = FindProviderSettlement(
                 runtime,
@@ -273,6 +208,7 @@ public partial class run_quest_skill_reward_native_regression : LifecycleTestSce
             );
 
             int goldBeforeClaim = party.GetGold();
+            int guardBooksBefore = runtime.GetPartyWarehouseService().CountItem(GuardSkillBookId);
             RuntimeCommandResult claim = runtime.CommandClaimQuestTyped(WolfAlphaQuestId);
             _test.True(claim.Ok, $"在真实老猎人据点应能领取生产任务奖励：{claim.Message}");
             _test.Eq(party.GetGold(), goldBeforeClaim + 150, "生产 wolf_alpha 应奖励 150 金币。");
@@ -280,55 +216,41 @@ public partial class run_quest_skill_reward_native_regression : LifecycleTestSce
                 party.HasCompletedQuest(WolfAlphaQuestId),
                 "领取后 wolf_alpha 应进入已领奖任务历史。"
             );
-            _test.Eq(runtime.GetPendingRewardCount(), 1, "领奖应排入唯一一项角色技能奖励。");
+            _test.Eq(runtime.GetPendingRewardCount(), 0, "狼群首领技能书奖励不排入待领角色奖励。");
+            _test.Eq(
+                runtime.GetPartyWarehouseService().CountItem(GuardSkillBookId),
+                guardBooksBefore + 1,
+                "狼群首领领奖应发放 1 本格挡技能书到共享仓库。"
+            );
             _test.False(
                 IsGuardLearned(party.GetMemberState(ProtagonistId)),
-                "技能奖励必须等待生产奖励面板确认，不能在领奖时提前生效。"
+                "获得技能书后在阅读使用前主角不应自动学会格挡。"
             );
 
+            runtime.OpenPartyWarehouseWindow("共享仓库");
+            RuntimeCommandResult useBookResult = runtime.CommandWarehouseUseItemTyped(
+                GuardSkillBookId,
+                ProtagonistId,
+                null
+            );
             runtime.SetRuntimeActiveModalKind(RuntimeModalKind.None);
-            _test.True(
-                runtime.PresentPendingRewardIfReady(),
-                "待确认技能奖励应进入正式 reward modal。"
-            );
-            world.RenderFromRuntime(true);
-            await _wait.UntilAsync(
-                () =>
-                    world.character_reward_window.IsVisibleInTree()
-                    && !world.character_reward_window.GetNode<Button>("%ConfirmButton").Disabled,
-                180,
-                "production mastery reward window"
-            );
-
-            RichTextLabel details = world.character_reward_window.GetNode<RichTextLabel>(
-                "CenterContainer/Panel/MarginContainer/Content/Body/DetailsLabel"
-            );
-            _test.True(
-                details.Text.Contains("解锁技能", StringComparison.Ordinal)
-                    && details.Text.Contains("格挡", StringComparison.Ordinal),
-                "生产奖励面板应向玩家显示“解锁技能：格挡”。"
-            );
-            await CaptureAsync(world, "quest-wolf-alpha-skill-reward.png");
-
-            Button confirmButton = world.character_reward_window.GetNode<Button>(
-                "%ConfirmButton"
-            );
-            await _input.ClickAsync(confirmButton);
-            await _wait.UntilAsync(
-                () =>
-                    runtime.GetPendingRewardCount() == 0
-                    && !world.character_reward_window.Visible
-                    && IsGuardLearned(runtime.GetPartyState().GetMemberState(ProtagonistId)),
-                180,
-                "real reward-window confirmation and skill settlement"
+            _test.True(useBookResult.Ok, $"主角应能阅读格挡技能书：{useBookResult.Message}");
+            _test.Eq(
+                runtime.FlushCanonicalRuntimeState("test.quest_skill_reward.after_use_skill_book"),
+                (int)Error.Ok,
+                "使用技能书后应能通过正式边界落盘。"
             );
 
             party = runtime.GetPartyState();
             int finalGold = party.GetGold();
-            _test.Eq(runtime.GetPendingRewardCount(), 0, "真实确认后技能奖励队列应清空。");
+            _test.Eq(
+                runtime.GetPartyWarehouseService().CountItem(GuardSkillBookId),
+                guardBooksBefore,
+                "阅读后格挡技能书应被消耗。"
+            );
             _test.True(
                 IsGuardLearned(party.GetMemberState(ProtagonistId)),
-                "真实确认按钮应令主角学会 warrior_guard。"
+                "阅读格挡技能书应令主角学会 warrior_guard。"
             );
 
             IReadOnlyList<BattleUnitState> allyUnits =
@@ -368,9 +290,14 @@ public partial class run_quest_skill_reward_native_regression : LifecycleTestSce
                 "存档回读后 first_blood 仍应保持已领奖。"
             );
             _test.Eq(
-                GetHeavyStrikeProgress(restoredParty)?.total_mastery_earned ?? -1,
-                masteryAfterFirstBlood,
-                "存档回读后主角应保有初阵实际结算的重击熟练度。"
+                CountWarehouseStack(restoredParty, HeavyStrikeSkillBookId),
+                heavyStrikeBooksBefore + 1,
+                "存档回读后共享仓库应保有初阵发放的重击技能书。"
+            );
+            _test.Eq(
+                CountWarehouseStack(restoredParty, GuardSkillBookId),
+                guardBooksBefore,
+                "存档回读后已使用的格挡技能书不应回滚复原。"
             );
             _test.True(
                 IsGuardLearned(restoredParty.GetMemberState(ProtagonistId)),
@@ -436,19 +363,12 @@ public partial class run_quest_skill_reward_native_regression : LifecycleTestSce
         QuestRewardDefinition goldReward = quest.Rewards.Single(
             reward => reward.RewardKind == QuestRewardKind.Gold
         );
-        QuestRewardDefinition characterReward = quest.Rewards.Single(
-            reward => reward.RewardKind == QuestRewardKind.PendingCharacterReward
+        QuestRewardDefinition bookReward = quest.Rewards.Single(
+            reward => reward.RewardKind == QuestRewardKind.Item
         );
         _test.Eq(goldReward.GoldAmount, 50, "first_blood 生产金币奖励应固定为 50。");
-        _test.Eq(
-            characterReward.PendingRewardMemberId,
-            ProtagonistId,
-            "初阵技能奖励应发给真实主角。"
-        );
-        QuestPendingRewardEntryDefinition entry = characterReward.PendingRewardEntries.Single();
-        _test.Eq(entry.EntryType, new StringName("skill_mastery"), "初阵角色奖励应为技能熟练度。");
-        _test.Eq(entry.TargetId, HeavyStrikeSkillId, "初阵应奖励 warrior_heavy_strike 熟练度。");
-        _test.Eq(entry.Amount, 80, "初阵基础熟练度奖励应为 80。");
+        _test.Eq(bookReward.ItemId, HeavyStrikeSkillBookId, "初阵应奖励重击技能书。");
+        _test.Eq(bookReward.ItemQuantity, 1, "初阵重击技能书数量应为 1。");
         return quest;
     }
 
@@ -480,20 +400,26 @@ public partial class run_quest_skill_reward_native_regression : LifecycleTestSce
         QuestRewardDefinition goldReward = quest.Rewards.Single(
             reward => reward.RewardKind == QuestRewardKind.Gold
         );
-        QuestRewardDefinition characterReward = quest.Rewards.Single(
-            reward => reward.RewardKind == QuestRewardKind.PendingCharacterReward
+        QuestRewardDefinition bookReward = quest.Rewards.Single(
+            reward => reward.RewardKind == QuestRewardKind.Item
         );
         _test.Eq(goldReward.GoldAmount, 150, "wolf_alpha 生产金币奖励应固定为 150。");
-        _test.Eq(
-            characterReward.PendingRewardMemberId,
-            ProtagonistId,
-            "技能奖励应发给真实主角。"
-        );
-        QuestPendingRewardEntryDefinition entry = characterReward.PendingRewardEntries.Single();
-        _test.Eq(entry.EntryType, new StringName("skill_unlock"), "角色奖励应为技能解锁。");
-        _test.Eq(entry.TargetId, GuardSkillId, "wolf_alpha 应解锁 warrior_guard。");
-        _test.Eq(entry.Amount, 1, "warrior_guard 解锁量应为 1。");
+        _test.Eq(bookReward.ItemId, GuardSkillBookId, "wolf_alpha 应奖励格挡技能书。");
+        _test.Eq(bookReward.ItemQuantity, 1, "格挡技能书数量应为 1。");
         return quest;
+    }
+
+    private static int CountWarehouseStack(PartyState party, StringName itemId)
+    {
+        if (party?.warehouse_state?.stacks == null)
+            return 0;
+        int total = 0;
+        foreach (WarehouseStackState stack in party.warehouse_state.stacks)
+        {
+            if (stack != null && stack.item_id == itemId)
+                total += stack.quantity;
+        }
+        return total;
     }
 
     private void SeedClaimableFirstBloodFixture(
@@ -672,8 +598,7 @@ public partial class run_quest_skill_reward_native_regression : LifecycleTestSce
     private static bool IsGuardLearned(PartyMemberState member) =>
         member?.progression?.GetSkillProgress(GuardSkillId)?.is_learned == true;
 
-    private static UnitSkillProgress GetHeavyStrikeProgress(PartyState party) =>
-        party?.GetMemberState(ProtagonistId)?.progression?.GetSkillProgress(HeavyStrikeSkillId);
+    private static int UnusedPlaceholderRemoved => 0;
 
     private static int ResolveExpectedMasteryGain(
         CharacterManagementModule manager,

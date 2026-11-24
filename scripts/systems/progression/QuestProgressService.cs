@@ -196,13 +196,28 @@ public sealed class QuestProgressService
         return true;
     }
 
+    public bool AbandonQuest(StringName questId)
+    {
+        if (_party_state == null || questId is null || questId == "")
+            return false;
+        if (!_party_state.HasActiveQuest(questId))
+            return false;
+        if (_has_quest_def_catalog)
+        {
+            QuestDefinition questDefinition = GetQuestDefObject(questId);
+            if (questDefinition != null && !questDefinition.CanAbandon)
+                return false;
+        }
+        return _party_state.AbandonQuest(questId);
+    }
+
     public bool FailQuest(QuestFailureRequest request)
     {
         if (
             _party_state == null
             || request == null
             || !request.IsValid
-            || GetQuestDefObject(request.QuestId) == null
+            || (_has_quest_def_catalog && GetQuestDefObject(request.QuestId) == null)
         )
             return false;
         return _party_state.MarkQuestFailed(
@@ -218,12 +233,15 @@ public sealed class QuestProgressService
         return CompleteQuest(questId, GetWorldStep());
     }
 
-    public bool ClaimReward(StringName questId, GDictionary claimContext = null)
+    public bool ClaimReward(StringName questId, int worldStep)
     {
         if (_party_state == null || questId == "")
             return false;
-        return _party_state.MarkQuestRewardClaimed(questId, GetWorldStep());
+        return _party_state.MarkQuestRewardClaimed(questId, worldStep);
     }
+
+    public bool ClaimReward(StringName questId, GDictionary claimContext = null) =>
+        ClaimReward(questId, GetWorldStep());
 
     public Godot.Collections.Array<GDictionary> GetQuestProgressEvents(StringName questId)
     {
@@ -306,7 +324,7 @@ public sealed class QuestProgressService
             }
             else if (eventData.EventType == EventProgress)
             {
-                GStringNameArray progressedQuestIds = ApplyProgressEvent(eventData);
+                GStringNameArray progressedQuestIds = ApplyProgressEvent(eventData, summary);
                 foreach (StringName progressedQuestId in progressedQuestIds)
                     summary.AppendProgressedQuestId(progressedQuestId);
 
@@ -330,7 +348,10 @@ public sealed class QuestProgressService
             yield return QuestProgressEventData.FromVariant(eventValue);
     }
 
-    private GStringNameArray ApplyProgressEvent(QuestProgressEventData eventData)
+    private GStringNameArray ApplyProgressEvent(
+        QuestProgressEventData eventData,
+        QuestProgressApplyResultData summary
+    )
     {
         GStringNameArray progressedQuestIds = new();
         StringName questId = eventData.QuestId;
@@ -342,7 +363,8 @@ public sealed class QuestProgressService
         {
             if (!_party_state.HasActiveQuest(questId) && eventData.AutoAccept)
             {
-                AcceptQuest(questId, eventData.WorldStep, eventData.AllowReaccept);
+                if (AcceptQuest(questId, eventData.WorldStep, eventData.AllowReaccept))
+                    summary?.AppendAcceptedQuestId(questId);
             }
             if (!_party_state.HasActiveQuest(questId))
                 return progressedQuestIds;
@@ -495,10 +517,10 @@ public sealed class QuestProgressService
         var matches = new List<QuestActiveObjectiveMatch>();
         QuestObjectiveKind objectiveKind = eventData.ObjectiveKind;
         StringName targetId = eventData.TargetId;
-        if (objectiveKind == QuestObjectiveKind.Unknown)
+        if (objectiveKind == QuestObjectiveKind.Unknown || _party_state == null)
             return matches;
 
-        foreach (QuestState questState in GetActiveQuestsTyped())
+        foreach (QuestState questState in _party_state.EnumerateActiveQuestsReadOnly())
         {
             if (questState == null || questState.quest_id == "")
                 continue;
@@ -779,6 +801,41 @@ public sealed class QuestProgressService
                 new QuestProgressEventContextData { EnemyTemplateId = enemyTemplateId ?? "" },
                 encounterId ?? "",
                 encounterKind ?? ""
+            );
+        }
+
+        public static QuestProgressEventData CreateSettlementActionProgress(
+            StringName actionId,
+            StringName settlementId,
+            int worldStep,
+            StringName memberId = default
+        )
+        {
+            if (actionId is null || actionId == "" || worldStep < 0)
+                return Invalid();
+
+            return new QuestProgressEventData(
+                true,
+                EventProgress,
+                "",
+                "",
+                QuestObjectiveKind.SettlementAction,
+                QuestObjectiveContentRules.ToToken(QuestObjectiveKind.SettlementAction),
+                actionId,
+                worldStep,
+                false,
+                false,
+                1,
+                false,
+                0,
+                new QuestProgressEventContextData
+                {
+                    MemberId = memberId ?? "",
+                    ActionId = actionId.ToString(),
+                    SettlementId = settlementId?.ToString() ?? "",
+                },
+                "",
+                ""
             );
         }
 

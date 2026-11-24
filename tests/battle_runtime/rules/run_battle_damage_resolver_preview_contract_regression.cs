@@ -513,7 +513,7 @@ public partial class run_battle_damage_resolver_preview_contract_regression : Li
         var shieldService = new BattleShieldService();
         var shieldRuntime = new BattleRuntimeModule();
         shieldRuntime.SetupStateForTests(new BattleState());
-        shieldService.Setup(shieldRuntime);
+        shieldService.Setup(shieldRuntime._moduleBorrowers.ShieldBridge);
         BattleUnitState shieldTarget = MakeUnit("shield_target", "player");
         SkillDefinition shieldSkill = TestSkillDefinitionProjection.BuildSkill(
             "attribute_scaled_shield"

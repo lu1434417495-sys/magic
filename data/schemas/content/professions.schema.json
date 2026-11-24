@@ -85,6 +85,30 @@
         "state_id"
       ]
     },
+    "ProfessionAttributeGrowthJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from_rank": {
+          "type": "integer"
+        },
+        "hp_per_rank": {
+          "type": "integer"
+        },
+        "stamina_per_rank": {
+          "type": "integer"
+        },
+        "to_rank": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "from_rank",
+        "hp_per_rank",
+        "stamina_per_rank",
+        "to_rank"
+      ]
+    },
     "ProfessionGrantedSkillJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -188,6 +212,12 @@
         "profession_id": {
           "type": "string"
         },
+        "rank_features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfessionRankFeatureJsonDto"
+          }
+        },
         "rank_requirements": {
           "type": "array",
           "items": {
@@ -285,6 +315,12 @@
         "profession_id": {
           "type": "string"
         },
+        "rank_features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfessionRankFeatureJsonDto"
+          }
+        },
         "rank_requirements": {
           "type": "array",
           "items": {
@@ -360,6 +396,12 @@
         "profession_id": {
           "type": "string"
         },
+        "rank_features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfessionRankFeatureJsonDto"
+          }
+        },
         "rank_requirements": {
           "type": "array",
           "items": {
@@ -391,6 +433,50 @@
       "required": [
         "profession_id",
         "template"
+      ]
+    },
+    "ProfessionLowHealthRecoveryJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp": {
+          "type": "integer"
+        },
+        "min_rank": {
+          "type": "integer"
+        },
+        "stamina": {
+          "type": "integer"
+        },
+        "threshold_percent": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hp",
+        "min_rank",
+        "stamina",
+        "threshold_percent"
+      ]
+    },
+    "ProfessionPhysicalReductionJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "integer"
+        },
+        "interval_tu": {
+          "type": "integer"
+        },
+        "min_rank": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "amount",
+        "interval_tu",
+        "min_rank"
       ]
     },
     "ProfessionPromotionRequirementJsonDto": {
@@ -479,6 +565,56 @@
         }
       }
     },
+    "ProfessionRankFeatureJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attribute_growth": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfessionAttributeGrowthJsonDto"
+          }
+        },
+        "description": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "feature_id": {
+          "type": "string"
+        },
+        "low_health_recovery": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfessionLowHealthRecoveryJsonDto"
+          }
+        },
+        "physical_reduction": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfessionPhysicalReductionJsonDto"
+          }
+        },
+        "save_bonus": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfessionSaveBonusJsonDto"
+          }
+        },
+        "stamina_discount": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfessionStaminaDiscountJsonDto"
+          }
+        }
+      },
+      "required": [
+        "description",
+        "display_name",
+        "feature_id"
+      ]
+    },
     "ProfessionRankGateJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -539,6 +675,49 @@
         "target_rank"
       ]
     },
+    "ProfessionSaveBonusJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bonus": {
+          "type": "integer"
+        },
+        "min_rank": {
+          "type": "integer"
+        },
+        "save_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "bonus",
+        "min_rank",
+        "save_tags"
+      ]
+    },
+    "ProfessionStaminaDiscountJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_rank": {
+          "type": "integer"
+        },
+        "percent": {
+          "type": "integer"
+        },
+        "required_skill_tag": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "min_rank",
+        "percent",
+        "required_skill_tag"
+      ]
+    },
     "ReputationRequirementJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -566,8 +745,21 @@
         "count": {
           "type": "integer"
         },
+        "learn_source_filter": {
+          "type": "string",
+          "enum": [
+            "any",
+            "book"
+          ]
+        },
+        "min_skill_level": {
+          "type": "integer"
+        },
         "origin_filter": {
           "type": "string"
+        },
+        "require_previous_profession_promotion": {
+          "type": "boolean"
         },
         "selection_role": {
           "type": "string"

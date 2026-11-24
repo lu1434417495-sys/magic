@@ -22,11 +22,9 @@ internal sealed class ItemJsonDto
     public string Description { get; init; } = null!;
 
     [JsonPropertyName("icon_asset_id")]
-    [JsonRequired]
-    public string IconAssetId { get; init; } = null!;
+    public string IconAssetId { get; set; } = "";
 
     [JsonPropertyName("is_stackable")]
-    [JsonRequired]
     public bool IsStackable { get; init; }
 
     [JsonPropertyName("base_price")]
@@ -59,39 +57,31 @@ internal sealed class ItemJsonDto
     public IReadOnlyList<string> Tags { get; init; } = null!;
 
     [JsonPropertyName("crafting_groups")]
-    [JsonRequired]
-    public IReadOnlyList<string> CraftingGroups { get; init; } = null!;
+    public IReadOnlyList<string> CraftingGroups { get; set; } = Array.Empty<string>();
 
     [JsonPropertyName("quest_groups")]
-    [JsonRequired]
-    public IReadOnlyList<string> QuestGroups { get; init; } = null!;
+    public IReadOnlyList<string> QuestGroups { get; set; } = Array.Empty<string>();
 
     [JsonPropertyName("trait_ids")]
-    [JsonRequired]
-    public IReadOnlyList<string> TraitIds { get; init; } = null!;
+    public IReadOnlyList<string> TraitIds { get; set; } = Array.Empty<string>();
 
     [JsonPropertyName("trait_roll_groups")]
-    [JsonRequired]
-    public IReadOnlyList<ItemTraitRollGroupJsonDto> TraitRollGroups { get; init; } = null!;
+    public IReadOnlyList<ItemTraitRollGroupJsonDto> TraitRollGroups { get; set; } = Array.Empty<ItemTraitRollGroupJsonDto>();
 
     [JsonPropertyName("equipment_slot_ids")]
     [JsonRequired]
     public IReadOnlyList<string> EquipmentSlotIds { get; init; } = null!;
 
     [JsonPropertyName("attribute_modifiers")]
-    [JsonRequired]
-    public IReadOnlyList<ItemAttributeModifierJsonDto> AttributeModifiers { get; init; } = null!;
+    public IReadOnlyList<ItemAttributeModifierJsonDto> AttributeModifiers { get; set; } = Array.Empty<ItemAttributeModifierJsonDto>();
 
     [JsonPropertyName("granted_skill_id")]
-    [JsonRequired]
-    public string GrantedSkillId { get; init; } = null!;
+    public string GrantedSkillId { get; set; } = "";
 
     [JsonPropertyName("occupied_slot_ids")]
-    [JsonRequired]
-    public IReadOnlyList<string> OccupiedSlotIds { get; init; } = null!;
+    public IReadOnlyList<string> OccupiedSlotIds { get; set; } = Array.Empty<string>();
 
     [JsonPropertyName("equip_requirement")]
-    [JsonRequired]
     public ItemEquipmentRequirementJsonDto? EquipRequirement { get; init; }
 
     [JsonPropertyName("equipment_type_id")]
@@ -99,12 +89,10 @@ internal sealed class ItemJsonDto
     public string EquipmentTypeId { get; init; } = null!;
 
     [JsonPropertyName("weapon_profile")]
-    [JsonRequired]
     public ItemWeaponProfileJsonDto? WeaponProfile { get; init; }
 
     [JsonPropertyName("max_dex_bonus")]
-    [JsonRequired]
-    public int MaxDexBonus { get; init; }
+    public int MaxDexBonus { get; set; } = -1;
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -156,7 +144,6 @@ internal sealed class ItemAttributeModifierJsonDto
     public int Value { get; init; }
 
     [JsonPropertyName("value_per_rank")]
-    [JsonRequired]
     public int ValuePerRank { get; init; }
 
     [JsonPropertyName("source_type")]

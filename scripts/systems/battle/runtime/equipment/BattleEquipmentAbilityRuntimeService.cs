@@ -136,8 +136,7 @@ internal readonly struct EquipmentAbilityFactContext
             context?.CriticalHit == true,
             hpDamage: context?.WeaponHpDamage ?? 0,
             skillId: context?.SkillId ?? new StringName(""),
-            damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown,
-            enteredUnitId: context?.EnteredUnitId ?? new StringName("")
+            damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown
         ),
         context?.BattleState
     );
@@ -193,7 +192,6 @@ internal readonly struct EquipmentAbilityFactContext
                 skillDamagedTargetCount: outcome.DamagedTargetCount,
                 skillKilledTargetCount: outcome.KilledTargetCount,
                 skillHpDamageDealt: outcome.HpDamageDealt,
-                skillMovedTargetCount: outcome.MovedTargetCount,
                 skillUnmovedTargetCount: outcome.UnmovedTargetCount,
                 skillId: context?.SkillId ?? new StringName("")
             ),
@@ -301,7 +299,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     private static readonly StringName DropKindItem = "item";
     internal static readonly StringName StackModeMax = "max";
 
-    private BattleRuntimeModule _runtime;
+    private IBattleEquipmentAbilityRuntimePort _runtime;
     private BattleDamageResolver _damageResolver;
     private readonly BattleEquipmentSummonResolver _summonResolver = new();
     private readonly BattleEquipmentTargetMarkResolver _targetMarkResolver = new();
@@ -312,50 +310,157 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     private readonly BattleEquipmentDirectEffectActionResolver _directEffectActionResolver = new();
     private readonly BattleEquipmentAbilityStateResolver _abilityStateResolver = new();
     private readonly BattleEquipmentAttackModifierResolver _attackModifierResolver = new();
+    private readonly EquipmentQueryPorts _queryPorts;
+    private readonly BattleEquipmentTemporaryHitPointResolver _temporaryHitPointResolver;
     private readonly Queue<int> _forcedRollGateValuesForTests = new();
     private readonly Queue<int> _forcedFatalRecoveryValuesForTests = new();
     private readonly Queue<int> _forcedAbilityCheckRollValuesForTests = new();
 
-    internal void Setup(BattleRuntimeModule runtime, BattleDamageResolver damageResolver)
+    internal BattleEquipmentSpellAbsorptionResolver SpellAbsorptionResolver { get; }
+
+    internal BattleEquipmentAbilityRuntimeService()
+    {
+        _queryPorts = new EquipmentQueryPorts(this);
+        _temporaryHitPointResolver = new BattleEquipmentTemporaryHitPointResolver(CollectActiveBindings);
+        SpellAbsorptionResolver = new BattleEquipmentSpellAbsorptionResolver(CollectActiveBindings);
+    }
+
+    internal void Setup(IBattleEquipmentAbilityRuntimePort runtime, BattleDamageResolver damageResolver)
     {
         _runtime = runtime;
         _damageResolver = damageResolver;
         // 接线顺序：ability state resolver 无内部依赖先行接线；
         // summon / target mark / condition evaluator 依赖 state resolver 与彼此；
         // 各 executor 最后接线（target mark resolver 另依赖 skill trigger executor）。
-        _abilityStateResolver.Setup(runtime);
-        _summonResolver.Setup(runtime, this, _conditionEvaluator, _abilityStateResolver);
+        _abilityStateResolver.Setup(runtime.GetEquipmentAbilityBindingIndexTyped);
+        _summonResolver.Setup(
+            runtime.GetGridService(),
+            damageResolver,
+            _conditionEvaluator,
+            _abilityStateResolver,
+            CollectActiveBindings,
+            runtime.GetEquipmentAbilityBindingIndexTyped,
+            runtime.GetBasicAttackSkillId,
+            TryRemoveLiveSummon,
+            BeginLiveSummonRitual,
+            (_, batch) => runtime.GetEquipmentRitualRuntime()?.Refresh(batch)
+        );
         _targetMarkResolver.Setup(
-            runtime,
-            this,
             _conditionEvaluator,
             _skillTriggerActionResolver,
-            _abilityStateResolver
+            _abilityStateResolver,
+            bindingId => runtime.GetEquipmentAbilityBindingIndexTyped()
+                .TryGetValue(bindingId, out EquipmentAbilityBindingDefinition binding) ? binding : null,
+            CollectActiveBindings,
+            ResolveSubject,
+            RollGatePasses,
+            ReactionActionCooldownPasses,
+            CommitReactionActionCooldown,
+            runtime.MarkAppliedStatusesForTurnTiming
         );
-        _conditionEvaluator.Setup(runtime, _targetMarkResolver, _abilityStateResolver);
-        _statusActionResolver.Setup(runtime, this, _targetMarkResolver, _abilityStateResolver);
-        _skillTriggerActionResolver.Setup(runtime, this);
-        _areaActionResolver.Setup(runtime, this);
-        _directEffectActionResolver.Setup(runtime, this, _conditionEvaluator, _abilityStateResolver);
+        _conditionEvaluator.Setup(runtime.GetItemDefIndexTyped, _targetMarkResolver, _abilityStateResolver);
+        _statusActionResolver.Setup(
+            damageResolver,
+            runtime.GetReportFormatter(),
+            _targetMarkResolver,
+            CollectActiveBindings,
+            (unit, statusId) => runtime.MarkAppliedStatusesForTurnTiming(unit, new[] { statusId })
+        );
+        _skillTriggerActionResolver.Setup(
+            damageResolver,
+            runtime.GetSkillDefinitionTyped,
+            ResolveSubject,
+            runtime.GetTargetCollectionService(),
+            runtime.GetGridService(),
+            runtime.GetReportFormatter(),
+            runtime.HandleUnitDefeatedByRuntimeEffect
+        );
+        _areaActionResolver.Setup(
+            runtime?.GetDelayedAreaEffectSystem(),
+            runtime?.GetTerrainEffectSystem(),
+            runtime?.GetGridService(),
+            _forcedAbilityCheckRollValuesForTests,
+            ResolveSubject,
+            ReactionActionCooldownPasses,
+            CommitReactionActionCooldown
+        );
+        _directEffectActionResolver.Setup(
+            damageResolver,
+            runtime.GetGridService(),
+            _targetMarkResolver,
+            _conditionEvaluator,
+            _abilityStateResolver,
+            RollGatePasses,
+            ReactionActionCooldownPasses,
+            CommitReactionActionCooldown,
+            runtime.MarkAppliedStatusesForTurnTiming,
+            EquipmentTargetMatchesRequirements,
+            RefreshEquipmentProjectionAfterDurabilityDestruction
+        );
         _attackModifierResolver.Setup(
-            this,
+            runtime.GetGridService(),
             _conditionEvaluator,
             _summonResolver,
-            _directEffectActionResolver
+            _directEffectActionResolver,
+            CollectActiveBindings,
+            ResolveItemDef,
+            RollGatePasses,
+            SupportsIndependentDefensePreview,
+            ResolveDetachedPreviewBarrier,
+            (state, actor, unseen, ownNormalAction) => CaptureAmbushPlan(state, actor, unseen, ownNormalAction),
+            CaptureSpellForQuery
         );
     }
+
+    private BattleEquipmentSpellCast CaptureSpellForQuery(BattleUnitState source, SkillDefinition skill) =>
+        BattleEquipmentSpellRules.Capture(this, source, skill, now: _runtime?.GetState()?.timeline?.current_tu ?? 0);
+
+    private bool TryRemoveLiveSummon(
+        BattleState state,
+        BattleUnitState unit,
+        BattleEventBatch batch,
+        string logLine
+    )
+    {
+        if (_runtime == null || _runtime.GetState() != state)
+            return false;
+        _runtime.RemoveSummonedUnitFromBattle(unit, batch, logLine);
+        return true;
+    }
+
+    private bool BeginLiveSummonRitual(
+        BattleState state,
+        BattleUnitState sourceUnit,
+        BattleUnitState summonedUnit,
+        BattleEquipmentAbilitySourceReadView source,
+        EquipmentAbilityBindingDefinition binding,
+        EquipmentRitualProfileDefinition profile,
+        int expiresAtTu,
+        int frozenDc
+    ) => _runtime?.GetEquipmentRitualRuntime()?.Begin(
+        sourceUnit,
+        summonedUnit,
+        source,
+        binding,
+        profile,
+        expiresAtTu,
+        frozenDc,
+        _runtime.GetDamageResolver()?.AttachEquipmentSaveModifierPorts(
+            BattleSaveContext.Empty, state, true, BattleDamageOriginKind.EquipmentDirectReaction
+        ) ?? BattleSaveContext.Empty
+    ) == true;
 
     internal bool AdvanceTargetMarkDurations(
         BattleUnitState targetUnit,
         int elapsedTu,
         BattleEventBatch batch = null
-    ) => _targetMarkResolver.AdvanceTargetMarkDurations(targetUnit, elapsedTu, batch);
+    ) => _targetMarkResolver.AdvanceTargetMarkDurations(_runtime?.GetState(), targetUnit, elapsedTu, batch);
 
     internal bool ResolveTargetMarkExpired(
         BattleUnitState targetUnit,
         BattleStatusEffectState expiredStatus,
         BattleEventBatch batch = null
-    ) => _targetMarkResolver.ResolveTargetMarkExpired(targetUnit, expiredStatus, batch);
+    ) => _targetMarkResolver.ResolveTargetMarkExpired(_runtime?.GetState(), targetUnit, expiredStatus, batch);
 
     internal IReadOnlyList<StringName> ClearTargetMarksForDefeatedUnit(
         BattleState state,
@@ -372,14 +477,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     ) => _targetMarkResolver.ClearTargetMarksForRemovedEquipmentSources(state, sourceUnit);
 
     internal IReadOnlyList<StringName> ClearSourceBoundStatusesForInactiveSources(BattleState state)
-    {
-        var changed = new HashSet<StringName>(
-            _statusActionResolver?.ClearSourceBoundStatusesForInactiveSources(state)
-            ?? Array.Empty<StringName>());
-        changed.UnionWith(BattleEquipmentSpellCompletionGuardRules.Prune(this, state));
-        changed.UnionWith(PruneInactiveTemporaryHitPoints(state));
-        return new List<StringName>(changed).AsReadOnly();
-    }
+        => PruneSourceBoundEffects(state, _statusActionResolver.ClearSourceBoundStatusesForInactiveSources(state));
 
     internal IReadOnlyList<StringName> ClearSourceBoundStatusesForRemovedEquipmentSources(
         BattleState state,
@@ -387,35 +485,50 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     )
     {
         BattleEquipmentSpellRules.PruneReadiness(this, sourceUnit);
-        var changed = new HashSet<StringName>(_statusActionResolver?.ClearSourceBoundStatusesForRemovedEquipmentSources(
+        return PruneSourceBoundEffects(
             state,
-            sourceUnit
-        ) ?? Array.Empty<StringName>());
+            _statusActionResolver.ClearSourceBoundStatusesForRemovedEquipmentSources(state, sourceUnit)
+        );
+    }
+
+    private IReadOnlyList<StringName> PruneSourceBoundEffects(
+        BattleState state,
+        IReadOnlyList<StringName> changedStatusUnitIds
+    )
+    {
+        var changed = new HashSet<StringName>(changedStatusUnitIds ?? Array.Empty<StringName>());
         changed.UnionWith(BattleEquipmentSpellCompletionGuardRules.Prune(this, state));
-        changed.UnionWith(PruneInactiveTemporaryHitPoints(state));
+        changed.UnionWith(_temporaryHitPointResolver.PruneInactiveSources(state));
         return new List<StringName>(changed).AsReadOnly();
     }
 
     internal IReadOnlyList<StringName> RefreshEquipmentProjectionAfterDurabilityDestruction(
         BattleUnitState targetUnit,
         BattleEventBatch batch = null
-    ) =>
-        _targetMarkResolver.RefreshEquipmentProjectionAfterDurabilityDestruction(
-            targetUnit,
-            batch
-        );
+    )
+    {
+        if (targetUnit == null || _runtime?.GetUnitFactory() == null)
+            return Array.Empty<StringName>();
+
+        IReadOnlyList<StringName> changedUnitIds =
+            _runtime.GetUnitFactory().RefreshEquipmentProjection(targetUnit);
+        batch?.AddChangedUnitId(targetUnit.unit_id);
+        foreach (StringName changedUnitId in changedUnitIds)
+            batch?.AddChangedUnitId(changedUnitId);
+        return changedUnitIds;
+    }
 
     internal List<BattleAttackRollModifierSpec> CollectAttackRollModifierCandidates(
         BattleAttackCheckPolicyContext context
-    ) => _attackModifierResolver.CollectAttackRollModifierCandidates(context);
+    ) => _attackModifierResolver.CollectAttackRollModifierCandidates(context, context?.battle_state ?? _runtime?.GetState());
 
     internal EquipmentAttackDefenseAdjustment CollectAttackDefenseAdjustment(
         BattleAttackCheckPolicyContext context
-    ) => _attackModifierResolver.CollectAttackDefenseAdjustment(context);
+    ) => _attackModifierResolver.CollectAttackDefenseAdjustment(context, context?.battle_state ?? _runtime?.GetState());
 
     internal BattleEquipmentAbilityCriticalHitOverrideResult ResolveCriticalHitOverride(
         BattleAttackCheckPolicyContext context
-    ) => _attackModifierResolver.ResolveCriticalHitOverride(context);
+    ) => _attackModifierResolver.ResolveCriticalHitOverride(context, context?.battle_state ?? _runtime?.GetState());
 
     internal IReadOnlyList<StringName> CollectProjectedWeaponEffectCategories(
         BattleUnitState sourceUnit,
@@ -432,23 +545,23 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
 
     internal IReadOnlyList<BattleEquipmentAbilityBonusDamageDiceResult> CollectBonusDamageDiceOnHit(
         BattleEquipmentAbilityBonusDamageDiceContext context
-    ) => _attackModifierResolver.CollectBonusDamageDiceOnHit(context);
+    ) => _attackModifierResolver.CollectBonusDamageDiceOnHit(context, context?.BattleState ?? _runtime?.GetState());
 
     internal StringName ResolveDamageRollModeOverride(
         BattleEquipmentAbilityDamageRollModeContext context
-    ) => _attackModifierResolver.ResolveDamageRollModeOverride(context);
+    ) => _attackModifierResolver.ResolveDamageRollModeOverride(context, context?.BattleState ?? _runtime?.GetState());
 
     internal IReadOnlyList<BattleEquipmentAbilityDamageReductionResult> CollectDamageReductions(
         BattleEquipmentAbilityDamageReductionContext context
-    ) => _attackModifierResolver.CollectDamageReductions(context);
+    ) => _attackModifierResolver.CollectDamageReductions(context, context?.BattleState ?? _runtime?.GetState());
 
     internal IReadOnlyList<BattleEquipmentAbilityMitigationTierResult> CollectMitigationTiers(
         BattleEquipmentAbilityMitigationTierContext context
-    ) => _attackModifierResolver.CollectMitigationTiers(context);
+    ) => _attackModifierResolver.CollectMitigationTiers(context, context?.BattleState ?? _runtime?.GetState());
 
     internal IReadOnlyList<BattleEquipmentAbilityBonusDamageDiceResult> CollectBonusDamageDiceForEffect(
         BattleEquipmentAbilityDirectDamageContext context
-    ) => _attackModifierResolver.CollectBonusDamageDiceForEffect(context);
+    ) => _attackModifierResolver.CollectBonusDamageDiceForEffect(context, context?.BattleState ?? _runtime?.GetState());
     internal List<BattleLootEntry> ApplyLootQuantityMultipliers(
         IEnumerable<BattleLootEntry> lootEntries,
         BattleEquipmentAbilityOnKillResult onKillResult
@@ -477,7 +590,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     internal BattleState GetBattleState() => _runtime?.GetState();
     internal BattleEquipmentRitualRuntime GetEquipmentRitualRuntime() => _runtime?.GetEquipmentRitualRuntime();
 
-    internal BattleGridService GetBattleGridService() => _runtime?._grid_service;
+    internal BattleGridService GetBattleGridService() => _runtime?.GetGridService();
 
     internal int ApplyMovementTrails(
         BattleUnitState sourceUnit,
@@ -486,7 +599,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         BattleEventBatch batch
     )
     {
-        BattleTerrainEffectSystem terrainEffectSystem = _runtime?._terrain_effect_system;
+        BattleTerrainEffectSystem terrainEffectSystem = _runtime?.GetTerrainEffectSystem();
         if (
             sourceUnit?.IsAlive() != true
             || executedPath == null
@@ -503,7 +616,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(sourceUnit))
         {
             IReadOnlyList<EquipmentMovementTrailDefinition> trails =
-                activeBinding.Binding?.MovementTrails
+                activeBinding.Binding?.GetProfiles<EquipmentMovementTrailDefinition>()
                 ?? Array.Empty<EquipmentMovementTrailDefinition>();
             foreach (EquipmentMovementTrailDefinition trail in trails)
             {
@@ -602,9 +715,9 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         return appliedCount;
     }
 
-    internal IBattleEquipmentAttackCheckQuery AttackCheckQuery => _attackModifierResolver;
+    internal IBattleEquipmentAttackCheckQuery AttackCheckQuery => _queryPorts;
 
-    internal IBattleEquipmentDamageQuery DamageQuery => _attackModifierResolver;
+    internal IBattleEquipmentDamageQuery DamageQuery => _queryPorts;
 
     internal IBattleEquipmentMovementQuery MovementQuery => _attackModifierResolver;
 
@@ -659,9 +772,6 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     ) => PreviewFatalIntercept(context);
 
     internal BattleDamageResolver DamageResolver => _damageResolver;
-
-    internal Queue<int> ForcedAbilityCheckRollValuesForTests =>
-        _forcedAbilityCheckRollValuesForTests;
 
     internal void ConfigureRollGateValuesForTests(IEnumerable<int> values)
     {
@@ -853,7 +963,6 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                 BattleState = state,
                 AttackSucceeded = true,
                 Batch = batch,
-                EnteredUnitId = enteredUnit.unit_id,
             };
             var result = new BattleEquipmentAbilityAfterHitResult();
             var phase = new UnitEnterRadiusPhase(this, reactionContext, result, previousAnchor);
@@ -883,7 +992,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         bool changed = ResolveFinalizedDamageReaction(context,
             EquipmentAbilityTriggerKind.OnDamageTakenFinalized,
             requireSourceAlive: true, requireTarget: false);
-        return ResolveThresholdTemporaryHitPoints(context) || changed;
+        return _temporaryHitPointResolver.ResolveDamageThreshold(context) || changed;
     }
 
     private bool ResolveFinalizedDamageReaction(
@@ -943,10 +1052,10 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         bool hadHuntForm = false;
         foreach (var hunt in BattleEquipmentHuntRules.GetActiveProfiles(context.BattleState, context.SourceUnit))
             hadHuntForm |= hunt.Profile.FormStatusId != "";
-        bool changed = ResolveGrantedTemporaryHitPoints(context);
+        bool changed = _temporaryHitPointResolver.ResolveGrantedSkill(context);
         changed |= ResolveGrantedBattleResource(context);
         changed |= PreviewTemporarySkillPreparation(context);
-        changed |= ResolveSpellAbsorptionGrantedSkill(context);
+        changed |= SpellAbsorptionResolver.ResolveSpellAbsorptionGrantedSkill(context);
         changed |= ResolveMindReadGrantedSkill(context);
         var phase = new GrantedSkillPhase(this, context, factContext);
         var reactionEvent = new EquipmentReactionEvent
@@ -1075,7 +1184,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             if (attackCount >= payload.MaxAttacks)
                 break;
             BattleImmediateWeaponAttackService immediateAttackService =
-                _runtime?._moduleBorrowers.ImmediateWeaponAttack
+                _runtime?.GetImmediateWeaponAttackService()
                 ?? throw new InvalidOperationException(
                     "immediate weapon attack service is not bound"
                 );
@@ -1205,22 +1314,16 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         StringName markBindingId,
         StringName markStateKey,
         BattleState battleState
-    )
-    {
-        StringName selector = ProgressionDataUtils.to_string_name(targetSelector);
-        if (selector == "marked_target" || selector == "equipment_target_mark")
-        {
-            return _targetMarkResolver.ResolveMarkedTarget(
-                sourceUnit,
-                activeBinding,
-                fallbackBinding,
-                markBindingId,
-                markStateKey,
-                battleState
-            );
-        }
-        return ResolveSubject(selector, sourceUnit, targetUnit);
-    }
+    ) => _targetMarkResolver.ResolveActionTarget(
+        targetSelector,
+        sourceUnit,
+        targetUnit,
+        activeBinding,
+        fallbackBinding,
+        markBindingId,
+        markStateKey,
+        battleState ?? _runtime?.GetState()
+    );
 
     internal bool EquipmentTargetMatchesRequirements(
         EquipmentAbilityEquipmentTargetRef target,
@@ -1417,7 +1520,11 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
 
             ResolveRescueExtensions(candidate, context);
             ResolveFatalInterceptSuccessActions(candidate, context);
-            ResolveFatalInterceptTemporaryHitPoints(candidate, context);
+            _temporaryHitPointResolver.ResolveFatalIntercept(
+                new ActiveEquipmentAbilityBinding(candidate.Source, candidate.Binding),
+                candidate.Intercept,
+                context
+            );
 
             attempts.Add(
                 BuildFatalInterceptAttempt(
@@ -1475,6 +1582,12 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     )
                 )
                 {
+                    BattleState fatalState = context.BattleState ?? _runtime?.GetState();
+                    BattleEventBatch fatalRerollBatch =
+                        context.IsDetachedPreview
+                        || (context.BattleState != null && !ReferenceEquals(context.BattleState, _runtime?.GetState()))
+                            ? null
+                            : _runtime?.GetAttackActionCoordinator()?.CurrentRootBatch;
                     _statusActionResolver.ResolveApplyStatusAction(
                         candidate.Source,
                         candidate.Binding,
@@ -1483,7 +1596,9 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                         context.TargetUnit,
                         targetUnit,
                         context.SaveContext,
-                        addResult: null
+                        addResult: null,
+                        battleState: fatalState,
+                        rerollBatch: fatalRerollBatch
                     );
                     context.Batch?.AddChangedUnitId(targetUnit.unit_id);
                 }
@@ -1494,13 +1609,12 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             )
             {
                 _skillTriggerActionResolver.ResolveTriggerSkillAction(
-                    activeBinding,
                     candidate.Binding,
                     action,
                     skillPayload,
                     context.TargetUnit,
                     context.SourceUnit,
-                    context.BattleState,
+                    context.BattleState ?? _runtime?.GetState(),
                     context.Batch,
                     context.SaveContext,
                     addResult: null
@@ -1798,6 +1912,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         foreach (BattleFatalInterceptPreviewBranch failure in activeFailureBranches)
         {
             failure.TargetUnit.MarkDead();
+            BattleEquipmentDefenseRules.RevokeSourceBoundGrants(failure.BattleState, failure.TargetUnit.unit_id);
+            BattleEquipmentDefenseRules.RefreshAuraImmunities(failure.BattleState, _runtime?.GetGridService());
             terminalBranches.Add(failure);
         }
         return terminalBranches.AsReadOnly();
@@ -1879,19 +1995,20 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                 probability, applyToDetachedState: canApply);
             if (burst != null) results.Add(burst);
         }
+        var activeBinding = new ActiveEquipmentAbilityBinding(
+            candidate.Source,
+            candidate.Binding
+        );
         results.AddRange(
-            PreviewFatalInterceptTemporaryHitPoints(
-                candidate,
+            _temporaryHitPointResolver.PreviewFatalIntercept(
+                activeBinding,
+                candidate.Intercept,
                 context,
                 probability,
                 canApply
             )
         );
 
-        var activeBinding = new ActiveEquipmentAbilityBinding(
-            candidate.Source,
-            candidate.Binding
-        );
         foreach (
             EquipmentAbilityActionDefinition action
             in candidate.Intercept?.SuccessActions
@@ -1924,7 +2041,9 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                             context.TargetUnit,
                             targetUnit,
                             context.SaveContext,
-                            addResult: null
+                            addResult: null,
+                            battleState: context.BattleState ?? _runtime?.GetState(),
+                            rerollBatch: null
                         );
                         applied = true;
                     }
@@ -1950,7 +2069,6 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             {
                 results.Add(
                     _skillTriggerActionResolver.PreviewTriggerSkillAction(
-                        activeBinding,
                         candidate.Binding,
                         action,
                         skillPayload,

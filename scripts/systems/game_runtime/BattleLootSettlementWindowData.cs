@@ -19,6 +19,15 @@ internal sealed class BattleLootSettlementEntrySnapshot
     public string OriginLabel { get; init; } = "";
     public bool IsDeathSalvage { get; init; }
     public bool IsWorldUnique { get; init; }
+    public StringName ItemCategory { get; init; } = "";
+    public bool IsSkillBook { get; init; } = false;
+    public StringName GrantedSkillId { get; init; } = "";
+    public string GrantedSkillName { get; init; } = "";
+    public bool IsStackable { get; init; } = false;
+    public int StackLimit { get; init; } = 1;
+    public string EquipmentSlotLabel { get; init; } = "";
+    public string EquipmentStatsSummary { get; init; } = "";
+    public string EquipmentComparisonSummary { get; init; } = "";
 }
 
 // 共享仓库中可在结算窗口勾选丢弃的一条物品：装备按实例；堆叠物品按物品合并为一行（丢弃全部数量）。
@@ -33,6 +42,15 @@ internal sealed class BattleLootWarehouseEntrySnapshot
     public bool IsEquipment { get; init; }
     public int Rarity { get; init; }
     public int CurrentDurability { get; init; }
+    public StringName ItemCategory { get; init; } = "";
+    public bool IsSkillBook { get; init; } = false;
+    public StringName GrantedSkillId { get; init; } = "";
+    public string GrantedSkillName { get; init; } = "";
+    public bool IsStackable { get; init; } = false;
+    public int StackLimit { get; init; } = 1;
+    public string EquipmentSlotLabel { get; init; } = "";
+    public string EquipmentStatsSummary { get; init; } = "";
+    public string EquipmentComparisonSummary { get; init; } = "";
 }
 
 internal sealed class BattleLootSettlementPreviewSnapshot

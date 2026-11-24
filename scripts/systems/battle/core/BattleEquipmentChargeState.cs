@@ -27,8 +27,28 @@ internal sealed class BattleEquipmentMeleeCommandState
         BurstSourceKey = BurstSourceKey, BurstModifierId = BurstModifierId, BurstRemaining = BurstRemaining,
     };
 }
-internal sealed class BattleEquipmentChargeState
+internal sealed class BattleEquipmentChargeState : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "equipment_charge_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.EquipmentChargeState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset()
+    {
+        Pools.Clear();
+        NextMoveChargeTu.Clear();
+        Commands.Clear();
+        ChargeOpportunitySourceKeys.Clear();
+        BattleStartProcessed = false;
+        Activation = 0;
+        NextSequence = 1;
+        NextPackageId = 1;
+        NextCommandId = 1;
+    }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     internal Dictionary<StringName, BattleEquipmentChargePool> Pools { get; } = new();
     internal Dictionary<StringName, int> NextMoveChargeTu { get; } = new();
     internal List<BattleEquipmentMeleeCommandState> Commands { get; } = new();

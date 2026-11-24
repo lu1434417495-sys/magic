@@ -6,8 +6,24 @@ using Godot;
 internal sealed record BattleEquipmentStealthSource(string Key, string OwnerKey,
     StringName BindingId, EquipmentStealthProfileDefinition Profile);
 
-internal sealed class BattleEquipmentStealthState
+internal sealed class BattleEquipmentStealthState : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "equipment_stealth_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.EquipmentStealthState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset()
+    {
+        Sources = Array.Empty<BattleEquipmentStealthSource>();
+        CheckBonuses = Array.Empty<AbilityCheckEquipmentBonus>();
+        UsedActionGroups.Clear();
+        EffectGroups.Clear();
+        OpportunityAvailable = true;
+    }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     internal IReadOnlyList<BattleEquipmentStealthSource> Sources { get; set; } = Array.Empty<BattleEquipmentStealthSource>();
     internal IReadOnlyList<AbilityCheckEquipmentBonus> CheckBonuses { get; set; } = Array.Empty<AbilityCheckEquipmentBonus>();
     internal HashSet<string> UsedActionGroups { get; } = new(StringComparer.Ordinal);

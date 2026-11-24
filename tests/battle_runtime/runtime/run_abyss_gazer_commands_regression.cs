@@ -99,7 +99,7 @@ public partial class run_abyss_gazer_commands_regression : LifecycleTestSceneTre
             "The formal HUD query should expose the nearest observable expiry without target identity.");
 
         BattleCommand command = fixture.UnitCommand(WhisperSkillId, fixture.Enemy);
-        command.equipment_insight_target_id = fixture.Enemy.unit_id;
+        command.SetEquipmentInsightTargetId(fixture.Enemy.unit_id);
         int initialAp = fixture.Wearer.GetCurrentAp();
         using BattleEventBatch batch = fixture.Runtime.IssueCommand(command);
 
@@ -129,7 +129,7 @@ public partial class run_abyss_gazer_commands_regression : LifecycleTestSceneTre
         fixture.Wearer.EquipmentInsightState.Marks[fixture.Enemy.unit_id] = now + 120;
         fixture.Wearer.EquipmentInsightState.Marks[fixture.SecondEnemy.unit_id] = now + 120;
         var command = fixture.GroundCommand("mage_sleep_dust", new Vector2I(5, 4));
-        command.equipment_insight_target_id = fixture.Enemy.unit_id;
+        command.SetEquipmentInsightTargetId(fixture.Enemy.unit_id);
         var frozen = fixture.Runtime.CaptureEquipmentInsightCommandCast(fixture.Wearer, command);
         _test.Eq(frozen.InsightTargetId, fixture.Enemy.unit_id,
             "An AOE mark candidate comes from expanded effect cells, not only the submitted anchor.");

@@ -124,7 +124,7 @@ internal partial class BattleOrderedProjectileEffect : Node2D
             Vector2 center = _to + direction * radius * (0.7f + i % 2 * 0.35f);
             Vector2 side = new(-direction.Y, direction.X);
             float size = _width * 0.025f * fade;
-            if (size < 0.1f) continue;
+            if (size < 0.5f) continue;
             DrawColoredPolygon(new[] { center + direction * size * 2, center + side * size * 0.5f,
                 center - direction * size, center - side * size * 0.5f }, i % 2 == 0 ? Ink(fade) : Accent with { A = fade });
         }

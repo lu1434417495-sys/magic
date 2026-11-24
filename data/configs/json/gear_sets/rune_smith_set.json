@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "rune_smith_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "rune_smith_set",
+      "display_name": "符文铁匠",
+      "description": "十件世界唯一套装；主角最高单职业12级后获取。",
+      "member_item_ids": [
+        "armor_rune_smith_head",
+        "armor_rune_smith_body",
+        "armor_rune_smith_hands",
+        "armor_rune_smith_feet",
+        "acc_rune_smith_cloak",
+        "acc_rune_smith_necklace",
+        "acc_rune_smith_ring_1",
+        "acc_rune_smith_ring_2",
+        "acc_rune_smith_trinket",
+        "acc_rune_smith_badge"
+      ],
+      "usage_anchor_item_id": "acc_rune_smith_badge",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "rune_smith_2",
+          "required_piece_count": 2,
+          "display_name": "符文铁匠·洞察",
+          "description": "感知与调查检定各+2。",
+          "granted_trait_ids": [
+            "gear_set.rune_smith.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "rune_smith_4",
+          "required_piece_count": 4,
+          "display_name": "符文铁匠·立足",
+          "description": "完整正常行动驻足时AC+2；真实移动后条件失效。",
+          "granted_trait_ids": [
+            "gear_set.rune_smith.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "rune_smith_7",
+          "required_piece_count": 7,
+          "display_name": "符文震爆",
+          "description": "2 AP，每战1次：4格目标半径2敌方4D6力场伤害，敏捷DC16成功减半，失败倒地60 TU。",
+          "granted_trait_ids": [
+            "gear_set.rune_smith.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "rune_smith_10",
+          "required_piece_count": 10,
+          "display_name": "符文铭刻",
+          "description": "2 AP，每世界日1次，120 TU内自身驻足时斩刺钝每次伤害减2；移动使驻足条件失效，来源失效清理。",
+          "granted_trait_ids": [
+            "gear_set.rune_smith.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_rune_smith_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

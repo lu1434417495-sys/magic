@@ -23,6 +23,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleState state = Runtime.GetState();
         if (!state.TryGetUnitTyped(request.CasterUnitId, out BattleUnitState caster) || caster?.IsAlive() != true)
             return false;
+        using var professionCostScope = caster.EnterProfessionStartupDiscountScope(false);
         SkillDefinition skillDefinition = Runtime.GetSkillDefinitionTyped(request.StoredSkillId);
         if (skillDefinition?.CombatProfile == null)
             return false;
@@ -42,13 +43,13 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             skillDefinition.SkillId,
             request.CastLevel
         );
-        using IDisposable scopedResolutionLevel = Runtime?._skill_resolution_rules?.PushScopedSkillLevel(
+        using IDisposable scopedResolutionLevel = Runtime?.GetSkillResolutionRules()?.PushScopedSkillLevel(
             caster,
             skillDefinition.SkillId,
             request.CastLevel
         );
         bool allowRepeat = skillDefinition.CombatProfile.AllowRepeatTarget;
-        BattleSkillResolutionPolicy policy = Runtime?._skill_resolution_rules
+        BattleSkillResolutionPolicy policy = Runtime?.GetSkillResolutionRules()
             ?.BuildSkillResolutionPolicy(
                 skillDefinition,
                 caster,
@@ -64,7 +65,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         bool isMeteorSwarm =
             skillDefinition.CombatProfile.SpecialResolutionProfileId
             == new StringName("meteor_swarm");
-        Runtime?._skill_mastery_service.Clear();
+        Runtime?.GetSkillMasteryService().Clear();
         if (CanHandleUnitSkillCommandFromDefinitions(skillDefinition, policy))
         {
             bool definitionApplied = ExecuteAutoUnitSkill(
@@ -75,7 +76,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 policy.EffectDefinitions,
                 batch
             );
-            Runtime?._skill_mastery_service.Clear();
+            Runtime?.GetSkillMasteryService().Clear();
             return definitionApplied;
         }
 
@@ -88,7 +89,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 policy.GroundCastVariantDefinition,
                 batch
             );
-            Runtime?._skill_mastery_service.Clear();
+            Runtime?.GetSkillMasteryService().Clear();
             return meteorApplied;
         }
 
@@ -101,11 +102,11 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 policy.GroundCastVariantDefinition,
                 batch
             );
-            Runtime?._skill_mastery_service.Clear();
+            Runtime?.GetSkillMasteryService().Clear();
             return groundApplied;
         }
 
-        Runtime?._skill_mastery_service.Clear();
+        Runtime?.GetSkillMasteryService().Clear();
         return false;
     }
 
@@ -181,17 +182,17 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     )
     {
         BattleSpecialProfileGateResult gateResult =
-            Runtime?._special_profile_gate != null
-                ? Runtime._special_profile_gate.CanExecuteSkill(
+            Runtime?.GetSpecialProfileGate() != null
+                ? Runtime.GetSpecialProfileGate().CanExecuteSkill(
                     skillDefinition,
                     command,
                     caster,
-                    Runtime._state
+                    Runtime.GetState()
                 )
                 : null;
         if (gateResult == null || !gateResult.Allowed)
         {
-            Runtime?._append_special_profile_gate_block(batch, gateResult);
+            Runtime?.AppendSpecialProfileGateBlock(batch, gateResult);
             return false;
         }
 
@@ -207,8 +208,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         )
             return false;
 
-        BattleMeteorSwarmResolver meteorResolver = Runtime?._meteor_swarm_resolver;
-        BattleSkillOutcomeCommitter outcomeCommitter = Runtime?._skill_outcome_committer;
+        BattleMeteorSwarmResolver meteorResolver = Runtime?.GetMeteorSwarmResolver();
+        BattleSkillOutcomeCommitter outcomeCommitter = Runtime?.GetSkillOutcomeCommitter();
         if (meteorResolver == null || outcomeCommitter == null)
         {
             batch?.AddLogLine("该禁咒结算尚未接入。");
@@ -360,7 +361,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             return orderedApplied;
         }
 
-        BattleRepeatAttackResolver repeatAttackResolver = Runtime?._repeat_attack_resolver;
+        BattleRepeatAttackResolver repeatAttackResolver = Runtime?.GetRepeatAttackResolver();
         CombatEffectDefinition repeatAttackEffect =
             repeatAttackResolver?.get_repeat_attack_effect_def(resolvedEffectDefinitions);
         if (isRandomChain)

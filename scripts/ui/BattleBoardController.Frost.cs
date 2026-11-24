@@ -11,6 +11,11 @@ public sealed partial class BattleBoardController
         if (!frozen)
         { if (visual != null) { token.RemoveChild(visual); visual.QueueFree(); } return; }
         if (visual == null) { visual = new() { Name = "FrostShell", ZIndex = 1 }; token.AddChild(visual); }
-        visual.Configure(PresentationGroundBias, PresentationBodyCenter(token), PresentationTileWidth);
+        float spanScale = GetTokenFootprintSpanScale(token);
+        Vector2 groundCenter = GetTokenFootprintGroundCenter(token);
+        Vector2 bodyCenter = PresentationBodyCenter(token);
+        if (spanScale > 1.01f)
+            bodyCenter = new Vector2(groundCenter.X, Mathf.Min(bodyCenter.Y, groundCenter.Y - PresentationTileWidth * 0.26f * spanScale));
+        visual.Configure(groundCenter, bodyCenter, PresentationTileWidth * spanScale);
     }
 }

@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "golden_butterfly_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.golden_butterfly.head",
+      "display_name": "金蝶幻术师蝶之冠",
+      "description": "护甲AC+1；意志豁免+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.golden_butterfly.body",
+      "display_name": "金蝶幻术师幻光袍",
+      "description": "护甲AC+2；生命上限+10；法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.golden_butterfly.hands",
+      "display_name": "金蝶幻术师幻光手套",
+      "description": "护甲AC+1；奥秘检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.golden_butterfly.feet",
+      "display_name": "金蝶幻术师飞舞靴",
+      "description": "护甲AC+1；移动容量+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.golden_butterfly.cloak",
+      "display_name": "金蝶幻术师斗篷",
+      "description": "生命上限+10；潜行检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.golden_butterfly.necklace",
+      "display_name": "金蝶幻术师项链",
+      "description": "法力上限+15。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.golden_butterfly.ring_1",
+      "display_name": "金蝶幻术师戒指·幻光",
+      "description": "法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.golden_butterfly.ring_2",
+      "display_name": "金蝶幻术师戒指·镜影",
+      "description": "生命上限+5；意志豁免+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.golden_butterfly.trinket",
+      "display_name": "金蝶幻术师万花筒",
+      "description": "法力上限+5。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.golden_butterfly.badge",
+      "display_name": "金蝶幻术师徽章",
+      "description": "表演检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.golden_butterfly.3.bonus",
+      "display_name": "幻光储备",
+      "description": "法力上限+10。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.golden_butterfly.6.bonus",
+      "display_name": "迷蝶幻觉",
+      "description": "2 AP，6格内一名可见敌人意志（幻术）豁免；失败混乱120 TU，成功全免。与万花牢笼共享每日1次额度。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.golden_butterfly.9.bonus",
+      "display_name": "镜心自守",
+      "description": "意志豁免+2。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 2
+        }
+      ]
+    },
+    {
+      "trait_id": "gear_set.golden_butterfly.10.bonus",
+      "display_name": "万花牢笼",
+      "description": "2 AP，6格内一名可见敌人意志（幻术）豁免；失败震慑60 TU，自然到期后恐惧60 TU，成功全免。与迷蝶幻觉共享每日1次额度。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

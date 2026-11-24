@@ -15,11 +15,11 @@ caption 96 InfernoPillarResultpreview_target_3 "−30" Details="火焰 · 灼烧
 stage 104 Recovery
 stage 215 None
 end 215 finished=True
-hash tokens 2cc891f3 55d7218a e937aad5 d003fe66 b8e1d460 aef72ce0 aef72ce0 4d0776c9
+hash tokens a27b983b ab427e10 d10eb901 c9ff1ec7 1101bbc1 6dec4a3a 6dec4a3a 954dbbd8
 hash effects 3435a8e4 d45c6771 bf1ea640 81b9aba1 9da57cb5 8c2a278d a593e717 8c3f4105
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ea41317a a280703b a2dc892c 8e45c164 ddc8c5b6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 13377853 82d05628 c0fdf8c5 6f0f1e9f ab756f66
 hash camera bfefe986 bfefe986 bfefe986 a5f85f70 bfefe986 bfefe986 bfefe986 69bf386d
-final 275b7410
+final 52bebd01
 case save
 player BattleInfernoPillarPresentationPlayer ContactTime=0.7860 DurationSeconds=1.7860
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 96 InfernoPillarResultpreview_target_3 "−15" Details="火焰 · 豁免
 stage 104 Recovery
 stage 215 None
 end 215 finished=True
-hash tokens 2cc891f3 55d7218a e937aad5 4dd08089 d267490c 917b7311 917b7311 7320d625
+hash tokens a27b983b ab427e10 d10eb901 dcbf3bac a791ed2f 30edd127 30edd127 597391f0
 hash effects 3435a8e4 d45c6771 bf1ea640 81b9aba1 9da57cb5 8c2a278d a593e717 8c3f4105
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8066e45c c8ba72f1 61942065 f6e99eea aa813357
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 2f1f1802 57ead301 30258a3a 59e99620 9c82d648
 hash camera bfefe986 bfefe986 bfefe986 a5f85f70 bfefe986 bfefe986 bfefe986 69bf386d
-final 50021496
+final 52da75f9
 case shield
 player BattleInfernoPillarPresentationPlayer ContactTime=0.7860 DurationSeconds=1.7860
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 96 InfernoPillarResultpreview_target_3 "护盾 −30" Details="火焰 ·
 stage 104 Recovery
 stage 215 None
 end 215 finished=True
-hash tokens 2cc891f3 55d7218a e937aad5 8da14d64 67d3831e b7da84b2 b7da84b2 60d6d44d
+hash tokens 76676a29 0efdd565 c763929e 8a3ae74b 99e18e54 5b6514b6 5b6514b6 3c0aec69
 hash effects 3435a8e4 d45c6771 bf1ea640 81b9aba1 9da57cb5 8c2a278d a593e717 8c3f4105
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 78bc14e2 ed0aeafc 9721a49d 10a846d3 cf08b18e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 fc567810 34a63881 352e14ee c2627f29 cd0cba54
 hash camera bfefe986 bfefe986 bfefe986 a5f85f70 bfefe986 bfefe986 bfefe986 69bf386d
-final f81419ff
+final bfd3e0f1
 case kill
 player BattleInfernoPillarPresentationPlayer ContactTime=0.7860 DurationSeconds=1.7860
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 96 InfernoPillarResultpreview_target_3 "−18" Details="火焰"
 stage 104 Recovery
 stage 215 None
 end 215 finished=True
-hash tokens 7e2a1f0a ec5dd8a9 825157e5 61df07a6 f0308160 cf454607 eaf5d01f d0503449
+hash tokens 0486e867 44ca8d05 0f677d79 3fa4ef2f 2822d0c1 041b67a0 3f5bddb0 a47cb735
 hash effects 3435a8e4 d45c6771 bf1ea640 81b9aba1 9da57cb5 8c2a278d a593e717 8c3f4105
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 3bbf07de 17c03e1b 47c54576 a62314c0 89b49b40
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 39f9adea cdbb3158 5090d1e4 c3e82484 762d4452
 hash camera bfefe986 bfefe986 bfefe986 a5f85f70 bfefe986 bfefe986 bfefe986 69bf386d
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattleInfernoPillarPresentationPlayer ContactTime=0.7860 DurationSeconds=1.7860
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 96 InfernoPillarBarrierpreview_barrier "阻断"
 stage 104 Recovery
 stage 215 None
 end 215 finished=True
-hash tokens 2cc891f3 55d7218a e937aad5 fbc33f56 3692e0f1 b7da84b2 b7da84b2 60d6d44d
+hash tokens a27b983b ab427e10 d10eb901 a2c6c82e 73e4ba67 7928aebe 7928aebe c4c3a2a1
 hash effects 9ba23857 fe8cfa75 f4b51a41 5b2ff368 45d0aaa1 872c5385 c06350f8 8999be6e
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a3a2b431 2fd84d08 226a581a e28da07b f73683cf
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4ab97b41 015bf859 2d5f3497 f543dcf3 61be3c1b
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 69bf386d
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattleInfernoPillarPresentationPlayer ContactTime=0.7860 DurationSeconds=0.7200
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 58 InfernoPillar Fizzle -4.000 0.920
 stage 58 Strike
 stage 87 None
 end 87 finished=True
-hash tokens 2cc891f3 55d7218a b57242b0
+hash tokens a27b983b ab427e10 0b726439
 hash effects e8e79ab7 26177361 752dba64
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986
-final f81419ff
+final 6eb7047a
 case north_height
 player BattleInfernoPillarPresentationPlayer ContactTime=0.7860 DurationSeconds=1.7860
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 96 InfernoPillarResultpreview_target_1 "−30" Details="火焰 · 灼烧
 stage 104 Recovery
 stage 215 None
 end 215 finished=True
-hash tokens cf7daab7 fa4d5e64 32cd1ede 6858c9b5 7ccfcf58 969e209e 969e209e 913e0489
+hash tokens 9e8eb4f8 8167182a ac224e04 68f5af0f a3f46cb2 2ed1f17c 2ed1f17c 7dd9fcc1
 hash effects e244fb14 6ed5a150 18b4a4f1 8b1b484a 42da6873 ca8fa17c ef20fbe4 ffb33cb0
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 d14ecd71 5c7e9cf7 df810cd8 6ce40ddb b9b11fa7
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ad64cd28 3a8a797d 5d74c4a5 dad6620a c307a89b
 hash camera bfefe986 bfefe986 bfefe986 a5f85f70 bfefe986 bfefe986 bfefe986 69bf386d
-final b0ee9a7e
+final 9de68695
 case artless_caster
 player BattleInfernoPillarPresentationPlayer ContactTime=0.7860 DurationSeconds=1.7860
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 96 InfernoPillarResultpreview_target_3 "−30" Details="火焰 · 灼烧
 stage 104 Recovery
 stage 215 None
 end 215 finished=True
-hash tokens c1d78c71 71d0d555 66b78c50 f7d4c1ec 7e893936 6b63b782 6a0cb53f 19818198
+hash tokens 53fa9091 6b8b4005 d2b1f91c 4c1f9185 20b6a377 74d61d03 8d20f55b 64375d53
 hash effects bdfce607 75838d7e 42acc991 11adc9bc d07401dd 390776fc b191c26c 87b2d5ea
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ea41317a a280703b a2dc892c 8e45c164 ddc8c5b6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 13377853 82d05628 c0fdf8c5 6f0f1e9f ab756f66
 hash camera bfefe986 bfefe986 bfefe986 a5f85f70 bfefe986 bfefe986 bfefe986 69bf386d
-final 83755539
+final a922ed3f

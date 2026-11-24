@@ -10,15 +10,14 @@ using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
 using GVector2IArray = Godot.Collections.Array<Godot.Vector2I>;
 
 // 翻译自 battle_skill_execution_orchestrator.gd（2026-05-26，技能执行编排器 C# 迁移）。
-// runtime 强耦合：执行编排器只直连 BattleRuntimeModule，不走 Godot 动态调用。
+// 通过窄端口 IBattleSkillExecutionRuntimePort 与运行时解耦，不再直连 BattleRuntimeModule。
 internal sealed partial class BattleSkillExecutionOrchestrator
 {
     private static readonly StringName STATUS_GUARDING = "guarding";
     private StringName _scopedCommandSkillUnitId = "";
     private StringName _scopedCommandSkillId = "";
     private int _scopedCommandSkillLevel;
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
-    private readonly BattleSkillPreviewService _skillPreviewService = new();
+    private WeakReference<IBattleSkillExecutionRuntimePort> _runtimeRef;
     private BattleWeaponAttackOutcomeCommitter _weaponAttackOutcomeCommitter;
     private BattleEquipmentDurabilityResultProjector _durabilityResultProjector;
     private readonly BattleSkillTargetValidationService _targetValidationService = new();
@@ -29,30 +28,31 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
     }
 
-    private BattleRuntimeModule _runtime
+    internal BattleSkillTargetValidationService TargetValidationService => _targetValidationService;
+
+    private IBattleSkillExecutionRuntimePort _runtime
     {
         get => ResolveWeakRef(_runtimeRef);
-        set => _runtimeRef = value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+        set => _runtimeRef = value != null ? new WeakReference<IBattleSkillExecutionRuntimePort>(value) : null;
     }
 
-    private BattleRuntimeModule Runtime => _runtime;
+    private IBattleSkillExecutionRuntimePort Runtime => _runtime;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
-        IBattleSkillPreviewRuntimePort previewRuntimePort,
+        IBattleSkillExecutionRuntimePort runtime,
+        IBattleSkillTargetValidationRuntimePort skillTargetValidationRuntimePort,
         BattleWeaponAttackOutcomeCommitter weaponAttackOutcomeCommitter,
         BattleEquipmentDurabilityResultProjector durabilityResultProjector
     )
     {
         ArgumentNullException.ThrowIfNull(runtime);
-        ArgumentNullException.ThrowIfNull(previewRuntimePort);
+        ArgumentNullException.ThrowIfNull(skillTargetValidationRuntimePort);
         ArgumentNullException.ThrowIfNull(weaponAttackOutcomeCommitter);
         ArgumentNullException.ThrowIfNull(durabilityResultProjector);
         _runtime = runtime;
         _weaponAttackOutcomeCommitter = weaponAttackOutcomeCommitter;
         _durabilityResultProjector = durabilityResultProjector;
-        _skillPreviewService.Setup(previewRuntimePort, _targetValidationService);
-        _targetValidationService.Setup(runtime, _get_unit_skill_level);
+        _targetValidationService.Setup(skillTargetValidationRuntimePort, _get_unit_skill_level);
         _chainDamageService.Setup(runtime, this);
         _randomChainSkillService.Setup(runtime, this, _targetValidationService);
     }
@@ -60,224 +60,11 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     internal void DisposeRuntime()
     {
         _chainDamageService.DisposeRuntime();
-        _skillPreviewService.DisposeRuntime();
         _randomChainSkillService.DisposeRuntime();
         _targetValidationService.DisposeRuntime();
         _weaponAttackOutcomeCommitter = null;
         _durabilityResultProjector = null;
         _runtime = null;
-    }
-
-    internal void _preview_skill_command(
-        BattleUnitReadView active_unit,
-        BattleCommand command,
-        BattlePreview preview,
-        BattleAvailableSkillEntry skillEntry = null
-    )
-    {
-        using var previewScope = new BattleDetachedUnitPreviewScope(active_unit);
-        BattleUnitState detached = previewScope.Actor;
-        // This detached actor is the command's effective-level projection, never the learned-skill owner.
-        if (skillEntry != null && detached != null)
-        {
-            detached.CurrentSkillProgressionEligibility = ResolveEntryProgressionEligibility(
-                detached, skillEntry);
-            detached.SetKnownSkillLevelTyped(skillEntry.EntryRef.SkillId, skillEntry.SkillLevel);
-        }
-        bool hasMeleeOptions = command.equipment_discharge_pool_id != ""
-            || command.equipment_melee_burst_modifier_id != ""
-            || command.equipment_melee_burst_segments != 0;
-        if (hasMeleeOptions
-            && Runtime.GetEquipmentAbilityRuntimeService().BeginMeleeCommand(
-                detached, command, Runtime._state, out StringName reason) == 0)
-        {
-            preview.AddLogLine($"装备附伤选项不可用：{reason}。");
-            return;
-        }
-        SkillDefinition skill = Runtime?.GetSkillDefinitionTyped(command?.skill_id ?? new StringName(""));
-        BattleSkillResolutionPolicy policy = skill == null ? null : Runtime?._skill_resolution_rules?.BuildSkillResolutionPolicy(
-            skill, detached, command?.skill_variant_id ?? new StringName(""),
-            _normalize_target_unit_ids(command, skill.CombatProfile.AllowRepeatTarget));
-        if (command.HuntCaptureMode != EquipmentHuntCaptureMode.None || command.HuntCaptureQuote != null)
-        {
-            if (!BattleEquipmentHuntRules.IsCaptureCommand(command, skill, policy?.EffectDefinitions)
-                || !BattleEquipmentHuntRules.TryQuoteCapture(Runtime._state, Runtime.GetGridService(), detached, command, out var huntQuote))
-            {
-                preview.AddLogLine("收网选择不可用或报价已过期。");
-                return;
-            }
-            detached.EquipmentTemporalState.HuntPreviewQuote = huntQuote;
-        }
-        using EquipmentSpellScope scope = BeginEquipmentSpell(detached, command, skill, policy);
-        using EquipmentRangedCommandScope rangedScope = BeginEquipmentRangedCommand(
-            detached,
-            command,
-            skill,
-            policy?.EffectDefinitions,
-            null,
-            preview: true
-        );
-        if (!rangedScope.Allowed)
-        {
-            preview.AddLogLine("本次远程装备强化选择无效或次数已耗尽。");
-            return;
-        }
-        if (!BattleEquipmentSpellRules.OptionalAvailable(detached?.EquipmentSpellCast, detached,
-            RtState()?.GetEnvironmentSnapshot()?.WorldStep ?? -1, RtState()))
-        {
-            preview.AddLogLine("本次法术强化不可用或每日次数已用尽。");
-            return;
-        }
-        _skillPreviewService._preview_skill_command(previewScope, command, preview, skillEntry);
-        // Damage projection belongs to the command scope: spell options and prepared
-        // bonuses must remain frozen until every projection has finished. The generic
-        // projection includes the frozen ranged main multiplier but not its post-hit
-        // supplements; ApplyPreview appends those once, after this base projection.
-        IReadOnlyList<CombatEffectDefinition> effectivePreviewEffects = policy?.EffectDefinitions;
-        if (preview.allowed)
-        {
-            // Reprojection must use the same effective level, costs and W quote as
-            // the initial preview, while leaving the resolution policy unchanged.
-            if (skill?.CombatProfile?.Windup != null)
-            {
-                if (!BattleWindupRules.TryBuildQuote(detached, skill, command.windup_tier,
-                    out BattleWindupQuote windupQuote, out string windupBlockReason))
-                {
-                    preview.allowed = false;
-                    preview.AddLogLine(windupBlockReason);
-                    return;
-                }
-                effectivePreviewEffects = BattleWindupRules.ApplyWeaponDiceMultiplier(
-                    effectivePreviewEffects, windupQuote.WeaponDiceMultiplier);
-            }
-            bool hasEquipmentDamage = hasMeleeOptions
-                || Runtime.GetEquipmentAbilityRuntimeService().CollectActiveBindings(detached)
-                    .Any(active => active.Binding.DamageResonances.Count > 0
-                        || active.Binding.Reactions.Any(reaction => reaction.Actions.Any(action =>
-                            action.PayloadDefinition is AddDamageDiceActionPayloadDefinition dice
-                                && !dice.Subtract)));
-            bool defenseProjected = (
-                    BattleEquipmentDefenseCommandPreviewRules.HasRelevantDefense(Runtime._state)
-                    || Runtime.GetDamageResolver().RequiresCommandScopedPreview(detached)
-                    || Runtime.GetDamageResolver().HasImmunityRecoveryPreview(Runtime._state)
-                )
-                && ProjectDefenseDamageRange(detached, command, effectivePreviewEffects, preview);
-            if (!defenseProjected && hasEquipmentDamage)
-                ProjectEquipmentDamageRange(detached, command, effectivePreviewEffects, preview);
-            ProjectHuntCaptureExpectedDamage(detached, command, skill, effectivePreviewEffects, preview);
-            ProjectRitualAttackPreview(detached, command, skill, effectivePreviewEffects, preview);
-            ProjectStealthBenefits(detached, skill, effectivePreviewEffects, preview,
-                Runtime.IsBonusStepEligibleCommand(command));
-            if (detached?.EquipmentSpellCast is { InsightTargetId: var insightTarget, InsightProfile: not null } insightCast
-                && insightTarget != "")
-            {
-                string name = Runtime._state.GetUnit(insightTarget)?.display_name ?? insightTarget.ToString();
-                preview.AddLogLine($"洞见：{name} 本次第一次符合条件的意志豁免 -{insightCast.InsightProfile.InsightSavePenalty}；免疫不消耗。");
-            }
-            else if (command.equipment_insight_target_id != "")
-                preview.AddLogLine("所选洞见目标不在本次可作用目标中，本次不消耗洞见。");
-        }
-        Runtime?._equipmentRangedRuntimeService?.ApplyPreview(
-            detached,
-            effectivePreviewEffects,
-            preview
-        );
-    }
-
-    private void ProjectEquipmentDamageRange(
-        BattleUnitState actor,
-        BattleCommand command,
-        IReadOnlyList<CombatEffectDefinition> commandEffects,
-        BattlePreview preview
-    )
-    {
-        if (preview.TargetUnitIdsTyped.Count == 0)
-            return;
-        IReadOnlyList<CombatEffectDefinition> effects = commandEffects
-            ?? Array.Empty<CombatEffectDefinition>();
-        CombatEffectDefinition repeat = effects.FirstOrDefault(effect =>
-            effect.EffectKind is BattleEffectKind.RepeatAttackUntilFail
-                or BattleEffectKind.FixedRepeatAttack);
-        if (repeat != null)
-            effects = BattleRepeatAttackEffectRules.BuildPreviewEffects(
-                effects, repeat, BattleRepeatAttackResolver.resolve_repeat_attack_preview_stage_count(
-                    actor, Runtime.GetSkillDefinitionTyped(command.skill_id), repeat));
-        if (!effects.Any(effect => effect.EffectKind == BattleEffectKind.Damage))
-            return;
-
-        (int Damage, int Drained, int Restored, StringName Kind) Estimate(
-            BattleDamagePreviewRollMode mode
-        )
-        {
-            var detached = BattleDetachedPreviewState.Create(Runtime._state, actor);
-            BattleUnitState source = detached.GetUnit(actor.unit_id);
-            var ambushAction = BuildAmbushPreviewAction(source, command, effects);
-            int total = 0;
-            int totalDrained = 0;
-            int totalRestored = 0;
-            StringName resourceKind = "";
-            foreach (StringName id in preview.TargetUnitIdsTyped)
-            {
-                BattleUnitState target = detached.GetUnit(id);
-                if (target?.IsAlive() != true)
-                    continue;
-                var working = BattleDamagePreviewWorkingSet.FromDetachedState(
-                    source, target, detached.State);
-                var context = DamageResolutionContext.Create(
-                        false, true, true, skillId: command.skill_id)
-                    .WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect)
-                    .WithBattleState(detached.State).WithAttackCheck().WithAttackAction(ambushAction)
-                    .WithDetachedPreviewMode();
-                BattleDamageResolver damageResolver = Runtime.GetDamageResolver();
-                SkillDefinition previewSkill = Runtime.GetSkillDefinitionTyped(command.skill_id);
-                if (
-                    !damageResolver.TryResolveIncomingAttackSpatialReactionPreview(
-                        working,
-                        previewSkill,
-                        effects,
-                        context,
-                        line => preview.AddLogLine(line)
-                    )
-                )
-                    continue;
-                foreach (CombatEffectDefinition effect in effects)
-                {
-                    if (effect.EffectKind != BattleEffectKind.Damage)
-                        continue;
-                    if (!working.TargetPreview.IsAlive() || !working.SourcePreview.IsAlive())
-                        break;
-                    BattleDamagePreviewResult effectPreview =
-                        damageResolver.PreviewDamageEffectOnWorkingSetTyped(
-                            working,
-                            effect,
-                            context,
-                            mode
-                        );
-                    total += effectPreview.HpDamage;
-                    totalDrained += effectPreview.ResourceDrained;
-                    totalRestored += effectPreview.ResourceRestored;
-                    if (effectPreview.ResourceTransferKind != "")
-                        resourceKind = effectPreview.ResourceTransferKind;
-                }
-                source = working.SourcePreview;
-            }
-            return (total, totalDrained, totalRestored, resourceKind);
-        }
-
-        var minimum = Estimate(BattleDamagePreviewRollMode.Minimum);
-        var maximum = Estimate(BattleDamagePreviewRollMode.Maximum);
-        StringName resourceKind = maximum.Kind != "" ? maximum.Kind : minimum.Kind;
-        preview.SetDamagePreview(new BattleSkillDamagePreview(
-            minimum.Damage > 0 || maximum.Damage > 0,
-            minimum.Damage,
-            Math.Max(minimum.Damage, maximum.Damage),
-            Array.Empty<BattleDamageEffectRange>(),
-            resourceKind,
-            minimum.Drained,
-            Math.Max(minimum.Drained, maximum.Drained),
-            minimum.Restored,
-            Math.Max(minimum.Restored, maximum.Restored)
-        ));
     }
 
     internal void AppendDamageResultLogLines(
@@ -286,7 +73,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         string target_display_name,
         AttackEffectResolutionResult result
     ) =>
-        Runtime?._report_formatter?.AppendDamageResultLogLines(
+        Runtime?.GetReportFormatter()?.AppendDamageResultLogLines(
             batch,
             subject_label,
             target_display_name,
@@ -399,7 +186,13 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         GArray status_effect_ids
     )
     {
-        Runtime?.MarkAppliedStatusesForTurnTiming(target_unit, status_effect_ids);
+        var typedStatusIds = new List<StringName>();
+        if (status_effect_ids != null)
+        {
+            foreach (Variant item in status_effect_ids)
+                typedStatusIds.Add(item.AsStringName());
+        }
+        Runtime?.MarkAppliedStatusesForTurnTiming(target_unit, typedStatusIds);
     }
 
     internal void MarkAppliedStatusesForTurnTiming(
@@ -415,12 +208,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         IReadOnlyList<StringName> status_effect_ids
     )
     {
-        var typedStatusIds = new GStringNameArray();
-        foreach (StringName statusId in status_effect_ids ?? Array.Empty<StringName>())
-        {
-            typedStatusIds.Add(statusId);
-        }
-        MarkAppliedStatusesForTurnTiming(target_unit, typedStatusIds);
+        Runtime?.MarkAppliedStatusesForTurnTiming(target_unit, status_effect_ids);
     }
 
     internal void append_result_source_status_effects(
@@ -438,12 +226,12 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         int ap_cost = 0
     )
     {
-        Runtime?._record_action_issued(unit_state, command_type, ap_cost);
+        Runtime?.RecordActionIssued(unit_state, command_type, ap_cost);
     }
 
     internal void _record_skill_attempt(BattleUnitState unit_state, StringName skill_id)
     {
-        Runtime?._record_skill_attempt(unit_state, skill_id);
+        Runtime?.RecordSkillAttempt(unit_state, skill_id);
     }
 
     internal void _record_effect_metrics(
@@ -454,12 +242,12 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         int kill_count
     )
     {
-        Runtime?._record_effect_metrics(source_unit, target_unit, damage, healing, kill_count);
+        Runtime?.RecordEffectMetrics(source_unit, target_unit, damage, healing, kill_count);
     }
 
     internal void _record_unit_defeated(BattleUnitState unit_state)
     {
-        Runtime?._record_unit_defeated(unit_state);
+        Runtime?.RecordUnitDefeated(unit_state);
     }
 
     internal void _apply_on_kill_gain_resources_effects(
@@ -470,7 +258,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleEventBatch batch
     )
     {
-        Runtime?._apply_on_kill_gain_resources_effects(
+        Runtime?.ApplyOnKillGainResourcesEffects(
             source_unit,
             defeated_unit,
             skillDefinition,
@@ -506,12 +294,12 @@ internal sealed partial class BattleSkillExecutionOrchestrator
 
     internal bool _is_doom_shift_skill(StringName skill_id)
     {
-        return Runtime?._is_doom_shift_skill(skill_id) == true;
+        return Runtime?.IsDoomShiftSkill(skill_id) == true;
     }
 
     internal bool _is_black_crown_seal_skill(StringName skill_id)
     {
-        return Runtime?._is_black_crown_seal_skill(skill_id) == true;
+        return Runtime?.IsBlackCrownSealSkill(skill_id) == true;
     }
 
     internal bool _is_crown_break_target_eligible(
@@ -519,12 +307,12 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleUnitState target_unit
     )
     {
-        return Runtime?._is_crown_break_target_eligible(active_unit, target_unit) == true;
+        return Runtime?.IsCrownBreakTargetEligible(active_unit, target_unit) == true;
     }
 
     internal bool _is_crown_break_skill(StringName skill_id)
     {
-        return Runtime?._is_crown_break_skill(skill_id) == true;
+        return Runtime?.IsCrownBreakSkill(skill_id) == true;
     }
 
     internal bool _is_doom_sentence_target_eligible(
@@ -532,7 +320,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleUnitState target_unit
     )
     {
-        return Runtime?._is_doom_sentence_target_eligible(active_unit, target_unit) == true;
+        return Runtime?.IsDoomSentenceTargetEligible(active_unit, target_unit) == true;
     }
 
     internal bool _is_black_crown_seal_target_eligible(
@@ -540,12 +328,12 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleUnitState target_unit
     )
     {
-        return Runtime?._is_black_crown_seal_target_eligible(active_unit, target_unit) == true;
+        return Runtime?.IsBlackCrownSealTargetEligible(active_unit, target_unit) == true;
     }
 
     internal bool _is_doom_sentence_skill(StringName skill_id)
     {
-        return Runtime?._is_doom_sentence_skill(skill_id) == true;
+        return Runtime?.IsDoomSentenceSkill(skill_id) == true;
     }
 
     internal void RecordVajraBodyMasteryFromIncomingDamageTyped(
@@ -572,7 +360,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleEventBatch batch
     )
     {
-        return Runtime?._resolve_ground_spell_control_after_cost_result(
+        return Runtime?.ResolveGroundSpellControlAfterCostResult(
                 active_unit,
                 skillDefinition,
                 spent_mp,
@@ -586,7 +374,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleEventBatch batch
     )
     {
-        return Runtime?._resolve_unit_spell_control_after_cost_result(
+        return Runtime?.ResolveUnitSpellControlAfterCostResult(
             active_unit,
             skillDefinition,
             batch
@@ -621,7 +409,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
         if (Runtime == null)
             return;
-        Runtime._grant_skill_mastery_if_needed(active_unit, skillDefinition, batch);
+        Runtime.GrantSkillMasteryIfNeeded(active_unit, skillDefinition, batch);
     }
 
     internal void _apply_skill_mastery_grant(
@@ -632,7 +420,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
         if (Runtime == null)
             return;
-        Runtime._apply_skill_mastery_grant(unit_state, grant, batch);
+        Runtime.ApplySkillMasteryGrant(unit_state, grant, batch);
     }
 
     internal void ApplySkillMasteryGrantTyped(
@@ -650,22 +438,22 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
         if (Runtime == null)
             return;
-        Runtime._flush_last_stand_mastery_records(batch);
+        Runtime.FlushLastStandMasteryRecords(batch);
     }
 
     internal void _append_changed_coord(BattleEventBatch batch, Vector2I coord)
     {
-        Runtime?._append_changed_coord(batch, coord);
+        Runtime?.AppendChangedCoord(batch, coord);
     }
 
     internal void _append_changed_unit_id(BattleEventBatch batch, StringName unit_id)
     {
-        Runtime?._append_changed_unit_id(batch, unit_id);
+        Runtime?.AppendChangedUnitId(batch, unit_id);
     }
 
     internal void _append_changed_unit_coords(BattleEventBatch batch, BattleUnitState unit_state)
     {
-        Runtime?._append_changed_unit_coords(batch, unit_state);
+        Runtime?.AppendChangedUnitCoords(batch, unit_state);
     }
 
     internal void _collect_defeated_unit_loot(
@@ -674,26 +462,26 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleEventBatch batch = null
     )
     {
-        Runtime?._collect_defeated_unit_loot(unit_state, killer_unit, batch);
+        Runtime?.CollectDefeatedUnitLoot(unit_state, killer_unit, batch);
     }
 
     internal void _clear_defeated_unit(BattleUnitState unit_state, BattleEventBatch batch = null)
     {
-        Runtime?._clear_defeated_unit(unit_state, batch);
+        Runtime?.ClearDefeatedUnit(unit_state, batch);
     }
 
     internal GVector2IArray _sort_coords(GArray target_coords)
     {
         if (Runtime == null)
             return new GVector2IArray();
-        return Runtime._sort_coords(target_coords);
+        return Runtime.SortCoords(target_coords);
     }
 
     internal GVector2IArray _sort_coords(GVector2IArray target_coords)
     {
         if (Runtime == null)
             return new GVector2IArray();
-        return Runtime._sort_coords(target_coords);
+        return Runtime.SortCoords(target_coords);
     }
 
     internal string _get_skill_command_block_reason(
@@ -704,7 +492,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
         if (Runtime == null)
             return "";
-        return Runtime._get_skill_command_block_reason(
+        return Runtime.GetSkillCommandBlockReason(
             active_unit,
             skillDefinition,
             castVariant
@@ -719,7 +507,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
         if (Runtime == null)
             return "";
-        return Runtime._get_skill_command_block_reason(
+        return Runtime.GetSkillCommandBlockReason(
             active_unit,
             skillDefinition,
             castVariant
@@ -735,7 +523,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     )
     {
         if (!TemporarySkillCostAvailable(active_unit, skillDefinition)) return false;
-        bool paid = Runtime?._consume_skill_costs(
+        bool paid = Runtime?.ConsumeSkillCosts(
             active_unit,
             skillDefinition,
             castVariant,
@@ -756,7 +544,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         int targetSlotCount = 1
     )
     {
-        return Runtime?._get_effective_skill_resource_costs(
+        return Runtime?.GetEffectiveSkillResourceCosts(
                 active_unit,
                 skillDefinition,
                 targetSlotCount
@@ -770,7 +558,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         int targetSlotCount = 1
     )
     {
-        return Runtime?._skill_turn_resolver?.GetEffectiveSkillResourceCosts(
+        return Runtime?.GetSkillTurnResolver()?.GetEffectiveSkillResourceCosts(
                 active_unit,
                 skillDefinition,
                 targetSlotCount
@@ -782,7 +570,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         SkillDefinition skillDefinition,
         int targetSlotCount
     ) =>
-        Runtime?._get_target_slot_cost_block_reason(
+        Runtime?.GetTargetSlotCostBlockReason(
             activeUnit,
             skillDefinition,
             targetSlotCount
@@ -793,7 +581,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         SkillDefinition skillDefinition
     )
     {
-        return Runtime?._get_effective_skill_range(active_unit, skillDefinition) ?? 0;
+        return Runtime?.GetEffectiveSkillRange(active_unit, skillDefinition) ?? 0;
     }
 
     internal int _get_effective_skill_range(
@@ -804,16 +592,9 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         return BattleRangeService.GetEffectiveSkillRange(active_unit, skillDefinition);
     }
 
-    private BattleSkillAvailabilityService CreateSkillAvailabilityService()
-    {
-        BattleRuntimeModule runtime = Runtime;
-        return new BattleSkillAvailabilityService(
-            runtime?._skillCatalog,
-            runtime?._skillDefinitionIndex,
-            runtime?._equipmentAbilityBindingIndex,
-            runtime?._itemDefIndex
-        );
-    }
+    private BattleSkillAvailabilityService CreateSkillAvailabilityService() =>
+        Runtime?.CreateSkillAvailabilityService()
+        ?? new BattleSkillAvailabilityService(null, null, null, null);
 
     private int ResolveSkillCommandEntryLevel(
         BattleUnitState activeUnit,
@@ -822,11 +603,11 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     )
     {
         int fallbackSkillLevel = _get_unit_skill_level(activeUnit, skillId);
-        BattleRuntimeModule runtime = Runtime;
+        IBattleSkillExecutionRuntimePort runtime = Runtime;
         return runtime == null
             ? fallbackSkillLevel
             : CreateSkillAvailabilityService().ResolveSkillCommandEntryLevel(
-                runtime._state,
+                runtime.GetState(),
                 command,
                 BattleSkillAvailabilityConsumer.PreviewExecution,
                 runtime.GetBattleWorldStep(),
@@ -852,13 +633,26 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         var commandAccess = CreateSkillAvailabilityService().ValidateSkillCommandEntryAccess(
             RtState(), command, BattleSkillAvailabilityConsumer.PreviewExecution, Runtime.GetBattleWorldStep());
         if (!commandAccess.Allowed) { batch?.AddLogLine(commandAccess.Message); return; }
-        using var huntCommand = new HuntCommandScope(this, command);
-        if (!ValidateHuntCost(active_unit, skillDefinition, batch)) return;
-        using var resourceCommand = new ResourceCommandScope(this, active_unit, command, commandAccess.Entry);
-        if (!resourceCommand.Allowed) { batch?.AddLogLine(resourceCommand.Reason); return; }
-        using var temporaryCommand = new TemporaryCommandScope(this, active_unit, commandAccess.Entry);
+        using IDisposable prePolicyScope = _commandAugmentPipeline.TryBeginPrePolicyExecution(
+            this,
+            active_unit,
+            command,
+            skillDefinition,
+            commandAccess.Entry,
+            batch,
+            out IDisposable preScopes
+        )
+            ? preScopes
+            : null;
+        if (prePolicyScope == null)
+        {
+            preScopes?.Dispose();
+            return;
+        }
         using var progressionScope = active_unit.EnterSkillProgressionScope(
             ResolveEntryProgressionEligibility(active_unit, commandAccess.Entry));
+        using var professionCostScope = active_unit.EnterProfessionStartupDiscountScope(
+            commandAccess.Entry?.EntryRef.SourceKind == BattleSkillEntrySourceKind.KnownSkill);
         int commandSkillLevel = ResolveSkillCommandEntryLevel(
             active_unit,
             command,
@@ -869,59 +663,45 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             skillDefinition.SkillId,
             commandSkillLevel
         );
-        using IDisposable scopedResolutionLevel = Runtime?._skill_resolution_rules?.PushScopedSkillLevel(
+        using IDisposable scopedResolutionLevel = Runtime?.GetSkillResolutionRules()?.PushScopedSkillLevel(
             active_unit,
             skillDefinition.SkillId,
             commandSkillLevel
         );
         bool allowRepeat = skillDefinition.CombatProfile.AllowRepeatTarget;
-        BattleSkillResolutionPolicy policy = Runtime?._skill_resolution_rules
+        BattleSkillResolutionPolicy policy = Runtime?.GetSkillResolutionRules()
             ?.BuildSkillResolutionPolicy(
                 skillDefinition,
                 active_unit,
                 command != null ? command.skill_variant_id : new StringName(""),
                 _normalize_target_unit_ids(command, allowRepeat)
             );
-        using EquipmentSpellScope equipmentSpellScope = BeginEquipmentSpell(active_unit, command, skillDefinition, policy);
-        if (!BattleEquipmentSpellRules.OptionalAvailable(active_unit.EquipmentSpellCast, active_unit, RtState()?.GetEnvironmentSnapshot()?.WorldStep ?? -1, RtState()))
-        {
-            batch?.AddLogLine("本次法术强化不可用或每日次数已用尽。");
-            return;
-        }
         bool routesToUnitTargeting = policy?.RoutesToUnitTargeting == true;
-        string optionBlockReason = policy?.OptionErrorMessage ?? "技能或目标无效。";
-        if (!string.IsNullOrEmpty(optionBlockReason))
-        {
-            batch?.AddLogLine(optionBlockReason);
-            return;
-        }
-        string blockReason = _get_skill_command_block_reason(
+        using IDisposable postPolicyScope = _commandAugmentPipeline.TryBeginPostPolicyExecution(
+            this,
             active_unit,
+            command,
             skillDefinition,
-            policy?.CommandCastVariantDefinition
-        );
-        if (!string.IsNullOrEmpty(blockReason))
+            policy,
+            commandAccess.Entry,
+            batch,
+            out IDisposable postScopes,
+            out bool handledCommand
+        )
+            ? postScopes
+            : null;
+        if (postPolicyScope == null)
         {
-            batch?.AddLogLine(blockReason);
+            postScopes?.Dispose();
             return;
         }
-
-        using EquipmentRangedCommandScope equipmentRangedScope =
-            BeginEquipmentRangedCommand(
-                active_unit,
-                command,
-                skillDefinition,
-                policy?.EffectDefinitions,
-                batch
-            );
-        if (!equipmentRangedScope.Allowed)
+        if (handledCommand)
         {
-            batch?.AddLogLine("本次远程装备强化选择无效或次数已耗尽。");
             return;
         }
 
         if (
-            Runtime?._casting_time_service.TryHandleCastingSkillStart(
+            Runtime?.GetCastingTimeService().TryHandleCastingSkillStart(
                 active_unit,
                 command,
                 skillDefinition,
@@ -932,8 +712,11 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             ) == true
         )
         {
-            equipmentRangedScope.TransferToPending(active_unit.pending_cast?.CostTransaction);
-            Runtime?._skill_mastery_service.Clear();
+            Runtime?.GetEquipmentRangedRuntimeService()?.MarkTransferredToPending(
+                active_unit,
+                active_unit.pending_cast?.CostTransaction
+            );
+            Runtime?.GetSkillMasteryService().Clear();
             return;
         }
 
@@ -951,7 +734,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             );
         if (isGrantedActionOnlyEquipmentSkill)
         {
-            string targetBlock = Runtime._equipment_ability_runtime_service.GetGrantedTargetBlockReason(active_unit, command, grantedActionEntry);
+            string targetBlock = Runtime.GetEquipmentAbilityRuntimeService().GetGrantedTargetBlockReason(active_unit, command, grantedActionEntry);
             if (targetBlock != "") { batch?.AddLogLine(targetBlock); return; }
             if (routesToGroundTargeting)
             {
@@ -963,16 +746,16 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 if (active_unit.EquipmentSpellCast != null) active_unit.EquipmentSpellCast.ResolutionCompleted = true;
                 CommitEquipmentSkillUsageIfNeeded(active_unit, command, batch);
                 CompleteEquipmentSpell(active_unit);
-                Runtime._skill_mastery_service.Clear();
+                Runtime.GetSkillMasteryService().Clear();
                 return;
             }
         }
         if (
             isGrantedActionOnlyEquipmentSkill
-            && Runtime?._equipment_ability_runtime_service
+            && Runtime?.GetEquipmentAbilityRuntimeService()
                 ?.CanExecuteCoordinatedGrantedSkill(
                     active_unit,
-                    ResolveCommandPrimaryTargetUnit(Runtime._state, command),
+                    ResolveCommandPrimaryTargetUnit(Runtime.GetState(), command),
                     grantedActionEntry.EquipmentBindingId,
                     grantedActionEntry.EquipmentGrantedActionId,
                     grantedActionEntry.EntryRef.SkillId
@@ -980,7 +763,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         )
         {
             batch?.AddLogLine("没有可执行号令的友军。 ");
-            Runtime?._skill_mastery_service.Clear();
+            Runtime?.GetSkillMasteryService().Clear();
             return;
         }
         if (
@@ -992,7 +775,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         )
         {
             _record_skill_attempt(active_unit, command?.skill_id ?? new StringName(""));
-            Runtime?._skill_mastery_service.Clear();
+            Runtime?.GetSkillMasteryService().Clear();
             BattleSkillUseOutcomeSnapshot outcomeSnapshot =
                 CaptureSkillUseOutcomeSnapshot(command, allowRepeat);
             bool definitionApplied = _handle_unit_skill_command(
@@ -1018,27 +801,27 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             {
                 _grant_skill_mastery_if_needed(active_unit, skillDefinition, batch);
             }
-            Runtime?._skill_mastery_service.Clear();
+            Runtime?.GetSkillMasteryService().Clear();
             return;
         }
 
         if (isMeteorSwarm)
         {
             BattleSpecialProfileGateResult gateResult =
-                Runtime._special_profile_gate != null
-                    ? Runtime._special_profile_gate.CanExecuteSkill(
+                Runtime.GetSpecialProfileGate() != null
+                    ? Runtime.GetSpecialProfileGate().CanExecuteSkill(
                         skillDefinition,
                         command,
                         active_unit,
-                        Runtime._state
+                        Runtime.GetState()
                     )
                     : null;
             if (gateResult == null || !gateResult.Allowed)
             {
-                Runtime._append_special_profile_gate_block(batch, gateResult);
+                Runtime.AppendSpecialProfileGateBlock(batch, gateResult);
                 return;
             }
-            Runtime._skill_mastery_service.Clear();
+            Runtime.GetSkillMasteryService().Clear();
             bool meteorApplied = _handle_meteor_swarm_skill_command(
                 active_unit,
                 command,
@@ -1056,14 +839,14 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                     _grant_skill_mastery_if_needed(active_unit, skillDefinition, batch);
                 }
             }
-            Runtime._skill_mastery_service.Clear();
+            Runtime.GetSkillMasteryService().Clear();
             return;
         }
 
         if (!routesToUnitTargeting && policy?.GroundCastVariantDefinition != null)
         {
             if (
-                Runtime?._casting_time_service.TryHandleCastingSkillStart(
+                Runtime?.GetCastingTimeService().TryHandleCastingSkillStart(
                     active_unit,
                     command,
                     skillDefinition,
@@ -1074,12 +857,15 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 ) == true
             )
             {
-                equipmentRangedScope.TransferToPending(active_unit.pending_cast?.CostTransaction);
-                Runtime?._skill_mastery_service.Clear();
+                Runtime?.GetEquipmentRangedRuntimeService()?.MarkTransferredToPending(
+                    active_unit,
+                    active_unit.pending_cast?.CostTransaction
+                );
+                Runtime?.GetSkillMasteryService().Clear();
                 return;
             }
             _record_skill_attempt(active_unit, command?.skill_id ?? new StringName(""));
-            Runtime?._skill_mastery_service.Clear();
+            Runtime?.GetSkillMasteryService().Clear();
             BattleSkillUseOutcomeSnapshot outcomeSnapshot =
                 IsEquipmentSkillCommand(command)
                     ? CaptureGroundSkillUseOutcomeSnapshot(
@@ -1091,7 +877,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                     : BattleSkillUseOutcomeSnapshot.Empty;
             Vector2I sourceBeforeGroundEffect = active_unit.GetAnchorCoord();
             bool requiresSourceRelocation = IsEquipmentSkillCommand(command)
-                && Runtime._skill_resolution_rules.CollectUnitSkillEffectDefinitions(
+                && Runtime.GetSkillResolutionRules().CollectUnitSkillEffectDefinitions(
                     skillDefinition, policy.GroundCastVariantDefinition, active_unit)
                     .Any(effect => effect?.EffectKind == BattleEffectKind.ForcedMove
                     && (effect.ForcedMoveModeKind == BattleForcedMoveMode.Jump
@@ -1129,11 +915,11 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             {
                 _grant_skill_mastery_if_needed(active_unit, skillDefinition, batch);
             }
-            Runtime?._skill_mastery_service.Clear();
+            Runtime?.GetSkillMasteryService().Clear();
             return;
         }
 
-        Runtime?._skill_mastery_service.Clear();
+        Runtime?.GetSkillMasteryService().Clear();
         return;
     }
 
@@ -1153,7 +939,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     )
     {
         entry = null;
-        BattleRuntimeModule runtime = Runtime;
+        IBattleSkillExecutionRuntimePort runtime = Runtime;
         if (
             runtime == null
             || unit == null
@@ -1186,7 +972,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                     IncludeKnownSkills = false,
                     IncludeEquipmentSkills = true,
                     WorldStep = runtime.GetBattleWorldStep(),
-                    BattleState = runtime._state,
+                    BattleState = runtime.GetState(),
                 },
                 command.skill_entry_id,
                 command.skill_id
@@ -1206,7 +992,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleEquipmentSkillUseOutcome skillOutcome = null
     )
     {
-        BattleRuntimeModule runtime = Runtime;
+        IBattleSkillExecutionRuntimePort runtime = Runtime;
         if (runtime == null || unit == null || command == null)
             return false;
         if (_resourceCommand?.Entry?.BattleResourceAction != null && _resourceCommand.Unit == unit
@@ -1219,7 +1005,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             IncludeKnownSkills = false,
             IncludeEquipmentSkills = true,
             WorldStep = runtime.GetBattleWorldStep(),
-            BattleState = runtime._state,
+            BattleState = runtime.GetState(),
         };
         if (
             !service.TryResolveSkillEntry(
@@ -1233,23 +1019,58 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         )
             return false;
 
+        return CommitResolvedEquipmentSkillUsage(
+            unit,
+            command,
+            committedEntry,
+            batch,
+            skillOutcome
+        );
+    }
+
+    private bool CommitResolvedEquipmentSkillUsage(
+        BattleUnitState unit,
+        BattleCommand command,
+        BattleAvailableSkillEntry committedEntry,
+        BattleEventBatch batch = null,
+        BattleEquipmentSkillUseOutcome skillOutcome = null
+    )
+    {
+        IBattleSkillExecutionRuntimePort runtime = Runtime;
+        if (
+            runtime == null
+            || unit == null
+            || command == null
+            || committedEntry == null
+            || committedEntry.EntryRef.SkillId != command.skill_id
+            || committedEntry.EntryRef.SourceKind
+                != BattleSkillEntrySourceKind.EquipmentSkill
+        )
+            return false;
+        if (
+            _resourceCommand?.Entry?.BattleResourceAction != null
+            && _resourceCommand.Unit == unit
+            && !_resourceCommand.Committed
+        )
+            return false;
+
         bool committed = _resourceCommand?.Committed == true && _resourceCommand.Unit == unit
             || EquipmentAbilityUsageRuntime.TryCommitUsage(
             unit,
             committedEntry,
             runtime.GetBattleWorldStep(),
-            runtime._state
+            runtime.GetState()
         );
         if (!committed) return false;
         bool temporaryPrepared = runtime.ApplyTemporarySkillPreparation(unit, committedEntry, batch);
         bool stealthApplied = runtime.ApplyEquipmentStealthSkill(unit, command, batch);
-        bool triggered = runtime._equipment_ability_runtime_service?.ResolveGrantedSkillUsed(
+        bool triggered = runtime.GetEquipmentAbilityRuntimeService()?.ResolveGrantedSkillUsed(
             new BattleEquipmentAbilityGrantedSkillUsedContext
             {
                 SourceUnit = unit,
-                TargetUnit = ResolveCommandPrimaryTargetUnit(runtime._state, command),
+                TargetUnit = ResolveCommandPrimaryTargetUnit(runtime.GetState(), command),
                 TargetCoord = command.target_coord == new Vector2I(-1, -1) ? null : command.target_coord,
-                BattleState = runtime._state,
+                BattleState = runtime.GetState(),
                 Batch = batch,
                 BindingId = committedEntry.EquipmentBindingId,
                 GrantedActionId = committedEntry.EquipmentGrantedActionId,
@@ -1421,8 +1242,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         }
 
         IReadOnlyList<Vector2I> targetCoords = validation.TargetCoords ?? Array.Empty<Vector2I>();
-        BattleGroundEffectBarrierClipContext barrierClip = _skillPreviewService.PreviewGroundEffectBarrierClipContext(
-            new BattleUnitReadView(activeUnit),
+        BattleGroundEffectBarrierClipContext barrierClip = PreviewGroundEffectBarrierClipContext(
+            activeUnit,
             skillDefinition,
             castVariantDefinition,
             targetCoords
@@ -1583,14 +1404,14 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         }
         SkillDefinition skillDefinition = Runtime.GetSkillDefinitionTyped(pending_cast.SkillId);
         int paidSkillLevel = pending_cast.CostTransaction?.SkillLevel ?? _get_unit_skill_level(active_unit, pending_cast.SkillId);
-        RestoreHuntRoot(pending_cast.CostTransaction);
         using IDisposable resumedCommandLevel = PushScopedCommandSkillLevel(active_unit, pending_cast.SkillId, paidSkillLevel);
-        using IDisposable resumedResolutionLevel = Runtime._skill_resolution_rules.PushScopedSkillLevel(active_unit, pending_cast.SkillId, paidSkillLevel);
-        Runtime._attackActionCoordinator.CurrentRootDamageState?.RegisterAmbushPlan(active_unit.unit_id,
-            pending_cast.CostTransaction?.AmbushPlan);
-        using EquipmentRangedCommandScope equipmentRangedScope =
-            ResumeEquipmentRangedCommand(active_unit, pending_cast.CostTransaction, batch);
-        using EquipmentSpellScope equipmentSpellScope = new(active_unit, pending_cast.CostTransaction?.EquipmentSpellCast?.Clone());
+        using IDisposable resumedResolutionLevel = Runtime.GetSkillResolutionRules().PushScopedSkillLevel(active_unit, pending_cast.SkillId, paidSkillLevel);
+        using IDisposable resumedAugments = _commandAugmentPipeline.ResumePendingCast(
+            this,
+            active_unit,
+            pending_cast,
+            batch
+        );
         using IDisposable resumedProgression = active_unit.EnterSkillProgressionScope(
             pending_cast.CostTransaction?.TemporarySkillOrigin != null ? SkillProgressionEligibility.Ineligible : SkillProgressionEligibility.Eligible);
         // Completion is scheduled by the timeline, but the damage still belongs to the
@@ -1602,6 +1423,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             : resumedSpell?.IsEquipmentTriggered == true
             ? Runtime.EffectExecutionContext.Push(BattleEffectOrigin.EquipmentAbility())
             : resumedSpell?.IsSpell == true || pending_cast.CostTransaction?.EquipmentMeleeCommandId is > 0
+                || pending_cast.CostTransaction?.MovementAttackPlan != null
                 || pending_cast.CostTransaction?.AmbushPlan != null
                 ? Runtime.EffectExecutionContext.Push(BattleEffectOrigin.PlayerCommand())
                 : null;
@@ -1642,12 +1464,12 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         }
         CombatCastVariantDefinition castVariantDefinition =
             pending_cast.TargetMode == BattleTargetMode.Ground
-                ? Runtime?._skill_resolution_rules?.ResolveGroundCastVariantDefinition(
+                ? Runtime?.GetSkillResolutionRules()?.ResolveGroundCastVariantDefinition(
                     skillDefinition,
                     active_unit,
                     pending_cast.VariantId
                 )
-                : Runtime?._skill_resolution_rules?.ResolveUnitCastVariantDefinition(
+                : Runtime?.GetSkillResolutionRules()?.ResolveUnitCastVariantDefinition(
                     skillDefinition,
                     active_unit,
                     pending_cast.VariantId
@@ -1660,7 +1482,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             && CanApplyPendingUnitCastFromDefinitions(skillDefinition, castVariantDefinition, active_unit)
         )
         {
-            Runtime._skill_mastery_service.Clear();
+            Runtime.GetSkillMasteryService().Clear();
             List<CombatEffectDefinition> effectDefinitions = CollectUnitSkillEffectDefinitions(
                 skillDefinition,
                 castVariantDefinition,
@@ -1675,7 +1497,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                     )
                 );
             }
-            BattleEquipmentInsightRules.RebindEffects(active_unit.EquipmentSpellCast, skillDefinition, effectDefinitions);
+            _commandAugmentPipeline.OnRebindEffects(this, active_unit, skillDefinition, effectDefinitions);
             bool definitionApplied = ResolvePendingUnitCast(
                 active_unit,
                 pending_cast,
@@ -1690,8 +1512,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             {
                 _grant_skill_mastery_if_needed(active_unit, skillDefinition, batch);
             }
-            Runtime._skill_mastery_service.Clear();
-            CompleteEquipmentSpell(active_unit);
+            Runtime.GetSkillMasteryService().Clear();
+            _commandAugmentPipeline.OnSkillResolutionCompleted(this, active_unit, markCastCompleted: false, completeSpell: true);
             return definitionApplied;
         }
         if (
@@ -1700,7 +1522,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             && castVariantDefinition != null
         )
         {
-            Runtime._skill_mastery_service.Clear();
+            Runtime.GetSkillMasteryService().Clear();
             bool definitionApplied = ResolvePendingGroundCast(
                 active_unit,
                 pending_cast,
@@ -1712,12 +1534,12 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             {
                 _grant_skill_mastery_if_needed(active_unit, skillDefinition, batch);
             }
-            Runtime._skill_mastery_service.Clear();
-            CompleteEquipmentSpell(active_unit);
+            Runtime.GetSkillMasteryService().Clear();
+            _commandAugmentPipeline.OnSkillResolutionCompleted(this, active_unit, markCastCompleted: false, completeSpell: true);
             return definitionApplied;
         }
 
-        Runtime._skill_mastery_service.Clear();
+        Runtime.GetSkillMasteryService().Clear();
         return false;
     }
 
@@ -1747,7 +1569,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         {
         BattleAttackActionContext actionContext =
             logicalAttack.Context;
-        BattleRepeatAttackResolver repeatAttackResolver = Runtime?._repeat_attack_resolver;
+        BattleRepeatAttackResolver repeatAttackResolver = Runtime?.GetRepeatAttackResolver();
         bool allowDeadTargets = BattleEffectTargetRequirementRules.AllowsDeadUnitTarget(
             effectDefinitions
         );
@@ -1848,7 +1670,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     )
     {
         ArgumentNullException.ThrowIfNull(sourceUnit);
-        BattleRuntimeModule runtime = Runtime
+        IBattleSkillExecutionRuntimePort runtime = Runtime
             ?? throw new InvalidOperationException(
                 "battle runtime is not bound"
             );
@@ -1895,7 +1717,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             targetCoords,
             batch
         );
-        BattleEquipmentInsightRules.RebindEffects(activeUnit.EquipmentSpellCast, skillDefinition, barrierClip.UnitEffectDefinitions);
+        _commandAugmentPipeline.OnRebindEffects(this, activeUnit, skillDefinition, barrierClip.UnitEffectDefinitions);
         groundPresentation?.Released(targetCoords, barrierClip);
         BattleGroundUnitEffectsResult unitResult = Runtime.ApplyGroundUnitEffectsResultTyped(
             activeUnit,
@@ -1943,8 +1765,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleEventBatch batch
     )
     {
-        BattleMeteorSwarmResolver meteorResolver = Runtime?._meteor_swarm_resolver;
-        BattleSkillOutcomeCommitter outcomeCommitter = Runtime?._skill_outcome_committer;
+        BattleMeteorSwarmResolver meteorResolver = Runtime?.GetMeteorSwarmResolver();
+        BattleSkillOutcomeCommitter outcomeCommitter = Runtime?.GetSkillOutcomeCommitter();
         if (_runtime == null || meteorResolver == null || outcomeCommitter == null)
         {
             batch?.AddLogLine("该禁咒结算尚未接入。");
@@ -2006,7 +1828,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
 
         BattleGroundBacklashTargetResult driftContext =
             Runtime
-                ?._magic_backlash_resolver.BuildGroundBacklashTargetCoordsResult(
+                ?.GetMagicBacklashResolver().BuildGroundBacklashTargetCoordsResult(
                     skillDefinition,
                     targetCoords,
                     Runtime.GetState(),
@@ -2021,7 +1843,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         }
         if (driftContext.BacklashTriggered)
         {
-            Runtime?._magic_backlash_resolver.AppendGroundBacklashLog(
+            Runtime?.GetMagicBacklashResolver().AppendGroundBacklashLog(
                 active_unit,
                 skillDefinition,
                 driftContext,
@@ -2179,40 +2001,40 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleUnitState rearAttackTarget = skillDefinition?.CombatProfile?.RearAttack != null
             && plannedTargets.Count == 1 ? plannedTargets[0] : null;
         BattleRearAttackPlan rearAttackPlan = rearAttackTarget == null ? null
-            : Runtime?._movement_service.BuildRearAttackPlan(active_unit, rearAttackTarget, skillDefinition);
+            : Runtime?.GetMovementService().BuildRearAttackPlan(active_unit, rearAttackTarget, skillDefinition);
         if (rearAttackTarget != null && rearAttackPlan?.Allowed != true) return false;
 
         BattleBlinkStrikePresentationStyle blinkStyle = skillDefinition?.CombatProfile?.RearAttack?.PresentationStyle
             ?? BattleBlinkStrikePresentationStyle.None;
         BattleActionUnitSnapshot blinkSourceBefore = blinkStyle == BattleBlinkStrikePresentationStyle.None
-            ? null : BattleActionUnitSnapshotCapture.Snapshot(Runtime._state, active_unit);
+            ? null : BattleActionUnitSnapshotCapture.Snapshot(Runtime.GetState(), active_unit);
         BattleActionUnitSnapshot blinkTargetBefore = blinkStyle == BattleBlinkStrikePresentationStyle.None
-            ? null : BattleActionUnitSnapshotCapture.Snapshot(Runtime._state, rearAttackTarget);
+            ? null : BattleActionUnitSnapshotCapture.Snapshot(Runtime.GetState(), rearAttackTarget);
         bool presentsChain = BattleChainPresentationCapture.IsLightningChain(resolvedEffectDefinitions);
         BattleActionUnitSnapshot chainSourceBefore = presentsChain
-            ? BattleActionUnitSnapshotCapture.Snapshot(Runtime._state, active_unit) : null;
+            ? BattleActionUnitSnapshotCapture.Snapshot(Runtime.GetState(), active_unit) : null;
 
         if (!_consume_skill_costs(active_unit, skillDefinition, castVariantDefinition, batch))
         {
             return false;
         }
         using BattleBlinkStrikePresentationCapture blinkPresentation = blinkStyle == BattleBlinkStrikePresentationStyle.None
-            ? null : new BattleBlinkStrikePresentationCapture(Runtime._state, active_unit, rearAttackTarget,
+            ? null : new BattleBlinkStrikePresentationCapture(Runtime.GetState(), active_unit, rearAttackTarget,
                 batch, rearAttackPlan, blinkStyle, blinkSourceBefore, blinkTargetBefore);
         using BattleChainPresentationCapture chainPresentation = presentsChain
-            ? new BattleChainPresentationCapture(Runtime._state, active_unit, batch, chainSourceBefore,
+            ? new BattleChainPresentationCapture(Runtime.GetState(), active_unit, batch, chainSourceBefore,
                 skillDefinition.CombatProfile.AnimationProfileId) : null;
         using BattleRangedShotPresentationCapture rangedPresentation = plannedTargets.Count == 1
             && BattleRangedShotContentRules.Enabled(skillDefinition)
-                ? new(Runtime._state, active_unit, plannedTargets[0], batch,
+                ? new(Runtime.GetState(), active_unit, plannedTargets[0], batch,
                     skillDefinition.CombatProfile.AnimationProfileId) : null;
         using BattleEnergySlashPresentationCapture energySlashPresentation = plannedTargets.Count == 1
             && BattleEnergySlashContentRules.Enabled(skillDefinition)
-                ? new(Runtime._state, active_unit, plannedTargets[0], batch,
+                ? new(Runtime.GetState(), active_unit, plannedTargets[0], batch,
                     skillDefinition.CombatProfile.AnimationProfileId) : null;
         using BattleUnitSpellPresentationCapture unitSpellPresentation = plannedTargets.Count == 1
             && BattleUnitSpellContentRules.Enabled(skillDefinition)
-                ? new(Runtime._state, active_unit, plannedTargets[0], batch,
+                ? new(Runtime.GetState(), active_unit, plannedTargets[0], batch,
                     skillDefinition.CombatProfile.AnimationProfileId) : null;
         Runtime?.FaceCommittedSkill(active_unit, command, batch, skillDefinition, castVariantDefinition);
         CombatSkillResourceCosts costs = _get_effective_skill_resource_costs(
@@ -2243,7 +2065,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
 
         if (rearAttackTarget != null)
         {
-            bool landingReady = Runtime?._movement_service.ExecuteRearAttackLanding(
+            bool landingReady = Runtime?.GetMovementService().ExecuteRearAttackLanding(
                 active_unit, rearAttackTarget, skillDefinition, rearAttackPlan, batch,
                 blinkPresentation == null ? null : blinkPresentation.CaptureLanding) == true;
             blinkPresentation?.CaptureLandingReactions();
@@ -2255,7 +2077,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         if (approachAttackTarget != null)
         {
             BattleValidatedMoveExecutionResult advanceResult =
-                Runtime?._movement_service.ExecuteApproachAttackAdvance(
+                Runtime?.GetMovementService().ExecuteApproachAttackAdvance(
                     active_unit,
                     approachAttackTarget,
                     skillDefinition,
@@ -2289,7 +2111,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         {
         BattleAttackActionContext actionContext =
             logicalAttack.Context;
-        BattleRepeatAttackResolver repeatAttackResolver = Runtime?._repeat_attack_resolver;
+        BattleRepeatAttackResolver repeatAttackResolver = Runtime?.GetRepeatAttackResolver();
         CombatEffectDefinition repeatAttackEffect =
             repeatAttackResolver?.get_repeat_attack_effect_def(resolvedEffectDefinitions);
         if (isRandomChain)
@@ -2374,7 +2196,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         }
         if (sourceRetreatEffect != null)
         {
-            Runtime?._movement_service.ExecuteSourceRetreat(
+            Runtime?.GetMovementService().ExecuteSourceRetreat(
                 active_unit,
                 sourceRetreatTargetCoord,
                 command.source_retreat_direction,
@@ -2450,7 +2272,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 skillDefinition, targetCoords, batch);
         if (ResolveSpellReactionsAfterCost(active_unit, skillDefinition, batch).Interrupted)
             return false;
-        BattleChargeResolver chargeResolver = Runtime?._charge_resolver;
+        BattleChargeResolver chargeResolver = Runtime?.GetChargeResolver();
         if (chargeResolver != null && chargeResolver.IsChargeOption(castVariantDefinition))
         {
             return chargeResolver.handle_charge_skill_command_result(
@@ -2488,7 +2310,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
 
         BattleGroundBacklashTargetResult driftContext =
             Runtime
-                ?._magic_backlash_resolver.BuildGroundBacklashTargetCoordsResult(
+                ?.GetMagicBacklashResolver().BuildGroundBacklashTargetCoordsResult(
                     skillDefinition,
                     targetCoords,
                     Runtime.GetState(),
@@ -2501,7 +2323,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             {
                 targetCoords = driftContext.TargetCoords;
             }
-            Runtime?._magic_backlash_resolver.AppendGroundBacklashLog(
+            Runtime?.GetMagicBacklashResolver().AppendGroundBacklashLog(
                 active_unit,
                 skillDefinition,
                 driftContext,
@@ -2515,7 +2337,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             targetCoords,
             batch
         );
-        BattleEquipmentInsightRules.RebindEffects(active_unit.EquipmentSpellCast, skillDefinition, barrierClip.UnitEffectDefinitions);
+        _commandAugmentPipeline.OnRebindEffects(this, active_unit, skillDefinition, barrierClip.UnitEffectDefinitions);
         groundPresentation?.Released(targetCoords, barrierClip);
         BattleGroundUnitEffectsResult unitResult = Runtime.ApplyGroundUnitEffectsResultTyped(
             active_unit,
@@ -2590,8 +2412,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         bool forceWeaponAttackResolution = false
     )
     {
-        BattleSkillResolutionRules skillResolutionRules = Runtime?._skill_resolution_rules;
-        BattleDamageResolver damageResolver = Runtime?._damage_resolver;
+        BattleSkillResolutionRules skillResolutionRules = Runtime?.GetSkillResolutionRules();
+        BattleDamageResolver damageResolver = Runtime?.GetDamageResolver();
         if (damageResolver == null)
             return UnitSkillEffectResolution.FromResult(
                 BattleDamageResolver.BuildEmptyResolutionResult(
@@ -2651,7 +2473,13 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             {
                 attackContext.ForceHitNoCrit = true;
             }
-            CombatEffectDefinition ritualPreparation = CommitRitualPreparation(active_unit, skillDefinition, attackCheck, actionContext);
+            CombatEffectDefinition ritualPreparation = _commandAugmentPipeline.BeforeUnitAttackEffects(
+                this,
+                active_unit,
+                skillDefinition,
+                attackCheck,
+                actionContext
+            );
             AttackEffectResolutionResult result = damageResolver.ResolveAttackEffects(
                 active_unit,
                 target_unit,
@@ -2659,7 +2487,16 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 attackCheck,
                 attackContext
             );
-            result = ResolveRitualAttackRiders(active_unit, target_unit, skillDefinition, actionContext, batch, ritualPreparation, result);
+            result = _commandAugmentPipeline.AfterUnitAttackEffects(
+                this,
+                active_unit,
+                target_unit,
+                skillDefinition,
+                actionContext,
+                batch,
+                ritualPreparation,
+                result
+            );
             if (forceHitNoCrit)
             {
                 return UnitSkillEffectResolution.FromResult(
@@ -2760,9 +2597,9 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             return false;
         // The canonical target validator owns terrain sight rules for each skill route.
         // RequiresLos alone must not add a stricter rule to AI follow-up projections.
-        IReadOnlyList<CombatEffectDefinition> effects = Runtime._skill_resolution_rules
+        IReadOnlyList<CombatEffectDefinition> effects = Runtime.GetSkillResolutionRules()
             .CollectUnitSkillEffectDefinitions(skill, null, source);
-        return Runtime._layered_barrier_service?.PreviewSkillBarrierInteractionResult(
+        return Runtime.GetLayeredBarrierService()?.PreviewSkillBarrierInteractionResult(
             source, target, skill, effects).Blocked != true;
     }
 
@@ -2793,7 +2630,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         ArgumentNullException.ThrowIfNull(target_unit);
         ArgumentNullException.ThrowIfNull(batch);
         effectDefinitions ??= Array.Empty<CombatEffectDefinition>();
-        BattleRuntimeModule runtime = Runtime
+        IBattleSkillExecutionRuntimePort runtime = Runtime
             ?? throw new InvalidOperationException(
                 "battle runtime is not bound"
             );
@@ -2811,34 +2648,34 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         // commands supply the capture reserved immediately after the successful payment.
         using BattleChainPresentationCapture ownedChainPresentation = chain_presentation == null
             && BattleChainPresentationCapture.IsLightningChain(effectDefinitions)
-                ? new BattleChainPresentationCapture(runtime._state, active_unit, batch,
+                ? new BattleChainPresentationCapture(runtime.GetState(), active_unit, batch,
                     animationProfileId: skillDefinition?.CombatProfile?.AnimationProfileId ?? (StringName)"") : null;
         BattleChainPresentationCapture chainPresentation = chain_presentation ?? ownedChainPresentation;
         using BattleRangedShotPresentationCapture ownedRangedPresentation = ranged_presentation == null
             && BattleRangedShotContentRules.Enabled(skillDefinition)
-                ? new(runtime._state, active_unit, target_unit, batch,
+                ? new(runtime.GetState(), active_unit, target_unit, batch,
                     skillDefinition.CombatProfile.AnimationProfileId) : null;
         BattleRangedShotPresentationCapture rangedPresentation = ranged_presentation ?? ownedRangedPresentation;
         rangedPresentation?.BeforeContact(effectDefinitions);
         using BattleEnergySlashPresentationCapture ownedEnergySlashPresentation = energy_slash_presentation == null
             && BattleEnergySlashContentRules.Enabled(skillDefinition)
-                ? new(runtime._state, active_unit, target_unit, batch,
+                ? new(runtime.GetState(), active_unit, target_unit, batch,
                     skillDefinition.CombatProfile.AnimationProfileId) : null;
         BattleEnergySlashPresentationCapture energySlashPresentation = energy_slash_presentation ?? ownedEnergySlashPresentation;
         energySlashPresentation?.BeforeContact();
         using BattleUnitSpellPresentationCapture ownedUnitSpellPresentation = unit_spell_presentation == null
             && BattleUnitSpellContentRules.Enabled(skillDefinition)
-                ? new(runtime._state, active_unit, target_unit, batch,
+                ? new(runtime.GetState(), active_unit, target_unit, batch,
                     skillDefinition.CombatProfile.AnimationProfileId) : null;
         BattleUnitSpellPresentationCapture unitSpellPresentation = unit_spell_presentation ?? ownedUnitSpellPresentation;
         unitSpellPresentation?.BeforeContact();
-        using var orbitFormation = BattleOrbitFormationCapture.TryCreate(runtime._state,
+        using var orbitFormation = BattleOrbitFormationCapture.TryCreate(runtime.GetState(),
             active_unit, target_unit, skillDefinition, batch);
         chainPresentation?.SetSpellControl(spell_control_context);
         chainPresentation?.BeginHop();
         BattleActionUnitSnapshot chainOrigin = chainPresentation?.Snapshot(active_unit);
         BattleActionUnitSnapshot chainTargetBefore = chainPresentation?.Snapshot(target_unit);
-        BattleLayeredBarrierService layeredBarrierService = Runtime?._layered_barrier_service;
+        BattleLayeredBarrierService layeredBarrierService = Runtime?.GetLayeredBarrierService();
         BattleBarrierInteractionResult barrierResult =
             layeredBarrierService != null
                 ? layeredBarrierService.ResolveSkillBarrierInteractionResult(
@@ -2882,7 +2719,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 && skillDefinition?.CombatProfile?.RearAttack == null
                 && (skillDefinition?.CombatProfile?.Windup?.PresentationStyle
                     ?? BattleWindupPresentationStyle.None) == BattleWindupPresentationStyle.None
-                ? BattleMeleeStrikePresentationCapture.TryCreate(runtime._state, active_unit,
+                ? BattleMeleeStrikePresentationCapture.TryCreate(runtime.GetState(), active_unit,
                     target_unit, batch, effectDefinitions) : null;
         UnitSkillEffectResolution effectResolution = _resolve_unit_skill_effect_resolution(
             active_unit,
@@ -2907,8 +2744,8 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         chainPresentation?.RecordHop(chainOrigin, chainTargetBefore, target_unit,
             chainOrigin.Anchor, chainTargetBefore.Anchor, false, barrierResult, damageResult);
         resolution_sink?.Invoke(damageResult);
-        BattleSkillMasteryService skillMasteryService = Runtime?._skill_mastery_service;
-        Runtime?._apply_source_bound_weapon_bonus_mastery_grants(
+        BattleSkillMasteryService skillMasteryService = Runtime?.GetSkillMasteryService();
+        Runtime?.ApplySourceBoundWeaponBonusMasteryGrants(
             active_unit,
             target_unit,
             damageResult,
@@ -3130,9 +2967,9 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             {
                 BattleReportFormatter.TAG_DOOM_SENTENCE,
             };
-            Runtime?._append_report_entry_to_batch(
+            Runtime?.AppendReportEntryToBatch(
                 batch,
-                Runtime?._report_formatter.BuildSkillEventEntryPlain(
+                Runtime?.GetReportFormatter().BuildSkillEventEntryPlain(
                     active_unit,
                     target_unit,
                     skillId,
@@ -3289,7 +3126,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 healing,
                 causedDefeat ? 1 : 0
             );
-            Runtime?._battle_rating_system
+            Runtime?.GetBattleRatingSystem()
                 .RecordContributionFromUnits(
                 active_unit,
                 target_unit,
@@ -3395,9 +3232,11 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         }
     }
 
-    private static BattleRuntimeModule ResolveWeakRef(WeakReference<BattleRuntimeModule> weakRef)
+    private static IBattleSkillExecutionRuntimePort ResolveWeakRef(
+        WeakReference<IBattleSkillExecutionRuntimePort> weakRef
+    )
     {
-        if (weakRef == null || !weakRef.TryGetTarget(out BattleRuntimeModule target))
+        if (weakRef == null || !weakRef.TryGetTarget(out IBattleSkillExecutionRuntimePort target))
             return null;
         return target;
     }

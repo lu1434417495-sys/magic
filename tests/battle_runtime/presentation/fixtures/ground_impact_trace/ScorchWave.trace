@@ -15,11 +15,11 @@ caption 93 ScorchWaveResultpreview_target_3 "−30" Details="火焰 · 灼烧"
 stage 101 Recovery
 stage 207 None
 end 207 finished=True
-hash tokens 48488b7c 8dd6a131 a0d3d17e 83507c3e 09ec31e1 7d20be6e 94abb3a5
+hash tokens 2de42c2c 7aebe564 60c4d834 ec0924cd 916124cb 4ec8b392 46279df2
 hash effects 06f3f8f4 7f42ed6e 5683505f 765d6269 c68fe177 358cb792 f582c689
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 81810d14 ddb27a91 eb7d65d4 8860fdc6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b8576242 c8afd8a4 48281792 b9327e94
 hash camera bfefe986 bfefe986 bfefe986 9e6fad4c bfefe986 bfefe986 bfefe986
-final 9879b58a
+final 3bc3f7f3
 case save
 player BattleScorchWavePresentationPlayer ContactTime=0.7715 DurationSeconds=1.7215
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 93 ScorchWaveResultpreview_target_3 "−15" Details="火焰 · 敏捷豁
 stage 101 Recovery
 stage 207 None
 end 207 finished=True
-hash tokens 48488b7c 8dd6a131 a0d3d17e 1a415d7c c753e0a1 6f9d5ade ba2a0609
+hash tokens 2de42c2c 7aebe564 60c4d834 556cd4d9 a1a14f08 4311b802 45649f0c
 hash effects 407378ba c80545ec cffeca0e 6176070f dbf101b1 8622ad7a ac5fb24c
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 044b3fb5 507d71e0 2d2b1607 8ffb7622
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 6acc0b7f 5a3b82f7 edc025e7 3c4d5878
 hash camera bfefe986 bfefe986 bfefe986 9e6fad4c bfefe986 bfefe986 bfefe986
-final 36631983
+final 31e46e29
 case shield
 player BattleScorchWavePresentationPlayer ContactTime=0.7715 DurationSeconds=1.7215
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 93 ScorchWaveResultpreview_target_3 "护盾 −30" Details="火焰 · �
 stage 101 Recovery
 stage 207 None
 end 207 finished=True
-hash tokens 48488b7c 8dd6a131 a0d3d17e 6c005f97 60fd6824 82d38113 dbcfc2ab
+hash tokens 580902f5 206a62fa 4b735d90 7da71444 f9f44413 b4543e4a 49cc8e25
 hash effects 06f3f8f4 7f42ed6e 5683505f 765d6269 c68fe177 358cb792 f582c689
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 61bdd40b 72128733 83f4bb51 d120d7a4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 298e3096 9722c105 33ac2cfe 429922d5
 hash camera bfefe986 bfefe986 bfefe986 9e6fad4c bfefe986 bfefe986 bfefe986
-final d0582169
+final 1d09b516
 case kill
 player BattleScorchWavePresentationPlayer ContactTime=0.7715 DurationSeconds=1.7215
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 93 ScorchWaveResultpreview_target_3 "−18" Details="火焰"
 stage 101 Recovery
 stage 207 None
 end 207 finished=True
-hash tokens 5f78de36 94419f9b 10750119 13f19d4e 455ad7c7 590f55b6 47ec9250
+hash tokens 98f7d0b9 69478b4b 3b758a55 377e8c6a 3f603485 352c251d e3099968
 hash effects 407378ba c80545ec cffeca0e 6176070f dbf101b1 8622ad7a ac5fb24c
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 089fad82 b0c796b5 c2b58882 598547eb
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 6c68a463 91f9ff7e db560e62 b8f26dd2
 hash camera bfefe986 bfefe986 bfefe986 9e6fad4c bfefe986 bfefe986 bfefe986
-final ca79b6d3
+final 7b5df4e9
 case blocked
 player BattleScorchWavePresentationPlayer ContactTime=0.7715 DurationSeconds=1.7215
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 93 ScorchWaveBarrierpreview_barrier "阻断"
 stage 101 Recovery
 stage 207 None
 end 207 finished=True
-hash tokens 48488b7c 8dd6a131 a0d3d17e 7aceb858 82d38113 82d38113 dbcfc2ab
+hash tokens 2de42c2c 7aebe564 60c4d834 b25b6a48 cd6aa396 cd6aa396 a1e08c03
 hash effects ae965658 407056c3 59078a0d 26a3ea32 d407842d e219a5f7 e3c4cda2
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f641dfab ce507102 d8cf033b e27dd35b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1fc09dab 43c3ee07 a725aa4b 3919a395
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
-final d0582169
+final c817e617
 case fizzle
 player BattleScorchWavePresentationPlayer ContactTime=0.7715 DurationSeconds=0.5600
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 39 ScorchWave Fizzle -5.000 0.910
 stage 39 Strike
 stage 68 None
 end 68 finished=True
-hash tokens 48488b7c 8dd6a131 b94fd8a4
+hash tokens 2de42c2c 7aebe564 5c98b4c5
 hash effects cca1fced 3cdf2544 8a38f80e
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 aa6dd7fa
-final d0582169
+final c817e617
 case north_height
 player BattleScorchWavePresentationPlayer ContactTime=0.7715 DurationSeconds=1.7215
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 93 ScorchWaveResultpreview_target_1 "−30" Details="火焰 · 灼烧"
 stage 101 Recovery
 stage 207 None
 end 207 finished=True
-hash tokens e3ba5c85 b822829c 35f486b4 d0ac375b ec697037 a5f3f30e 49618a56
+hash tokens ed786a2e 3dd7876a 93ab7d1b 81f38f75 8c745dad 47adca2b 11e8cad7
 hash effects 97faaec7 8b4955b2 f9a86379 6ff858cb fd9eac39 45fb12da c19aac06
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b1e8ec88 ae562d21 8244a128 37394bea
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 5af3a4d4 ba5c15f6 5c5f0e0c d565d695
 hash camera bfefe986 bfefe986 bfefe986 9e6fad4c bfefe986 bfefe986 bfefe986
-final 34969149
+final a4ea427a
 case artless_caster
 player BattleScorchWavePresentationPlayer ContactTime=0.7715 DurationSeconds=1.7215
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 93 ScorchWaveResultpreview_target_3 "−30" Details="火焰 · 灼烧"
 stage 101 Recovery
 stage 207 None
 end 207 finished=True
-hash tokens 52fdf109 eff82016 b8a74275 b7ed5df4 640dbff8 68dbcbb9 4e657b5c
+hash tokens fe97c20d 6f928fba e1a6efed a843d7b9 104ea3c2 d4ec839f 46e6cac8
 hash effects 3a48ad69 e904ef29 ae5773c9 d5b7607d 5d7c75b8 8198a22e af9f45fd
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 81810d14 ddb27a91 eb7d65d4 8860fdc6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b8576242 c8afd8a4 48281792 b9327e94
 hash camera bfefe986 bfefe986 bfefe986 9e6fad4c bfefe986 bfefe986 bfefe986
-final 57c543b7
+final f3b452b3

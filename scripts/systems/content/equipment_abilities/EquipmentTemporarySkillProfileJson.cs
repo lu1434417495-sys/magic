@@ -10,12 +10,12 @@ internal sealed class EquipmentTemporarySkillProfileJsonDto
     [JsonPropertyName("profile_id"), JsonRequired] public string ProfileId { get; init; } = "";
     [JsonPropertyName("observation_radius"), JsonRequired] public int ObservationRadius { get; init; } = 0;
     [JsonPropertyName("observation_capacity"), JsonRequired] public int ObservationCapacity { get; init; } = 0;
-    [JsonPropertyName("mode_gear_set_id"), JsonRequired] public string ModeGearSetId { get; init; } = "";
-    [JsonPropertyName("mode_required_trait_id"), JsonRequired] public string ModeRequiredTraitId { get; init; } = "";
-    [JsonPropertyName("mode_usage_id"), JsonRequired] public string ModeUsageId { get; init; } = "";
-    [JsonPropertyName("mode_max_pages"), JsonRequired] public int ModeMaxPages { get; init; }
+    [JsonPropertyName("mode_gear_set_id")] public string ModeGearSetId { get; set; } = "";
+    [JsonPropertyName("mode_required_trait_id")] public string ModeRequiredTraitId { get; set; } = "";
+    [JsonPropertyName("mode_usage_id")] public string ModeUsageId { get; set; } = "";
+    [JsonPropertyName("mode_max_pages")] public int ModeMaxPages { get; init; }
     [JsonPropertyName("allowed_skill_ids"), JsonRequired] public IReadOnlyList<string> AllowedSkillIds { get; init; } = Array.Empty<string>();
-    [JsonPropertyName("actions"), JsonRequired] public IReadOnlyList<EquipmentTemporarySkillActionJsonDto> Actions { get; init; } = Array.Empty<EquipmentTemporarySkillActionJsonDto>();
+    [JsonPropertyName("actions")] public IReadOnlyList<EquipmentTemporarySkillActionJsonDto> Actions { get; set; } = Array.Empty<EquipmentTemporarySkillActionJsonDto>();
 }
 internal sealed class EquipmentTemporarySkillProfileImportModel
 {
@@ -38,10 +38,10 @@ internal sealed class EquipmentTemporarySkillActionJsonDto
     [JsonPropertyName("level"), JsonRequired] public int Level { get; init; } = 0;
     [JsonPropertyName("max_uses"), JsonRequired] public int MaxUses { get; init; } = 0;
     [JsonPropertyName("duration_tu"), JsonRequired] public int DurationTu { get; init; } = 0;
-    [JsonPropertyName("upgrade_required_trait_id"), JsonRequired] public string UpgradeRequiredTraitId { get; init; } = "";
-    [JsonPropertyName("upgraded_level"), JsonRequired] public int UpgradedLevel { get; init; } = 0;
-    [JsonPropertyName("upgraded_max_uses"), JsonRequired] public int UpgradedMaxUses { get; init; } = 0;
-    [JsonPropertyName("upgraded_duration_tu"), JsonRequired] public int UpgradedDurationTu { get; init; } = 0;
+    [JsonPropertyName("upgrade_required_trait_id")] public string UpgradeRequiredTraitId { get; set; } = "";
+    [JsonPropertyName("upgraded_level")] public int UpgradedLevel { get; init; } = 0;
+    [JsonPropertyName("upgraded_max_uses")] public int UpgradedMaxUses { get; init; } = 0;
+    [JsonPropertyName("upgraded_duration_tu")] public int UpgradedDurationTu { get; init; } = 0;
 }
 internal sealed class EquipmentTemporarySkillActionImportModel
 {

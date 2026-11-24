@@ -1,0 +1,345 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "soul_reaper_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_soul_reaper_head",
+      "display_name": "灵魂收割者头冠",
+      "description": "护甲AC+1；察觉检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 18000,
+      "buy_price": 18000,
+      "sell_price": 9000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "leather",
+        "medium_armor",
+        "soul_reaper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.soul_reaper.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_soul_reaper_head"
+        }
+      ],
+      "max_dex_bonus": 3
+    },
+    {
+      "item_id": "armor_soul_reaper_body",
+      "display_name": "灵魂收割者皮甲",
+      "description": "护甲AC+2；生命上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 32000,
+      "buy_price": 32000,
+      "sell_price": 16000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "leather",
+        "medium_armor",
+        "soul_reaper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.soul_reaper.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "source_type": "equipment",
+          "source_id": "armor_soul_reaper_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "armor_soul_reaper_body"
+        }
+      ],
+      "max_dex_bonus": 3
+    },
+    {
+      "item_id": "armor_soul_reaper_hands",
+      "display_name": "灵魂收割者手套",
+      "description": "护甲AC+1；攻击检定+1。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 14000,
+      "buy_price": 14000,
+      "sell_price": 7000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "leather",
+        "medium_armor",
+        "soul_reaper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.soul_reaper.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_soul_reaper_hands"
+        },
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_soul_reaper_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_soul_reaper_feet",
+      "display_name": "灵魂收割者软靴",
+      "description": "护甲AC+1；移动容量+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 14000,
+      "buy_price": 14000,
+      "sell_price": 7000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "leather",
+        "medium_armor",
+        "soul_reaper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.soul_reaper.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_soul_reaper_feet"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_soul_reaper_cloak",
+      "display_name": "灵魂收割者灵魂斗篷",
+      "description": "生命上限+10；宗教检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "soul_reaper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.soul_reaper.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_soul_reaper_cloak"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_soul_reaper_necklace",
+      "display_name": "灵魂收割者灵魂瓶项链",
+      "description": "法力上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "soul_reaper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.soul_reaper.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_soul_reaper_necklace"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_soul_reaper_ring_1",
+      "display_name": "灵魂收割者收割之戒",
+      "description": "生命上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "soul_reaper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.soul_reaper.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_soul_reaper_ring_1"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_soul_reaper_ring_2",
+      "display_name": "灵魂收割者冥河之戒",
+      "description": "意志豁免+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "soul_reaper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.soul_reaper.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_soul_reaper_trinket",
+      "display_name": "灵魂收割者灵魂灯笼",
+      "description": "宗教检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "soul_reaper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.soul_reaper.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_soul_reaper_badge",
+      "display_name": "灵魂收割者徽章",
+      "description": "威吓检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "soul_reaper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.soul_reaper.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

@@ -21,6 +21,8 @@ internal sealed class QuestJournalState
 
     internal List<QuestState> GetActiveQuests() => CloneSortedStates(_active);
 
+    internal IEnumerable<QuestState> EnumerateActiveQuestsReadOnly() => _active.Values;
+
     internal List<QuestState> GetClaimableQuests() => CloneSortedStates(_claimable);
 
     internal List<QuestState> GetFailedQuests() => CloneSortedStates(_failed);
@@ -195,6 +197,9 @@ internal sealed class QuestJournalState
         _failed[questId] = questState;
         return true;
     }
+
+    public bool AbandonQuest(StringName questId) =>
+        questId is not null && questId != "" && _active.Remove(questId);
 
     internal bool RemoveActiveQuest(StringName questId) =>
         questId != "" && _active.Remove(questId);

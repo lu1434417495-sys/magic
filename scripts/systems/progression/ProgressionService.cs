@@ -11,8 +11,8 @@ public sealed partial class ProgressionService
         new[] { PracticeTrackMeditation, PracticeTrackCultivation }
     );
     private UnitProgress _unit_progress;
-    private readonly Dictionary<StringName, SkillDefinition> _skill_definitions = new();
-    private readonly Dictionary<StringName, ProfessionDefinition> _profession_defs = new();
+    private IReadOnlyDictionary<StringName, SkillDefinition> _skill_definitions = new Dictionary<StringName, SkillDefinition>();
+    private IReadOnlyDictionary<StringName, ProfessionDefinition> _profession_defs = new Dictionary<StringName, ProfessionDefinition>();
     private ProfessionRuleService _rule_service;
     private ProfessionAssignmentService _assignment_service;
     private SkillMergeService _skill_merge_service;
@@ -53,21 +53,23 @@ public sealed partial class ProgressionService
         ProfessionAssignmentService assignmentService,
         SkillMergeService skillMergeService)
     {
+        SetupWithCatalog(unitProgress, ProgressionContentCatalog.Create(skillDefinitions, professionDefs),
+            ruleService, assignmentService, skillMergeService);
+    }
+
+    internal void SetupWithCatalog(UnitProgress unitProgress, ProgressionContentCatalog catalog,
+        ProfessionRuleService ruleService = null, ProfessionAssignmentService assignmentService = null,
+        SkillMergeService skillMergeService = null)
+    {
         _unit_progress = unitProgress;
-        _skill_definitions.Clear();
-        _profession_defs.Clear();
-        CopyCatalog(skillDefinitions, _skill_definitions);
-        CopyCatalog(professionDefs, _profession_defs);
-
+        _skill_definitions = catalog.Skills;
+        _profession_defs = catalog.Professions;
         _assignment_service = assignmentService ?? new ProfessionAssignmentService();
-        _assignment_service.Setup(_unit_progress, _skill_definitions, _profession_defs);
-
+        _assignment_service.SetupWithCatalog(unitProgress, catalog);
         _rule_service = ruleService ?? new ProfessionRuleService();
-        _rule_service.Setup(_unit_progress, _skill_definitions, _profession_defs);
-
+        _rule_service.SetupWithCatalog(unitProgress, catalog);
         _skill_merge_service = skillMergeService ?? new SkillMergeService();
-        _skill_merge_service.Setup(_unit_progress, _skill_definitions, _assignment_service);
-
+        _skill_merge_service.SetupWithCatalog(unitProgress, catalog, _assignment_service);
     }
 
     public void RefreshRuntimeState()
@@ -1158,6 +1160,7 @@ public sealed partial class ProgressionService
                 choice.AddAssignableSkillCandidateId(skillId);
             choice.SetTriggerSkillIds(new[] { triggerSkillId });
             choice.DefaultSelection = defaultSelection;
+            choice.RequirementProgress = GetPromotionRequirementProgress(professionId, triggerSkillId);
             choice.required_qualifier_count = defaultQualifierSkillIds.Count;
             choice.required_assigned_core_count = defaultAssignedCoreSkillIds.Count;
         }
@@ -1243,21 +1246,6 @@ public sealed partial class ProgressionService
     }
 
     private List<StringName> GetSortedProfessionIds() => SortedKeys(_profession_defs);
-
-    private static void CopyCatalog<T>(
-        IReadOnlyDictionary<StringName, T> source,
-        Dictionary<StringName, T> target
-    )
-        where T : class
-    {
-        if (source == null)
-            return;
-        foreach (KeyValuePair<StringName, T> pair in source)
-        {
-            if (pair.Key != "" && pair.Value != null)
-                target[pair.Key] = pair.Value;
-        }
-    }
 
     private static List<StringName> SortedKeys<T>(IReadOnlyDictionary<StringName, T> source)
     {

@@ -1,0 +1,288 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "black_iron_warlock_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_black_iron_warlock_head",
+      "display_name": "黑铁咒术师黑铁冠",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 14000,
+      "buy_price": 14000,
+      "sell_price": 7000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "black_iron_warlock_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_black_iron_warlock_head"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_black_iron_warlock_body",
+      "display_name": "黑铁咒术师黑铁甲",
+      "description": "护甲AC+6；生命上限+25；法力上限+30。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 26000,
+      "buy_price": 26000,
+      "sell_price": 13000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "black_iron_warlock_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 6,
+          "source_type": "equipment",
+          "source_id": "armor_black_iron_warlock_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 25,
+          "source_type": "equipment",
+          "source_id": "armor_black_iron_warlock_body"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 30,
+          "source_type": "equipment",
+          "source_id": "armor_black_iron_warlock_body"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_black_iron_warlock_hands",
+      "display_name": "黑铁咒术师契约手套",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "black_iron_warlock_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_black_iron_warlock_hands"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "armor_black_iron_warlock_feet",
+      "display_name": "黑铁咒术师黑铁靴",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "black_iron_warlock_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_black_iron_warlock_feet"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "acc_black_iron_warlock_cloak",
+      "display_name": "黑铁咒术师斗篷",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "black_iron_warlock_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_black_iron_warlock_necklace",
+      "display_name": "黑铁咒术师项链",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "black_iron_warlock_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_black_iron_warlock_ring_1",
+      "display_name": "黑铁咒术师戒指·契约",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "black_iron_warlock_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_black_iron_warlock_ring_2",
+      "display_name": "黑铁咒术师戒指·代价",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "black_iron_warlock_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_black_iron_warlock_trinket",
+      "display_name": "黑铁咒术师契约卷轴",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "black_iron_warlock_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_black_iron_warlock_badge",
+      "display_name": "黑铁咒术师徽章",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "black_iron_warlock_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

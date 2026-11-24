@@ -152,16 +152,18 @@ internal static partial class BattleEquipmentHuntRules
             && skill.CombatProfile.DirectionalPiercing == null && skill.CombatProfile.LineThroughAttack == null
             && skill.CombatProfile.SequentialLineHit == null
             && BattleAttackDeliveryRules.IncludesWeaponDamage(effects)
-            && command.equipment_ranged_augment_mode != BattleEquipmentRangedAugmentMode.Scatter;
+            && command.GetEquipmentRangedAugmentMode() != BattleEquipmentRangedAugmentMode.Scatter;
 
     internal static bool TryQuoteCapture(BattleState state, BattleGridService grid, BattleUnitState owner,
         BattleCommand command, out BattleHuntCaptureQuote quote)
     {
         quote = null;
-        if (command.HuntCaptureMode == EquipmentHuntCaptureMode.None) return command.HuntCaptureQuote == null;
+        EquipmentHuntCaptureMode captureMode = command.GetHuntCaptureMode();
+        BattleHuntCaptureQuote captureQuote = command.GetHuntCaptureQuote();
+        if (captureMode == EquipmentHuntCaptureMode.None) return captureQuote == null;
         quote = GetCaptureOptions(state, grid, owner, state.GetUnit(command.target_unit_id))
-            .FirstOrDefault(q => q.Mode == command.HuntCaptureMode
-                && (command.HuntCaptureQuote == null || q == command.HuntCaptureQuote));
+            .FirstOrDefault(q => q.Mode == captureMode
+                && (captureQuote == null || q == captureQuote));
         return quote != null;
     }
 

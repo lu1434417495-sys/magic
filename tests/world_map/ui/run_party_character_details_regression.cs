@@ -263,15 +263,16 @@ public partial class run_party_character_details_regression : LifecycleTestScene
                 for (int i = 0; i < Tabs.Length; i++)
                 {
                     TabBar bar = tabs.GetTabBar();
-                    await input.ClickAtAsync(bar, bar.GetTabRect(i).GetCenter());
+                    Rect2 targetRect = await RevealTabWithPointer(bar, i, input);
+                    await input.ClickAtAsync(bar, targetRect.GetCenter());
                     await Frames();
                     _test.Eq(tabs.CurrentTab, i, "真实指针可以切换全部页签。");
                     await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                     using Image screenshot = world.GetViewport().GetTexture().GetImage();
                     _test.Eq(screenshot.SavePng(System.IO.Path.Combine(directory, $"party-{i}-{height}.png")), Error.Ok, "保存原生窗口截图。");
                     _test.Eq(screenshot.GetHeight(), height, "截图保留原生物理分辨率。");
-                    _test.True(bar.GetTabRect(Tabs.Length - 1).End.X <= bar.Size.X,
-                        "八个页签全部位于可点击范围内。");
+                    _test.True(IsTabClickable(bar, i),
+                        "当前目标页签应具有非零矩形，并完整位于页签栏的可点击范围内。");
                     if (i == 2 || i == 4 || i == 7)
                     {
                         var scroll = (ScrollContainer)tabs.GetTabControl(i);
@@ -293,7 +294,8 @@ public partial class run_party_character_details_regression : LifecycleTestScene
                 GameSessionTestFactory.GetProcessSnapshot());
             window.SetPartyView(PartyManagementViewBuilder.Capture(world._runtime.GetPartyState(), world._runtime._character_management));
             window.SelectMember("hero");
-            await input.ClickAtAsync(tabs.GetTabBar(), tabs.GetTabBar().GetTabRect(7).GetCenter());
+            Rect2 achievementRect = await RevealTabWithPointer(tabs.GetTabBar(), 7, input);
+            await input.ClickAtAsync(tabs.GetTabBar(), achievementRect.GetCenter());
             await Frames();
             _test.True(window.achievements_label.Text.Contains("已获得 5 项成就"), "4K 原生窗口显示已获得成就。");
             _test.False(window.achievements_label.Text.Contains("冲锋起步"), "4K 原生窗口隐藏尚未解锁的成就。");
@@ -318,6 +320,41 @@ public partial class run_party_character_details_regression : LifecycleTestScene
             await input.ReleaseAllAsync();
             if (world != null) { world.QueueFree(); await Frames(); }
         }
+    }
+
+    private static bool IsTabClickable(TabBar bar, int index)
+    {
+        Rect2 rect = bar.GetTabRect(index);
+        float availableWidth = bar.Size.X;
+        if (bar.GetOffsetButtonsVisible())
+            availableWidth -= bar.GetThemeIcon("increment").GetWidth()
+                + bar.GetThemeIcon("decrement").GetWidth();
+        return rect.Size.X > 0 && rect.Size.Y > 0
+            && rect.Position.X >= 0 && rect.Position.Y >= 0
+            && rect.End.X <= availableWidth && rect.End.Y <= bar.Size.Y
+            && bar.GetTabIdxAtPoint(rect.GetCenter()) == index;
+    }
+
+    private async Task<Rect2> RevealTabWithPointer(TabBar bar, int index, E2eInputDriver input)
+    {
+        // The production fixture uses left-to-right layout. Navigate the native offset
+        // arrows with real pointer events instead of clicking a hidden tab's zero rect.
+        for (int attempt = 0; attempt < bar.TabCount * 2 + 2; attempt++)
+        {
+            if (IsTabClickable(bar, index))
+                return bar.GetTabRect(index);
+            if (!bar.GetOffsetButtonsVisible())
+                break;
+            float incrementWidth = bar.GetThemeIcon("increment").GetWidth();
+            float decrementWidth = bar.GetThemeIcon("decrement").GetWidth();
+            bool moveLeft = index < bar.GetTabOffset();
+            float x = moveLeft
+                ? bar.Size.X - incrementWidth - decrementWidth * 0.5f
+                : bar.Size.X - incrementWidth * 0.5f;
+            await input.ClickAtAsync(bar, new Vector2(x, bar.Size.Y * 0.5f));
+            await Frames(2);
+        }
+        throw new InvalidOperationException($"Tab {index} did not become clickable after bounded pointer navigation.");
     }
 
     private async Task Frames(int count = 6)

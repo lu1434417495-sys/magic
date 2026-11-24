@@ -1,6 +1,5 @@
 #nullable enable
 
-using System;
 using System.Collections.Generic;
 
 internal static class TraitImportCanonicalJson
@@ -48,8 +47,8 @@ internal static class TraitImportCanonicalJson
         ContentCanonicalJsonProperty<TraitPassiveStatusEffectImportModel>.Required("display_label", value => value.DisplayLabel, Text),
         ContentCanonicalJsonProperty<TraitPassiveStatusEffectImportModel>.Required("undispellable", value => value.Undispellable, Bool),
         ContentCanonicalJsonProperty<TraitPassiveStatusEffectImportModel>.Required("counts_as_debuff_override", value => value.CountsAsDebuffOverride, Bool),
-        ContentCanonicalJsonProperty<TraitPassiveStatusEffectImportModel>.Required("counts_as_debuff", value => value.CountsAsDebuff, Bool),
-        ContentCanonicalJsonProperty<TraitPassiveStatusEffectImportModel>.Required("save_immunity_tags", value => value.SaveImmunityTags, Texts)
+        ContentCanonicalJsonProperty<TraitPassiveStatusEffectImportModel>.Optional("counts_as_debuff", value => value.CountsAsDebuff, false, Bool),
+        ContentCanonicalJsonProperty<TraitPassiveStatusEffectImportModel>.OptionalList("save_immunity_tags", value => value.SaveImmunityTags, Texts)
     );
 
     private static readonly ContentCanonicalJsonObjectSchema<TraitRollValueSchemaEntryImportModel> RollSchema = new(
@@ -64,16 +63,16 @@ internal static class TraitImportCanonicalJson
         ContentCanonicalJsonProperty<TraitImportModel>.Required("trait_id", value => value.TraitId, Text),
         ContentCanonicalJsonProperty<TraitImportModel>.Required("display_name", value => value.DisplayName, Text),
         ContentCanonicalJsonProperty<TraitImportModel>.Required("description", value => value.Description, Text),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("categories", value => value.Categories, Texts),
+        ContentCanonicalJsonProperty<TraitImportModel>.OptionalList("categories", value => value.Categories, Texts),
         ContentCanonicalJsonProperty<TraitImportModel>.Required("allowed_source_kinds", value => value.AllowedSourceKinds, Texts),
         ContentCanonicalJsonProperty<TraitImportModel>.Required("effect_type", value => value.EffectType, Text),
         ContentCanonicalJsonProperty<TraitImportModel>.Required("trigger_type", value => value.TriggerType, Text),
         ContentCanonicalJsonProperty<TraitImportModel>.Required("stack_policy", value => value.StackPolicy, Text),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("charge_scope", value => value.ChargeScope, Text),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("charge_reset_timing", value => value.ChargeResetTiming, Text),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("highest_roll_compare_key", value => value.HighestRollCompareKey, Text),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("vision_range", value => value.VisionRange, Int),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("proficiency_choice_count", value => value.ProficiencyChoiceCount, Int),
+        ContentCanonicalJsonProperty<TraitImportModel>.Optional("charge_scope", value => value.ChargeScope, "none", Text),
+        ContentCanonicalJsonProperty<TraitImportModel>.Optional("charge_reset_timing", value => value.ChargeResetTiming, "none", Text),
+        ContentCanonicalJsonProperty<TraitImportModel>.Optional("highest_roll_compare_key", value => value.HighestRollCompareKey, "", Text),
+        ContentCanonicalJsonProperty<TraitImportModel>.Optional("vision_range", value => value.VisionRange, 0, Int),
+        ContentCanonicalJsonProperty<TraitImportModel>.Optional("proficiency_choice_count", value => value.ProficiencyChoiceCount, 0, Int),
         ContentCanonicalJsonProperty<TraitImportModel>.Optional("mastery_gain_multiplier", value => value.MasteryGainMultiplier, 1, Int),
         ContentCanonicalJsonProperty<TraitImportModel>.Optional("forced_move_distance_reduction", value => value.ForcedMoveDistanceReduction, 0, Int),
         ContentCanonicalJsonProperty<TraitImportModel>.Optional("equipped_body_armor_ac_bonus", value => value.EquippedBodyArmorAcBonus, 0, Int),
@@ -84,22 +83,16 @@ internal static class TraitImportCanonicalJson
         ContentCanonicalJsonProperty<TraitImportModel>.Optional("nearby_ally_melee_attack_bonus", value => value.NearbyAllyMeleeAttackBonus, 0, Int),
         ContentCanonicalJsonProperty<TraitImportModel>.Optional("directional_ac_penalty_reduction", value => value.DirectionalAcPenaltyReduction, 0, Int),
         ContentCanonicalJsonProperty<TraitImportModel>.Optional("ambush_qualification_immunity", value => value.AmbushQualificationImmunity, false, Bool),
-        ContentCanonicalJsonProperty<TraitImportModel>.Optional("granted_movement_tags", value => value.GrantedMovementTags, Array.Empty<string>(), Texts, EmptyListComparer<string>.Instance),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("attribute_modifiers", value => value.AttributeModifiers, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(Modifier))),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("save_advantage_tags", value => value.SaveAdvantageTags, Texts),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("save_disadvantage_tags", value => value.SaveDisadvantageTags, Texts),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("save_immunity_tags", value => value.SaveImmunityTags, Texts),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("damage_resistance_entries", value => value.DamageResistanceEntries, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(Resistance))),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("save_bonus_entries", value => value.SaveBonusEntries, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(SaveBonus))),
-        ContentCanonicalJsonProperty<TraitImportModel>.Optional(
-            "save_tag_bonus_entries",
-            value => value.SaveTagBonusEntries,
-            Array.Empty<TraitSaveTagBonusEntryImportModel>(),
-            ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(SaveTagBonus)),
-            EmptyListComparer<TraitSaveTagBonusEntryImportModel>.Instance
-        ),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("passive_status_effects", value => value.PassiveStatusEffects, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(PassiveStatus))),
-        ContentCanonicalJsonProperty<TraitImportModel>.Required("roll_value_schema", value => value.RollValueSchema, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(RollSchema)))
+        ContentCanonicalJsonProperty<TraitImportModel>.OptionalList("granted_movement_tags", value => value.GrantedMovementTags, Texts),
+        ContentCanonicalJsonProperty<TraitImportModel>.OptionalList("attribute_modifiers", value => value.AttributeModifiers, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(Modifier))),
+        ContentCanonicalJsonProperty<TraitImportModel>.OptionalList("save_advantage_tags", value => value.SaveAdvantageTags, Texts),
+        ContentCanonicalJsonProperty<TraitImportModel>.OptionalList("save_disadvantage_tags", value => value.SaveDisadvantageTags, Texts),
+        ContentCanonicalJsonProperty<TraitImportModel>.OptionalList("save_immunity_tags", value => value.SaveImmunityTags, Texts),
+        ContentCanonicalJsonProperty<TraitImportModel>.OptionalList("damage_resistance_entries", value => value.DamageResistanceEntries, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(Resistance))),
+        ContentCanonicalJsonProperty<TraitImportModel>.OptionalList("save_bonus_entries", value => value.SaveBonusEntries, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(SaveBonus))),
+        ContentCanonicalJsonProperty<TraitImportModel>.OptionalList("save_tag_bonus_entries", value => value.SaveTagBonusEntries, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(SaveTagBonus))),
+        ContentCanonicalJsonProperty<TraitImportModel>.OptionalList("passive_status_effects", value => value.PassiveStatusEffects, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(PassiveStatus))),
+        ContentCanonicalJsonProperty<TraitImportModel>.OptionalList("roll_value_schema", value => value.RollValueSchema, ContentCanonicalJsonValue.Array(ContentCanonicalJsonValue.Object(RollSchema)))
     );
 
     private static readonly ContentCanonicalJsonObjectSchema<Document> DocumentSchema = new(
@@ -118,14 +111,4 @@ internal static class TraitImportCanonicalJson
         .Replace("\r\n", "\n", System.StringComparison.Ordinal)
         .Replace("\r", "\n", System.StringComparison.Ordinal)
         .TrimEnd('\n') + "\n";
-
-    private sealed class EmptyListComparer<T> : IEqualityComparer<IReadOnlyList<T>>
-    {
-        internal static EmptyListComparer<T> Instance { get; } = new();
-
-        public bool Equals(IReadOnlyList<T>? left, IReadOnlyList<T>? right) =>
-            ReferenceEquals(left, right) || (left?.Count == 0 && right?.Count == 0);
-
-        public int GetHashCode(IReadOnlyList<T> value) => value?.Count ?? 0;
-    }
 }

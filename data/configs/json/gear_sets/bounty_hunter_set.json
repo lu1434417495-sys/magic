@@ -28,8 +28,6 @@
           "required_piece_count": 2,
           "display_name": "追迹者",
           "description": "生存检定+3、感知检定+2。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "bounty_hunter_set_2"
           ]
@@ -39,8 +37,6 @@
           "required_piece_count": 4,
           "display_name": "赏金标记",
           "description": "1 AP，标记6格内可见敌人300 TU；武器攻击+1。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "bounty_hunter_set_4"
           ]
@@ -50,8 +46,6 @@
           "required_piece_count": 6,
           "display_name": "锁定破绽·立案",
           "description": "每独立武器根命令首次命中标记目标追加1/2/3D6穿刺；开启缉捕进度。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "bounty_hunter_set_6"
           ]
@@ -61,8 +55,6 @@
           "required_piece_count": 8,
           "display_name": "缉捕压制",
           "description": "缉捕进度至少2时，武器攻击+2、基础附伤再+1D6；抵御该敌人AC攻击+2。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "bounty_hunter_set_8"
           ]
@@ -72,8 +64,6 @@
           "required_piece_count": 10,
           "display_name": "死亡悬赏·收网",
           "description": "消耗3点完整收网或2点对半血目标简式收网；每战两次、每目标一次。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "bounty_hunter_set_10"
           ]

@@ -1,7 +1,15 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using GArray = Godot.Collections.Array;
 using GDictionary = Godot.Collections.Dictionary;
+
+internal enum SettlementQuestBadgeKind
+{
+    None = 0,
+    Available = 1,
+    Claimable = 2,
+}
 
 [GlobalClass]
 public partial class WorldMapView : Control
@@ -109,6 +117,8 @@ public partial class WorldMapView : Control
     private Vector2I _selectedCoord = Vector2I.Zero;
     private bool _playerVisibleOnMap = true;
     private string _playerFactionId = "player";
+    private IReadOnlyDictionary<StringName, SettlementQuestBadgeKind> _settlementQuestBadges;
+    private Vector2I? _focusHighlightCoord;
 
     internal void Configure(
         WorldMapGridSystem grid_system,
@@ -127,6 +137,7 @@ public partial class WorldMapView : Control
         _selectedCoord = selected_coord;
         _playerVisibleOnMap = player_visible_on_map;
         _playerFactionId = player_faction_id;
+        _focusHighlightCoord = null;
         QueueRedraw();
     }
 
@@ -136,9 +147,27 @@ public partial class WorldMapView : Control
         bool player_visible_on_map = true
     )
     {
+        if (player_coord != _playerCoord)
+            _focusHighlightCoord = null;
         _playerCoord = player_coord;
         _selectedCoord = selected_coord;
         _playerVisibleOnMap = player_visible_on_map;
+        QueueRedraw();
+    }
+
+    internal void SetSettlementQuestBadges(
+        IReadOnlyDictionary<StringName, SettlementQuestBadgeKind> badges
+    )
+    {
+        _settlementQuestBadges = badges;
+        QueueRedraw();
+    }
+
+    internal void FocusOnCoord(Vector2I coord)
+    {
+        if (_gridSystem != null && !_gridSystem.IsCellInsideWorld(coord))
+            return;
+        _focusHighlightCoord = coord;
         QueueRedraw();
     }
 
@@ -292,7 +321,69 @@ public partial class WorldMapView : Control
                 fontSize,
                 Colors.White
             );
+            _draw_settlement_quest_badge(font, fontSize, settlement, rect, label, labelPos);
         }
+    }
+
+    private void _draw_settlement_quest_badge(
+        Font font,
+        int fontSize,
+        WorldMapSettlementRecordData settlement,
+        Rect2 originRect,
+        string label,
+        Vector2 labelPos
+    )
+    {
+        if (
+            font == null
+            || _settlementQuestBadges == null
+            || string.IsNullOrEmpty(settlement.SettlementId)
+            || !_settlementQuestBadges.TryGetValue(
+                new StringName(settlement.SettlementId),
+                out SettlementQuestBadgeKind badgeKind
+            )
+            || badgeKind == SettlementQuestBadgeKind.None
+        )
+        {
+            return;
+        }
+
+        const float badgeRadius = 11.0f;
+        const int glyphSize = 15;
+        Vector2 labelSize = font.GetStringSize(
+            label,
+            HorizontalAlignment.Left,
+            originRect.Size.X - 12.0f,
+            fontSize
+        );
+        float footprintWidthPx = Mathf.Max(settlement.FootprintSize.X, 1) * cell_size - 6.0f;
+        float badgeX = Mathf.Clamp(
+            labelPos.X + labelSize.X + badgeRadius + 6.0f,
+            originRect.Position.X + badgeRadius + 4.0f,
+            originRect.Position.X + Mathf.Max(footprintWidthPx - badgeRadius - 4.0f, badgeRadius + 4.0f)
+        );
+        float badgeY = Mathf.Max(
+            originRect.Position.Y + badgeRadius + 4.0f,
+            labelPos.Y - font.GetAscent(fontSize) * 0.35f
+        );
+        var center = new Vector2(badgeX, badgeY);
+
+        bool isClaimable = badgeKind == SettlementQuestBadgeKind.Claimable;
+        Color fillColor = isClaimable
+            ? new Color(0.96f, 0.80f, 0.28f, 0.98f)
+            : new Color(0.88f, 0.58f, 0.20f, 0.96f);
+        Color outlineColor = new(0.16f, 0.10f, 0.03f, 1.0f);
+        Color glyphColor = new(0.08f, 0.05f, 0.02f, 1.0f);
+        string glyph = isClaimable ? "?" : "!";
+
+        DrawCircle(center, badgeRadius + 1.5f, outlineColor);
+        DrawCircle(center, badgeRadius, fillColor);
+        Vector2 glyphSizePx = font.GetStringSize(glyph, HorizontalAlignment.Left, -1.0f, glyphSize);
+        var glyphPos = new Vector2(
+            center.X - glyphSizePx.X * 0.5f,
+            center.Y + font.GetAscent(glyphSize) * 0.36f
+        );
+        DrawString(font, glyphPos, glyph, HorizontalAlignment.Left, -1.0f, glyphSize, glyphColor);
     }
 
     private int _draw_settlement_footprint_cells(
@@ -384,14 +475,25 @@ public partial class WorldMapView : Control
 
         foreach (EncounterAnchorData encounterAnchor in _worldData.EncounterAnchors)
         {
-            if (encounterAnchor == null)
+            if (encounterAnchor == null || encounterAnchor.is_cleared)
                 continue;
             Vector2I coord = encounterAnchor.world_coord;
             if (!visibleRect.HasPoint(coord) || !_fogSystem.IsVisible(coord, _playerFactionId))
                 continue;
-            Vector2 center = _get_cell_rect_for_origin(coord, cameraOrigin).GetCenter();
-            DrawCircle(center, cell_size * 0.22f, encounter_marker_outer_color);
-            DrawCircle(center, cell_size * 0.12f, encounter_marker_inner_color);
+            Rect2 cellRect = _get_cell_rect_for_origin(coord, cameraOrigin);
+            Vector2 center = cellRect.GetCenter();
+            bool isQuestEncounter = encounterAnchor.entity_id
+                .ToString()
+                .StartsWith("quest_", StringComparison.Ordinal);
+            if (isQuestEncounter)
+            {
+                _draw_quest_encounter_marker(encounterAnchor, cellRect, center);
+            }
+            else
+            {
+                DrawCircle(center, cell_size * 0.22f, encounter_marker_outer_color);
+                DrawCircle(center, cell_size * 0.12f, encounter_marker_inner_color);
+            }
         }
 
         foreach (WorldMapNpcData npc in _worldData.WorldNpcs)
@@ -405,6 +507,68 @@ public partial class WorldMapView : Control
             DrawCircle(center, cell_size * 0.18f, npc_marker_body_color);
             DrawCircle(center + new Vector2(0, -4), cell_size * 0.06f, npc_marker_head_color);
         }
+    }
+
+    private void _draw_quest_encounter_marker(
+        EncounterAnchorData encounterAnchor,
+        Rect2 cellRect,
+        Vector2 center
+    )
+    {
+        Color questGold = new(0.96f, 0.80f, 0.36f, 0.95f);
+        DrawCircle(center, cell_size * 0.33f, new Color(0.96f, 0.80f, 0.36f, 0.22f));
+        DrawArc(center, cell_size * 0.29f, 0.0f, Mathf.Tau, 28, questGold, 3.0f, true);
+        DrawCircle(center, cell_size * 0.21f, encounter_marker_outer_color);
+        DrawCircle(center, cell_size * 0.12f, encounter_marker_inner_color);
+        _draw_star_polygon(center, cell_size * 0.13f, cell_size * 0.055f, questGold);
+
+        Font font = GetThemeDefaultFont();
+        if (font == null)
+            return;
+        string label = string.IsNullOrWhiteSpace(encounterAnchor.display_name)
+            ? "任务目标"
+            : encounterAnchor.display_name.Trim();
+        const int fontSize = 13;
+        Vector2 textSize = font.GetStringSize(label, HorizontalAlignment.Left, -1.0f, fontSize);
+        var padding = new Vector2(5.0f, 2.0f);
+        Vector2 bgSize = textSize + padding * 2.0f;
+        var bgPos = new Vector2(
+            center.X - bgSize.X * 0.5f,
+            cellRect.End.Y - bgSize.Y - 3.0f
+        );
+        DrawRect(new Rect2(bgPos, bgSize), new Color(0.05f, 0.05f, 0.04f, 0.88f));
+        DrawRect(new Rect2(bgPos, bgSize), questGold, false, 1.0f);
+        var textPos = new Vector2(
+            bgPos.X + padding.X,
+            bgPos.Y + padding.Y + font.GetAscent(fontSize)
+        );
+        DrawString(
+            font,
+            textPos,
+            label,
+            HorizontalAlignment.Left,
+            -1.0f,
+            fontSize,
+            new Color(0.98f, 0.90f, 0.64f, 1.0f)
+        );
+    }
+
+    private void _draw_star_polygon(
+        Vector2 center,
+        float outerRadius,
+        float innerRadius,
+        Color color
+    )
+    {
+        const int pointsCount = 5;
+        var vertices = new Vector2[pointsCount * 2];
+        for (int index = 0; index < vertices.Length; index++)
+        {
+            float angle = -Mathf.Pi * 0.5f + index * (Mathf.Pi / pointsCount);
+            float radius = index % 2 == 0 ? outerRadius : innerRadius;
+            vertices[index] = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+        }
+        DrawColoredPolygon(vertices, color);
     }
 
     private void _draw_world_event_marker(Vector2 center)
@@ -551,10 +715,24 @@ public partial class WorldMapView : Control
 
     private void _draw_selection(Vector2 cameraOrigin)
     {
-        if (!_is_coord_visible_in_viewport(_selectedCoord, cameraOrigin))
-            return;
-        Rect2 rect = _get_cell_rect_for_origin(_selectedCoord, cameraOrigin).Grow(-2.0f);
-        DrawRect(rect, selection_outline_color, false, 3.0f);
+        if (_is_coord_visible_in_viewport(_selectedCoord, cameraOrigin))
+        {
+            Rect2 rect = _get_cell_rect_for_origin(_selectedCoord, cameraOrigin).Grow(-2.0f);
+            DrawRect(rect, selection_outline_color, false, 3.0f);
+        }
+        if (
+            _focusHighlightCoord.HasValue
+            && _is_coord_visible_in_viewport(_focusHighlightCoord.Value, cameraOrigin)
+        )
+        {
+            Rect2 focusRect = _get_cell_rect_for_origin(
+                _focusHighlightCoord.Value,
+                cameraOrigin
+            ).Grow(-1.0f);
+            DrawRect(focusRect, new Color(0.96f, 0.80f, 0.34f, 0.16f));
+            DrawRect(focusRect, new Color(0.98f, 0.84f, 0.36f, 0.98f), false, 4.0f);
+            DrawRect(focusRect.Grow(-5.0f), new Color(1.0f, 0.93f, 0.68f, 0.72f), false, 1.5f);
+        }
     }
 
     private Rect2 _get_cell_rect_for_origin(Vector2I coord, Vector2 cameraOrigin)
@@ -582,7 +760,8 @@ public partial class WorldMapView : Control
     {
         Vector2 worldSizeCells = ToVector2(_gridSystem.GetWorldSizeCells());
         Vector2 cellSpan = _get_viewport_cell_span();
-        Vector2 origin = ToVector2(_playerCoord) + Vector2.One * 0.5f - cellSpan * 0.5f;
+        Vector2I focusCoord = _focusHighlightCoord ?? _playerCoord;
+        Vector2 origin = ToVector2(focusCoord) + Vector2.One * 0.5f - cellSpan * 0.5f;
         origin.X = Mathf.Clamp(origin.X, 0.0f, Mathf.Max(worldSizeCells.X - cellSpan.X, 0.0f));
         origin.Y = Mathf.Clamp(origin.Y, 0.0f, Mathf.Max(worldSizeCells.Y - cellSpan.Y, 0.0f));
         return origin;

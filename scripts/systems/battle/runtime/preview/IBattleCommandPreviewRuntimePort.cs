@@ -12,6 +12,7 @@ using Godot;
 /// 加 <c>_state</c> 加世界步数，消费者因此完全不必知道这些索引的存在。
 internal interface IBattleCommandPreviewRuntimePort
 {
+    bool TryPreviewMovementFollowup(BattleCommand command, BattlePreview preview);
     void EnsureSidecarsReady();
 
     BattleStateReadView GetStateView();

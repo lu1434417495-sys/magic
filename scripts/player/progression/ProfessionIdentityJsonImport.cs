@@ -470,6 +470,7 @@ internal static class ProfessionIdentityJsonImport
     {
         var diagnostics = IdentityDiagnostics(context, import.EntryId);
         ProfessionJsonDto value = import.Content;
+        diagnostics.AddRange(ProfessionRankFeatureValidation.Validate(context, value.RankFeatures, value.MaxRank));
         Required(diagnostics, context, value.DisplayName, "/display_name");
         Required(diagnostics, context, value.Description, "/description");
         Positive(diagnostics, context, value.MaxRank, "/max_rank");
@@ -478,7 +479,26 @@ internal static class ProfessionIdentityJsonImport
         Supported(diagnostics, context, value.ReactivationMode, new[] { "auto", "manual" }, "/reactivation_mode");
         Supported(diagnostics, context, value.DependencyVisibilityMode, new[] { "count_when_hidden", "ignore_when_hidden" }, "/dependency_visibility_mode");
         DuplicateInts(diagnostics, context, value.RankRequirements.Select(item => item.TargetRank), "/rank_requirements");
+        if (value.UnlockRequirement != null)
+            ValidateTagRules(diagnostics, context, value.UnlockRequirement.RequiredTagRules, "/unlock_requirement/required_tag_rules");
+        for (int index = 0; index < value.RankRequirements.Count; index++)
+            ValidateTagRules(diagnostics, context, value.RankRequirements[index].RequiredTagRules, $"/rank_requirements/{index}/required_tag_rules");
         return diagnostics;
+    }
+
+    private static void ValidateTagRules(List<ContentJsonDiagnostic> diagnostics,
+        JsonContentEntryContext context, IReadOnlyList<TagRequirementJsonDto> rules, string pointer)
+    {
+        for (int index = 0; index < rules.Count; index++)
+        {
+            TagRequirementJsonDto rule = rules[index];
+            string path = $"{pointer}/{index}";
+            Supported(diagnostics, context, rule.LearnSourceFilter, new[] { "any", "book" }, path + "/learn_source_filter");
+            if (rule.MinSkillLevel < 0)
+                Invalid(diagnostics, context, "Minimum skill level must be non-negative.", path + "/min_skill_level");
+            if (rule.RequirePreviousProfessionPromotion && (rule.SkillState != "core_max" || rule.SelectionRole != "assigned_core"))
+                Invalid(diagnostics, context, "Previous profession promotion requires assigned core_max.", path + "/require_previous_profession_promotion");
+        }
     }
 
     private static IReadOnlyList<ContentJsonDiagnostic> ValidateRace(

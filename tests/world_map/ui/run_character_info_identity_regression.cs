@@ -51,8 +51,8 @@ public partial class run_character_info_identity_regression : LifecycleTestScene
         _test.Eq(entries.Count, 2, "battle status entries 应继续输出两条正式状态。");
         if (entries.Count >= 2)
         {
-            _test.Eq(entries[0].Text, "burning x2 · 15 TU", "status entries 应按 typed helper 的排序输出 burning。");
-            _test.Eq(entries[1].Text, "slow · 30 TU", "status entries 应按 typed helper 的排序输出 slow。");
+            _test.Eq(entries[0].Text, "灼烧 ×2 · 15 TU", "status entries 应按 typed helper 的排序输出中文化灼烧状态。");
+            _test.Eq(entries[1].Text, "减速 · 30 TU", "status entries 应按 typed helper 的排序输出中文化减速状态。");
         }
     }
 
@@ -90,8 +90,8 @@ public partial class run_character_info_identity_regression : LifecycleTestScene
             _test.True(HasPairEntry(entries, "有效阶段", "Dragon Awakened"), "身份 section 应显示 effective stage。");
             _test.True(HasPairEntry(entries, "血脉", "Titan · Awakened"), "身份 section 应显示 bloodline/stage。");
             _test.True(HasPairEntry(entries, "升华", "Dragon · Awakened"), "身份 section 应显示 ascension/stage。");
-            _test.True(HasPairEntry(entries, "伤害抗性", "fire=half"), "身份 section 应显示 damage resistance。");
-            _test.True(HasPairEntry(entries, "豁免优势", "charm"), "身份 section 应显示 save advantage。");
+            _test.True(HasPairEntry(entries, "伤害抗性", "火焰：抗性（减半）"), "身份 section 应显示中文化 damage resistance。");
+            _test.True(HasPairEntry(entries, "豁免优势", "魅惑"), "身份 section 应显示中文化 save advantage。");
             _test.True(HasTextEntry(entries, "身份说明：Dragon stage"), "身份 section 应显示 trait summary。");
             _test.True(
                 HasTextEntry(entries, "种族法术：Dragon Breath（Dragon，每场战斗 1 次）"),

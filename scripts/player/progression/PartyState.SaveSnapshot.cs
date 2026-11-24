@@ -615,54 +615,8 @@ public partial class PartyState
         return result;
     }
 
-    private static Dictionary<string, object> BuildQuestStatePlain(QuestState quest)
-    {
-        return Map(
-            ("quest_id", quest.quest_id.ToString()),
-            ("status_id", quest.status_id.ToString()),
-            (
-                "objective_progress",
-                quest.objective_progress != null
-                    ? BuildStringNameIntMap(quest.objective_progress.ValuesTyped, sortKeys: true)
-                    : EmptyMap()
-            ),
-            ("accepted_at_world_step", quest.accepted_at_world_step),
-            ("completed_at_world_step", quest.completed_at_world_step),
-            ("reward_claimed_at_world_step", quest.reward_claimed_at_world_step),
-            ("failed_at_world_step", quest.failed_at_world_step),
-            ("failure_reason_id", quest.failure_reason_id.ToString()),
-            (
-                "last_progress_context",
-                quest.last_progress_context != null
-                    ? BuildQuestProgressContextPlain(quest.last_progress_context)
-                    : EmptyMap()
-            )
-        );
-    }
-
-    private static Dictionary<string, object> BuildQuestProgressContextPlain(
-        QuestProgressContext context
-    )
-    {
-        var result = EmptyMap();
-        if (context.MemberId != "")
-            result["member_id"] = context.MemberId.ToString();
-        if (!string.IsNullOrEmpty(context.ActionId))
-            result["action_id"] = context.ActionId;
-        if (context.EnemyTemplateId != "")
-            result["enemy_template_id"] = context.EnemyTemplateId.ToString();
-        if (!string.IsNullOrEmpty(context.SettlementId))
-            result["settlement_id"] = context.SettlementId;
-        if (context.SourceType != "")
-            result["source_type"] = context.SourceType.ToString();
-        if (context.SourceId != "")
-            result["source_id"] = context.SourceId.ToString();
-        if (context.ItemId != "")
-            result["item_id"] = context.ItemId.ToString();
-        if (context.SubmittedQuantity > 0)
-            result["submitted_quantity"] = context.SubmittedQuantity;
-        return result;
-    }
+    private static Dictionary<string, object> BuildQuestStatePlain(QuestState quest) =>
+        quest.BuildSnapshotPlain();
 
     private static Dictionary<string, object> BuildSortedFlagMap(
         IReadOnlyDictionary<StringName, bool> values

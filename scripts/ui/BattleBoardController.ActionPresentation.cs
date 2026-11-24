@@ -165,7 +165,8 @@ public sealed partial class BattleBoardController : IBattlePresentationStage
         StringName appearance = unit.SpriteAssetId;
         if (appearance == "") appearance = _snapshot?.GetUnit(unit.UnitId)?.BattleSpriteAssetId ?? "";
         return new(unit.UnitId, unit.DisplayName, unit.FactionId, unit.IsAlive,
-            unit.Anchor, occupied, appearance, unit.Hp, unit.MaxHp, unit.Facing, unit.FacingLocked, statusVisuals: unit.StatusVisuals);
+            unit.Anchor, occupied, appearance, unit.Hp, unit.MaxHp, unit.Facing, unit.FacingLocked,
+            statusVisuals: unit.StatusVisuals, currentShield: unit.Shield, maxShield: unit.ShieldMax);
     }
 
     internal Node2D PreparePresentationToken(BattleActionUnitSnapshot unit)
@@ -217,7 +218,9 @@ public sealed partial class BattleBoardController : IBattlePresentationStage
         token.SetMeta("board_coord", unit.Anchor);
         token.SetMeta("sort_anchor_y", token.Position.Y);
         token.SetMeta("sort_depth", token.ZIndex);
-        ApplyFacingVisual(token, ToBoardUnit(unit), unit.Facing);
+        BattleBoardUnitSnapshot boardUnit = ToBoardUnit(unit);
+        UpdateTokenFootprintMetadata(token, boardUnit);
+        ApplyFacingVisual(token, boardUnit, unit.Facing);
         SetPresentationFacingLock(token, unit.FacingLocked, unit.Facing);
     }
 
@@ -241,17 +244,19 @@ public sealed partial class BattleBoardController : IBattlePresentationStage
         SetFrostVisual(token, unit.IsAlive ? unit.StatusVisuals : null);
         SetFearVisual(token, unit.IsAlive ? unit.StatusVisuals : null);
         if (!unit.IsAlive) ClearWindupVisual(unit.UnitId);
-        var fill = token.TokenHealthFill();
-        var text = token.TokenHealthText();
-        float ratio = Math.Clamp((float)unit.Hp / Math.Max(1, unit.MaxHp), 0, 1);
-        if (fill != null)
-        {
-            fill.Size = new((UNIT_HEALTH_BAR_SIZE.X - 2) * ratio, fill.Size.Y);
-            fill.Color = _get_unit_health_bar_fill_color(ratio);
-        }
-        if (text != null) text.Text = $"{unit.Hp}/{unit.MaxHp}";
+        if (token.TokenHealthBar() is Panel healthBar)
+            _apply_unit_health_bar_state(healthBar, unit.FactionId, unit.Hp, Math.Max(1, unit.MaxHp), unit.Shield);
     }
 
     internal int PresentationDepth(Vector2 coord) =>
         _get_cell_render_depth(new Vector2I(Mathf.RoundToInt(coord.X), Mathf.RoundToInt(coord.Y)), 0);
+
+    internal int PresentationGroundOverlayDepth(Vector2 coord) =>
+        GetGroundOverlayDrawDepth(new Vector2I(Mathf.RoundToInt(coord.X), Mathf.RoundToInt(coord.Y)));
+
+    internal int PresentationGroundOverlayDetailDepth(Vector2 coord) =>
+        GetGroundOverlayDetailDrawDepth(new Vector2I(Mathf.RoundToInt(coord.X), Mathf.RoundToInt(coord.Y)));
+
+    internal int PresentationGroundHighlightDepth(Vector2 coord) =>
+        GetGroundHighlightDrawDepth(new Vector2I(Mathf.RoundToInt(coord.X), Mathf.RoundToInt(coord.Y)));
 }

@@ -204,7 +204,6 @@ public partial class run_equipment_spell_option_ui_regression : LifecycleTestSce
                     displayName: "火球术",
                     shortName: "火球",
                     iconKey: "mage_fireball",
-                    hotkey: "1",
                     accentColor: Colors.OrangeRed
                 ),
             },

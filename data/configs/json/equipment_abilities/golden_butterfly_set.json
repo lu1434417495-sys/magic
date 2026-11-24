@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "golden_butterfly_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "golden_butterfly_set",
+      "schema_version": 1,
+      "load_order": 138,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.golden_butterfly.head",
+          "trait_id": "equipment.golden_butterfly.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "golden_butterfly_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.golden_butterfly.body",
+          "trait_id": "equipment.golden_butterfly.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "golden_butterfly_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.golden_butterfly.hands",
+          "trait_id": "equipment.golden_butterfly.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "golden_butterfly_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "golden_butterfly_hands_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "arcana",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.golden_butterfly.feet",
+          "trait_id": "equipment.golden_butterfly.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "golden_butterfly_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.golden_butterfly.cloak",
+          "trait_id": "equipment.golden_butterfly.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "golden_butterfly_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "golden_butterfly_cloak_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "stealth",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.golden_butterfly.necklace",
+          "trait_id": "equipment.golden_butterfly.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "golden_butterfly_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.golden_butterfly.ring_1",
+          "trait_id": "equipment.golden_butterfly.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "golden_butterfly_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.golden_butterfly.ring_2",
+          "trait_id": "equipment.golden_butterfly.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "golden_butterfly_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.golden_butterfly.trinket",
+          "trait_id": "equipment.golden_butterfly.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "golden_butterfly_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.golden_butterfly.badge",
+          "trait_id": "equipment.golden_butterfly.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "golden_butterfly_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "golden_butterfly_badge_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "performance",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.golden_butterfly.3.bonus",
+          "trait_id": "gear_set.golden_butterfly.3.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.golden_butterfly.6.bonus",
+          "trait_id": "gear_set.golden_butterfly.6.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.golden_butterfly_bewilder",
+              "granted_kind": "skill",
+              "skill_id": "equipment_golden_butterfly_bewilder",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "butterfly_illusion",
+              "display_category": "equipment",
+              "display_priority": 100
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.golden_butterfly.9.bonus",
+          "trait_id": "gear_set.golden_butterfly.9.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.golden_butterfly.10.bonus",
+          "trait_id": "gear_set.golden_butterfly.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.golden_butterfly_phantasmal_cage",
+              "granted_kind": "skill",
+              "skill_id": "equipment_golden_butterfly_phantasmal_cage",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "butterfly_illusion",
+              "display_category": "equipment",
+              "display_priority": 100
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

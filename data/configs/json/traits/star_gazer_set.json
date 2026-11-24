@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "star_gazer_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.star_gazer.head",
+      "display_name": "星辰观测者头冠",
+      "description": "护甲AC+1；意志豁免+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.star_gazer.body",
+      "display_name": "星辰观测者长袍",
+      "description": "护甲AC+2；生命上限+10；法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.star_gazer.hands",
+      "display_name": "星辰观测者手套",
+      "description": "护甲AC+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.star_gazer.feet",
+      "display_name": "星辰观测者便鞋",
+      "description": "护甲AC+1；移动容量+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.star_gazer.cloak",
+      "display_name": "星辰观测者星辰披风",
+      "description": "生命上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.star_gazer.necklace",
+      "display_name": "星辰观测者星图项链",
+      "description": "法力上限+15。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.star_gazer.ring_1",
+      "display_name": "星辰观测者流星之戒",
+      "description": "法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.star_gazer.ring_2",
+      "display_name": "星辰观测者引力之戒",
+      "description": "意志豁免+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.star_gazer.trinket",
+      "display_name": "星辰观测者望远镜",
+      "description": "法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.star_gazer.badge",
+      "display_name": "星辰观测者徽章",
+      "description": "套装部件。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.star_gazer.2.bonus",
+      "display_name": "共鸣",
+      "description": "法力上限+10。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.star_gazer.4.bonus",
+      "display_name": "观星预兆",
+      "description": "每日1次，8格内可选合法检定自然骰定为15，持续360 TU；不保证检定成功。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.star_gazer.7.bonus",
+      "display_name": "壁垒",
+      "description": "意志豁免+2。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 2
+        }
+      ]
+    },
+    {
+      "trait_id": "gear_set.star_gazer.10.bonus",
+      "display_name": "陨星坠落",
+      "description": "2 AP每日1次，6格目标点半径1格的敌人受到3D8光耀；敏捷豁免成功半伤。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

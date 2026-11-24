@@ -106,6 +106,7 @@ internal static class EquipmentAbilityStatusDeclarationCatalog
             {
                 if (binding == null)
                     continue;
+                foreach (var profile in binding.movement_attack_profiles) Add(result, profile?.bleed_status_id ?? "");
                 foreach (EquipmentAbilityReactionImportModel reaction in binding.reactions)
                 {
                     if (reaction == null)

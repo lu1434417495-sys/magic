@@ -15,11 +15,11 @@ caption 102 StoneSpikeResultpreview_target_3 "−30" Details="穿刺 · 标记"
 stage 112 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens 2cc891f3 1594297a 2f653ffe d0551dd6 cd6c6bdf aef72ce0 aef72ce0 8608bba6
+hash tokens a27b983b f9990cb9 7811774c dbff454a 0312e964 6dec4a3a 6dec4a3a 1d00d6fb
 hash effects 1ad994c5 b79a6093 adb80c0c f326a788 04a74daa ccf2fefc f0f43f6a 7527852c
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 44a58232 9729f0f5 3aa5ec6c 8394ba40 e6aaa326
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a9e02e4c abb4fd9a 2e979785 f22f19c2 21bcb191
 hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
-final 275b7410
+final 52bebd01
 case save
 player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 102 StoneSpikeResultpreview_target_3 "−15" Details="穿刺 · 豁免�
 stage 112 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens 2cc891f3 1594297a 2f653ffe 399a7390 1d735414 917b7311 917b7311 04ea8011
+hash tokens a27b983b f9990cb9 7811774c 564a0a23 9b1ebad3 30edd127 30edd127 86db278b
 hash effects 1ad994c5 b79a6093 adb80c0c f326a788 04a74daa ccf2fefc f0f43f6a 7527852c
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 da68bf34 beaf291d 76072ee5 237e76d4 bf8d2601
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 65a587d3 6aac76d1 79e044d6 67bbe214 d70fd1ad
 hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
-final 50021496
+final 52da75f9
 case shield
 player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 102 StoneSpikeResultpreview_target_3 "护盾 −30" Details="穿刺 · �
 stage 112 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens 2cc891f3 1594297a 2f653ffe 9a0702bb a2b20bac b7da84b2 b7da84b2 19d75d87
+hash tokens 76676a29 694ec033 942dfa4a 9ed143bd a64c31d0 5b6514b6 5b6514b6 5f559e3e
 hash effects 1ad994c5 b79a6093 adb80c0c f326a788 04a74daa ccf2fefc f0f43f6a 7527852c
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9ce07ba2 ad276591 61533397 fd4dd25b 74b10ee3
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 26750192 c4ea9b57 d743bf4f 71b8a841 97a1170a
 hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
-final f81419ff
+final bfd3e0f1
 case kill
 player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 102 StoneSpikeResultpreview_target_3 "−18" Details="穿刺"
 stage 112 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens 7e2a1f0a 70b70675 daa6d84d 1b749ae7 9aadafb8 a3970325 ef087c28 a2af3bbf
+hash tokens 0486e867 0761394a 103b9a08 d0450ea9 67cfcada 30d4e10e aee6f9f1 512a5dba
 hash effects 1ad994c5 b79a6093 adb80c0c f326a788 04a74daa ccf2fefc f0f43f6a 7527852c
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 5df0de6b e6f17115 b91f2fcb f04fb997 75e3f6f3
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4951666d 07471b55 b7b673e7 086f9ece e374f08c
 hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 102 StoneSpikeBarrierpreview_barrier "阻断"
 stage 112 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens 2cc891f3 1594297a 2f653ffe 8e5490bb 8240cb0f b7da84b2 b7da84b2 19d75d87
+hash tokens a27b983b f9990cb9 7811774c 1370412e 0d6bac03 7928aebe 7928aebe e3694e59
 hash effects 1d2cc868 582379df 314e4c17 25979dc9 2a38018e 88c7e597 97a2a517 c7dfaf13
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9f014116 e7b471e8 1c52be46 c8f8bb22 f157b15b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 66917974 980351b1 33a1ba40 92537ea5 e5347fe2
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=0.6600
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 51 StoneSpike Fizzle -5.000 0.820
 stage 51 Strike
 stage 80 None
 end 80 finished=True
-hash tokens 2cc891f3 1594297a 85a4a821
+hash tokens a27b983b f9990cb9 b0e1f22d
 hash effects 0bf64960 9bcfae24 a707d564
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 fcc4e920
-final f81419ff
+final 6eb7047a
 case north_height
 player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 102 StoneSpikeResultpreview_target_1 "−30" Details="穿刺 · 标记"
 stage 112 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens cf7daab7 69b256c1 fc19f9c3 dfae802c 7909d186 969e209e 969e209e 76177890
+hash tokens 9e8eb4f8 0f42d0c3 5b8c93e9 2fd3da19 faf65ebd 2ed1f17c 2ed1f17c ba2b471e
 hash effects 3e2df34d e20be817 c9eb28cb c9649571 8be15784 9d9e1172 09866b7a 17168eec
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 bcdf541d cefcb526 70b81e3f 54b0592a 1134ce8a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b97b682a 72b7c590 5ca903e1 75748553 e7723931
 hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
-final b0ee9a7e
+final 9de68695
 case artless_caster
 player BattleStoneSpikePresentationPlayer ContactTime=0.8380 DurationSeconds=1.9080
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 102 StoneSpikeResultpreview_target_3 "−30" Details="穿刺 · 标记"
 stage 112 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens 9ae39a2f e9c0ea0f 66b78c50 e6da6593 89acd6cd 74ed0840 cb49f026 98734b53
+hash tokens 0fd4d885 fe1aadf9 d2b1f91c 45cfc6a7 031ffe53 59d4dcf3 18dbf1b0 9567a599
 hash effects 11e5ea7f eaafd564 4bfcbb9b 4afedeb3 f3b00b2d 63c43d8a 7cd9f1d7 8b81a2db
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 44a58232 9729f0f5 3aa5ec6c 8394ba40 e6aaa326
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a9e02e4c abb4fd9a 2e979785 f22f19c2 21bcb191
 hash camera bfefe986 bfefe986 bfefe986 43d5e82c 78603ed6 bfefe986 bfefe986 fcc4e920
-final 83755539
+final a922ed3f

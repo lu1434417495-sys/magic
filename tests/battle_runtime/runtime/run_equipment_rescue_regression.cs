@@ -475,7 +475,7 @@ public partial class run_equipment_rescue_regression : LifecycleTestSceneTree
     {
         BindingId = ShoesBindingId,
         TraitId = "trait.test.rescue.shoes",
-        RescueRelocations = new[]
+        Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
         {
             new EquipmentRescueRelocationDefinition
             {
@@ -486,7 +486,7 @@ public partial class run_equipment_rescue_regression : LifecycleTestSceneTree
                 MaxUsesPerPeriod = 1,
                 UsageKey = ShoesUsageKey,
             },
-        },
+        }),
     };
 
     private static SkillDefinition BuildBurstSkill()

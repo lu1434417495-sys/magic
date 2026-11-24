@@ -336,26 +336,12 @@
       },
       "required": [
         "allowed_source_kinds",
-        "attribute_modifiers",
-        "categories",
-        "charge_reset_timing",
-        "charge_scope",
-        "damage_resistance_entries",
         "description",
         "display_name",
         "effect_type",
-        "highest_roll_compare_key",
-        "passive_status_effects",
-        "proficiency_choice_count",
-        "roll_value_schema",
-        "save_advantage_tags",
-        "save_bonus_entries",
-        "save_disadvantage_tags",
-        "save_immunity_tags",
         "stack_policy",
         "trait_id",
-        "trigger_type",
-        "vision_range"
+        "trigger_type"
       ]
     },
     "TraitJsonDto__authoring_trait_id_template_with_ContentJsonTemplateReferenceSchemaDto": {
@@ -851,11 +837,9 @@
         }
       },
       "required": [
-        "counts_as_debuff",
         "counts_as_debuff_override",
         "display_label",
         "power",
-        "save_immunity_tags",
         "stacks",
         "status_id",
         "undispellable"

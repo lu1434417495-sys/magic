@@ -21,6 +21,79 @@ internal static class BattleEquipmentDefenseRules
     internal static IEnumerable<BattleEquipmentDefenseSource> ActiveSources(BattleUnitState unit) =>
         unit?.IsAlive() == true ? unit.EquipmentDefenseState.Sources : Array.Empty<BattleEquipmentDefenseSource>();
 
+    internal static IEnumerable<BattleUnitState> TemporaryDefenseTargets(BattleState state, BattleGridService grid,
+        BattleUnitState source, BattleUnitState selected, EquipmentTemporaryAllyDefenseDefinition profile)
+    {
+        // Read-only scoring can supply a detached actor with a projected skill level or position.
+        // The mutating OnGrantedSkill entry point separately enforces source ownership.
+        if (state == null || source?.IsAlive() != true || profile == null
+            || !state.TryGetUnitTyped(source.unit_id, out _)) yield break;
+        foreach (var target in state.GetUnitsTyped())
+        {
+            if (target?.IsAlive() != true || (profile.SingleTarget && target.unit_id != selected?.unit_id)) continue;
+            bool self = target.unit_id == source.unit_id;
+            if (self ? !profile.IncludeSource : !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "ally")) continue;
+            if ((self || BattleObservationRules.CanTarget(state, grid, source, target))
+                && InReach(state, grid, source, target, profile.Radius)) yield return target;
+        }
+    }
+
+    internal static IEnumerable<BattleEquipmentTimedDefenseGrant> ActiveTimedGrants(BattleUnitState unit, int? now = null)
+    {
+        if (unit?.IsAlive() != true) yield break;
+        int currentTu = now ?? unit.EquipmentDefenseState.EvaluatedAtTu;
+        foreach (var grant in unit.EquipmentDefenseState.TimedGrants.Values)
+            if (grant.ExpiresAtTu > currentTu) yield return grant;
+    }
+
+    internal static bool StatusImmune(BattleUnitState unit, StringName statusId) =>
+        statusId != "" && ActiveTimedGrants(unit).Any(g => g.StatusImmunityIds.Contains(statusId));
+
+    internal static bool OpportunityImmune(BattleUnitState unit) =>
+        ActiveTimedGrants(unit).Any(g => g.OpportunityAttackImmunity);
+
+    internal static int MovementCapacityBonus(BattleUnitState unit, int now)
+    {
+        var groups = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var grant in ActiveTimedGrants(unit, now))
+            AddHighest(groups, grant.GroupKey, grant.MovementCapacityBonus);
+        return groups.Values.Sum();
+    }
+
+    internal static void RefreshTimedGrantCapacity(BattleUnitState unit, int now)
+    {
+        if (unit == null) return;
+        unit.EquipmentDefenseState.EvaluatedAtTu = now;
+        unit.EquipmentTemporalState.UpdateTimedDefenseCapacityBonus(MovementCapacityBonus(unit, now));
+        if (unit.GetCurrentMovePoints() <= unit.GetMovePointCapacity()
+            || !unit.CanUseLockedMovePointsThisTurnTyped())
+            unit.ClampCurrentMovePointsToCapacity();
+    }
+
+    // Explicit source loss is distinct from absence in an observation-filtered preview.
+    // Run after fatal protection has settled, before later effects or reactions can read grants.
+    internal static void RevokeSourceBoundGrants(BattleState state, StringName sourceUnitId,
+        BattleEventBatch batch = null)
+    {
+        if (state == null || sourceUnitId == "") return;
+        int now = state.timeline?.current_tu ?? 0;
+        foreach (var unit in state.GetUnitsTyped())
+        {
+            if (unit == null) continue;
+            bool changed = false;
+            foreach (var key in unit.EquipmentDefenseState.TimedGrants.Keys.ToArray())
+            {
+                var grant = unit.EquipmentDefenseState.TimedGrants[key];
+                if (!grant.SourceBound || grant.SourceUnitId != sourceUnitId) continue;
+                unit.EquipmentDefenseState.TimedGrants.Remove(key);
+                changed = true;
+            }
+            if (!changed) continue;
+            RefreshTimedGrantCapacity(unit, now);
+            batch?.AddChangedUnitId(unit.unit_id);
+        }
+    }
+
     internal static string BudgetKey(BattleEquipmentDefenseSource source) =>
         source.Profile.ReplacementGroupId != "" ? source.Profile.ReplacementGroupId.ToString() : source.BindingId + ":" + source.Profile.ProfileId;
 
@@ -63,8 +136,8 @@ internal static class BattleEquipmentDefenseRules
         }
         foreach (var aura in FortressAuras(state, unit, grid))
             AddHighest(groups, aura.Form.AuraReplacementGroupId.ToString(), aura.Form.AllyArmorClassBonus);
-        foreach (var grant in unit?.EquipmentDefenseState.TimedGrants.Values.AsEnumerable() ?? Enumerable.Empty<BattleEquipmentTimedDefenseGrant>())
-            if (grant.ExpiresAtTu > (state?.timeline?.current_tu ?? 0)) AddHighest(groups, grant.GroupKey, grant.ArmorClassBonus);
+        foreach (var grant in ActiveTimedGrants(unit, state?.timeline?.current_tu ?? 0))
+            AddHighest(groups, grant.GroupKey, grant.ArmorClassBonus);
         return groups.Values.Sum();
     }
 
@@ -78,7 +151,7 @@ internal static class BattleEquipmentDefenseRules
             if (source.Profile is EquipmentStationaryDefenseDefinition stationary && stationary.ForcedMoveImmune
                 && unit.EquipmentDefenseState.Stationary) return true;
         }
-        return unit?.EquipmentDefenseState.TimedGrants.Values.Any(g => g.ForcedMoveImmune && (!g.ShoveOnly || shove)) == true;
+        return ActiveTimedGrants(unit).Any(g => g.ForcedMoveImmune && (!g.ShoveOnly || shove));
     }
 
     internal static bool ProneImmune(BattleUnitState unit)
@@ -90,14 +163,14 @@ internal static class BattleEquipmentDefenseRules
             if (source.Profile is EquipmentStationaryDefenseDefinition stationary && stationary.ProneImmune
                 && unit.EquipmentDefenseState.Stationary) return true;
         }
-        return unit?.EquipmentDefenseState.TimedGrants.Values.Any(g => g.ProneImmune) == true;
+        return ActiveTimedGrants(unit).Any(g => g.ProneImmune);
     }
 
     internal static int TimedAttackBonus(BattleUnitState unit, int now)
     {
         var groups = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var grant in unit?.EquipmentDefenseState.TimedGrants.Values.AsEnumerable() ?? Enumerable.Empty<BattleEquipmentTimedDefenseGrant>())
-            if (grant.ExpiresAtTu > now) AddHighest(groups, grant.GroupKey, grant.AttackBonus);
+        foreach (var grant in ActiveTimedGrants(unit, now))
+            AddHighest(groups, grant.GroupKey, grant.AttackBonus);
         return groups.Values.Sum() + (unit?.EquipmentDefenseState.SacrificeAttackBonus ?? 0);
     }
 
@@ -107,8 +180,8 @@ internal static class BattleEquipmentDefenseRules
         foreach (var source in ActiveSources(unit))
             if (source.Profile is EquipmentControlSaveBonusDefenseDefinition save
                 && ((save.ForcedMove && forcedMove) || (save.Prone && prone))) AddHighest(groups, BudgetKey(source), save.Bonus);
-        foreach (var grant in unit?.EquipmentDefenseState.TimedGrants.Values.AsEnumerable() ?? Enumerable.Empty<BattleEquipmentTimedDefenseGrant>())
-            if (grant.ExpiresAtTu > now) AddHighest(groups, grant.GroupKey, grant.SaveBonus);
+        foreach (var grant in ActiveTimedGrants(unit, now))
+            AddHighest(groups, grant.GroupKey, grant.SaveBonus);
         return groups.Values.Sum();
     }
 
@@ -126,11 +199,14 @@ internal static class BattleEquipmentDefenseRules
         }
     }
 
-    internal static void RefreshAuraImmunities(BattleState state, BattleGridService grid)
+    internal static void RefreshAuraImmunities(BattleState state, BattleGridService grid,
+        BattleEventBatch batch = null)
     {
         if (state == null) return;
         foreach (var unit in state.GetUnitsTyped())
         {
+            bool previousForcedMove = unit.EquipmentDefenseState.AuraForcedMoveImmune;
+            bool previousProne = unit.EquipmentDefenseState.AuraProneImmune;
             unit.EquipmentDefenseState.AuraForcedMoveImmune = false;
             unit.EquipmentDefenseState.AuraProneImmune = false;
             foreach (var aura in FortressAuras(state, unit, grid))
@@ -138,6 +214,9 @@ internal static class BattleEquipmentDefenseRules
                 unit.EquipmentDefenseState.AuraForcedMoveImmune |= aura.Form.ForcedMoveImmune;
                 unit.EquipmentDefenseState.AuraProneImmune |= aura.Form.ProneImmune;
             }
+            if (previousForcedMove != unit.EquipmentDefenseState.AuraForcedMoveImmune
+                || previousProne != unit.EquipmentDefenseState.AuraProneImmune)
+                batch?.AddChangedUnitId(unit.unit_id);
         }
     }
 

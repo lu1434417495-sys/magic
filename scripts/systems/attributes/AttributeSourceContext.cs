@@ -4,8 +4,9 @@ using Godot;
 public sealed class AttributeSourceContext
 {
     public UnitProgress unit_progress;
-    public Dictionary<StringName, SkillDefinition> skill_definitions = new();
-    public Dictionary<StringName, ProfessionDefinition> profession_defs = new();
+    public IReadOnlyDictionary<StringName, SkillDefinition> skill_definitions = new Dictionary<StringName, SkillDefinition>();
+    public IReadOnlyDictionary<StringName, ProfessionDefinition> profession_defs = new Dictionary<StringName, ProfessionDefinition>();
+    internal ProgressionContentCatalog TrustedProgressionCatalog;
     public RaceDefinition race_def;
     public SubraceDefinition subrace_def;
     public OriginDefinition origin_def;

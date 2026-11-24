@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Godot;
 
 public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
@@ -79,7 +78,7 @@ public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
         );
         var port = new AbsorptionPort(capacity: 60);
         using var resolver = new BattleDamageResolver();
-        resolver.SetEquipmentAbilityPorts(port, null);
+        resolver.SetEquipmentAbilityPorts(null, null, spellAbsorptionPort: port);
         try
         {
             AttackEffectResolutionResult result = resolver.ResolveEffects(
@@ -116,7 +115,7 @@ public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
         target.ReplaceShieldStateTyped(20, 20, 100, "test", target.unit_id, "test.shield");
         var port = new AbsorptionPort(int.MaxValue) { FirstMatchingDamageTag = "psychic" };
         using var resolver = new BattleDamageResolver();
-        resolver.SetEquipmentAbilityPorts(port, null);
+        resolver.SetEquipmentAbilityPorts(null, null, spellAbsorptionPort: port);
         try
         {
             var result = resolver.ResolveEffects(source, target, new[]
@@ -142,7 +141,7 @@ public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
         BattleUnitState target = MakeUnit("void_zero_target", "ally", 100);
         var port = new AbsorptionPort(capacity: 60);
         using var resolver = new BattleDamageResolver();
-        resolver.SetEquipmentAbilityPorts(port, null);
+        resolver.SetEquipmentAbilityPorts(null, null, spellAbsorptionPort: port);
         try
         {
             resolver.ResolveEffects(
@@ -168,7 +167,7 @@ public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
         BattleUnitState target = MakeUnit("void_release_target", "enemy", 100);
         var port = new AbsorptionPort(capacity: 60) { StoredReleaseDamage = 37 };
         using var resolver = new BattleDamageResolver();
-        resolver.SetEquipmentAbilityPorts(port, null);
+        resolver.SetEquipmentAbilityPorts(null, null, spellAbsorptionPort: port);
         try
         {
             DamageResolutionContext context = DamageResolutionContext.Create(
@@ -418,6 +417,10 @@ public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
         target.attribute_snapshot.SetValue(AttributeService.MP_MAX, 10);
         target.SetCurrentMp(4);
             target.SetDamageResistanceTyped("negative_energy", "immune");
+        BattleState state = BattleTestFixture.BuildFlatState("siphon_scenario", new Vector2I(4, 4));
+        source.SetAnchorCoord(new Vector2I(1, 1));
+        target.SetAnchorCoord(new Vector2I(2, 1));
+        BattleTestFixture.InstallUnits(state, new[] { source }, new[] { target });
         try
         {
             BattleDamagePreviewResult preview = resolver.PreviewDamageEffectTyped(
@@ -432,6 +435,20 @@ public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
             _test.Eq(preview.ResourceRestored, 4, "preview should project the source's actual MP restoration.");
             _test.Eq(target.GetCurrentMp(), 4, "detached preview must not mutate live target MP.");
             _test.Eq(source.GetCurrentMp(), 0, "detached preview must not mutate live source MP.");
+            CombatEffectDefinition siphon = ResourceSiphonDamage(10);
+            var skill = TestSkillDefinitionProjection.BuildSkill("test.siphon.scenario", combatProfile:
+                TestSkillDefinitionProjection.BuildCombatProfile("test.siphon.scenario", effects: new[] { siphon },
+                    targetMode: "unit", targetTeamFilter: "enemy", rangeValue: 4));
+            var scenario = BattleEquipmentDefenseCommandPreviewRules.ResolveScenario(
+                state, source, skill, new[] { siphon }, new[] { target.unit_id }, resolver,
+                new BattleGridService(), BattleDamagePreviewRollMode.Maximum, hasAttackCheck: false);
+            _test.Eq(scenario.ResourceTransfer.Kind, new StringName("mp"), "defense scenario retains MP transfer kind.");
+            _test.Eq(scenario.ResourceTransfer.Drained, 4, "defense scenario caps MP drain at target MP.");
+            _test.Eq(scenario.ResourceTransfer.Restored, 4, "defense scenario reports actual source restoration.");
+            _test.Eq(scenario.DirectTargetHpDamage, 0, "defense scenario must not count MP drain as HP damage.");
+            _test.Eq(target.GetCurrentMp(), 4, "defense scenario must not mutate live target MP.");
+            _test.Eq(source.GetCurrentMp(), 0, "defense scenario must not mutate live source MP.");
+            _test.Eq(target.GetCurrentHp(), 100, "defense scenario must not mutate live target HP.");
             BattleSkillDamagePreview hudPreview =
                 BattleDamagePreviewRangeService.BuildSkillDamagePreview(
                     new BattleUnitReadView(source),
@@ -457,8 +474,7 @@ public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
         }
         finally
         {
-            BattleTestFixture.DisposeBattleUnit(source);
-            BattleTestFixture.DisposeBattleUnit(target);
+            BattleTestFixture.DisposeBattleState(state);
         }
     }
 
@@ -511,9 +527,7 @@ public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
         return unit;
     }
 
-    private sealed class AbsorptionPort
-        : IBattleEquipmentDamageQuery,
-          IBattleEquipmentPreShieldSpellAbsorptionPort
+    private sealed class AbsorptionPort : IBattleEquipmentPreShieldSpellAbsorptionPort
     {
         private readonly int _capacity;
         internal int Commits;
@@ -567,29 +581,5 @@ public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
             StoredReleaseDamage = 0;
             return true;
         }
-
-        public IReadOnlyList<BattleEquipmentAbilityBonusDamageDiceResult>
-            CollectBonusDamageDiceOnHit(BattleEquipmentAbilityBonusDamageDiceContext context) =>
-                Array.Empty<BattleEquipmentAbilityBonusDamageDiceResult>();
-
-        public StringName ResolveDamageRollModeOverride(
-            BattleEquipmentAbilityDamageRollModeContext context
-        ) => context.CurrentRollMode;
-
-        public IReadOnlyList<BattleEquipmentAbilityDamageReductionResult> CollectDamageReductions(
-            BattleEquipmentAbilityDamageReductionContext context
-        ) => Array.Empty<BattleEquipmentAbilityDamageReductionResult>();
-
-        public IReadOnlyList<BattleEquipmentAbilityMitigationAuraResult> CollectMitigationAuras(
-            BattleEquipmentAbilityMitigationAuraContext context
-        ) => Array.Empty<BattleEquipmentAbilityMitigationAuraResult>();
-
-        public IReadOnlyList<BattleEquipmentAbilityMitigationTierResult> CollectMitigationTiers(
-            BattleEquipmentAbilityMitigationTierContext context
-        ) => Array.Empty<BattleEquipmentAbilityMitigationTierResult>();
-
-        public IReadOnlyList<BattleEquipmentAbilityBonusDamageDiceResult>
-            CollectBonusDamageDiceForEffect(BattleEquipmentAbilityDirectDamageContext context) =>
-                Array.Empty<BattleEquipmentAbilityBonusDamageDiceResult>();
     }
 }

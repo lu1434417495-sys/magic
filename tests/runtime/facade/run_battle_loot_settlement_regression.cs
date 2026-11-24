@@ -377,9 +377,48 @@ public partial class run_battle_loot_settlement_regression : LifecycleTestSceneT
         int createError = gameSession.CreateNewSave(TestWorldConfig);
         _test.Eq(createError, (int)Error.Ok, "测试会话应能创建测试世界存档。");
         if (createError == (int)Error.Ok)
+        {
+            PartyState party = gameSession.GetPartyState();
+            SetPersistableMainCharacterProfessionRank(party, 12);
+            _test.Eq(gameSession.SetPartyState(party), (int)Error.Ok, "测试会话应能写回满足唯一装备门槛的主角职阶。");
             return gameSession;
+        }
         CleanupSession(gameSession);
         return null;
+    }
+
+    private static void SetPersistableMainCharacterProfessionRank(PartyState party, int targetRank)
+    {
+        PartyMemberState main = party?.GetMemberState(party.GetResolvedMainCharacterMemberId());
+        UnitProgress progress = main?.progression;
+        if (progress == null)
+            return;
+        UnitProfessionProgress profession = null;
+        foreach (UnitProfessionProgress existing in progress.ProfessionsTyped.Values)
+        {
+            profession = existing;
+            break;
+        }
+        if (profession == null)
+        {
+            profession = new UnitProfessionProgress { profession_id = "warrior", rank = 0 };
+            progress.SetProfessionProgress(profession);
+        }
+        while (profession.rank < targetRank)
+        {
+            int nextRank = profession.rank + 1;
+            StringName triggerSkill = $"test_rank_trigger_{profession.profession_id}_{nextRank}";
+            var record = new ProfessionPromotionRecord
+            {
+                new_rank = nextRank,
+                growth_trigger_skill_id = triggerSkill,
+                growth_trigger_level = 1,
+            };
+            record.qualifier_skill_ids.Add(triggerSkill);
+            if (!progress.TryAppendPromotionRecord(profession.profession_id, record))
+                throw new System.InvalidOperationException($"Failed to append promotion record to rank {nextRank}.");
+            progress.character_level++;
+        }
     }
 
     private static void CleanupSession(GameSession gameSession)

@@ -30,6 +30,7 @@ internal sealed class BattleAiSelectedSkillScoreContext : IBattleAiScoreContext
                     bool wasLearned = _actor.KnowsActiveSkill(entry.EntryRef.SkillId)
                         || _actor.GetKnownSkillLevelTyped(entry.EntryRef.SkillId, 0) > 0;
                     _actor = _actor.DuplicateForPreview();
+                    _actor.ProfessionStartupDiscountEligible = false;
                     _actor.SetKnownSkillLevelTyped(entry.EntryRef.SkillId, entry.SkillLevel);
                     _actor.CurrentSkillProgressionEligibility = entry.EntryRef.SourceKind == BattleSkillEntrySourceKind.TemporaryStudy
                         || !wasLearned ? SkillProgressionEligibility.Ineligible : SkillProgressionEligibility.Eligible;

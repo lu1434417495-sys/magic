@@ -336,9 +336,9 @@ public partial class run_equipment_ability_publish_contract_regression : Lifecyc
                 $"{ReactionPointer}/condition_group/conditions/0/payload/left/fact_id");
         }
 
-        AssertValid("unit entry reads the entered unit", ReactionPack(Reaction("on_unit_enter_radius", "after_unit_enter",
+        AssertValid("unit entry reads the entered target state", ReactionPack(Reaction("on_unit_enter_radius", "after_unit_enter",
             new[] { DealDamage("action.damage") },
-            condition: Group(Compare(Fact("entered_unit_id", "", "string_name"), "eq", StringLiteral("unit.entered"))),
+            condition: Group(Compare(Fact("hp_percent_bp", "target", "int"), "eq", IntLiteral(10000))),
             radius: 2, teamFilter: "enemy")));
         AssertValid("weapon profile kind compares as string", ReactionPack(Reaction("on_hit", "after_hit",
             new[] { Heal("action.heal") },

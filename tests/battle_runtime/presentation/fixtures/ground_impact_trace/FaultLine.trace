@@ -15,11 +15,11 @@ caption 108 FaultLineResultpreview_target_3 "−30" Details="钝击 · 标记"
 stage 118 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 2b8cb409 d3a31853 c5ee133b d7e00f71 d0513bc4 aef72ce0 aef72ce0 6ab97d79
+hash tokens 68ca5173 58ace5b7 90848a84 27e15e6e f03f0126 6dec4a3a 6dec4a3a 2ce3274a
 hash effects 5e569a18 d7c2152a 55842583 4ef8ea0a 0f239ce4 fe38c2eb e9b8c0fb 8f8f9130
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 cf2b749e 8ab3abc0 d317ff53 de6c2f75 90691d58
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 004db2ef 58df6b47 67c3ea8f aec30dab 932d37de
 hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
-final 275b7410
+final 52bebd01
 case save
 player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 108 FaultLineResultpreview_target_3 "−15" Details="钝击 · 豁免成
 stage 118 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 2b8cb409 d3a31853 c5ee133b 6d244617 016f960b 917b7311 917b7311 ed60d293
+hash tokens 68ca5173 58ace5b7 90848a84 8682c988 4ca0dd9b 30edd127 30edd127 2fbc6e09
 hash effects 5e569a18 d7c2152a 55842583 4ef8ea0a 0f239ce4 fe38c2eb e9b8c0fb 8f8f9130
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1da07a3a 3aea6fb9 421a318e 7b6ab547 1b17db89
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1977c327 afadf793 62c7b7cc 2d00bb64 d59432ef
 hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
-final 50021496
+final 52da75f9
 case shield
 player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 108 FaultLineResultpreview_target_3 "护盾 −30" Details="钝击 · �
 stage 118 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 2b8cb409 d3a31853 c5ee133b fec73416 9d95e865 b7da84b2 b7da84b2 70740e20
+hash tokens 21107e22 81f5573c 635603b4 c6a33cbf b7a87921 5b6514b6 5b6514b6 be239f8b
 hash effects 5e569a18 d7c2152a 55842583 4ef8ea0a 0f239ce4 fe38c2eb e9b8c0fb 8f8f9130
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 3258372c 765c0f0a f821b9b2 00a09778 d6288f08
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 243293b7 c4dd3c3f 191ddd36 7eae6a49 fa2fdce3
 hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
-final f81419ff
+final bfd3e0f1
 case kill
 player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 108 FaultLineResultpreview_target_3 "−18" Details="钝击"
 stage 118 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 0f86b434 b23b9ce3 c7bb614e b4cfaac7 17834df6 1fb4bb66 c444135c cf559695
+hash tokens 94dca9ca 56fadeb7 d3de742b 77dd8d45 0e32470d 8231f199 ba2c8c53 c6c883fa
 hash effects 5e569a18 d7c2152a 55842583 4ef8ea0a 0f239ce4 fe38c2eb e9b8c0fb 8f8f9130
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 cf4bf723 3c7650a3 39e79d08 421572f3 a324c59d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 5cc1c7f2 716d3d89 5e8ec39b 0b6ebf0c 513a8be0
 hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 108 FaultLineBarrierpreview_barrier "阻断"
 stage 118 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 2b8cb409 d3a31853 c5ee133b fbc33f56 3692e0f1 b7da84b2 b7da84b2 70740e20
+hash tokens 68ca5173 58ace5b7 90848a84 a2c6c82e 73e4ba67 7928aebe 7928aebe 8d11431e
 hash effects e1cce0ee e551bbc1 f642e386 358e596e caa2530b 59059b86 dfad227a 5c246dcf
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 45513647 eebf36af e84d4e41 5f7fdda7 90fabf63
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 bb9938d8 a25ce6da 8224a1c2 57821316 1d1ab089
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=0.7200
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 58 FaultLine Fizzle -6.000 0.800
 stage 58 Strike
 stage 87 None
 end 87 finished=True
-hash tokens 2b8cb409 d3a31853 351145a8
+hash tokens 68ca5173 58ace5b7 78cf6c67
 hash effects 62feb274 8f6d5d97 70797902
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986
-final f81419ff
+final 6eb7047a
 case north_height
 player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 108 FaultLineResultpreview_target_1 "−30" Details="钝击 · 标记"
 stage 118 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 277e1d40 8ca1edcc b912892b 0dd95788 47e67cbb 969e209e 969e209e a4636ffd
+hash tokens 3de5605e f4e244e3 ad3b747a 409d9bb6 fef75f26 2ed1f17c 2ed1f17c 2c178eb8
 hash effects 5ee70715 80329279 31ed17ec 0845fc40 0b04d0f1 1dbe5fe3 9aa6be93 32d92e0c
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 eb6060e2 11e2fae2 fc3b875c 68fb2e4b fb67f821
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 282f6bf5 d05d7dce 8512c9f1 3c2210fe 47713fc2
 hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
-final b0ee9a7e
+final 9de68695
 case artless_caster
 player BattleFaultLinePresentationPlayer ContactTime=0.8980 DurationSeconds=1.8780
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 108 FaultLineResultpreview_target_3 "−30" Details="钝击 · 标记"
 stage 118 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens ee6e9922 db8a53be 9d29c331 843c87f7 53389c25 23783152 37916c53 915305eb
+hash tokens c264d0d5 fdbc9bc8 4ea05630 59f5b845 2d4637c4 2706f53a 0dfef7df e87d988f
 hash effects e2c762ab 0c1fe796 65e1e10d 46921d52 579121a9 f6400e7d c46e6f17 c4ea4db0
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 cf2b749e 8ab3abc0 d317ff53 de6c2f75 90691d58
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 004db2ef 58df6b47 67c3ea8f aec30dab 932d37de
 hash camera bfefe986 bfefe986 bfefe986 2fb8f036 3060cd72 bfefe986 bfefe986 c9b5f179
-final 83755539
+final a922ed3f

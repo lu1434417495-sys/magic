@@ -14,7 +14,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         if (isPreview && snapshot != null)
             return snapshot.GetOrEvaluatePreview(key,
                 BattleEquipmentAbilityRuntimeService.EstimateRollGateSuccessBasisPoints(gate));
-        bool Roll() => _owner.RollGatePasses(gate, active.Binding.BindingId,
+        bool Roll() => _rollGatePasses(gate, active.Binding.BindingId,
             reactionId, actionId, forcedRollValue: 0, result: null);
         return snapshot == null ? Roll() : snapshot.GetOrEvaluate(key, Roll);
     }

@@ -63,7 +63,7 @@ internal static class BattleEquipmentSummonAvailabilityRules
             Vector2I coord = new(x, y);
             if (
                 grid.GetDistance(anchor, coord) <= radius
-                && grid.CanPlaceFootprint(state, coord, Vector2I.One, "", sourceUnit)
+                && CanPlaceSummon(state, grid, payload, coord)
             )
             {
                 return true;
@@ -71,6 +71,25 @@ internal static class BattleEquipmentSummonAvailabilityRules
         }
         disabledReason = "summon_no_legal_space";
         return false;
+    }
+
+    // Availability and execution use the summoned body's own occupancy and terrain
+    // permissions. The wearer's size, flight and swimming never transfer implicitly.
+    internal static bool CanPlaceSummon(BattleState state, BattleGridService grid,
+        SummonUnitsActionPayloadDefinition payload, Vector2I coord)
+    {
+        if (state == null || grid == null || payload == null) return false;
+        var probe = new BattleUnitState();
+        probe.SetAnchorCoord(coord);
+        ApplyPlacementProfile(probe, payload);
+        return grid.CanPlaceUnit(state, probe, coord, ignore_height: true);
+    }
+
+    internal static void ApplyPlacementProfile(BattleUnitState unit, SummonUnitsActionPayloadDefinition payload)
+    {
+        unit.SetBodySizeCategory(payload.BodySizeCategory == "" ? new StringName("tiny") : payload.BodySizeCategory);
+        foreach (StringName tag in payload.MovementTags ?? Array.Empty<StringName>())
+            unit.AddMovementTagTyped(tag);
     }
 
     internal static SummonUnitsActionPayloadDefinition FindSummonPayload(

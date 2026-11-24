@@ -23,15 +23,18 @@ public sealed partial class BattleBoardController
             if (cell == null || !seen.Add(coord)) continue;
             var color = area.DamageTag == "poison" ? new Color(.44f, .83f, .24f) : new Color(.60f, .48f, .85f);
             var position = stage.PresentationGroundPosition(coord, cell.Height);
+            int fillDepth = GetGroundOverlayDrawDepth(coord);
+            int outlineDepth = GetGroundOverlayDetailDrawDepth(coord);
             _equipmentAreaVisuals.Add(new Polygon2D
             {
                 Name = $"EquipmentArea_{coord.X}_{coord.Y}", Position = position,
-                ZIndex = stage.PresentationDepth(coord) + 2, Polygon = corners,
+                ZIndex = fillDepth, Polygon = corners,
                 Color = new Color(color, .22f),
             });
             _equipmentAreaVisuals.Add(new Line2D
             {
-                Position = position, ZIndex = stage.PresentationDepth(coord) + 3,
+                Name = $"EquipmentAreaOutline_{coord.X}_{coord.Y}",
+                Position = position, ZIndex = outlineDepth,
                 Width = 2, DefaultColor = new Color(color, .8f), Closed = true,
                 Antialiased = true, Points = corners,
             });

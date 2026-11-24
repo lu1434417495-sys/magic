@@ -5,8 +5,17 @@ using Godot;
 /// <summary>Shared damage typography and motion; the action owns timing and node cleanup.</summary>
 public partial class BattleDamageCaption : Label
 {
+    private const float OverlapThresholdX = 32.0f;
+    private const float OverlapThresholdY = 64.0f;
+    private const float MinVerticalClearance = 62.0f;
+    private const float StaggerStepCompact = 68.0f;
+    private const float StaggerStepWithDetails = 92.0f;
+    private const int MaxStaggerSlots = 6;
+
     private Vector2 _anchor;
     private Label _details;
+    private float _staggerOffsetY;
+    private float _lastProgress;
 
     internal static BattleDamageCaption Create(string name, string text, Vector2 anchor, string details = "",
         BattleDamagePresentation damage = null)
@@ -117,14 +126,64 @@ public partial class BattleDamageCaption : Label
         _ => new(1, 0.99f, 0.94f),
     };
 
+    public override void _EnterTree()
+    {
+        base._EnterTree();
+        _staggerOffsetY = ResolveSimultaneousStaggerOffset();
+        Seek(_lastProgress);
+    }
+
+    private float ResolveSimultaneousStaggerOffset()
+    {
+        Node parent = GetParent();
+        if (parent == null)
+            return 0.0f;
+
+        float candidate = 0.0f;
+        for (int attempt = 0; attempt < MaxStaggerSlots; attempt++)
+        {
+            float collisionStep = 0.0f;
+            foreach (Node child in parent.GetChildren())
+            {
+                if (
+                    child == this
+                    || child is not BattleDamageCaption sibling
+                    || !GodotObject.IsInstanceValid(sibling)
+                    || !sibling.Visible
+                    || sibling._lastProgress >= 0.85f
+                )
+                {
+                    continue;
+                }
+                if (
+                    MathF.Abs(sibling._anchor.X - _anchor.X) > OverlapThresholdX
+                    || MathF.Abs(sibling._anchor.Y - _anchor.Y) > OverlapThresholdY
+                )
+                {
+                    continue;
+                }
+                float requiredGap = sibling._details != null ? StaggerStepWithDetails : StaggerStepCompact;
+                if (MathF.Abs(sibling._staggerOffsetY - candidate) < MinVerticalClearance)
+                {
+                    collisionStep = MathF.Max(collisionStep, sibling._staggerOffsetY + requiredGap - candidate);
+                }
+            }
+            if (collisionStep <= 0.0f)
+                return candidate;
+            candidate += collisionStep;
+        }
+        return candidate;
+    }
+
     internal void Seek(float progress)
     {
         float p = Math.Clamp(progress, 0, 1);
+        _lastProgress = p;
         float rise = 10 * (1 - (1 - p) * (1 - p));
         float width = Math.Max(310, GetCombinedMinimumSize().X);
         Size = new Vector2(width, 60);
         PivotOffset = new Vector2(width * 0.5f, 60);
-        Position = _anchor + new Vector2(-width * 0.5f, -112 - rise);
+        Position = _anchor + new Vector2(-width * 0.5f, -112 - _staggerOffsetY - rise);
         float pop = Math.Max(0, 1 - p / 0.17f);
         Scale = Vector2.One * (1 + 0.18f * pop * pop);
         Modulate = new Color(1, 1, 1, 1 - Math.Max(0, (p - 0.78f) / 0.22f));

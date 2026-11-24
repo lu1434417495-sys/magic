@@ -186,6 +186,14 @@ public sealed partial class GameRuntimeFacade
             () => _quest_command_handler.CommandCompleteQuestTyped(quest_id)
         );
 
+    internal RuntimeCommandResult CommandAbandonQuestTyped(StringName quest_id) =>
+        ExecuteLoggedCommandTyped(
+            "quest.abandon",
+            "quest",
+            new GDictionary { ["quest_id"] = quest_id },
+            () => _quest_command_handler.CommandAbandonQuestTyped(quest_id)
+        );
+
     internal RuntimeCommandResult CommandSubmitQuestItemTyped(
         StringName quest_id,
         StringName objective_id
@@ -539,6 +547,39 @@ public sealed partial class GameRuntimeFacade
         ExecuteLoggedCommandTyped(
             "battle.prepared_move", "battle", new GDictionary { ["target_coord"] = targetCoord },
             () => _battle_session_facade.CommandBattlePreparedMoveToTyped(targetCoord)
+        );
+
+    internal RuntimeCommandResult CommandBattlePrepareRollTyped(
+        string optionId,
+        PredeterminedCheckKind checkKind,
+        StringName targetUnitId
+    ) =>
+        ExecuteLoggedCommandTyped(
+            "battle.prepare_roll",
+            "battle",
+            new GDictionary
+            {
+                ["option_id"] = optionId ?? "",
+                ["check_kind"] = (int)checkKind,
+                ["target_unit_id"] = targetUnitId,
+            },
+            () => _battle_session_facade.CommandBattlePrepareRollTyped(optionId, checkKind, targetUnitId)
+        );
+
+    internal RuntimeCommandResult CommandBattleBonusStepToTyped(Vector2I destination) =>
+        ExecuteLoggedCommandTyped(
+            "battle.bonus_step",
+            "battle",
+            new GDictionary { ["target_coord"] = destination },
+            () => _battle_session_facade.CommandBattleBonusStepToTyped(destination)
+        );
+
+    internal RuntimeCommandResult CommandBattleSkipBonusStepTyped() =>
+        ExecuteLoggedCommandTyped(
+            "battle.skip_bonus_step",
+            "battle",
+            new GDictionary(),
+            () => _battle_session_facade.CommandBattleSkipBonusStepTyped()
         );
 
     internal RuntimeCommandResult CommandBattleWaitOrResolveTyped() =>

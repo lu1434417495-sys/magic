@@ -67,6 +67,25 @@ internal static class BattleEquipmentEnvironmentalModifierResolver
         return false;
     }
 
+    internal static int ResolveAttackRollBonus(
+        BattleState state,
+        BattleGridService grid,
+        BattleUnitReadView unit,
+        IEnumerable<EquipmentAbilityBindingDefinition> activeBindings
+    )
+    {
+        int total = 0;
+        var groups = new Dictionary<StringName, int>();
+        foreach (var modifier in EnumeratePassingModifiers(state, grid, unit, activeBindings))
+        {
+            int bonus = Math.Max(modifier.AttackRollBonus, 0);
+            if (modifier.ReplacementGroupId == "") total += bonus;
+            else groups[modifier.ReplacementGroupId] = Math.Max(groups.GetValueOrDefault(modifier.ReplacementGroupId), bonus);
+        }
+        foreach (int bonus in groups.Values) total += bonus;
+        return total;
+    }
+
     private static IEnumerable<EquipmentEnvironmentalModifierDefinition>
         EnumeratePassingModifiers(
             BattleState state,
@@ -81,7 +100,7 @@ internal static class BattleEquipmentEnvironmentalModifierResolver
         {
             foreach (
                 EquipmentEnvironmentalModifierDefinition modifier in
-                binding?.EnvironmentalModifiers
+                binding?.GetProfiles<EquipmentEnvironmentalModifierDefinition>()
                     ?? Array.Empty<EquipmentEnvironmentalModifierDefinition>()
             )
             {
@@ -98,6 +117,8 @@ internal static class BattleEquipmentEnvironmentalModifierResolver
         EquipmentEnvironmentalModifierDefinition modifier
     )
     {
+        if (modifier.ConditionKind == "always")
+            return true;
         if (modifier.ConditionKind == ConditionAnyOccupiedCellMoonlit)
             return BattleLocalIlluminationRules.IsUnitMoonlit(state, grid, unit);
         if (modifier.ConditionKind == ConditionBattleEnvironmentTag)

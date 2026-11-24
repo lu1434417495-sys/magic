@@ -8,31 +8,18 @@
       "trait_id": "equipment.frost_warden.head",
       "display_name": "霜冻守望者头盔",
       "description": "寒冷伤害减半。",
-      "categories": [],
       "allowed_source_kinds": [
         "equipment_fixed"
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
       "damage_resistance_entries": [
         {
           "damage_tag": "freeze",
           "mitigation_tier": "half"
         }
-      ],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "equipment.frost_warden.body",
@@ -47,24 +34,12 @@
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
       "damage_resistance_entries": [
         {
           "damage_tag": "freeze",
           "mitigation_tier": "half"
         }
-      ],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "equipment.frost_warden.hands",
@@ -78,20 +53,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.frost_warden.feet",
@@ -105,50 +67,24 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.frost_warden.cloak",
       "display_name": "寒霜斗篷",
       "description": "寒冷伤害减半。",
-      "categories": [],
       "allowed_source_kinds": [
         "equipment_fixed"
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
       "damage_resistance_entries": [
         {
           "damage_tag": "freeze",
           "mitigation_tier": "half"
         }
-      ],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "equipment.frost_warden.ring_1",
@@ -162,20 +98,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "equipment.frost_warden.heart",
@@ -189,20 +112,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "stack_by_instance",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "stack_by_instance"
     },
     {
       "trait_id": "gear_set.frost_warden.3.cold_guard",
@@ -218,15 +128,6 @@
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
       "damage_resistance_entries": [
         {
           "damage_tag": "freeze",
@@ -238,9 +139,7 @@
           "save_ability": "constitution",
           "bonus": 2
         }
-      ],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "gear_set.frost_warden.5.frost_strike",
@@ -255,20 +154,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     },
     {
       "trait_id": "gear_set.frost_warden.7.frozen_blood",
@@ -284,24 +170,12 @@
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
       "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
       "damage_resistance_entries": [
         {
           "damage_tag": "freeze",
           "mitigation_tier": "immune"
         }
-      ],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      ]
     },
     {
       "trait_id": "gear_set.frost_warden.10.frost_dragon",
@@ -316,20 +190,7 @@
       ],
       "effect_type": "equipment_ability",
       "trigger_type": "passive",
-      "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "stack_policy": "unique_by_trait"
     }
   ]
 }

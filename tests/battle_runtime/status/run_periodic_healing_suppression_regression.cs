@@ -118,7 +118,7 @@ public partial class run_periodic_healing_suppression_regression : LifecycleTest
         target.SetStatusEffect(new BattleStatusEffectState
             { status_id = BattleStatusSemanticTable.STATUS_TIME_STASIS, stacks = 1, duration = 120 });
         var turns = new BattleRuntimeSkillTurnResolver();
-        turns.Setup(fixture.Runtime);
+        turns.Setup(fixture.Runtime._moduleBorrowers.SkillTurnBridge);
         using var batch = new BattleEventBatch();
         fixture.State.timeline.current_tu = 90;
         turns.AdvanceTimeStasisFrozenTimers(target, 60, batch);
@@ -234,7 +234,7 @@ public partial class run_periodic_healing_suppression_regression : LifecycleTest
     {
         fixture.State.timeline.current_tu = currentTu;
         var turns = new BattleRuntimeSkillTurnResolver();
-        turns.Setup(fixture.Runtime);
+        turns.Setup(fixture.Runtime._moduleBorrowers.SkillTurnBridge);
         using var batch = new BattleEventBatch();
         turns.ApplyUnitStatusPeriodicTicksResult(fixture.Enemies[0], elapsedTu, batch);
         turns.AdvanceUnitStatusDurations(fixture.Enemies[0], elapsedTu);

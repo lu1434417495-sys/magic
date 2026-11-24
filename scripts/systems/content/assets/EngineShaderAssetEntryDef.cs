@@ -7,5 +7,5 @@ public partial class EngineShaderAssetEntryDef : Resource
     public StringName asset_id { get; set; } = "";
 
     [Export]
-    public Shader shader { get; set; }
+    public string resource_path { get; set; } = "";
 }

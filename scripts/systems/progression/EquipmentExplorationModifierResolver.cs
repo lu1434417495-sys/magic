@@ -56,10 +56,29 @@ internal static class EquipmentExplorationModifierResolver
                 continue;
             }
 
-            EquipmentEntryState entry = FindEquipmentEntry(equipment, trait.SourceId);
-            if (entry == null || entry.IsEmpty())
+            if (
+                !TryFindEquipmentEntry(
+                    equipment,
+                    trait.SourceId,
+                    out StringName entrySlotId,
+                    out EquipmentEntryState entry
+                )
+            )
+            {
                 continue;
+            }
             ItemDefinition item = ResolveItem(entry.item_id, itemDefinitions);
+            if (
+                !EquipmentRules.IsActiveEquipmentEntry(
+                    entrySlotId,
+                    equipment,
+                    entry,
+                    item
+                )
+            )
+            {
+                continue;
+            }
             IReadOnlyList<EquipmentAbilityBindingDefinition> matched =
                 EquipmentAbilityBindingMatcher.FindBindings(
                     bindings.Values,
@@ -74,7 +93,7 @@ internal static class EquipmentExplorationModifierResolver
                     continue;
                 foreach (
                     EquipmentExplorationModifierDefinition modifier in
-                    binding.ExplorationModifiers
+                    binding.GetProfiles<EquipmentExplorationModifierDefinition>()
                     ?? Array.Empty<EquipmentExplorationModifierDefinition>()
                 )
                 {
@@ -168,21 +187,29 @@ internal static class EquipmentExplorationModifierResolver
         return true;
     }
 
-    private static EquipmentEntryState FindEquipmentEntry(
+    private static bool TryFindEquipmentEntry(
         EquipmentState equipment,
-        StringName instanceId
+        StringName instanceId,
+        out StringName entrySlotId,
+        out EquipmentEntryState entry
     )
     {
+        entrySlotId = "";
+        entry = null;
         StringName normalized = ProgressionDataUtils.to_string_name(instanceId);
-        if (normalized == "")
-            return null;
+        if (equipment == null || normalized == "")
+            return false;
         foreach (StringName slotId in equipment.GetEntrySlotIdsTyped())
         {
-            EquipmentEntryState entry = equipment.GetEntry(slotId);
-            if (entry != null && entry.instance_id == normalized)
-                return entry;
+            EquipmentEntryState candidate = equipment.GetEntry(slotId);
+            if (candidate != null && !candidate.IsEmpty() && candidate.instance_id == normalized)
+            {
+                entrySlotId = slotId;
+                entry = candidate;
+                return true;
+            }
         }
-        return null;
+        return false;
     }
 
     private static ItemDefinition ResolveItem(

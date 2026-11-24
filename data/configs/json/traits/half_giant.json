@@ -8,27 +8,13 @@
       "trait_id": "half_giant_heavy_body",
       "display_name": "厚重身躯",
       "description": "技能造成的推离或拉近距离减少 1 格，最低为 0。",
-      "categories": [],
       "allowed_source_kinds": [
         "identity"
       ],
       "effect_type": "generic",
       "trigger_type": "passive",
       "stack_policy": "unique_by_trait",
-      "charge_scope": "none",
-      "charge_reset_timing": "none",
-      "highest_roll_compare_key": "",
-      "vision_range": 0,
-      "proficiency_choice_count": 0,
-      "forced_move_distance_reduction": 1,
-      "attribute_modifiers": [],
-      "save_advantage_tags": [],
-      "save_disadvantage_tags": [],
-      "save_immunity_tags": [],
-      "damage_resistance_entries": [],
-      "save_bonus_entries": [],
-      "passive_status_effects": [],
-      "roll_value_schema": []
+      "forced_move_distance_reduction": 1
     }
   ]
 }

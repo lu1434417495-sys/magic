@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "wave_walker_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "wave_walker_set",
+      "display_name": "水波行者",
+      "description": "世界唯一十件轻装；2/4/7/10件阈值。",
+      "member_item_ids": [
+        "armor_wave_walker_head",
+        "armor_wave_walker_body",
+        "armor_wave_walker_hands",
+        "armor_wave_walker_feet",
+        "acc_wave_walker_cloak",
+        "acc_wave_walker_necklace",
+        "acc_wave_walker_ring_1",
+        "acc_wave_walker_ring_2",
+        "acc_wave_walker_trinket",
+        "acc_wave_walker_badge"
+      ],
+      "usage_anchor_item_id": "acc_wave_walker_badge",
+      "thresholds": [
+        {
+          "threshold_id": "wave_walker_2",
+          "required_piece_count": 2,
+          "display_name": "涉水学识",
+          "description": "运动与生存检定各+2。",
+          "granted_trait_ids": [
+            "gear_set.wave_walker.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "wave_walker_4",
+          "required_piece_count": 4,
+          "display_name": "翻浪",
+          "description": "2 AP，每战1次：4格目标半径1敌方3D6钝击，敏捷DC16成功减半；另独立力量DC16失败倒地60 TU。",
+          "granted_trait_ids": [
+            "gear_set.wave_walker.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "wave_walker_7",
+          "required_piece_count": 7,
+          "display_name": "寒潮锚定",
+          "description": "寒冷伤害减半；力量豁免+2。",
+          "granted_trait_ids": [
+            "gear_set.wave_walker.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "wave_walker_10",
+          "required_piece_count": 10,
+          "display_name": "海潮冲击",
+          "description": "2 AP，每世界日1次：3格锥形敌方4D6钝击，力量DC16成功减半，同次失败倒地60 TU。",
+          "granted_trait_ids": [
+            "gear_set.wave_walker.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_wave_walker_badge"
+          ]
+        }
+      ],
+      "allow_random_acquisition": false
+    }
+  ]
+}

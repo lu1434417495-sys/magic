@@ -20,15 +20,41 @@ public sealed partial class BattleBoardController : IDisposable
     private const int WALL_SOUTH_LAYER_Z_OFFSET = -1;
     private const int OVERLAY_LAYER_Z_OFFSET = 6;
     private const int MARKER_LAYER_Z_OFFSET = OVERLAY_LAYER_Z_OFFSET + 1;
-    private const int DYNAMIC_LAYER_Z_OFFSET = MARKER_LAYER_Z_OFFSET + 1;
+    internal const int DYNAMIC_LAYER_Z_OFFSET = MARKER_LAYER_Z_OFFSET + 1;
 
-    // 单位身上的信息层(血条、名字)用"绝对 z"(ZAsRelative=false)钉到固定高层。
-    // token 在 y_sort 的 UnitLayer 里,相对 z 会被 y-sort 扁平化吃掉(Control 子节点尤甚),
-    // 导致血条被自己/邻近单位的贴图盖住;绝对 z 直接跳到所有贴图之上、仅低于目标高亮。
-    private const int UNIT_OVERLAY_ABSOLUTE_Z = 4094;
+    // 同格内绘制段（LAYER_Z_STRIDE = 10，基准 D = GetCellDrawDepth(coord)）：
+    //   D - 1 : 当前行岩壁 (PaintFace)
+    //   D + 0 : 地面 (PaintTop)
+    //   D + 1 : 岩缘高光 (RockLip)
+    //   D + 2 : 树影 / 局部光照 / 贴地持续效果填充 (TreeShadow, EquipmentLight, LocalMoonlight, ConcealmentSmoke, EquipmentArea)
+    //   D + 3 : 贴地叠加 / 持续地形控制场 / 贴地效果描边 (PaintOverlay, SandField, RimeField, ConcealmentSmokeOutline, EquipmentAreaOutline)
+    //   D + 4 : 战术格线 (TacticalGrid)
+    //   D + 5 : 地面标记 / 阻挡边 / 临时墙 / 贴地目标高亮与干扰预览 (PaintMarker, BlockedEdge, RaisedWall, TargetHighlight, SandInterferencePreview)
+    //   D + 6 : 树木与灌木 (PaintedOak, RimScrub)
+    //   D + 7 : 单位脚底装饰 (UnitDecoration, token ZIndex - 1)
+    //   D + 8 : 单位与道具 (UnitToken, BattleBoardProp, DYNAMIC_LAYER_Z_OFFSET)
+    //   D + 9 : 前一行岩壁 (PaintFaceR{R+1})
+    internal const int GROUND_OVERLAY_FILL_Z_OFFSET = 2;
+    internal const int GROUND_OVERLAY_DETAIL_Z_OFFSET = 3;
+    internal const int GROUND_HIGHLIGHT_Z_OFFSET = 5;
+
+    // 单位身上的信息层(血条、名字、蓄力格、命中率徽标、浮字)采用分级绝对 Z(ZAsRelative=false)避免被 y-sort 扁平化吃掉：
+    //   4090 : 血条与文字棋子 (UNIT_HEALTH_BAR_ABSOLUTE_Z)
+    //   4091 : 当前行动单位血条金冠描边 (UNIT_ACTIVE_CROWN_ABSOLUTE_Z)
+    //   4092 : 蓄力格与蓄力状态标签 (UNIT_WINDUP_ABSOLUTE_Z)
+    //   4094 : 44pt 飘字伤害 (BattleDamageCaption)
+    //   4095 : 目标命中率徽标 (TARGET_HIT_BADGE_ABSOLUTE_Z)
+    private const int UNIT_HEALTH_BAR_ABSOLUTE_Z = 4090;
+    private const int UNIT_ACTIVE_CROWN_ABSOLUTE_Z = 4091;
+    private const int UNIT_WINDUP_ABSOLUTE_Z = 4092;
+    private const int UNIT_OVERLAY_ABSOLUTE_Z = UNIT_HEALTH_BAR_ABSOLUTE_Z;
     private const int PROP_LAYER_Z = 0;
     private const int UNIT_LAYER_Z = 0;
-    private const int TARGET_HIGHLIGHT_LAYER_Z = 4095;
+    private const int TARGET_HIGHLIGHT_LAYER_Z = 0;
+    private const int TARGET_HIT_BADGE_ABSOLUTE_Z = 4095;
+    private const float TARGET_HIGHLIGHT_TILE_HALF_RATIO = 0.92f;
+    private const float TARGET_HIGHLIGHT_MAX_TILE_HALF_RATIO = 0.98f;
+    private const float EFFECT_PREVIEW_TILE_HALF_RATIO = 0.94f;
     private static readonly Vector2 UNIT_GLYPH_LABEL_SIZE = new(64.0f, 56.0f);
     private const float UNIT_SPRITE_TILE_WIDTH_RATIO = 0.95f;
     private const float UNIT_SPRITE_MAX_HEIGHT_TO_TILE_WIDTH = 0.8f;
@@ -37,11 +63,30 @@ public sealed partial class BattleBoardController : IDisposable
 
     // 贴图单位的血条要落在贴图实际顶部之上(贴图很高,固定 -50 会压在身体中部)。
     private const float UNIT_SPRITE_OVERLAY_GAP = 4.0f;
-    private static readonly Color UNIT_HEALTH_BAR_BG_COLOR = new(0.14f, 0.09f, 0.06f, 0.92f);
-    private static readonly Color UNIT_HEALTH_BAR_BORDER_COLOR = new(0.95f, 0.91f, 0.8f, 0.9f);
-    private static readonly Color UNIT_HEALTH_BAR_HIGH_COLOR = new(0.3f, 0.86f, 0.42f, 0.96f);
-    private static readonly Color UNIT_HEALTH_BAR_MID_COLOR = new(0.9f, 0.76f, 0.24f, 0.96f);
-    private static readonly Color UNIT_HEALTH_BAR_LOW_COLOR = new(0.9f, 0.28f, 0.22f, 0.96f);
+    private const float HIT_BADGE_OVERHEAD_GAP = 8.0f;
+    private static readonly Color ALLY_HEALTH_BAR_BG_COLOR = new(0.06f, 0.11f, 0.09f, 0.93f);
+    private static readonly Color ALLY_HEALTH_BAR_BORDER_COLOR = new(0.84f, 0.75f, 0.48f, 0.94f);
+    private static readonly Color ALLY_HEALTH_BAR_SHIELD_BORDER_COLOR = new(0.52f, 0.90f, 0.98f, 0.96f);
+    private static readonly Color ALLY_HEALTH_BAR_HIGH_COLOR = new(0.22f, 0.78f, 0.52f, 0.96f);
+    private static readonly Color ALLY_HEALTH_BAR_MID_COLOR = new(0.74f, 0.74f, 0.24f, 0.96f);
+    private static readonly Color ALLY_HEALTH_BAR_LOW_COLOR = new(0.86f, 0.44f, 0.20f, 0.96f);
+    private static readonly Color ENEMY_HEALTH_BAR_BG_COLOR = new(0.14f, 0.05f, 0.05f, 0.94f);
+    private static readonly Color ENEMY_HEALTH_BAR_BORDER_COLOR = new(0.82f, 0.30f, 0.24f, 0.94f);
+    private static readonly Color ENEMY_HEALTH_BAR_SHIELD_BORDER_COLOR = new(0.56f, 0.84f, 0.98f, 0.96f);
+    private static readonly Color ENEMY_HEALTH_BAR_HIGH_COLOR = new(0.84f, 0.20f, 0.19f, 0.96f);
+    private static readonly Color ENEMY_HEALTH_BAR_MID_COLOR = new(0.88f, 0.36f, 0.18f, 0.96f);
+    private static readonly Color ENEMY_HEALTH_BAR_LOW_COLOR = new(0.62f, 0.12f, 0.14f, 0.98f);
+    private static readonly Color NEUTRAL_HEALTH_BAR_BG_COLOR = new(0.12f, 0.10f, 0.08f, 0.92f);
+    private static readonly Color NEUTRAL_HEALTH_BAR_BORDER_COLOR = new(0.76f, 0.76f, 0.80f, 0.92f);
+    private static readonly Color NEUTRAL_HEALTH_BAR_SHIELD_BORDER_COLOR = new(0.46f, 0.88f, 1.0f, 0.95f);
+    private static readonly Color NEUTRAL_HEALTH_BAR_HIGH_COLOR = new(0.34f, 0.76f, 0.62f, 0.96f);
+    private static readonly Color NEUTRAL_HEALTH_BAR_MID_COLOR = new(0.86f, 0.74f, 0.28f, 0.96f);
+    private static readonly Color NEUTRAL_HEALTH_BAR_LOW_COLOR = new(0.84f, 0.34f, 0.24f, 0.96f);
+    private static readonly Color UNIT_HEALTH_BAR_SHIELD_COLOR = new(0.34f, 0.84f, 0.96f, 0.95f);
+    private static readonly Color UNIT_HEALTH_BAR_SHIELD_RIM_COLOR = new(0.86f, 0.97f, 1.0f, 0.98f);
+    private static readonly Color UNIT_HEALTH_BAR_SHIELD_DIVIDER_COLOR = new(0.06f, 0.12f, 0.16f, 0.95f);
+    private static readonly Color CONCEALED_BODY_TINT = new(0.68f, 0.76f, 0.96f, 0.48f);
+    private static readonly Color LOCATED_INVISIBLE_BODY_TINT = new(0.54f, 0.94f, 0.98f, 0.38f);
     private static readonly Color ACTIVE_SELECTED_MARKER_COLOR = new(0.22f, 0.58f, 0.86f, 0.42f);
     private static readonly Color MOVE_REACHABLE_MARKER_COLOR_DARK = new(0.14f, 0.37f, 0.5f, 1.0f);
     private static readonly Color MOVE_REACHABLE_MARKER_COLOR_LIGHT = new(
@@ -79,7 +124,6 @@ public sealed partial class BattleBoardController : IDisposable
         0.92f
     );
     private static readonly Vector2 HIT_BADGE_SIZE = new(82.0f, 26.0f);
-    private static readonly Vector2 HIT_BADGE_OFFSET = new(-41.0f, -76.0f);
     private static readonly Color HIT_BADGE_BG_COLOR = new(0.08f, 0.04f, 0.02f, 0.9f);
     private static readonly Color HIT_BADGE_EDGE_COLOR = new(1.0f, 0.84f, 0.42f, 0.95f);
     private static readonly Color HIT_BADGE_TEXT_COLOR = new(1.0f, 0.95f, 0.82f, 1.0f);
@@ -110,6 +154,13 @@ public sealed partial class BattleBoardController : IDisposable
     private static readonly StringName SOURCE_OBJECTIVE_EXIT = "objective_exit";
     private static readonly StringName SOURCE_PREVIEW = "preview";
     private static readonly StringName SOURCE_LOCAL_MOONLIGHT = "local_moonlight";
+    private static readonly StringName SOURCE_PHOENIX_FIRE_STEP = "phoenix_rebirth_fire_step";
+    private static readonly StringName SOURCE_PHOENIX_FLAME_CHARGE_TRAIL =
+        "phoenix_rebirth_flame_charge_trail";
+    private static readonly StringName SOURCE_TRIPWIRE_LINE = "tripwire_line";
+    private static readonly StringName SOURCE_MOUNTAINBREAKER_BROKEN_GROUND =
+        "mountainbreaker_broken_ground";
+    private static readonly StringName SOURCE_PLAGUE_CLOUD = "plague_cloud";
     private static readonly Vector2I INVALID_OPTION_COORD = new(-999999, -999999);
     private static readonly StringName PROP_SPIKE_BARRICADE = "spike_barricade";
     private const string BattleBoardPropScenePath =
@@ -132,8 +183,14 @@ public sealed partial class BattleBoardController : IDisposable
     public BattleBoardRenderProfile _render_profile;
     public readonly Dictionary<string, Texture2D> _texture_cache = new();
     public readonly Dictionary<StringName, TileSetCacheEntry> _tileset_cache = new();
-    private StyleBoxFlat _unitHealthBarStyle;
+    private StyleBoxFlat _allyHealthBarStyle;
+    private StyleBoxFlat _allyHealthBarShieldStyle;
+    private StyleBoxFlat _enemyHealthBarStyle;
+    private StyleBoxFlat _enemyHealthBarShieldStyle;
+    private StyleBoxFlat _neutralHealthBarStyle;
+    private StyleBoxFlat _neutralHealthBarShieldStyle;
     private StyleBoxFlat _hitBadgeStyle;
+    private StyleBoxFlat _movePathCostBadgeStyle;
     private NativeLeaseScope _renderLease;
     private bool _disposed;
     private readonly Dictionary<StringName, Node2D> _unitNodesById = new();
@@ -279,11 +336,17 @@ public sealed partial class BattleBoardController : IDisposable
         List<BattleBoardUnitSnapshot> releasedLocks = CollectReleasedFacingLocks(_snapshot, snapshot);
         bool illuminationChanged = false;
         foreach (var cell in snapshot.Cells.Values)
-            if (_snapshot?.GetCell(cell.Coord)?.LocalIllumination.Kind != cell.LocalIllumination.Kind)
+        {
+            BattleBoardCellSnapshot previous = _snapshot?.GetCell(cell.Coord);
+            if (
+                previous?.LocalIllumination.Kind != cell.LocalIllumination.Kind
+                || previous?.IlluminationKind != cell.IlluminationKind
+            )
             {
                 illuminationChanged = true;
                 break;
             }
+        }
         _snapshot = snapshot;
         if (illuminationChanged)
         {
@@ -388,6 +451,7 @@ public sealed partial class BattleBoardController : IDisposable
 
     private void ClearBorrowedFields()
     {
+        ResetHoverOverlayState();
         ClearTerrainFieldVisuals();
         ClearTerrainArtResources();
         _snapshot = null;
@@ -401,8 +465,14 @@ public sealed partial class BattleBoardController : IDisposable
         _coordinated_preview_actor_unit_ids.Clear();
         _target_hit_badges.Clear();
         _source_ids.Clear();
-        _unitHealthBarStyle = null;
+        _allyHealthBarStyle = null;
+        _allyHealthBarShieldStyle = null;
+        _enemyHealthBarStyle = null;
+        _enemyHealthBarShieldStyle = null;
+        _neutralHealthBarStyle = null;
+        _neutralHealthBarShieldStyle = null;
         _hitBadgeStyle = null;
+        _movePathCostBadgeStyle = null;
         _texture_cache.Clear();
         _tileset_cache.Clear();
         _unitNodesById.Clear();
@@ -531,6 +601,7 @@ public sealed partial class BattleBoardController : IDisposable
         SyncBarrierVisuals();
         SyncTerrainFieldVisuals();
         _draw_target_highlights();
+        RedrawHoverOverlays();
     }
 
     private void _draw_terrain_layers(List<BattleBoardCellSnapshot> cells)
@@ -733,12 +804,13 @@ public sealed partial class BattleBoardController : IDisposable
             return null;
         Vector2 anchor = _get_unit_anchor_position(unit_state);
         int renderDepth = _get_unit_render_depth(unit_state);
+        bool isActive = unit_state.UnitId == _snapshot?.ActiveUnitId;
         var token = new Node2D
         {
             Name = unit_state.UnitId.ToString(),
             Position = anchor + _get_unit_anchor_bias(),
             ZIndex = renderDepth,
-            Modulate = unit_state.Concealed ? new Color(0.7f, 0.75f, 0.95f, 0.42f) : Colors.White,
+            Modulate = Colors.White,
         };
         token.SetMeta("sort_anchor_y", anchor.Y);
         token.SetMeta("sort_depth", renderDepth);
@@ -750,27 +822,52 @@ public sealed partial class BattleBoardController : IDisposable
         Vector2 gridAnchor = _input_layer.MapToLocal(unit_state.AnchorCoord);
         Vector2 groundEast = _input_layer.MapToLocal(unit_state.AnchorCoord + Vector2I.Right) - gridAnchor;
         Vector2 groundSouth = _input_layer.MapToLocal(unit_state.AnchorCoord + Vector2I.Down) - gridAnchor;
+        (
+            List<Vector2[]> footprintCells,
+            List<(Vector2 A, Vector2 B)> footprintEdges,
+            float footprintScale,
+            Vector2 footprintGroundCenter
+        ) = BuildUnitFootprintGeometry(unit_state, token.Position, groundEast, groundSouth, groundAnchor);
+        token.SetMeta("footprint_span_scale", footprintScale);
+        token.SetMeta("footprint_ground_center", footprintGroundCenter);
         float contactScale = artwork != null ? GetUnitSpriteScale(artwork) : 0;
         var decoration = new BattleUnitTokenDecoration
         {
             Name = BattleUnitTokenParts.DecorationName,
             FactionColor = _get_unit_color(unit_state),
-            GroundAnchor = groundAnchor,
-            IsActive = unit_state.UnitId == _snapshot?.ActiveUnitId,
+            GroundAnchor = footprintGroundCenter,
+            IsActive = isActive,
             ShowMedallion = spriteTexture == null,
             ShowFootContacts = artwork != null,
+            IsLocatedInvisible = unit_state.LocatedInvisible,
+            IsConcealed = unit_state.Concealed && !unit_state.LocatedInvisible,
             LeftFootContact = artwork != null
                 ? groundAnchor + (artwork.LeftFootContact - artwork.GroundAnchor) * contactScale : Vector2.Zero,
             RightFootContact = artwork != null
                 ? groundAnchor + (artwork.RightFootContact - artwork.GroundAnchor) * contactScale : Vector2.Zero,
+            GroundEast = groundEast,
+            GroundSouth = groundSouth,
+            FootprintScale = footprintScale,
+            FootprintCellPolygons = footprintCells,
+            FootprintOutlineSegments = footprintEdges,
             ZIndex = -1,
         };
-        decoration.ConfigureDirectionMarker(groundEast, groundSouth,
-            unit_state.Facing, unit_state.FacingLocked);
+        decoration.ConfigureDirectionMarker(
+            groundEast,
+            groundSouth,
+            unit_state.Facing,
+            unit_state.FacingLocked,
+            ComputeDirectionOutward(unit_state.OccupiedCoords, unit_state.Facing)
+        );
         token.AddChild(decoration);
+        Color bodyTint = unit_state.LocatedInvisible
+            ? LOCATED_INVISIBLE_BODY_TINT
+            : unit_state.Concealed
+                ? CONCEALED_BODY_TINT
+                : Colors.White;
         if (spriteTexture != null)
         {
-            _attach_unit_sprite_visuals(token, unit_state, spriteTexture);
+            _attach_unit_sprite_visuals(token, unit_state, spriteTexture, bodyTint);
         }
         var label = new Label
         {
@@ -786,6 +883,7 @@ public sealed partial class BattleBoardController : IDisposable
             MouseFilter = Control.MouseFilterEnum.Ignore,
             ZIndex = UNIT_OVERLAY_ABSOLUTE_Z,
             ZAsRelative = false,
+            SelfModulate = bodyTint,
         };
         label.Visible = spriteTexture == null;
         label.AddThemeFontSizeOverride("font_size", 30);
@@ -797,7 +895,7 @@ public sealed partial class BattleBoardController : IDisposable
         Control healthBar = _create_unit_health_bar(unit_state);
         if (healthBar != null)
         {
-            healthBar.ZIndex = UNIT_OVERLAY_ABSOLUTE_Z;
+            healthBar.ZIndex = UNIT_HEALTH_BAR_ABSOLUTE_Z;
             healthBar.ZAsRelative = false;
             if (spriteTexture != null)
             {
@@ -808,6 +906,38 @@ public sealed partial class BattleBoardController : IDisposable
                 healthBar.Position = new Vector2(healthBar.Position.X, barTop);
             }
             token.AddChild(healthBar);
+            if (isActive)
+            {
+                var crown = new BattleActiveUnitCrown
+                {
+                    Name = "ActiveUnitCrown",
+                    Position = healthBar.Position,
+                    ZIndex = UNIT_ACTIVE_CROWN_ABSOLUTE_Z,
+                    ZAsRelative = false,
+                };
+                crown.Configure(healthBar.Size);
+                token.AddChild(crown);
+            }
+            if (unit_state.LocatedInvisible)
+            {
+                var sonarTag = new Label
+                {
+                    Name = "LocatedInvisibleTag",
+                    Text = "感知",
+                    Position = new Vector2(-28.0f, healthBar.Position.Y + healthBar.Size.Y + 2.0f),
+                    Size = new Vector2(56.0f, 16.0f),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    MouseFilter = Control.MouseFilterEnum.Ignore,
+                    ZIndex = UNIT_ACTIVE_CROWN_ABSOLUTE_Z,
+                    ZAsRelative = false,
+                };
+                sonarTag.AddThemeFontSizeOverride("font_size", 11);
+                sonarTag.AddThemeColorOverride("font_color", new Color(0.76f, 0.96f, 1.0f, 0.98f));
+                sonarTag.AddThemeColorOverride("font_outline_color", new Color(0.05f, 0.08f, 0.12f, 0.95f));
+                sonarTag.AddThemeConstantOverride("outline_size", 3);
+                token.AddChild(sonarTag);
+            }
         }
         AttachWindupVisual(token, unit_state);
         SetOrbitVisual(token, unit_state.StatusVisuals);
@@ -819,7 +949,8 @@ public sealed partial class BattleBoardController : IDisposable
     private void _attach_unit_sprite_visuals(
         Node2D token,
         BattleBoardUnitSnapshot unit_state,
-        Texture2D spriteTexture
+        Texture2D spriteTexture,
+        Color bodyTint
     )
     {
         if (token == null || unit_state == null || spriteTexture == null)
@@ -839,10 +970,134 @@ public sealed partial class BattleBoardController : IDisposable
             Scale = Vector2.One * spriteScale,
             Position = new Vector2(0, groundY)
                 + (textureSize * 0.5f - groundAnchor) * spriteScale,
+            SelfModulate = bodyTint,
             ZIndex = 0,
         };
         token.AddChild(sprite);
     }
+
+    private static void SyncActiveUnitCrownPosition(Node2D token, Control healthBar)
+    {
+        if (token == null || healthBar == null)
+            return;
+        if (token.GetNodeOrNull<BattleActiveUnitCrown>("ActiveUnitCrown") is { } crown)
+            crown.Position = healthBar.Position;
+        if (token.GetNodeOrNull<Label>("LocatedInvisibleTag") is { } sonarTag)
+            sonarTag.Position = new Vector2(-28.0f, healthBar.Position.Y + healthBar.Size.Y + 2.0f);
+    }
+
+    private (
+        List<Vector2[]> CellPolygons,
+        List<(Vector2 A, Vector2 B)> OutlineSegments,
+        float SpanScale,
+        Vector2 GroundCenter
+    ) BuildUnitFootprintGeometry(
+        BattleBoardUnitSnapshot unitState,
+        Vector2 tokenPosition,
+        Vector2 groundEast,
+        Vector2 groundSouth,
+        Vector2 defaultGroundAnchor
+    )
+    {
+        IReadOnlyList<Vector2I> occupied = unitState?.OccupiedCoords;
+        if (occupied == null || occupied.Count <= 1 || _input_layer == null || _snapshot == null)
+            return (null, null, 1.0f, defaultGroundAnchor);
+
+        var occupiedSet = new HashSet<Vector2I>(occupied);
+        var cellPolygons = new List<Vector2[]>(occupied.Count);
+        var outlineSegments = new List<(Vector2 A, Vector2 B)>();
+        float minLocalX = float.MaxValue;
+        float maxLocalX = float.MinValue;
+        Vector2 sumCenter = Vector2.Zero;
+        int validCount = 0;
+
+        foreach (Vector2I coord in occupied)
+        {
+            Vector2 cellLocalCenter =
+                _get_cell_anchor_position(coord, _get_cell_height(coord)) - tokenPosition;
+            sumCenter += cellLocalCenter;
+            validCount++;
+            Vector2 c0 = cellLocalCenter + (-groundEast - groundSouth) * 0.47f;
+            Vector2 c1 = cellLocalCenter + (groundEast - groundSouth) * 0.47f;
+            Vector2 c2 = cellLocalCenter + (groundEast + groundSouth) * 0.47f;
+            Vector2 c3 = cellLocalCenter + (-groundEast + groundSouth) * 0.47f;
+            cellPolygons.Add(new[] { c0, c1, c2, c3 });
+
+            // Full-extent corners for continuous outer perimeter edges across adjacent cells.
+            Vector2 e0 = cellLocalCenter + (-groundEast - groundSouth) * 0.485f;
+            Vector2 e1 = cellLocalCenter + (groundEast - groundSouth) * 0.485f;
+            Vector2 e2 = cellLocalCenter + (groundEast + groundSouth) * 0.485f;
+            Vector2 e3 = cellLocalCenter + (-groundEast + groundSouth) * 0.485f;
+            minLocalX = Mathf.Min(minLocalX, Mathf.Min(Mathf.Min(e0.X, e1.X), Mathf.Min(e2.X, e3.X)));
+            maxLocalX = Mathf.Max(maxLocalX, Mathf.Max(Mathf.Max(e0.X, e1.X), Mathf.Max(e2.X, e3.X)));
+
+            if (!occupiedSet.Contains(coord + Vector2I.Up))
+                outlineSegments.Add((e0, e1));
+            if (!occupiedSet.Contains(coord + Vector2I.Right))
+                outlineSegments.Add((e1, e2));
+            if (!occupiedSet.Contains(coord + Vector2I.Down))
+                outlineSegments.Add((e2, e3));
+            if (!occupiedSet.Contains(coord + Vector2I.Left))
+                outlineSegments.Add((e3, e0));
+        }
+
+        Vector2 groundCenter = validCount > 0 ? sumCenter / validCount : defaultGroundAnchor;
+        float tileWidth = Mathf.Max(_get_board_tile_size().X, 1.0f);
+        float spanRatio = maxLocalX > minLocalX ? (maxLocalX - minLocalX) / tileWidth : 1.0f;
+        float spanScale = Mathf.Clamp(spanRatio * 0.88f, 1.0f, 2.8f);
+        return (cellPolygons, outlineSegments, spanScale, groundCenter);
+    }
+
+    private void UpdateTokenFootprintMetadata(Node2D token, BattleBoardUnitSnapshot unitState)
+    {
+        if (token == null || unitState == null || _input_layer == null)
+            return;
+        Vector2 groundAnchor = new(0, -_get_unit_anchor_bias().Y);
+        Vector2 gridAnchor = _input_layer.MapToLocal(unitState.AnchorCoord);
+        Vector2 groundEast = _input_layer.MapToLocal(unitState.AnchorCoord + Vector2I.Right) - gridAnchor;
+        Vector2 groundSouth = _input_layer.MapToLocal(unitState.AnchorCoord + Vector2I.Down) - gridAnchor;
+        (_, _, float spanScale, Vector2 groundCenter) = BuildUnitFootprintGeometry(
+            unitState,
+            token.Position,
+            groundEast,
+            groundSouth,
+            groundAnchor
+        );
+        token.SetMeta("footprint_span_scale", spanScale);
+        token.SetMeta("footprint_ground_center", groundCenter);
+    }
+
+    private static float ComputeDirectionOutward(IReadOnlyList<Vector2I> occupiedCoords, BattleFacing facing)
+    {
+        if (occupiedCoords == null || occupiedCoords.Count <= 1)
+            return 0.42f;
+        int minX = int.MaxValue;
+        int maxX = int.MinValue;
+        int minY = int.MaxValue;
+        int maxY = int.MinValue;
+        foreach (Vector2I coord in occupiedCoords)
+        {
+            if (coord.X < minX) minX = coord.X;
+            if (coord.X > maxX) maxX = coord.X;
+            if (coord.Y < minY) minY = coord.Y;
+            if (coord.Y > maxY) maxY = coord.Y;
+        }
+        int spanX = maxX - minX + 1;
+        int spanY = maxY - minY + 1;
+        Vector2I dir = BattleFacingRules.Direction(facing);
+        int spanAlongFacing = dir.X != 0 ? spanX : spanY;
+        return spanAlongFacing * 0.5f - 0.08f;
+    }
+
+    private float GetTokenFootprintSpanScale(Node2D token) =>
+        token != null && token.HasMeta("footprint_span_scale")
+            ? Mathf.Max(token.GetMeta("footprint_span_scale").AsSingle(), 1.0f)
+            : 1.0f;
+
+    private Vector2 GetTokenFootprintGroundCenter(Node2D token) =>
+        token != null && token.HasMeta("footprint_ground_center")
+            ? token.GetMeta("footprint_ground_center").AsVector2()
+            : PresentationGroundBias;
 
     private Texture2D _resolve_unit_sprite_texture(BattleBoardUnitSnapshot unitState)
     {
@@ -931,12 +1186,6 @@ public sealed partial class BattleBoardController : IDisposable
         if (unit_state == null)
             return null;
         int hpMax = _get_unit_hp_max(unit_state);
-        int clampedHp = Mathf.Clamp(unit_state.CurrentHp, 0, hpMax);
-        float hpRatio = Mathf.Clamp((float)clampedHp / (float)hpMax, 0.0f, 1.0f);
-        float maxFillWidth = Mathf.Max(UNIT_HEALTH_BAR_SIZE.X - 2.0f, 0.0f);
-        float fillWidth = maxFillWidth * hpRatio;
-        if (clampedHp > 0 && fillWidth > 0.0f && fillWidth < 1.0f)
-            fillWidth = 1.0f;
         var healthBar = new Panel
         {
             Name = BattleUnitTokenParts.HealthBarName,
@@ -945,21 +1194,18 @@ public sealed partial class BattleBoardController : IDisposable
             MouseFilter = Control.MouseFilterEnum.Ignore,
             ClipContents = true,
         };
-        StyleBoxFlat panelStyle = _get_unit_health_bar_style();
-        healthBar.AddThemeStyleboxOverride("panel", panelStyle);
+        float innerHeight = Mathf.Max(UNIT_HEALTH_BAR_SIZE.Y - 2.0f, 0.0f);
         var fill = new ColorRect
         {
             Name = BattleUnitTokenParts.HealthFillName,
             Position = Vector2.One,
-            Size = new Vector2(fillWidth, Mathf.Max(UNIT_HEALTH_BAR_SIZE.Y - 2.0f, 0.0f)),
-            Color = _get_unit_health_bar_fill_color(hpRatio),
+            Size = new Vector2(0.0f, innerHeight),
             MouseFilter = Control.MouseFilterEnum.Ignore,
         };
         healthBar.AddChild(fill);
         var valueLabel = new Label
         {
             Name = BattleUnitTokenParts.HealthTextName,
-            Text = $"{clampedHp}/{hpMax}",
             Position = Vector2.Zero,
             Size = UNIT_HEALTH_BAR_SIZE,
             HorizontalAlignment = HorizontalAlignment.Center,
@@ -975,7 +1221,129 @@ public sealed partial class BattleBoardController : IDisposable
         valueLabel.AddThemeConstantOverride("shadow_offset_x", 1);
         valueLabel.AddThemeConstantOverride("shadow_offset_y", 1);
         healthBar.AddChild(valueLabel);
+        _apply_unit_health_bar_state(
+            healthBar,
+            unit_state.FactionId,
+            unit_state.CurrentHp,
+            hpMax,
+            unit_state.CurrentShield
+        );
         return healthBar;
+    }
+
+    private void _apply_unit_health_bar_state(
+        Panel healthBar,
+        StringName factionId,
+        int currentHp,
+        int maxHp,
+        int currentShield
+    )
+    {
+        if (healthBar == null || !GodotObject.IsInstanceValid(healthBar))
+            return;
+        int safeMaxHp = Mathf.Max(maxHp, 1);
+        int clampedHp = Mathf.Clamp(currentHp, 0, safeMaxHp);
+        int shieldCurrent = Mathf.Max(currentShield, 0);
+        bool hasShield = shieldCurrent > 0;
+        float hpRatio = Mathf.Clamp((float)clampedHp / (float)safeMaxHp, 0.0f, 1.0f);
+        const float borderInset = 2.0f;
+        float maxFillWidth = Mathf.Max(UNIT_HEALTH_BAR_SIZE.X - borderInset * 2.0f, 0.0f);
+        float innerHeight = Mathf.Max(UNIT_HEALTH_BAR_SIZE.Y - borderInset * 2.0f, 0.0f);
+        float fillWidth;
+        float shieldWidth = 0.0f;
+        if (hasShield)
+        {
+            int effectivePool = Mathf.Max(safeMaxHp + shieldCurrent, 1);
+            fillWidth = maxFillWidth * ((float)clampedHp / (float)effectivePool);
+            if (clampedHp > 0 && fillWidth > 0.0f && fillWidth < 1.0f)
+                fillWidth = 1.0f;
+            shieldWidth = maxFillWidth * ((float)shieldCurrent / (float)effectivePool);
+            if (shieldWidth < 5.0f)
+                shieldWidth = Mathf.Min(5.0f, maxFillWidth);
+            if (fillWidth + shieldWidth > maxFillWidth)
+                fillWidth = Mathf.Max(maxFillWidth - shieldWidth, 0.0f);
+        }
+        else
+        {
+            fillWidth = maxFillWidth * hpRatio;
+            if (clampedHp > 0 && fillWidth > 0.0f && fillWidth < 1.0f)
+                fillWidth = 1.0f;
+        }
+
+        healthBar.AddThemeStyleboxOverride("panel", _get_unit_health_bar_style(factionId, hasShield));
+        if (healthBar.GetNodeOrNull<ColorRect>(BattleUnitTokenParts.HealthFillName) is { } fill)
+        {
+            fill.Position = new Vector2(borderInset, borderInset);
+            fill.Size = new Vector2(fillWidth, innerHeight);
+            fill.Color = _get_unit_health_bar_fill_color(factionId, hpRatio);
+        }
+
+        ColorRect shieldFill = healthBar.GetNodeOrNull<ColorRect>("HealthBarShieldFill");
+        ColorRect shieldRim = healthBar.GetNodeOrNull<ColorRect>("HealthBarShieldRim");
+        ColorRect shieldDivider = healthBar.GetNodeOrNull<ColorRect>("HealthBarShieldDivider");
+        if (hasShield)
+        {
+            if (shieldFill == null)
+            {
+                shieldFill = new ColorRect
+                {
+                    Name = "HealthBarShieldFill",
+                    Color = UNIT_HEALTH_BAR_SHIELD_COLOR,
+                    MouseFilter = Control.MouseFilterEnum.Ignore,
+                };
+                healthBar.AddChild(shieldFill);
+            }
+            shieldFill.Position = new Vector2(borderInset + fillWidth, borderInset);
+            shieldFill.Size = new Vector2(shieldWidth, innerHeight);
+            shieldFill.Color = UNIT_HEALTH_BAR_SHIELD_COLOR;
+
+            if (shieldRim == null)
+            {
+                shieldRim = new ColorRect
+                {
+                    Name = "HealthBarShieldRim",
+                    Color = UNIT_HEALTH_BAR_SHIELD_RIM_COLOR,
+                    MouseFilter = Control.MouseFilterEnum.Ignore,
+                };
+                healthBar.AddChild(shieldRim);
+            }
+            shieldRim.Position = new Vector2(borderInset + fillWidth, borderInset);
+            shieldRim.Size = new Vector2(shieldWidth, Mathf.Min(3.0f, innerHeight));
+            shieldRim.Color = UNIT_HEALTH_BAR_SHIELD_RIM_COLOR;
+
+            if (fillWidth > 1.0f && shieldWidth > 1.0f)
+            {
+                if (shieldDivider == null)
+                {
+                    shieldDivider = new ColorRect
+                    {
+                        Name = "HealthBarShieldDivider",
+                        Color = UNIT_HEALTH_BAR_SHIELD_DIVIDER_COLOR,
+                        MouseFilter = Control.MouseFilterEnum.Ignore,
+                    };
+                    healthBar.AddChild(shieldDivider);
+                }
+                shieldDivider.Position = new Vector2(borderInset + fillWidth - 1.0f, borderInset);
+                shieldDivider.Size = new Vector2(2.0f, innerHeight);
+            }
+            else if (shieldDivider != null)
+            {
+                healthBar.RemoveChild(shieldDivider);
+                shieldDivider.Free();
+            }
+        }
+        else
+        {
+            if (shieldFill != null) { healthBar.RemoveChild(shieldFill); shieldFill.Free(); }
+            if (shieldRim != null) { healthBar.RemoveChild(shieldRim); shieldRim.Free(); }
+            if (shieldDivider != null) { healthBar.RemoveChild(shieldDivider); shieldDivider.Free(); }
+        }
+
+        if (healthBar.GetNodeOrNull<Label>(BattleUnitTokenParts.HealthTextName) is { } valueLabel)
+        {
+            valueLabel.Text = $"{clampedHp}/{safeMaxHp}";
+            healthBar.MoveChild(valueLabel, healthBar.GetChildCount() - 1);
+        }
     }
 
     private Vector2 _get_unit_anchor_position(BattleBoardUnitSnapshot unit_state)
@@ -1079,6 +1447,7 @@ public sealed partial class BattleBoardController : IDisposable
 
     private void _clear_dynamic_nodes(List<Exception> failures)
     {
+        ExecuteCleanup(DisposeHoverOverlayVisuals, failures);
         ClearWindupVisuals();
         ClearBarrierVisuals();
         _clear_child_nodes(_prop_layer, failures);
@@ -1095,16 +1464,9 @@ public sealed partial class BattleBoardController : IDisposable
         foreach (Vector2I coord in _effect_preview_coords)
         {
             if (!_is_cell_inside_battle(coord)) continue;
-            Polygon2D highlight = _create_target_highlight(coord, EFFECT_PREVIEW_HIGHLIGHT_COLOR, 0.96f, 0.0f);
+            Polygon2D highlight = _create_target_highlight(coord, EFFECT_PREVIEW_HIGHLIGHT_COLOR, 1.0f, 0.0f);
             if (highlight == null) continue;
-            Vector2I tileSize = _get_board_tile_size();
-            float halfWidth = tileSize.X * 0.47f;
-            float halfHeight = tileSize.Y * 0.47f;
-            highlight.Polygon = new[]
-            {
-                new Vector2(0, -halfHeight), new Vector2(halfWidth, 0),
-                new Vector2(0, halfHeight), new Vector2(-halfWidth, 0),
-            };
+            highlight.Polygon = _build_tile_diamond_polygon(EFFECT_PREVIEW_TILE_HALF_RATIO);
             highlight.Name = $"EffectPreview_{coord.X}_{coord.Y}";
             _target_highlight_layer.AddChild(highlight);
         }
@@ -1227,6 +1589,8 @@ public sealed partial class BattleBoardController : IDisposable
             Polygon = _build_coordinated_actor_highlight_polygon(),
             Color = COORDINATED_ACTOR_HIGHLIGHT_COLOR,
             Antialiased = true,
+            ZIndex = GetGroundHighlightDrawDepth(coord),
+            ZAsRelative = true,
         };
         highlight.SetMeta("board_coord", coord);
         return highlight;
@@ -1245,21 +1609,13 @@ public sealed partial class BattleBoardController : IDisposable
             DefaultColor = COORDINATED_ACTOR_HIGHLIGHT_EDGE_COLOR,
             Closed = true,
             Antialiased = true,
+            ZIndex = GetGroundHighlightDrawDepth(coord),
+            ZAsRelative = true,
         };
     }
 
-    private Vector2[] _build_coordinated_actor_highlight_polygon()
-    {
-        Vector2I tileSize = _get_board_tile_size();
-        var half = new Vector2(tileSize.X * 0.47f, tileSize.Y * 0.47f);
-        return new[]
-        {
-            new Vector2(0.0f, -half.Y),
-            new Vector2(half.X, 0.0f),
-            new Vector2(0.0f, half.Y),
-            new Vector2(-half.X, 0.0f),
-        };
-    }
+    private Vector2[] _build_coordinated_actor_highlight_polygon() =>
+        _build_tile_diamond_polygon(EFFECT_PREVIEW_TILE_HALF_RATIO);
 
     private void _set_target_hit_badges(IReadOnlyDictionary<Vector2I, string> target_hit_badges)
     {
@@ -1295,15 +1651,14 @@ public sealed partial class BattleBoardController : IDisposable
             return null;
         var badge = new PanelContainer
         {
-            Position =
-                _get_cell_anchor_position(target_coord, _get_cell_height(target_coord))
-                + HIT_BADGE_OFFSET,
             CustomMinimumSize = HIT_BADGE_SIZE,
             Size = HIT_BADGE_SIZE,
             MouseFilter = Control.MouseFilterEnum.Ignore,
+            ZIndex = TARGET_HIT_BADGE_ABSOLUTE_Z,
+            ZAsRelative = false,
         };
         badge.AddThemeStyleboxOverride("panel", _get_hit_badge_style());
-        var margin = new MarginContainer();
+        var margin = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         margin.AddThemeConstantOverride("margin_left", 8);
         margin.AddThemeConstantOverride("margin_top", 3);
         margin.AddThemeConstantOverride("margin_right", 8);
@@ -1316,30 +1671,150 @@ public sealed partial class BattleBoardController : IDisposable
             VerticalAlignment = VerticalAlignment.Center,
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
         };
         label.AddThemeFontSizeOverride("font_size", 12);
         label.AddThemeColorOverride("font_color", HIT_BADGE_TEXT_COLOR);
         margin.AddChild(label);
+        Vector2 minSize = badge.GetCombinedMinimumSize();
+        Vector2 effectiveSize = new(
+            Mathf.Max(HIT_BADGE_SIZE.X, minSize.X),
+            Mathf.Max(HIT_BADGE_SIZE.Y, minSize.Y)
+        );
+        badge.Size = effectiveSize;
+        badge.Position = _resolve_hit_badge_position(target_coord, effectiveSize);
         return badge;
     }
 
-    private StyleBoxFlat _get_unit_health_bar_style()
+    private Vector2 _resolve_hit_badge_position(Vector2I targetCoord, Vector2 badgeSize)
     {
-        return _unitHealthBarStyle ??= OwnRenderResource(
+        if (_snapshot != null)
+        {
+            foreach ((StringName unitId, BattleBoardUnitSnapshot unit) in _snapshot.Units)
+            {
+                if (unit == null || !unit.IsAlive || !unit.OccupiesCoord(targetCoord))
+                    continue;
+                if (
+                    !_unitNodesById.TryGetValue(unitId, out Node2D token)
+                    || !GodotObject.IsInstanceValid(token)
+                )
+                    continue;
+                if (token.TokenHealthBar() is { } healthBar)
+                {
+                    float overheadTopY = healthBar.Position.Y;
+                    if (token.GetNodeOrNull<BattleWindupIndicator>("WindupIndicator") is { } windup)
+                    {
+                        if (
+                            windup.GetNodeOrNull<Control>("WindupCells") is { Visible: true } cells
+                            && cells.Size.Y > 0.0f
+                        )
+                        {
+                            overheadTopY = Mathf.Min(
+                                overheadTopY,
+                                windup.Position.Y + cells.Position.Y
+                            );
+                        }
+                        if (windup.GetNodeOrNull<Label>("WindupLabel") is { Visible: true } wLabel)
+                        {
+                            overheadTopY = Mathf.Min(
+                                overheadTopY,
+                                windup.Position.Y + wLabel.Position.Y
+                            );
+                        }
+                    }
+                    float centerX = token.Position.X + healthBar.Position.X + healthBar.Size.X * 0.5f;
+                    float topY = token.Position.Y + overheadTopY - HIT_BADGE_OVERHEAD_GAP - badgeSize.Y;
+                    return new Vector2(centerX - badgeSize.X * 0.5f, topY);
+                }
+            }
+        }
+        Vector2 cellAnchor = _get_cell_anchor_position(targetCoord, _get_cell_height(targetCoord));
+        return cellAnchor
+            + new Vector2(
+                -badgeSize.X * 0.5f,
+                -_get_tile_half_size().Y * 0.85f - badgeSize.Y
+            );
+    }
+
+    private void _ensure_unit_health_bar_styles()
+    {
+        _allyHealthBarStyle ??= BuildHealthBarStyle(
+            ALLY_HEALTH_BAR_BG_COLOR,
+            ALLY_HEALTH_BAR_BORDER_COLOR,
+            "ally_health_bar_style"
+        );
+        _allyHealthBarShieldStyle ??= BuildHealthBarStyle(
+            ALLY_HEALTH_BAR_BG_COLOR,
+            ALLY_HEALTH_BAR_SHIELD_BORDER_COLOR,
+            "ally_health_bar_shield_style"
+        );
+        _enemyHealthBarStyle ??= BuildHealthBarStyle(
+            ENEMY_HEALTH_BAR_BG_COLOR,
+            ENEMY_HEALTH_BAR_BORDER_COLOR,
+            "enemy_health_bar_style"
+        );
+        _enemyHealthBarShieldStyle ??= BuildHealthBarStyle(
+            ENEMY_HEALTH_BAR_BG_COLOR,
+            ENEMY_HEALTH_BAR_SHIELD_BORDER_COLOR,
+            "enemy_health_bar_shield_style"
+        );
+        _neutralHealthBarStyle ??= BuildHealthBarStyle(
+            NEUTRAL_HEALTH_BAR_BG_COLOR,
+            NEUTRAL_HEALTH_BAR_BORDER_COLOR,
+            "neutral_health_bar_style"
+        );
+        _neutralHealthBarShieldStyle ??= BuildHealthBarStyle(
+            NEUTRAL_HEALTH_BAR_BG_COLOR,
+            NEUTRAL_HEALTH_BAR_SHIELD_BORDER_COLOR,
+            "neutral_health_bar_shield_style"
+        );
+    }
+
+    private StyleBoxFlat _get_unit_health_bar_style(StringName factionId, bool hasShield)
+    {
+        _ensure_unit_health_bar_styles();
+        if (_is_ally_faction(factionId))
+            return hasShield ? _allyHealthBarShieldStyle : _allyHealthBarStyle;
+        if (_is_hostile_faction(factionId))
+            return hasShield ? _enemyHealthBarShieldStyle : _enemyHealthBarStyle;
+        return hasShield ? _neutralHealthBarShieldStyle : _neutralHealthBarStyle;
+    }
+
+    private StyleBoxFlat BuildHealthBarStyle(Color bgColor, Color borderColor, string reason) =>
+        OwnRenderResource(
             new StyleBoxFlat
             {
-                BgColor = UNIT_HEALTH_BAR_BG_COLOR,
-                BorderColor = UNIT_HEALTH_BAR_BORDER_COLOR,
-                BorderWidthLeft = 1,
-                BorderWidthTop = 1,
-                BorderWidthRight = 1,
-                BorderWidthBottom = 1,
+                BgColor = bgColor,
+                BorderColor = borderColor,
+                BorderWidthLeft = 2,
+                BorderWidthTop = 2,
+                BorderWidthRight = 2,
+                BorderWidthBottom = 2,
                 CornerRadiusTopLeft = 2,
                 CornerRadiusTopRight = 2,
                 CornerRadiusBottomRight = 2,
                 CornerRadiusBottomLeft = 2,
             },
-            "unit_health_bar_style"
+            reason
+        );
+
+    private StyleBoxFlat _get_move_path_cost_badge_style()
+    {
+        return _movePathCostBadgeStyle ??= OwnRenderResource(
+            new StyleBoxFlat
+            {
+                BgColor = new Color(0.06f, 0.09f, 0.14f, 0.92f),
+                BorderColor = new Color(0.46f, 0.88f, 1.0f, 0.95f),
+                BorderWidthLeft = 1,
+                BorderWidthTop = 1,
+                BorderWidthRight = 1,
+                BorderWidthBottom = 1,
+                CornerRadiusTopLeft = 5,
+                CornerRadiusTopRight = 5,
+                CornerRadiusBottomRight = 5,
+                CornerRadiusBottomLeft = 5,
+            },
+            "move_path_cost_badge_style"
         );
     }
 
@@ -1400,6 +1875,8 @@ public sealed partial class BattleBoardController : IDisposable
             Polygon = _build_target_highlight_polygon(scale),
             Color = finalColor,
             Antialiased = true,
+            ZIndex = GetGroundHighlightDrawDepth(target_coord),
+            ZAsRelative = true,
         };
         highlight.SetMeta("board_coord", target_coord);
         return highlight;
@@ -1419,12 +1896,22 @@ public sealed partial class BattleBoardController : IDisposable
     private Vector2[] _build_target_highlight_polygon(float scale)
     {
         float safeScale = Mathf.Max(scale, 0.2f);
+        float ratio = Mathf.Min(
+            TARGET_HIGHLIGHT_TILE_HALF_RATIO * safeScale,
+            TARGET_HIGHLIGHT_MAX_TILE_HALF_RATIO
+        );
+        return _build_tile_diamond_polygon(ratio);
+    }
+
+    private Vector2[] _build_tile_diamond_polygon(float halfSizeRatio)
+    {
+        Vector2 half = _get_tile_half_size() * halfSizeRatio;
         return new[]
         {
-            new Vector2(0.0f, -13.0f) * safeScale,
-            new Vector2(28.0f, 0.0f) * safeScale,
-            new Vector2(0.0f, 13.0f) * safeScale,
-            new Vector2(-28.0f, 0.0f) * safeScale,
+            new Vector2(0.0f, -half.Y),
+            new Vector2(half.X, 0.0f),
+            new Vector2(0.0f, half.Y),
+            new Vector2(-half.X, 0.0f),
         };
     }
 
@@ -1617,7 +2104,10 @@ public sealed partial class BattleBoardController : IDisposable
         if (_unit_layer != null)
             _unit_layer.ZIndex = UNIT_LAYER_Z;
         if (_target_highlight_layer != null)
+        {
             _target_highlight_layer.ZIndex = TARGET_HIGHLIGHT_LAYER_Z;
+            _target_highlight_layer.ZAsRelative = true;
+        }
     }
 
     private BattleBoardProp _create_prop_node(
@@ -1708,6 +2198,15 @@ public sealed partial class BattleBoardController : IDisposable
         return GetCellDrawDepth(coord) + DYNAMIC_LAYER_Z_OFFSET;
     }
 
+    internal int GetGroundOverlayDrawDepth(Vector2I coord) =>
+        _snapshot == null ? 0 : GetCellDrawDepth(coord) + GROUND_OVERLAY_FILL_Z_OFFSET;
+
+    internal int GetGroundOverlayDetailDrawDepth(Vector2I coord) =>
+        _snapshot == null ? 0 : GetCellDrawDepth(coord) + GROUND_OVERLAY_DETAIL_Z_OFFSET;
+
+    internal int GetGroundHighlightDrawDepth(Vector2I coord) =>
+        _snapshot == null ? 0 : GetCellDrawDepth(coord) + GROUND_HIGHLIGHT_Z_OFFSET;
+
     private static int _height_to_layer_index(int height) =>
         Mathf.Clamp(height, MIN_RENDER_HEIGHT, MAX_RENDER_HEIGHT) - MIN_RENDER_HEIGHT;
 
@@ -1755,6 +2254,7 @@ public sealed partial class BattleBoardController : IDisposable
         );
         _source_ids.Clear();
         _register_profile_textures(renderProfile);
+        _ensure_unit_health_bar_styles();
         _tileset_cache[cacheKey] = new TileSetCacheEntry
         {
             TileSet = _tile_set,
@@ -2003,6 +2503,22 @@ public sealed partial class BattleBoardController : IDisposable
         BattleBoardTileSourceSpec source_spec
     )
     {
+        Vector2I tileSize = source_spec?.BoardTileSize ?? _get_board_tile_size();
+        if (source_key == SOURCE_PHOENIX_FIRE_STEP)
+            return _build_semantic_overlay_texture(source_key, tileSize, SemanticOverlayPattern.FireStep);
+        if (source_key == SOURCE_PHOENIX_FLAME_CHARGE_TRAIL)
+            return _build_semantic_overlay_texture(source_key, tileSize, SemanticOverlayPattern.FlameTrail);
+        if (source_key == SOURCE_TRIPWIRE_LINE)
+            return _build_semantic_overlay_texture(source_key, tileSize, SemanticOverlayPattern.Tripwire);
+        if (source_key == SOURCE_LOCAL_MOONLIGHT)
+            return _build_semantic_overlay_texture(source_key, tileSize, SemanticOverlayPattern.Moonlight);
+        if (source_key == SOURCE_MOUNTAINBREAKER_BROKEN_GROUND)
+            return _build_semantic_overlay_texture(source_key, tileSize, SemanticOverlayPattern.BrokenGround);
+        if (source_key == SOURCE_PLAGUE_CLOUD)
+            return _build_semantic_overlay_texture(source_key, tileSize, SemanticOverlayPattern.PlagueCloud);
+        if (source_spec?.LayerRole == BattleBoardRenderProfile.LAYER_ROLE_OVERLAY())
+            return _build_semantic_overlay_texture(source_key, tileSize, SemanticOverlayPattern.GenericHazard);
+
         Color color = source_key switch
         {
             var key when key == SOURCE_WATER => new Color(0.24f, 0.47f, 0.66f, 0.86f),
@@ -2016,12 +2532,169 @@ public sealed partial class BattleBoardController : IDisposable
             var key when key == SOURCE_RUBBLE => new Color(0.42f, 0.39f, 0.34f, 0.72f),
             var key when key == SOURCE_SELECTED => new Color(0.98f, 0.92f, 0.42f, 0.42f),
             var key when key == SOURCE_PREVIEW => new Color(0.88f, 0.82f, 0.36f, 0.34f),
-            var key when key == SOURCE_LOCAL_MOONLIGHT =>
-                new Color(0.48f, 0.72f, 1.0f, 0.30f),
-            _ => new Color(0.5f, 0.42f, 0.32f, 0.9f),
+            _ => new Color(0.68f, 0.56f, 0.34f, 0.62f),
         };
-        Vector2I tileSize = source_spec?.BoardTileSize ?? _get_board_tile_size();
         return _build_diamond_texture(color, color.A, tileSize);
+    }
+
+    private enum SemanticOverlayPattern
+    {
+        FireStep,
+        FlameTrail,
+        Tripwire,
+        Moonlight,
+        BrokenGround,
+        PlagueCloud,
+        GenericHazard,
+    }
+
+    private Texture2D _build_semantic_overlay_texture(
+        StringName sourceKey,
+        Vector2I tileSize,
+        SemanticOverlayPattern pattern
+    )
+    {
+        Vector2I safeTileSize = new(Mathf.Max(tileSize.X, 4), Mathf.Max(tileSize.Y, 4));
+        using var scratch = new NativeLeaseScope(
+            "BattleBoardController.semantic-overlay-image",
+            LifetimeDomain.Request
+        );
+        Image image = scratch.Own(
+            Image.CreateEmpty(safeTileSize.X, safeTileSize.Y, false, Image.Format.Rgba8),
+            $"semantic_overlay_image:{sourceKey}"
+        );
+        image.Fill(new Color(0.0f, 0.0f, 0.0f, 0.0f));
+        float cx = (safeTileSize.X - 1) * 0.5f;
+        float cy = (safeTileSize.Y - 1) * 0.5f;
+        float rx = Mathf.Max(safeTileSize.X * 0.5f, 1.0f);
+        float ry = Mathf.Max(safeTileSize.Y * 0.5f, 1.0f);
+
+        for (int y = 0; y < safeTileSize.Y; y++)
+        for (int x = 0; x < safeTileSize.X; x++)
+        {
+            float nx = (x - cx) / rx;
+            float ny = (y - cy) / ry;
+            float manhattan = Mathf.Abs(nx) + Mathf.Abs(ny);
+            if (manhattan > 0.96f)
+                continue;
+            float radial = Mathf.Sqrt(nx * nx + ny * ny);
+            // Isometric grid-aligned coordinates u, v in [-1, 1] inside the diamond.
+            float u = nx + ny;
+            float v = nx - ny;
+            Color pixel = SampleSemanticOverlayPixel(pattern, nx, ny, u, v, manhattan, radial);
+            if (pixel.A > 0.005f)
+                image.SetPixel(x, y, pixel);
+        }
+        return OwnRenderResource(
+            ImageTexture.CreateFromImage(image),
+            $"semantic_overlay_texture:{sourceKey}:{safeTileSize.X}x{safeTileSize.Y}"
+        );
+    }
+
+    private static Color SampleSemanticOverlayPixel(
+        SemanticOverlayPattern pattern,
+        float nx,
+        float ny,
+        float u,
+        float v,
+        float manhattan,
+        float radial
+    )
+    {
+        bool onRim = manhattan >= 0.87f;
+        switch (pattern)
+        {
+            case SemanticOverlayPattern.FireStep:
+            {
+                // Glowing scorched ember bed with hot incandescent veins and charred rim.
+                float wave = Mathf.Sin(u * 9.5f + Mathf.Cos(v * 7.5f)) * 0.5f + 0.5f;
+                float core = Mathf.Clamp(1.0f - radial * 0.85f, 0.0f, 1.0f);
+                if (onRim)
+                    return new Color(0.96f, 0.44f, 0.12f, 0.84f);
+                float heat = Mathf.Clamp(core * 0.65f + wave * 0.55f, 0.0f, 1.0f);
+                Color scorch = new(0.28f, 0.07f, 0.03f, 0.42f);
+                Color ember = new(0.98f, 0.42f, 0.10f, 0.68f);
+                Color gold = new(1.0f, 0.82f, 0.30f, 0.82f);
+                return heat > 0.72f
+                    ? ember.Lerp(gold, (heat - 0.72f) / 0.28f)
+                    : scorch.Lerp(ember, heat / 0.72f);
+            }
+            case SemanticOverlayPattern.FlameTrail:
+            {
+                // High-intensity blazing crimson-gold charge streaks.
+                float streak = Mathf.Abs(Mathf.Sin((v * 5.2f) + Mathf.Sin(u * 3.0f) * 0.4f));
+                float core = Mathf.Clamp(1.0f - manhattan * 0.85f, 0.0f, 1.0f);
+                if (onRim)
+                    return new Color(1.0f, 0.68f, 0.18f, 0.90f);
+                float intensity = Mathf.Clamp(core * 0.6f + (1.0f - streak) * 0.55f, 0.0f, 1.0f);
+                Color crimson = new(0.68f, 0.12f, 0.04f, 0.50f);
+                Color blaze = new(1.0f, 0.48f, 0.10f, 0.74f);
+                Color flare = new(1.0f, 0.90f, 0.44f, 0.88f);
+                return intensity > 0.68f
+                    ? blaze.Lerp(flare, (intensity - 0.68f) / 0.32f)
+                    : crimson.Lerp(blaze, intensity / 0.68f);
+            }
+            case SemanticOverlayPattern.Tripwire:
+            {
+                // Taut metallic-brass diagonal tripwires anchored by flank pegs + subtle warning border.
+                float wireA = Mathf.Abs(u);
+                float wireB = Mathf.Abs(v);
+                float pegDistA = Mathf.Sqrt((nx - 0.52f) * (nx - 0.52f) + (ny + 0.22f) * (ny + 0.22f));
+                float pegDistB = Mathf.Sqrt((nx + 0.52f) * (nx + 0.52f) + (ny - 0.22f) * (ny - 0.22f));
+                if (pegDistA < 0.08f || pegDistB < 0.08f)
+                    return new Color(0.84f, 0.62f, 0.24f, 0.96f);
+                if (wireA < 0.045f || wireB < 0.032f)
+                    return new Color(0.96f, 0.86f, 0.52f, 0.92f);
+                if (wireA < 0.085f || wireB < 0.065f)
+                    return new Color(0.18f, 0.12f, 0.06f, 0.72f);
+                if (onRim)
+                {
+                    bool dash = ((int)((u + v + 4.0f) * 8.0f) & 1) == 0;
+                    return dash
+                        ? new Color(0.92f, 0.64f, 0.22f, 0.78f)
+                        : new Color(0.18f, 0.12f, 0.07f, 0.36f);
+                }
+                return new Color(0.76f, 0.52f, 0.18f, 0.14f);
+            }
+            case SemanticOverlayPattern.Moonlight:
+            {
+                // Soft silvery-azure radial moonlight pool with luminous rim.
+                float glow = Mathf.Clamp(1.0f - radial * 0.92f, 0.0f, 1.0f);
+                if (onRim)
+                    return new Color(0.74f, 0.88f, 1.0f, 0.44f);
+                return new Color(0.56f, 0.78f, 1.0f, 0.12f + glow * 0.26f);
+            }
+            case SemanticOverlayPattern.BrokenGround:
+            {
+                // Fractured slate-earth fissures radiating across the tile.
+                float crackA = Mathf.Abs(Mathf.Sin(u * 6.0f + v * 2.5f));
+                float crackB = Mathf.Abs(Mathf.Sin(v * 6.5f - u * 2.0f));
+                if (crackA < 0.10f || crackB < 0.10f)
+                    return new Color(0.12f, 0.10f, 0.09f, 0.82f);
+                if (onRim)
+                    return new Color(0.62f, 0.56f, 0.46f, 0.72f);
+                return new Color(0.36f, 0.32f, 0.27f, 0.30f);
+            }
+            case SemanticOverlayPattern.PlagueCloud:
+            {
+                // Toxic chartreuse-emerald swirling miasma puffs.
+                float puff = Mathf.Sin(u * 5.0f) * Mathf.Cos(v * 5.0f) * 0.5f + 0.5f;
+                float core = Mathf.Clamp(1.0f - radial * 0.8f, 0.0f, 1.0f);
+                if (onRim)
+                    return new Color(0.62f, 0.86f, 0.24f, 0.78f);
+                return new Color(0.38f, 0.68f, 0.20f, 0.22f + (puff * 0.26f + core * 0.20f));
+            }
+            default:
+            {
+                // Clean tactical amber-ochre diagonal hatch pattern (never a flat muddy brown blob).
+                if (onRim)
+                    return new Color(0.92f, 0.74f, 0.32f, 0.82f);
+                bool stripe = Mathf.Abs(Mathf.Sin((u + v) * 8.0f)) < 0.22f;
+                return stripe
+                    ? new Color(0.90f, 0.68f, 0.28f, 0.48f)
+                    : new Color(0.28f, 0.20f, 0.10f, 0.24f);
+            }
+        }
     }
 
     private BattleBoardTileSourceSpec _build_generated_marker_source_spec(
@@ -2141,6 +2814,12 @@ public sealed partial class BattleBoardController : IDisposable
         return _render_profile.board_tile_size;
     }
 
+    private Vector2 _get_tile_half_size()
+    {
+        _render_profile ??= BattleBoardRenderProfile.ForTerrainProfileId(_tile_profile_id);
+        return _render_profile.tile_half_size;
+    }
+
     private StringName _resolve_tile_profile_id() =>
         _snapshot == null
             ? BattleBoardRenderProfile.TERRAIN_PROFILE_DEFAULT()
@@ -2217,21 +2896,30 @@ public sealed partial class BattleBoardController : IDisposable
 
     private int _get_overlay_source_id(BattleBoardCellSnapshot cell)
     {
+        List<int> sources = _collect_overlay_source_ids(cell);
+        return sources.Count > 0 ? sources[0] : -1;
+    }
+
+    private List<int> _collect_overlay_source_ids(BattleBoardCellSnapshot cell)
+    {
+        var result = new List<int>();
         if (cell == null)
-            return -1;
+            return result;
         Vector2I coord = cell.Coord;
         foreach (StringName terrainOverlayId in cell.TerrainOverlayIds)
         {
             int timedOverlaySourceId = _get_source_id(terrainOverlayId, coord);
-            if (timedOverlaySourceId >= 0)
-                return timedOverlaySourceId;
+            if (timedOverlaySourceId >= 0 && !result.Contains(timedOverlaySourceId))
+                result.Add(timedOverlaySourceId);
         }
         StringName terrainName = cell.BaseTerrain;
-        if (terrainName == TERRAIN_FOREST)
-            return -1; // Painted oak nodes share the authoritative forest cells.
         if (terrainName == TERRAIN_SPIKE)
-            return _get_source_id(SOURCE_RUBBLE, coord);
-        return -1;
+        {
+            int rubbleSourceId = _get_source_id(SOURCE_RUBBLE, coord);
+            if (rubbleSourceId >= 0 && !result.Contains(rubbleSourceId))
+                result.Add(rubbleSourceId);
+        }
+        return result;
     }
 
     internal static int GetVariantIndexForTest(int hashValue, int optionCount) =>
@@ -2274,30 +2962,51 @@ public sealed partial class BattleBoardController : IDisposable
         return Mathf.Max(unit_state.MaxHp, 1);
     }
 
-    private Color _get_unit_health_bar_fill_color(float hp_ratio)
+    private static bool _is_ally_faction(StringName factionId) =>
+        factionId == "player" || factionId == "ally";
+
+    private static bool _is_hostile_faction(StringName factionId) =>
+        factionId == "hostile" || factionId == "enemy";
+
+    private Color _get_unit_health_bar_fill_color(StringName factionId, float hp_ratio)
     {
         float clampedRatio = Mathf.Clamp(hp_ratio, 0.0f, 1.0f);
+        Color highColor;
+        Color midColor;
+        Color lowColor;
+        if (_is_ally_faction(factionId))
+        {
+            highColor = ALLY_HEALTH_BAR_HIGH_COLOR;
+            midColor = ALLY_HEALTH_BAR_MID_COLOR;
+            lowColor = ALLY_HEALTH_BAR_LOW_COLOR;
+        }
+        else if (_is_hostile_faction(factionId))
+        {
+            highColor = ENEMY_HEALTH_BAR_HIGH_COLOR;
+            midColor = ENEMY_HEALTH_BAR_MID_COLOR;
+            lowColor = ENEMY_HEALTH_BAR_LOW_COLOR;
+        }
+        else
+        {
+            highColor = NEUTRAL_HEALTH_BAR_HIGH_COLOR;
+            midColor = NEUTRAL_HEALTH_BAR_MID_COLOR;
+            lowColor = NEUTRAL_HEALTH_BAR_LOW_COLOR;
+        }
         if (clampedRatio <= 0.35f)
-            return UNIT_HEALTH_BAR_LOW_COLOR.Lerp(
-                UNIT_HEALTH_BAR_MID_COLOR,
-                Mathf.InverseLerp(0.0f, 0.35f, clampedRatio)
-            );
+            return lowColor.Lerp(midColor, Mathf.InverseLerp(0.0f, 0.35f, clampedRatio));
         if (clampedRatio <= 0.7f)
-            return UNIT_HEALTH_BAR_MID_COLOR;
-        return UNIT_HEALTH_BAR_MID_COLOR.Lerp(
-            UNIT_HEALTH_BAR_HIGH_COLOR,
-            Mathf.InverseLerp(0.7f, 1.0f, clampedRatio)
-        );
+            return midColor;
+        return midColor.Lerp(highColor, Mathf.InverseLerp(0.7f, 1.0f, clampedRatio));
     }
 
     private Color _get_unit_color(BattleBoardUnitSnapshot unit_state)
     {
         if (unit_state == null)
             return new Color(0.78f, 0.8f, 0.84f, 0.94f);
-        if (unit_state.FactionId.ToString() == "player")
-            return new Color(0.40f, 0.72f, 0.86f, 1.0f);
-        if (unit_state.FactionId.ToString() == "hostile")
-            return new Color(0.9f, 0.32f, 0.22f, 0.96f);
+        if (_is_ally_faction(unit_state.FactionId))
+            return new Color(0.32f, 0.78f, 0.62f, 1.0f);
+        if (_is_hostile_faction(unit_state.FactionId))
+            return new Color(0.92f, 0.30f, 0.22f, 0.96f);
         return new Color(0.7f, 0.74f, 0.78f, 0.92f);
     }
 

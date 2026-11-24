@@ -15,6 +15,7 @@ public sealed class EquipmentCheckAuraDefinition
     public int ArmorClassBonus { get; init; }
     public int DamageReduction { get; init; }
     public bool RequireLineOfSight { get; init; }
+    public bool RequireStationary { get; init; }
     public bool AttackTargetLowerCr { get; init; }
     public int HostileArmorClassPenalty { get; init; }
     public int HostileAttackPenalty { get; init; }

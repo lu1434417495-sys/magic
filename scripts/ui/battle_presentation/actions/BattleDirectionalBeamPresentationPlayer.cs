@@ -42,7 +42,7 @@ internal sealed class BattleDirectionalBeamPresentationPlayer : IBattleActionPre
     public bool ImpactApplied => _nextContact > 0 || _barrierImpact != null;
     public BattleActionPresentationStage Stage { get; private set; }
     internal int AppliedContactCount => _nextContact;
-    internal double DurationSeconds => _endAt;
+    public double DurationSeconds => _endAt;
     internal Vector2 ReleasePoint => _path[0];
     internal Vector2 EndPoint => _path[^1];
 
@@ -82,7 +82,7 @@ internal sealed class BattleDirectionalBeamPresentationPlayer : IBattleActionPre
             // when the dragon travels toward the rear of the isometric board.
             return Math.Max(before, after);
         }).ToArray();
-        _dragonTexture = EngineAssetAccess.ResolveContentAssetBorrowed<Texture2D>(profile.Assets.Atlas);
+        _dragonTexture = BattleAnimationProfiles.ResolveValidatedAtlas("directional_beam", profile);
         _direction = (stage.PresentationGroundPosition(fact.TargetCoord, fact.TargetHeight) + heightOffset - origin).Normalized();
         _releaseAt = profile.ChargeSeconds;
         _arrivalAt = _releaseAt + Math.Clamp((_path.Length - 1) * .075, .24, .60) * profile.FlightTimeScale;

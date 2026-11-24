@@ -9,7 +9,8 @@
       "tags": [
         "warrior",
         "melee",
-        "buff"
+        "buff",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_berserk",
@@ -416,7 +417,8 @@
       "tags": [
         "warrior",
         "melee",
-        "mark"
+        "mark",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_blood_oath_mark",
@@ -457,7 +459,8 @@
         "warrior",
         "melee",
         "combo",
-        "aoe"
+        "aoe",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_blood_rain_chain",
@@ -750,7 +753,8 @@
       "tags": [
         "warrior",
         "melee",
-        "debuff"
+        "debuff",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_bone_crush",

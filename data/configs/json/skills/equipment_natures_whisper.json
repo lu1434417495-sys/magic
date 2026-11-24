@@ -1,0 +1,426 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_natures_whisper",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_natures_whisper_touch",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "药草萌生",
+      "description": "1 AP；每日三次，1格友方恢复12%最大生命。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "natures_whisper_set",
+        "heal"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_natures_whisper_touch",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "natures_whisper_set",
+          "heal"
+        ],
+        "target_selection_mode": "single_unit",
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "heal_max_hp_percent": 12
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP；每日三次，1格友方恢复12%最大生命。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_natures_whisper_heal",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "精灵治愈",
+      "description": "2 AP；4格内友方恢复20%最大生命，与瓶子其他选项共享每日一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "natures_whisper_set",
+        "heal"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_natures_whisper_heal",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "natures_whisper_set",
+          "heal"
+        ],
+        "target_selection_mode": "single_unit",
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "heal_max_hp_percent": 20
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP；4格内友方恢复20%最大生命，与瓶子其他选项共享每日一次。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_natures_whisper_bloom",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "精灵绽放",
+      "description": "2 AP；2格内至多四友各恢复10%最大生命，与瓶子其他选项共享每日一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "natures_whisper_set",
+        "heal"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_natures_whisper_bloom",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "range_value": 0,
+        "area_pattern": "radius",
+        "ap_cost": 2,
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "heal_max_hp_percent": 10,
+            "effect_target_team_filter": "ally",
+            "max_affected_targets": 4,
+            "target_order": "lowest_hp_percent_then_unit_id"
+          }
+        ],
+        "area_value": 2,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "natures_whisper_set",
+          "heal"
+        ],
+        "mp_cost": 0,
+        "stamina_cost": 0
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1",
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP；2格内至多四友各恢复10%最大生命，与瓶子其他选项共享每日一次。"
+        }
+      }
+    },
+    {
+      "skill_id": "equipment_natures_whisper_bind",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "精灵缠绕",
+      "description": "2 AP；4格内敌人进行意志施术的力量豁免，失败受2D8钝击伤害并束缚60 TU，成功半伤；共享瓶子每日次数。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "natures_whisper_set",
+        "gear_set",
+        "damage",
+        "control"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP；4格内敌人进行意志施术的力量豁免，失败受2D8钝击伤害并束缚60 TU，成功半伤；共享瓶子每日次数。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_natures_whisper_bind",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "natures_whisper_set",
+          "gear_set",
+          "damage",
+          "control"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_blunt",
+            "damage_tags": [
+              "physical_blunt"
+            ],
+            "dice_count": 2,
+            "dice_sides": 8,
+            "duration_tu": 60,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "willpower",
+            "save_dc_bonus": 0,
+            "save_ability": "strength",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "save_failure_status_id": "restrained"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_natures_whisper_storm",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "精灵风暴",
+      "description": "2 AP；4格内敌人进行意志施术的敏捷豁免，失败受2D8闪电伤害，成功半伤；共享瓶子每日次数。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "natures_whisper_set",
+        "gear_set",
+        "damage"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP；4格内敌人进行意志施术的敏捷豁免，失败受2D8闪电伤害，成功半伤；共享瓶子每日次数。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_natures_whisper_storm",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "natures_whisper_set",
+          "gear_set",
+          "damage"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "lightning",
+            "damage_tags": [
+              "lightning"
+            ],
+            "dice_count": 2,
+            "dice_sides": 8,
+            "duration_tu": 60,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "willpower",
+            "save_dc_bonus": 0,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_natures_whisper_rite_8",
+      "icon_id": "mage_grand_conjuration",
+      "display_name": "翠绿仪式",
+      "description": "3 AP；召唤一只根卫180 TU，消耗瓶子每日次数。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "natures_whisper_set",
+        "gear_set",
+        "summon",
+        "ritual",
+        "ground"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "3 AP；召唤一只根卫180 TU，消耗瓶子每日次数。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_natures_whisper_rite_8",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 3,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "natures_whisper_set",
+          "gear_set",
+          "summon",
+          "ritual",
+          "ground"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_natures_whisper_rite_10",
+      "icon_id": "mage_grand_conjuration",
+      "display_name": "万物回响",
+      "description": "3 AP；召唤一只根卫，并在施法处建立固定治疗阵地180 TU，消耗瓶子每日次数。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "natures_whisper_set",
+        "gear_set",
+        "summon",
+        "ritual",
+        "ground"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "3 AP；召唤一只根卫，并在施法处建立固定治疗阵地180 TU，消耗瓶子每日次数。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_natures_whisper_rite_10",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 3,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "natures_whisper_set",
+          "gear_set",
+          "summon",
+          "ritual",
+          "ground"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_natures_whisper_spirit_attack",
+      "icon_id": "basic_attack",
+      "display_name": "根卫拍击",
+      "description": "2 AP；1格自然武器攻击。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "natures_whisper_set",
+        "summon",
+        "melee"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP；1格自然武器攻击。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_natures_whisper_spirit_attack",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 1,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "auto",
+        "attack_delivery_kind": "melee_weapon",
+        "delivery_categories": [
+          "equipment",
+          "natures_whisper_set",
+          "summon",
+          "melee"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "add_weapon_dice": true,
+            "use_weapon_physical_damage_tag": true,
+            "resolve_as_weapon_attack": true,
+            "effect_target_team_filter": "enemy"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

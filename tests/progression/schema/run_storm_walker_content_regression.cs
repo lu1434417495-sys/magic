@@ -180,18 +180,18 @@ public partial class run_storm_walker_content_regression : LifecycleTestSceneTre
             .ToArray();
         _test.Eq(own.Length, 14, "正式 registry 应发布14条风暴行者 binding。");
 
-        EquipmentChargeProfileDefinition body = bindings["binding.equipment.storm_walker.body"].ChargeProfiles.Single();
+        EquipmentChargeProfileDefinition body = bindings["binding.equipment.storm_walker.body"].GetProfiles<EquipmentChargeProfileDefinition>().Single();
         _test.True(body.PoolId == "storm_charge" && body.Capacity == 3 && body.AbsorbChanceBasisPoints == 5000 && body.AllowsDischarge, "链甲应以50%吸收率向共享三层电池供能并允许放电。");
-        EquipmentChargeProfileDefinition seven = bindings["binding.gear_set.storm_walker.7.storm_charge"].ChargeProfiles.Single();
+        EquipmentChargeProfileDefinition seven = bindings["binding.gear_set.storm_walker.7.storm_charge"].GetProfiles<EquipmentChargeProfileDefinition>().Single();
         _test.True(seven.InitialTokens == 1 && seven.MoveMinDistance == 3 && seven.MoveCooldownTu == 80 && seven.GainOnHpDamage && seven.DischargeDiceCount == 1 && seven.DischargeDiceSides == 6, "七件电池应包含开战层、移动冷却、受雷充能与1D6放电。");
 
         EquipmentAbilityBindingDefinition necklace = bindings["binding.equipment.storm_walker.necklace"];
-        EquipmentDamageResonanceDefinition resonance = necklace.DamageResonances.Single();
-        EquipmentSaveModifierDefinition warning = necklace.SaveModifiers.Single();
+        EquipmentDamageResonanceDefinition resonance = necklace.GetProfiles<EquipmentDamageResonanceDefinition>().Single();
+        EquipmentSaveModifierDefinition warning = necklace.GetProfiles<EquipmentSaveModifierDefinition>().Single();
         _test.True(resonance.ParentDamageTag == "lightning" && resonance.EnvironmentTag == "storm" && resonance.DiceCount == 1 && resonance.DiceSides == 6, "项链应在雷暴中为雷电父包追加一次1D6共鸣。");
         _test.True(warning.RequiredDamageTags.SequenceEqual(new[] { new StringName("lightning") }) && warning.SourceTeamFilter == "enemy" && warning.GrantAdvantage && warning.UsagePeriod == EquipmentAbilityUsagePeriodKind.PerWorldDay && warning.MaxUses == 1, "预警应为敌方雷电豁免每日一次优势。");
 
-        EquipmentMeleeBurstDefinition ring = bindings["binding.equipment.storm_walker.ring_1"].MeleeBursts.Single();
+        EquipmentMeleeBurstDefinition ring = bindings["binding.equipment.storm_walker.ring_1"].GetProfiles<EquipmentMeleeBurstDefinition>().Single();
         _test.True(ring.DiceCount == 1 && ring.DiceSides == 8 && ring.DamageTag == "lightning" && ring.UsagePeriod == EquipmentAbilityUsagePeriodKind.PerWorldDay && ring.MaxUses == 3, "雷霆戒指应每日为三个近战段追加1D8。");
 
         AddDamageDiceActionPayloadDefinition hands = bindings["binding.equipment.storm_walker.hands"]
@@ -200,19 +200,19 @@ public partial class run_storm_walker_content_regression : LifecycleTestSceneTre
             .Reactions.Single().Actions.Single().PayloadDefinition as AddDamageDiceActionPayloadDefinition;
         _test.True(hands != null && five != null && hands.ReplacementGroupId == "storm_melee_die" && five.ReplacementGroupId == "storm_melee_die" && hands.ReplacementPriority == 200 && five.ReplacementPriority == 300 && hands.Dice.Terms.Single().DiceSides == 4 && five.Dice.Terms.Single().DiceSides == 6, "护手1D4与五件1D6应在同一替换组取五件档。");
 
-        EquipmentTemporalProfileDefinition feet = bindings["binding.equipment.storm_walker.feet"].TemporalProfiles.Single();
-        EquipmentTemporalProfileDefinition cloak = bindings["binding.equipment.storm_walker.cloak"].TemporalProfiles.Single();
+        EquipmentTemporalProfileDefinition feet = bindings["binding.equipment.storm_walker.feet"].GetProfiles<EquipmentTemporalProfileDefinition>().Single();
+        EquipmentTemporalProfileDefinition cloak = bindings["binding.equipment.storm_walker.cloak"].GetProfiles<EquipmentTemporalProfileDefinition>().Single();
         _test.True(feet.EnvironmentTag == "storm" && cloak.EnvironmentTag == "storm" && feet.ReplacementGroupId == "storm_weather_move" && cloak.ReplacementGroupId == "storm_weather_move" && feet.MovementCapacityBonus == 3 && cloak.MovementCapacityBonus == 2, "雷暴移动候选应在同组取胫甲+3。");
-        EquipmentTemporalProfileDefinition tailwind = bindings["binding.equipment.storm_walker.ring_2"].TemporalProfiles.Single();
+        EquipmentTemporalProfileDefinition tailwind = bindings["binding.equipment.storm_walker.ring_2"].GetProfiles<EquipmentTemporalProfileDefinition>().Single();
         _test.True(tailwind.PreparedMoveSkillId == "equipment_storm_walker_tailwind" && tailwind.PreparedMoveBonus == 2, "顺风应为下一次行动准备移动容量+2。");
-        _test.Eq(bindings["binding.gear_set.storm_walker.3.thunder_omen"].TemporalProfiles.Single().InitialActionProgress, 5, "三件套应只在开战提供行动进度+5。");
+        _test.Eq(bindings["binding.gear_set.storm_walker.3.thunder_omen"].GetProfiles<EquipmentTemporalProfileDefinition>().Single().InitialActionProgress, 5, "三件套应只在开战提供行动进度+5。");
 
         EquipmentAbilityBindingDefinition trinket = bindings["binding.equipment.storm_walker.trinket"];
-        _test.True(trinket.ExplorationModifiers.Any(modifier => modifier.Kind == "weather_forecast"), "风暴瓶应公开未来一世界日天气预测能力。");
-        _test.True(trinket.ExplorationModifiers.Count(modifier => modifier.Kind == "ability_check_bonus" && modifier.Bonus == 2) == 2, "风暴瓶应分别提供奥秘、自然检定+2。");
+        _test.True(trinket.GetProfiles<EquipmentExplorationModifierDefinition>().Any(modifier => modifier.Kind == "weather_forecast"), "风暴瓶应公开未来一世界日天气预测能力。");
+        _test.True(trinket.GetProfiles<EquipmentExplorationModifierDefinition>().Count(modifier => modifier.Kind == "ability_check_bonus" && modifier.Bonus == 2) == 2, "风暴瓶应分别提供奥秘、自然检定+2。");
         _test.True(bindings["binding.equipment.storm_walker.cloak"].GrantedActions.Single().UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerWorldDay && bindings["binding.equipment.storm_walker.ring_2"].GrantedActions.Single().UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerWorldDay && trinket.GrantedActions.Single().UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerWorldDay, "三个单件主动应按装备实例每日一次计费。");
 
-        EquipmentTemporalProfileDefinition avatar = bindings["binding.gear_set.storm_walker.10.avatar"].TemporalProfiles.Single();
+        EquipmentTemporalProfileDefinition avatar = bindings["binding.gear_set.storm_walker.10.avatar"].GetProfiles<EquipmentTemporalProfileDefinition>().Single();
         _test.True(avatar.RequiredStatusId == "storm_walker_avatar" && avatar.RefillChargePoolId == "storm_charge" && avatar.RefillOnSkillId == "gear_set_storm_walker_avatar" && avatar.MovementCapacityBonus == 2 && avatar.DamageAuraRadius == 2 && avatar.DamageAuraDiceCount == 1 && avatar.DamageAuraDiceSides == 6 && avatar.DamageAuraIntervalTu == 120, "化身应补满电池并提供移动+2与每目标120TU一次的两格1D6光环。");
         EquipmentAbilityReactionDefinition reaction = bindings["binding.gear_set.storm_walker.10.avatar"].Reactions.Single();
         ApplyStatusActionPayloadDefinition form = reaction.Actions[0].PayloadDefinition as ApplyStatusActionPayloadDefinition;

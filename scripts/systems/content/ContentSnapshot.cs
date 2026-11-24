@@ -88,6 +88,10 @@ internal sealed class ContentSnapshot
         ContingencyTemplates = Freeze(contingencyTemplates);
         Items = Freeze(items);
         GearSets = Freeze(gearSets);
+        WorldUniqueGearSetIds = WorldUniqueEquipmentContentRules.CollectWorldUniqueGearSetIds(
+            GearSets,
+            Items
+        );
         Recipes = Freeze(recipes);
         EquipmentAbilityPacks = Freeze(equipmentAbilityPacks);
         EquipmentAbilityBindings = Freeze(equipmentAbilityBindings);
@@ -127,6 +131,7 @@ internal sealed class ContentSnapshot
     internal IReadOnlyDictionary<StringName, ContingencySetupTemplateDefinition> ContingencyTemplates { get; }
     internal IReadOnlyDictionary<StringName, ItemDefinition> Items { get; }
     internal IReadOnlyDictionary<StringName, GearSetDefinition> GearSets { get; }
+    internal IReadOnlyList<StringName> WorldUniqueGearSetIds { get; }
     internal IReadOnlyDictionary<StringName, RecipeDefinition> Recipes { get; }
     internal IReadOnlyDictionary<StringName, EquipmentAbilityContentPackDefinition> EquipmentAbilityPacks { get; }
     internal IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> EquipmentAbilityBindings { get; }

@@ -47,7 +47,7 @@ public partial class run_temporary_skill_ai_regression : LifecycleTestSceneTree
             _test.True(cast?.command != null, "AI can actually cast the signed page.");
             _test.Eq(guard.ValidateTyped(context).Count, 0, "Canonical preview consumes no page.");
             if (cast?.command == null) return;
-            _test.True(cast.command.equipment_prepared_spell_modifier_id != "",
+            _test.True(cast.command.GetEquipmentPreparedSpellModifierId() != "",
                 "The score and execution use the same selected preparation on the canonical command.");
             _test.Eq(cast.score_input.mp_cost, 24, "AI prices original 60 MP after ordinary reduction and one prepared half-cost option.");
             using (f.Execute(cast.command)) { }
@@ -109,7 +109,7 @@ public partial class run_temporary_skill_ai_regression : LifecycleTestSceneTree
             context.RestrictedSkillEntryId = f.TemporaryEntry("mage_cinder_bolt").EntryRef.SkillEntryId;
             scores.BeginDecisionScope(f.State, f.Actor);
             var followup = new BattleAiUnitSkillCandidateEvaluator().Evaluate(Action("mage_cinder_bolt"), context);
-            _test.True(followup?.command != null && followup.command.equipment_prepared_spell_modifier_id != "", "Followup carries the selected prepared option.");
+            _test.True(followup?.command != null && followup.command.GetEquipmentPreparedSpellModifierId() != "", "Followup carries the selected prepared option.");
             if (followup?.command == null) return;
             using (f.Execute(followup.command)) { }
             _test.Eq(f.Actor.GetCurrentMp(), 0, "The real paired command pays exactly the available 24 MP.");

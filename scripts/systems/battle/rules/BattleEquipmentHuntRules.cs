@@ -31,7 +31,7 @@ internal static partial class BattleEquipmentHuntRules
         if (unit == null) return;
         var bindings = new List<EquipmentAbilityBindingDefinition>();
         if (index != null)
-            foreach (var b in index.Values) if (b?.HuntProfiles.Count > 0) bindings.Add(b);
+            foreach (var b in index.Values) if (b?.GetProfiles<EquipmentHuntProfileDefinition>().Count > 0) bindings.Add(b);
         unit.EquipmentTemporalState.HuntBindings = bindings.AsReadOnly();
     }
 
@@ -66,7 +66,7 @@ internal static partial class BattleEquipmentHuntRules
                     }
             }
             if (key == "") continue;
-            foreach (var profile in b.HuntProfiles) result.Add(new(b.BindingId, key, profile));
+            foreach (var profile in b.GetProfiles<EquipmentHuntProfileDefinition>()) result.Add(new(b.BindingId, key, profile));
         }
         return result.AsReadOnly();
     }

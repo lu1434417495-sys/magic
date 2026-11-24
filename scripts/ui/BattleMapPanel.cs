@@ -66,6 +66,9 @@ public partial class BattleMapPanel : Control
 
     private const float HOVER_OVERLAY_ANCHOR_OFFSET_Y = 8.0f;
     private const float HOVER_OVERLAY_EDGE_MARGIN = 6.0f;
+    private const double HOVER_SCROLL_SETTLE_SECONDS = 0.15;
+    private const int HOVER_SCROLL_SETTLE_HEADLESS_FRAMES = 6;
+    private const string PLACEHOLDER_SKILL_SUBTITLE = "等待战斗数据";
     private static readonly Vector2I InvalidHoverCoord = new(-1, -1);
 
     private const float LOADING_PROGRESS_PREPARE = 12.0f;
@@ -83,6 +86,20 @@ public partial class BattleMapPanel : Control
     private readonly BattleBoardSnapshotBuilder _board_snapshot_builder = new();
     private ISkillCatalog _board_skill_catalog;
     private readonly Dictionary<string, Texture2D> _skill_icon_cache = new();
+    private readonly Dictionary<StringName, Texture2D> _unit_portrait_texture_cache = new();
+
+    private StyleBoxFlat _cached_progress_bar_bg_style;
+    private readonly Dictionary<Color, StyleBoxFlat> _cached_progress_bar_fill_styles = new();
+    private StyleBoxFlat _cached_portrait_frame_style;
+    private StyleBoxFlat _cached_reaction_badge_active_style;
+    private StyleBoxFlat _cached_reaction_badge_empty_style;
+    private readonly Dictionary<Color, StyleBoxFlat> _cached_chip_styles = new();
+    private readonly Dictionary<Color, StyleBoxFlat> _cached_pip_dot_styles = new();
+    private readonly Dictionary<StringName, StyleBoxFlat> _cached_fate_badge_styles = new();
+    private readonly Dictionary<(Color Ring, int Border), (StyleBoxFlat Normal, StyleBoxFlat Hover, StyleBoxFlat Pressed)>
+        _cached_timeline_button_styles = new();
+    private StyleBoxFlat _cached_skill_slot_hover_style;
+    private StyleBoxFlat _cached_skill_slot_pressed_style;
 
     private SubViewport _map_subviewport;
     private ColorRect _battle_background_rect;
@@ -160,24 +177,19 @@ public partial class BattleMapPanel : Control
     public PanelContainer skill_panel;
     public HBoxContainer skill_header;
     public Label skill_subtitle_label;
-    private CheckButton _equipment_spell_option_toggle;
-    private VBoxContainer _equipment_melee_option_row;
-    private Label _equipment_melee_status_label;
-    private CheckButton _equipment_discharge_toggle;
-    private Label _equipment_melee_burst_label;
-    private OptionButton _equipment_melee_burst_selector;
+    private BattleCastModifierStripPresenter _castModifierStripPresenter;
+    private BattleTacticalGearActionPresenter _tacticalGearActionPresenter;
     private BattleHudEquipmentMeleeStatusSnapshot _equipment_melee_status =
         BattleHudEquipmentMeleeStatusSnapshot.Hidden;
-    private bool _applying_equipment_melee_selection;
-    private VBoxContainer _equipment_ranged_augment_row;
-    private Label _equipment_ranged_augment_summary;
-    private Button _equipment_ranged_augment_off_button;
-    private Button _equipment_ranged_augment_focus_button;
-    private Button _equipment_ranged_augment_scatter_button;
-    private Button _equipment_ranged_augment_confirm_button;
-    private bool _show_equipment_spell_option;
-    private bool _show_equipment_ranged_augment;
-    private bool _equipment_ranged_augment_is_burst;
+    private bool _show_skill_subtitle;
+    private float _log_dock_right_inset;
+    private bool _log_dock_expanded;
+    private bool _deferred_hud_layout_queued;
+    private bool _presentation_busy_visual_active;
+    private int _presentation_buffered_skill_slot_index = -1;
+    private string _buffered_action_hint = "";
+    private string _last_snapshot_hint_text = "";
+    private string _last_snapshot_mode_text = "手动";
     public HFlowContainer fate_badge_row;
     public GridContainer skill_grid;
     public BattleHoverPreviewOverlay hover_overlay;
@@ -196,8 +208,13 @@ public partial class BattleMapPanel : Control
     private Vector2I _hover_preview_coord = InvalidHoverCoord;
     private Vector2 _hover_viewport_position;
     private Vector2 _hover_overlay_anchor;
+    private Vector2 _hover_overlay_last_anchor;
+    private ulong _hover_overlay_last_content_revision;
+    private bool _hover_overlay_layout_dirty;
     private bool _hover_source_present;
     private double _hover_exit_elapsed;
+    private double _hover_settle_elapsed;
+    private int _hover_settle_frames;
     private List<Vector2I> _hover_preview_valid_coords = new();
     private StringName _hover_preview_selected_skill_id = "";
     private StringName _hover_preview_selected_skill_variant_id = "";
@@ -248,70 +265,43 @@ public partial class BattleMapPanel : Control
         skill_panel = GetNode<PanelContainer>("%SkillPanel");
         skill_header = GetNode<HBoxContainer>("%SkillHeader");
         skill_subtitle_label = GetNode<Label>("%SkillSubtitleLabel");
-        _equipment_spell_option_toggle = GetNode<CheckButton>("%EquipmentSpellOptionToggle");
-        InitializePreparedSpellOption();
-        InitializeEquipmentInsightSelection();
-        InitializeHuntCaptureSelection();
-        _equipment_spell_option_toggle.Toggled += enabled =>
-            EmitSignal(SignalName.battle_equipment_spell_option_toggled, enabled);
-        _equipment_melee_option_row = GetNode<VBoxContainer>("%EquipmentMeleeOptionRow");
-        _equipment_melee_status_label = GetNode<Label>("%EquipmentMeleeStatusLabel");
-        _equipment_discharge_toggle = GetNode<CheckButton>("%EquipmentDischargeToggle");
-        _equipment_melee_burst_label = GetNode<Label>("%EquipmentMeleeBurstLabel");
-        _equipment_melee_burst_selector = GetNode<OptionButton>("%EquipmentMeleeBurstSelector");
-        _equipment_discharge_toggle.Toggled += enabled =>
-            EmitSignal(SignalName.battle_equipment_discharge_toggled, enabled);
-        _equipment_melee_burst_selector.Clear();
-        _equipment_melee_burst_selector.AddItem("不发动", 0);
-        for (int segments = 1; segments <= 3; segments++)
-            _equipment_melee_burst_selector.AddItem($"{segments} 段", segments);
-        _equipment_melee_burst_selector.ItemSelected += index =>
-        {
-            if (!_applying_equipment_melee_selection)
+        skill_subtitle_label.MouseFilter = MouseFilterEnum.Pass;
+        skill_subtitle_label.AutowrapMode = TextServer.AutowrapMode.Off;
+        skill_subtitle_label.ClipText = true;
+        skill_subtitle_label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        skill_subtitle_label.AddThemeFontSizeOverride("font_size", BattleUiTheme.FONT_CAPTION());
+        _castModifierStripPresenter = new BattleCastModifierStripPresenter(
+            new BattleCastModifierStripPresenter.HostCallbacks
             {
-                EmitSignal(
-                    SignalName.battle_equipment_melee_burst_segments_selected,
-                    _equipment_melee_burst_selector.GetItemId((int)index)
-                );
+                OnSpellOptionToggled = enabled =>
+                    EmitSignal(SignalName.battle_equipment_spell_option_toggled, enabled),
+                OnPreparedSpellOptionToggled = enabled =>
+                    EmitSignal(SignalName.battle_prepared_spell_option_toggled, enabled),
+                OnDischargeToggled = enabled =>
+                    EmitSignal(SignalName.battle_equipment_discharge_toggled, enabled),
+                OnMeleeBurstSegmentsSelected = segments =>
+                    EmitSignal(SignalName.battle_equipment_melee_burst_segments_selected, segments),
+                OnRangedAugmentModeSelected = mode =>
+                    EmitSignal(SignalName.battle_equipment_ranged_augment_mode_selected, (int)mode),
+                OnRangedScatterConfirmed = () =>
+                    EmitSignal(SignalName.battle_equipment_ranged_scatter_confirmed),
+                OnHuntCaptureModeSelected = mode =>
+                    EmitSignal(SignalName.battle_hunt_capture_mode_selected, mode),
+                OnInsightTargetSelected = target =>
+                {
+                    if (_runtime_proxy == null || _runtime_proxy.IsModalWindowOpen())
+                        return;
+                    _runtime_proxy.CommandBattleSetInsightTarget(target);
+                },
+                OnSkillHeaderVisibilityChanged = UpdateSkillHeaderVisibility,
+                OnHudLayoutNeeded = _update_hud_layout,
             }
-        };
-        _equipment_ranged_augment_row = GetNode<VBoxContainer>(
-            "%EquipmentRangedAugmentRow"
         );
-        _equipment_ranged_augment_summary = GetNode<Label>(
-            "%EquipmentRangedAugmentSummary"
+        _castModifierStripPresenter.Bind(
+            this,
+            skill_header.GetNodeOrNull<Control>("EquipmentSpellOptions"),
+            _apply_tactical_action_button_skin
         );
-        _equipment_ranged_augment_off_button = GetNode<Button>(
-            "%EquipmentRangedAugmentOffButton"
-        );
-        _equipment_ranged_augment_focus_button = GetNode<Button>(
-            "%EquipmentRangedAugmentFocusButton"
-        );
-        _equipment_ranged_augment_scatter_button = GetNode<Button>(
-            "%EquipmentRangedAugmentScatterButton"
-        );
-        _equipment_ranged_augment_confirm_button = GetNode<Button>(
-            "%EquipmentRangedAugmentConfirmButton"
-        );
-        _equipment_ranged_augment_off_button.Pressed += () =>
-            EmitSignal(
-                SignalName.battle_equipment_ranged_augment_mode_selected,
-                (int)BattleEquipmentRangedAugmentMode.None
-            );
-        _equipment_ranged_augment_focus_button.Pressed += () =>
-            EmitSignal(
-                SignalName.battle_equipment_ranged_augment_mode_selected,
-                (int)(_equipment_ranged_augment_is_burst
-                    ? BattleEquipmentRangedAugmentMode.Burst
-                    : BattleEquipmentRangedAugmentMode.Focus)
-            );
-        _equipment_ranged_augment_scatter_button.Pressed += () =>
-            EmitSignal(
-                SignalName.battle_equipment_ranged_augment_mode_selected,
-                (int)BattleEquipmentRangedAugmentMode.Scatter
-            );
-        _equipment_ranged_augment_confirm_button.Pressed += () =>
-            EmitSignal(SignalName.battle_equipment_ranged_scatter_confirmed);
         fate_badge_row = GetNode<HFlowContainer>("%FateBadgeRow");
         skill_grid = GetNode<GridContainer>("%SkillGrid");
         skill_grid.Resized += _update_skill_grid_columns;
@@ -367,28 +357,44 @@ public partial class BattleMapPanel : Control
         }
         if (_map_viewport_host != null)
             _map_viewport_host.Resized -= _resize_map_viewport;
-        GetViewport().SizeChanged -= _resize_map_viewport;
+        Viewport viewport = GetViewport();
+        if (viewport != null && GodotObject.IsInstanceValid(viewport))
+            viewport.SizeChanged -= _resize_map_viewport;
         if (_battle_board != null)
         {
             _battle_board.battle_cell_clicked -= _on_battle_board_cell_clicked;
             _battle_board.battle_cell_right_clicked -= _on_battle_board_cell_right_clicked;
             _battle_board.battle_cell_hovered -= _on_battle_board_cell_hovered;
+            _battle_board.CameraPositionChanged -= _on_battle_board_camera_position_changed;
         }
+        _timeline_unit_ids_by_slot.Clear();
+        _pending_timeline_unit_ids_by_slot.Clear();
         if (_reset_view_button != null)
             _reset_view_button.Pressed -= _on_reset_view_pressed;
-        if (_battle_equipment_button != null)
-            _battle_equipment_button.Pressed -= _open_battle_equipment_panel;
-        if (_battle_equipment_close_button != null)
-            _battle_equipment_close_button.Pressed -= _close_battle_equipment_panel;
-        if (_battle_equipment_equip_button != null)
-            _battle_equipment_equip_button.Pressed -= _on_battle_equipment_equip_pressed;
+        if (_mini_battle_feed_toggle_button != null)
+            _mini_battle_feed_toggle_button.Pressed -= _on_mini_battle_feed_toggle_pressed;
+        _castModifierStripPresenter?.Dispose();
+        _castModifierStripPresenter = null;
+        _tacticalGearActionPresenter?.Dispose();
+        _tacticalGearActionPresenter = null;
+        UnbindCommandDockControls();
+        UnbindFacingControls();
+        _unbind_focus_unit_inspect_inputs();
+        UnbindBattleEquipmentControls();
+        _battleEquipmentSnapshot = null;
+        _equipment_melee_status = BattleHudEquipmentMeleeStatusSnapshot.Hidden;
         _runtime_proxy = null;
         _board_skill_catalog = null;
         _hud_adapter.SetupRuntimeContext(null);
         _hud_adapter.Dispose();
         ClearSelectedSkillPreviewCache();
         ClearSkillIconPresentationBindings();
+        _clear_focus_portrait_binding();
+        _clear_timeline_portrait_bindings();
+        _clear_ally_overview_portrait_bindings();
         _skill_icon_cache.Clear();
+        _unit_portrait_texture_cache.Clear();
+        _clear_cached_styleboxes();
         _battleEquipmentBackpackEntriesByIndex.Clear();
         _battle_equipment_slot_ids_by_index.Clear();
         GodotProjectionLease<ShaderMaterial> presentationLease =
@@ -398,6 +404,7 @@ public partial class BattleMapPanel : Control
             _skill_icon_grayscale_material.Shader = null;
         _skill_icon_grayscale_material = null;
         presentationLease?.Dispose();
+        CleanupSystemMenuAndSpeedControls();
         ClearDynamicNodeRefs();
     }
 
@@ -406,6 +413,7 @@ public partial class BattleMapPanel : Control
         _map_subviewport = null;
         _battle_background_rect = null;
         _battle_board = null;
+        _battle_equipment_button = null;
         _battle_equipment_overlay = null;
         _battle_equipment_title_label = null;
         _battle_equipment_meta_label = null;
@@ -421,10 +429,41 @@ public partial class BattleMapPanel : Control
         _zoom_chip = null;
         _zoom_value_label = null;
         _reset_view_button = null;
+        move_dot_row = null;
+        move_dot_container = null;
+        move_value_label = null;
+        hp_shield_overlay = null;
+        reaction_budget_badge = null;
+        reaction_budget_label = null;
+        gear_set_summary_badge = null;
+        gear_set_summary_label = null;
+        header_subtitle_label = null;
+        right_action_dock = null;
+        _action_dock_layout = null;
+        _tactical_action_strip = null;
+        _mini_battle_feed_panel = null;
+        _mini_battle_feed_toggle_button = null;
+        _barrier_status_pill = null;
+        _portrait_image_clip = null;
+        _portrait_texture_rect = null;
+        ally_overview_strip = null;
+        ally_overview_list = null;
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (IsBattleSystemMenuOpen)
+        {
+            if (@event.IsActionPressed("ui_cancel"))
+            {
+                TryCloseBattleSystemMenu();
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (@event is InputEventKey or InputEventMouseButton)
+                GetViewport().SetInputAsHandled();
+            return;
+        }
         if (@event.IsActionPressed("ui_cancel") && CancelPreparedMovementSelection())
         {
             GetViewport().SetInputAsHandled();
@@ -457,6 +496,157 @@ public partial class BattleMapPanel : Control
         if (didPan)
             _request_map_viewport_update();
         return didPan;
+    }
+
+    public bool PanBattleCameraContinuous(Vector2 normalizedDelta)
+    {
+        if (_battle_board == null)
+            return false;
+        bool didPan = _battle_board.PanViewportByViewportRatio(normalizedDelta);
+        if (didPan)
+            _request_map_viewport_update();
+        return didPan;
+    }
+
+    public float GetTopBarBottomY()
+    {
+        if (top_bar == null || !top_bar.Visible)
+            return 0.0f;
+        float height = Mathf.Max(top_bar.Size.Y, top_bar.GetCombinedMinimumSize().Y);
+        float bottomY = top_bar.Position.Y + height;
+        return Mathf.Max(bottomY, BattleUiTheme.TOPBAR_HEIGHT());
+    }
+
+    public float GetBottomHudReservedHeight()
+    {
+        if (bottom_panel == null || !bottom_panel.Visible)
+            return 0.0f;
+        float bottomMargin = Mathf.Max(-bottom_panel.OffsetBottom, 12.0f);
+        float bottomHeight = Mathf.Max(
+            bottom_panel.Size.Y,
+            bottom_panel.GetCombinedMinimumSize().Y
+        );
+        float reserved = bottomHeight + bottomMargin;
+        if (hint_label != null && hint_label.Visible)
+        {
+            float hintHeight = Mathf.Max(
+                hint_label.Size.Y,
+                hint_label.GetCombinedMinimumSize().Y
+            );
+            reserved += hintHeight + 8.0f;
+        }
+        return reserved;
+    }
+
+    public void SetLogDockRightInset(float rightInsetWidth, bool isExpanded)
+    {
+        float clampedInset = Mathf.Max(rightInsetWidth, 0.0f);
+        bool changed =
+            !Mathf.IsEqualApprox(_log_dock_right_inset, clampedInset)
+            || _log_dock_expanded != isExpanded;
+        _log_dock_right_inset = clampedInset;
+        _log_dock_expanded = isExpanded;
+        if (!changed)
+            return;
+        _refresh_mini_battle_feed_visibility();
+        _update_hud_layout();
+        if (hover_overlay?.Visible == true && _hover_preview_coord != InvalidHoverCoord)
+        {
+            _hover_overlay_layout_dirty = true;
+            _position_hover_overlay(_hover_preview_coord);
+        }
+    }
+
+    public void SetPresentationBusyVisualState(
+        bool busy,
+        int bufferedSkillSlotIndex = -1,
+        string bufferedActionHint = ""
+    )
+    {
+        _presentation_busy_visual_active = busy;
+        _presentation_buffered_skill_slot_index = busy ? bufferedSkillSlotIndex : -1;
+        _buffered_action_hint = busy ? (bufferedActionHint?.Trim() ?? "") : "";
+
+        Color dockTint = busy ? new Color(0.84f, 0.87f, 0.92f, 0.68f) : Colors.White;
+        if (resolve_button != null)
+        {
+            bool resolveBuffered =
+                busy
+                && _presentation_buffered_skill_slot_index < 0
+                && !string.IsNullOrEmpty(_buffered_action_hint);
+            resolve_button.Modulate = resolveBuffered
+                ? new Color(1.0f, 0.94f, 0.78f, 0.92f)
+                : dockTint;
+        }
+        if (_tactical_action_strip != null)
+            _tactical_action_strip.Modulate = dockTint;
+
+        SyncSkillGridBusyVisualState(busy, _presentation_buffered_skill_slot_index);
+
+        bool hintVisibilityChanged = false;
+        if (busy)
+        {
+            if (mode_value_label != null)
+                mode_value_label.Text = !string.IsNullOrEmpty(_buffered_action_hint)
+                    ? "演出·已预选"
+                    : "演出中";
+            if (mode_chip != null)
+                _apply_chip_skin(
+                    mode_chip,
+                    !string.IsNullOrEmpty(_buffered_action_hint)
+                        ? BattleUiTheme.TEXT_ACCENT()
+                        : BattleUiTheme.FATE_GATE()
+                );
+            if (hint_label != null && !string.IsNullOrEmpty(_buffered_action_hint))
+            {
+                bool wasVisible = hint_label.Visible;
+                hint_label.Text = _buffered_action_hint;
+                hint_label.Visible = true;
+                hintVisibilityChanged = wasVisible != hint_label.Visible;
+            }
+        }
+        else
+        {
+            if (mode_value_label != null)
+                mode_value_label.Text = string.IsNullOrEmpty(_last_snapshot_mode_text)
+                    ? "手动"
+                    : _last_snapshot_mode_text;
+            if (mode_chip != null)
+                _apply_chip_skin(mode_chip, BattleUiTheme.PANEL_EDGE_SOFT());
+            if (hint_label != null)
+            {
+                bool wasVisible = hint_label.Visible;
+                hint_label.Text = _last_snapshot_hint_text;
+                hint_label.Visible = !string.IsNullOrEmpty(_last_snapshot_hint_text);
+                hintVisibilityChanged = wasVisible != hint_label.Visible;
+            }
+        }
+        if (hintVisibilityChanged)
+            _update_hud_layout();
+    }
+
+    private bool _sync_cast_modifier_strip_visibility_without_layout() =>
+        _castModifierStripPresenter?.SyncStripVisibilityWithoutLayout() == true;
+
+    public bool CenterBattleCameraOnCoord(Vector2I coord, bool preserveZoom = true, bool instant = false)
+    {
+        if (_battle_board == null)
+            return false;
+        bool centered = _battle_board.CenterOnCoord(coord, preserveZoom, instant);
+        if (centered)
+            _request_map_viewport_update();
+        return centered;
+    }
+
+    public bool CenterBattleCameraOnActiveUnit(bool preserveZoom = true, bool instant = false)
+    {
+        BattleBoardRenderSnapshot snapshot = _battle_board?._pending_snapshot;
+        if (snapshot == null || StringNameIsEmpty(snapshot.ActiveUnitId))
+            return false;
+        BattleBoardUnitSnapshot activeUnit = snapshot.GetUnit(snapshot.ActiveUnitId);
+        if (activeUnit == null || !activeUnit.IsAlive || !snapshot.ContainsCell(activeUnit.AnchorCoord))
+            return false;
+        return CenterBattleCameraOnCoord(activeUnit.AnchorCoord, preserveZoom, instant);
     }
 
     internal void SetupRuntimeContext(
@@ -556,6 +746,7 @@ public partial class BattleMapPanel : Control
             selectedSkillPreview
         );
         _has_pending_show_battle_payload = true;
+        _pending_timeline_unit_ids_by_slot = CaptureTimelineUnitIds(battle_state);
         _pending_board_snapshot = _board_snapshot_builder.Build(battle_state, ResolveBoardSkillDefinition);
         _pending_hud_snapshot = _hud_adapter.BuildSnapshot(
             battle_state,
@@ -580,6 +771,7 @@ public partial class BattleMapPanel : Control
     private void _clear_pending_show_battle_payload()
     {
         _has_pending_show_battle_payload = false;
+        _pending_timeline_unit_ids_by_slot.Clear();
         _pending_board_snapshot = null;
         _pending_hud_snapshot = null;
         _pending_selected_coord = Vector2I.Zero;
@@ -714,6 +906,8 @@ public partial class BattleMapPanel : Control
         if (log_label == null)
             return;
         log_label.Text = BuildRecentLogText(battle_state);
+        _refresh_mini_battle_feed_visibility();
+        _layout_mini_battle_feed();
     }
 
     internal static string BuildRecentLogText(BattleState battleState) =>
@@ -806,6 +1000,7 @@ public partial class BattleMapPanel : Control
         BattleBoardRenderSnapshot boardSnapshot = redraw_board
             ? _board_snapshot_builder.Build(battle_state, ResolveBoardSkillDefinition)
             : null;
+        ReplaceTimelineUnitIds(CaptureTimelineUnitIds(battle_state));
         _apply_presentation(
             snapshot,
             boardSnapshot,
@@ -926,6 +1121,7 @@ public partial class BattleMapPanel : Control
         ForgetPresentationPlayback();
         _cancel_battle_reveal();
         _clear_pending_show_battle_payload();
+        TryCloseBattleSystemMenu();
         _close_battle_equipment_panel();
         ClearHoverPreview();
         ClearSelectedSkillPreviewCache();
@@ -1040,7 +1236,9 @@ public partial class BattleMapPanel : Control
         List<Vector2I> selectedSkillValidTargetCoords =
             _pending_selected_skill_valid_target_coords;
         List<Vector2I> effectPreviewCoords = _pending_effect_preview_coords;
+        Dictionary<int, StringName> timelineUnitIds = new(_pending_timeline_unit_ids_by_slot);
         _clear_pending_show_battle_payload();
+        ReplaceTimelineUnitIds(timelineUnitIds);
         _apply_presentation(
             hudSnapshot,
             boardSnapshot,
@@ -1114,6 +1312,7 @@ public partial class BattleMapPanel : Control
             hover_overlay.Clear();
             _battle_board?._controller?.ShowTerrainAttackRayPreview(null);
             _battle_board?.SetEffectPreviewCoords(null);
+            _battle_board?.ClearHoverOverlays();
             _request_map_viewport_update();
             return null;
         }
@@ -1122,6 +1321,7 @@ public partial class BattleMapPanel : Control
             _hover_source_present = false;
             _battle_board?._controller?.ShowTerrainAttackRayPreview(null);
             _battle_board?.SetEffectPreviewCoords(null);
+            _battle_board?.ClearHoverOverlays();
             _request_map_viewport_update();
             return null;
         }
@@ -1143,19 +1343,52 @@ public partial class BattleMapPanel : Control
             validTargetCoords,
             hoverPreview
         );
-        _battle_board?._controller.ShowTerrainAttackRayPreview(preview.HitPreview.TerrainAttackDisadvantage);
+        _battle_board?._controller?.ShowTerrainAttackRayPreview(preview.HitPreview.TerrainAttackDisadvantage);
+        _battle_board?.SetHoverTileCoord(hover_coord);
+        _battle_board?.SetMovementPathPreview(
+            !preview.HasSelectedSkill ? preview.MovementPathCoords : null,
+            !preview.HasSelectedSkill ? preview.MovementPathCost : -1,
+            !preview.HasSelectedSkill ? preview.ActiveUnitMoveRemaining : -1
+        );
+        _battle_board?.SetThreatRangeOverlay(
+            preview.TargetUnit?.IsEnemy == true ? preview.TargetUnit.ThreatRangeCoords : null
+        );
         _request_map_viewport_update();
-        _hover_source_present = preview.TargetUnit != null || !string.IsNullOrEmpty(preview.TerrainText)
-            || (preview.HasSelectedSkill && preview.HoverIsValidTarget);
+        bool hasInvalidReason =
+            preview.HasSelectedSkill
+            && !preview.HoverIsValidTarget
+            && !string.IsNullOrWhiteSpace(preview.InvalidTargetReason);
+        _hover_source_present =
+            preview.TargetUnit != null
+            || !string.IsNullOrEmpty(preview.TerrainText)
+            || !string.IsNullOrEmpty(preview.TileDetailText)
+            || preview.MovementPathCost >= 0
+            || (preview.HasSelectedSkill && preview.HoverIsValidTarget)
+            || hasInvalidReason;
         if (!_hover_source_present) return hoverPreview;
-        if (_hover_preview_coord != hover_coord || !hover_overlay.Visible)
+        bool coordOrVisibilityChanged =
+            _hover_preview_coord != hover_coord || !hover_overlay.Visible;
+        if (coordOrVisibilityChanged)
+        {
             _hover_overlay_anchor = _hover_viewport_position;
+            _hover_settle_elapsed = 0.0;
+            _hover_settle_frames = 0;
+            hover_overlay.SetScrollInteractionArmed(false);
+        }
         _hover_preview_coord = hover_coord;
         _hover_exit_elapsed = 0;
         hover_overlay.ApplyPreview(preview);
         if (!hover_overlay.Visible)
             return hoverPreview;
-        _position_hover_overlay(hover_coord);
+        if (
+            coordOrVisibilityChanged
+            || hover_overlay.ContentRevision != _hover_overlay_last_content_revision
+            || !_hover_overlay_anchor.IsEqualApprox(_hover_overlay_last_anchor)
+        )
+        {
+            _hover_overlay_layout_dirty = true;
+            _position_hover_overlay(hover_coord);
+        }
         return hoverPreview;
     }
 
@@ -1163,8 +1396,9 @@ public partial class BattleMapPanel : Control
     {
         _clear_hover_preview_state();
         hover_overlay?.Clear();
-        _battle_board?._controller.ShowTerrainAttackRayPreview(null);
+        _battle_board?._controller?.ShowTerrainAttackRayPreview(null);
         _battle_board?.SetEffectPreviewCoords(null);
+        _battle_board?.ClearHoverOverlays();
         _request_map_viewport_update();
     }
 
@@ -1172,6 +1406,11 @@ public partial class BattleMapPanel : Control
     {
         _hover_source_present = false;
         _hover_exit_elapsed = 0;
+        _hover_settle_elapsed = 0;
+        _hover_settle_frames = 0;
+        _hover_overlay_layout_dirty = false;
+        _hover_overlay_last_content_revision = 0;
+        _hover_overlay_last_anchor = Vector2.Zero;
         _hover_preview_coord = InvalidHoverCoord;
         _hover_preview_valid_coords.Clear();
         _hover_preview_selected_skill_id = "";
@@ -1230,6 +1469,21 @@ public partial class BattleMapPanel : Control
             return;
         if (_hover_preview_coord == InvalidHoverCoord)
             return;
+        _hover_settle_elapsed += delta;
+        _hover_settle_frames += 1;
+        if (
+            hover_overlay.HasScrollableStatuses
+            && (
+                _hover_settle_elapsed >= HOVER_SCROLL_SETTLE_SECONDS
+                || (
+                    DisplayServer.GetName() == "headless"
+                    && _hover_settle_frames >= HOVER_SCROLL_SETTLE_HEADLESS_FRAMES
+                )
+            )
+        )
+        {
+            hover_overlay.SetScrollInteractionArmed(true);
+        }
         if (!_hover_source_present && !hover_overlay.HasPointerInside())
         {
             _hover_exit_elapsed += delta;
@@ -1240,7 +1494,12 @@ public partial class BattleMapPanel : Control
             }
         }
         else _hover_exit_elapsed = 0;
-        _position_hover_overlay(_hover_preview_coord);
+        Vector2 settledMinSize = hover_overlay.GetCombinedMinimumSize();
+        bool sizeSettling =
+            Mathf.Abs(hover_overlay.Size.X - settledMinSize.X) > 1.0f
+            || Mathf.Abs(hover_overlay.Size.Y - settledMinSize.Y) > 1.0f;
+        if (_hover_overlay_layout_dirty || sizeSettling)
+            _position_hover_overlay(_hover_preview_coord);
     }
 
     private void _on_map_hover_exited()
@@ -1270,7 +1529,7 @@ public partial class BattleMapPanel : Control
     }
 
     // Anchor once beside the hovered body; leave the panel stationary while its
-    // content is read or scrolled, and clamp it above the command dock.
+    // content is read or scrolled, and clamp it above the command dock and left of the log dock.
     private void _position_hover_overlay(Vector2I hover_coord)
     {
         if (hover_overlay == null || map_viewport_container == null)
@@ -1281,29 +1540,50 @@ public partial class BattleMapPanel : Control
         Vector2 mapSize = _map_viewport_host.Size;
         Vector2 anchor = GetGlobalTransform().AffineInverse()
             * (map_viewport_container.GetGlobalTransform() * _hover_overlay_anchor);
-        float x = anchor.X + 28;
-        if (x + overlaySize.X > mapPosition.X + mapSize.X - HOVER_OVERLAY_EDGE_MARGIN)
-            x = anchor.X - overlaySize.X - 28;
-        x = Mathf.Clamp(x, mapPosition.X + HOVER_OVERLAY_EDGE_MARGIN,
-            Mathf.Max(mapPosition.X + HOVER_OVERLAY_EDGE_MARGIN, mapPosition.X + mapSize.X - overlaySize.X - HOVER_OVERLAY_EDGE_MARGIN));
+        float minX = mapPosition.X + HOVER_OVERLAY_EDGE_MARGIN;
+        float rightBound =
+            mapPosition.X + mapSize.X - _log_dock_right_inset - HOVER_OVERLAY_EDGE_MARGIN;
+        float maxX = Mathf.Max(minX, rightBound - overlaySize.X);
+        float x = anchor.X + 28.0f;
+        if (x + overlaySize.X > rightBound)
+            x = anchor.X - overlaySize.X - 28.0f;
+        x = Mathf.Clamp(x, minX, maxX);
+
+        float minY = Mathf.Max(mapPosition.Y + 12.0f, GetTopBarBottomY() + 8.0f);
         float bottom = bottom_panel != null && bottom_panel.Visible
-            ? bottom_panel.GlobalPosition.Y - GlobalPosition.Y - 12 : mapPosition.Y + mapSize.Y - 12;
-        float y = Mathf.Clamp(anchor.Y - 40, mapPosition.Y + 56, Mathf.Max(mapPosition.Y + 56, bottom - overlaySize.Y));
+            ? bottom_panel.GlobalPosition.Y - GlobalPosition.Y - 12.0f
+            : mapPosition.Y + mapSize.Y - 12.0f;
+        if (hint_label != null && hint_label.Visible)
+            bottom = Mathf.Min(bottom, hint_label.GlobalPosition.Y - GlobalPosition.Y - 8.0f);
+        float maxY = Mathf.Max(minY, bottom - overlaySize.Y);
+        float y = Mathf.Clamp(anchor.Y - 40.0f, minY, maxY);
         hover_overlay.Position = new Vector2(x, y);
+        _hover_overlay_last_content_revision = hover_overlay.ContentRevision;
+        _hover_overlay_last_anchor = _hover_overlay_anchor;
+        _hover_overlay_layout_dirty = false;
     }
 
     private void _on_map_viewport_container_gui_input(InputEvent @event)
     {
-        if (IsPresentationBusy)
+        bool presentationBusy = IsPresentationBusy;
+        if (_battle_board == null)
         {
-            AcceptEvent();
+            if (presentationBusy)
+                AcceptEvent();
             return;
         }
-        if (_battle_board == null)
-            return;
         if (@event is InputEventMouseMotion motionEvent)
         {
             _hover_viewport_position = motionEvent.Position;
+            if (
+                presentationBusy
+                && !_battle_board.IsViewportPanning()
+                && motionEvent.ButtonMask == 0
+            )
+            {
+                AcceptEvent();
+                return;
+            }
             if (
                 _battle_board.HandleViewportMouseMotion(
                     motionEvent.Position,
@@ -1314,47 +1594,33 @@ public partial class BattleMapPanel : Control
                 _request_map_viewport_update();
                 AcceptEvent();
             }
+            else if (presentationBusy)
+            {
+                AcceptEvent();
+            }
             return;
         }
         if (@event is not InputEventMouseButton mouseEvent)
+        {
+            if (presentationBusy)
+                AcceptEvent();
             return;
+        }
 
-        if (mouseEvent.ButtonIndex == MouseButton.Middle)
-        {
-            if (mouseEvent.Pressed)
-                _battle_board.BeginViewportPan(mouseEvent.Position);
-            else
-                _battle_board.EndViewportPan();
+        bool handled = _battle_board.HandleViewportMouseButtonEvent(
+            mouseEvent.Position,
+            mouseEvent.ButtonIndex,
+            mouseEvent.Pressed,
+            presentationBusy
+        );
+        bool isCameraButton =
+            mouseEvent.ButtonIndex
+                is MouseButton.Middle
+                    or MouseButton.WheelUp
+                    or MouseButton.WheelDown;
+        if (handled || _battle_board.IsViewportPanning() || isCameraButton)
             _request_map_viewport_update();
-            AcceptEvent();
-            return;
-        }
-        if (mouseEvent.Pressed && mouseEvent.ButtonIndex == MouseButton.WheelUp)
-        {
-            if (_battle_board.ZoomViewport(1, mouseEvent.Position))
-            {
-                _request_map_viewport_update();
-                AcceptEvent();
-            }
-            return;
-        }
-        if (mouseEvent.Pressed && mouseEvent.ButtonIndex == MouseButton.WheelDown)
-        {
-            if (_battle_board.ZoomViewport(-1, mouseEvent.Position))
-            {
-                _request_map_viewport_update();
-                AcceptEvent();
-            }
-            return;
-        }
-        if (!mouseEvent.Pressed || _battle_board.IsViewportPanning())
-            return;
-        if (
-            _battle_board.HandleViewportMouseButton(
-                mouseEvent.Position,
-                (int)mouseEvent.ButtonIndex
-            )
-        )
+        if (handled || presentationBusy)
             AcceptEvent();
     }
 
@@ -1393,6 +1659,13 @@ public partial class BattleMapPanel : Control
         _battle_board.battle_cell_clicked += _on_battle_board_cell_clicked;
         _battle_board.battle_cell_right_clicked += _on_battle_board_cell_right_clicked;
         _battle_board.battle_cell_hovered += _on_battle_board_cell_hovered;
+        _battle_board.CameraPositionChanged += _on_battle_board_camera_position_changed;
+    }
+
+    private void _on_battle_board_camera_position_changed()
+    {
+        _request_map_viewport_update();
+        UpdateFacingChooserPosition();
     }
 
     private void _resize_map_viewport()
@@ -1421,49 +1694,191 @@ public partial class BattleMapPanel : Control
 
     private void _update_hud_layout()
     {
+        _update_hud_layout_core();
+        _schedule_deferred_hud_layout();
+    }
+
+    private void _schedule_deferred_hud_layout()
+    {
+        if (_deferred_hud_layout_queued || !IsInsideTree())
+            return;
+        _deferred_hud_layout_queued = true;
+        CallDeferred(MethodName._run_deferred_hud_layout);
+    }
+
+    private void _run_deferred_hud_layout()
+    {
+        _deferred_hud_layout_queued = false;
+        if (!IsInsideTree() || IsQueuedForDeletion())
+            return;
+        _update_hud_layout_core();
+    }
+
+    private void _update_hud_layout_core()
+    {
         if (bottom_panel == null || top_bar == null || map_frame == null)
             return;
-        float availableWidth = Mathf.Min(Mathf.Max(Size.X - 24.0f, 0.0f), 1360.0f);
-        float unitWidth = unit_card?.GetCombinedMinimumSize().X ?? 310.0f;
-        int slotCount = skill_grid?.GetChildCount() ?? 0;
+        _sync_cast_modifier_strip_visibility_without_layout();
+
+        float viewportWidth = Size.X;
+        float availableWidth = Mathf.Min(
+            Mathf.Max(viewportWidth - 24.0f - _log_dock_right_inset, 310.0f),
+            1360.0f
+        );
+        if (viewportWidth > 0.0f)
+            availableWidth = Mathf.Min(availableWidth, Mathf.Max(viewportWidth - 24.0f, 0.0f));
+
+        HBoxContainer bottomBand = bottom_panel.GetNodeOrNull<HBoxContainer>("BottomBand");
+        float bandSeparation = bottomBand?.GetThemeConstant("separation") ?? 12.0f;
+        float unitWidth =
+            unit_card?.Visible == true ? unit_card.GetCombinedMinimumSize().X : 0.0f;
+        float actionDockWidth =
+            right_action_dock?.Visible == true
+                ? right_action_dock.GetCombinedMinimumSize().X
+                : 0.0f;
+        float reservedSideWidth =
+            unitWidth + (actionDockWidth > 0.0f ? actionDockWidth + bandSeparation : 0.0f);
+
         float skillWidth = 0.0f;
         if (skill_panel?.Visible == true)
         {
-            float stride = BattleUiTheme.SKILL_SLOT_SIZE() + skill_grid.GetThemeConstant("h_separation");
-            float padding = 20.0f + GetNode<ScrollContainer>("%SkillScroll")
-                .GetVScrollBar().GetCombinedMinimumSize().X;
-            int maxColumns = Mathf.Max(1, Mathf.FloorToInt((availableWidth - unitWidth - 12.0f - padding) / stride));
-            skillWidth = Mathf.Min(slotCount, maxColumns) * stride + padding;
-            if (_command_dock_row?.Visible == true)
-                skillWidth = Mathf.Max(skillWidth, _command_dock_row.GetCombinedMinimumSize().X + 20.0f);
-            if (skill_header?.Visible == true)
-                skillWidth = Mathf.Max(skillWidth, skill_header.GetCombinedMinimumSize().X + 20.0f);
-            if (_equipment_ranged_augment_row?.Visible == true)
-                skillWidth = Mathf.Max(
-                    skillWidth,
-                    _equipment_ranged_augment_row.GetCombinedMinimumSize().X + 20.0f
+            const float panelHorizontalPadding = 20.0f;
+            var skillScroll = GetNodeOrNull<ScrollContainer>("%SkillScroll");
+            float scrollBarWidth = skillScroll?.GetVScrollBar()?.GetCombinedMinimumSize().X ?? 0.0f;
+            int slotCount = skill_grid?.GetChildCount() ?? 0;
+            float maxSkillBudget = Mathf.Max(
+                availableWidth
+                    - reservedSideWidth
+                    - (unitWidth > 0.0f ? bandSeparation : 0.0f),
+                120.0f
+            );
+            if (slotCount > 0 && skill_grid != null && skillScroll?.Visible == true)
+            {
+                float stride =
+                    BattleUiTheme.SKILL_SLOT_SIZE() + skill_grid.GetThemeConstant("h_separation");
+                float padding = panelHorizontalPadding + scrollBarWidth;
+                int maxColumns = Mathf.Max(
+                    1,
+                    Mathf.FloorToInt((maxSkillBudget - padding) / stride)
                 );
+                skillWidth = Mathf.Min(slotCount, maxColumns) * stride + padding;
+            }
+            if (skill_panel.GetNodeOrNull<VBoxContainer>("SkillLayout") is VBoxContainer skillLayout)
+            {
+                foreach (Node childNode in skillLayout.GetChildren())
+                {
+                    if (childNode is not Control child || !child.Visible || child == skillScroll)
+                        continue;
+                    skillWidth = Mathf.Max(
+                        skillWidth,
+                        child.GetCombinedMinimumSize().X + panelHorizontalPadding
+                    );
+                }
+            }
+            skillWidth = Mathf.Min(skillWidth, maxSkillBudget);
         }
-        float width = Mathf.Min(availableWidth,
-            unitWidth + (skillWidth > 0 ? skillWidth + 12.0f : 0.0f));
+
+        float totalWidth = unitWidth;
+        if (skillWidth > 0.0f)
+            totalWidth += (totalWidth > 0.0f ? bandSeparation : 0.0f) + skillWidth;
+        if (actionDockWidth > 0.0f)
+            totalWidth += (totalWidth > 0.0f ? bandSeparation : 0.0f) + actionDockWidth;
+
+        float width = Mathf.Min(availableWidth, totalWidth);
+        const float bottomMarginOffset = -12.0f;
         bottom_panel.AnchorLeft = 0.0f;
         bottom_panel.AnchorRight = 0.0f;
         bottom_panel.OffsetLeft = 12.0f;
         bottom_panel.OffsetRight = 12.0f + width;
-        bottom_panel.OffsetTop = bottom_panel.OffsetBottom - bottom_panel.GetCombinedMinimumSize().Y;
+        bottom_panel.OffsetBottom = bottomMarginOffset;
+        float minHeight = _measure_bottom_panel_min_height();
+        bottom_panel.OffsetTop = bottomMarginOffset - minHeight;
+        // Force immediate minimum-size re-evaluation after width updates to avoid 1-frame height lag.
+        float refreshedHeight = Mathf.Max(minHeight, _measure_bottom_panel_min_height());
+        bottom_panel.OffsetTop = bottomMarginOffset - refreshedHeight;
+
         // The board fills the screen. Only the visible HUD islands intercept input;
         // changing a resource, status, or skill selection must not resize the board.
         map_frame.OffsetTop = 0.0f;
         map_frame.OffsetBottom = 0.0f;
+
         if (hint_label != null)
         {
+            float hintMaxWidth = Mathf.Max(viewportWidth - 24.0f - _log_dock_right_inset, 310.0f);
+            float hintWidth = Mathf.Min(Mathf.Max(width, 460.0f), hintMaxWidth);
+            float hintHeight = Mathf.Max(hint_label.GetCombinedMinimumSize().Y, 28.0f);
             hint_label.AnchorLeft = 0.0f;
             hint_label.AnchorRight = 0.0f;
+            hint_label.AnchorTop = 1.0f;
+            hint_label.AnchorBottom = 1.0f;
             hint_label.OffsetLeft = bottom_panel.OffsetLeft;
-            hint_label.OffsetRight = bottom_panel.OffsetRight;
-            hint_label.OffsetTop = bottom_panel.OffsetTop - 26.0f;
-            hint_label.OffsetBottom = bottom_panel.OffsetTop - 4.0f;
+            hint_label.OffsetRight = bottom_panel.OffsetLeft + hintWidth;
+            hint_label.OffsetBottom = bottom_panel.OffsetTop - 6.0f;
+            hint_label.OffsetTop = hint_label.OffsetBottom - hintHeight;
         }
+
+        _layout_mini_battle_feed();
+        if (ally_overview_strip != null && GodotObject.IsInstanceValid(ally_overview_strip))
+        {
+            float stripHeight = Mathf.Max(
+                ally_overview_strip.OffsetBottom - ally_overview_strip.OffsetTop,
+                46.0f
+            );
+            float stripTop = GetTopBarBottomY() + 6.0f;
+            ally_overview_strip.OffsetTop = stripTop;
+            ally_overview_strip.OffsetBottom = stripTop + stripHeight;
+        }
+        if (hover_overlay?.Visible == true && _hover_preview_coord != InvalidHoverCoord)
+            _hover_overlay_layout_dirty = true;
+    }
+
+    private float _measure_bottom_panel_min_height()
+    {
+        float height = bottom_panel?.GetCombinedMinimumSize().Y ?? 0.0f;
+        if (unit_card?.Visible == true)
+            height = Mathf.Max(height, unit_card.GetCombinedMinimumSize().Y);
+        if (skill_panel?.Visible == true)
+            height = Mathf.Max(height, skill_panel.GetCombinedMinimumSize().Y);
+        if (right_action_dock?.Visible == true)
+            height = Mathf.Max(height, right_action_dock.GetCombinedMinimumSize().Y);
+        return height;
+    }
+
+    private void _layout_mini_battle_feed()
+    {
+        if (_mini_battle_feed_panel == null || !_mini_battle_feed_panel.Visible)
+            return;
+        float viewportWidth = Size.X;
+        float feedWidth = _mini_battle_feed_collapsed
+            ? 124.0f
+            : Mathf.Clamp(viewportWidth * 0.24f, 240.0f, 340.0f);
+        float feedLeftX = viewportWidth - 12.0f - feedWidth;
+        float bottomOffset = -12.0f;
+        bool overlapsHint =
+            hint_label != null
+            && hint_label.Visible
+            && hint_label.OffsetRight + 10.0f > feedLeftX;
+        bool overlapsBottom =
+            bottom_panel != null
+            && bottom_panel.Visible
+            && bottom_panel.OffsetRight + 10.0f > feedLeftX;
+        if (overlapsHint)
+            bottomOffset = hint_label.OffsetTop - 6.0f;
+        else if (overlapsBottom)
+            bottomOffset = bottom_panel.OffsetTop - 6.0f;
+
+        _mini_battle_feed_panel.AnchorLeft = 1.0f;
+        _mini_battle_feed_panel.AnchorRight = 1.0f;
+        _mini_battle_feed_panel.AnchorTop = 1.0f;
+        _mini_battle_feed_panel.AnchorBottom = 1.0f;
+        _mini_battle_feed_panel.OffsetRight = -12.0f;
+        _mini_battle_feed_panel.OffsetLeft = -12.0f - feedWidth;
+        float feedHeight = Mathf.Max(
+            _mini_battle_feed_panel.GetCombinedMinimumSize().Y,
+            _mini_battle_feed_collapsed ? 30.0f : 66.0f
+        );
+        _mini_battle_feed_panel.OffsetBottom = bottomOffset;
+        _mini_battle_feed_panel.OffsetTop = bottomOffset - feedHeight;
     }
 
     private void _request_map_viewport_update()
@@ -1506,28 +1921,41 @@ public partial class BattleMapPanel : Control
 
         foreach (PanelContainer paddedPanel in new[] { unit_card, skill_panel })
         {
-            paddedPanel.AddThemeStyleboxOverride(
-                "panel",
-                _build_panel_style(
-                    BattleUiTheme.PANEL_BG_ALT(),
-                    BattleUiTheme.PANEL_EDGE_SOFT(),
-                    BattleUiTheme.PANEL_RADIUS_MEDIUM(),
-                    BattleUiTheme.PANEL_BORDER(),
-                    new Color(0, 0, 0, 0),
-                    BattleUiTheme.PANEL_CONTENT_MARGIN()
-                )
+            StyleBoxFlat paddedStyle = _build_panel_style(
+                BattleUiTheme.PANEL_BG_ALT(),
+                BattleUiTheme.PANEL_EDGE_SOFT(),
+                BattleUiTheme.PANEL_RADIUS_MEDIUM(),
+                BattleUiTheme.PANEL_BORDER(),
+                new Color(0, 0, 0, 0),
+                BattleUiTheme.PANEL_CONTENT_MARGIN()
             );
+            paddedStyle.ContentMarginTop = 5;
+            paddedStyle.ContentMarginBottom = 5;
+            paddedPanel.AddThemeStyleboxOverride("panel", paddedStyle);
         }
 
-        portrait_frame.AddThemeStyleboxOverride(
-            "panel",
-            _build_panel_style(
-                BattleUiTheme.PANEL_BG_DEEP(),
+        if (right_action_dock != null)
+        {
+            StyleBoxFlat actionDockStyle = _build_panel_style(
+                BattleUiTheme.PANEL_BG_ALT(),
                 BattleUiTheme.PANEL_EDGE(),
-                BattleUiTheme.PANEL_RADIUS_SMALL(),
-                BattleUiTheme.PANEL_BORDER()
-            )
+                BattleUiTheme.PANEL_RADIUS_MEDIUM(),
+                BattleUiTheme.PANEL_BORDER(),
+                new Color(0, 0, 0, 0),
+                BattleUiTheme.PANEL_CONTENT_MARGIN()
+            );
+            actionDockStyle.ContentMarginTop = 6;
+            actionDockStyle.ContentMarginBottom = 6;
+            right_action_dock.AddThemeStyleboxOverride("panel", actionDockStyle);
+        }
+
+        _cached_portrait_frame_style = _build_panel_style(
+            BattleUiTheme.PANEL_BG_DEEP(),
+            BattleUiTheme.PANEL_EDGE_GLOW(),
+            BattleUiTheme.PANEL_RADIUS_SMALL(),
+            BattleUiTheme.PANEL_BORDER()
         );
+        portrait_frame.AddThemeStyleboxOverride("panel", _cached_portrait_frame_style);
 
         _style_header_label(
             header_title_label,
@@ -1537,8 +1965,26 @@ public partial class BattleMapPanel : Control
         _style_header_label(
             objective_status_label,
             BattleUiTheme.FONT_LABEL(),
-            BattleUiTheme.TEXT_SECONDARY()
+            BattleUiTheme.TEXT_PRIMARY()
         );
+        objective_status_label.AddThemeColorOverride(
+            "font_outline_color",
+            new Color(0.02f, 0.03f, 0.05f, 0.96f)
+        );
+        objective_status_label.AddThemeConstantOverride("outline_size", 3);
+        Color objectiveBg = BattleUiTheme.PANEL_BG_DEEP();
+        objectiveBg.A = 0.88f;
+        StyleBoxFlat objectiveCapsuleStyle = _build_panel_style(
+            objectiveBg,
+            BattleUiTheme.PANEL_EDGE(),
+            BattleUiTheme.PANEL_RADIUS_SMALL(),
+            1
+        );
+        objectiveCapsuleStyle.ContentMarginLeft = 10;
+        objectiveCapsuleStyle.ContentMarginRight = 10;
+        objectiveCapsuleStyle.ContentMarginTop = 4;
+        objectiveCapsuleStyle.ContentMarginBottom = 4;
+        objective_status_label.AddThemeStyleboxOverride("normal", objectiveCapsuleStyle);
         _style_header_label(tu_label, BattleUiTheme.FONT_HEADING(), BattleUiTheme.TEXT_PRIMARY());
         _style_header_label(
             ready_label,
@@ -1589,10 +2035,10 @@ public partial class BattleMapPanel : Control
             );
         }
 
-        _apply_progress_bar_skin(hp_bar, BattleUiTheme.RESOURCE_HP());
-        _apply_progress_bar_skin(stamina_bar, BattleUiTheme.RESOURCE_STAMINA());
-        _apply_progress_bar_skin(mp_bar, BattleUiTheme.RESOURCE_MP());
-        _apply_progress_bar_skin(aura_bar, BattleUiTheme.RESOURCE_AURA());
+        _apply_cached_progress_bar_skin(hp_bar, BattleUiTheme.RESOURCE_HP());
+        _apply_cached_progress_bar_skin(stamina_bar, BattleUiTheme.RESOURCE_STAMINA());
+        _apply_cached_progress_bar_skin(mp_bar, BattleUiTheme.RESOURCE_MP());
+        _apply_cached_progress_bar_skin(aura_bar, BattleUiTheme.RESOURCE_AURA());
     }
 
     private void _set_placeholder_state()
@@ -1603,43 +2049,60 @@ public partial class BattleMapPanel : Control
         _battle_equipment_feedback_text = "";
         _selected_backpack_instance_id = "";
         _selected_backpack_slot_id = "";
+        _focus_unit_id = "";
+        _focus_unit_coord = InvalidHoverCoord;
+        _last_snapshot_hint_text = "";
+        _last_snapshot_mode_text = "手动";
+        _presentation_busy_visual_active = false;
+        _presentation_buffered_skill_slot_index = -1;
+        _buffered_action_hint = "";
+        if (resolve_button != null)
+            resolve_button.Modulate = Colors.White;
+        if (_tactical_action_strip != null)
+            _tactical_action_strip.Modulate = Colors.White;
+        if (mode_chip != null)
+            _apply_chip_skin(mode_chip, BattleUiTheme.PANEL_EDGE_SOFT());
+        SyncSkillGridBusyVisualState(false, -1);
         header_title_label.Text = "遭遇战";
         objective_status_label.Text = "";
         objective_status_label.TooltipText = "";
         objective_status_label.Visible = false;
         tu_label.Text = "TU --";
-        ready_label.Text = "READY 0";
+        ready_label.Text = "就绪 0";
         mode_value_label.Text = "手动";
         unit_name_label.Text = "待命";
         unit_role_label.Text = "未选中单位";
+        _clear_focus_portrait_binding();
         portrait_glyph_label.Text = "?";
-        _set_progress_bar_values(hp_bar, hp_value_label, 0, 1, "HP");
-        _set_progress_bar_values(stamina_bar, stamina_value_label, 0, 1, "体力");
-        _set_progress_bar_values(mp_bar, mp_value_label, 0, 1, "MP");
-        _set_progress_bar_values(aura_bar, aura_value_label, 0, 1, "斗气");
+        portrait_glyph_label.Visible = true;
+        _set_progress_bar_values(hp_bar, hp_value_label, 0, 1, "HP", BattleUiTheme.RESOURCE_HP());
+        _set_progress_bar_values(stamina_bar, stamina_value_label, 0, 1, "体力", BattleUiTheme.RESOURCE_STAMINA());
+        _set_progress_bar_values(mp_bar, mp_value_label, 0, 1, "MP", BattleUiTheme.RESOURCE_MP());
+        _set_progress_bar_values(aura_bar, aura_value_label, 0, 1, "斗气", BattleUiTheme.RESOURCE_AURA());
         _rebuild_ap_dots(0, 2);
         mp_bar.Visible = false;
         mp_value_label.Visible = false;
         aura_bar.Visible = false;
         aura_value_label.Visible = false;
-        skill_subtitle_label.Text = "等待战斗数据";
+        skill_subtitle_label.Text = PLACEHOLDER_SKILL_SUBTITLE;
         skill_subtitle_label.TooltipText = "";
+        _show_skill_subtitle = false;
+        _castModifierStripPresenter?.ResetPlaceholderState();
+        UpdateSkillHeaderVisibility();
+        _timeline_unit_ids_by_slot.Clear();
         if (barrier_status_label != null)
         {
             barrier_status_label.Text = "";
             barrier_status_label.Visible = false;
         }
+        if (_barrier_status_pill != null)
+            _barrier_status_pill.Visible = false;
         _rebuild_fate_badges(Array.Empty<BattleHudFateBadgeSnapshot>());
         _rebuild_status_badges(Array.Empty<BattleHudStatusEffectSnapshot>());
         _rebuild_skill_grid(Array.Empty<BattleHudSkillSlotSnapshot>());
         _rebuild_timeline_row(Array.Empty<BattleHudQueueEntrySnapshot>());
         _apply_command_dock(BattleHudSnapshot.Empty);
         RefreshPredeterminedRollButton();
-        ApplyEquipmentMeleeSelection(
-            BattleEquipmentMeleeSelectionSnapshot.Empty,
-            BattleHudEquipmentMeleeStatusSnapshot.Hidden
-        );
-        ApplyHuntCaptureSelection(BattleHuntCaptureSelectionSnapshot.Empty);
         _refresh_battle_equipment_ui();
     }
 
@@ -1651,7 +2114,9 @@ public partial class BattleMapPanel : Control
             return;
         }
         _battleEquipmentSnapshot = snapshot.EquipmentPanel;
-        _equipment_melee_status = snapshot.EquipmentMeleeStatus;
+        BattleHudGearSetHudSnapshot gearSetHud = snapshot.GearSetHud;
+        _equipment_melee_status =
+            gearSetHud?.ActiveUnitMeleeStatus ?? snapshot.EquipmentMeleeStatus;
         header_title_label.Text = string.IsNullOrEmpty(snapshot.HeaderTitle)
             ? "遭遇战"
             : snapshot.HeaderTitle;
@@ -1666,19 +2131,33 @@ public partial class BattleMapPanel : Control
             : "";
         objective_status_label.Visible = hasObjectiveProgress;
         tu_label.Text = snapshot.RoundBadge?.TuText ?? "TU --";
-        ready_label.Text = snapshot.RoundBadge?.ReadyText ?? "READY 0";
+        ready_label.Text = snapshot.RoundBadge?.ReadyText ?? "就绪 0";
         round_chip.TooltipText = ready_label.Text;
-        mode_value_label.Text = string.IsNullOrEmpty(snapshot.ModeText)
+        _last_snapshot_mode_text = string.IsNullOrEmpty(snapshot.ModeText)
             ? "手动"
             : snapshot.ModeText;
+        if (!_presentation_busy_visual_active)
+            mode_value_label.Text = _last_snapshot_mode_text;
         _refresh_focus_unit_card(snapshot.FocusUnit);
         _rebuild_timeline_row(snapshot.QueueEntries);
         _rebuild_skill_grid(snapshot.SkillSlots, snapshot.EquipmentPanel.ActiveUnitId);
         skill_subtitle_label.Text = snapshot.SkillSubtitle;
         skill_subtitle_label.TooltipText = snapshot.SelectedSkillPreviewTooltipText;
-        _refresh_equipment_spell_option();
-        _refresh_equipment_melee_selection();
-        _refresh_equipment_ranged_augment();
+        _show_skill_subtitle = ShouldShowSkillSubtitle(snapshot);
+        if (gearSetHud?.HasSelectionProjection == true)
+        {
+            _castModifierStripPresenter?.ApplyAll(
+                gearSetHud.CastModifiers,
+                _equipment_melee_status
+            );
+        }
+        else
+        {
+            _refresh_equipment_spell_option();
+            _refresh_equipment_melee_selection();
+            _refresh_equipment_ranged_augment();
+        }
+        UpdateSkillHeaderVisibility();
         skill_panel.TooltipText = string.Join("\n", new[]
         {
             snapshot.SkillSubtitle,
@@ -1688,7 +2167,10 @@ public partial class BattleMapPanel : Control
         }.Where(text => !string.IsNullOrEmpty(text)));
         _rebuild_fate_badges(snapshot.SelectedSkillFateBadges);
         _apply_command_dock(snapshot);
-        RefreshPredeterminedRollButton();
+        if (gearSetHud?.HasSelectionProjection == true)
+            _tacticalGearActionPresenter?.ApplyTacticalActions(gearSetHud.TacticalActions);
+        else
+            RefreshPredeterminedRollButton();
         RefreshSearchButton();
         _refresh_battle_equipment_ui();
     }
@@ -1697,8 +2179,6 @@ public partial class BattleMapPanel : Control
     {
         RefreshEquipmentInsightSelection();
         RefreshHuntCaptureSelection();
-        if (_equipment_spell_option_toggle == null)
-            return;
         BattleEquipmentSpellOptionSnapshot option =
             _runtime_proxy?.GetSelectedEquipmentSpellOption()
             ?? BattleEquipmentSpellOptionSnapshot.None;
@@ -1708,33 +2188,14 @@ public partial class BattleMapPanel : Control
     internal void ApplyEquipmentSpellOptionForTest(BattleEquipmentSpellOptionSnapshot option) =>
         ApplyEquipmentSpellOption(option);
 
-    private void ApplyEquipmentSpellOption(BattleEquipmentSpellOptionSnapshot option)
-    {
-        if (_equipment_spell_option_toggle == null)
-            return;
-        option ??= BattleEquipmentSpellOptionSnapshot.None;
-        _equipment_spell_option_toggle.SetPressedNoSignal(
-            option.Selected && option.Available
-        );
-        _equipment_spell_option_toggle.Text = option.IsValid ? option.Label : "燃烧戒指强化";
-        _equipment_spell_option_toggle.TooltipText = option.TooltipText;
-        _show_equipment_spell_option = option.IsValid && option.Available;
-        _equipment_spell_option_toggle.Visible = _show_equipment_spell_option;
-        _equipment_spell_option_toggle.Disabled = !option.Available;
-        ApplyPreparedSpellOption(option.Prepared);
-        UpdateSkillHeaderVisibility();
-        _update_hud_layout();
-    }
+    private void ApplyEquipmentSpellOption(BattleEquipmentSpellOptionSnapshot option) =>
+        _castModifierStripPresenter?.ApplySpellOption(option);
 
-    private void _refresh_equipment_ranged_augment()
-    {
-        if (_equipment_ranged_augment_row == null)
-            return;
+    private void _refresh_equipment_ranged_augment() =>
         ApplyEquipmentRangedAugmentSelection(
             _runtime_proxy?.GetSelectedEquipmentRangedAugmentSelection()
             ?? BattleEquipmentRangedAugmentSelectionSnapshot.Empty
         );
-    }
 
     internal void ApplyEquipmentRangedAugmentSelectionForTest(
         BattleEquipmentRangedAugmentSelectionSnapshot selection
@@ -1742,100 +2203,52 @@ public partial class BattleMapPanel : Control
 
     private void ApplyEquipmentRangedAugmentSelection(
         BattleEquipmentRangedAugmentSelectionSnapshot selection
-    )
+    ) => _castModifierStripPresenter?.ApplyRangedAugmentSelection(selection);
+
+    private static bool HasValidSkillSubtitleText(string text)
     {
-        selection ??= BattleEquipmentRangedAugmentSelectionSnapshot.Empty;
-        BattleEquipmentRangedAugmentOptionSnapshot option = selection.Option;
-        _show_equipment_ranged_augment = selection.IsValid && option != null;
-        _equipment_ranged_augment_row.Visible = _show_equipment_ranged_augment;
-        if (!_show_equipment_ranged_augment)
-        {
-            UpdateSkillHeaderVisibility();
-            _update_hud_layout();
-            return;
-        }
+        string trimmed = text?.Trim() ?? "";
+        return !string.IsNullOrEmpty(trimmed)
+            && !string.Equals(trimmed, PLACEHOLDER_SKILL_SUBTITLE, StringComparison.Ordinal);
+    }
 
-        _equipment_ranged_augment_is_burst = option.IsBurst;
-        if (option.IsBurst)
+    private static bool ShouldShowSkillSubtitle(BattleHudSnapshot snapshot)
+    {
+        if (snapshot == null || !HasValidSkillSubtitleText(snapshot.SkillSubtitle))
+            return false;
+        if (snapshot.CommandDock?.ClearSkillEnabled == true)
+            return true;
+        if (
+            !string.IsNullOrEmpty(snapshot.SkillTitle)
+            && !string.Equals(snapshot.SkillTitle, "技能矩阵", StringComparison.Ordinal)
+        )
+            return true;
+        if (
+            !string.IsNullOrEmpty(snapshot.SelectedSkillHitPreviewText)
+            || !string.IsNullOrEmpty(snapshot.SelectedSkillDamagePreviewText)
+            || !string.IsNullOrEmpty(snapshot.SelectedSkillSaveBranchPreviewText)
+        )
+            return true;
+        foreach (BattleHudSkillSlotSnapshot slot in snapshot.SkillSlots)
         {
-            string bonusDice = FormatDice(option.BurstBonusDice);
-            string description = $"额外{option.BurstWeaponDiceCopies}份主武器骰+{bonusDice}穿刺 · 剩余 {option.RemainingUses}/战";
-            _equipment_ranged_augment_summary.Text = description;
-            _equipment_ranged_augment_summary.TooltipText = description
-                + (string.IsNullOrEmpty(option.UnavailableReason) ? "" : $"\n{option.UnavailableReason}");
-            _equipment_ranged_augment_off_button.Text = selection.SelectedMode == BattleEquipmentRangedAugmentMode.None ? "[当前] 不发动" : "不发动";
-            _equipment_ranged_augment_focus_button.Text = (selection.SelectedMode == BattleEquipmentRangedAugmentMode.Burst ? "[当前] " : "") + "俯击";
-            _equipment_ranged_augment_focus_button.Disabled = !option.Available;
-            _equipment_ranged_augment_scatter_button.Visible = false;
-            _equipment_ranged_augment_confirm_button.Visible = false;
-            UpdateSkillHeaderVisibility();
-            _update_hud_layout();
-            return;
+            if (slot?.IsSelected == true)
+                return true;
         }
-        _equipment_ranged_augment_scatter_button.Visible = true;
-        string firstHitDice = FormatDice(option.FirstHitBonusDice);
-        string focusDice = FormatDice(option.CurrentFocusDice);
-        string scatterDice = FormatDice(option.CurrentScatterDice);
-        int bonusPercent = Math.Max(option.MainDirectDamageMultiplierPercent - 100, 0);
-        int additionalTargetLimit = Math.Min(
-            Math.Max(option.AdditionalTargetLimit, 0),
-            2
-        );
-        _equipment_ranged_augment_summary.Text =
-            $"+{bonusPercent}% · 月辉 {firstHitDice} · 剩余 {option.RemainingUses}/战 · {(option.Enhanced ? "强化" : "白天")}";
-        _equipment_ranged_augment_summary.TooltipText =
-            $"满月狩猎：远程直伤 +{bonusPercent}%，月辉 {firstHitDice}，齐射剩余 {option.RemainingUses}/战。\n"
-            + $"集火：{focusDice} 光耀；散射：锚点与至多 {additionalTargetLimit} 名次目标各 {scatterDice} 光耀（半径 {option.ScatterRadius} 格）。"
-            + (option.Enhanced ? "当前夜间或月光强化已生效。" : "当前使用白天档位。")
-            + (string.IsNullOrEmpty(option.UnavailableReason)
-                ? ""
-                : $"\n{option.UnavailableReason}");
-
-        bool available = option.Available;
-        _equipment_ranged_augment_off_button.Text =
-            selection.SelectedMode == BattleEquipmentRangedAugmentMode.None
-                ? "[当前] 不发动"
-                : "不发动";
-        _equipment_ranged_augment_focus_button.Text =
-            (selection.SelectedMode == BattleEquipmentRangedAugmentMode.Focus
-                ? "[当前] "
-                : "") + $"集火 {focusDice}";
-        _equipment_ranged_augment_scatter_button.Text =
-            (selection.SelectedMode == BattleEquipmentRangedAugmentMode.Scatter
-                ? "[当前] "
-                : "") + $"散射 {scatterDice}/目标";
-        _equipment_ranged_augment_focus_button.Disabled = !available;
-        _equipment_ranged_augment_scatter_button.Disabled = !available;
-        _equipment_ranged_augment_confirm_button.Visible =
-            selection.SelectedMode == BattleEquipmentRangedAugmentMode.Scatter
-            && selection.AnchorUnitId != "";
-        _equipment_ranged_augment_confirm_button.Disabled = !selection.CanConfirmScatter;
-        _equipment_ranged_augment_confirm_button.Text =
-            $"确认散射 ({selection.AdditionalTargetUnitIds.Count}/{additionalTargetLimit})";
-        UpdateSkillHeaderVisibility();
-        _update_hud_layout();
+        return false;
     }
 
     private void UpdateSkillHeaderVisibility()
     {
+        bool showSpellOptions =
+            _castModifierStripPresenter?.ShowSpellOption == true
+            || _castModifierStripPresenter?.ShowPreparedSpellOption == true;
+        bool hasSubtitle = HasValidSkillSubtitleText(skill_subtitle_label?.Text);
+        bool showSubtitle = _show_skill_subtitle && hasSubtitle;
+        if (skill_subtitle_label != null)
+            skill_subtitle_label.Visible = showSubtitle || (showSpellOptions && hasSubtitle);
+        _castModifierStripPresenter?.SyncSpellOptionsVisibility();
         if (skill_header != null)
-            skill_header.Visible =
-                _show_equipment_spell_option || _show_prepared_spell_option || _show_equipment_ranged_augment;
-    }
-
-    private static string FormatDice(DiceExpressionDefinition dice)
-    {
-        if (dice == null || dice.Terms == null || dice.Terms.Count == 0)
-            return "0";
-        var parts = new List<string>();
-        foreach (DiceExpressionTermDefinition term in dice.Terms)
-        {
-            if (term != null && term.DiceCount > 0 && term.DiceSides > 0)
-                parts.Add($"{term.DiceCount}D{term.DiceSides}");
-        }
-        if (dice.FlatBonus > 0)
-            parts.Add($"+{dice.FlatBonus}");
-        return parts.Count == 0 ? "0" : string.Join("", parts);
+            skill_header.Visible = showSubtitle || showSpellOptions;
     }
 
     // Region A — resolve button in the TopBar right cell; regions B/C — the command
@@ -1854,8 +2267,97 @@ public partial class BattleMapPanel : Control
         int safeMax = Mathf.Max(max_value, 1);
         progress_bar.MaxValue = safeMax;
         progress_bar.Value = Mathf.Clamp(current_value, 0, safeMax);
-        _apply_progress_bar_skin(progress_bar, fill_color ?? Colors.White);
+        _apply_cached_progress_bar_skin(progress_bar, fill_color ?? Colors.White);
+        value_label.VerticalAlignment = VerticalAlignment.Center;
         value_label.Text = $"{label_prefix} {current_value}/{safeMax}";
+    }
+
+    private void _apply_cached_progress_bar_skin(ProgressBar progressBar, Color fillColor)
+    {
+        if (progressBar == null)
+            return;
+        progressBar.ShowPercentage = false;
+        _cached_progress_bar_bg_style ??= _build_button_style(
+            BattleUiTheme.PANEL_BG_DEEP(),
+            BattleUiTheme.PANEL_EDGE_SOFT(),
+            3,
+            1
+        );
+        if (!_cached_progress_bar_fill_styles.TryGetValue(fillColor, out StyleBoxFlat fillStyle))
+        {
+            fillStyle = _build_button_style(
+                fillColor.Darkened(0.06f),
+                fillColor.Lightened(0.08f),
+                3,
+                0
+            );
+            _cached_progress_bar_fill_styles[fillColor] = fillStyle;
+        }
+        if (progressBar.GetThemeStylebox("background") != _cached_progress_bar_bg_style)
+            progressBar.AddThemeStyleboxOverride("background", _cached_progress_bar_bg_style);
+        if (progressBar.GetThemeStylebox("fill") != fillStyle)
+            progressBar.AddThemeStyleboxOverride("fill", fillStyle);
+    }
+
+    private Texture2D _resolve_unit_portrait_texture(StringName spriteAssetId)
+    {
+        if (StringNameIsEmpty(spriteAssetId))
+            return null;
+        if (_unit_portrait_texture_cache.TryGetValue(spriteAssetId, out Texture2D cached))
+            return cached;
+        StringName resolvedId = spriteAssetId;
+        if (BattleUnitFacingArt.TryGetFrames(spriteAssetId, out StringName[] frames) && frames.Length > 0)
+            resolvedId = frames[0];
+        Texture2D texture = null;
+        try
+        {
+            texture = EngineAssetAccess.ResolveContentAssetBorrowed<Texture2D>(
+                this,
+                resolvedId,
+                optional: true
+            );
+        }
+        catch (Exception)
+        {
+            texture = null;
+        }
+        _unit_portrait_texture_cache[spriteAssetId] = texture;
+        return texture;
+    }
+
+    private static void _configure_cropped_portrait_texture_rect(
+        TextureRect textureRect,
+        Texture2D texture,
+        bool squareFrame
+    )
+    {
+        textureRect.Texture = texture;
+        Vector2 texSize = texture.GetSize();
+        bool isTallHumanoid = texSize.X > 0.0f && texSize.Y > texSize.X * 1.15f;
+        textureRect.LayoutMode = 1;
+        textureRect.AnchorLeft = 0.0f;
+        textureRect.AnchorRight = 1.0f;
+        textureRect.AnchorTop = 0.0f;
+        textureRect.AnchorBottom = isTallHumanoid ? (squareFrame ? 1.72f : 1.38f) : 1.0f;
+        textureRect.OffsetLeft = 0.0f;
+        textureRect.OffsetTop = 0.0f;
+        textureRect.OffsetRight = 0.0f;
+        textureRect.OffsetBottom = 0.0f;
+    }
+
+    private void _clear_cached_styleboxes()
+    {
+        _cached_progress_bar_bg_style = null;
+        _cached_progress_bar_fill_styles.Clear();
+        _cached_portrait_frame_style = null;
+        _cached_reaction_badge_active_style = null;
+        _cached_reaction_badge_empty_style = null;
+        _cached_chip_styles.Clear();
+        _cached_pip_dot_styles.Clear();
+        _cached_fate_badge_styles.Clear();
+        _cached_timeline_button_styles.Clear();
+        _cached_skill_slot_hover_style = null;
+        _cached_skill_slot_pressed_style = null;
     }
 
     private static void _clear_container(Node container)

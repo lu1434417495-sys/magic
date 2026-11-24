@@ -7,9 +7,21 @@ public partial class BattleUnitState
     internal BattleAmbushUsageState AmbushUsage { get; set; } = new();
 }
 
-internal sealed class BattleAmbushUsageState
+internal sealed class BattleAmbushUsageState : IBattleUnitStateComponent
 {
     private readonly HashSet<StringName> _consumedGroups = new();
+    string IBattleUnitStateComponent.ComponentKey => "ambush_consumed_groups";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.AmbushUsage = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset()
+    {
+        AcceptedActionSerial = 0;
+        _consumedGroups.Clear();
+    }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => CaptureSnapshotTokens();
     internal long AcceptedActionSerial { get; private set; }
     internal bool IsConsumed(StringName group) => _consumedGroups.Contains(group);
     internal bool TryConsume(StringName group) => group != "" && _consumedGroups.Add(group);

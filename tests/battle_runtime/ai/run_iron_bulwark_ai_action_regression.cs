@@ -34,6 +34,7 @@ public partial class run_iron_bulwark_ai_action_regression : LifecycleTestSceneT
         try
         {
             TestAllProductionSkillsGenerateLegalPositiveCandidatesWithoutMutation();
+            TestDetachedDefenseTargetQueryPreservesCommitOwnership();
             TestIllegalAllyTargetIsRemovedByCanonicalPreview();
             TestEmptyAllyAurasAreFilteredAsIneffective();
             TestDefenseThreatProjectionDoesNotInventRelief();
@@ -105,6 +106,69 @@ public partial class run_iron_bulwark_ai_action_regression : LifecycleTestSceneT
             }
 
             EvaluateAndAssertPositive(fixture, plan, entry, skillId);
+        }
+    }
+
+    private void TestDetachedDefenseTargetQueryPreservesCommitOwnership()
+    {
+        using var fixture = new IronBulwarkBattleFixture();
+        BattleUnitState wearer = fixture.Equip(6);
+        BattleUnitState ally = IronBulwarkBattleFixture.Unit(
+            "bulwark_ai_projected_ally", "player", new Vector2I(4, 3));
+        BattleUnitState enemy = IronBulwarkBattleFixture.Unit(
+            "bulwark_ai_projected_enemy", "enemy", new Vector2I(5, 3));
+        ApplyMeleeWeapon(enemy);
+        fixture.Start(new[] { wearer, ally }, new[] { enemy });
+        fixture.Reconcile();
+        using BattleAiRuntimeActionPlan plan = BuildProductionPlan(fixture);
+        BattleAiContext context = BuildContext(fixture, plan);
+        BattleUnitState projectedActor = wearer.DuplicateForPreview();
+        try
+        {
+            BattleAiMutationSnapshot before = BattleAiMutationSnapshot.Capture(context);
+            BattleEquipmentDefenseSource source = BattleEquipmentDefenseRules.ActiveSources(projectedActor)
+                .Single(entry => entry.Profile is EquipmentTemporaryAllyDefenseDefinition defense
+                    && defense.ActivationSkillId == ShieldWall);
+            var profile = (EquipmentTemporaryAllyDefenseDefinition)source.Profile;
+            StringName[] targets = BattleEquipmentDefenseRules.TemporaryDefenseTargets(
+                    fixture.State, fixture.Runtime.GetGridService(), projectedActor, projectedActor, profile)
+                .Select(unit => unit.unit_id).ToArray();
+            _test.True(targets.Length == 1 && targets[0] == ally.unit_id,
+                "A detached equipment-skill scoring actor should retain its nearby ally beneficiary.");
+
+            projectedActor.SetAnchorCoord(new Vector2I(10, 10));
+            _test.Eq(BattleEquipmentDefenseRules.TemporaryDefenseTargets(fixture.State,
+                fixture.Runtime.GetGridService(), projectedActor, projectedActor, profile).Count(), 0,
+                "A read-only target query must use the projected position rather than the live actor position.");
+            projectedActor.SetAnchorCoord(wearer.GetAnchorCoord());
+            projectedActor.unit_id = "bulwark_ai_unowned_projection";
+            _test.Eq(BattleEquipmentDefenseRules.TemporaryDefenseTargets(fixture.State,
+                fixture.Runtime.GetGridService(), projectedActor, projectedActor, profile).Count(), 0,
+                "A target query must still reject a source ID absent from its battle roster.");
+            projectedActor.unit_id = wearer.unit_id;
+
+            foreach (bool isPreview in new[] { false, true })
+            {
+                BattleEquipmentDefenseRuntime.OnGrantedSkill(new BattleEquipmentAbilityGrantedSkillUsedContext
+                {
+                    SourceUnit = projectedActor,
+                    TargetUnit = projectedActor,
+                    BattleState = fixture.State,
+                    BindingId = source.BindingId,
+                    SkillId = ShieldWall,
+                    IsPreview = isPreview,
+                    IsDetachedPreview = isPreview,
+                }, fixture.Runtime.GetGridService());
+                _test.Eq(ally.EquipmentDefenseState.TimedGrants.Count, 0,
+                    "A detached source paired with the live board must not commit a defense grant.");
+            }
+            _test.True(before.MatchesCurrentState(context),
+                "Detached target queries and rejected commits must preserve the entire live battle state.");
+        }
+        finally
+        {
+            BattleTestFixture.DisposeBattleUnit(projectedActor);
+            ClearContext(fixture, context);
         }
     }
 

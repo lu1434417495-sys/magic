@@ -8,8 +8,8 @@ internal sealed partial class BattleRuntimeSkillTurnResolver
 
     internal BattleCommand BuildForcedWeaponConfusionCommand(BattleUnitState unit)
     {
-        BattleRuntimeModule runtime = _runtime;
-        BattleState state = runtime?._state;
+        IBattleSkillTurnRuntimePort runtime = _runtime;
+        BattleState state = runtime?.GetState();
         BattleGridService grid = runtime?.GetGridService();
         BattleMovementQueryService movementQuery =
             runtime?.GetForcedWeaponConfusionMovementQuery();
@@ -136,7 +136,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver
             );
         }
         BattleUnitState source = null;
-        _runtime?._state?.TryGetUnitTyped(status.source_unit_id, out source);
+        _runtime?.GetState()?.TryGetUnitTyped(status.source_unit_id, out source);
         if (rawDamage > 0)
         {
             _runtime?.GetDamageResolver()?.ApplyFrozenStatusSpellDamageToTargetTyped(
@@ -145,7 +145,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver
                 "psychic",
                 false,
                 source,
-                _runtime?._state,
+                _runtime?.GetState(),
                 BattleDamageOriginKind.EquipmentTriggeredSkill
             );
         }

@@ -148,20 +148,18 @@ public partial class run_rabbit_jump_presentation_regression : LifecycleTestScen
     private async Task CheckSecondSkillPage()
     {
         Node layout = Panel.skill_grid.GetParent().GetParent();
-        var pager = layout.GetNode<HBoxContainer>("SkillPageControls");
-        var next = pager.GetNode<Button>("NextSkillPage");
-        var label = pager.GetNode<Label>("SkillPageLabel");
-        _test.True(pager.Visible && Panel.skill_grid.GetChildCount() == 20,
-            "25项正式技能应显示第一页20项和分页控件。");
-        next.EmitSignal(BaseButton.SignalName.Pressed);
-        _test.Eq(label.Text, "技能 2 / 2", "第二页应显示真实页码。");
-        _test.Eq(Panel.skill_grid.GetChildCount(), 5, "第二页应显示末尾5项技能。");
+        _test.True(layout.GetNodeOrNull<HBoxContainer>("SkillPageControls") == null,
+            "统一滚动技能栏不应再创建旧的 20 项分页控件。");
+        _test.Eq(Panel.skill_grid.GetChildCount(), 25,
+            "25项正式技能应全部渲染在统一滚动技能栏中，无需分页。");
         using var hud = new BattleHudAdapter();
         hud.SetupRuntimeContext(Runtime);
         BattleHudSnapshot snapshot = hud.BuildSnapshot(_state, _actor.GetAnchorCoord(), "", "", "",
             Array.Empty<Vector2I>(), 0, Array.Empty<StringName>(), "", "", null);
         BattleHudSkillSlotSnapshot rabbit = snapshot.SkillSlots.Single(slot => slot.SkillId == SkillId.ToString());
-        _test.Eq(rabbit.Index, 24, "兔裔蹬地跃应位于25项场景的第二页末位。");
+        _test.Eq(rabbit.Index, 24, "兔裔蹬地跃应位于25项场景的末位槽位（索引24）。");
+        _test.True(Panel.skill_grid.GetChild<Control>(24) != null,
+            "统一滚动技能栏第25个槽位应可渲染。");
         await Capture("skills_page_2");
     }
 

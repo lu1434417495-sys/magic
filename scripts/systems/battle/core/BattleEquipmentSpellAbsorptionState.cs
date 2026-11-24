@@ -21,8 +21,22 @@ internal sealed record BattleEquipmentSpellAbsorptionEnergy(
     int ExpiresAtTu
 );
 
-internal sealed class BattleEquipmentSpellAbsorptionState
+internal sealed class BattleEquipmentSpellAbsorptionState : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "equipment_spell_absorption_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.EquipmentSpellAbsorptionState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset()
+    {
+        Sources = Array.Empty<BattleEquipmentSpellAbsorptionSource>();
+        Preparation = null;
+        Energy = null;
+    }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     internal IReadOnlyList<BattleEquipmentSpellAbsorptionSource> Sources { get; set; } =
         Array.Empty<BattleEquipmentSpellAbsorptionSource>();
     internal BattleEquipmentSpellAbsorptionPreparation Preparation { get; set; }

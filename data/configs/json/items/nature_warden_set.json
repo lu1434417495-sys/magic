@@ -1,0 +1,325 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "nature_warden_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_nature_warden_head",
+      "display_name": "自然守护者头冠",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 17000,
+      "buy_price": 17000,
+      "sell_price": 8500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "nature_warden_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "trait_ids": [
+        "equipment.nature_warden.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_nature_warden_head"
+        }
+      ],
+      "max_dex_bonus": 3
+    },
+    {
+      "item_id": "armor_nature_warden_body",
+      "display_name": "自然守护者皮甲",
+      "description": "护甲AC+2；生命上限+30。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 30000,
+      "buy_price": 30000,
+      "sell_price": 15000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "nature_warden_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "trait_ids": [
+        "equipment.nature_warden.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "source_type": "equipment",
+          "source_id": "armor_nature_warden_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 30,
+          "source_type": "equipment",
+          "source_id": "armor_nature_warden_body"
+        }
+      ],
+      "max_dex_bonus": 3
+    },
+    {
+      "item_id": "armor_nature_warden_hands",
+      "display_name": "自然守护者手套",
+      "description": "护甲AC+1；自然之触：1 AP，1格友方恢复12%最大生命，每世界日3次。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "nature_warden_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "trait_ids": [
+        "equipment.nature_warden.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_nature_warden_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_nature_warden_feet",
+      "display_name": "自然守护者软靴",
+      "description": "世界唯一套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "nature_warden_set",
+        "world_unique_equipment",
+        "medium_armor"
+      ],
+      "trait_ids": [
+        "equipment.nature_warden.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "acc_nature_warden_cloak",
+      "display_name": "自然守护者自然披风",
+      "description": "世界唯一套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "nature_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.nature_warden.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_nature_warden_necklace",
+      "display_name": "自然守护者生命之种项链",
+      "description": "世界唯一套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "nature_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.nature_warden.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_nature_warden_ring_1",
+      "display_name": "自然守护者荆棘之戒",
+      "description": "攻击+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "nature_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.nature_warden.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_nature_warden_ring_1"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_nature_warden_ring_2",
+      "display_name": "自然守护者根系之戒",
+      "description": "世界唯一套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "nature_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.nature_warden.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_nature_warden_trinket",
+      "display_name": "自然守护者自然图腾",
+      "description": "法力上限+20。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "nature_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.nature_warden.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "acc_nature_warden_trinket"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_nature_warden_badge",
+      "display_name": "自然守护者徽章",
+      "description": "生命上限+20。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "nature_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.nature_warden.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "acc_nature_warden_badge"
+        }
+      ]
+    }
+  ]
+}

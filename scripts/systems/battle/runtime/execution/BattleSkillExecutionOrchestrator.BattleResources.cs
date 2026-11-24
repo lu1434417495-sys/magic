@@ -24,7 +24,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             if (resource == null) return;
             if (entry.SkillDefinition.CombatProfile.GetEffectiveCastingTimeTu(1) > 0)
             { Allowed = false; Reason = "压力动作不支持延迟施放。"; return; }
-            Reason = owner.Runtime._equipment_ability_runtime_service.GetGrantedTargetBlockReason(unit, command, entry);
+            Reason = owner.Runtime.GetEquipmentAbilityRuntimeService().GetGrantedTargetBlockReason(unit, command, entry);
             Allowed = Reason == "" && resource.IsSelectable;
         }
         public void Dispose() => _owner._resourceCommand = _previous;
@@ -38,7 +38,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         var state = RtState();
         var live = BattleEquipmentResourceRules.ResolveAction(state, unit, frozen.Binding, frozen.Action.GrantedActionId);
         if (live == null || !live.IsSelectable || live.Stamp != frozen.Stamp
-            || scope.Command.BattleResourceStamp != null && scope.Command.BattleResourceStamp != live.Stamp) return false;
+            || scope.Command.GetBattleResourceStamp() is { } commandStamp && commandStamp != live.Stamp) return false;
         var target = state.GetUnit(scope.Command.target_unit_id);
         if (BattleEquipmentResourceRules.TargetBlock(state, Runtime.GetGridService(), unit, target, live) != "") return false;
         if (!EquipmentAbilityUsageRuntime.TryCommitUsage(unit, scope.Entry, Runtime.GetBattleWorldStep(), state)) return false;

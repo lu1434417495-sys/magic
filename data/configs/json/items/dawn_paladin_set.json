@@ -8,8 +8,6 @@
       "item_id": "armor_dawn_paladin_helm",
       "display_name": "晨光圣骑士头盔",
       "description": "晨曦之手·最后的黎明传奇头盔。护甲AC+2，意志豁免+1；对恶魔与亡灵攻击检定+1，黎明时提升为+2。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 18000,
       "buy_price": 18000,
       "sell_price": 9000,
@@ -17,27 +15,18 @@
       "max_stack": 1,
       "item_category": "equipment",
       "tags": ["armor", "head", "metal", "heavy_armor", "dawn_paladin_set", "world_unique_equipment"],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": ["equipment.dawn_paladin.helm"],
-      "trait_roll_groups": [],
       "equipment_slot_ids": ["head"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":2,"value_per_rank":0,"source_type":"equipment","source_id":"armor_dawn_paladin_helm"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":2,"source_type":"equipment","source_id":"armor_dawn_paladin_helm"}
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 1
     },
     {
       "item_id": "armor_dawn_paladin_body",
       "display_name": "晨光圣骑士胸甲",
       "description": "晨曦之手·最后的黎明传奇胸甲。护甲AC+6，最大生命值+30，受到的光耀伤害减半。自身生命值从至少25%跌至25%以下时，可为自身及2格内至多3名存活友方各授予25至80点临时生命，持续180 TU，每世界日一次。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 32000,
       "buy_price": 32000,
       "sell_price": 16000,
@@ -45,28 +34,19 @@
       "max_stack": 1,
       "item_category": "equipment",
       "tags": ["armor", "body", "metal", "heavy_armor", "dawn_paladin_set", "world_unique_equipment"],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": ["equipment.dawn_paladin.body"],
-      "trait_roll_groups": [],
       "equipment_slot_ids": ["body"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":6,"value_per_rank":0,"source_type":"equipment","source_id":"armor_dawn_paladin_body"},
-        {"attribute_id":"hp_max","mode":"flat","value":30,"value_per_rank":0,"source_type":"equipment","source_id":"armor_dawn_paladin_body"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":6,"source_type":"equipment","source_id":"armor_dawn_paladin_body"},
+        {"attribute_id":"hp_max","mode":"flat","value":30,"source_type":"equipment","source_id":"armor_dawn_paladin_body"}
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 1
     },
     {
       "item_id": "armor_dawn_paladin_hands",
       "display_name": "晨光圣骑士护手",
       "description": "晨曦之手·最后的黎明传奇护手。护甲AC+1，攻击检定+1；合格近战主伤害段附加1D6光耀伤害。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 14000,
       "buy_price": 14000,
       "sell_price": 7000,
@@ -74,28 +54,18 @@
       "max_stack": 1,
       "item_category": "equipment",
       "tags": ["armor", "hands", "metal", "heavy_armor", "dawn_paladin_set", "world_unique_equipment"],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": ["equipment.dawn_paladin.hands"],
-      "trait_roll_groups": [],
       "equipment_slot_ids": ["hands"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_dawn_paladin_hands"},
-        {"attribute_id":"attack_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_dawn_paladin_hands"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_dawn_paladin_hands"},
+        {"attribute_id":"attack_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_dawn_paladin_hands"}
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "armor_dawn_paladin_feet",
       "display_name": "晨光圣骑士胫甲",
       "description": "晨曦之手·最后的黎明传奇胫甲。护甲AC+1，移动点上限+1格；冲锋距离+2格，冲锋后首次近战攻击的首个合格主伤害段附加2D6光耀伤害。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 14000,
       "buy_price": 14000,
       "sell_price": 7000,
@@ -103,28 +73,18 @@
       "max_stack": 1,
       "item_category": "equipment",
       "tags": ["armor", "feet", "metal", "heavy_armor", "dawn_paladin_set", "world_unique_equipment"],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": ["equipment.dawn_paladin.feet"],
-      "trait_roll_groups": [],
       "equipment_slot_ids": ["feet"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_dawn_paladin_feet"},
-        {"attribute_id":"move_point_capacity_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_dawn_paladin_feet"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_dawn_paladin_feet"},
+        {"attribute_id":"move_point_capacity_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_dawn_paladin_feet"}
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "acc_dawn_paladin_cloak_1",
       "display_name": "晨光圣骑士斗篷",
       "description": "晨曦之手·最后的黎明传奇斗篷。偏斜AC+1，受到的光耀与负能量伤害分别减半。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 12000,
       "buy_price": 12000,
       "sell_price": 6000,
@@ -132,27 +92,17 @@
       "max_stack": 1,
       "item_category": "equipment",
       "tags": ["accessory", "cloak", "dawn_paladin_set", "world_unique_equipment"],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": ["equipment.dawn_paladin.cloak"],
-      "trait_roll_groups": [],
       "equipment_slot_ids": ["cloak"],
       "attribute_modifiers": [
-        {"attribute_id":"deflection_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"acc_dawn_paladin_cloak_1"}
+        {"attribute_id":"deflection_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"acc_dawn_paladin_cloak_1"}
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_dawn_paladin_necklace_1",
       "display_name": "晨光圣骑士项链",
       "description": "晨曦之手·最后的黎明传奇项链。意志+2，最大MP+150。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 10000,
       "buy_price": 10000,
       "sell_price": 5000,
@@ -160,28 +110,18 @@
       "max_stack": 1,
       "item_category": "equipment",
       "tags": ["accessory", "necklace", "dawn_paladin_set", "world_unique_equipment"],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": ["equipment.dawn_paladin.necklace"],
-      "trait_roll_groups": [],
       "equipment_slot_ids": ["necklace"],
       "attribute_modifiers": [
-        {"attribute_id":"willpower","mode":"flat","value":2,"value_per_rank":0,"source_type":"equipment","source_id":"acc_dawn_paladin_necklace_1"},
-        {"attribute_id":"mp_max","mode":"flat","value":150,"value_per_rank":0,"source_type":"equipment","source_id":"acc_dawn_paladin_necklace_1"}
+        {"attribute_id":"willpower","mode":"flat","value":2,"source_type":"equipment","source_id":"acc_dawn_paladin_necklace_1"},
+        {"attribute_id":"mp_max","mode":"flat","value":150,"source_type":"equipment","source_id":"acc_dawn_paladin_necklace_1"}
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_dawn_paladin_ring_1_1",
       "display_name": "晨光圣骑士戒指·黎明之誓",
       "description": "晨曦之手·最后的黎明传奇戒指。攻击检定+1，最大MP+100；对恶魔与亡灵的合格主伤害段附加2D6光耀伤害。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 8000,
       "buy_price": 8000,
       "sell_price": 4000,
@@ -189,28 +129,18 @@
       "max_stack": 1,
       "item_category": "equipment",
       "tags": ["accessory", "ring_1", "dawn_paladin_set", "world_unique_equipment"],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": ["equipment.dawn_paladin.ring_1"],
-      "trait_roll_groups": [],
       "equipment_slot_ids": ["ring_1"],
       "attribute_modifiers": [
-        {"attribute_id":"attack_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"acc_dawn_paladin_ring_1_1"},
-        {"attribute_id":"mp_max","mode":"flat","value":100,"value_per_rank":0,"source_type":"equipment","source_id":"acc_dawn_paladin_ring_1_1"}
+        {"attribute_id":"attack_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"acc_dawn_paladin_ring_1_1"},
+        {"attribute_id":"mp_max","mode":"flat","value":100,"source_type":"equipment","source_id":"acc_dawn_paladin_ring_1_1"}
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_dawn_paladin_ring_2_1",
       "display_name": "晨光圣骑士戒指·守护之护",
       "description": "晨曦之手·最后的黎明传奇戒指。意志与体质豁免+1，最大MP+100；每场战斗首次真实豁免失败后自动重掷一次，沿用原优势、劣势与修正，并采用新结果。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 8000,
       "buy_price": 8000,
       "sell_price": 4000,
@@ -218,27 +148,17 @@
       "max_stack": 1,
       "item_category": "equipment",
       "tags": ["accessory", "ring_2", "dawn_paladin_set", "world_unique_equipment"],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": ["equipment.dawn_paladin.ring_2"],
-      "trait_roll_groups": [],
       "equipment_slot_ids": ["ring_2"],
       "attribute_modifiers": [
-        {"attribute_id":"mp_max","mode":"flat","value":100,"value_per_rank":0,"source_type":"equipment","source_id":"acc_dawn_paladin_ring_2_1"}
+        {"attribute_id":"mp_max","mode":"flat","value":100,"source_type":"equipment","source_id":"acc_dawn_paladin_ring_2_1"}
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_dawn_paladin_trinket_1",
       "display_name": "晨光圣骑士晨曦圣徽",
       "description": "晨曦之手·最后的黎明传奇圣徽。说服与宗教检定+3；黎明时3格内友方攻击与全部豁免+1。每日一次，威压6格内至多4个恶魔或亡灵，造成3D8光耀伤害并可能使其恐惧。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 9000,
       "buy_price": 9000,
       "sell_price": 4500,
@@ -246,25 +166,14 @@
       "max_stack": 1,
       "item_category": "equipment",
       "tags": ["accessory", "special_trinket", "dawn_paladin_set", "world_unique_equipment"],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": ["equipment.dawn_paladin.trinket"],
-      "trait_roll_groups": [],
       "equipment_slot_ids": ["special_trinket"],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_dawn_paladin_badge_1",
       "display_name": "晨光圣骑士徽章",
       "description": "晨曦之手·最后的黎明传奇徽章。最大生命值+20，威吓与说服检定+3，免疫恐惧。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 7000,
       "buy_price": 7000,
       "sell_price": 3500,
@@ -272,20 +181,12 @@
       "max_stack": 1,
       "item_category": "equipment",
       "tags": ["accessory", "badge", "dawn_paladin_set", "world_unique_equipment"],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": ["equipment.dawn_paladin.badge"],
-      "trait_roll_groups": [],
       "equipment_slot_ids": ["badge"],
       "attribute_modifiers": [
-        {"attribute_id":"hp_max","mode":"flat","value":20,"value_per_rank":0,"source_type":"equipment","source_id":"acc_dawn_paladin_badge_1"}
+        {"attribute_id":"hp_max","mode":"flat","value":20,"source_type":"equipment","source_id":"acc_dawn_paladin_badge_1"}
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     }
   ]
 }

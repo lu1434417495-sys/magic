@@ -11,15 +11,15 @@ internal partial class BattleMovementService
 
     private static readonly StringName TraceMovePathSemanticCost = "move_path:semantic_cost";
 
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleMovementRuntimePort> _runtimeRef;
 
-    private BattleRuntimeModule _runtime
+    private IBattleMovementRuntimePort _runtime
     {
         get => ResolveWeakRef(_runtimeRef);
-        set => _runtimeRef = value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+        set => _runtimeRef = value != null ? new WeakReference<IBattleMovementRuntimePort>(value) : null;
     }
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleMovementRuntimePort runtime)
     {
         _runtime = runtime;
     }
@@ -38,7 +38,7 @@ internal partial class BattleMovementService
 
     private void RecordActionIssued(BattleUnitState unit_state, StringName command_type, int ap_cost = 0)
     {
-        _runtime?._record_action_issued(unit_state, command_type, ap_cost);
+        _runtime?.RecordActionIssued(unit_state, command_type, ap_cost);
     }
 
     private void AppendChangedCoords(BattleEventBatch batch, IEnumerable<Vector2I> coords)
@@ -74,7 +74,7 @@ internal partial class BattleMovementService
 
     internal bool IsMovementBlocked(BattleUnitState unit_state)
     {
-        return _runtime != null && _runtime._is_movement_blocked(unit_state);
+        return _runtime != null && _runtime.IsMovementBlocked(unit_state);
     }
 
     internal bool IsMovementBlocked(BattleUnitReadView unitView)
@@ -285,7 +285,7 @@ internal partial class BattleMovementService
             );
             return true;
         }
-        _runtime?._equipment_ability_runtime_service?.ResolveUnitEnterRadius(
+        _runtime?.ResolveEquipmentUnitEnterRadius(
             sourceUnit,
             previousAnchor,
             batch
@@ -298,7 +298,7 @@ internal partial class BattleMovementService
             );
             return true;
         }
-        _runtime?._equipment_ability_runtime_service?.ApplyMovementTrails(
+        _runtime?.ApplyEquipmentMovementTrails(
             sourceUnit,
             plan.AnchorPath,
             skillDefinition?.SkillId ?? new StringName(""),
@@ -395,7 +395,7 @@ internal partial class BattleMovementService
 
     private bool HasStatus(BattleUnitState unit_state, StringName status_id)
     {
-        return _runtime != null && _runtime._has_status(unit_state, status_id);
+        return _runtime != null && _runtime.HasStatus(unit_state, status_id);
     }
 
     internal IReadOnlyList<Vector2I> GetUnitReachableMoveCoords(BattleUnitState unit_state)
@@ -908,7 +908,7 @@ internal partial class BattleMovementService
         {
             return normalMovePoints;
         }
-        return unit_state.CanUseLockedMovePointsThisTurnTyped() ? normalMovePoints : 0;
+        return unit_state.CanUseLockedMovePointsThisTurnTyped() || BattleEquipmentMovementAttackRules.AllowsLockedMovement(unit_state) ? normalMovePoints : 0;
     }
 
     internal int GetAvailableMovePoints(BattleUnitReadView unitView)
@@ -928,7 +928,7 @@ internal partial class BattleMovementService
         {
             return normalMovePoints;
         }
-        return unitView.CanUseLockedMovePointsThisTurn ? normalMovePoints : 0;
+        return unitView.CanUseLockedMovePointsThisTurn || unitView.HasMovementAttackLockedMovePermission ? normalMovePoints : 0;
     }
 
     internal bool IsNormalMovementLocked(BattleUnitState unit_state)
@@ -1016,7 +1016,7 @@ internal partial class BattleMovementService
             if (executionResult.ExecutedPath.Count > 0)
                 _runtime?.OnEquipmentOrdinaryMoveEnded(active_unit, previousAnchor,
                     executionResult.ExecutedPath[executionResult.ExecutedPath.Count - 1], equipmentMoveUnlocked, equipmentMoveSources);
-            _runtime?._equipment_ability_runtime_service?.ApplyMovementTrails(
+            _runtime?.ApplyEquipmentMovementTrails(
                 active_unit,
                 executionResult.ExecutedPath,
                 new StringName(""),
@@ -1201,13 +1201,16 @@ internal partial class BattleMovementService
             // PositionCommitted observers see a spent opportunity on the first actual
             // step. A failed placement publishes no position callback and restores it.
             if (pendingBonusStep != null) state.BonusStep = null;
+            if (captureVoluntaryPayments) active_unit.MovementAttackState.ExpectOrdinaryStep(active_unit.GetAnchorCoord(), nextCoord);
             if (!unitTransit.Move(nextCoord, mustLand: pathIndex == path.Count - 1))
             {
+                active_unit.MovementAttackState.CancelExpectedStep();
                 if (pendingBonusStep != null) state.BonusStep = pendingBonusStep;
                 AppendLog(batch, $"{active_unit.display_name} 的移动路径第 {pathIndex} 步执行失败。");
                 return result;
             }
-            _runtime?.Concealment.OnPositionChanged(active_unit, true);
+            active_unit.MovementAttackState.CancelExpectedStep();
+            _runtime?.GetConcealmentService()?.OnPositionChanged(active_unit, true);
             result.VerifiedMoveCost += stepCost;
             if (captureVoluntaryPayments) result.VerifiedStepPayments.Add(payment);
             result.Executed = true;
@@ -1234,7 +1237,7 @@ internal partial class BattleMovementService
                 );
                 return result;
             }
-            _runtime?._equipment_ability_runtime_service?.ResolveUnitEnterRadius(
+            _runtime?.ResolveEquipmentUnitEnterRadius(
                 active_unit,
                 executedPath.Count >= 2
                     ? executedPath[executedPath.Count - 2]
@@ -1281,10 +1284,10 @@ internal partial class BattleMovementService
 
     private readonly record struct ReachableFrontierEntry(Vector2I Coord, int SpentCost);
 
-    private BattleState State => _runtime?._state;
-    private BattleGridService GridService => _runtime?._grid_service;
-    private BattleTerrainEffectSystem TerrainEffectSystem => _runtime?._terrain_effect_system;
-    private BattleLayeredBarrierService LayeredBarrierService => _runtime?._layered_barrier_service;
+    private BattleState State => _runtime?.GetState();
+    private BattleGridService GridService => _runtime?.GetGridService();
+    private BattleTerrainEffectSystem TerrainEffectSystem => _runtime?.GetTerrainEffectSystem();
+    private BattleLayeredBarrierService LayeredBarrierService => _runtime?.GetLayeredBarrierService();
 
     private BattleCellState GetCell(Vector2I coord)
     {
@@ -1394,9 +1397,9 @@ internal partial class BattleMovementService
         AiTraceRecorder.Exit(name);
     }
 
-    private static BattleRuntimeModule ResolveWeakRef(WeakReference<BattleRuntimeModule> weakRef)
+    private static IBattleMovementRuntimePort ResolveWeakRef(WeakReference<IBattleMovementRuntimePort> weakRef)
     {
-        if (weakRef == null || !weakRef.TryGetTarget(out BattleRuntimeModule target))
+        if (weakRef == null || !weakRef.TryGetTarget(out IBattleMovementRuntimePort target))
         {
             return null;
         }

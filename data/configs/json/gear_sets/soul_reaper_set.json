@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "soul_reaper_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "soul_reaper_set",
+      "display_name": "灵魂收割者",
+      "description": "十件世界唯一传奇套装；平衡实现见当前设计文档。",
+      "member_item_ids": [
+        "armor_soul_reaper_head",
+        "armor_soul_reaper_body",
+        "armor_soul_reaper_hands",
+        "armor_soul_reaper_feet",
+        "acc_soul_reaper_cloak",
+        "acc_soul_reaper_necklace",
+        "acc_soul_reaper_ring_1",
+        "acc_soul_reaper_ring_2",
+        "acc_soul_reaper_trinket",
+        "acc_soul_reaper_badge"
+      ],
+      "usage_anchor_item_id": "acc_soul_reaper_badge",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "soul_reaper_2",
+          "required_piece_count": 2,
+          "display_name": "魂骨护佑",
+          "description": "负能伤害减半。",
+          "granted_trait_ids": [
+            "gear_set.soul_reaper.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "soul_reaper_4",
+          "required_piece_count": 4,
+          "display_name": "灵魂收割",
+          "description": "本人有效击杀恢复2D6 HP，120 TU冷却；构装、元素、软泥无效。",
+          "granted_trait_ids": [
+            "gear_set.soul_reaper.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "soul_reaper_7",
+          "required_piece_count": 7,
+          "display_name": "亡魂咒印",
+          "description": "含负能伤害的普通非装备法术动态豁免DC+1。",
+          "granted_trait_ids": [
+            "gear_set.soul_reaper.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "soul_reaper_10",
+          "required_piece_count": 10,
+          "display_name": "灵魂释放",
+          "description": "2 AP每日一次，4格内半径1敌人3D6负能；智力动态DC体质豁免，成功减半。",
+          "granted_trait_ids": [
+            "gear_set.soul_reaper.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_soul_reaper_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

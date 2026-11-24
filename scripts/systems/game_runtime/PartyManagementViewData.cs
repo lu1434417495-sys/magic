@@ -7,12 +7,12 @@ using GDictionary = Godot.Collections.Dictionary;
 // Capture-time queries only. The window never retains a runtime or query provider.
 internal interface IPartyManagementViewQuery
 {
-    int GetPromotionOfferCount(StringName memberId);
-    AttributeSnapshot GetMemberAttributeSnapshotForEquipmentView(StringName memberId, EquipmentState equipmentView);
-    BattleEffectiveTraitProjection BuildEffectiveTraitProjectionForEquipmentView(StringName memberId, EquipmentState equipmentView);
-    GearSetEvaluationSnapshot EvaluateGearSets(StringName memberId, EquipmentState equipmentStateOverride = null);
-    GDictionary GetIdentitySummaryForMember(StringName memberId);
-    PracticeTrackSnapshot GetPracticeSnapshot(StringName memberId, PracticeGrowthResource resource);
+    PartyManagementMemberView CaptureMemberView(
+        StringName memberId,
+        PartyMemberState detachedMember,
+        int worldStep = 0,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings = null
+    );
 }
 
 internal sealed record PartyManagementMemberView(
@@ -23,8 +23,13 @@ internal sealed record PartyManagementMemberView(
     GDictionary IdentitySummary,
     int PromotionOfferCount,
     PracticeTrackSnapshot MpPractice = null,
-    PracticeTrackSnapshot AuraPractice = null
-);
+    PracticeTrackSnapshot AuraPractice = null,
+    IReadOnlyList<GearSetGrantedActionSummary> GearSetGrantedActions = null
+)
+{
+    public IReadOnlyList<GearSetGrantedActionSummary> GearSetGrantedActions { get; init; } =
+        GearSetGrantedActions ?? Array.Empty<GearSetGrantedActionSummary>();
+}
 
 // Contains detached member facts and derived display values, never the party's save graph.
 internal sealed record PartyManagementViewData(
@@ -37,11 +42,17 @@ internal sealed record PartyManagementViewData(
 
 internal static class PartyManagementViewBuilder
 {
-    internal static PartyManagementViewData Capture(PartyState party, IPartyManagementViewQuery query = null)
+    internal static PartyManagementViewData Capture(
+        PartyState party,
+        IPartyManagementViewQuery query = null,
+        int worldStep = 0,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings = null
+    )
     {
         if (party == null)
             return null;
 
+        int normalizedWorldStep = worldStep >= 0 ? worldStep : 0;
         var members = new Dictionary<StringName, PartyManagementMemberView>();
         foreach (StringName key in party.member_states.Keys)
         {
@@ -49,16 +60,18 @@ internal static class PartyManagementViewBuilder
             PartyMemberState member = party.GetMemberState(memberId)?.DuplicateState();
             if (memberId == "" || member == null)
                 continue;
-            members[memberId] = new PartyManagementMemberView(
+            members[memberId] = query?.CaptureMemberView(
+                memberId,
                 member,
-                query?.GetMemberAttributeSnapshotForEquipmentView(memberId, member.equipment_state),
-                query?.BuildEffectiveTraitProjectionForEquipmentView(memberId, member.equipment_state)
-                    .GetInstancesReadView() ?? Array.Empty<BattleEffectiveTraitInstanceReadView>(),
-                query?.EvaluateGearSets(memberId, member.equipment_state),
-                query?.GetIdentitySummaryForMember(memberId)?.Duplicate(true) ?? new GDictionary(),
-                query?.GetPromotionOfferCount(memberId) ?? 0,
-                query?.GetPracticeSnapshot(memberId, PracticeGrowthResource.Mp),
-                query?.GetPracticeSnapshot(memberId, PracticeGrowthResource.Aura)
+                normalizedWorldStep,
+                equipmentAbilityBindings
+            ) ?? new PartyManagementMemberView(
+                member,
+                null,
+                Array.Empty<BattleEffectiveTraitInstanceReadView>(),
+                null,
+                new GDictionary(),
+                0
             );
         }
         return new PartyManagementViewData(

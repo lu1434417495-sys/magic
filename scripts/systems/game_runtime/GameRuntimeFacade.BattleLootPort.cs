@@ -4,7 +4,6 @@ using Godot;
 
 public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
 {
-    private const int UniqueEquipmentRandomDropChancePercent = 5;
     private Func<int, int, int> _uniqueEquipmentDropRollRangeForTesting;
     // 战后掉落先铸造进无容量上限的暂存仓库，再整理为待领取批次交给结算窗口；不直接写共享仓库。
     private PartyWarehouseService _battle_loot_staging_service;
@@ -187,7 +186,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
         EquipmentInstanceState equipmentInstance
     )
     {
-        if (!IsRegisteredUniqueEquipmentMember(equipmentInstance?.item_id ?? new StringName("")))
+        if (!IsWorldUniqueEquipmentItem(equipmentInstance?.item_id ?? new StringName("")))
             return false;
         WorldUniqueEquipmentPoolState pool =
             _world_map_data_context?.RootRuntimeData?.UniqueEquipmentPool;
@@ -195,7 +194,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
     }
 
     bool IGameRuntimeBattleLootCommitPort.IsUniqueWorldEquipmentItem(StringName itemId) =>
-        IsRegisteredUniqueEquipmentMember(itemId);
+        IsWorldUniqueEquipmentItem(itemId);
 
     private WorldUniqueEquipmentDropTakeKind TryTakeUniqueEquipmentForRandomDrop(
         StringName requestedItemId,
@@ -205,66 +204,85 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeBattleLootCommitPort
         instance = null;
         WorldUniqueEquipmentPoolState pool =
             _world_map_data_context?.RootRuntimeData?.UniqueEquipmentPool;
-        if (IsRegisteredUniqueEquipmentMember(requestedItemId))
+        if (IsWorldUniqueEquipmentItem(requestedItemId))
         {
-            return CanAcquireRegisteredUniqueEquipment(requestedItemId)
+            return CanAcquireWorldUniqueEquipment(requestedItemId)
                 && pool != null
                 && pool.TryTakeReserveByItem(requestedItemId, out instance)
                 ? WorldUniqueEquipmentDropTakeKind.Taken
                 : WorldUniqueEquipmentDropTakeKind.UniqueUnavailable;
         }
+        IReadOnlyDictionary<StringName, QuestDefinition> questDefs =
+            _content_catalog?.GetQuestDefsTyped();
+        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates =
+            _content_catalog?.GetEnemyTemplateDefinitions();
+        int dropChancePercent =
+            WorldUniqueEquipmentAcquisitionRules.ResolveBattleRandomDropChancePercent(
+                _party_state,
+                questDefs,
+                enemyTemplates
+            );
         if (
             pool == null
-            || RollUniqueEquipmentDropRange(1, 100)
-                > UniqueEquipmentRandomDropChancePercent
+            || dropChancePercent <= 0
+            || RollUniqueEquipmentDropRange(1, 100) > dropChancePercent
         )
         {
             return WorldUniqueEquipmentDropTakeKind.NotSelected;
         }
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSets =
+            _content_catalog?.GetGearSetDefinitionsTyped();
+        IReadOnlyDictionary<StringName, int> ownedCounts =
+            WorldUniqueEquipmentAcquisitionRules.ComputeOwnedSetPieceCounts(
+                _party_state,
+                gearSets
+            );
         return pool.TryTakeRandomReserve(
             RollUniqueEquipmentDropRange,
-            candidate => CanAcquireRegisteredUniqueEquipment(candidate.item_id),
+            candidate => CanAcquireWorldUniqueEquipment(candidate.item_id, randomSelection: true),
+            candidate =>
+                WorldUniqueEquipmentAcquisitionRules.ComputeSelectionWeight(
+                    candidate.item_id,
+                    gearSets,
+                    ownedCounts
+                ),
             out instance
         )
             ? WorldUniqueEquipmentDropTakeKind.Taken
             : WorldUniqueEquipmentDropTakeKind.NotSelected;
     }
 
-    private bool CanAcquireRegisteredUniqueEquipment(StringName itemId)
+    private bool CanAcquireWorldUniqueEquipment(StringName itemId, bool randomSelection = false)
     {
         IReadOnlyDictionary<StringName, GearSetDefinition> gearSets =
             _content_catalog?.GetGearSetDefinitionsTyped();
-        return WorldUniqueEquipmentAcquisitionRules.Evaluate(
-            itemId,
-            _party_state,
-            gearSets,
-            GameSession.GetRegisteredWorldUniqueEquipmentSetIds()
-        ).Satisfied;
+        IReadOnlyDictionary<StringName, QuestDefinition> questDefs =
+            _content_catalog?.GetQuestDefsTyped();
+        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates =
+            _content_catalog?.GetEnemyTemplateDefinitions();
+        return (
+                !randomSelection
+                || WorldUniqueEquipmentAcquisitionRules.AllowsRandomAcquisition(itemId, gearSets)
+            )
+            && WorldUniqueEquipmentAcquisitionRules.Evaluate(
+                itemId,
+                _party_state,
+                gearSets,
+                questDefs,
+                enemyTemplates
+            ).Satisfied;
     }
 
-    private bool IsRegisteredUniqueEquipmentMember(StringName itemId)
+    private bool IsWorldUniqueEquipmentItem(StringName itemId)
     {
-        IReadOnlyDictionary<StringName, GearSetDefinition> gearSets =
-            _content_catalog?.GetGearSetDefinitionsTyped();
-        if (gearSets == null)
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions =
+            _content_catalog?.GetItemDefsTyped();
+        if (itemDefinitions == null)
             return false;
         StringName normalizedItemId = ProgressionDataUtils.to_string_name(itemId);
-        if (
-            !_content_catalog.GetItemDefsTyped().TryGetValue(normalizedItemId, out ItemDefinition itemDefinition)
-            || !WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(itemDefinition)
-        )
-            return false;
-        foreach (StringName setId in GameSession.GetRegisteredWorldUniqueEquipmentSetIds())
-        {
-            if (!gearSets.TryGetValue(setId, out GearSetDefinition gearSet) || gearSet == null)
-                continue;
-            foreach (StringName memberItemId in gearSet.MemberItemIds)
-            {
-                if (memberItemId == normalizedItemId)
-                    return true;
-            }
-        }
-        return false;
+        return normalizedItemId != ""
+            && itemDefinitions.TryGetValue(normalizedItemId, out ItemDefinition itemDefinition)
+            && WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(itemDefinition);
     }
 
     private int RollUniqueEquipmentDropRange(int minInclusive, int maxInclusive) =>

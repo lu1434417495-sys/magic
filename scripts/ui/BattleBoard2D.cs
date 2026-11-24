@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -21,11 +22,23 @@ public partial class BattleBoard2D : Node2D
     private const float MAX_CAMERA_ZOOM = 4.0f;
     private const float CAMERA_ZOOM_STEP = 0.2f;
     private const float KEYBOARD_CAMERA_PAN_STEP = 96.0f;
+    private const float PAN_STEP_VIEWPORT_RATIO = 0.08f;
+    private const float PAN_STEP_MIN_PX = 64.0f;
+    private const float PAN_STEP_MAX_PX = 240.0f;
+    private const float DEFAULT_FALLBACK_VIEWPORT_WIDTH = 1280.0f;
+    private const float DEFAULT_FALLBACK_VIEWPORT_HEIGHT = 720.0f;
+    private const float DRAG_PAN_THRESHOLD_PX = 6.0f;
+    private const float CAMERA_SMOOTH_SPEED = 10.0f;
+    private const float CAMERA_SMOOTH_SNAP_EPSILON = 0.5f;
     private static readonly Vector2 FOCUS_VIEWPORT_RATIO = new(0.5f, 0.44f);
+
+    internal event Action CameraPositionChanged;
 
     private const int MOUSE_BUTTON_LEFT_VALUE = 1;
     private const int MOUSE_BUTTON_RIGHT_VALUE = 2;
-    private const int MOUSE_BUTTON_MASK_MIDDLE_VALUE = 4;
+    private const int MOUSE_BUTTON_MASK_LEFT_VALUE = (int)MouseButtonMask.Left;
+    private const int MOUSE_BUTTON_MASK_RIGHT_VALUE = (int)MouseButtonMask.Right;
+    private const int MOUSE_BUTTON_MASK_MIDDLE_VALUE = (int)MouseButtonMask.Middle;
 
     public TileMapLayer input_layer;
     public List<TileMapLayer> top_layers = new();
@@ -51,6 +64,11 @@ public partial class BattleBoard2D : Node2D
     public List<Vector2I> _pending_valid_target_coords = new();
     public List<Vector2I> _pending_effect_preview_coords = new();
     public List<StringName> _pending_coordinated_preview_actor_unit_ids = new();
+    public Vector2I _pending_hover_tile_coord = new(-1, -1);
+    public List<Vector2I> _pending_movement_path_coords = new();
+    public int _pending_movement_path_cost = -1;
+    public int _pending_movement_path_remaining = -1;
+    public List<Vector2I> _pending_threat_range_coords = new();
     public StringName _pending_target_selection_mode = "single_unit";
     public int _pending_target_min_count = 1;
     public int _pending_target_max_count = 1;
@@ -65,7 +83,15 @@ public partial class BattleBoard2D : Node2D
     public bool _has_manual_zoom_override;
     public bool _is_panning;
     public Vector2 _last_pan_viewport_position = Vector2.Zero;
+    private MouseButton _active_pan_button = MouseButton.None;
+    private MouseButton _pending_drag_button = MouseButton.None;
+    private Vector2 _pending_drag_origin = Vector2.Zero;
+    private bool _pending_drag_started_while_busy;
     public Vector2I _hovered_coord = new(-1, -1);
+    private bool _has_camera_pan_target;
+    private Vector2 _camera_pan_target_position = Vector2.Zero;
+
+    public bool IsCameraSmoothing => _has_camera_pan_target;
 
     public override void _Ready()
     {
@@ -86,8 +112,18 @@ public partial class BattleBoard2D : Node2D
         _apply_pending_configuration();
     }
 
+    public override void _Process(double delta)
+    {
+        if (StepCameraSmoothing(delta))
+            CameraPositionChanged?.Invoke();
+    }
+
     public override void _ExitTree()
     {
+        CancelCameraSmoothing();
+        EndViewportPan();
+        ClearPendingDrag();
+        CameraPositionChanged = null;
         _controller?.Dispose();
         _controller = null;
         _pending_snapshot = null;
@@ -96,6 +132,11 @@ public partial class BattleBoard2D : Node2D
         _pending_effect_preview_coords.Clear();
         _pending_coordinated_preview_actor_unit_ids.Clear();
         _pending_target_hit_badges.Clear();
+        _pending_hover_tile_coord = new Vector2I(-1, -1);
+        _pending_movement_path_coords.Clear();
+        _pending_movement_path_cost = -1;
+        _pending_movement_path_remaining = -1;
+        _pending_threat_range_coords.Clear();
         input_layer = null;
         top_layers.Clear();
         edge_drop_east_layers.Clear();
@@ -125,6 +166,14 @@ public partial class BattleBoard2D : Node2D
     )
     {
         bool changedBattle = _pending_snapshot?.BattleId != snapshot?.BattleId;
+        if (changedBattle)
+        {
+            _pending_hover_tile_coord = new Vector2I(-1, -1);
+            _pending_movement_path_coords.Clear();
+            _pending_movement_path_cost = -1;
+            _pending_movement_path_remaining = -1;
+            _pending_threat_range_coords.Clear();
+        }
         _pending_snapshot = snapshot;
         _set_render_profile_for_snapshot(snapshot);
         _pending_selected_coord = selected_coord;
@@ -138,11 +187,10 @@ public partial class BattleBoard2D : Node2D
         _pending_target_min_count = Mathf.Max(min_target_count, 1);
         _pending_target_max_count = Mathf.Max(max_target_count, _pending_target_min_count);
         _pending_target_hit_badges = CloneHitBadges(target_hit_badges);
-        _apply_pending_configuration();
         // A completed action rebuilds the same board to include reactions. Preserve
         // its current framing unless the focus changed; terrain height changes
         // retain the focus's screen position, and a new battle still recenters.
-        _fit_to_viewport(changedBattle);
+        _apply_pending_configuration(changedBattle);
     }
 
     public void UpdateSelection(
@@ -177,6 +225,51 @@ public partial class BattleBoard2D : Node2D
         _apply_pending_marker_update();
     }
 
+    public void SetHoverTileCoord(Vector2I coord)
+    {
+        _pending_hover_tile_coord = coord;
+        if (_is_bound && _controller != null)
+            _controller.SetHoverTileCoord(_pending_hover_tile_coord);
+    }
+
+    public void SetMovementPathPreview(
+        IReadOnlyList<Vector2I> pathCoords,
+        int moveCost,
+        int remainingMovePoints
+    )
+    {
+        _pending_movement_path_coords = CloneCoords(pathCoords);
+        bool valid = _pending_movement_path_coords.Count >= 2 && moveCost >= 0;
+        _pending_movement_path_cost = valid ? moveCost : -1;
+        _pending_movement_path_remaining = valid ? remainingMovePoints : -1;
+        if (_is_bound && _controller != null)
+        {
+            _controller.SetMovementPathPreview(
+                _pending_movement_path_coords,
+                _pending_movement_path_cost,
+                _pending_movement_path_remaining
+            );
+        }
+    }
+
+    public void SetThreatRangeOverlay(IReadOnlyList<Vector2I> threatCoords)
+    {
+        _pending_threat_range_coords = CloneCoords(threatCoords);
+        if (_is_bound && _controller != null)
+            _controller.SetThreatRangeOverlay(_pending_threat_range_coords);
+    }
+
+    public void ClearHoverOverlays()
+    {
+        _pending_hover_tile_coord = new Vector2I(-1, -1);
+        _pending_movement_path_coords.Clear();
+        _pending_movement_path_cost = -1;
+        _pending_movement_path_remaining = -1;
+        _pending_threat_range_coords.Clear();
+        if (_is_bound && _controller != null)
+            _controller.ClearHoverOverlays();
+    }
+
     public void RefreshUnits(
         BattleBoardUnitUpdateSnapshot update
     )
@@ -207,38 +300,87 @@ public partial class BattleBoard2D : Node2D
         _fit_to_viewport(force_focus: true);
     }
 
-    public void BeginViewportPan(Vector2 viewport_position)
+    public void BeginViewportPan(Vector2 viewport_position) =>
+        BeginViewportPan(viewport_position, MouseButton.Middle);
+
+    private void BeginViewportPan(Vector2 viewport_position, MouseButton button)
     {
+        CancelCameraSmoothing();
+        ClearPendingDrag();
         _is_panning = true;
+        _active_pan_button = button;
         _last_pan_viewport_position = viewport_position;
     }
 
     public void EndViewportPan()
     {
         _is_panning = false;
+        _active_pan_button = MouseButton.None;
+    }
+
+    private void ClearPendingDrag()
+    {
+        _pending_drag_button = MouseButton.None;
+        _pending_drag_origin = Vector2.Zero;
+        _pending_drag_started_while_busy = false;
     }
 
     public bool IsViewportPanning()
     {
-        return _is_panning;
+        return _is_panning || _pending_drag_button != MouseButton.None;
     }
 
     public bool HandleViewportMouseMotion(Vector2 viewport_position, int button_mask)
     {
-        if (!_is_panning)
-            return _update_hovered_coord(viewport_position);
-
-        if ((button_mask & MOUSE_BUTTON_MASK_MIDDLE_VALUE) == 0)
+        if (_is_panning)
         {
-            _is_panning = false;
+            int requiredMask = GetMouseButtonMask(_active_pan_button);
+            if (requiredMask == 0 || (button_mask & requiredMask) == 0)
+            {
+                EndViewportPan();
+                return false;
+            }
+
+            CancelCameraSmoothing();
+            Vector2 delta = viewport_position - _last_pan_viewport_position;
+            _last_pan_viewport_position = viewport_position;
+            Vector2 previousPosition = Position;
+            Position += delta;
+            _clamp_camera_position();
+            if (!Position.IsEqualApprox(previousPosition))
+                CameraPositionChanged?.Invoke();
+            return true;
+        }
+
+        if (_pending_drag_button != MouseButton.None)
+        {
+            int requiredMask = GetMouseButtonMask(_pending_drag_button);
+            if (requiredMask == 0 || (button_mask & requiredMask) == 0)
+            {
+                bool startedWhileBusy = _pending_drag_started_while_busy;
+                ClearPendingDrag();
+                return startedWhileBusy ? false : _update_hovered_coord(viewport_position);
+            }
+
+            if (viewport_position.DistanceTo(_pending_drag_origin) > DRAG_PAN_THRESHOLD_PX)
+            {
+                MouseButton dragButton = _pending_drag_button;
+                Vector2 origin = _pending_drag_origin;
+                BeginViewportPan(origin, dragButton);
+                Vector2 delta = viewport_position - _last_pan_viewport_position;
+                _last_pan_viewport_position = viewport_position;
+                Vector2 previousPosition = Position;
+                Position += delta;
+                _clamp_camera_position();
+                if (!Position.IsEqualApprox(previousPosition))
+                    CameraPositionChanged?.Invoke();
+                return true;
+            }
+
             return false;
         }
 
-        Vector2 delta = viewport_position - _last_pan_viewport_position;
-        _last_pan_viewport_position = viewport_position;
-        Position += delta;
-        _clamp_camera_position();
-        return true;
+        return _update_hovered_coord(viewport_position);
     }
 
     public bool ZoomViewport(int step, Vector2 viewport_position)
@@ -251,6 +393,7 @@ public partial class BattleBoard2D : Node2D
         if (Mathf.IsEqualApprox(nextZoom, _camera_zoom))
             return false;
 
+        CancelCameraSmoothing();
         Vector2 localAnchor = (viewport_position - Position) / _camera_zoom;
         _camera_zoom = nextZoom;
         _has_manual_zoom_override = true;
@@ -258,6 +401,7 @@ public partial class BattleBoard2D : Node2D
         Position = viewport_position - localAnchor * _camera_zoom;
         _camera_initialized = true;
         _clamp_camera_position();
+        CameraPositionChanged?.Invoke();
         return true;
     }
 
@@ -268,6 +412,7 @@ public partial class BattleBoard2D : Node2D
     internal void FrameViewportBounds(Rect2 bounds)
     {
         if (!bounds.HasArea() || _viewport_size.X <= 0 || _viewport_size.Y <= 0) return;
+        CancelCameraSmoothing();
         _camera_zoom = Mathf.Clamp(Mathf.Min(_viewport_size.X / bounds.Size.X,
             _viewport_size.Y / bounds.Size.Y), MinimumCameraZoom, MAX_CAMERA_ZOOM);
         _has_manual_zoom_override = true;
@@ -277,12 +422,99 @@ public partial class BattleBoard2D : Node2D
         _clamp_camera_position();
     }
 
+    public bool CenterOnCoord(Vector2I coord, bool preserveZoom = true, bool instant = false)
+    {
+        if (
+            _pending_snapshot == null
+            || input_layer == null
+            || !_pending_snapshot.ContainsCell(coord)
+            || _viewport_size == Vector2.Zero
+        )
+            return false;
+
+        if (!_has_content_bounds)
+            _refresh_content_bounds();
+
+        if (!preserveZoom)
+        {
+            _has_manual_zoom_override = false;
+            _camera_zoom = _compute_horizontal_fit_zoom();
+            Scale = Vector2.One * _camera_zoom;
+        }
+
+        Vector2 targetPosition = _compute_clamped_camera_position_for_coord(coord);
+        _camera_initialized = true;
+        if (instant || Position.DistanceTo(targetPosition) <= CAMERA_SMOOTH_SNAP_EPSILON)
+        {
+            CancelCameraSmoothing();
+            Position = targetPosition;
+            CameraPositionChanged?.Invoke();
+            return true;
+        }
+
+        _camera_pan_target_position = targetPosition;
+        _has_camera_pan_target = true;
+        return true;
+    }
+
+    public bool StepCameraSmoothing(double delta)
+    {
+        if (!_has_camera_pan_target)
+            return false;
+
+        double safeDelta = Math.Clamp(delta, 0.0, 0.1);
+        if (safeDelta <= 0.0)
+            return false;
+
+        Vector2 previousPosition = Position;
+        float weight = 1.0f - Mathf.Exp(-CAMERA_SMOOTH_SPEED * (float)safeDelta);
+        Position = Position.Lerp(_camera_pan_target_position, weight);
+        _clamp_camera_position();
+        if (Position.DistanceTo(_camera_pan_target_position) <= CAMERA_SMOOTH_SNAP_EPSILON)
+        {
+            Position = _camera_pan_target_position;
+            _clamp_camera_position();
+            _has_camera_pan_target = false;
+        }
+        return !Position.IsEqualApprox(previousPosition);
+    }
+
+    public void CancelCameraSmoothing()
+    {
+        _has_camera_pan_target = false;
+    }
+
     // 重置视角：清除手动缩放覆盖，回到水平适配缩放并重新聚焦当前焦点格。
     public bool ResetViewportCamera()
     {
+        CancelCameraSmoothing();
         _has_manual_zoom_override = false;
         _fit_to_viewport(true);
         return true;
+    }
+
+    public bool PanViewportByViewportRatio(Vector2 normalized_delta)
+    {
+        if (normalized_delta.IsZeroApprox())
+            return false;
+
+        Vector2 effectiveViewportSize = new(
+            _viewport_size.X > 1.0f ? _viewport_size.X : DEFAULT_FALLBACK_VIEWPORT_WIDTH,
+            _viewport_size.Y > 1.0f ? _viewport_size.Y : DEFAULT_FALLBACK_VIEWPORT_HEIGHT
+        );
+        Vector2 pixelDelta = new(
+            normalized_delta.X * effectiveViewportSize.X,
+            normalized_delta.Y * effectiveViewportSize.Y
+        );
+        CancelCameraSmoothing();
+        Vector2 previousPosition = Position;
+        Position -= pixelDelta;
+        _camera_initialized = true;
+        _clamp_camera_position();
+        bool moved = !Position.IsEqualApprox(previousPosition);
+        if (moved)
+            CameraPositionChanged?.Invoke();
+        return moved;
     }
 
     public bool PanViewportDirection(Vector2I direction)
@@ -290,19 +522,142 @@ public partial class BattleBoard2D : Node2D
         if (direction == Vector2I.Zero)
             return false;
 
+        float step = _viewport_size.X > 1.0f
+            ? Mathf.Clamp(_viewport_size.X * PAN_STEP_VIEWPORT_RATIO, PAN_STEP_MIN_PX, PAN_STEP_MAX_PX)
+            : KEYBOARD_CAMERA_PAN_STEP;
+        CancelCameraSmoothing();
         Vector2 previousPosition = Position;
-        Position -= new Vector2(direction.X, direction.Y) * KEYBOARD_CAMERA_PAN_STEP;
+        Position -= new Vector2(direction.X, direction.Y) * step;
         _camera_initialized = true;
         _clamp_camera_position();
-        return !Position.IsEqualApprox(previousPosition);
+        bool moved = !Position.IsEqualApprox(previousPosition);
+        if (moved)
+            CameraPositionChanged?.Invoke();
+        return moved;
     }
+
+    public bool HandleViewportMouseButtonEvent(
+        Vector2 viewport_position,
+        MouseButton button_index,
+        bool pressed,
+        bool presentation_busy = false
+    )
+    {
+        if (button_index == MouseButton.Middle)
+        {
+            if (pressed)
+                BeginViewportPan(viewport_position, MouseButton.Middle);
+            else if (_is_panning && _active_pan_button == MouseButton.Middle)
+                EndViewportPan();
+            return true;
+        }
+
+        if (button_index == MouseButton.WheelUp)
+            return pressed && ZoomViewport(1, viewport_position);
+
+        if (button_index == MouseButton.WheelDown)
+            return pressed && ZoomViewport(-1, viewport_position);
+
+        if (button_index == MouseButton.Right)
+        {
+            if (pressed)
+            {
+                _pending_drag_button = MouseButton.Right;
+                _pending_drag_origin = viewport_position;
+                _pending_drag_started_while_busy = presentation_busy;
+                return true;
+            }
+            if (_is_panning && _active_pan_button == MouseButton.Right)
+            {
+                EndViewportPan();
+                return true;
+            }
+            if (_pending_drag_button == MouseButton.Right)
+            {
+                bool startedWhileBusy = _pending_drag_started_while_busy;
+                ClearPendingDrag();
+                if (presentation_busy || startedWhileBusy)
+                    return false;
+                return HandleViewportMouseButton(viewport_position, MOUSE_BUTTON_RIGHT_VALUE);
+            }
+            return false;
+        }
+
+        if (button_index == MouseButton.Left)
+        {
+            if (pressed)
+            {
+                if (presentation_busy || CanStartLeftEmptyGroundDrag(viewport_position))
+                {
+                    _pending_drag_button = MouseButton.Left;
+                    _pending_drag_origin = viewport_position;
+                    _pending_drag_started_while_busy = presentation_busy;
+                    return true;
+                }
+                ClearPendingDrag();
+                return HandleViewportMouseButton(viewport_position, MOUSE_BUTTON_LEFT_VALUE);
+            }
+            if (_is_panning && _active_pan_button == MouseButton.Left)
+            {
+                EndViewportPan();
+                return true;
+            }
+            if (_pending_drag_button == MouseButton.Left)
+            {
+                bool startedWhileBusy = _pending_drag_started_while_busy;
+                ClearPendingDrag();
+                if (presentation_busy || startedWhileBusy)
+                    return false;
+                return HandleViewportMouseButton(viewport_position, MOUSE_BUTTON_LEFT_VALUE);
+            }
+            return false;
+        }
+
+        return false;
+    }
+
+    private bool CanStartLeftEmptyGroundDrag(Vector2 viewport_position)
+    {
+        if (_pending_snapshot == null)
+            return true;
+        return !IsUnitAtViewportPosition(viewport_position);
+    }
+
+    private bool IsUnitAtViewportPosition(Vector2 viewport_position)
+    {
+        if (_pending_snapshot == null)
+            return false;
+        if (_controller != null)
+        {
+            Vector2 boardPosition = ToLocal(viewport_position);
+            if (_controller.PickHoveredUnit(boardPosition) != new Vector2I(-1, -1))
+                return true;
+        }
+        Vector2I coord = _viewport_position_to_board_coord(viewport_position);
+        if (coord == new Vector2I(-1, -1))
+            return false;
+        foreach (BattleBoardUnitSnapshot unit in _pending_snapshot.Units.Values)
+        {
+            if (unit != null && unit.IsAlive && unit.OccupiesCoord(coord))
+                return true;
+        }
+        return false;
+    }
+
+    private static int GetMouseButtonMask(MouseButton button) => button switch
+    {
+        MouseButton.Left => MOUSE_BUTTON_MASK_LEFT_VALUE,
+        MouseButton.Right => MOUSE_BUTTON_MASK_RIGHT_VALUE,
+        MouseButton.Middle => MOUSE_BUTTON_MASK_MIDDLE_VALUE,
+        _ => 0,
+    };
 
     public bool HandleViewportMouseButton(Vector2 viewport_position, int button_index)
     {
         if (_controller == null || _pending_snapshot == null || _is_panning)
             return false;
 
-        Vector2I clickedCoord = _viewport_position_to_board_coord(viewport_position);
+        Vector2I clickedCoord = ResolvePointerCoord(viewport_position);
         if (clickedCoord == new Vector2I(-1, -1))
             return false;
 
@@ -323,6 +678,7 @@ public partial class BattleBoard2D : Node2D
 
     public void ClearBoard()
     {
+        CancelCameraSmoothing();
         _pending_snapshot = null;
         _render_profile = BattleBoardRenderProfile.ForTerrainProfileId(
             BattleBoardRenderProfile.TERRAIN_PROFILE_DEFAULT()
@@ -333,10 +689,16 @@ public partial class BattleBoard2D : Node2D
         _pending_effect_preview_coords.Clear();
         _pending_coordinated_preview_actor_unit_ids.Clear();
         _pending_target_hit_badges.Clear();
+        _pending_hover_tile_coord = new Vector2I(-1, -1);
+        _pending_movement_path_coords.Clear();
+        _pending_movement_path_cost = -1;
+        _pending_movement_path_remaining = -1;
+        _pending_threat_range_coords.Clear();
         _pending_target_selection_mode = "single_unit";
         _pending_target_min_count = 1;
         _pending_target_max_count = 1;
-        _is_panning = false;
+        EndViewportPan();
+        ClearPendingDrag();
         _has_content_bounds = false;
         _camera_initialized = false;
         _has_manual_zoom_override = false;
@@ -383,6 +745,8 @@ public partial class BattleBoard2D : Node2D
         if (_pending_snapshot == null || input_layer == null || !_pending_snapshot.ContainsCell(coord))
             return false;
         viewportCenter = CoordToViewportPosition(coord);
+        if (_viewport_size != Vector2.Zero && !IsCoordInViewport(coord))
+            return false;
         Vector2 anchor = input_layer.MapToLocal(coord);
         viewportEast = (input_layer.MapToLocal(coord + Vector2I.Right) - anchor) * _camera_zoom;
         viewportSouth = (input_layer.MapToLocal(coord + Vector2I.Down) - anchor) * _camera_zoom;
@@ -390,6 +754,15 @@ public partial class BattleBoard2D : Node2D
     }
 
     public bool IsCoordInViewport(Vector2I coord)
+    {
+        return IsCoordInViewportSafeArea(coord, 0.0f, 0.0f);
+    }
+
+    public bool IsCoordInViewportSafeArea(
+        Vector2I coord,
+        float marginRatioX = 0.12f,
+        float marginRatioY = 0.16f
+    )
     {
         if (_viewport_size == Vector2.Zero)
             return false;
@@ -401,10 +774,12 @@ public partial class BattleBoard2D : Node2D
         )
             return false;
 
-        return viewportPosition.X >= 0.0f
-            && viewportPosition.Y >= 0.0f
-            && viewportPosition.X <= _viewport_size.X
-            && viewportPosition.Y <= _viewport_size.Y;
+        float marginX = _viewport_size.X * Mathf.Clamp(marginRatioX, 0.0f, 0.45f);
+        float marginY = _viewport_size.Y * Mathf.Clamp(marginRatioY, 0.0f, 0.45f);
+        return viewportPosition.X >= marginX
+            && viewportPosition.Y >= marginY
+            && viewportPosition.X <= _viewport_size.X - marginX
+            && viewportPosition.Y <= _viewport_size.Y - marginY;
     }
 
     private void _bind_controller()
@@ -428,7 +803,7 @@ public partial class BattleBoard2D : Node2D
         _is_bound = true;
     }
 
-    private void _apply_pending_configuration()
+    private void _apply_pending_configuration(bool force_focus = false)
     {
         if (!_is_bound)
             _bind_controller();
@@ -457,8 +832,15 @@ public partial class BattleBoard2D : Node2D
             _pending_coordinated_preview_actor_unit_ids,
             _pending_effect_preview_coords
         );
+        _controller.SetThreatRangeOverlay(_pending_threat_range_coords);
+        _controller.SetHoverTileCoord(_pending_hover_tile_coord);
+        _controller.SetMovementPathPreview(
+            _pending_movement_path_coords,
+            _pending_movement_path_cost,
+            _pending_movement_path_remaining
+        );
         _refresh_content_bounds();
-        _fit_to_viewport();
+        _fit_to_viewport(force_focus);
     }
 
     private void _apply_pending_marker_update()
@@ -501,6 +883,8 @@ public partial class BattleBoard2D : Node2D
         Vector2I coord = input_layer.LocalToMap(inputLocal);
         if (!_pending_snapshot.ContainsCell(coord))
             return new Vector2I(-1, -1);
+        if (_controller?.IsCellOccludedByForegroundRaisedWall(boardLocal, coord) == true)
+            return new Vector2I(-1, -1);
         return coord;
     }
 
@@ -511,13 +895,22 @@ public partial class BattleBoard2D : Node2D
         return _set_hovered_coord(ResolveHoverCoord(viewport_position));
     }
 
-    internal Vector2I ResolveHoverCoord(Vector2 viewportPosition)
+    internal Vector2I ResolvePointerCoord(Vector2 viewportPosition)
     {
-        Vector2 boardPosition = ToLocal(viewportPosition);
-        Vector2I unitCoord = _controller.PickHoveredUnit(boardPosition);
-        return unitCoord != new Vector2I(-1, -1)
-            ? unitCoord : _viewport_position_to_board_coord(viewportPosition);
+        if (_pending_snapshot == null)
+            return new Vector2I(-1, -1);
+        if (_controller != null)
+        {
+            Vector2 boardPosition = ToLocal(viewportPosition);
+            Vector2I unitCoord = _controller.PickHoveredUnit(boardPosition);
+            if (unitCoord != new Vector2I(-1, -1))
+                return unitCoord;
+        }
+        return _viewport_position_to_board_coord(viewportPosition);
     }
+
+    internal Vector2I ResolveHoverCoord(Vector2 viewportPosition) =>
+        ResolvePointerCoord(viewportPosition);
 
     internal void ClearHover() => _set_hovered_coord(new Vector2I(-1, -1));
 
@@ -527,6 +920,7 @@ public partial class BattleBoard2D : Node2D
             return false;
 
         _hovered_coord = coord;
+        SetHoverTileCoord(_hovered_coord);
         EmitSignal(SignalName.battle_cell_hovered, _hovered_coord);
         return true;
     }
@@ -546,6 +940,8 @@ public partial class BattleBoard2D : Node2D
 
             Vector2 anchor = _get_coord_anchor(cellState.Coord);
             if (!_point_hits_cell_top_surface(board_local, anchor))
+                continue;
+            if (_controller?.IsCellOccludedByForegroundRaisedWall(board_local, cellState.Coord) == true)
                 continue;
 
             Vector2 planeAnchor = input_layer.MapToLocal(cellState.Coord);
@@ -725,26 +1121,37 @@ public partial class BattleBoard2D : Node2D
 
     private void _center_camera_on_coord(Vector2I coord)
     {
-        Position = _get_focus_viewport_position() - _get_coord_anchor(coord) * _camera_zoom;
-        _clamp_camera_position();
+        CancelCameraSmoothing();
+        Position = _compute_clamped_camera_position_for_coord(coord);
+    }
+
+    private Vector2 _compute_clamped_camera_position_for_coord(Vector2I coord)
+    {
+        Vector2 candidate = _get_focus_viewport_position() - _get_coord_anchor(coord) * _camera_zoom;
+        return _clamp_camera_position_value(candidate);
     }
 
     private void _clamp_camera_position()
     {
+        Position = _clamp_camera_position_value(Position);
+    }
+
+    private Vector2 _clamp_camera_position_value(Vector2 candidate)
+    {
         if (_viewport_size == Vector2.Zero || !_has_content_bounds)
-            return;
+            return candidate;
 
         Vector2 boundsEnd = _content_bounds.Position + _content_bounds.Size;
-        Position = new Vector2(
+        return new Vector2(
             _clamp_camera_axis(
-                Position.X,
+                candidate.X,
                 _content_bounds.Position.X,
                 boundsEnd.X,
                 _viewport_size.X,
                 _render_profile.camera_margin.X
             ),
             _clamp_camera_axis(
-                Position.Y,
+                candidate.Y,
                 _content_bounds.Position.Y,
                 boundsEnd.Y,
                 _viewport_size.Y,

@@ -220,7 +220,7 @@ public partial class run_equipment_ability_content_registry_regression : Lifecyc
         _test.True(result.Success, $"failed-save reroll JSON should rebuild: {Format(result.Errors)}");
         EquipmentSaveModifierDefinition definition = registry
             .GetBindingDefinitionsTyped()["binding.weapon.flame"]
-            .SaveModifiers.Single();
+            .GetProfiles<EquipmentSaveModifierDefinition>().Single();
         _test.True(definition.RerollOnFailure, "reroll_on_failure should reach the immutable definition.");
         _test.False(definition.GrantAdvantage, "Failed-save reroll should remain distinct from pre-roll advantage.");
         _test.Eq(definition.Priority, 100, "Reroll priority should survive JSON projection.");

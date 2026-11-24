@@ -8,8 +8,6 @@
       "item_id": "armor_blood_knight_head",
       "display_name": "血骑士头盔",
       "description": "一顶由吸血蝙蝠骨骼与凝固鲜血熔铸的狰狞头盔，面甲上的裂缝让穿戴者能品尝敌人的血。\n\n装备者受到的 negative_energy 伤害减半。近战武器命中有血目标后将其标记为猎物 120 TU，对猎物的近战武器攻击检定 \u002B1。集齐血骑士套装可唤醒血契之力。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 17000,
       "buy_price": 17000,
       "sell_price": 8500,
@@ -23,13 +21,10 @@
         "medium_armor",
         "blood_knight_set"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_knight.head.negative_energy_resistance",
         "equipment.blood_knight.head.prey_taste"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "head"
       ],
@@ -38,24 +33,17 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 2,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_knight_head"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 3
     },
     {
       "item_id": "armor_blood_knight_body",
       "display_name": "血骑士链甲",
       "description": "一副表面永远湿润的链甲，契约之血在甲环间缓缓流动，像一只储血罐。\n\n最大生命 \u002B10。近战武器命中有血目标后积累 1 层血能（最多 3 层），可消耗全部血能回复生命（每层 1D8），或对相邻有血敌人倾泻（每层 1D6 negative_energy），两种释放各每场战斗 2 次。集齐血骑士套装可唤醒血契之力。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 30000,
       "buy_price": 30000,
       "sell_price": 15000,
@@ -69,13 +57,10 @@
         "medium_armor",
         "blood_knight_set"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_knight.body.blood_reserve",
         "equipment.blood_knight.body.blood_lance"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "body"
       ],
@@ -84,7 +69,6 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 5,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_knight_body"
         },
@@ -92,24 +76,17 @@
           "attribute_id": "hp_max",
           "mode": "flat",
           "value": 10,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_knight_body"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 3
     },
     {
       "item_id": "armor_blood_knight_hands",
       "display_name": "血骑士手套",
       "description": "一对掌心覆着吸血薄膜的手套，指尖藏有可伸缩的吸管。\n\n攻击检定 \u002B1。每场战斗 2 次，消耗 1 AP 对相邻敌人造成 2D6 negative_energy 并恢复等量生命；对无血生物使用时不恢复，并受到 1D6 psychic 反噬。集齐血骑士套装可唤醒血契之力。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 13000,
       "buy_price": 13000,
       "sell_price": 6500,
@@ -123,12 +100,9 @@
         "medium_armor",
         "blood_knight_set"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_knight.hands.blood_siphon"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "hands"
       ],
@@ -137,7 +111,6 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_knight_hands"
         },
@@ -145,24 +118,16 @@
           "attribute_id": "attack_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_knight_hands"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "armor_blood_knight_feet",
       "display_name": "血骑士软靴",
       "description": "一对靴底薄得能感受到地面每一道血痕的软靴。\n\n近战武器命中生命不高于 50% 或正在放血的目标后，移动点上限 \u002B1，持续 80 TU。集齐血骑士套装可唤醒血契之力。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 13000,
       "buy_price": 13000,
       "sell_price": 6500,
@@ -176,12 +141,9 @@
         "medium_armor",
         "blood_knight_set"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_knight.feet.blood_trail"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "feet"
       ],
@@ -190,24 +152,16 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_knight_feet"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "acc_blood_knight_cloak",
       "display_name": "血骑士斗篷",
       "description": "一件由凝固鲜血与契约丝编织的斗篷，血滴流苏在落地前便会蒸发。\n\n受到的 negative_energy 伤害减半；被近战攻击命中时，攻击者受到 1D6 negative_energy。每世界日一次，可消耗 2 AP 释放半径 2 格的血雾：范围内敌方攻击检定 -2，区域成为困难地形，持续 120 TU。集齐血骑士套装可唤醒血契之力。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 11000,
       "buy_price": 11000,
       "sell_price": 5500,
@@ -219,30 +173,19 @@
         "cloak",
         "blood_knight_set"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_knight.cloak.negative_energy_resistance",
         "equipment.blood_knight.cloak.blood_backlash"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "cloak"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_blood_knight_necklace",
       "display_name": "血骑士项链",
       "description": "一条以吸血鬼獠牙串起的项链，中央的血之心随穿戴者的心跳脉动。\n\n体质 \u002B1，最大生命 \u002B10。每场战斗一次，消耗 1 AP 使 4 格内一名有血敌人进行体质豁免（DC 14），失败则放血 120 TU，每 40 TU 受到 1D6 negative_energy。集齐血骑士套装可唤醒血契之力。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 9000,
       "buy_price": 9000,
       "sell_price": 4500,
@@ -254,12 +197,9 @@
         "necklace",
         "blood_knight_set"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_knight.necklace.heart_resonance"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "necklace"
       ],
@@ -268,7 +208,6 @@
           "attribute_id": "constitution",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_blood_knight_necklace"
         },
@@ -276,17 +215,11 @@
           "attribute_id": "hp_max",
           "mode": "flat",
           "value": 10,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_blood_knight_necklace"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     }
   ]
 }

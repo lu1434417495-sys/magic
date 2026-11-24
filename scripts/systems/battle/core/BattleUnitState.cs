@@ -128,8 +128,8 @@ public partial class BattleUnitState
     private BattleCognitionKind _baseCognitionKind =
         BattleCognitionKind.Sapient;
     internal BattleAiBlackboard ai_blackboard = new();
-    public BattleRelicUsageState RelicUsage { get; private set; } = new();
-    public BattleSummonState SummonState { get; private set; } = new();
+    public BattleRelicUsageState RelicUsage { get; internal set; } = new();
+    public BattleSummonState SummonState { get; internal set; } = new();
     private BattleUnitGeometryState _geometryState = new();
     public AttributeSnapshot attribute_snapshot = NewAttributeSnapshot();
     public EquipmentState equipment_view = NewEquipmentState();
@@ -539,7 +539,12 @@ public partial class BattleUnitState
 
     public void SetAnchorCoord(Vector2I anchor_coord)
     {
-        if (GetAnchorCoord() != anchor_coord) EquipmentDefenseState?.PositionChanged();
+        if (GetAnchorCoord() != anchor_coord)
+        {
+            EquipmentDefenseState?.PositionChanged();
+            MovementAttackState.PositionCommitted(anchor_coord);
+            EquipmentTemporalState.ClearMovementFollowup();
+        }
         GeometryState.SetAnchorCoord(anchor_coord);
     }
 
@@ -927,40 +932,110 @@ public partial class BattleUnitState
         );
     }
 
+    private sealed record UnitComponentDescriptor(
+        string Key,
+        Func<BattleUnitState, IBattleUnitStateComponent> Get,
+        Action<BattleUnitState> EnsureInstanceForReset = null
+    );
+
+    private static readonly UnitComponentDescriptor[] ComponentDescriptors =
+    {
+        new("profession_features", u => u.ProfessionFeatureState),
+        new("relic_usage", u => u.RelicUsage),
+        new("summon_state", u => u.SummonState),
+        new("equipment_charge_state", u => u.EquipmentChargeState, u => u.EquipmentChargeState = new()),
+        new("equipment_temporal_state", u => u.EquipmentTemporalState, u => u.EquipmentTemporalState = new()),
+        new("equipment_spatial_state", u => u.EquipmentSpatialState, u => u.EquipmentSpatialState = new()),
+        new("equipment_spell_absorption_state", u => u.EquipmentSpellAbsorptionState, u => u.EquipmentSpellAbsorptionState = new()),
+        new("equipment_defense_state", u => u.EquipmentDefenseState, u => u.EquipmentDefenseState = new()),
+        new("concealment_state", u => u.ConcealmentState, u => u.ConcealmentState = new()),
+        new("equipment_stealth_state", u => u.EquipmentStealthState, u => u.EquipmentStealthState = new()),
+        new("ambush_consumed_groups", u => u.AmbushUsage, u => u.AmbushUsage = new()),
+        new("equipment_ritual_state", u => u.EquipmentRitualState, u => u.EquipmentRitualState = new()),
+        new("equipment_insight_state", u => u.EquipmentInsightState, u => u.EquipmentInsightState = new()),
+        new("predetermined_rolls", u => u.PredeterminedRolls, u => u.PredeterminedRolls ??= new()),
+        new("temporary_skill_state", u => u.TemporarySkills, u => u.TemporarySkills ??= new()),
+        new("equipment_ranged_runtime_state", u => u.EquipmentRangedRuntimeState, u => u.EquipmentRangedRuntimeState ??= new()),
+        new("equipment_ranged_command_state", u => u.EquipmentRangedCommandState),
+        new("equipment_spell_cast", u => u.EquipmentSpellCast),
+    };
+
+    public IEnumerable<IBattleUnitStateComponent> EnumerateStateComponents()
+    {
+        foreach (UnitComponentDescriptor descriptor in ComponentDescriptors)
+        {
+            IBattleUnitStateComponent component = descriptor.Get(this);
+            if (component != null)
+                yield return component;
+        }
+    }
+
+    public void CloneComponentsForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit == null)
+            return;
+        foreach (IBattleUnitStateComponent component in EnumerateStateComponents())
+            component.CloneForPreview(targetUnit);
+    }
+
+    public void ClearComponentsForBattleReset()
+    {
+        foreach (UnitComponentDescriptor descriptor in ComponentDescriptors)
+        {
+            descriptor.EnsureInstanceForReset?.Invoke(this);
+            descriptor.Get(this)?.ClearForBattleReset();
+        }
+    }
+
+    private void ClearComponentsForUnitDeath()
+    {
+        TemporaryHitPointState.Clear();
+        foreach (IBattleUnitStateComponent component in EnumerateStateComponents())
+        {
+            if (component.ClearOnDeath)
+                component.ClearForBattleReset();
+        }
+    }
+
+    public IReadOnlyDictionary<string, object> CaptureComponentMutationSnapshots()
+    {
+        var snapshots = new Dictionary<string, object>(ComponentDescriptors.Length, StringComparer.Ordinal);
+        foreach (UnitComponentDescriptor descriptor in ComponentDescriptors)
+        {
+            IBattleUnitStateComponent component = descriptor.Get(this);
+            snapshots[descriptor.Key] = component?.CaptureMutationStableValue();
+        }
+        return snapshots;
+    }
+
     public bool IsAlive() => CombatResourceState.IsAlive();
 
     public void SetCurrentHp(int value)
     {
+        bool wasAlive = IsAlive();
         CombatResourceState.SetCurrentHp(value);
+        if (wasAlive && !IsAlive()) ProfessionDeathSequence = checked(ProfessionDeathSequence + 1);
         if (!CombatResourceState.IsAlive())
-        {
-            TemporaryHitPointState.Clear();
-            PredeterminedRolls.Clear();
-            TemporarySkills.Clear();
-        }
+            ClearComponentsForUnitDeath();
     }
 
     public void SetCurrentHpClamped(int value, int hpMax)
     {
+        bool wasAlive = IsAlive();
         CombatResourceState.SetCurrentHpClamped(value, hpMax);
+        if (wasAlive && !IsAlive()) ProfessionDeathSequence = checked(ProfessionDeathSequence + 1);
         if (!CombatResourceState.IsAlive())
-        {
-            TemporaryHitPointState.Clear();
-            PredeterminedRolls.Clear();
-            TemporarySkills.Clear();
-        }
+            ClearComponentsForUnitDeath();
     }
 
     public int ApplyHpDamage(int damage)
     {
+        bool wasAlive = IsAlive();
         int applied = CombatResourceState.ApplyHpDamage(damage);
+        if (wasAlive && !IsAlive()) ProfessionDeathSequence = checked(ProfessionDeathSequence + 1);
         if (applied > 0) BattleConcealmentRules.Reveal(this);
         if (!CombatResourceState.IsAlive())
-        {
-            TemporaryHitPointState.Clear();
-            PredeterminedRolls.Clear();
-            TemporarySkills.Clear();
-        }
+            ClearComponentsForUnitDeath();
         return applied;
     }
 
@@ -971,10 +1046,9 @@ public partial class BattleUnitState
 
     public void MarkDead()
     {
+        if (IsAlive()) ProfessionDeathSequence = checked(ProfessionDeathSequence + 1);
         CombatResourceState.MarkDead();
-        TemporaryHitPointState.Clear();
-        PredeterminedRolls.Clear();
-        TemporarySkills.Clear();
+        ClearComponentsForUnitDeath();
     }
 
     public void ReviveWithHp(int hp, int hpMax)
@@ -1734,6 +1808,8 @@ public partial class BattleUnitState
             return;
         }
         _statusEffects.Set(effect_state);
+        if (BattleStatusSemanticTable.IsHardControlled(this) || BattleStatusSemanticTable.HasSkipTurnControl(this))
+            EquipmentTemporalState.ClearMovementFollowup();
     }
 
     public void EraseStatusEffect(StringName status_id)
@@ -1973,7 +2049,7 @@ public partial class BattleUnitState
 
     private BattleUnitState DuplicateStateCore(bool canonicalizeSource)
     {
-        return new BattleUnitState
+        var duplicated = new BattleUnitState
         {
             unit_id = unit_id,
             source_member_id = source_member_id,
@@ -1993,8 +2069,6 @@ public partial class BattleUnitState
             ai_state_id = ai_state_id,
             _baseCognitionKind = _baseCognitionKind,
             ai_blackboard = ai_blackboard?.Clone() ?? new BattleAiBlackboard(),
-            RelicUsage = RelicUsage.Clone(),
-            SummonState = SummonState.Clone(),
             GeometryState = canonicalizeSource
                 ? GeometryState.DuplicateState()
                 : _geometryState?.DuplicateState() ?? new BattleUnitGeometryState(),
@@ -2070,24 +2144,8 @@ public partial class BattleUnitState
                 _chargeState?.DuplicateState() ?? new BattleUnitChargeState(),
             death_ward_consumed_this_battle = death_ward_consumed_this_battle,
             pending_cast = pending_cast?.Clone(),
-            EquipmentChargeState = EquipmentChargeState?.Clone() ?? new BattleEquipmentChargeState(),
-            EquipmentTemporalState = EquipmentTemporalState?.Clone() ?? new BattleEquipmentTemporalState(),
-            EquipmentSpatialState = EquipmentSpatialState?.Clone() ?? new BattleEquipmentSpatialState(),
-            EquipmentRitualState = EquipmentRitualState?.Clone() ?? new BattleEquipmentRitualState(),
-            EquipmentInsightState = EquipmentInsightState?.Clone() ?? new BattleEquipmentInsightState(),
-            TemporarySkills = TemporarySkills.Clone(),
             CurrentSkillProgressionEligibility = CurrentSkillProgressionEligibility,
-            EquipmentSpellAbsorptionState = EquipmentSpellAbsorptionState?.Clone() ?? new BattleEquipmentSpellAbsorptionState(),
-            PredeterminedRolls = PredeterminedRolls.Clone(),
-            EquipmentDefenseState = EquipmentDefenseState?.Clone() ?? new BattleEquipmentDefenseState(),
-            ConcealmentState = ConcealmentState?.Clone() ?? new BattleConcealmentState(),
-            EquipmentStealthState = EquipmentStealthState?.Clone() ?? new BattleEquipmentStealthState(),
-            AmbushUsage = AmbushUsage?.Clone() ?? new BattleAmbushUsageState(),
-            EquipmentSpellCast = EquipmentSpellCast?.Clone(),
-            EquipmentRangedRuntimeState =
-                EquipmentRangedRuntimeState?.Clone()
-                ?? new BattleEquipmentRangedRuntimeState(),
-            EquipmentRangedCommandState = EquipmentRangedCommandState?.Clone(),
+            ProfessionStartupDiscountEligible = ProfessionStartupDiscountEligible,
             ConsumedContingencySetups =
                 _consumedContingencySetups?.DuplicateState()
                 ?? new BattleConsumedContingencySetupCollection(),
@@ -2096,6 +2154,8 @@ public partial class BattleUnitState
             _counterattackCapabilityState =
                 _counterattackCapabilityState?.DuplicateState(),
         };
+        CloneComponentsForPreview(duplicated);
+        return duplicated;
     }
 
     public static Vector2I GetFootprintSizeForBodySize(int size_value)

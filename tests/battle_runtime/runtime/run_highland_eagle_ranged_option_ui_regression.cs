@@ -327,7 +327,6 @@ public partial class run_highland_eagle_ranged_option_ui_regression : LifecycleT
                     displayName: "精准射击",
                     shortName: "精准",
                     iconKey: "archer_arrow_rain",
-                    hotkey: "1",
                     accentColor: Colors.LightSkyBlue
                 ),
             },

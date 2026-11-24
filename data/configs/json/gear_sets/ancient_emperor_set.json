@@ -28,13 +28,11 @@
           "required_piece_count": 2,
           "display_name": "承冠者",
           "description": "纯人物生命上限+15%，说服+3。",
-          "mandatory_member_item_ids": [],
           "attribute_modifiers": [
             {
               "attribute_id": "character_hp_max_percent_bonus",
               "mode": "flat",
-              "value": 15,
-              "value_per_rank": 0
+              "value": 15
             }
           ],
           "granted_trait_ids": [
@@ -46,8 +44,6 @@
           "required_piece_count": 5,
           "display_name": "王旗不倒",
           "description": "3格王旗：自身与友军攻击、六类豁免+1；圈内低CR敌方AC-1。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.ancient_emperor.5.imperial_majesty"
           ]
@@ -57,8 +53,6 @@
           "required_piece_count": 8,
           "display_name": "帝王敕令·合击",
           "description": "1 AP，每战两次，冷却120 TU；4格内至多3名其他友军向6格内指定敌方各进行一次合法标准武器攻击。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.ancient_emperor.8.imperial_edict"
           ]
@@ -68,8 +62,6 @@
           "required_piece_count": 10,
           "display_name": "不落王庭",
           "description": "常驻王旗4格、攻击+2、六类豁免+1。每日一次以2 AP开启300 TU王域：攻击+3、豁免+2、低CR敌方AC-2，自身近战主段附加2D6光耀，开启时合击一次。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.ancient_emperor.10.imperial_domain"
           ]

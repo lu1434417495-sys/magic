@@ -73,9 +73,8 @@ public partial class run_equipment_check_aura_regression : LifecycleTestSceneTre
         EquipmentAbilityBindingDefinition binding = new()
         {
             BindingId = bindingId,
-            CheckAuras = new[]
-            {
-                new EquipmentCheckAuraDefinition
+            Profiles = new EquipmentAbilityBindingProfileSet.Builder()
+                .Add(new EquipmentCheckAuraDefinition
                 {
                     AuraId = "form_aura",
                     ReplacementGroupId = "form_aura",
@@ -83,16 +82,13 @@ public partial class run_equipment_check_aura_regression : LifecycleTestSceneTre
                     AttackBonus = 3,
                     RequiredStatusId = statusId,
                     AttackTargetCreatureTags = new StringName[] { "fiend" },
-                },
-            },
-            TemporalProfiles = new[]
-            {
-                new EquipmentTemporalProfileDefinition
+                })
+                .Add(new EquipmentTemporalProfileDefinition
                 {
                     ProfileId = "form_lifetime",
                     RequiredStatusId = statusId,
-                },
-            },
+                })
+                .Build(),
             GrantedActions = new[]
             {
                 new EquipmentGrantedActionDefinition
@@ -236,11 +232,11 @@ public partial class run_equipment_check_aura_regression : LifecycleTestSceneTre
             [bindingId] = new()
             {
                 BindingId = bindingId,
-                CheckAuras = new[]
+                Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
                 {
                     Aura("day", bonus: 1, radius: 2),
                     Aura("dawn", bonus: 2, radius: 3, environmentTag: "dawn"),
-                },
+                }),
             },
         };
         BattleRuntimeModule runtime = new();

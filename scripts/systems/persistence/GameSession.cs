@@ -980,7 +980,14 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
     internal IReadOnlyDictionary<string, object> GetWorldDataSnapshotPlain() =>
         RuntimePlainPayload.CloneDictionary(_worldData);
 
-    public StringName AllocateEquipmentInstanceId()
+    public StringName AllocateEquipmentInstanceId() => AllocateEquipmentInstanceId(1);
+
+    internal int GetNextEquipmentInstanceSerial() =>
+        _worldData.TryGetValue(WorldEquipmentInstanceSerialKey, out object value)
+            ? value switch { int serial => serial, long serial => (int)serial, _ => 0 }
+            : 0;
+
+    internal StringName AllocateEquipmentInstanceId(int minimumSerial)
     {
         if (!_worldData.TryGetValue(WorldEquipmentInstanceSerialKey, out object rawSerial))
             return "";
@@ -993,6 +1000,7 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
         };
         if (serial < 1)
             return "";
+        serial = Math.Max(serial, minimumSerial);
         while (true)
         {
             StringName candidate = EquipmentInstanceState.FormatInstanceId(serial);
@@ -1059,7 +1067,7 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
     internal void RestoreRuntimeStateForRollback(PartyState partyState, Vector2I? playerCoord)
     {
         if (partyState != null)
-            _party_state = partyState;
+            ReplacePartyStateOutOfBand(partyState);
         if (playerCoord.HasValue)
             _player_coord = playerCoord.Value;
     }
@@ -1561,16 +1569,27 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
             now
         ));
 
-        using GodotProjectionLease<GDictionary> payload = BuildSavePayloadLease(now);
-        int payloadWriteError = WriteSavePayloadAtomically(_active_save_path, payload);
-        if (payloadWriteError != (int)Error.Ok)
-            return payloadWriteError;
+        GodotProjectionLease<GDictionary> payload = BuildSavePayloadLease(now);
+        try
+        {
+            int payloadWriteError;
+            using (RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.SavePayloadWrite))
+                payloadWriteError = WriteSavePayloadAtomically(_active_save_path, payload);
+            if (payloadWriteError != (int)Error.Ok)
+                return payloadWriteError;
 
-        // payload 是权威提交点；index 只做可从 payload 重建的 best-effort cache。
-        UpdateSaveIndexAfterPayloadCommit();
+            // payload 是权威提交点；index 只做可从 payload 重建的 best-effort cache。
+            using (RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.SaveIndexUpdate))
+                UpdateSaveIndexAfterPayloadCommit();
 
-        _battle_save_dirty = false;
-        return (int)Error.Ok;
+            _battle_save_dirty = false;
+            return (int)Error.Ok;
+        }
+        finally
+        {
+            using var timing = RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.SavePayloadDispose);
+            payload.Dispose();
+        }
     }
 
     private int LoadCurrentPayload(
@@ -1743,6 +1762,7 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
         int saved_at_unix_time
     )
     {
+        using var timing = RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.SavePayloadBuild);
         return _save_serializer.BuildTrustedSavePayloadLease(
             _active_save_id,
             _world_generation_id,

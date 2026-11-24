@@ -58,7 +58,7 @@ internal sealed class BattleChainPresentationPlayer : IBattleActionPresentationP
     internal int CurrentHopIndex { get; private set; } = -1;
     internal int AppliedHopCount { get; private set; }
     internal bool UsesCastPoses => _castFrames != null;
-    internal double DurationSeconds => _endAt + (_fact.Hops.Count > 0 && !_fact.Hops[0].Blocked ? FirstHitStop : 0);
+    public double DurationSeconds => _endAt + (_fact.Hops.Count > 0 && !_fact.Hops[0].Blocked ? FirstHitStop : 0);
     internal BattleFacing CastFacing => _castFacing;
     internal Vector2? FirstArcOrigin { get; private set; }
 

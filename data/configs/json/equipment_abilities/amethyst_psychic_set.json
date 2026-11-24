@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "amethyst_psychic_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "amethyst_psychic_set",
+      "schema_version": 1,
+      "load_order": 139,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.amethyst_psychic.head",
+          "trait_id": "equipment.amethyst_psychic.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "amethyst_psychic_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.amethyst_psychic.body",
+          "trait_id": "equipment.amethyst_psychic.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "amethyst_psychic_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.amethyst_psychic.hands",
+          "trait_id": "equipment.amethyst_psychic.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "amethyst_psychic_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "amethyst_psychic_hands_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "arcana",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.amethyst_psychic.feet",
+          "trait_id": "equipment.amethyst_psychic.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "amethyst_psychic_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.amethyst_psychic.cloak",
+          "trait_id": "equipment.amethyst_psychic.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "amethyst_psychic_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "amethyst_psychic_cloak_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "stealth",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.amethyst_psychic.necklace",
+          "trait_id": "equipment.amethyst_psychic.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "amethyst_psychic_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.amethyst_psychic.ring_1",
+          "trait_id": "equipment.amethyst_psychic.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "amethyst_psychic_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.amethyst_psychic.ring_2",
+          "trait_id": "equipment.amethyst_psychic.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "amethyst_psychic_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.amethyst_psychic.trinket",
+          "trait_id": "equipment.amethyst_psychic.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "amethyst_psychic_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.amethyst_psychic.badge",
+          "trait_id": "equipment.amethyst_psychic.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "amethyst_psychic_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "amethyst_psychic_badge_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "insight",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.amethyst_psychic.3.bonus",
+          "trait_id": "gear_set.amethyst_psychic.3.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "spell_modifiers": [
+            {
+              "modifier_id": "amethyst_psychic_mind_dc",
+              "qualified_damage_tags_any": [
+                "psychic"
+              ],
+              "dynamic_save_dc_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.amethyst_psychic.6.bonus",
+          "trait_id": "gear_set.amethyst_psychic.6.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.amethyst_psychic_mind_spike",
+              "granted_kind": "skill",
+              "skill_id": "equipment_amethyst_psychic_mind_spike",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "amethyst_mind_spike",
+              "display_category": "equipment",
+              "display_priority": 100,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.amethyst_psychic.9.bonus",
+          "trait_id": "gear_set.amethyst_psychic.9.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.amethyst_psychic.10.bonus",
+          "trait_id": "gear_set.amethyst_psychic.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.amethyst_psychic_mental_break",
+              "granted_kind": "skill",
+              "skill_id": "equipment_amethyst_psychic_mental_break",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "amethyst_mental_break",
+              "display_category": "equipment",
+              "display_priority": 100
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -66,6 +66,29 @@ public static class EquipmentRules
     }
 
 #if !CONTENT_JSON_OFFLINE
+    internal static bool IsActiveEquipmentEntry(
+        StringName entrySlotId,
+        EquipmentState equipment,
+        EquipmentEntryState entry,
+        ItemDefinition itemDefinition
+    )
+    {
+        if (
+            equipment == null
+            || entry == null
+            || entry.IsEmpty()
+            || itemDefinition == null
+            || !itemDefinition.IsEquipment()
+        )
+        {
+            return false;
+        }
+        EquipmentInstanceState instance = entry.GetEquipmentInstance();
+        return instance != null
+            && instance.current_durability > 0
+            && HasValidEquipmentPlacement(entrySlotId, equipment, itemDefinition);
+    }
+
     internal static bool HasValidEquipmentPlacement(
         StringName entrySlotId,
         EquipmentState equipment,

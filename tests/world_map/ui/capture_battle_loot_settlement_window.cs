@@ -6,7 +6,7 @@ using Godot;
 
 /// <summary>
 /// Native capture of the production battle-loot settlement window scene (no save is created or touched).
-/// Window data uses real catalog item names/icons; selection toggles go through the window's own list signals.
+/// Window data uses real catalog item names/icons; selection toggles go through the window's tile/toggle APIs.
 /// Output: MAGIC_BATTLE_LOOT_CAPTURE_DIR or %TEMP%/magic-animation/battle-loot-20261017/captures (never the repo).
 /// </summary>
 public partial class capture_battle_loot_settlement_window : LifecycleTestSceneTree
@@ -46,28 +46,41 @@ public partial class capture_battle_loot_settlement_window : LifecycleTestSceneT
             {
                 display.ApplySettings(new DisplaySettingsService.DisplaySettings(resolution, false), Root);
                 await WaitForResolution(resolution);
+                window.ClearHover();
                 await Capture(outputDirectory, $"loot-default-{resolution.X}x{resolution.Y}.png", resolution);
+
+                // Hover the legendary/unique death-salvage relic (index 2) to capture BG3 hover tooltip.
+                _test.True(window.SelectLootEntry(2), "Capture should select the unique relic loot tile.");
+                _test.True(window.HoverLootEntry(2), "Capture should hover the unique relic loot tile.");
+                await Capture(outputDirectory, $"loot-hover-unique-{resolution.X}x{resolution.Y}.png", resolution);
             }
 
-            // 全拿：在列表上逐条激活被放弃的条目 → 超容提示且确认按钮禁用。
+            // 全拿：通过方格槽位激活被放弃的条目 → 超容提示且确认按钮禁用。
+            window.ClearHover();
             for (int index = 0; index < data.PendingEntries.Count; index++)
             {
                 if (!ContainsId(data.DefaultTakeEntryIds, data.PendingEntries[index].EntryId))
-                    window.loot_list.EmitSignal(ItemList.SignalName.ItemActivated, index);
+                {
+                    ItemSlotTile tile = window.GetLootSlotTile(index);
+                    _test.True(tile != null, $"Loot slot tile {index} should exist before activation.");
+                    tile?.TriggerActivateForTest();
+                }
             }
             window.ApplyPreview(Preview(false, 14, 12));
             _test.True(window.confirm_button.Disabled, "Over-capacity preview must disable confirmation.");
             await Capture(outputDirectory, "loot-over-capacity-3840x2160.png", new Vector2I(3840, 2160));
 
             // 丢弃两件仓库装备腾位 → 可以确认。
-            window.warehouse_list.EmitSignal(ItemList.SignalName.ItemActivated, 0);
-            window.warehouse_list.EmitSignal(ItemList.SignalName.ItemActivated, 1);
+            _test.True(window.ToggleWarehouseEntry(0), "Warehouse row 0 should toggle to discard.");
+            _test.True(window.ToggleWarehouseEntry(1), "Warehouse row 1 should toggle to discard.");
             window.ApplyPreview(Preview(true, 12, 12));
             _test.False(window.confirm_button.Disabled, "A fitting preview must enable confirmation.");
+            _test.True(window.HoverWarehouseEntry(0), "Hovering discarded warehouse slot should show discard tooltip.");
             await Capture(outputDirectory, "loot-discard-to-fit-3840x2160.png", new Vector2I(3840, 2160));
 
             display.ApplySettings(new DisplaySettingsService.DisplaySettings(new Vector2I(1280, 720), false), Root);
             await WaitForResolution(new Vector2I(1280, 720));
+            window.ClearHover();
             await Capture(outputDirectory, "loot-discard-to-fit-1280x720.png", new Vector2I(1280, 720));
         }
         catch (Exception error)
@@ -121,6 +134,8 @@ public partial class capture_battle_loot_settlement_window : LifecycleTestSceneT
     )
     {
         items.TryGetValue(itemId, out ItemDefinition item);
+        StringName grantedSkillId =
+            item != null && item.GrantedSkillId != null ? item.GrantedSkillId : (StringName)"";
         return new BattleLootSettlementEntrySnapshot
         {
             EntryId = entryId,
@@ -136,6 +151,12 @@ public partial class capture_battle_loot_settlement_window : LifecycleTestSceneT
             OriginLabel = origin,
             IsDeathSalvage = salvage,
             IsWorldUnique = unique,
+            ItemCategory = item != null ? item.GetItemCategoryNormalized() : (StringName)(equipment ? "equipment" : "misc"),
+            IsSkillBook = item?.CategoryKind == ItemCategoryKind.SkillBook || grantedSkillId != (StringName)"",
+            GrantedSkillId = grantedSkillId,
+            GrantedSkillName = "",
+            IsStackable = item?.IsStackable ?? !equipment,
+            StackLimit = item?.GetEffectiveMaxStack() ?? (equipment ? 1 : 99),
         };
     }
 
@@ -148,6 +169,8 @@ public partial class capture_battle_loot_settlement_window : LifecycleTestSceneT
     )
     {
         items.TryGetValue(itemId, out ItemDefinition item);
+        StringName grantedSkillId =
+            item != null && item.GrantedSkillId != null ? item.GrantedSkillId : (StringName)"";
         return new BattleLootWarehouseEntrySnapshot
         {
             ItemId = itemId,
@@ -159,6 +182,12 @@ public partial class capture_battle_loot_settlement_window : LifecycleTestSceneT
             IsEquipment = equipment,
             Rarity = 1,
             CurrentDurability = equipment ? 60 : 0,
+            ItemCategory = item != null ? item.GetItemCategoryNormalized() : (StringName)(equipment ? "equipment" : "misc"),
+            IsSkillBook = item?.CategoryKind == ItemCategoryKind.SkillBook || grantedSkillId != (StringName)"",
+            GrantedSkillId = grantedSkillId,
+            GrantedSkillName = "",
+            IsStackable = item?.IsStackable ?? !equipment,
+            StackLimit = item?.GetEffectiveMaxStack() ?? (equipment ? 1 : 99),
         };
     }
 

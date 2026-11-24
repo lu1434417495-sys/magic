@@ -26,10 +26,38 @@ internal sealed class BattleEquipmentDefenseCommandProjection
     internal IReadOnlyList<BattleAmbushStatusPreview> AmbushStatusPreviews { get; init; } = Array.Empty<BattleAmbushStatusPreview>();
     internal int PeakBranchCount { get; init; } = 1;
     internal int PacketResolutionCount { get; init; }
+    internal BattleDefenseResourceTransfer ResourceTransfer { get; init; }
+    internal bool HasHpDamageEvent { get; init; }
     internal IReadOnlyDictionary<StringName, BattleEquipmentDefenseUnitProjection> Units { get; init; }
         = new Dictionary<StringName, BattleEquipmentDefenseUnitProjection>();
     internal int DirectTargetHpDamage => Units.Values.Sum(row => row.DirectHpDamage);
     internal int TotalHpDamage => Units.Values.Sum(row => row.DirectHpDamage + row.RedirectedHpDamage);
+}
+
+internal readonly record struct BattleDefenseResourceTransfer(
+    StringName Kind, int Drained, int Restored, bool HasMixedKinds = false
+)
+{
+    internal BattleDefenseResourceTransfer Include(DamageEventResult damage)
+    {
+        StringName kind = damage.ResourceTransferKind;
+        if (HasMixedKinds || kind == null || kind == "")
+            return this;
+        if (Kind != null && Kind != kind)
+            return new(null, 0, 0, HasMixedKinds: true);
+
+        return new(
+            kind,
+            (int)Math.Min((long)Drained + Math.Max(damage.ResourceDrained, 0), int.MaxValue),
+            (int)Math.Min((long)Restored + Math.Max(damage.ResourceRestored, 0), int.MaxValue)
+        );
+    }
+
+    // The command preview can display only one kind. An unexecuted bound contributes zero.
+    internal StringName GetSharedKind(BattleDefenseResourceTransfer other) =>
+        HasMixedKinds || other.HasMixedKinds || (Kind != null && other.Kind != null && Kind != other.Kind)
+            ? null
+            : Kind ?? other.Kind;
 }
 
 // A conditional-on-hit scenario. Dice bounds and save-success/failure scenarios are
@@ -38,6 +66,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
 {
     internal static bool HasRelevantDefense(BattleState state) => state?.GetUnitsTyped().Any(unit =>
         unit?.IsAlive() == true && (unit.EquipmentDefenseState.Preparations.Count > 0
+            || BattleProfessionDefenseRules.HasRelevantFeature(unit)
             || unit.EquipmentDefenseState.FormExpiresAtTu.Count > 0
             || unit.EquipmentDefenseState.Sources.Any(s => s.Profile is EquipmentLowHpRecoveryDefenseDefinition))) == true;
 
@@ -46,9 +75,23 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         var ids = new HashSet<StringName>(targets ?? Array.Empty<StringName>());
         return state?.GetUnitsTyped().Any(unit => unit?.IsAlive() == true &&
             (ids.Contains(unit.unit_id) && (unit.EquipmentDefenseState.Preparations.Count > 0
+                || BattleProfessionDefenseRules.HasRelevantFeature(unit)
                 || unit.EquipmentDefenseState.FormExpiresAtTu.Count > 0
                 || unit.EquipmentDefenseState.Sources.Any(s => s.Profile is EquipmentLowHpRecoveryDefenseDefinition))
             || unit.EquipmentDefenseState.Preparations.Values.Any(p => ids.Contains(p.TargetUnitId)))) == true;
+    }
+
+    private static BattleRootDamageCommandState BuildPreviewDamageRoot(BattleState state, BattleUnitState actor,
+        SkillDefinition skill, BattleAmbushCommandPlan ambushPlan)
+    {
+        bool ordinary = ambushPlan?.OrdinaryMeleeCommand
+            ?? (skill != null && skill.LearnSourceKind != SkillLearnSourceKind.Internal
+                && actor.GetKnownActiveSkillIdsTyped().Contains(skill.SkillId));
+        var root = new BattleRootDamageCommandState(state, actor.unit_id, ambushPlan?.Clone())
+            { OrdinaryMeleeCommand = ordinary };
+        root.RegisterMovementAttackPlan(actor.unit_id, BattleEquipmentMovementAttackRules.CapturePlan(state, actor,
+            ordinary && !BattleSkillSpellClassificationRules.IsNormalSpell(skill)));
+        return root;
     }
 
     internal static BattleEquipmentDefenseCommandProjection ResolveScenario(BattleState state, BattleUnitState source,
@@ -66,7 +109,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         var delivery = BattleAttackDeliveryRules.Resolve(skill, effects, actor);
         if (delivery == BattleAttackDeliveryKind.Unknown) delivery = BattleAttackDeliveryKind.NonWeapon;
         var action = new BattleAttackActionContext(new BattleAttackActionId(1), 1, BattleEffectOrigin.PlayerCommand(), delivery,
-            new BattleRootDamageCommandState(detached.State, actor.unit_id, ambushPlan?.Clone()));
+            BuildPreviewDamageRoot(detached.State, actor, skill, ambushPlan));
         BattleEquipmentHuntRules.PreparePreviewRoot(detached.State, actor, action.RootDamageState);
         var repeat = effects.FirstOrDefault(e => e.EffectKind is BattleEffectKind.FixedRepeatAttack or BattleEffectKind.RepeatAttackUntilFail);
         bool randomChain = skill?.CombatProfile?.TargetSelectionModeKind == BattleTargetSelectionMode.RandomChain;
@@ -79,6 +122,8 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
             ? BattleEquipmentDefenseEventRules.Begin(action, detached.State, actor, qualified, grid) : null;
         int successfulHits = 0;
         bool stopped = false;
+        BattleDefenseResourceTransfer resourceTransfer = default;
+        bool hasHpDamageEvent = false;
         foreach (var target in candidates)
         {
             if (stopped || !actor.IsAlive()) break;
@@ -117,6 +162,8 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
                 BattleEquipmentDefenseRules.RefreshAuraImmunities(detached.State, grid);
                 foreach (var damage in result.DamageEvents ?? Array.Empty<DamageEventResult>())
                 {
+                    resourceTransfer = resourceTransfer.Include(damage);
+                    hasHpDamageEvent |= damage.ResourceTransferKind != "mp";
                     rows[target.unit_id].DefenseReduction += Math.Max(damage.DefenseReduction, 0);
                     rows[target.unit_id].DirectHpDamage += Math.Max(damage.HpDamage, 0);
                     if (damage.RedirectedToUnitId != null && damage.RedirectedToUnitId != ""
@@ -125,6 +172,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
                 }
             }
         }
+        BattleProfessionDefenseRules.CompleteRoot(detached.State, action.RootDamageState);
         foreach (var unit in detached.State.GetUnitsTyped())
         {
             var row = rows[unit.unit_id];
@@ -132,7 +180,12 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
             row.LethalProbabilityBasisPoints = row.HpBefore > 0 && row.HpAfter <= 0 ? 10000 : 0;
             row.RecoveryHealing = Math.Max(row.HpAfter - row.HpBefore + row.DirectHpDamage + row.RedirectedHpDamage, 0);
         }
-        return new BattleEquipmentDefenseCommandProjection { Units = rows };
+        return new BattleEquipmentDefenseCommandProjection
+        {
+            Units = rows,
+            ResourceTransfer = resourceTransfer,
+            HasHpDamageEvent = hasHpDamageEvent,
+        };
     }
 
     private static IReadOnlyList<CombatEffectDefinition> BuildSpecialEffects(BattleUnitState actor,

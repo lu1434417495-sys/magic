@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Godot;
 
 public enum EquipmentDefenseProfileKind
@@ -137,6 +139,13 @@ public sealed record EquipmentTemporaryAllyDefenseDefinition : EquipmentDefenseP
     public bool ForcedMoveImmune { get; init; }
     public bool ProneImmune { get; init; }
     public bool ShoveOnly { get; init; }
+    public bool IncludeSource { get; init; }
+    public bool SingleTarget { get; init; }
+    public bool SourceBound { get; init; }
+    public IReadOnlyList<StringName> ClearStatusIds { get; init; } = Array.Empty<StringName>();
+    public IReadOnlyList<StringName> StatusImmunityIds { get; init; } = Array.Empty<StringName>();
+    public int MovementCapacityBonus { get; init; }
+    public bool OpportunityAttackImmunity { get; init; }
 }
 
 public sealed record EquipmentTemporaryAllyRallyDefinition : EquipmentDefenseProfileDefinition

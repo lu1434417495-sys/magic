@@ -5,14 +5,14 @@ using Godot;
 
 internal sealed class BattleEquipmentMovingAreaRuntimeService : IDisposable
 {
-    private BattleRuntimeModule _runtime;
+    private IBattleEquipmentAbilityRuntimePort _runtime;
     private BattleEquipmentAbilityRuntimeService _equipment;
     private readonly BattleEquipmentMovingAreaActionResolver _actions;
     private bool _processing;
     private bool _pendingScan;
 
     internal BattleEquipmentMovingAreaRuntimeService(
-        BattleRuntimeModule runtime,
+        IBattleEquipmentAbilityRuntimePort runtime,
         BattleEquipmentAbilityRuntimeService equipment
     )
     {
@@ -291,7 +291,7 @@ internal sealed class BattleEquipmentMovingAreaRuntimeService : IDisposable
         {
             foreach (
                 EquipmentMovingAreaDefinition definition
-                in active.Binding?.MovingAreas ?? Array.Empty<EquipmentMovingAreaDefinition>()
+                in active.Binding?.GetProfiles<EquipmentMovingAreaDefinition>() ?? Array.Empty<EquipmentMovingAreaDefinition>()
             )
             {
                 if (!DefinitionEligible(source, definition))

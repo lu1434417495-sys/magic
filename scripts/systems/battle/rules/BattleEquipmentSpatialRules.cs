@@ -16,6 +16,30 @@ internal static class BattleEquipmentSpatialRules
             && unit.EquipmentSpatialState.Permissions.Values.Any(p => p.SourceKey == s.Key && p.Form && p.ExpiresAtTu > now));
     internal static bool ForceShelterActive(BattleUnitState unit, int now) => unit?.IsAlive() == true
         && unit.EquipmentSpatialState.AuraGrants.Values.Any(g => g.ExpiresAtTu > now);
+    internal static StringName ResolveForceShelterSourceId(BattleUnitState unit, int now)
+    {
+        if (unit?.IsAlive() != true) return "equipment_spatial_force_shelter";
+        foreach (var grant in unit.EquipmentSpatialState.AuraGrants.Values)
+            if (grant.ExpiresAtTu > now && grant.StatusId != "") return grant.StatusId;
+        return "equipment_spatial_force_shelter";
+    }
+    internal static StringName ResolveActiveFormSourceId(BattleUnitState unit, int now) =>
+        ResolveActivePermissionSourceId(unit, now, formOnly: true, "equipment_spatial_form");
+    internal static StringName ResolveActivePhaseSourceId(BattleUnitState unit, int now) =>
+        ResolveActivePermissionSourceId(unit, now, formOnly: false, "equipment_spatial_phase");
+    private static StringName ResolveActivePermissionSourceId(
+        BattleUnitState unit, int now, bool formOnly, StringName fallback)
+    {
+        if (unit?.IsAlive() != true) return fallback;
+        foreach (var permission in unit.EquipmentSpatialState.Permissions.Values)
+        {
+            if (permission.ExpiresAtTu <= now || (formOnly && !permission.Form)) continue;
+            var source = unit.EquipmentSpatialState.Sources.FirstOrDefault(s => s.Key == permission.SourceKey);
+            if (source?.Profile?.ProfileId is { } profileId && profileId != "") return profileId;
+            if (source?.BindingId is { } bindingId && bindingId != "") return bindingId;
+        }
+        return fallback;
+    }
     internal static bool HasActiveFormGroup(BattleUnitState unit, StringName groupId, int now) => unit?.IsAlive() == true
         && unit.EquipmentSpatialState.Permissions.TryGetValue(groupId.ToString(), out var p) && p.Form && p.ExpiresAtTu > now;
     internal static bool AllowsTeleport(BattleUnitState unit, BattleTeleportReason reason) => unit?.IsAlive() == true

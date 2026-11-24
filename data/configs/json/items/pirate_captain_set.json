@@ -8,8 +8,6 @@
       "item_id": "armor_pirate_captain_head",
       "display_name": "海盗船长三角帽",
       "description": "护甲AC+2；威吓+3、说服+3。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 16000,
       "buy_price": 16000,
       "sell_price": 8000,
@@ -23,12 +21,9 @@
         "world_unique_equipment",
         "medium_armor"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.pirate_captain.head"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "head"
       ],
@@ -37,24 +32,17 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 2,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_pirate_captain_head"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 4
     },
     {
       "item_id": "armor_pirate_captain_body",
       "display_name": "海盗船长皮甲",
       "description": "护甲AC+5；生命上限+50。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 28000,
       "buy_price": 28000,
       "sell_price": 14000,
@@ -68,10 +56,6 @@
         "world_unique_equipment",
         "medium_armor"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
-      "trait_ids": [],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "body"
       ],
@@ -80,7 +64,6 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 5,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_pirate_captain_body"
         },
@@ -88,24 +71,17 @@
           "attribute_id": "hp_max",
           "mode": "flat",
           "value": 50,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_pirate_captain_body"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 4
     },
     {
       "item_id": "armor_pirate_captain_hands",
       "display_name": "海盗船长手套",
       "description": "护甲AC+1；运动+3。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 12000,
       "buy_price": 12000,
       "sell_price": 6000,
@@ -119,12 +95,9 @@
         "world_unique_equipment",
         "medium_armor"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.pirate_captain.hands"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "hands"
       ],
@@ -133,24 +106,16 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_pirate_captain_hands"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "armor_pirate_captain_feet",
       "display_name": "海盗船长软靴",
       "description": "护甲AC+1、移动容量+2；击倒豁免+2。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 12000,
       "buy_price": 12000,
       "sell_price": 6000,
@@ -164,12 +129,9 @@
         "world_unique_equipment",
         "medium_armor"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.pirate_captain.feet"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "feet"
       ],
@@ -178,7 +140,6 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_pirate_captain_feet"
         },
@@ -186,24 +147,16 @@
           "attribute_id": "move_point_capacity_bonus",
           "mode": "flat",
           "value": 2,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_pirate_captain_feet"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "acc_pirate_captain_cloak",
       "display_name": "海盗船长斗篷",
       "description": "威吓+2、表演+2；承受远程武器攻击时AC+1。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 11000,
       "buy_price": 11000,
       "sell_price": 5500,
@@ -216,29 +169,18 @@
         "pirate_captain_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.pirate_captain.cloak"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "cloak"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_pirate_captain_necklace",
       "display_name": "海盗船长项链",
       "description": "感知+2；生命上限+30。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 9000,
       "buy_price": 9000,
       "sell_price": 4500,
@@ -251,12 +193,9 @@
         "pirate_captain_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.pirate_captain.necklace"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "necklace"
       ],
@@ -265,24 +204,16 @@
           "attribute_id": "hp_max",
           "mode": "flat",
           "value": 30,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_pirate_captain_necklace"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_pirate_captain_ring_1",
       "display_name": "海盗船长金币戒指",
       "description": "说服+2；魔力上限+5。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 7000,
       "buy_price": 7000,
       "sell_price": 3500,
@@ -295,12 +226,9 @@
         "pirate_captain_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.pirate_captain.ring_1"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "ring_1"
       ],
@@ -309,24 +237,16 @@
           "attribute_id": "mp_max",
           "mode": "flat",
           "value": 5,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_pirate_captain_ring_1"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_pirate_captain_ring_2",
       "display_name": "海盗船长罗盘戒指",
       "description": "生存+3；魔力上限+5。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 7000,
       "buy_price": 7000,
       "sell_price": 3500,
@@ -339,12 +259,9 @@
         "pirate_captain_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.pirate_captain.ring_2"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "ring_2"
       ],
@@ -353,24 +270,16 @@
           "attribute_id": "mp_max",
           "mode": "flat",
           "value": 5,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_pirate_captain_ring_2"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_pirate_captain_trinket",
       "display_name": "海盗船长酒壶",
       "description": "体质+1、表演+2；授予烈酒壮胆。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 8000,
       "buy_price": 8000,
       "sell_price": 4000,
@@ -383,12 +292,9 @@
         "pirate_captain_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.pirate_captain.trinket"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "special_trinket"
       ],
@@ -397,24 +303,16 @@
           "attribute_id": "constitution",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_pirate_captain_trinket"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_pirate_captain_badge",
       "display_name": "海盗船长徽章",
       "description": "威吓+2、说服+2。",
-      "icon_asset_id": "",
-      "is_stackable": false,
       "base_price": 6000,
       "buy_price": 6000,
       "sell_price": 3000,
@@ -427,22 +325,13 @@
         "pirate_captain_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.pirate_captain.badge"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "badge"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     }
   ]
 }

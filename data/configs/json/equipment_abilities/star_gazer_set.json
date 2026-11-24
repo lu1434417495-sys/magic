@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "star_gazer_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "star_gazer_set",
+      "schema_version": 1,
+      "load_order": 300,
+      "bindings": [
+        {
+          "binding_id": "binding.gear_set.star_gazer.2.bonus",
+          "trait_id": "gear_set.star_gazer.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.star_gazer.4.bonus",
+          "trait_id": "gear_set.star_gazer.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.star_gazer.7.bonus",
+          "trait_id": "gear_set.star_gazer.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.star_gazer.10.bonus",
+          "trait_id": "gear_set.star_gazer.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.equipment_star_gazer_cataclysm",
+              "granted_kind": "skill",
+              "skill_id": "equipment_star_gazer_cataclysm",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "star_gazer_cataclysm",
+              "display_category": "equipment",
+              "display_priority": 100
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.star_gazer.badge.omen",
+          "trait_id": "equipment.star_gazer.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "star_gazer_set"
+          ],
+          "required_effective_trait_ids": [
+            "gear_set.star_gazer.4.bonus"
+          ],
+          "predetermined_roll_profiles": [
+            {
+              "kind": "fixed",
+              "profile_id": "star_gazer_fixed_fifteen",
+              "pool_id": "star_gazer_omen",
+              "display_name": "观星预兆",
+              "priority": 100,
+              "range": 8,
+              "duration_tu": 360,
+              "natural_roll": 15,
+              "usage_group_id": "star_gazer_omen",
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

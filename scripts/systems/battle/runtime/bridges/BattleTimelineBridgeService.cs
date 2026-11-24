@@ -30,6 +30,7 @@ internal sealed class BattleTimelineBridgeService
 
     bool IBattleTimelineRuntimePort.HasEquipmentDamageAuras() => _runtime?.HasEquipmentDamageAuras() == true;
     void IBattleTimelineRuntimePort.ProcessTimedEquipmentEffects(BattleEventBatch batch) => _runtime?.ProcessTimedEquipmentEffects(batch);
+    void IBattleTimelineRuntimePort.ExpireEquipmentDefenseEffects(BattleEventBatch batch) => _runtime?.ExpireEquipmentDefenseEffects(batch);
     void IBattleTimelineRuntimePort.OnEquipmentActivationAccepted(BattleUnitState unit) => _runtime?.OnEquipmentActivationAccepted(unit);
     void IBattleTimelineRuntimePort.OnEquipmentActivationStarted(BattleUnitState unit) => _runtime?.OnEquipmentActivationStarted(unit);
     void IBattleTimelineRuntimePort.OnEquipmentActivationEnded(BattleUnitState unit) => _runtime?.OnEquipmentActivationEnded(unit);

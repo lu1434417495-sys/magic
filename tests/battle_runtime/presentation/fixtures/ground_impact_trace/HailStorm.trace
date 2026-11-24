@@ -15,11 +15,11 @@ caption 150 HailStormResultpreview_target_3 "−30" Details="寒冰 · 减速"
 stage 155 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens ebda1301 f9f39514 db5d0ca3 1ea04c7a a494b9d1 a294e8b8 88b36ef6 07d96c6c
+hash tokens 060582fa 5720d13a 0a03de29 b7082299 944d4cb5 6ce692a9 29239595 2f1f3296
 hash effects 49b7d35d 39c75191 6d34f52d 980dab3c fa2981d1 da341424 83d08c43 ebac0ff1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 8acdf404 d98c4bf9 e38e4b9e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 7e184799 f8cda090 66fbf640
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
-final 47568d13
+final 51ecfa39
 case save
 player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 150 HailStormResultpreview_target_3 "−15" Details="寒冰 · 豁免成
 stage 155 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens ebda1301 f9f39514 db5d0ca3 1ea04c7a a494b9d1 412a7f72 771b70cd 16291300
+hash tokens 060582fa 5720d13a 0a03de29 b7082299 944d4cb5 2d958032 63497bc5 4d41bc1c
 hash effects 49b7d35d 39c75191 6d34f52d 980dab3c fa2981d1 da341424 83d08c43 ebac0ff1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 14ab8f8a 4590a14a 1f98b441
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 32b05482 7aeee9e1 68843641
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
-final 085dd146
+final 95738239
 case shield
 player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 150 HailStormResultpreview_target_3 "护盾 −30" Details="寒冰 · �
 stage 155 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens ebda1301 f9f39514 db5d0ca3 1ea04c7a a494b9d1 57f7487b 982ef428 ab075b92
+hash tokens d435a6e2 e7df1e5d 3a434f14 768f6c0f d36b0a61 429b2891 4dfeeeba 42ebaa2c
 hash effects 49b7d35d 39c75191 6d34f52d 980dab3c fa2981d1 da341424 83d08c43 ebac0ff1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 123e5173 3152b58d e9d91211
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 823720e3 085ee97f 9454d352
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
-final e9bfc009
+final d74e1c87
 case kill
 player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 150 HailStormResultpreview_target_3 "−18" Details="寒冰"
 stage 155 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens 65d81327 0547b37e be2f15d8 06f8906c dae62894 92f5b98a 4549ee7a e63b36f5
+hash tokens 0d386072 193d5207 9defc50e 8a59ffef 2b851659 29494cd7 475834b4 a438e274
 hash effects 49b7d35d 39c75191 6d34f52d 980dab3c fa2981d1 da341424 83d08c43 ebac0ff1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 fa1e0c2e 6e23cc61 7f11857f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 f0ce4565 0ba9895e 41fcf352
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 150 HailStormBarrierpreview_barrier "阻断"
 stage 155 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens ebda1301 f9f39514 db5d0ca3 1ea04c7a a494b9d1 982ef428 982ef428 ab075b92
+hash tokens 060582fa 5720d13a 0a03de29 b7082299 944d4cb5 bfe46bf6 bfe46bf6 491e4378
 hash effects b141d995 974c9d79 daac843f 2e9049ac ff0ba329 8678ae2f 2cd3340d 5e89f3f7
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4edc8259 d0900745 3ce62793
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 f4d06b57 6324142e 386fdeaf
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=0.8000
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 68 HailStorm Fizzle -5.000 1.000
 stage 68 Strike
 stage 97 None
 end 97 finished=True
-hash tokens ebda1301 f9f39514 db5d0ca3 d709aea5
+hash tokens 060582fa 5720d13a 0a03de29 1d5fcb45
 hash effects f0d467a7 0d2f6c0c 59b7c7c9 9f496914
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 aa6dd7fa
-final e9bfc009
+final 036051f8
 case north_height
 player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 150 HailStormResultpreview_target_1 "−30" Details="寒冰 · 减速"
 stage 155 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens d4834084 ec99fde7 3d1a796a 64f559fe a8a00861 4798f0ae 86c5a08f 792df70a
+hash tokens 288e5756 ba249ffb dad7ddcd 2d13ad98 29e7b957 7c6196d1 f1495e3d a486898e
 hash effects 620d8427 bc0503a5 cdf802eb 38520406 7acff1ea 50efa5d6 29884009 6e4cc3c6
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 10f8073a 1b3aacd9 a08cfd80
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 58b8a0fd 0359f2e9 4ae4860b
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleHailStormPresentationPlayer ContactTime=1.2296 DurationSeconds=1.9046
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 150 HailStormResultpreview_target_3 "−30" Details="寒冰 · 减速"
 stage 155 Recovery
 stage 229 None
 end 229 finished=True
-hash tokens 55c48c1d 0b810cfd 07d16477 789efa59 789efa59 785af436 e09756f8 559cc43e
+hash tokens c688520d 5dee94ab fbb97834 1a57ed41 1a57ed41 29955099 f44c4f42 fe3e85a9
 hash effects 24abd272 4572739e f64c2cdf 4b081e71 14c479b3 fcafc33b 384285f0 c3573c6d
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 8acdf404 d98c4bf9 e38e4b9e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 7e184799 f8cda090 66fbf640
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c7a423f1 bfefe986 fcc4e920
-final 868f243f
+final 1bd97cc4

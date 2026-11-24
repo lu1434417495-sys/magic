@@ -4,9 +4,9 @@ using Godot;
 
 internal sealed class BattleEquipmentMovingAreaActionResolver
 {
-    private BattleRuntimeModule _runtime;
+    private IBattleEquipmentAbilityRuntimePort _runtime;
 
-    internal BattleEquipmentMovingAreaActionResolver(BattleRuntimeModule runtime)
+    internal BattleEquipmentMovingAreaActionResolver(IBattleEquipmentAbilityRuntimePort runtime)
     {
         _runtime = runtime;
     }

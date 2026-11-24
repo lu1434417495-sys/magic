@@ -45,18 +45,10 @@
           }
         },
         {
-          "kind": "pending_character_reward",
+          "kind": "item",
           "payload": {
-            "member_id": "player_sword_01",
-            "entries": [
-              {
-                "kind": "skill_mastery",
-                "payload": {
-                  "target_id": "warrior_heavy_strike",
-                  "amount": 80
-                }
-              }
-            ]
+            "item_id": "skill_book_warrior_heavy_strike",
+            "quantity": 1
           }
         }
       ]

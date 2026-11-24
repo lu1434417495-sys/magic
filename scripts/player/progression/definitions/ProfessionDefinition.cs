@@ -28,7 +28,8 @@ public sealed class ProfessionDefinition
         IReadOnlyList<AttributeModifierDefinition> attributeModifiers,
         IReadOnlyList<ProfessionActiveConditionDefinition> activeConditions,
         StringName reactivationMode,
-        StringName dependencyVisibilityMode
+        StringName dependencyVisibilityMode,
+        IReadOnlyList<ProfessionRankFeatureDefinition> rankFeatures = null
     )
     {
         ProfessionId = professionId;
@@ -64,6 +65,9 @@ public sealed class ProfessionDefinition
         );
         ReactivationMode = reactivationMode;
         DependencyVisibilityMode = dependencyVisibilityMode;
+        RankFeatures = ProgressionDefinitionProjection.FreezeValues(
+            rankFeatures ?? Array.Empty<ProfessionRankFeatureDefinition>(),
+            "ProfessionDefinition.RankFeatures");
     }
 
     public StringName ProfessionId { get; }
@@ -81,6 +85,7 @@ public sealed class ProfessionDefinition
     public IReadOnlyList<ProfessionActiveConditionDefinition> ActiveConditions { get; }
     public StringName ReactivationMode { get; }
     public StringName DependencyVisibilityMode { get; }
+    public IReadOnlyList<ProfessionRankFeatureDefinition> RankFeatures { get; }
 
     internal ProfessionBaseAttackProgression BabProgressionKind =>
         ToBabProgression(BabProgression);

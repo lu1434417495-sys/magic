@@ -32,12 +32,12 @@ public partial class run_equipment_aura_rescue_regression : LifecycleTestSceneTr
                     RecoveryKind = EquipmentFatalInterceptRecoveryKind.HpDice,
                     RecoveryDice = new DiceExpressionDefinition { FlatBonus = 20 },
                 } },
-                RescueRelocations = new[] { new EquipmentRescueRelocationDefinition
+                Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { new EquipmentRescueRelocationDefinition
                 {
                     RelocationId = "escape", DamageTag = "fire", Radius = 1,
                     UsagePeriodKind = EquipmentAbilityUsagePeriodKind.PerBattle,
                     MaxUsesPerPeriod = 1, UsageKey = "escape",
-                } },
+                } }),
             },
         };
         var runtime = new BattleRuntimeModule();
@@ -73,11 +73,11 @@ public partial class run_equipment_aura_rescue_regression : LifecycleTestSceneTr
     private static EquipmentAbilityBindingDefinition Aura(StringName id, int damage) => new()
     {
         BindingId = id,
-        TemporalProfiles = new[] { new EquipmentTemporalProfileDefinition
+        Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { new EquipmentTemporalProfileDefinition
         {
             ProfileId = "pulse", DamageAuraRadius = 1, DamageAuraDiceCount = damage,
             DamageAuraDiceSides = 1, DamageAuraTag = "fire", DamageAuraIntervalTu = 120,
-        } },
+        } }),
     };
 
     private static BattleUnitState Unit(StringName id, StringName faction, Vector2I coord, StringName binding)

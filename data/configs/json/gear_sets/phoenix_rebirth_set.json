@@ -27,8 +27,6 @@
           "required_piece_count": 3,
           "display_name": "凤凰血脉",
           "description": "freeze 伤害减半，体质豁免检定+2。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": ["gear_set.phoenix_rebirth.3.phoenix_bloodline"]
         },
         {
@@ -36,24 +34,19 @@
           "required_piece_count": 5,
           "display_name": "不灭心火",
           "description": "最大生命+20。",
-          "mandatory_member_item_ids": [],
           "attribute_modifiers": [
             {
               "attribute_id": "hp_max",
               "mode": "flat",
-              "value": 20,
-              "value_per_rank": 0
+              "value": 20
             }
-          ],
-          "granted_trait_ids": []
+          ]
         },
         {
           "threshold_id": "ember_wings",
           "required_piece_count": 7,
           "display_name": "余烬展翼",
           "description": "免疫fire伤害。每场战斗首次在正式伤害与致死仲裁结束后存活且生命不高于25%时，恢复2D8生命并进入120 TU余烬形态：移动力+1，武器、徒手或法术攻击的主直接伤害段附加1D4 fire。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": ["gear_set.phoenix_rebirth.7.ember_wings"]
         },
         {
@@ -61,8 +54,6 @@
           "required_piece_count": 10,
           "display_name": "太阳涅槃",
           "description": "生命不高于50%时可消耗3 AP、每日一次发动：自身恢复至50%最大生命；半径3格敌人受到4D10 fire（敏捷DC17成功减半）；半径3格内生命百分比最低的至多4名其他友方恢复2D8；进入240 TU金焰形态，移动力+2且攻击主直接段附加1D10 fire。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": ["gear_set.phoenix_rebirth.10.solar_rebirth"]
         }
       ]

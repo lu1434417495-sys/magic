@@ -43,7 +43,8 @@ public sealed partial class BattleRuntimeModule
         bool explicitEndRequested = command.IsWait() || _state.BonusStepEndRequestedByWait;
         _state.BonusStepEndsActivation = false;
         _state.BonusStepEndRequestedByWait = false;
-        if (!explicitEndRequested && HasUsablePreparedMovement(unit)) return;
+        if (!explicitEndRequested && (HasUsablePreparedMovement(unit)
+            || BattleEquipmentMovementFollowupRules.HasOpportunity(_state, unit))) return;
         if (unit.ControlModeKind == BattleUnitControlMode.Manual
             && !_skill_turn_resolver.IsFacingSelectionBlocked(unit)
             && !_skill_turn_resolver.IsTurnAiOverrideActive(unit))

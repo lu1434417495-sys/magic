@@ -170,7 +170,7 @@ public partial class run_predetermined_roll_command_regression : LifecycleTestSc
             Accept(Source);
         }
         private static EquipmentAbilityBindingDefinition Binding(string id, EquipmentPredeterminedRollProfileDefinition profile) =>
-            new() { BindingId = id, PredeterminedRollProfiles = new[] { profile } };
+            new() { BindingId = id, Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { profile })};
         private static EquipmentPredeterminedRollProfileDefinition Pool(bool full) => new()
         {
             Kind = EquipmentPredeterminedRollProfileKind.Pool, ProfileId = full ? "pool10" : "pool6", PoolId = "pool",
@@ -198,8 +198,14 @@ public partial class run_predetermined_roll_command_regression : LifecycleTestSc
         internal BattleCommand Command(bool mirror, BattleUnitState target, PredeterminedCheckKind kind)
         {
             var option = Runtime.GetPredeterminedRollOptions().First(o => o.OptionId.StartsWith(mirror ? "fixed:" : "pool:"));
-            return new() { CommandKind = BattleCommandKind.PrepareRoll, unit_id = State.active_unit_id,
-                target_unit_id = target.unit_id, PredeterminedRollSelection = new(option.OptionId, kind) };
+            BattleCommand command = new()
+            {
+                CommandKind = BattleCommandKind.PrepareRoll,
+                unit_id = State.active_unit_id,
+                target_unit_id = target.unit_id,
+            };
+            command.SetPredeterminedRollSelection(new(option.OptionId, kind));
+            return command;
         }
         internal int MirrorUses() => EquipmentAbilityUsageRuntime.GetUsedCount(
             EquipmentAbilityUsageRuntime.FindEquipmentInstance(Source, "mirror_instance"), "mirror_daily",

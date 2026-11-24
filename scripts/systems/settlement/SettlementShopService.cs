@@ -48,7 +48,7 @@ public sealed class SettlementShopService : IDisposable
         System.GC.SuppressFinalize(this);
     }
 
-    public SettlementShopWindowBuildResult BuildWindowDataTyped(
+    internal SettlementShopWindowBuildResult BuildWindowDataTyped(
         string interactionScriptId,
         GDictionary settlementRecord,
         WorldMapSettlementStateData settlementState,
@@ -61,7 +61,8 @@ public sealed class SettlementShopService : IDisposable
         WorldUniqueEquipmentPoolState uniqueEquipmentPool = null,
         PartyState partyState = null,
         IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions = null,
-        IReadOnlyList<StringName> registeredWorldUniqueSetIds = null)
+        IReadOnlyDictionary<StringName, QuestDefinition> questDefinitions = null,
+        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates = null)
     {
         SettlementShopDefinition shopDef = ResolveShopDef(interactionScriptId);
         if (shopDef == null || settlementState == null)
@@ -83,7 +84,8 @@ public sealed class SettlementShopService : IDisposable
             uniqueEquipmentPool,
             partyState,
             gearSetDefinitions,
-            registeredWorldUniqueSetIds
+            questDefinitions,
+            enemyTemplates
         );
         SettlementShopStateData shopState = resolution.ShopState;
         var entries = new List<SettlementServiceWindowEntryData>();
@@ -96,6 +98,7 @@ public sealed class SettlementShopService : IDisposable
             }
 
             StringName uniqueInstanceId = "";
+            EquipmentInstanceState uniqueOfferInstance = null;
             bool isUniqueOffer = uniqueEquipmentPool != null
                 && uniqueEquipmentPool.TryGetShopOffer(
                     settlementId,
@@ -103,13 +106,23 @@ public sealed class SettlementShopService : IDisposable
                     new StringName(stockEntry.ItemId),
                     out uniqueInstanceId
                 );
+            if (isUniqueOffer)
+            {
+                uniqueEquipmentPool.TryPeekShopOffer(
+                    settlementId,
+                    shopDef.ShopId,
+                    new StringName(stockEntry.ItemId),
+                    out uniqueOfferInstance
+                );
+            }
             WorldUniqueEquipmentAcquisitionGateResult acquisitionGate =
                 isUniqueOffer
-                    ? EvaluateUniqueAcquisitionGate(
+                    ? WorldUniqueEquipmentAcquisitionRules.Evaluate(
                         new StringName(stockEntry.ItemId),
                         partyState,
                         gearSetDefinitions,
-                        registeredWorldUniqueSetIds
+                        questDefinitions,
+                        enemyTemplates
                     )
                     : new WorldUniqueEquipmentAcquisitionGateResult(true, 0, 0);
             bool canBuy =
@@ -122,6 +135,13 @@ public sealed class SettlementShopService : IDisposable
                     ? $"唯一实例 {uniqueInstanceId}"
                     : $"库存 {stockEntry.Quantity}";
             string description = itemDef.Description;
+            bool buyIsEquipment = itemDef.IsEquipment();
+            bool buyIsSkillBook =
+                itemDef.CategoryKind == ItemCategoryKind.SkillBook
+                || itemDef.GrantedSkillId != "";
+            bool buyIsWorldUnique =
+                isUniqueOffer
+                || WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(itemDef);
             entries.Add(
                 new SettlementServiceWindowEntryData(
                     isUniqueOffer
@@ -146,7 +166,21 @@ public sealed class SettlementShopService : IDisposable
                         "",
                         stockEntry.Quantity
                     ),
-                    IconAssetId: itemDef.IconAssetId
+                    IconAssetId: itemDef.IconAssetId,
+                    ShopItemFacts: new SettlementShopItemPresentationData(
+                        itemDef.GetItemCategoryNormalized(),
+                        buyIsEquipment,
+                        buyIsSkillBook,
+                        itemDef.GrantedSkillId,
+                        "",
+                        itemDef.IsStackable,
+                        itemDef.GetEffectiveMaxStack(),
+                        stockEntry.UnitPrice,
+                        uniqueOfferInstance?.rarity ?? 0,
+                        uniqueOfferInstance?.current_durability ?? 0,
+                        uniqueOfferInstance != null,
+                        buyIsWorldUnique
+                    )
                 )
             );
         }
@@ -173,6 +207,19 @@ public sealed class SettlementShopService : IDisposable
                 string instanceId = entryData.InstanceId.ToString();
                 int totalQuantity = entryData.HasEquipmentInstance ? 1 : entryData.TotalQuantity;
                 string stockText = BuildSellStockText(totalQuantity, instanceId);
+                StringName sellCategory =
+                    entryData.ItemCategory != ""
+                        ? entryData.ItemCategory
+                        : itemDef.GetItemCategoryNormalized();
+                bool sellIsEquipment = entryData.HasEquipmentInstance || itemDef.IsEquipment();
+                bool sellIsSkillBook =
+                    entryData.IsSkillBook
+                    || itemDef.CategoryKind == ItemCategoryKind.SkillBook
+                    || itemDef.GrantedSkillId != "";
+                StringName sellGrantedSkillId =
+                    entryData.GrantedSkillId != ""
+                        ? entryData.GrantedSkillId
+                        : itemDef.GrantedSkillId;
                 sellEntries.Add(
                     new SettlementServiceWindowEntryData(
                         !string.IsNullOrEmpty(instanceId)
@@ -191,7 +238,21 @@ public sealed class SettlementShopService : IDisposable
                             instanceId,
                             totalQuantity
                         ),
-                        IconAssetId: itemDef.IconAssetId
+                        IconAssetId: itemDef.IconAssetId,
+                        ShopItemFacts: new SettlementShopItemPresentationData(
+                            sellCategory,
+                            sellIsEquipment,
+                            sellIsSkillBook,
+                            sellGrantedSkillId,
+                            "",
+                            entryData.IsStackable,
+                            entryData.StackLimit,
+                            unitPrice,
+                            entryData.Rarity,
+                            entryData.CurrentDurability,
+                            entryData.HasEquipmentInstance,
+                            WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(itemDef)
+                        )
                     )
                 );
             }
@@ -241,7 +302,7 @@ public sealed class SettlementShopService : IDisposable
         );
     }
 
-    public SettlementShopTradeResult BuyTyped(
+    internal SettlementShopTradeResult BuyTyped(
         string interactionScriptId,
         WorldMapSettlementStateData settlementState,
         int currentWorldStep,
@@ -253,7 +314,8 @@ public sealed class SettlementShopService : IDisposable
         WorldUniqueEquipmentPoolState uniqueEquipmentPool = null,
         string settlementId = "",
         IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions = null,
-        IReadOnlyList<StringName> registeredWorldUniqueSetIds = null)
+        IReadOnlyDictionary<StringName, QuestDefinition> questDefinitions = null,
+        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates = null)
     {
         SettlementShopDefinition shopDef = ResolveShopDef(interactionScriptId);
         if (shopDef == null)
@@ -271,13 +333,24 @@ public sealed class SettlementShopService : IDisposable
             return BuildFail("购买数量必须大于 0。");
         }
 
+        WorldUniqueEquipmentPoolState poolCheckpoint = uniqueEquipmentPool?.DuplicateState();
+        SettlementShopTradeResult FailAndRollback(string message)
+        {
+            uniqueEquipmentPool?.RestoreFrom(poolCheckpoint);
+            return BuildFail(message);
+        }
+
         ShopStateResolution resolution = GetOrRefreshShopState(
             shopDef,
             settlementState,
             itemDefs,
             currentWorldStep,
             settlementId,
-            null
+            uniqueEquipmentPool,
+            party,
+            gearSetDefinitions,
+            questDefinitions,
+            enemyTemplates
         );
         SettlementShopStateData shopState = resolution.ShopState;
         string normalizedItemId = NormalizeId(itemId);
@@ -287,11 +360,11 @@ public sealed class SettlementShopService : IDisposable
         );
         if (stockEntry == null)
         {
-            return BuildFail("当前商店没有该商品。");
+            return FailAndRollback("当前商店没有该商品。");
         }
         if (stockEntry.Quantity <= 0)
         {
-            return BuildFail("该商品当前已售罄。");
+            return FailAndRollback("该商品当前已售罄。");
         }
 
         StringName uniqueInstanceId = "";
@@ -305,14 +378,15 @@ public sealed class SettlementShopService : IDisposable
         if (isUniqueOffer)
         {
             WorldUniqueEquipmentAcquisitionGateResult acquisitionGate =
-                EvaluateUniqueAcquisitionGate(
+                WorldUniqueEquipmentAcquisitionRules.Evaluate(
                     new StringName(normalizedItemId),
                     party,
                     gearSetDefinitions,
-                    registeredWorldUniqueSetIds
+                    questDefinitions,
+                    enemyTemplates
                 );
             if (!acquisitionGate.Satisfied)
-                return BuildFail(BuildAcquisitionGateFailureMessage(acquisitionGate));
+                return FailAndRollback(BuildAcquisitionGateFailureMessage(acquisitionGate));
         }
         int actualQuantity = isUniqueOffer
             ? 1
@@ -320,14 +394,14 @@ public sealed class SettlementShopService : IDisposable
         int totalCost = stockEntry.UnitPrice * actualQuantity;
         if (!party.CanAfford(totalCost))
         {
-            return BuildFail($"金币不足，无法购买 {normalizedItemId}。");
+            return FailAndRollback($"金币不足，无法购买 {normalizedItemId}。");
         }
 
         var itemIdName = new StringName(normalizedItemId);
         var preview = warehouse.PreviewAddItemTyped(itemIdName, actualQuantity);
         if (preview.RemainingQuantity > 0)
         {
-            return BuildFail("共享仓库空间不足，无法购买该商品。");
+            return FailAndRollback("共享仓库空间不足，无法购买该商品。");
         }
 
         int addedQuantity;
@@ -344,7 +418,7 @@ public sealed class SettlementShopService : IDisposable
                 )
             )
             {
-                return BuildFail("该唯一装备已不在当前商店。请刷新商店后重试。");
+                return FailAndRollback("该唯一装备已不在当前商店。请刷新商店后重试。");
             }
             var uniqueAddResult = warehouse.AddEquipmentInstanceTyped(uniqueInstance);
             addedQuantity = uniqueAddResult.AddedQuantity;
@@ -365,7 +439,7 @@ public sealed class SettlementShopService : IDisposable
         }
         if (addedQuantity <= 0)
         {
-            return BuildFail("当前无法将商品放入共享仓库。");
+            return FailAndRollback("当前无法将商品放入共享仓库。");
         }
 
         int spendCost = stockEntry.UnitPrice * addedQuantity;
@@ -544,7 +618,8 @@ public sealed class SettlementShopService : IDisposable
         WorldUniqueEquipmentPoolState uniqueEquipmentPool = null,
         PartyState partyState = null,
         IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions = null,
-        IReadOnlyList<StringName> registeredWorldUniqueSetIds = null)
+        IReadOnlyDictionary<StringName, QuestDefinition> questDefinitions = null,
+        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates = null)
     {
         SettlementShopStateData shopState = settlementState.GetShopState(shopDef.ShopId);
         int refreshInterval = Mathf.Max(shopDef.RefreshIntervalSteps, 0);
@@ -553,7 +628,15 @@ public sealed class SettlementShopService : IDisposable
             || refreshInterval > 0 && currentWorldStep - lastRefreshStep >= refreshInterval;
         if (needsRefresh)
         {
-            uniqueEquipmentPool?.ReturnShopOffers(settlementId, shopDef.ShopId);
+            uniqueEquipmentPool?.ReturnShopOffers(
+                settlementId,
+                shopDef.ShopId,
+                candidate => gearSetDefinitions == null
+                    || WorldUniqueEquipmentAcquisitionRules.AllowsRandomAcquisition(
+                        candidate.item_id,
+                        gearSetDefinitions
+                    )
+            );
             shopState = GenerateShopState(
                 shopDef,
                 itemDefs,
@@ -562,7 +645,8 @@ public sealed class SettlementShopService : IDisposable
                 uniqueEquipmentPool,
                 partyState,
                 gearSetDefinitions,
-                registeredWorldUniqueSetIds
+                questDefinitions,
+                enemyTemplates
             );
             WorldMapSettlementStateData updated = settlementState.WithShopState(shopState);
             return new ShopStateResolution(updated, shopState, true);
@@ -578,7 +662,8 @@ public sealed class SettlementShopService : IDisposable
         WorldUniqueEquipmentPoolState uniqueEquipmentPool = null,
         PartyState partyState = null,
         IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions = null,
-        IReadOnlyList<StringName> registeredWorldUniqueSetIds = null
+        IReadOnlyDictionary<StringName, QuestDefinition> questDefinitions = null,
+        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates = null
     )
     {
         long seed = TrueRandomSeedService.GenerateSeed();
@@ -604,6 +689,13 @@ public sealed class SettlementShopService : IDisposable
             if (built != null)
                 MergeShopEntry(inventory, built);
         }
+        AppendRetainedUniqueShopOffers(
+            inventory,
+            shopDef,
+            settlementId,
+            itemDefs,
+            uniqueEquipmentPool
+        );
         TryAppendUniqueEquipmentOffer(
             inventory,
             shopDef,
@@ -612,7 +704,8 @@ public sealed class SettlementShopService : IDisposable
             uniqueEquipmentPool,
             partyState,
             gearSetDefinitions,
-            registeredWorldUniqueSetIds
+            questDefinitions,
+            enemyTemplates
         );
         return SettlementShopStateData.Create(
             shopDef.ShopId,
@@ -620,6 +713,39 @@ public sealed class SettlementShopService : IDisposable
             seed,
             Mathf.Max(currentWorldStep, 0)
         );
+    }
+
+    private static void AppendRetainedUniqueShopOffers(
+        List<SettlementShopStockEntryData> inventory,
+        SettlementShopDefinition shopDef,
+        string settlementId,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefs,
+        WorldUniqueEquipmentPoolState uniqueEquipmentPool
+    )
+    {
+        if (uniqueEquipmentPool == null || string.IsNullOrWhiteSpace(settlementId))
+            return;
+        IReadOnlyList<EquipmentInstanceState> retainedOffers =
+            uniqueEquipmentPool.SnapshotShopOffers(settlementId, shopDef.ShopId);
+        if (retainedOffers == null)
+            return;
+        foreach (EquipmentInstanceState retained in retainedOffers)
+        {
+            if (retained == null || retained.item_id == "")
+                continue;
+            string retainedItemId = retained.item_id.ToString();
+            ItemDefinition itemDefinition = GetItemDef(itemDefs, retainedItemId);
+            int unitPrice = ResolveBuyPrice(itemDefinition, shopDef.DefaultPriceBasisPoints);
+            if (unitPrice <= 0)
+                continue;
+            SettlementShopStockEntryData offer = SettlementShopStockEntryData.Create(
+                retainedItemId,
+                1,
+                unitPrice
+            );
+            if (offer != null)
+                MergeShopEntry(inventory, offer);
+        }
     }
 
     private void TryAppendUniqueEquipmentOffer(
@@ -630,25 +756,49 @@ public sealed class SettlementShopService : IDisposable
         WorldUniqueEquipmentPoolState uniqueEquipmentPool,
         PartyState partyState,
         IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions,
-        IReadOnlyList<StringName> registeredWorldUniqueSetIds
+        IReadOnlyDictionary<StringName, QuestDefinition> questDefinitions = null,
+        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates = null
     )
     {
-        if (uniqueEquipmentPool == null || string.IsNullOrWhiteSpace(settlementId))
+        if (
+            uniqueEquipmentPool == null
+            || string.IsNullOrWhiteSpace(settlementId)
+            || shopDef.UniqueEquipmentOfferChancePercent <= 0
+        )
+        {
             return;
+        }
         int chanceRoll = RollUniqueOfferRange(1, 100);
         if (chanceRoll > shopDef.UniqueEquipmentOfferChancePercent)
             return;
+        IReadOnlyDictionary<StringName, int> ownedCounts =
+            WorldUniqueEquipmentAcquisitionRules.ComputeOwnedSetPieceCounts(
+                partyState,
+                gearSetDefinitions
+            );
         if (
             !uniqueEquipmentPool.TryAssignRandomReserveToShop(
                 settlementId,
                 shopDef.ShopId,
                 RollUniqueOfferRange,
-                candidate => EvaluateUniqueAcquisitionGate(
-                    candidate.item_id,
-                    partyState,
-                    gearSetDefinitions,
-                    registeredWorldUniqueSetIds
-                ).Satisfied,
+                candidate =>
+                    WorldUniqueEquipmentAcquisitionRules.AllowsRandomAcquisition(
+                        candidate.item_id,
+                        gearSetDefinitions
+                    )
+                    && WorldUniqueEquipmentAcquisitionRules.Evaluate(
+                        candidate.item_id,
+                        partyState,
+                        gearSetDefinitions,
+                        questDefinitions,
+                        enemyTemplates
+                    ).Satisfied,
+                candidate =>
+                    WorldUniqueEquipmentAcquisitionRules.ComputeSelectionWeight(
+                        candidate.item_id,
+                        gearSetDefinitions,
+                        ownedCounts
+                    ),
                 out StringName itemId,
                 out _
             )
@@ -685,22 +835,12 @@ public sealed class SettlementShopService : IDisposable
             ? _uniqueOfferRollRangeForTesting(minInclusive, maxInclusive)
             : _rng.RandiRange(minInclusive, maxInclusive);
 
-    private static WorldUniqueEquipmentAcquisitionGateResult EvaluateUniqueAcquisitionGate(
-        StringName itemId,
-        PartyState partyState,
-        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions,
-        IReadOnlyList<StringName> registeredWorldUniqueSetIds
-    ) => WorldUniqueEquipmentAcquisitionRules.Evaluate(
-        itemId,
-        partyState,
-        gearSetDefinitions,
-        registeredWorldUniqueSetIds
-    );
-
     private static string BuildAcquisitionGateFailureMessage(
         WorldUniqueEquipmentAcquisitionGateResult gate
     ) => gate.RequiredHighestProfessionRank > 0
-        ? $"主角最高单职业等级需达到 {gate.RequiredHighestProfessionRank}。"
+        ? gate.RequiredQuestDangerStars > 0
+            ? $"主角最高单职业等级需达到 {gate.RequiredHighestProfessionRank}，或先完成 {gate.RequiredQuestDangerStars}★ 及以上高难度任务。"
+            : $"主角最高单职业等级需达到 {gate.RequiredHighestProfessionRank}。"
         : "当前不满足该唯一装备的获取条件。";
 
     private SettlementShopStockEntryData BuildShopEntry(

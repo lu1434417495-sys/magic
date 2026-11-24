@@ -72,6 +72,15 @@ internal sealed class BountyHunterSelectionPort : IGameRuntimeBattleSelectionPor
     public IReadOnlyList<StringName> GetTargetUnitIds() => State.queued_target_unit_ids;
     public void SetTargetUnitIds(IEnumerable<StringName> values) => State.SetTargetUnitIds(values);
     public void SetBattleSelectedCoord(Vector2I value) => State.battle_selected_coord = value;
+    public BattleHuntCaptureQuote GetSelectedHuntCaptureQuote() => State.selected_hunt_capture_quote;
+    public void SetSelectedHuntCaptureQuote(BattleHuntCaptureQuote value) => State.selected_hunt_capture_quote = value;
+    public StringName GetHuntCaptureOwnerId() => State.hunt_capture_owner_id;
+    public void SetHuntCaptureOwnerId(StringName value) => State.hunt_capture_owner_id = value;
+    public StringName GetHuntCaptureSkillEntryId() => State.hunt_capture_skill_entry_id;
+    public void SetHuntCaptureSkillEntryId(StringName value) => State.hunt_capture_skill_entry_id = value;
+    public StringName GetHuntCaptureVariantId() => State.hunt_capture_variant_id;
+    public void SetHuntCaptureVariantId(StringName value) => State.hunt_capture_variant_id = value;
+    public void ClearHuntCaptureSelection() => State.ClearHuntCaptureSelection();
 
     internal BattleSelectionCommandResult Select(GameRuntimeBattleSelection selection, string shortId)
     {

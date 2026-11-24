@@ -7,128 +7,105 @@
     {
       "item_id": "armor_abyss_gazer_head", "display_name": "深渊凝视深渊头盔",
       "description": "深渊之眼·第七重回望。护甲AC+2，法力上限+2%，感知检定+3，正常主动法术动态豁免DC+1。",
-      "icon_asset_id": "ui.item.flame_mage.head", "is_stackable": false,
-      "base_price": 15000, "buy_price": 15000, "sell_price": 7500, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.head", "base_price": 15000, "buy_price": 15000, "sell_price": 7500, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["armor", "head", "abyss_gazer_set", "world_unique_equipment", "metal", "medium_armor"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.abyss_gazer.head"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["head"],
+      "trait_ids": ["equipment.abyss_gazer.head"], "equipment_slot_ids": ["head"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":2,"value_per_rank":0,"source_type":"equipment","source_id":"armor_abyss_gazer_head"},
-        {"attribute_id":"mp_max","mode":"percent","value":2,"value_per_rank":0,"source_type":"equipment","source_id":"armor_abyss_gazer_head"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":2,"source_type":"equipment","source_id":"armor_abyss_gazer_head"},
+        {"attribute_id":"mp_max","mode":"percent","value":2,"source_type":"equipment","source_id":"armor_abyss_gazer_head"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": 3
+      "equipment_type_id": "armor", "max_dex_bonus": 3
     },
     {
       "item_id": "armor_abyss_gazer_body", "display_name": "深渊凝视深渊铠甲",
       "description": "深渊之眼·第七重回望。护甲AC+5，生命上限+40，法力上限+4%，心灵伤害减半；抵御魅惑与支配，并可每日吸收一次合格心灵伤害以储能。",
-      "icon_asset_id": "ui.item.flame_mage.body", "is_stackable": false,
-      "base_price": 27000, "buy_price": 27000, "sell_price": 13500, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.body", "base_price": 27000, "buy_price": 27000, "sell_price": 13500, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["armor", "body", "abyss_gazer_set", "world_unique_equipment", "metal", "medium_armor"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.abyss_gazer.body"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["body"],
+      "trait_ids": ["equipment.abyss_gazer.body"], "equipment_slot_ids": ["body"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":5,"value_per_rank":0,"source_type":"equipment","source_id":"armor_abyss_gazer_body"},
-        {"attribute_id":"hp_max","mode":"flat","value":40,"value_per_rank":0,"source_type":"equipment","source_id":"armor_abyss_gazer_body"},
-        {"attribute_id":"mp_max","mode":"percent","value":4,"value_per_rank":0,"source_type":"equipment","source_id":"armor_abyss_gazer_body"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":5,"source_type":"equipment","source_id":"armor_abyss_gazer_body"},
+        {"attribute_id":"hp_max","mode":"flat","value":40,"source_type":"equipment","source_id":"armor_abyss_gazer_body"},
+        {"attribute_id":"mp_max","mode":"percent","value":4,"source_type":"equipment","source_id":"armor_abyss_gazer_body"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": 3
+      "equipment_type_id": "armor", "max_dex_bonus": 3
     },
     {
       "item_id": "armor_abyss_gazer_hands", "display_name": "深渊凝视触须护手",
       "description": "深渊之眼·第七重回望。护甲AC+1，洞悉检定+3，正常主动法术攻击+2；每日三次施展深渊之触。",
-      "icon_asset_id": "ui.item.flame_mage.hands", "is_stackable": false,
-      "base_price": 12000, "buy_price": 12000, "sell_price": 6000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.hands", "base_price": 12000, "buy_price": 12000, "sell_price": 6000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["armor", "hands", "abyss_gazer_set", "world_unique_equipment", "metal", "medium_armor"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.abyss_gazer.hands"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["hands"],
+      "trait_ids": ["equipment.abyss_gazer.hands"], "equipment_slot_ids": ["hands"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_abyss_gazer_hands"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_abyss_gazer_hands"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "armor_abyss_gazer_feet", "display_name": "深渊凝视深海靴",
       "description": "深渊之眼·第七重回望。护甲AC+1，移动容量+1，隐匿检定+2；可沿明确标记的可攀地形边攀行，并可在水面按正常移动费用通行，且适应水压。",
-      "icon_asset_id": "ui.item.flame_mage.feet", "is_stackable": false,
-      "base_price": 12000, "buy_price": 12000, "sell_price": 6000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.feet", "base_price": 12000, "buy_price": 12000, "sell_price": 6000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["armor", "feet", "abyss_gazer_set", "world_unique_equipment", "leather", "medium_armor"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.abyss_gazer.feet"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["feet"],
+      "trait_ids": ["equipment.abyss_gazer.feet"], "equipment_slot_ids": ["feet"],
       "attribute_modifiers": [
-        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_abyss_gazer_feet"},
-        {"attribute_id":"move_point_capacity_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_abyss_gazer_feet"}
+        {"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_abyss_gazer_feet"},
+        {"attribute_id":"move_point_capacity_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_abyss_gazer_feet"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "acc_abyss_gazer_cloak", "display_name": "深渊凝视者深渊披风",
       "description": "深渊之眼·第七重回望。生命上限+20，心灵伤害减半，威吓检定+2，免疫恐惧；受到合格攻击时有25%机会发动深渊反击。",
-      "icon_asset_id": "ui.item.flame_mage.cloak", "is_stackable": false,
-      "base_price": 12000, "buy_price": 12000, "sell_price": 6000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.cloak", "base_price": 12000, "buy_price": 12000, "sell_price": 6000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "cloak", "abyss_gazer_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.abyss_gazer.cloak"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["cloak"],
+      "trait_ids": ["equipment.abyss_gazer.cloak"], "equipment_slot_ids": ["cloak"],
       "attribute_modifiers": [
-        {"attribute_id":"hp_max","mode":"flat","value":20,"value_per_rank":0,"source_type":"equipment","source_id":"acc_abyss_gazer_cloak"}
+        {"attribute_id":"hp_max","mode":"flat","value":20,"source_type":"equipment","source_id":"acc_abyss_gazer_cloak"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_abyss_gazer_necklace", "display_name": "深渊凝视者深渊之眼项链",
       "description": "深渊之眼·第七重回望。智力+2，法力上限+2%，奥秘检定+3，洞悉检定+2；每日两次施展深渊凝视。",
-      "icon_asset_id": "ui.item.flame_mage.necklace", "is_stackable": false,
-      "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.necklace", "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "necklace", "abyss_gazer_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.abyss_gazer.necklace"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["necklace"],
+      "trait_ids": ["equipment.abyss_gazer.necklace"], "equipment_slot_ids": ["necklace"],
       "attribute_modifiers": [
-        {"attribute_id":"intelligence","mode":"flat","value":2,"value_per_rank":0,"source_type":"equipment","source_id":"acc_abyss_gazer_necklace"},
-        {"attribute_id":"mp_max","mode":"percent","value":2,"value_per_rank":0,"source_type":"equipment","source_id":"acc_abyss_gazer_necklace"}
+        {"attribute_id":"intelligence","mode":"flat","value":2,"source_type":"equipment","source_id":"acc_abyss_gazer_necklace"},
+        {"attribute_id":"mp_max","mode":"percent","value":2,"source_type":"equipment","source_id":"acc_abyss_gazer_necklace"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_abyss_gazer_ring_1", "display_name": "深渊凝视者疯狂之戒",
       "description": "深渊之眼·第七重回望。欺瞒检定+2；每日一次施展深渊低语。",
-      "icon_asset_id": "ui.item.flame_mage.ring_burning", "is_stackable": false,
-      "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.ring_burning", "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "ring_1", "abyss_gazer_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.abyss_gazer.ring_madness"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["ring_1"], "attribute_modifiers": [],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "trait_ids": ["equipment.abyss_gazer.ring_madness"], "equipment_slot_ids": ["ring_1"], "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_abyss_gazer_ring_2", "display_name": "深渊凝视者黑暗之戒",
       "description": "深渊之眼·第七重回望。隐匿检定+2，意志豁免+2；深渊护念为常驻防护，不授予主动动作或额外视觉能力。",
-      "icon_asset_id": "ui.item.flame_mage.ring_conversion", "is_stackable": false,
-      "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion", "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "ring_2", "abyss_gazer_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.abyss_gazer.ring_darkness"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["ring_2"], "attribute_modifiers": [],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "trait_ids": ["equipment.abyss_gazer.ring_darkness"], "equipment_slot_ids": ["ring_2"], "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_abyss_gazer_trinket", "display_name": "深渊凝视者深渊之镜",
       "description": "深渊之眼·第七重回望。法力上限+8%；每日一次施展深渊映像。",
-      "icon_asset_id": "ui.item.flame_mage.ash_bottle", "is_stackable": false,
-      "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle", "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "special_trinket", "abyss_gazer_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.abyss_gazer.mirror"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["special_trinket"],
+      "trait_ids": ["equipment.abyss_gazer.mirror"], "equipment_slot_ids": ["special_trinket"],
       "attribute_modifiers": [
-        {"attribute_id":"mp_max","mode":"percent","value":8,"value_per_rank":0,"source_type":"equipment","source_id":"acc_abyss_gazer_trinket"}
+        {"attribute_id":"mp_max","mode":"percent","value":8,"source_type":"equipment","source_id":"acc_abyss_gazer_trinket"}
       ],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_abyss_gazer_badge", "display_name": "深渊凝视者徽章",
       "description": "深渊之眼·第七重回望。奥秘与威吓检定+1，支持游泳；2格内友方心灵伤害减半，每日一次施展深渊领域。",
-      "icon_asset_id": "ui.item.flame_mage.badge", "is_stackable": false,
-      "base_price": 9000, "buy_price": 9000, "sell_price": 4500, "sellable": true, "max_stack": 1,
+      "icon_asset_id": "ui.item.flame_mage.badge", "base_price": 9000, "buy_price": 9000, "sell_price": 4500, "sellable": true, "max_stack": 1,
       "item_category": "equipment", "tags": ["accessory", "badge", "abyss_gazer_set", "world_unique_equipment"],
-      "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.abyss_gazer.badge"], "trait_roll_groups": [],
-      "equipment_slot_ids": ["badge"], "attribute_modifiers": [],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "trait_ids": ["equipment.abyss_gazer.badge"], "equipment_slot_ids": ["badge"], "equipment_type_id": "accessory"
     }
   ]
 }

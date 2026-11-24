@@ -4,7 +4,7 @@ public sealed partial class BattleAiScoreService
 {
     private void PopulateHuntCaptureDamageMetrics(BattleAiScoreInput input, IBattleAiScoreContext context)
     {
-        BattleHuntCaptureQuote quote = input?.command?.HuntCaptureQuote;
+        BattleHuntCaptureQuote quote = input?.command.GetHuntCaptureQuote();
         if (quote == null || input.preview?.allowed != true
             || context?.state == null || context.unit_state == null)
             return;
@@ -37,9 +37,9 @@ public sealed partial class BattleAiScoreService
 
     private void PopulateHuntCaptureCostMetrics(BattleAiScoreInput input, IBattleAiScoreContext context)
     {
-        BattleHuntCaptureQuote quote = input?.command?.HuntCaptureQuote;
+        BattleHuntCaptureQuote quote = input?.command.GetHuntCaptureQuote();
         if (quote == null || input.preview?.allowed != true
-            || input.command.HuntCaptureMode == EquipmentHuntCaptureMode.None
+            || input.command.GetHuntCaptureMode() == EquipmentHuntCaptureMode.None
             || context?.state == null || context.unit_state == null)
             return;
 

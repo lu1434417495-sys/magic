@@ -18,6 +18,7 @@ public partial class run_battle_unit_attack_art_regression : LifecycleTestSceneT
                 "ApplicationLifetimeCoordinator").ContentHost.EngineAssets;
             _test.True(resolver.HasCatalogRoot && resolver.HasPublishedCatalog,
                 "进程启动后已经持有并发布正式资产catalog。");
+            int loadedBefore = resolver.CanonicalAssetCount;
             EngineAssetCatalogDef catalog = EngineAssetCatalogBootstrap.LoadAndPublish(resolver);
             _test.True(catalog != null && !string.IsNullOrEmpty(catalog.ResourcePath),
                 "动作资产所在catalog根由process engine-asset owner持有。");
@@ -28,8 +29,15 @@ public partial class run_battle_unit_attack_art_regression : LifecycleTestSceneT
             _test.False(BattleUnitAttackArt.TryGetFrames("test.unregistered.appearance", BattleFacing.East, out _),
                 "未制作动作的外观不能冒用战士动作帧。");
             LifecycleAuditSnapshot after = LifecycleAuditRegistry.Shared.CaptureSnapshot();
-            _test.Eq(after.EngineAssetRootCount, baseline.EngineAssetRootCount,
-                "动作帧读取沿用已锚定的正式catalog，不另建engine asset根。");
+            _test.Eq(after.EngineAssetRootCount - baseline.EngineAssetRootCount,
+                resolver.CanonicalAssetCount - loadedBefore,
+                "首次读取只为实际使用的canonical动作资源登记根。");
+            int rootsAfterLoad = after.EngineAssetRootCount;
+            foreach (StringName appearance in BattleUnitFacingArt.Appearances)
+            foreach (BattleFacing facing in Enum.GetValues<BattleFacing>())
+                AssertDirection(appearance, facing, catalog, resolver);
+            _test.Eq(LifecycleAuditRegistry.Shared.CaptureSnapshot().EngineAssetRootCount, rootsAfterLoad,
+                "重复读取动作资源不增加根。");
             _test.Eq(after.ActiveOwnerCount, baseline.ActiveOwnerCount, "读取正式动作资产不创建额外native owner。");
             _test.Eq(after.ActiveScopeCount, baseline.ActiveScopeCount, "资产检查结束后scope不增长。");
             _test.Eq(after.ActiveLeaseCount, baseline.ActiveLeaseCount, "资产检查结束后lease不增长。");
@@ -54,9 +62,9 @@ public partial class run_battle_unit_attack_art_regression : LifecycleTestSceneT
             var pose = (BattleUnitAttackPose)index;
             BattleUnitSpriteTexture frame = EngineAssetAccess.ResolveContentAssetBorrowed<BattleUnitSpriteTexture>(ids[index]);
             _test.True(frame.Atlas != null && frame.Region.HasArea(), $"{ids[index]} 实际指向有效图集区域。");
-            // Catalog children are retained by the registered root, not individually registered wrappers.
+            // Catalog descriptors resolve through the same canonical process cache.
             EngineTextureAssetEntryDef entry = catalog.texture_assets.FirstOrDefault(candidate => candidate.asset_id == ids[index]);
-            _test.True(entry != null && ReferenceEquals(frame, entry.texture),
+            _test.True(entry != null && ReferenceEquals(frame, resolver.ResolveCodeAssetBorrowed<BattleUnitSpriteTexture>(entry.resource_path)),
                 $"{ids[index]} 借用process catalog实际持有的同一动作资源。");
             _test.True(ReferenceEquals(frame, resolver.ResolveContentAssetBorrowed<BattleUnitSpriteTexture>(ids[index])),
                 $"{ids[index]} 重复解析沿用同一已发布动作资源，不创建副本。");

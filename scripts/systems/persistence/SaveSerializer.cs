@@ -136,16 +136,20 @@ public sealed class SaveSerializer
         string reason
     )
     {
+        Dictionary<string, object> partySnapshot;
+        using (RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.PartySaveSnapshot))
+            partySnapshot = SerializePartyStatePlain(partyState);
         Dictionary<string, object> payload = new(StringComparer.Ordinal)
         {
             ["version"] = _save_version,
             ["save_id"] = activeSaveId,
             ["world_generation_id"] = worldGenerationId.ToString(),
             ["world_state"] = worldState,
-            ["party_state"] = SerializePartyStatePlain(partyState),
+            ["party_state"] = partySnapshot,
             ["meta"] = BuildMetaPayloadPlain(savedAtUnixTime),
             ["save_slot_meta"] = RuntimePlainPayload.CloneDictionary(activeSaveMeta),
         };
+        using var projectionTiming = RuntimeSaveTiming.Measure(RuntimeSaveTiming.Stage.SavePayloadProjection);
         return RuntimePlainPayload.ProjectDictionaryLease(
             payload,
             "save-payload",

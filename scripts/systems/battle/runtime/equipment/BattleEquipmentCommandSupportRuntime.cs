@@ -6,7 +6,7 @@ using Godot;
 internal static class BattleEquipmentCommandSupportRuntime
 {
     internal static void ResolvePursuitOnRootCompleted(
-        BattleRuntimeModule runtime,
+        IBattleEquipmentAbilityRuntimePort runtime,
         BattleRootDamageCommandState root,
         BattleEventBatch batch
     )
@@ -71,7 +71,7 @@ internal static class BattleEquipmentCommandSupportRuntime
                 }
 
                 BattleImmediateWeaponAttackService immediateAttack =
-                    runtime._moduleBorrowers.ImmediateWeaponAttack;
+                    runtime.GetImmediateWeaponAttackService();
                 BattleImmediateWeaponAttackPlan plan =
                     immediateAttack.PrepareCoordinatedWeaponAttack(
                         state,

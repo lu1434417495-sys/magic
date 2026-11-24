@@ -32,7 +32,7 @@ public partial class run_flame_mage_unique_acquisition_regression : LifecycleTes
     private void TestNewSaveSeedsOnlyRegisteredSets()
     {
         IReadOnlyList<StringName> registeredSetIds =
-            GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
+            GameSessionTestFactory.GetProcessSnapshot().WorldUniqueGearSetIds;
         _test.True(Contains(registeredSetIds, FlameMageSetId), "世界唯一装备初始化注册表应包含灰烬之环。");
 
         GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
@@ -108,9 +108,10 @@ public partial class run_flame_mage_unique_acquisition_regression : LifecycleTes
 
             int expectedPoolCount = CountRegisteredMembers(
                 session,
-                GameSession.GetRegisteredWorldUniqueEquipmentSetIds()
+                session.GetContentCatalogTyped().GetWorldUniqueGearSetIdsTyped()
             );
 
+            SetPersistableMainCharacterProfessionRank(session.GetPartyState(), 12);
             EnsureWarehouseCapacity(session.GetPartyState(), 0);
             runtime = new GameRuntimeFacade();
             runtime.Setup(session);
@@ -320,6 +321,40 @@ public partial class run_flame_mage_unique_acquisition_regression : LifecycleTes
                 count++;
         }
         return count;
+    }
+
+    private static void SetPersistableMainCharacterProfessionRank(PartyState party, int targetRank)
+    {
+        PartyMemberState main = party?.GetMemberState(party.GetResolvedMainCharacterMemberId());
+        UnitProgress progress = main?.progression;
+        if (progress == null)
+            return;
+        UnitProfessionProgress profession = null;
+        foreach (UnitProfessionProgress existing in progress.ProfessionsTyped.Values)
+        {
+            profession = existing;
+            break;
+        }
+        if (profession == null)
+        {
+            profession = new UnitProfessionProgress { profession_id = "warrior", rank = 0 };
+            progress.SetProfessionProgress(profession);
+        }
+        while (profession.rank < targetRank)
+        {
+            int nextRank = profession.rank + 1;
+            StringName triggerSkill = $"test_rank_trigger_{profession.profession_id}_{nextRank}";
+            var record = new ProfessionPromotionRecord
+            {
+                new_rank = nextRank,
+                growth_trigger_skill_id = triggerSkill,
+                growth_trigger_level = 1,
+            };
+            record.qualifier_skill_ids.Add(triggerSkill);
+            if (!progress.TryAppendPromotionRecord(profession.profession_id, record))
+                throw new InvalidOperationException($"Failed to append promotion record to rank {nextRank}.");
+            progress.character_level++;
+        }
     }
 
     private static void EnsureWarehouseCapacity(PartyState party, int capacity)

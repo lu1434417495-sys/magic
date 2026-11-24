@@ -65,6 +65,9 @@ public class BattleBoardRenderProfile
     private static readonly StringName SourcePhoenixFlameChargeTrail =
         "phoenix_rebirth_flame_charge_trail";
     private static readonly StringName SourceTripwireLine = "tripwire_line";
+    private static readonly StringName SourceMountainbreakerBrokenGround =
+        "mountainbreaker_broken_ground";
+    private static readonly StringName SourcePlagueCloud = "plague_cloud";
     private static readonly StringName SourceLocalMoonlight = "local_moonlight";
     private static readonly StringName SourceSelected = "selected";
     private static readonly StringName SourceActiveSelected = "active_selected";
@@ -412,6 +415,18 @@ public class BattleBoardRenderProfile
             ),
             BuildSourceSpec(
                 SourceTripwireLine,
+                Array.Empty<string>(),
+                LayerRoleOverlay,
+                profile
+            ),
+            BuildSourceSpec(
+                SourceMountainbreakerBrokenGround,
+                Array.Empty<string>(),
+                LayerRoleOverlay,
+                profile
+            ),
+            BuildSourceSpec(
+                SourcePlagueCloud,
                 Array.Empty<string>(),
                 LayerRoleOverlay,
                 profile

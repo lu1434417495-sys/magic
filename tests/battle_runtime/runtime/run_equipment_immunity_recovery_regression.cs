@@ -146,7 +146,7 @@ public partial class run_equipment_immunity_recovery_regression : LifecycleTestS
             f.Source.EquipmentSpellCast = null;
             f.State.timeline.current_tu = 60;
             var turns = new BattleRuntimeSkillTurnResolver();
-            turns.Setup(f.Runtime);
+            turns.Setup(f.Runtime._moduleBorrowers.SkillTurnBridge);
             using var batch = new BattleEventBatch();
             turns.ApplyUnitStatusPeriodicTicksResult(f.Target, 60, batch);
             _test.Eq(f.Target.GetStatusEffect("test_delayed_poison")?.next_tick_at_tu ?? -1, 120,
@@ -211,17 +211,19 @@ public partial class run_equipment_immunity_recovery_regression : LifecycleTestS
                 [bindingId] = new()
                 {
                     BindingId = bindingId,
-                    ImmunityRecoveries = new[] { new EquipmentImmunityRecoveryDefinition
-                    {
-                        RecoveryId = "recover", DamageTag = "poison", RequiredStatusId = "recovery_form",
-                        ImmunityBindingIds = new StringName[] { bindingId }, MultiplierPercent = 50,
-                        CapKind = EquipmentHealingCapKind.MaximumHpPercent, MaxHpPercentBasisPoints = 500, MinimumCap = 10,
-                    } },
-                    IncomingDamageConversions = new[] { new EquipmentIncomingDamageConversionDefinition
-                    {
-                        ConversionId = "fire_to_poison", FromDamageTag = "fire", ToDamageTag = "poison",
-                        ConvertedPercentBasisPoints = 5000, Priority = 100, ChanceBasisPoints = 10000,
-                    } },
+                    Profiles = new EquipmentAbilityBindingProfileSet.Builder()
+                        .Add(new EquipmentImmunityRecoveryDefinition
+                        {
+                            RecoveryId = "recover", DamageTag = "poison", RequiredStatusId = "recovery_form",
+                            ImmunityBindingIds = new StringName[] { bindingId }, MultiplierPercent = 50,
+                            CapKind = EquipmentHealingCapKind.MaximumHpPercent, MaxHpPercentBasisPoints = 500, MinimumCap = 10,
+                        })
+                        .Add(new EquipmentIncomingDamageConversionDefinition
+                        {
+                            ConversionId = "fire_to_poison", FromDamageTag = "fire", ToDamageTag = "poison",
+                            ConvertedPercentBasisPoints = 5000, Priority = 100, ChanceBasisPoints = 10000,
+                        })
+                        .Build(),
                     Reactions = new[] { new EquipmentAbilityReactionDefinition
                     {
                         ReactionId = "immune", Trigger = EquipmentAbilityTriggerKind.OnDamageRoll,

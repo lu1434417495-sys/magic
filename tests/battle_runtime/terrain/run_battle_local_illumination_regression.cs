@@ -290,7 +290,7 @@ public partial class run_battle_local_illumination_regression : LifecycleTestSce
     ) => new()
     {
         BindingId = $"binding.{modifierId}",
-        EnvironmentalModifiers = new[]
+        Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
         {
             new EquipmentEnvironmentalModifierDefinition
             {
@@ -300,7 +300,7 @@ public partial class run_battle_local_illumination_regression : LifecycleTestSce
                 ConditionValue = conditionValue,
                 ArmorClassBonus = armorClassBonus,
             },
-        },
+        }),
     };
 
     private static BattleState BuildState(Vector2I mapSize, StringName terrain)

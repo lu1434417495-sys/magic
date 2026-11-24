@@ -515,7 +515,7 @@ public abstract partial class ControlledQuestEncounterE2eSceneTree
             );
         }
         await Input.ClickAsync(contractButton);
-        ShopWindow board = worldMap.contract_board_service_modal;
+        QuestBoardWindow board = worldMap.quest_board_window;
         try
         {
             await Wait.UntilAsync(

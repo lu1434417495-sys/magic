@@ -312,16 +312,35 @@ public sealed partial class GameRuntimeFacade
         var claimableIds = summary?.CloneClaimableQuestIds() ?? new GStringNameArray();
         var completedIds = summary?.CloneCompletedQuestIds() ?? new GStringNameArray();
         if (acceptedIds.Count > 0)
-            parts.Add($"接取 {_format_string_name_list(acceptedIds)}");
+            parts.Add($"接取 {_format_quest_display_name_list(acceptedIds)}");
         if (progressedIds.Count > 0)
-            parts.Add($"推进 {_format_string_name_list(progressedIds)}");
+            parts.Add($"推进 {_format_quest_display_name_list(progressedIds)}");
         if (claimableIds.Count > 0)
-            parts.Add($"待领奖励 {_format_string_name_list(claimableIds)}");
+            parts.Add($"待领奖励 {_format_quest_display_name_list(claimableIds)}");
         if (completedIds.Count > 0)
-            parts.Add($"完成 {_format_string_name_list(completedIds)}");
+            parts.Add($"完成 {_format_quest_display_name_list(completedIds)}");
         return parts.Count > 0
             ? $"任务进度已更新：{string.Join("；", parts)}。"
             : "任务进度未变化。";
+    }
+
+    private string _format_quest_display_name_list(IEnumerable<StringName> questIds)
+    {
+        var names = new List<string>();
+        GameContentCatalog catalog = GetContentCatalogTyped();
+        if (questIds != null)
+        {
+            foreach (StringName questId in questIds)
+            {
+                string displayName = QuestDisplayTextFormatter.ResolveQuestDisplayName(
+                    questId,
+                    catalog
+                );
+                if (!string.IsNullOrEmpty(displayName))
+                    names.Add(displayName);
+            }
+        }
+        return string.Join("、", names);
     }
 
     private QuestDefinition GetQuestDef(StringName quest_id)

@@ -163,7 +163,8 @@
       "tags": [
         "warrior",
         "melee",
-        "output"
+        "output",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_twin_claw_rip",
@@ -286,7 +287,8 @@
         "warrior",
         "melee",
         "mobility",
-        "output"
+        "output",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_twin_shadow_shift",
@@ -410,7 +412,8 @@
         "warrior",
         "melee",
         "survival",
-        "team"
+        "team",
+        "paladin"
       ],
       "combat_profile": {
         "skill_id": "warrior_unbreakable_fortress",
@@ -676,7 +679,8 @@
         "warrior",
         "melee",
         "support",
-        "team"
+        "team",
+        "priest"
       ],
       "combat_profile": {
         "skill_id": "warrior_war_banner",
@@ -888,7 +892,9 @@
         "warrior",
         "melee",
         "buff",
-        "team"
+        "team",
+        "paladin",
+        "priest"
       ],
       "combat_profile": {
         "skill_id": "warrior_war_cry_v2",

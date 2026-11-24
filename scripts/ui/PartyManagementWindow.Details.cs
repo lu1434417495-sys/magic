@@ -101,7 +101,8 @@ public partial class PartyManagementWindow
         CharacterTraitDisplayText.BuildEntries(instances, member.equipment_state, _identity_catalog,
             id => GetTypedObject(_trait_defs, id),
             id => GetTypedObject(_skill_definitions, id),
-            id => GetTypedObject(_itemDefinitions, id));
+            id => GetTypedObject(_itemDefinitions, id),
+            ProfessionRankFeatureRules.Resolve(member.progression, _profession_defs));
 
     private static string _format_detail_entries(IEnumerable<GameRuntimeCharacterInfoEntry> entries,
         string separator = "\n")

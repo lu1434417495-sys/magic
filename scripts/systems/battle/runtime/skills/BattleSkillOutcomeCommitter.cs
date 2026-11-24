@@ -5,9 +5,9 @@ using GDictionary = Godot.Collections.Dictionary;
 
 internal class BattleSkillOutcomeCommitter
 {
-    private BattleRuntimeModule _runtime;
+    private IBattleSkillOutcomeCommitRuntimePort _runtime;
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleSkillOutcomeCommitRuntimePort runtime)
     {
         _runtime = runtime;
     }
@@ -131,7 +131,7 @@ internal class BattleSkillOutcomeCommitter
                 continue;
             }
 
-            GArray statusIds = new();
+            var statusIds = new List<StringName>();
             foreach (StringName statusId in entry.Value)
             {
                 if (!IsEmpty(statusId) && !statusIds.Contains(statusId))
@@ -175,7 +175,7 @@ internal class BattleSkillOutcomeCommitter
             return null;
         }
 
-        BattleState state = _runtime._state;
+        BattleState state = _runtime.GetState();
         if (state == null || !state.TryGetUnitTyped(unitId, out BattleUnitState unitState))
         {
             return null;

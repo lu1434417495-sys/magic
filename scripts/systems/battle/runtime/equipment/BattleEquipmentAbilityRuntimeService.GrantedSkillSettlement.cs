@@ -25,7 +25,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         }
         if (!hasDeferredReaction) return false;
         if (context.IsPreview) return true;
-        var root = _runtime?._attackActionCoordinator.CurrentRootDamageState;
+        var root = _runtime?.GetAttackActionCoordinator().CurrentRootDamageState;
         if (root == null) return false;
         var outcome = context.SkillOutcome ?? BattleEquipmentSkillUseOutcome.Empty;
         root.RegisterGrantedSkillSettlement(new BattleGrantedSkillSettlementSnapshot

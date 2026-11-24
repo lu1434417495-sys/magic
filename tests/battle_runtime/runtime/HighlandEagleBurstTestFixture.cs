@@ -65,8 +65,10 @@ internal sealed class HighlandEagleBurstTestFixture : IDisposable
         command.skill_variant_id = variant;
         if (burst)
         {
-            command.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Burst;
-            command.equipment_ranged_augment_modifier_id = Option(id, target, variant).ModifierId;
+            command.SetEquipmentRangedAugment(
+                Option(id, target, variant).ModifierId,
+                BattleEquipmentRangedAugmentMode.Burst
+            );
         }
         _commands.Add(command);
         return command;

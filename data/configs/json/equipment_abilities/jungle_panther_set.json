@@ -1,0 +1,819 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "jungle_panther_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.jungle_panther",
+      "schema_version": 1,
+      "load_order": 100,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.jungle_panther.head",
+          "trait_id": "equipment.jungle_panther.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "jungle_panther_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "panther.head.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            }
+          ],
+          "environmental_modifiers": [
+            {
+              "modifier_id": "panther.head.dim_light",
+              "condition_kind": "always",
+              "ignore_dim_light_ranged_penalty": true
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.jungle_panther.body",
+          "trait_id": "equipment.jungle_panther.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "jungle_panther_set"
+          ],
+          "environmental_modifiers": [
+            {
+              "modifier_id": "panther.body.camouflage",
+              "replacement_group_id": "panther_camouflage_ac",
+              "condition_kind": "all_occupied_cells_terrain",
+              "condition_value": "forest",
+              "armor_class_bonus": 3
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.jungle_panther.hands",
+          "trait_id": "equipment.jungle_panther.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "jungle_panther_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "panther.hands.acrobatics",
+              "kind": "ability_check_bonus",
+              "check_kind": "acrobatics",
+              "bonus": 3
+            }
+          ],
+          "weapon_profile_overlays": [
+            {
+              "overlay_id": "panther.hands.claws",
+              "priority": 100,
+              "condition_group": {
+                "mode": "all"
+              },
+              "required_weapon_families": [
+                "unarmed"
+              ],
+              "required_weapon_type_ids": [
+                "unarmed"
+              ],
+              "min_attack_range": 1,
+              "max_attack_range": 1,
+              "one_handed_dice_overlay": {
+                "mode": "override",
+                "dice_override": {
+                  "terms": [
+                    {
+                      "dice_count": 1,
+                      "dice_sides": 8
+                    }
+                  ]
+                }
+              },
+              "two_handed_dice_overlay": {
+                "mode": "override",
+                "dice_override": {
+                  "terms": [
+                    {
+                      "dice_count": 1,
+                      "dice_sides": 8
+                    }
+                  ]
+                }
+              },
+              "physical_damage_tag_override": "physical_slash",
+              "required_profile_kind": "unarmed"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.jungle_panther.feet",
+          "trait_id": "equipment.jungle_panther.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "jungle_panther_set"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "panther.feet.movement",
+              "movement_capacity_bonus": 1,
+              "replacement_group_id": "panther_move_capacity"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.jungle_panther.cloak",
+          "trait_id": "equipment.jungle_panther.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "jungle_panther_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "panther.cloak.stealth",
+              "kind": "ability_check_bonus",
+              "check_kind": "stealth",
+              "bonus": 3
+            },
+            {
+              "modifier_id": "panther.cloak.acrobatics",
+              "kind": "ability_check_bonus",
+              "check_kind": "acrobatics",
+              "bonus": 2
+            }
+          ],
+          "environmental_modifiers": [
+            {
+              "modifier_id": "panther.cloak.camouflage",
+              "replacement_group_id": "panther_camouflage_ac",
+              "condition_kind": "all_occupied_cells_terrain",
+              "condition_value": "forest",
+              "armor_class_bonus": 3
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.panther.cloak",
+              "granted_kind": "skill",
+              "skill_id": "equipment_panther_roar",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "equipment_instance"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.jungle_panther.necklace",
+          "trait_id": "equipment.jungle_panther.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "jungle_panther_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "panther.necklace.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            }
+          ],
+          "environmental_modifiers": [
+            {
+              "modifier_id": "panther.necklace.dim_light",
+              "condition_kind": "always",
+              "ignore_dim_light_ranged_penalty": true
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.jungle_panther.ring_1",
+          "trait_id": "equipment.jungle_panther.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "jungle_panther_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.panther.ring_1",
+              "granted_kind": "skill",
+              "skill_id": "equipment_panther_claw",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 3,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "equipment_instance"
+            }
+          ],
+          "environmental_modifiers": [
+            {
+              "modifier_id": "panther.ring_1.forest_attack",
+              "condition_kind": "all_occupied_cells_terrain",
+              "condition_value": "forest",
+              "attack_roll_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.jungle_panther.ring_2",
+          "trait_id": "equipment.jungle_panther.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "jungle_panther_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "panther.ring_2.survival",
+              "kind": "ability_check_bonus",
+              "check_kind": "survival",
+              "bonus": 3
+            }
+          ],
+          "environmental_modifiers": [
+            {
+              "modifier_id": "panther.ring_2.camouflage",
+              "replacement_group_id": "panther_camouflage_ac",
+              "condition_kind": "always",
+              "armor_class_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.jungle_panther.trinket",
+          "trait_id": "equipment.jungle_panther.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "jungle_panther_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "panther.trinket.athletics",
+              "kind": "ability_check_bonus",
+              "check_kind": "athletics",
+              "bonus": 2
+            },
+            {
+              "modifier_id": "panther.trinket.acrobatics",
+              "kind": "ability_check_bonus",
+              "check_kind": "acrobatics",
+              "bonus": 2
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.panther.tail",
+              "granted_kind": "skill",
+              "skill_id": "equipment_panther_tail",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 3,
+              "usage_owner_kind": "equipment_instance",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.panther.tail.root",
+              "trigger": "on_attack_hit",
+              "timing": "after_hit",
+              "priority": 100,
+              "condition_group": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "condition.panther.tail",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "value_kind": "string_name"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "string_name",
+                        "string_name_literal": "equipment_panther_tail"
+                      }
+                    }
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "action_id": "action.panther.tail.root",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "target",
+                    "status_id": "rooted",
+                    "duration_tu": 60,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "定身",
+                    "heal_multiplier_percent": 100,
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": true,
+                    "save_dc": 14,
+                    "save_ability": "agility",
+                    "save_tag": "agility",
+                    "apply_on_save_failure": true,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.jungle_panther.badge",
+          "trait_id": "equipment.jungle_panther.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "jungle_panther_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "panther.badge.intimidation",
+              "kind": "ability_check_bonus",
+              "check_kind": "intimidation",
+              "bonus": 2
+            },
+            {
+              "modifier_id": "panther.badge.animal_handling",
+              "kind": "ability_check_bonus",
+              "check_kind": "animal_handling",
+              "bonus": 2
+            }
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.panther.summon",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "condition_group": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "condition.panther.summon",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "value_kind": "string_name"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "string_name",
+                        "string_name_literal": "equipment_panther_summon"
+                      }
+                    }
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "action_id": "action.panther.summon",
+                  "kind": "summon_units",
+                  "payload": {
+                    "anchor_selector": "source",
+                    "state_key": "panther_spirit",
+                    "count_dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 4
+                        }
+                      ]
+                    },
+                    "max_living_units": 1,
+                    "duration_tu": 300,
+                    "spawn_radius": 2,
+                    "unit_id_prefix": "panther_spirit",
+                    "unit_display_name": "豹灵",
+                    "body_size_category": "medium",
+                    "control_mode": "ai",
+                    "ai_brain_id": "bloodmoon_summoned_wolf",
+                    "ai_state_id": "hunt",
+                    "cognition_kind": "instinctive",
+                    "hp_max": 30,
+                    "armor_class": 14,
+                    "attack_bonus": 6,
+                    "action_points": 2,
+                    "move_points": 6,
+                    "known_active_skill_ids": [
+                      "equipment_blood_moon_wolf_bite"
+                    ],
+                    "natural_weapon_profile_type_id": "panther_spirit_claw",
+                    "natural_weapon_damage_tag": "physical_slash",
+                    "natural_weapon_attack_range": 1,
+                    "natural_weapon_damage_dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 8
+                        }
+                      ],
+                      "flat_bonus": 3
+                    },
+                    "natural_weapon_family": "natural",
+                    "creature_type_tags": [
+                      "beast",
+                      "summoned"
+                    ],
+                    "level_scaling": {
+                      "action_threshold_tu": 40,
+                      "strength": 10,
+                      "agility": 10,
+                      "constitution": 10,
+                      "intelligence": 3,
+                      "willpower": 10,
+                      "perception": 10
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.panther.summon",
+              "granted_kind": "skill",
+              "skill_id": "equipment_panther_summon",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_owner_kind": "equipment_instance",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.jungle_panther.2",
+          "trait_id": "gear_set.jungle_panther.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "panther.2.bonus.movement",
+              "movement_capacity_bonus": 1,
+              "replacement_group_id": "panther_move_capacity"
+            }
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "panther.set2.forest_stealth",
+              "kind": "ability_check_bonus",
+              "check_kind": "stealth",
+              "bonus": 2,
+              "environment_tag": "forest"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.jungle_panther.3",
+          "trait_id": "gear_set.jungle_panther.3.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "movement_attack_profiles": [
+            {
+              "profile_id": "panther.set3",
+              "group_id": "panther_pounce_damage",
+              "replacement_priority": 3,
+              "min_steps": 2,
+              "level_dice_steps": [
+                {
+                  "min_character_level": 1,
+                  "dice_count": 1
+                },
+                {
+                  "min_character_level": 5,
+                  "dice_count": 2
+                },
+                {
+                  "min_character_level": 11,
+                  "dice_count": 2
+                },
+                {
+                  "min_character_level": 17,
+                  "dice_count": 3
+                }
+              ],
+              "dice_sides": 6,
+              "agility_modifier_multiplier": 0,
+              "damage_tag": "physical_slash"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.jungle_panther.6",
+          "trait_id": "gear_set.jungle_panther.6.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "panther.6.bonus.movement",
+              "movement_capacity_bonus": 2,
+              "replacement_group_id": "panther_move_capacity"
+            }
+          ],
+          "movement_attack_profiles": [
+            {
+              "profile_id": "panther.set6",
+              "group_id": "panther_pounce_damage",
+              "replacement_priority": 6,
+              "min_steps": 0,
+              "level_dice_steps": [],
+              "dice_sides": 0,
+              "damage_tag": "",
+              "side_step_skill_id": "equipment_panther_sidestep",
+              "max_bonus_move_distance": 2
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.panther.sidestep",
+              "granted_kind": "skill",
+              "skill_id": "equipment_panther_sidestep",
+              "skill_level": 1,
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ],
+          "check_auras": [
+            {
+              "aura_id": "panther.set6.attack",
+              "self_only": true,
+              "attack_bonus": 1,
+              "require_line_of_sight": true,
+              "replacement_group_id": "panther_set6_attack"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.jungle_panther.9",
+          "trait_id": "gear_set.jungle_panther.9.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "movement_attack_profiles": [
+            {
+              "profile_id": "panther.set9",
+              "group_id": "panther_pounce_damage",
+              "replacement_priority": 9,
+              "min_steps": 2,
+              "level_dice_steps": [
+                {
+                  "min_character_level": 1,
+                  "dice_count": 2
+                },
+                {
+                  "min_character_level": 5,
+                  "dice_count": 3
+                },
+                {
+                  "min_character_level": 11,
+                  "dice_count": 3
+                },
+                {
+                  "min_character_level": 17,
+                  "dice_count": 4
+                }
+              ],
+              "dice_sides": 6,
+              "agility_modifier_multiplier": 1,
+              "damage_tag": "physical_slash",
+              "bleed_status_id": "equipment_panther_bleed",
+              "bleed_straight_steps": 3,
+              "bleed_duration_tu": 120,
+              "bleed_tick_interval_tu": 60,
+              "bleed_dice_count": 1,
+              "bleed_dice_sides": 6,
+              "bleed_cooldown_tu": 120
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.jungle_panther.10",
+          "trait_id": "gear_set.jungle_panther.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "movement_attack_profiles": [
+            {
+              "profile_id": "panther.set10",
+              "group_id": "panther_pounce_damage",
+              "replacement_priority": 10,
+              "min_steps": 2,
+              "level_dice_steps": [
+                {
+                  "min_character_level": 1,
+                  "dice_count": 3
+                },
+                {
+                  "min_character_level": 5,
+                  "dice_count": 4
+                },
+                {
+                  "min_character_level": 11,
+                  "dice_count": 4
+                },
+                {
+                  "min_character_level": 17,
+                  "dice_count": 5
+                }
+              ],
+              "dice_sides": 6,
+              "agility_modifier_multiplier": 1,
+              "damage_tag": "physical_slash",
+              "bleed_status_id": "equipment_panther_bleed",
+              "bleed_straight_steps": 3,
+              "bleed_duration_tu": 120,
+              "bleed_tick_interval_tu": 60,
+              "bleed_dice_count": 1,
+              "bleed_dice_sides": 6,
+              "bleed_cooldown_tu": 120,
+              "required_status_id": "equipment_panther_chain_hunt",
+              "preserve_preparation_skill_id": "equipment_panther_chain_hunt",
+              "allow_locked_movement": true,
+              "side_step_skill_id": "equipment_panther_sidestep",
+              "followup_skill_id": "equipment_panther_followup",
+              "form_activation_skill_id": "equipment_panther_chain_hunt",
+              "max_followups": 2,
+              "max_bonus_move_distance": 2
+            }
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.panther.form",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "condition_group": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "condition.panther.form",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "value_kind": "string_name"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "string_name",
+                        "string_name_literal": "equipment_panther_chain_hunt"
+                      }
+                    }
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "action_id": "action.panther.form",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "equipment_panther_chain_hunt",
+                    "duration_tu": 240,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "猎豹连猎",
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "heal_multiplier_percent": 100,
+                    "counts_as_debuff_override": true,
+                    "dispellable_magic": true,
+                    "dispellable_beneficial_magic": true,
+                    "remove_on_source_deactivated": true
+                  }
+                }
+              ]
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.panther.form",
+              "granted_kind": "skill",
+              "skill_id": "equipment_panther_chain_hunt",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "gear_set_battle",
+              "usage_group_id": "panther_chain_hunt"
+            },
+            {
+              "granted_action_id": "grant.panther.followup",
+              "granted_kind": "skill",
+              "skill_id": "equipment_panther_followup",
+              "skill_level": 1,
+              "display_category": "equipment",
+              "display_priority": 201
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

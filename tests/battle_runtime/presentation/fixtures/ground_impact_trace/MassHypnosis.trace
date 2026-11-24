@@ -15,11 +15,11 @@ caption 111 OrganicBurstResultpreview_target_3 "生效" Details="束缚"
 stage 113 Recovery
 stage 310 None
 end 310 finished=True
-hash tokens 18e54f08 14920b4f 02824464 4f74b44c 7a3680d2 9f9ca01d 1687323d f82c09b6 a6f3ed4a 4ec8fad1 d3b390a2
+hash tokens 986636f8 671280ce 9da5352f 08894c2c 2c929292 73ca6ca2 1ff6305b 4d2bab9d a942ccd5 81c2ae22 a0568d81
 hash effects e3ffadcb ce0fd547 8b4a8b1f 403f3cd3 1e2ae5aa cba64f65 a0570095 a433d919 eeeb6847 3d8ec00d 3ec3db73
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b9740714 7a97812a ddd5ad2b 22e2b923 8298a580 1c77c9ff 518d3790 87ddffdd
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1951c945 114166a8 9455bb2b 79c47f5c 0bb906c7 949a2b66 36e4073f c07a9920
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
-final e65749a2
+final f095ca9f
 case save
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9080 DurationSeconds=2.5780
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 111 OrganicBurstResultpreview_target_3 "豁免成功"
 stage 113 Recovery
 stage 310 None
 end 310 finished=True
-hash tokens 18e54f08 14920b4f 02824464 b462e5ab b85f838f 73053d87 b7a9e0e6 e6afdf91 7b31aa79 4ec8fad1 d3b390a2
+hash tokens 986636f8 671280ce 9da5352f bd6910b4 9e996863 3bc8bba3 b4232e81 758f369b b41441fd 81c2ae22 a0568d81
 hash effects e3ffadcb ce0fd547 8b4a8b1f 403f3cd3 1e2ae5aa cba64f65 a0570095 a433d919 eeeb6847 3d8ec00d 3ec3db73
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 06c5e129 7bd48a42 bf9394d3 d07872b8 ab229a8d 80d77cfa 8f478061 0c42a0c4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9a4ebcf0 d3e594e9 01d287ef 050ed121 a56c8fce bfd0f932 9df3d140 eb525edc
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
-final e65749a2
+final f095ca9f
 case shield
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9080 DurationSeconds=2.5780
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 111 OrganicBurstResultpreview_target_3 "生效" Details="束缚"
 stage 113 Recovery
 stage 310 None
 end 310 finished=True
-hash tokens 18e54f08 14920b4f 02824464 4f74b44c 7a3680d2 9f9ca01d 1687323d f82c09b6 a6f3ed4a 4ec8fad1 d3b390a2
+hash tokens 986636f8 671280ce 9da5352f 08894c2c 2c929292 73ca6ca2 1ff6305b 4d2bab9d a942ccd5 81c2ae22 a0568d81
 hash effects e3ffadcb ce0fd547 8b4a8b1f 403f3cd3 1e2ae5aa cba64f65 a0570095 a433d919 eeeb6847 3d8ec00d 3ec3db73
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b9740714 7a97812a ddd5ad2b 22e2b923 8298a580 1c77c9ff 518d3790 87ddffdd
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1951c945 114166a8 9455bb2b 79c47f5c 0bb906c7 949a2b66 36e4073f c07a9920
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
-final e65749a2
+final f095ca9f
 case kill
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9080 DurationSeconds=2.5780
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 111 OrganicBurstResultpreview_target_3 "生效" Details="束缚"
 stage 113 Recovery
 stage 310 None
 end 310 finished=True
-hash tokens 18e54f08 14920b4f 02824464 4f74b44c 7a3680d2 9f9ca01d 1687323d f82c09b6 a6f3ed4a 4ec8fad1 d3b390a2
+hash tokens 986636f8 671280ce 9da5352f 08894c2c 2c929292 73ca6ca2 1ff6305b 4d2bab9d a942ccd5 81c2ae22 a0568d81
 hash effects e3ffadcb ce0fd547 8b4a8b1f 403f3cd3 1e2ae5aa cba64f65 a0570095 a433d919 eeeb6847 3d8ec00d 3ec3db73
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b9740714 7a97812a ddd5ad2b 22e2b923 8298a580 1c77c9ff 518d3790 87ddffdd
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1951c945 114166a8 9455bb2b 79c47f5c 0bb906c7 949a2b66 36e4073f c07a9920
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
-final e65749a2
+final f095ca9f
 case blocked
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9080 DurationSeconds=2.5780
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 111 OrganicBurstBarrierpreview_barrier "阻断"
 stage 113 Recovery
 stage 310 None
 end 310 finished=True
-hash tokens 18e54f08 14920b4f 02824464 b462e5ab b85f838f 73053d87 b7a9e0e6 e6afdf91 7b31aa79 4ec8fad1 d3b390a2
+hash tokens 986636f8 671280ce 9da5352f bd6910b4 9e996863 3bc8bba3 b4232e81 758f369b b41441fd 81c2ae22 a0568d81
 hash effects ce937527 5197e945 77afad0d a599191f 50579684 d30c11f0 edac2278 b3d3cac4 e8008185 40966dfe b8713943
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 048b71f4 0eaaa5e4 a920a200 0f99f299 f6dee10b d4dcd889 e1469182 d022e59c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 758188eb 111e8367 d0feb362 a5007d32 e47f62af b4505f0a 5a932eb3 35234de7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
-final e65749a2
+final f095ca9f
 case fizzle
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9080 DurationSeconds=0.8400
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 72 OrganicBurst Fizzle -7.000 0.892
 stage 72 Strike
 stage 101 None
 end 101 finished=True
-hash tokens 18e54f08 14920b4f 02824464 dffd015f
+hash tokens 986636f8 671280ce 9da5352f 7f4ad125
 hash effects f9a3281e 99d24e5a c5026efc 6c082618
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 6f6e354e
-final e65749a2
+final f095ca9f
 case north_height
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9080 DurationSeconds=2.5780
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 111 OrganicBurstResultpreview_target_1 "生效" Details="束缚"
 stage 113 Recovery
 stage 310 None
 end 310 finished=True
-hash tokens f49e3c29 5d416dea d4a7f17c 63e30949 871ee905 35fede7b 52c14d98 f107dc29 68afb3e8 80de5614 3a851f37
+hash tokens 3c9535d4 d319a14a 2909eb3f 2c960078 7853c6a6 ab67be22 173646b6 1d5a4a24 2747a95f 2a0e6972 646ac053
 hash effects 59ebb7d7 9410783b a3323bc4 1f71ed7a 9725f1ce 5d5a42cf b012d072 1cdb4976 344a43ae 1f82b2de 77a05263
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a65c6b5a d51f766f 4719e3ae b8d6daca 12fe37fa 9658e100 7401e036 d2c35795
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 be4d811e c13b8de1 040ec757 d0d7d90b 39c095c9 6487540e 4d9efda8 0bddf3d5
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
-final 289b5899
+final 6f05045e
 case artless_caster
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9080 DurationSeconds=2.5780
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 111 OrganicBurstResultpreview_target_3 "生效" Details="束缚"
 stage 113 Recovery
 stage 310 None
 end 310 finished=True
-hash tokens 430a46a0 3102e323 8fd123f7 c4aba8ae 191f520c 39937486 b3d334ed 7bf01153 60d006e6 d27ae689 ee09b1bb
+hash tokens 25cf6199 571633ff c0e36db5 deb28c05 75f9db13 4f3af0b0 6b584f6e 57af3442 6b827eb3 aa70acd5 e56ca0ce
 hash effects 702f6a58 9ae042b8 d80948a3 3e699792 38a2f077 f470a8b6 45468319 313f235e f3260abc 71996263 6a260c6b
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b9740714 7a97812a ddd5ad2b 22e2b923 8298a580 1c77c9ff 518d3790 87ddffdd
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1951c945 114166a8 9455bb2b 79c47f5c 0bb906c7 949a2b66 36e4073f c07a9920
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
-final 5bd040fb
+final ee9a0313

@@ -16,7 +16,7 @@ internal sealed class EquipmentSpellModifierJsonDto
     [JsonPropertyName("modifier_id"), JsonRequired]
     public string ModifierId { get; init; } = "";
     [JsonPropertyName("damage_tag")]
-    public string DamageTag { get; init; } = "";
+    public string DamageTag { get; set; } = "";
     [JsonPropertyName("qualified_damage_tags_any")]
     public IReadOnlyList<string> QualifiedDamageTagsAny { get; init; } = Array.Empty<string>();
     [JsonPropertyName("qualified_effect_categories_any")]

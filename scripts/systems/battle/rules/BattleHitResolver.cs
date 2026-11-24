@@ -1,15 +1,46 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Godot;
 using GArray = Godot.Collections.Array;
 using GDictArray = Godot.Collections.Array<Godot.Collections.Dictionary>;
 using GDictionary = Godot.Collections.Dictionary;
 using GIntArray = Godot.Collections.Array<int>;
 
+/// <summary>
+/// 攻击命中检定的结构化拆解事实，由 BattleHitResolver 在权威预览入口统一生成。
+/// </summary>
+public sealed record BattleHitBreakdownInfo(
+    int AttackBonus,
+    int BaseAttackBonus,
+    int WeaponAttackBonus,
+    int SkillAttackBonus,
+    int LockedSkillHitBonus,
+    int SituationalNetModifier,
+    int TargetArmorClass,
+    int FacingArmorClassPenalty,
+    BattleAttackSide AttackSide,
+    int HeightDelta,
+    int HeightModifier,
+    string IlluminationLabel,
+    int IlluminationModifier,
+    int RequiredRoll,
+    int DisplayRequiredRoll,
+    int SuccessRatePercent,
+    bool ForceHitNoCrit,
+    bool CritLocked,
+    bool IsAdvantage,
+    bool IsDisadvantage,
+    bool HasTerrainDisadvantage,
+    string SummaryText
+);
+
 // 翻译自 battle_hit_resolver.gd（2026-05-26，命中检定 C# 迁移）。
 // 无 runtime 的规则解析器：BAB/降序AC/d20 命中与真随机掷骰口径统一收敛在此。
 public class BattleHitResolver : IDisposable
 {
+    private static readonly ConditionalWeakTable<AttackPreviewData, BattleHitBreakdownInfo>
+        HitBreakdownTable = new();
     private const int DEFAULT_REPEAT_ATTACK_PREVIEW_STAGE_COUNT = 3;
     private const int REPEAT_ATTACK_PREVIEW_STAGE_GUARD = 32;
     private const int ATTACK_CHECK_TARGET = 21;
@@ -226,7 +257,7 @@ public class BattleHitResolver : IDisposable
         }
         RepeatAttackUntilFailEffectPayloadDefinition repeatPayload =
             repeat_attack_effect?.Payload as RepeatAttackUntilFailEffectPayloadDefinition;
-        return new AttackPreviewData
+        var repeatPreview = new AttackPreviewData
         {
             SummaryText = FormatRepeatAttackPreviewSummary(stageChecks),
             Stages = stages,
@@ -241,6 +272,18 @@ public class BattleHitResolver : IDisposable
                 ? BattleFatePreviewData.FromAttackCheck(stageChecks[0])
                 : null,
         };
+        if (stageChecks.Count > 0)
+        {
+            AttachHitBreakdown(
+                repeatPreview,
+                stageChecks[0],
+                null,
+                battle_state,
+                active_unit,
+                target_unit
+            );
+        }
+        return repeatPreview;
     }
 
     internal AttackPreviewData BuildSkillAttackPreview(
@@ -285,7 +328,7 @@ public class BattleHitResolver : IDisposable
         int successRate = attackCheck.SuccessRatePercent;
         int baseHitRate = attackCheck.BaseHitRatePercent;
         string previewText = attackCheck.PreviewText;
-        return new AttackPreviewData
+        var skillPreview = new AttackPreviewData
         {
             SummaryText = $"预计命中率 {previewText}",
             Stages = new List<AttackPreviewStage>
@@ -304,12 +347,21 @@ public class BattleHitResolver : IDisposable
             BaseHitRatePercent = baseHitRate,
             FatePreview = BattleFatePreviewData.FromAttackCheck(attackCheck),
         };
+        AttachHitBreakdown(
+            skillPreview,
+            attackCheck,
+            null,
+            battle_state,
+            active_unit,
+            target_unit
+        );
+        return skillPreview;
     }
 
     public AttackPreviewData BuildForceHitNoCritAttackPreview()
     {
         string previewText = "100%（必定命中；禁暴击）";
-        return new AttackPreviewData
+        var forcePreview = new AttackPreviewData
         {
             SummaryText = $"预计命中率 {previewText}",
             Stages = new List<AttackPreviewStage>
@@ -330,6 +382,19 @@ public class BattleHitResolver : IDisposable
             CritLocked = true,
             FatePreview = BattleFatePreviewData.ForceHitNoCritPreview(),
         };
+        AttachHitBreakdown(
+            forcePreview,
+            new AttackCheckInput(
+                requiredRoll: NATURAL_MISS_ROLL,
+                displayRequiredRoll: NATURAL_MISS_ROLL,
+                hitRatePercent: 100,
+                successRatePercent: 100,
+                baseHitRatePercent: 100,
+                forceHitNoCrit: true,
+                critLocked: true
+            )
+        );
+        return forcePreview;
     }
 
     internal AttackCheckInput BuildSkillAttackCheck(
@@ -1253,6 +1318,214 @@ public class BattleHitResolver : IDisposable
 
     private static string TerrainDisadvantagePreviewText(AttackCheckInput check) =>
         check.TerrainAttackDisadvantage?.IsValid == true ? "；沙尘：攻击劣势" : "";
+
+    public static bool TryGetHitBreakdown(
+        AttackPreviewData preview,
+        out BattleHitBreakdownInfo breakdown
+    )
+    {
+        if (preview == null)
+        {
+            breakdown = null;
+            return false;
+        }
+        return HitBreakdownTable.TryGetValue(preview, out breakdown);
+    }
+
+    internal static void AttachHitBreakdown(
+        AttackPreviewData preview,
+        AttackCheckInput attackCheck,
+        IReadOnlyList<BattleAttackRollModifierSpec> modifierBreakdown = null,
+        BattleState battleState = null,
+        BattleUnitReadView attacker = default,
+        BattleUnitReadView target = default
+    )
+    {
+        if (preview == null)
+            return;
+        BattleHitBreakdownInfo info = BuildHitBreakdown(
+            attackCheck,
+            modifierBreakdown ?? preview.AttackRollModifierBreakdownTyped,
+            battleState,
+            attacker,
+            target
+        );
+        HitBreakdownTable.AddOrUpdate(preview, info);
+    }
+
+    internal static BattleHitBreakdownInfo BuildHitBreakdown(
+        AttackCheckInput attackCheck,
+        IReadOnlyList<BattleAttackRollModifierSpec> modifierBreakdown = null,
+        BattleState battleState = null,
+        BattleUnitReadView attacker = default,
+        BattleUnitReadView target = default
+    )
+    {
+        int situationalNet =
+            attackCheck.SituationalAttackBonus - attackCheck.SituationalAttackPenalty;
+        int totalAttackBonus =
+            attackCheck.AttackerBaseAttackBonus
+            + attackCheck.AttackerAttackBonus
+            + attackCheck.SkillAttackBonus
+            + attackCheck.LockedSkillHitBonus
+            + situationalNet;
+        int heightDelta = 0;
+        if (battleState != null && attacker.IsValid && target.IsValid)
+        {
+            BattleCellState attackerCell = battleState.GetCell(attacker.Coord);
+            BattleCellState targetCell = battleState.GetCell(target.Coord);
+            if (attackerCell != null && targetCell != null)
+                heightDelta = attackerCell.current_height - targetCell.current_height;
+        }
+
+        int heightModifier = 0;
+        int illuminationModifier = 0;
+        bool hasObservationObscurement = false;
+        foreach (
+            BattleAttackRollModifierSpec spec
+            in modifierBreakdown ?? Array.Empty<BattleAttackRollModifierSpec>()
+        )
+        {
+            if (spec == null)
+                continue;
+            string sourceId = spec.source_id.ToString();
+            string stackKey = spec.stack_key.ToString();
+            if (
+                sourceId.Contains("height", StringComparison.OrdinalIgnoreCase)
+                || sourceId.Contains("elevation", StringComparison.OrdinalIgnoreCase)
+                || stackKey.Contains("height", StringComparison.OrdinalIgnoreCase)
+                || stackKey.Contains("elevation", StringComparison.OrdinalIgnoreCase)
+            )
+            {
+                if (spec.AppliesToKind == BattleAttackRollModifierApplyTarget.AttackRoll)
+                    heightModifier += spec.modifier_delta;
+            }
+            if (
+                spec.source_domain == new StringName("observation")
+                || sourceId.Contains("unseen", StringComparison.OrdinalIgnoreCase)
+                || sourceId.Contains("dark", StringComparison.OrdinalIgnoreCase)
+                || sourceId.Contains("smoke", StringComparison.OrdinalIgnoreCase)
+            )
+            {
+                if (spec.AppliesToKind == BattleAttackRollModifierApplyTarget.AttackDisadvantage)
+                    hasObservationObscurement = true;
+                else if (spec.AppliesToKind == BattleAttackRollModifierApplyTarget.AttackRoll)
+                    illuminationModifier += spec.modifier_delta;
+            }
+        }
+
+        string illuminationLabel = ResolveIlluminationLabel(
+            battleState,
+            target,
+            hasObservationObscurement
+        );
+        int displayRequiredRoll =
+            attackCheck.DisplayRequiredRoll > 0
+                ? attackCheck.DisplayRequiredRoll
+                : Math.Clamp(attackCheck.RequiredRoll, NATURAL_MISS_ROLL + 1, NATURAL_HIT_ROLL);
+        bool hasTerrainDisadvantage = attackCheck.TerrainAttackDisadvantage?.IsValid == true;
+
+        var info = new BattleHitBreakdownInfo(
+            AttackBonus: totalAttackBonus,
+            BaseAttackBonus: attackCheck.AttackerBaseAttackBonus,
+            WeaponAttackBonus: attackCheck.AttackerAttackBonus,
+            SkillAttackBonus: attackCheck.SkillAttackBonus,
+            LockedSkillHitBonus: attackCheck.LockedSkillHitBonus,
+            SituationalNetModifier: situationalNet,
+            TargetArmorClass: attackCheck.TargetArmorClass,
+            FacingArmorClassPenalty: attackCheck.FacingArmorClassPenalty,
+            AttackSide: attackCheck.AttackSide,
+            HeightDelta: heightDelta,
+            HeightModifier: heightModifier,
+            IlluminationLabel: illuminationLabel,
+            IlluminationModifier: illuminationModifier,
+            RequiredRoll: attackCheck.RequiredRoll,
+            DisplayRequiredRoll: displayRequiredRoll,
+            SuccessRatePercent: attackCheck.SuccessRatePercent,
+            ForceHitNoCrit: attackCheck.ForceHitNoCrit,
+            CritLocked: attackCheck.CritLocked,
+            IsAdvantage: attackCheck.IsAdvantage,
+            IsDisadvantage: attackCheck.IsDisadvantage,
+            HasTerrainDisadvantage: hasTerrainDisadvantage,
+            SummaryText: ""
+        );
+        return info with { SummaryText = FormatHitBreakdownSummary(info) };
+    }
+
+    internal static string FormatHitBreakdownSummary(BattleHitBreakdownInfo info)
+    {
+        if (info == null)
+            return "";
+        if (info.ForceHitNoCrit)
+            return "命中拆解：必定命中（禁暴击）";
+
+        var details = new List<string>();
+        if (info.FacingArmorClassPenalty > 0)
+        {
+            string sideLabel = info.AttackSide == BattleAttackSide.Rear ? "背击" : "侧击";
+            details.Add($"{sideLabel} AC -{info.FacingArmorClassPenalty}");
+        }
+        if (info.HeightDelta != 0 || info.HeightModifier != 0)
+        {
+            details.Add(
+                info.HeightModifier != 0
+                    ? $"高差 {FormatSignedValue(info.HeightDelta)}（命中 {FormatSignedValue(info.HeightModifier)}）"
+                    : $"高差 {FormatSignedValue(info.HeightDelta)}"
+            );
+        }
+        string lightLabel = string.IsNullOrEmpty(info.IlluminationLabel)
+            ? "正常"
+            : info.IlluminationLabel;
+        details.Add(
+            info.IlluminationModifier != 0
+                ? $"光照 {lightLabel} {FormatSignedValue(info.IlluminationModifier)}"
+                : $"光照 {lightLabel}"
+        );
+        if (info.HasTerrainDisadvantage)
+            details.Add("沙尘劣势");
+        else if (info.IsDisadvantage)
+            details.Add("攻击劣势");
+        else if (info.IsAdvantage)
+            details.Add("攻击优势");
+
+        if (info.RequiredRoll <= NATURAL_MISS_ROLL + 1)
+            details.Add($"需骰 ≥{info.DisplayRequiredRoll}（天然1失手）");
+        else if (info.RequiredRoll > NATURAL_HIT_ROLL)
+            details.Add("需骰 20（仅天然20）");
+        else
+            details.Add($"需骰 ≥{info.DisplayRequiredRoll}");
+
+        return $"命中拆解：攻击 {FormatSignedValue(info.AttackBonus)} vs AC {info.TargetArmorClass}（{string.Join(" · ", details)}）";
+    }
+
+    private static string ResolveIlluminationLabel(
+        BattleState battleState,
+        BattleUnitReadView target,
+        bool hasObservationObscurement
+    )
+    {
+        if (battleState != null && target.IsValid)
+        {
+            if (BattleObservationRules.IsSmokeCell(battleState, target.Coord))
+                return hasObservationObscurement ? "浓烟（劣势）" : "浓烟";
+            using var grid = new BattleGridService();
+            BattleIlluminationKind light = BattleObservationRules.GetIllumination(
+                battleState,
+                grid,
+                target.Coord
+            );
+            return light switch
+            {
+                BattleIlluminationKind.Dark => hasObservationObscurement ? "黑暗（劣势）" : "黑暗",
+                BattleIlluminationKind.Dim => hasObservationObscurement ? "微光（劣势）" : "微光",
+                _ => hasObservationObscurement ? "遮蔽（劣势）" : "正常",
+            };
+        }
+        return hasObservationObscurement ? "遮蔽（劣势）" : "正常";
+    }
+
+    private static string FormatSignedValue(int value) =>
+        value >= 0 ? $"+{value}" : value.ToString();
 
     public string FormatAttackCheckResolution(
         AttackCheckInput attack_check,

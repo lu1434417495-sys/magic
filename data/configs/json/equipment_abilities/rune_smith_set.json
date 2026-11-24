@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "rune_smith_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.rune_smith",
+      "schema_version": 1,
+      "load_order": 100,
+      "bindings": [
+        {
+          "binding_id": "binding.gear_set.rune_smith.2",
+          "trait_id": "gear_set.rune_smith.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.gear_set.rune_smith.2.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            },
+            {
+              "modifier_id": "binding.gear_set.rune_smith.2.investigation",
+              "kind": "ability_check_bonus",
+              "check_kind": "investigation",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.rune_smith.4",
+          "trait_id": "gear_set.rune_smith.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "binding.gear_set.rune_smith.4.stationary_defense",
+              "replacement_group_id": "rune_smith_stationary_ac",
+              "kind": "stationary_defense",
+              "payload": {
+                "armor_class_bonus": 2
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.rune_smith.7",
+          "trait_id": "gear_set.rune_smith.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.rune_smith.quake",
+              "granted_kind": "skill",
+              "skill_id": "equipment_rune_smith_quake",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "rune_smith_quake",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.rune_smith.10",
+          "trait_id": "gear_set.rune_smith.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.rune_smith.stance",
+              "granted_kind": "skill",
+              "skill_id": "equipment_rune_smith_stance",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "rune_smith_stance",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.rune_smith.stance",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "actions": [
+                {
+                  "action_id": "action.rune_smith.stance",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "rune_smith_stance",
+                    "duration_tu": 120,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "符文铭刻",
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "heal_multiplier_percent": 100,
+                    "counts_as_debuff_override": true,
+                    "undispellable": true,
+                    "remove_on_source_deactivated": true
+                  }
+                }
+              ]
+            }
+          ],
+          "check_auras": [
+            {
+              "aura_id": "rune_smith.stance.physical_dr",
+              "replacement_group_id": "rune_smith_physical_dr",
+              "self_only": true,
+              "radius": 0,
+              "required_status_id": "rune_smith_stance",
+              "require_stationary": true,
+              "damage_reduction": 2,
+              "damage_tags": [
+                "physical_slash",
+                "physical_pierce",
+                "physical_blunt"
+              ]
+            }
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "rune_smith.stance.lifetime",
+              "required_status_id": "rune_smith_stance"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

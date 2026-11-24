@@ -7,7 +7,7 @@ internal static class EquipmentHuntProfileValidation
         EquipmentAbilityContentValidationContext context, List<string> errors)
     {
         foreach (var binding in bindings.Values)
-            foreach (var profile in binding.HuntProfiles)
+            foreach (var profile in binding.GetProfiles<EquipmentHuntProfileDefinition>())
             {
                 string path = "bindings." + binding.BindingId + ".hunt_profiles." + profile.ProfileId;
                 if (profile.ControlProgressStatusId != "" && !context.KnownStatusIds.Contains(profile.ControlProgressStatusId))
@@ -21,14 +21,14 @@ internal static class EquipmentHuntProfileValidation
                         "retarget policy requires a supported lifetime and a valid designation owner");
                 int capacity = 0;
                 foreach (var candidate in bindings.Values)
-                    foreach (var hunt in candidate.HuntProfiles)
+                    foreach (var hunt in candidate.GetProfiles<EquipmentHuntProfileDefinition>())
                         if (hunt.LogicalGroupId == profile.LogicalGroupId) capacity = System.Math.Max(capacity, hunt.ProgressCapacity);
                 if (profile.RequiredProgress > capacity || profile.CaptureCompleteCost > capacity || profile.CaptureQuickCost > capacity)
                     EquipmentAbilityContentRegistry.AddError(errors, "EQA_HUNT_PROGRESS_GATE_INVALID", path,
                         "progress threshold and capture costs must fit the declared logical group's capacity");
                 bool markOwner = false;
                 if (bindings.TryGetValue(profile.MarkBindingId, out var markBinding))
-                    foreach (var owner in markBinding.HuntProfiles)
+                    foreach (var owner in markBinding.GetProfiles<EquipmentHuntProfileDefinition>())
                         if (owner.LogicalGroupId == profile.LogicalGroupId && owner.MarkStateKey == profile.MarkStateKey
                             && owner.DesignateSkillId != "") markOwner = true;
                 if (!markOwner)

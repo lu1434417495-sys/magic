@@ -8,42 +8,23 @@
       "pack_id": "bounty_hunter_set",
       "schema_version": 1,
       "load_order": 150,
-      "dependencies": [],
       "bindings": [
         {
           "binding_id": "bounty_head",
           "trait_id": "equipment.bounty_hunter.head",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bounty.bounty_head.perception",
               "kind": "ability_check_bonus",
               "check_kind": "perception",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_head_perception"
             }
           ]
@@ -52,36 +33,18 @@
           "binding_id": "bounty_body",
           "trait_id": "equipment.bounty_hunter.body",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bounty.bounty_body.athletics",
               "kind": "ability_check_bonus",
               "check_kind": "athletics",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_body_athletics"
             }
           ]
@@ -90,22 +53,12 @@
           "binding_id": "bounty_hands",
           "trait_id": "equipment.bounty_hunter.hands",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bounty.hands",
@@ -116,23 +69,15 @@
               "max_uses_per_period": 2,
               "usage_group_id": "bounty_hands",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bounty.bounty_hands.sleight_of_hand",
               "kind": "ability_check_bonus",
               "check_kind": "sleight_of_hand",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_hands_sleight_of_hand"
             }
           ]
@@ -141,36 +86,18 @@
           "binding_id": "bounty_feet",
           "trait_id": "equipment.bounty_hunter.feet",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bounty.bounty_feet.survival",
               "kind": "ability_check_bonus",
               "check_kind": "survival",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_feet_survival"
             }
           ]
@@ -179,22 +106,12 @@
           "binding_id": "bounty_cloak",
           "trait_id": "equipment.bounty_hunter.cloak",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bounty.cloak",
@@ -205,23 +122,15 @@
               "max_uses_per_period": 1,
               "usage_group_id": "bounty_cloak",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bounty.bounty_cloak.stealth",
               "kind": "ability_check_bonus",
               "check_kind": "stealth",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_cloak_stealth"
             },
             {
@@ -229,7 +138,6 @@
               "kind": "ability_check_bonus",
               "check_kind": "perception",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_cloak_perception"
             }
           ]
@@ -238,22 +146,12 @@
           "binding_id": "bounty_necklace",
           "trait_id": "equipment.bounty_hunter.necklace",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bounty.necklace",
@@ -264,23 +162,15 @@
               "max_uses_per_period": 1,
               "usage_group_id": "bounty_necklace",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bounty.bounty_necklace.insight",
               "kind": "ability_check_bonus",
               "check_kind": "insight",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_necklace_insight"
             }
           ],
@@ -300,29 +190,20 @@
           "binding_id": "bounty_ring_1",
           "trait_id": "equipment.bounty_hunter.ring_1",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.bounty.ring_1",
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "bounty.ring_1",
@@ -332,12 +213,8 @@
                       "status_id": "rooted"
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "bounty_attack",
@@ -345,56 +222,33 @@
                   "payload": {
                     "target_selector": "attack_target",
                     "bonus": 1,
-                    "attribute_modifier_id": "",
                     "stack_mode": "max",
                     "label": "赏金追击",
                     "require_weapon_damage": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
-          "exploration_modifiers": []
+          ]
         },
         {
           "binding_id": "bounty_ring_2",
           "trait_id": "equipment.bounty_hunter.ring_2",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.bounty.ring_2",
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "bounty.low_hp",
@@ -404,43 +258,18 @@
                         "query_kind": "fact",
                         "fact_id": "hp_percent_bp",
                         "subject": "target",
-                        "value_kind": "int",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "int"
                       },
                       "compare": "lt",
                       "right": {
                         "query_kind": "literal",
                         "value_kind": "int",
-                        "int_literal": 3000,
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "fact_id": "",
-                        "subject": "",
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "bool_literal": false,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "int_literal": 3000
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "bounty_attack",
@@ -448,34 +277,20 @@
                   "payload": {
                     "target_selector": "attack_target",
                     "bonus": 1,
-                    "attribute_modifier_id": "",
                     "stack_mode": "max",
                     "label": "赏金追击",
                     "require_weapon_damage": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bounty.bounty_ring_2.insight",
               "kind": "ability_check_bonus",
               "check_kind": "insight",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_ring_2_insight"
             }
           ]
@@ -484,22 +299,12 @@
           "binding_id": "bounty_trinket",
           "trait_id": "equipment.bounty_hunter.trinket",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bounty.trinket",
@@ -510,23 +315,15 @@
               "max_uses_per_period": 1,
               "usage_group_id": "bounty_trinket",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bounty.bounty_trinket.sleight_of_hand",
               "kind": "ability_check_bonus",
               "check_kind": "sleight_of_hand",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_trinket_sleight_of_hand"
             },
             {
@@ -534,7 +331,6 @@
               "kind": "ability_check_bonus",
               "check_kind": "intimidation",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_trinket_intimidation"
             }
           ]
@@ -543,36 +339,18 @@
           "binding_id": "bounty_badge",
           "trait_id": "equipment.bounty_hunter.badge",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bounty.bounty_badge.persuasion",
               "kind": "ability_check_bonus",
               "check_kind": "persuasion",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_badge_persuasion"
             },
             {
@@ -580,7 +358,6 @@
               "kind": "ability_check_bonus",
               "check_kind": "perception",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_badge_perception"
             }
           ]
@@ -589,36 +366,18 @@
           "binding_id": "bounty_2",
           "trait_id": "bounty_hunter_set_2",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bounty.bounty_2.perception",
               "kind": "ability_check_bonus",
               "check_kind": "perception",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_2_perception"
             },
             {
@@ -626,7 +385,6 @@
               "kind": "ability_check_bonus",
               "check_kind": "survival",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bounty_bounty_2_survival"
             }
           ]
@@ -635,43 +393,22 @@
           "binding_id": "bounty_4",
           "trait_id": "bounty_hunter_set_4",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bounty.mark",
               "granted_kind": "skill",
               "skill_id": "equipment_bounty_hunter_mark",
               "skill_level": 1,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
-              "usage_group_id": "",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
-          "exploration_modifiers": [],
           "hunt_profiles": [
             {
               "profile_id": "bounty.hunt.4",
@@ -691,30 +428,12 @@
           "binding_id": "bounty_6",
           "trait_id": "bounty_hunter_set_6",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
-          "exploration_modifiers": [],
           "hunt_profiles": [
             {
               "profile_id": "bounty.hunt.6",
@@ -741,30 +460,12 @@
           "binding_id": "bounty_8",
           "trait_id": "bounty_hunter_set_8",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
-          "exploration_modifiers": [],
           "hunt_profiles": [
             {
               "profile_id": "bounty.hunt.8",
@@ -791,30 +492,12 @@
           "binding_id": "bounty_10",
           "trait_id": "bounty_hunter_set_10",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
-          "exploration_modifiers": [],
           "hunt_profiles": [
             {
               "profile_id": "bounty.hunt.10",

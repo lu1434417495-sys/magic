@@ -1551,6 +1551,9 @@ def survey(root: Path, outputs: dict[str, bytes]) -> Survey:
                 if not any(name.startswith(f"{relative}/") for name in outputs):
                     result.unmanaged.append(relative + "/")
                 continue
+            # Godot creates UID sidecars for C# scripts, including generated ones.
+            if relative.endswith(".cs.uid") and relative[:-4] in outputs:
+                continue
             if path.parent == base and is_managed(path.read_bytes(), relative):
                 result.stale.append(relative)
             else:

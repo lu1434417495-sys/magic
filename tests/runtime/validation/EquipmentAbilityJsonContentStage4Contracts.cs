@@ -10,8 +10,8 @@ using Godot;
 /// <summary>
 /// Stage 4 of docs/archive/implementation-plans/landed/2026-10-17-equipment-ability-dispatch-fact-consolidation.md (EA-C09,
 /// C10, C11, C13 in the test-case design): the generated registrations keep explicit-null
-/// policy per container, the missing/null/default distinction, three-layer values and a
-/// one-to-one correspondence with the committed manifest.
+/// policy per container, omitted nullable wrappers equal explicit null while an empty group
+/// stays distinct, three-layer values and a one-to-one correspondence with the committed manifest.
 /// </summary>
 public partial class run_equipment_ability_json_content_regression
 {
@@ -130,21 +130,31 @@ public partial class run_equipment_ability_json_content_regression
 
     // ---- EA-C10 ----
 
-    private void AssertMissingNullDefaultAndWrongPayloadRemainDistinct(string productionJson)
+    private void AssertOmittedWrapperEqualsNullAndShapeContractsHold(string productionJson)
     {
-        JsonObject missingDocument = Parse(productionJson);
-        (JsonObject missingAction, string actionPointer) = FirstAt(missingDocument, ActionContainers[0]);
-        missingAction.Remove("condition_group");
-        ContentImportBatch<EquipmentAbilityContentPackImportModel> missing = Import(missingDocument.ToJsonString(), schemaOnly: true);
-        _test.True(
-            missing.Diagnostics.Any(value => value.RuleId == EquipmentAbilityJsonImportRules.InvalidDto && value.JsonPointer == actionPointer),
-            $"C10 a missing condition_group is a strict-DTO error at the action {actionPointer}: {Format(missing.Diagnostics)}"
-        );
+        JsonObject omittedDocument = Parse(productionJson);
+        FirstAt(omittedDocument, ActionContainers[0], HasConditionGroup).Node.Remove("condition_group");
+        ContentImportBatch<EquipmentAbilityContentPackImportModel> omitted = Import(omittedDocument.ToJsonString(), schemaOnly: true);
+        _test.False(omitted.HasErrors, $"C10 an omitted condition_group is shape-valid: {Format(omitted.Diagnostics)}");
 
         JsonObject nullDocument = Parse(productionJson);
-        FirstAt(nullDocument, ActionContainers[0]).Node["condition_group"] = null;
+        FirstAt(nullDocument, ActionContainers[0], HasConditionGroup).Node["condition_group"] = null;
         ContentImportBatch<EquipmentAbilityContentPackImportModel> explicitNull = Import(nullDocument.ToJsonString(), schemaOnly: true);
         _test.False(explicitNull.HasErrors, $"C10 an explicit null condition_group is shape-valid: {Format(explicitNull.Diagnostics)}");
+        _test.Eq(
+            WriteCanonical(omitted),
+            WriteCanonical(explicitNull),
+            "C10 an omitted condition_group imports the same as explicit null"
+        );
+
+        JsonObject missingIdDocument = Parse(productionJson);
+        (JsonObject missingIdAction, string actionPointer) = FirstAt(missingIdDocument, ActionContainers[0]);
+        missingIdAction.Remove("action_id");
+        ContentImportBatch<EquipmentAbilityContentPackImportModel> missingId = Import(missingIdDocument.ToJsonString(), schemaOnly: true);
+        _test.True(
+            missingId.Diagnostics.Any(value => value.RuleId == EquipmentAbilityJsonImportRules.InvalidDto && value.JsonPointer == actionPointer),
+            $"C10 a missing action_id is a strict-DTO error at the action {actionPointer}: {Format(missingId.Diagnostics)}"
+        );
 
         JsonObject emptyDocument = Parse(productionJson);
         FirstAt(emptyDocument, ActionContainers[0]).Node["condition_group"] = EmptyGroupJson();
@@ -887,7 +897,7 @@ public partial class run_equipment_ability_json_content_regression
             groups.AddRange(reaction.Actions.Select(action => action.ConditionGroup));
         }
         groups.AddRange(binding.GrantedActions.Select(grant => grant.AvailabilityConditions));
-        groups.AddRange(binding.WeaponProfileOverlays.Select(overlay => overlay.ConditionGroup));
+        groups.AddRange(binding.GetProfiles<EquipmentWeaponProfileOverlayDefinition>().Select(overlay => overlay.ConditionGroup));
         foreach (EquipmentConditionGroupDefinition? group in groups)
         {
             foreach (EquipmentAbilityConditionDefinition condition in FlattenDefinition(group))
@@ -979,6 +989,11 @@ public partial class run_equipment_ability_json_content_regression
             JsonArray array => array.Any(ContainsNull),
             _ => false,
         };
+
+    private static bool HasConditionGroup(JsonObject action) => action["condition_group"] is JsonObject;
+
+    private static string WriteCanonical(ContentImportBatch<EquipmentAbilityContentPackImportModel> batch) =>
+        EquipmentAbilityImportCanonicalJson.WriteDocument("all", batch.Entries.Select(entry => entry.Import).ToArray());
 
     private static JsonObject EmptyGroupJson() => new()
     {

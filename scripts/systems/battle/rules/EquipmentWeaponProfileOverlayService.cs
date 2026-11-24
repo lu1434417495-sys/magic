@@ -110,7 +110,7 @@ internal static class EquipmentWeaponProfileOverlayService
             {
                 if (!bindingIndex.TryGetValue(abilityId, out EquipmentAbilityBindingDefinition binding))
                     continue;
-                foreach (EquipmentRangedModifierDefinition modifier in binding?.RangedModifiers ?? Array.Empty<EquipmentRangedModifierDefinition>())
+                foreach (EquipmentRangedModifierDefinition modifier in binding?.GetProfiles<EquipmentRangedModifierDefinition>() ?? Array.Empty<EquipmentRangedModifierDefinition>())
                     result = Math.Max(result, modifier?.AttackRangeBonus ?? 0);
             }
         }
@@ -141,7 +141,7 @@ internal static class EquipmentWeaponProfileOverlayService
                     !bindingIndex.TryGetValue(
                         abilityId,
                         out EquipmentAbilityBindingDefinition binding
-                    ) || binding?.WeaponProfileOverlays == null
+                    ) || binding == null
                     || !RequirementsMet(unit, binding)
                     || (binding.ActivationStatusId != "" && !HasOwnedActivation(unit, binding))
                 )
@@ -149,7 +149,7 @@ internal static class EquipmentWeaponProfileOverlayService
                 if (binding.ActivationStatusId != "") includedStatusBindings.Add(binding.BindingId);
                 foreach (
                     EquipmentWeaponProfileOverlayDefinition overlay in
-                        binding.WeaponProfileOverlays
+                        binding.GetProfiles<EquipmentWeaponProfileOverlayDefinition>()
                 )
                 {
                     if (overlay == null)
@@ -171,11 +171,11 @@ internal static class EquipmentWeaponProfileOverlayService
         // may compose the overlay onto the freshly rebuilt base weapon.
         foreach (EquipmentAbilityBindingDefinition binding in bindingIndex.Values)
         {
-            if (binding?.WeaponProfileOverlays.Count is not > 0
+            if (binding?.GetProfiles<EquipmentWeaponProfileOverlayDefinition>().Count is not > 0
                 || binding.ActivationStatusId == ""
                 || includedStatusBindings.Contains(binding.BindingId)
                 || !RequirementsMet(unit, binding) || !HasOwnedActivation(unit, binding)) continue;
-            foreach (EquipmentWeaponProfileOverlayDefinition overlay in binding.WeaponProfileOverlays)
+            foreach (EquipmentWeaponProfileOverlayDefinition overlay in binding.GetProfiles<EquipmentWeaponProfileOverlayDefinition>())
                 if (overlay != null) entries.Add(new OverlayEntry
                 {
                     Overlay = overlay, BindingId = binding.BindingId,
@@ -265,6 +265,9 @@ internal static class EquipmentWeaponProfileOverlayService
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
     )
     {
+        if (overlay.RequiredProfileKind != ""
+            && baseProjection.weapon_profile_kind != overlay.RequiredProfileKind)
+            return false;
         if (
             overlay.RequireEquippedWeapon
             && baseProjection.weapon_profile_kind

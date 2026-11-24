@@ -6,38 +6,6 @@ using GDictionary = Godot.Collections.Dictionary;
 public partial class GameSession
 {
     private const string NewWorldUniqueEquipmentPoolId = "world_unique_equipment_pool";
-    private static readonly IReadOnlyList<StringName> RegisteredWorldUniqueEquipmentSetIds =
-        Array.AsReadOnly(
-            new StringName[]
-            {
-                "phoenix_rebirth_set",
-                "frost_warden_set",
-                "flame_mage_set",
-                "silvermoon_ranger_set",
-                "storm_walker_set",
-                "dawn_paladin_set",
-                "iron_bulwark_set",
-                "shadow_assassin_set",
-                "vipers_kiss_set",
-                "dragon_scale_set",
-                "death_reaper_set",
-                "ancient_emperor_set",
-                "star_weaver_11_set",
-                "void_walker_set",
-                "abyss_gazer_set",
-                "lightbringer_set",
-                "eternal_apprentice_set",
-                "blood_moon_hunter_set",
-                "rusted_gear_set",
-                "desert_scorpion_set",
-                "highland_eagle_set",
-                "pirate_captain_set",
-                "bounty_hunter_set",
-            }
-        );
-
-    internal static IReadOnlyList<StringName> GetRegisteredWorldUniqueEquipmentSetIds() =>
-        RegisteredWorldUniqueEquipmentSetIds;
 
     private int InitializeNewWorldUniqueEquipmentPool()
     {
@@ -47,42 +15,27 @@ public partial class GameSession
         IReadOnlyDictionary<StringName, GearSetDefinition> gearSets =
             GetContentCatalogTyped().GetGearSetDefinitionsTyped();
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = GetItemDefsTyped();
-        var registeredItems = new List<(StringName ItemId, ItemDefinition Definition)>();
-        var registeredItemIds = new HashSet<StringName>();
-        foreach (StringName setId in RegisteredWorldUniqueEquipmentSetIds)
-        {
-            if (
-                !gearSets.TryGetValue(setId, out GearSetDefinition gearSet)
-                || gearSet == null
-                || gearSet.MemberItemIds.Count == 0
-            )
-            {
-                return (int)Error.InvalidData;
-            }
-            int uniqueMembersBefore = registeredItems.Count;
-            foreach (StringName memberItemId in gearSet.MemberItemIds)
-            {
-                if (
-                    memberItemId == ""
-                    || !registeredItemIds.Add(memberItemId)
-                    || !itemDefinitions.TryGetValue(memberItemId, out ItemDefinition itemDefinition)
-                    || itemDefinition == null
-                    || !itemDefinition.IsEquipment()
-                )
-                {
-                    return (int)Error.InvalidData;
-                }
-                if (WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(itemDefinition))
-                    registeredItems.Add((memberItemId, itemDefinition));
-            }
-            if (registeredItems.Count == uniqueMembersBefore)
-                return (int)Error.InvalidData;
-        }
+        IReadOnlyList<(StringName ItemId, ItemDefinition Definition)> registeredItems =
+            WorldUniqueEquipmentContentRules.CollectWorldUniqueEquipmentItems(
+                gearSets,
+                itemDefinitions
+            );
+        if (registeredItems.Count == 0)
+            return (int)Error.InvalidData;
 
         var instances = new List<EquipmentInstanceState>(registeredItems.Count);
         using var traitRollService = new EquipmentTraitRollService(GetTraitDefsTyped().Values);
         foreach ((StringName memberItemId, ItemDefinition itemDefinition) in registeredItems)
         {
+            if (
+                memberItemId == ""
+                || itemDefinition == null
+                || !itemDefinition.IsEquipment()
+                || itemDefinition.IsStackable
+            )
+            {
+                return (int)Error.InvalidData;
+            }
             StringName instanceId = AllocateNewWorldEquipmentInstanceIdUnchecked();
             if (instanceId == "")
                 return (int)Error.InvalidData;
@@ -90,6 +43,8 @@ public partial class GameSession
                 memberItemId,
                 instanceId
             );
+            if (instance == null || instance.instance_id == "" || instance.item_id == "")
+                return (int)Error.InvalidData;
             instance.rarity = (int)EquipmentInstanceState.RarityTier.LEGENDARY;
             instance.current_durability = EquipmentDurabilityRules.GetDefaultCurrentDurability(
                 instance.rarity

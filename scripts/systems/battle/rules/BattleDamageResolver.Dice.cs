@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using GArray = Godot.Collections.Array;
 using GDictionary = Godot.Collections.Dictionary;
@@ -114,7 +115,7 @@ public partial class BattleDamageResolver
         return AggregateEquipmentAbilityBonusDiceResults(
             diceResults,
             fallbackDamageTag,
-            rollMode, HasSequentialEquipmentSource(sourceUnit) || diceResults is List<BattleEquipmentAbilityBonusDamageDiceResult> ambushResults && ambushResults.Exists(d => d.AmbushCandidate != null)
+            rollMode, HasSequentialEquipmentSource(sourceUnit) || diceResults is List<BattleEquipmentAbilityBonusDamageDiceResult> ambushResults && ambushResults.Exists(d => d.AmbushCandidate != null || d.MovementAttackCandidate != null)
         );
     }
 
@@ -187,25 +188,20 @@ public partial class BattleDamageResolver
                         ) ?? "",
                 }
             );
-        // Reserve on the first qualifying hit, including fully mitigated damage.
-        var reservedAmbushResults = new List<BattleEquipmentAbilityBonusDamageDiceResult>();
-        foreach (var dice in diceResults)
-        {
-            if (dice.AmbushCandidate == null || damageContext.AttackAction?.RootDamageState.GetAmbushPlan(sourceUnit.unit_id)?.TryReserve(
-                sourceUnit, targetUnit.unit_id, damageContext.AttackAction.ActionId.Value, sourceEffectOrdinal, dice.AmbushCandidate) == true)
-                reservedAmbushResults.Add(dice);
-        }
-        diceResults = reservedAmbushResults;
-        diceResults = ReserveCommandTargetBonusBundles(
-            diceResults,
+        diceResults = _equipmentDamageHooks.OnFilterAndReserveBonusDice(
+            this,
+            sourceUnit,
             targetUnit,
-            damageContext.DamageCommandState
+            damageContext,
+            sourceEffectOrdinal,
+            diceResults
         );
-        BattleEquipmentHuntRules.ReserveHuntDamage(sourceUnit, targetUnit, damageContext.AttackAction, diceResults);
         return AggregateEquipmentAbilityBonusDiceResults(
             diceResults,
             primaryDamageTag,
-            rollMode, HasSequentialEquipmentSource(sourceUnit) || diceResults is List<BattleEquipmentAbilityBonusDamageDiceResult> ambushResults && ambushResults.Exists(d => d.AmbushCandidate != null)
+            rollMode,
+            HasSequentialEquipmentSource(sourceUnit)
+                || diceResults.Any(d => d.AmbushCandidate != null || d.MovementAttackCandidate != null)
         );
     }
 
@@ -314,7 +310,8 @@ public partial class BattleDamageResolver
         StringName damageSourceGroup = default
     )
     {
-        if (result == null || damageTag == "" || (!roll.HasDice && roll.Bonus <= 0))
+        // Mixed die sizes retain a populated pool with Sides == 0.
+        if (result == null || damageTag == "" || DicePoolRollIsEmpty(roll))
             return;
         for (int index = 0; index < result.Count; index++)
         {

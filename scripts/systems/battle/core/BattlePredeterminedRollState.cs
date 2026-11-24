@@ -29,9 +29,18 @@ public sealed record BattlePredeterminedRollPreparation(
     };
 }
 
-public sealed class BattleUnitPredeterminedRollState
+public sealed class BattleUnitPredeterminedRollState : IBattleUnitStateComponent
 {
     private readonly Dictionary<PredeterminedCheckKind, BattlePredeterminedRollPreparation> _preparations = new();
+    string IBattleUnitStateComponent.ComponentKey => "predetermined_rolls";
+    bool IBattleUnitStateComponent.ClearOnDeath => true;
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.PredeterminedRolls = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset() => Clear();
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
     public BattlePredeterminedRollPreparation Get(PredeterminedCheckKind kind) =>
         _preparations.TryGetValue(kind, out var value) ? value : null;
     internal void Set(BattlePredeterminedRollPreparation value) => _preparations[value.CheckKind] = value;
@@ -52,8 +61,13 @@ public sealed class BattleUnitPredeterminedRollState
     }
 }
 
-public sealed class BattlePredeterminedRollState
+public sealed class BattlePredeterminedRollState : IBattleStateComponent
 {
+    string IBattleStateComponent.ComponentKey => "predetermined_rolls";
+    void IBattleStateComponent.CloneForPreview(BattleState targetState) => targetState?.CopyPredeterminedRollsFrom(this);
+    void IBattleStateComponent.ClearForBattleReset() => Clear();
+    object IBattleStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     private sealed class Slot
     {
         internal int NaturalRoll;

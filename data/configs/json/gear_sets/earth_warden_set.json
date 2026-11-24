@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "earth_warden_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "earth_warden_set",
+      "display_name": "磐石之环·不动山岳",
+      "description": "十件世界唯一重甲守阵套装；4/6/8/10件阈值。",
+      "member_item_ids": [
+        "armor_earth_warden_head",
+        "armor_earth_warden_body",
+        "armor_earth_warden_hands",
+        "armor_earth_warden_feet",
+        "acc_earth_warden_cloak_5",
+        "acc_earth_warden_necklace_5",
+        "acc_earth_warden_ring_1_5",
+        "acc_earth_warden_ring_2_5",
+        "acc_earth_warden_trinket_5",
+        "acc_earth_warden_badge_5"
+      ],
+      "usage_anchor_item_id": "armor_earth_warden_body",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "earth_4",
+          "required_piece_count": 4,
+          "display_name": "磐石之躯",
+          "description": "HP上限+10；驻足时自身受到物理主直接伤害的固定减伤1，至少留1点。",
+          "granted_trait_ids": [
+            "gear_set.earth_warden.4.bonus"
+          ],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "hp_max",
+              "mode": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "threshold_id": "earth_6",
+          "required_piece_count": 6,
+          "display_name": "盘根成阵",
+          "description": "力量豁免+2；驻足时1格内其他友方获得同组物理主直接伤害固定减伤1。",
+          "granted_trait_ids": [
+            "gear_set.earth_warden.6.bonus"
+          ]
+        },
+        {
+          "threshold_id": "earth_8",
+          "required_piece_count": 8,
+          "display_name": "山岳威压",
+          "description": "1格内敌方攻击检定-1；同组每来源取最高，至多两名来源。",
+          "granted_trait_ids": [
+            "gear_set.earth_warden.8.bonus"
+          ]
+        },
+        {
+          "threshold_id": "earth_10",
+          "required_piece_count": 10,
+          "display_name": "山岳堡垒",
+          "description": "每战一次以2 AP进入240 TU形态：自身额外AC+1，2格内友方同组物理主直接伤害减伤3并免疫强制位移与倒地。形态中可使用每日一次的大地束缚。",
+          "granted_trait_ids": [
+            "gear_set.earth_warden.10.bonus"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -110,14 +110,14 @@ public partial class run_void_walker_content_regression : LifecycleTestSceneTree
             EquipmentAbilityBindingDefinition badge = RequireBinding(bindings, "binding.equipment.void_walker.badge");
             if (body != null)
             {
-                EquipmentSpellAbsorptionProfileDefinition absorption = body.SpellAbsorptionProfiles.Single();
+                EquipmentSpellAbsorptionProfileDefinition absorption = body.GetProfiles<EquipmentSpellAbsorptionProfileDefinition>().Single();
                 _test.Eq(absorption.Capacity, 60, "robe absorbs at most sixty damage from one eligible packet");
                 _test.Eq(absorption.UsagePeriod, new StringName("per_world_day"), "robe profile identifies the same world-day allowance as its prepare action");
             }
             if (set3 != null)
             {
-                _test.Eq(set3.SpellModifiers.Single().DynamicSaveDcBonus, 2, "three pieces grant normal-spell DC plus two");
-                EquipmentSpatialProfileDefinition anchor = set3.SpatialProfiles.Single();
+                _test.Eq(set3.GetProfiles<EquipmentSpellModifierDefinition>().Single().DynamicSaveDcBonus, 2, "three pieces grant normal-spell DC plus two");
+                EquipmentSpatialProfileDefinition anchor = set3.GetProfiles<EquipmentSpatialProfileDefinition>().Single();
                 _test.True(
                     anchor.Kind == EquipmentSpatialProfileKind.ForcedTeleportImmunity,
                     "three pieces publish enemy forced-teleport and banishment immunity"
@@ -130,7 +130,7 @@ public partial class run_void_walker_content_regression : LifecycleTestSceneTree
             }
             if (set5 != null)
             {
-                EquipmentSpatialProfileDefinition profile = set5.SpatialProfiles.Single();
+                EquipmentSpatialProfileDefinition profile = set5.GetProfiles<EquipmentSpatialProfileDefinition>().Single();
                 _test.True(profile.Kind == EquipmentSpatialProfileKind.ReactionBlink, "five pieces publish reaction blink");
                 _test.Eq(profile.Radius, 2, "reaction blink searches radius two");
                 _test.Eq(profile.UsesPerBattle, 2, "reaction blink has two battle uses");
@@ -139,16 +139,16 @@ public partial class run_void_walker_content_regression : LifecycleTestSceneTree
             }
             if (set7 != null)
             {
-                _test.Eq(set7.SpellModifiers.Single().MpCostReductionPercent, 20, "seven pieces reduce normal-spell MP cost by twenty percent");
-                EquipmentSpatialProfileDefinition phase = set7.SpatialProfiles.Single();
+                _test.Eq(set7.GetProfiles<EquipmentSpellModifierDefinition>().Single().MpCostReductionPercent, 20, "seven pieces reduce normal-spell MP cost by twenty percent");
+                EquipmentSpatialProfileDefinition phase = set7.GetProfiles<EquipmentSpatialProfileDefinition>().Single();
                 _test.True(phase.Kind == EquipmentSpatialProfileKind.Phase, "seven pieces publish phase");
                 _test.Eq(phase.DurationTu, 60, "phase lasts sixty TU");
                 _test.Eq(phase.CooldownTu, 120, "phase cooldown is one hundred twenty TU");
             }
             if (set10 != null)
             {
-                EquipmentSpatialProfileDefinition empowerment = set10.SpatialProfiles.Single(value => value.Kind == EquipmentSpatialProfileKind.SpellEmpowerment);
-                EquipmentSpatialProfileDefinition form = set10.SpatialProfiles.Single(value => value.Kind == EquipmentSpatialProfileKind.Form);
+                EquipmentSpatialProfileDefinition empowerment = set10.GetProfiles<EquipmentSpatialProfileDefinition>().Single(value => value.Kind == EquipmentSpatialProfileKind.SpellEmpowerment);
+                EquipmentSpatialProfileDefinition form = set10.GetProfiles<EquipmentSpatialProfileDefinition>().Single(value => value.Kind == EquipmentSpatialProfileKind.Form);
                 _test.Eq(empowerment.DurationTu, 60, "teleport spell empowerment expires after sixty TU");
                 _test.Eq(empowerment.DamagePercent, 30, "teleport spell empowerment grants thirty percent damage");
                 _test.Eq(form.DurationTu, 300, "Void Incarnation lasts three hundred TU");
@@ -158,14 +158,14 @@ public partial class run_void_walker_content_regression : LifecycleTestSceneTree
             }
             if (badge != null)
             {
-                EquipmentSpatialProfileDefinition echo = badge.SpatialProfiles.Single();
+                EquipmentSpatialProfileDefinition echo = badge.GetProfiles<EquipmentSpatialProfileDefinition>().Single();
                 _test.True(echo.Kind == EquipmentSpatialProfileKind.TeleportAura, "badge publishes the teleport-completion aura");
                 _test.Eq(echo.DurationTu, 60, "badge force shelter lasts sixty TU");
                 _test.Eq(echo.CooldownTu, 120, "badge force shelter cooldown is one hundred twenty TU");
                 _test.Eq(echo.Radius, 2, "badge force shelter reaches radius two");
             }
 
-            _test.Eq(GameSession.GetRegisteredWorldUniqueEquipmentSetIds().Count(id => id == SetId), 1, "new-world unique registration contains Void Walker exactly once");
+            _test.Eq(session.GetContentCatalogTyped().GetWorldUniqueGearSetIdsTyped().Count(id => id == SetId), 1, "new-world unique registration contains Void Walker exactly once");
             TestProductionThresholdProjection(GameSessionTestFactory.GetProcessSnapshot());
             TestRankGate(items, sets);
         }
@@ -481,13 +481,12 @@ public partial class run_void_walker_content_regression : LifecycleTestSceneTree
         var member = new PartyMemberState { member_id = "hero", display_name = "Hero", progression = progress };
         var party = new PartyState { leader_member_id = "hero", main_character_member_id = "hero" };
         party.SetMemberState(member);
-        IReadOnlyList<StringName> registered = GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
         StringName itemId = "acc_void_walker_trinket";
         _test.True(items.ContainsKey(itemId), "rank-gated probe item exists");
-        WorldUniqueEquipmentAcquisitionGateResult blocked = WorldUniqueEquipmentAcquisitionRules.Evaluate(itemId, party, sets, registered);
+        WorldUniqueEquipmentAcquisitionGateResult blocked = WorldUniqueEquipmentAcquisitionRules.Evaluate(itemId, party, sets);
         _test.False(blocked.Satisfied, "rank eleven cannot acquire Void Walker");
         _test.Eq(blocked.RequiredHighestProfessionRank, 12, "gate reports rank twelve");
         profession.rank = 12;
-        _test.True(WorldUniqueEquipmentAcquisitionRules.Evaluate(itemId, party, sets, registered).Satisfied, "rank twelve can acquire Void Walker");
+        _test.True(WorldUniqueEquipmentAcquisitionRules.Evaluate(itemId, party, sets).Satisfied, "rank twelve can acquire Void Walker");
     }
 }

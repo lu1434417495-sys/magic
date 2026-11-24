@@ -160,4 +160,55 @@ internal interface IBattleSkillPreviewRuntimePort
     BattleEquipmentDurabilityPreviewData BuildDurabilityPreview(BattleUnitReadView source, BattleUnitReadView target,
         CombatEffectDefinition effect, StringName skillId);
 
+    bool TryBeginMeleePreview(BattleUnitState detachedActor, BattleCommand command, out StringName blockReason);
+    bool TryQuoteHuntCapturePreview(BattleUnitState detachedActor, BattleCommand command, SkillDefinition skill,
+        IReadOnlyList<CombatEffectDefinition> policyEffects, out BattleHuntCaptureQuote quote);
+    BattleEquipmentSpellCast CaptureEquipmentSpellPreviewCast(BattleUnitState detachedActor, BattleCommand command,
+        SkillDefinition skill, BattleSkillResolutionPolicy policy);
+    bool IsEquipmentSpellOptionalAvailable(BattleEquipmentSpellCast cast, BattleUnitState detachedActor);
+    bool TryBeginEquipmentRangedPreview(BattleUnitState detachedActor, BattleCommand command, SkillDefinition skill,
+        IReadOnlyList<CombatEffectDefinition> policyEffects, out System.IDisposable scope);
+    void ApplyEquipmentRangedPreview(BattleUnitState detachedActor,
+        IReadOnlyList<CombatEffectDefinition> effectiveEffects, BattlePreview preview);
+    bool HasEquipmentDamageBindings(BattleUnitState detachedActor);
+    bool RequiresCommandScopedDamagePreview(BattleUnitState detachedActor, IReadOnlyList<StringName> targetIds = null);
+    bool HasRelevantDefensePreview(IReadOnlyList<StringName> targetIds = null);
+    int ResolveRepeatAttackPreviewStageCount(BattleUnitState detachedActor, SkillDefinition skill,
+        CombatEffectDefinition repeatEffect);
+    bool IsBonusStepEligibleCommand(BattleCommand command);
+    BattleAmbushCommandPlan CaptureAmbushPreviewPlan(BattleUnitState detachedActor, SkillDefinition skill,
+        bool ordinaryMeleeCommand = true);
+    BattleAttackActionContext BuildAmbushPreviewAction(BattleUnitState detachedActor, BattleCommand command,
+        IReadOnlyList<CombatEffectDefinition> effects);
+    BattleDetachedPreviewState CreateDetachedPreviewState(BattleUnitState actorOverride);
+    BattleDamagePreviewResult PreviewDamageEffectOnWorkingSet(BattleDamagePreviewWorkingSet workingSet,
+        CombatEffectDefinition effect, DamageResolutionContext context,
+        BattleDamagePreviewRollMode rollMode,
+        BattleDamagePreviewSaveMode saveMode = BattleDamagePreviewSaveMode.Expected);
+    BattleEquipmentDefenseCommandProjection ResolveDefenseScenarioPreview(BattleUnitState detachedActor,
+        SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects, IReadOnlyList<StringName> targetIds,
+        BattleDamagePreviewRollMode rollMode, int fixedSaveRoll, int stages, bool hasAttackCheck,
+        BattleAmbushCommandPlan ambushPlan = null);
+    BattleEquipmentDefenseCommandProjection ResolveDefenseExpectedPreview(BattleUnitState detachedActor,
+        SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects, IReadOnlyList<StringName> targetIds,
+        int stages, bool hasAttackCheck, BattleAmbushCommandPlan ambushPlan = null,
+        AttackPreviewData hitProbabilities = null, bool resolveRandomChain = false, int randomChainAttempts = 0,
+        IReadOnlyDictionary<StringName, IReadOnlyList<CombatEffectDefinition>> plannedEffects = null);
+    BattleStealthBenefitPreview BuildStealthBenefitPreview(BattleUnitState detachedActor, StringName skillId);
+    BattleAmbushPreparationPreview BuildAmbushPreparationPreview(BattleUnitState detachedActor, SkillDefinition skill);
+    BattleEquipmentRitualAttackEffects CaptureRitualAttackPreview(BattleUnitState detachedActor,
+        StringName targetUnitId, StringName skillId);
+    BattleRitualPreviewSequenceResult ResolveRitualPreviewSequence(BattleUnitState detachedActor,
+        StringName targetUnitId, SkillDefinition skill, IReadOnlyList<CombatEffectDefinition> effects,
+        BattleEquipmentRitualAttackEffects riders, BattleDamagePreviewRollMode mode);
+    BattleSkillExpectedOutcomePreview BuildExpectedOutcomePreview(BattleUnitState detachedActor,
+        SkillDefinition skill, BattleCommand command, BattlePreview preview,
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions, int skillLevel,
+        BattleAmbushCommandPlan ambushPlan = null);
 }
+
+internal readonly record struct BattleRitualPreviewSequenceResult(
+    int Damage,
+    int StatusProbability,
+    int TotalDamage
+);

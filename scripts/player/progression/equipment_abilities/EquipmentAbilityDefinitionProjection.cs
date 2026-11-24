@@ -24,23 +24,50 @@ internal static partial class EquipmentAbilityDefinitionProjection
 
     internal static EquipmentAbilityBindingDefinition ProjectBinding(EquipmentAbilityBindingImportModel source)
     {
+        EquipmentAbilityBindingProfileSet profiles = new EquipmentAbilityBindingProfileSet.Builder()
+            .Add(ProjectMovementAttackProfiles(source.movement_attack_profiles))
+            .Add(ProjectHuntProfiles(source.hunt_profiles))
+            .Add(ProjectIlluminationAuras(source.illumination_auras))
+            .Add(ProjectHealingAreas(source.healing_areas))
+            .Add(ProjectStationaryHealing(source.stationary_healing))
+            .Add(ProjectMovingAreas(source.moving_areas))
+            .Add(ProjectSpatialProfiles(source.spatial_profiles))
+            .Add(ProjectGrantedResourceRecoveries(source.granted_resource_recoveries))
+            .Add(ProjectTemporarySkillProfiles(source.temporary_skill_profiles))
+            .Add(ProjectMindReadProfiles(source.mind_read_profiles))
+            .Add(ProjectSpellAbsorptionProfiles(source.spell_absorption_profiles))
+            .Add(ProjectPredeterminedRollProfiles(source.predetermined_roll_profiles))
+            .Add(ProjectImmunityRecoveries(source.immunity_recoveries))
+            .Add(ProjectRetaliations(source.retaliations))
+            .Add(ProjectAttackAttemptRetaliations(source.attack_attempt_retaliations))
+            .Add(ProjectChargeProfiles(source.charge_profiles))
+            .Add(ProjectBattleResourceProfiles(source.battle_resource_profiles))
+            .Add(ProjectNormalWeaponHitBonuses(source.normal_weapon_hit_bonuses))
+            .Add(ProjectMeleeBursts(source.melee_bursts))
+            .Add(ProjectDamageResonances(source.damage_resonances))
+            .Add(ProjectTemporalProfiles(source.temporal_profiles))
+            .Add(ProjectStealthProfiles(source.stealth_profiles))
+            .Add(ProjectExplorationModifiers(source.exploration_modifiers))
+            .Add(ProjectSaveModifiers(source.save_modifiers))
+            .Add(ProjectCheckAuras(source.check_auras))
+            .Add(ProjectTemporaryHitPoints(source.temporary_hit_points))
+            .Add(ProjectDefenseProfiles(source.defense_profiles))
+            .Add(ProjectMitigationAuras(source.mitigation_auras))
+            .Add(ProjectRescueRelocations(source.rescue_relocations))
+            .Add(ProjectSpellModifiers(source.spell_modifiers))
+            .Add(ProjectRangedModifiers(source.ranged_modifiers))
+            .Add(ProjectEnvironmentalModifiers(source.environmental_modifiers))
+            .Add(ProjectIncomingDamageConversions(source.incoming_damage_conversions))
+            .Add(ProjectMovementCostAuras(source.movement_cost_auras))
+            .Add(ProjectMovementTrails(source.movement_trails))
+            .Add(ProjectTemporalProgressModifiers(source.binding_id, source.temporal_progress_modifiers))
+            .Add(ProjectCognitionCeilingModifiers(source.binding_id, source.cognition_ceiling_modifiers))
+            .Add(ProjectWeaponProfileOverlays(source.weapon_profile_overlays))
+            .Build();
+
         return new EquipmentAbilityBindingDefinition
         {
-            HuntProfiles = ProjectHuntProfiles(source.hunt_profiles),
-            IlluminationAuras = ProjectIlluminationAuras(source.illumination_auras),
-            MovingAreas = ProjectMovingAreas(source.moving_areas),
-            SpatialProfiles = ProjectSpatialProfiles(source.spatial_profiles),
-            GrantedResourceRecoveries = ProjectGrantedResourceRecoveries(source.granted_resource_recoveries),
-            TemporarySkillProfiles = ProjectTemporarySkillProfiles(source.temporary_skill_profiles),
-            MindReadProfiles = ProjectMindReadProfiles(source.mind_read_profiles),
-            SpellAbsorptionProfiles = ProjectSpellAbsorptionProfiles(source.spell_absorption_profiles),
-            PredeterminedRollProfiles = ProjectPredeterminedRollProfiles(
-                source.predetermined_roll_profiles
-            ),
-            ImmunityRecoveries = ProjectImmunityRecoveries(source.immunity_recoveries),
             BindingId = source.binding_id,
-            Retaliations = ProjectRetaliations(source.retaliations),
-            AttackAttemptRetaliations = ProjectAttackAttemptRetaliations(source.attack_attempt_retaliations),
             TraitId = source.trait_id,
             OverrideMode = TryParseOverrideMode(source.override_mode, out var mode)
                 ? mode
@@ -54,44 +81,14 @@ internal static partial class EquipmentAbilityDefinitionProjection
             SupportedEquipmentTypeIds = CopyStringNameSet(source.supported_equipment_type_ids),
             ActivationStatusId = source.activation_status_id,
             ChargeRangeBonus = Math.Max(source.charge_range_bonus, 0),
-            ChargeProfiles = ProjectChargeProfiles(source.charge_profiles),
-            BattleResourceProfiles = ProjectBattleResourceProfiles(source.battle_resource_profiles),
-            NormalWeaponHitBonuses = ProjectNormalWeaponHitBonuses(source.normal_weapon_hit_bonuses),
-            MeleeBursts = ProjectMeleeBursts(source.melee_bursts),
-            DamageResonances = ProjectDamageResonances(source.damage_resonances),
-            TemporalProfiles = ProjectTemporalProfiles(source.temporal_profiles),
-            StealthProfiles = ProjectStealthProfiles(source.stealth_profiles),
-            ExplorationModifiers = ProjectExplorationModifiers(source.exploration_modifiers),
-            SaveModifiers = ProjectSaveModifiers(source.save_modifiers),
-            CheckAuras = ProjectCheckAuras(source.check_auras),
-            TemporaryHitPoints = ProjectTemporaryHitPoints(source.temporary_hit_points),
-            DefenseProfiles = ProjectDefenseProfiles(source.defense_profiles),
-            StateSchemas = ProjectStateSchemas(source.state_schemas),
-            Reactions = ProjectReactions(source.reactions),
-            FatalIntercepts = ProjectFatalIntercepts(source.fatal_intercepts),
-            MitigationAuras = ProjectMitigationAuras(source.mitigation_auras),
-            RescueRelocations = ProjectRescueRelocations(source.rescue_relocations),
-            SpellModifiers = ProjectSpellModifiers(source.spell_modifiers),
-            RangedModifiers = ProjectRangedModifiers(source.ranged_modifiers),
-            EnvironmentalModifiers = ProjectEnvironmentalModifiers(source.environmental_modifiers),
-            IncomingDamageConversions = ProjectIncomingDamageConversions(source.incoming_damage_conversions),
-            MovementCostAuras = ProjectMovementCostAuras(source.movement_cost_auras),
             IgnoredTerrainMoveCostSurcharges = CopyStringNameSet(
                 source.ignored_terrain_move_cost_surcharges
             ),
-            MovementTrails = ProjectMovementTrails(source.movement_trails),
+            StateSchemas = ProjectStateSchemas(source.state_schemas),
+            Reactions = ProjectReactions(source.reactions),
+            FatalIntercepts = ProjectFatalIntercepts(source.fatal_intercepts),
             GrantedActions = ProjectGrantedActions(source.granted_actions),
-            TemporalProgressModifiers = ProjectTemporalProgressModifiers(
-                source.binding_id,
-                source.temporal_progress_modifiers
-            ),
-            CognitionCeilingModifiers =
-                ProjectCognitionCeilingModifiers(
-                    source.binding_id,
-                    source.cognition_ceiling_modifiers
-                ),
-            WeaponProfileOverlays = ProjectWeaponProfileOverlays(source.weapon_profile_overlays),
-            WorldEffects = ProjectWorldEffects(source.world_effects),
+            Profiles = profiles,
         };
     }
 
@@ -635,6 +632,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
                     Priority = value.priority,
                     ConditionGroup = ProjectConditionGroup(value.condition_group),
                     RequireEquippedWeapon = value.require_equipped_weapon,
+                    RequiredProfileKind = value.required_profile_kind,
                     RequiredWeaponFamilies = CopyStringNameSet(value.required_weapon_families),
                     RequiredWeaponTypeIds = CopyStringNameSet(value.required_weapon_type_ids),
                     AttackRangeDelta = value.attack_range_delta,
@@ -693,33 +691,6 @@ internal static partial class EquipmentAbilityDefinitionProjection
         }
         mode = EquipmentWeaponDiceOverlayModeKind.None;
         return false;
-    }
-
-    private static IReadOnlyList<EquipmentWorldEffectDefinition> ProjectWorldEffects(
-        IReadOnlyList<EquipmentWorldEffectImportModel> values
-    )
-    {
-        var result = new List<EquipmentWorldEffectDefinition>();
-        foreach (EquipmentWorldEffectImportModel value in values)
-        {
-            if (value == null)
-                continue;
-            result.Add(
-                new EquipmentWorldEffectDefinition
-                {
-                    WorldEffectId = value.world_effect_id,
-                    Trigger = TryParseTrigger(value.trigger, out var trigger)
-                        ? trigger
-                        : EquipmentAbilityTriggerKind.OnHit,
-                    Timing = TryParseTiming(value.timing, out var timing)
-                        ? timing
-                        : EquipmentAbilityTimingKind.AfterHit,
-                    ConditionGroup = ProjectConditionGroup(value.condition_group),
-                    Actions = ProjectActions(value.actions),
-                }
-            );
-        }
-        return new ReadOnlyCollection<EquipmentWorldEffectDefinition>(result);
     }
 
     private static IReadOnlyList<StringName> CopyStringNames(

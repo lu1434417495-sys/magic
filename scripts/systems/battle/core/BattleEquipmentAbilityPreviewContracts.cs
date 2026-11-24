@@ -6,6 +6,7 @@ public sealed class BattleEquipmentAbilityActionPreviewResult
 {
     internal BattleTemporarySkillGrant TemporarySkillGrant { get; init; }
     internal int MpRecovery { get; init; }
+    internal BattleEquipmentHealingAreaPreview HealingArea { get; init; }
     internal StringName BindingId { get; init; } = "";
     internal StringName ActionId { get; init; } = "";
     internal StringName ActionKind { get; init; } = "";
@@ -42,6 +43,8 @@ internal sealed record BattleCoordinatedWeaponAttackPreview(
     string ContinuationReason,
     IReadOnlyList<BattleDamagePreviewResult> DamagePreviews
 );
+
+internal sealed record BattleEquipmentHealingAreaPreview(Vector2I Center, int Radius, int DurationTu, int FirstTickTu, IReadOnlyList<BattleEquipmentHealingGrantPreview> FirstTickPotential);
 
 internal sealed record BattleEquipmentHealingGrantPreview(StringName TargetUnitId, int Amount, int ExpectedAmount);
 

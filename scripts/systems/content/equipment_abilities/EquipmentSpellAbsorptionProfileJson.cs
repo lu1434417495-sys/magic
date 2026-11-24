@@ -15,15 +15,15 @@ internal sealed class EquipmentSpellAbsorptionProfileJsonDto
     [JsonPropertyName("passive_damage_tag")] public string PassiveDamageTag { get; init; } = "";
     [JsonPropertyName("passive_energy_until_battle_end")] public bool PassiveEnergyUntilBattleEnd { get; init; }
     [JsonPropertyName("profile_id"), JsonRequired] public string ProfileId { get; init; } = "";
-    [JsonPropertyName("prepare_skill_id"), JsonRequired] public string PrepareSkillId { get; init; } = "";
+    [JsonPropertyName("prepare_skill_id")] public string PrepareSkillId { get; set; } = "";
     [JsonPropertyName("release_skill_id"), JsonRequired] public string ReleaseSkillId { get; init; } = "";
     [JsonPropertyName("capacity"), JsonRequired] public int Capacity { get; init; }
-    [JsonPropertyName("prepare_duration_tu"), JsonRequired] public int PrepareDurationTu { get; init; }
-    [JsonPropertyName("energy_duration_tu"), JsonRequired] public int EnergyDurationTu { get; init; }
+    [JsonPropertyName("prepare_duration_tu")] public int PrepareDurationTu { get; init; }
+    [JsonPropertyName("energy_duration_tu")] public int EnergyDurationTu { get; init; }
     [JsonPropertyName("release_damage_tag"), JsonRequired] public string ReleaseDamageTag { get; init; } = "";
     [JsonPropertyName("release_range"), JsonRequired] public int ReleaseRange { get; init; }
     [JsonPropertyName("release_save_ability"), JsonRequired] public string ReleaseSaveAbility { get; init; } = "";
-    [JsonPropertyName("release_save_dc"), JsonRequired] public int ReleaseSaveDc { get; init; }
+    [JsonPropertyName("release_save_dc")] public int ReleaseSaveDc { get; init; }
     [JsonPropertyName("usage_key"), JsonRequired] public string UsageKey { get; init; } = "";
     [JsonPropertyName("usage_period"), JsonRequired] public string UsagePeriod { get; init; } = "";
     [JsonPropertyName("max_uses"), JsonRequired] public int MaxUses { get; init; }

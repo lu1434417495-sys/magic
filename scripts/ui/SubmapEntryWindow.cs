@@ -17,7 +17,10 @@ public partial class SubmapEntryWindow : ModalWindowShell
 
     public ColorRect shade;
     public Label title_label;
+    public PanelContainer briefing_panel;
+    public Label briefing_label;
     public Label description_label;
+    public Label shortcut_hint_label;
     public Button confirm_button;
     public Button cancel_button;
     public PanelContainer panel;
@@ -47,9 +50,12 @@ public partial class SubmapEntryWindow : ModalWindowShell
     {
         shade = GetNode<ColorRect>("Shade");
         title_label = GetNode<Label>("CenterContainer/Panel/MarginContainer/Layout/TitleLabel");
+        briefing_panel = GetNodeOrNull<PanelContainer>("%BriefingPanel");
+        briefing_label = GetNodeOrNull<Label>("%BriefingLabel");
         description_label = GetNode<Label>(
             "CenterContainer/Panel/MarginContainer/Layout/DescriptionLabel"
         );
+        shortcut_hint_label = GetNodeOrNull<Label>("%ShortcutHintLabel");
         confirm_button = GetNode<Button>(
             "CenterContainer/Panel/MarginContainer/Layout/ButtonRow/ConfirmButton"
         );
@@ -72,6 +78,15 @@ public partial class SubmapEntryWindow : ModalWindowShell
         base._Ready();
     }
 
+    public override void _ExitTree()
+    {
+        if (confirm_button != null && GodotObject.IsInstanceValid(confirm_button))
+            confirm_button.Pressed -= _on_confirm_button_pressed;
+        if (cancel_button != null && GodotObject.IsInstanceValid(cancel_button))
+            cancel_button.Pressed -= _on_cancel_button_pressed;
+        base._ExitTree();
+    }
+
     protected override void _on_modal_close_requested()
     {
         HideWindow();
@@ -84,6 +99,19 @@ public partial class SubmapEntryWindow : ModalWindowShell
         _apply_prompt_metrics(prompt);
         Visible = true;
         title_label.Text = DictString(prompt, "title", "进入子地图");
+        string briefingText = DictString(prompt, "briefing", "").Trim();
+        bool hasBriefing = !string.IsNullOrEmpty(briefingText);
+        if (briefing_panel != null)
+            briefing_panel.Visible = hasBriefing;
+        if (briefing_label != null)
+            briefing_label.Text = briefingText;
+        if (hasBriefing && !prompt.ContainsKey("panel_min_size"))
+        {
+            panel.CustomMinimumSize = new Vector2(
+                Mathf.Max(_default_panel_min_size.X, 540.0f),
+                _default_panel_min_size.Y
+            );
+        }
         description_label.Text = DictString(prompt, "description", "确认后将进入新的区域。");
         confirm_button.Text = DictString(prompt, "confirm_text", "确认进入");
         cancel_button.Text = DictString(prompt, "cancel_text", "取消");
@@ -91,8 +119,20 @@ public partial class SubmapEntryWindow : ModalWindowShell
         cancel_button.Visible = _cancel_visible;
         cancel_button.Disabled = !_cancel_visible;
         _dismiss_on_shade = DictBool(prompt, "dismiss_on_shade", true);
-        _accept_input_enabled = DictBool(prompt, "accept_input_enabled", false);
-        if (_accept_input_enabled)
+        _accept_input_enabled = DictBool(prompt, "accept_input_enabled", true);
+        string shortcutHint = DictString(prompt, "shortcut_hint", "").Trim();
+        if (string.IsNullOrEmpty(shortcutHint) && _accept_input_enabled)
+        {
+            shortcutHint = _dismiss_on_shade && _cancel_visible
+                ? "Enter / Space 确认 · Esc 取消"
+                : "Enter / Space 确认";
+        }
+        if (shortcut_hint_label != null)
+        {
+            shortcut_hint_label.Text = shortcutHint;
+            shortcut_hint_label.Visible = !string.IsNullOrEmpty(shortcutHint);
+        }
+        if (_accept_input_enabled && IsInsideTree())
             confirm_button.GrabFocus();
     }
 
@@ -101,7 +141,16 @@ public partial class SubmapEntryWindow : ModalWindowShell
         _restore_default_metrics();
         Visible = false;
         title_label.Text = "";
+        if (briefing_panel != null)
+            briefing_panel.Visible = false;
+        if (briefing_label != null)
+            briefing_label.Text = "";
         description_label.Text = "";
+        if (shortcut_hint_label != null)
+        {
+            shortcut_hint_label.Text = "";
+            shortcut_hint_label.Visible = false;
+        }
         confirm_button.Text = "确认进入";
         cancel_button.Text = "取消";
         cancel_button.Visible = true;
@@ -116,15 +165,32 @@ public partial class SubmapEntryWindow : ModalWindowShell
         base._UnhandledInput(@event);
         if (!Visible || !_accept_input_enabled || @event == null)
             return;
-        if (@event.IsActionPressed("ui_accept"))
+        if (cancel_button != null && cancel_button.Visible && cancel_button.HasFocus())
+            return;
+        bool isConfirmKey =
+            (
+                @event is InputEventKey { Pressed: true, Echo: false } keyEvent
+                && !keyEvent.CtrlPressed
+                && !keyEvent.AltPressed
+                && !keyEvent.MetaPressed
+                && (
+                    keyEvent.Keycode == Key.Enter
+                    || keyEvent.Keycode == Key.KpEnter
+                    || keyEvent.Keycode == Key.Space
+                )
+            )
+            || @event.IsActionPressed("ui_accept");
+        if (isConfirmKey)
         {
-            GetViewport().SetInputAsHandled();
+            GetViewport()?.SetInputAsHandled();
             _on_confirm_button_pressed();
         }
     }
 
     private void _on_confirm_button_pressed()
     {
+        if (!Visible)
+            return;
         HideWindow();
         EmitSignal(SignalName.confirmed);
     }

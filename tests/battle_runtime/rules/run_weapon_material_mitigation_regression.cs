@@ -76,7 +76,7 @@ public partial class run_weapon_material_mitigation_regression : LifecycleTestSc
         AddConditionalResistance(target);
         var profile = new EquipmentHuntProfileDefinition
             { ProfileId = "test.material", LogicalGroupId = "test.hunt", SpecializedCreatureTag = "shapechanger", SilverPhysicalVsSpecialized = true };
-        var binding = new EquipmentAbilityBindingDefinition { BindingId = "material_binding", HuntProfiles = new[] { profile } };
+        var binding = new EquipmentAbilityBindingDefinition { BindingId = "material_binding", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { profile })};
         source.EquipmentTemporalState.HuntBindings = new[] { binding };
         source.ReplaceEquipmentAbilityProjectionTyped(new[] { new BattleEquipmentAbilitySourceState
             { EffectiveInstanceKey = "material_source", SourceEquipmentInstanceId = "material_instance", AbilityIds = new() { binding.BindingId } } }, null);
@@ -133,7 +133,7 @@ public partial class run_weapon_material_mitigation_regression : LifecycleTestSc
     private void ProductionGlovesGrantSilverOnlyToUnarmed()
     {
         ContentSnapshot snapshot = GameSessionTestFactory.GetProcessSnapshot();
-        var binding = snapshot.EquipmentAbilityBindings.Values.Single(value => value.WeaponProfileOverlays.Any(overlay =>
+        var binding = snapshot.EquipmentAbilityBindings.Values.Single(value => value.GetProfiles<EquipmentWeaponProfileOverlayDefinition>().Any(overlay =>
             overlay.MaterialOverride == WeaponMaterialKind.Silver && overlay.RequiredWeaponTypeIds.Contains(new StringName("unarmed"))));
         using var fixture = Fixture(WeaponMaterialKind.Ordinary);
         BattleUnitState actor = fixture.Allies[0];

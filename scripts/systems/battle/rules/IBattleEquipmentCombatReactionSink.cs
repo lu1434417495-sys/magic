@@ -3,6 +3,12 @@ using Godot;
 
 internal interface IBattleEquipmentCombatReactionSink
 {
+    void ConsumeChargeOpportunityForAttack(
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        BattleAttackActionContext actionContext
+    ) { }
+
     bool ResolveAttackCheck(BattleEquipmentAbilityAttackCheckContext context);
 
     BattleEquipmentAbilityAfterHitResult ResolveAfterHit(

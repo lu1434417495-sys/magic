@@ -27,16 +27,34 @@ internal sealed class QuestAcceptAvailabilityResult
 
 internal sealed class QuestAcceptRequirementEvaluator
 {
+    public static readonly QuestAcceptRequirementEvaluator Shared = new();
+
     internal QuestAcceptAvailabilityResult Evaluate(
         QuestDefinition questDef,
         QuestAcceptContext context
     )
     {
-        if (questDef.AcceptRequirements.Count == 0)
+        if (questDef == null)
+        {
+            return QuestAcceptAvailabilityResult.Reject(
+                "missing_quest_def",
+                "QuestDefinition 不存在，无法评估任务接取条件。"
+            );
+        }
+
+        if (questDef.AcceptRequirements == null || questDef.AcceptRequirements.Count == 0)
             return QuestAcceptAvailabilityResult.Accept();
 
         foreach (QuestAcceptRequirementDefinition requirement in questDef.AcceptRequirements)
         {
+            if (requirement == null)
+            {
+                return QuestAcceptAvailabilityResult.Reject(
+                    "unknown_requirement",
+                    "任务接取需求条目为空。"
+                );
+            }
+
             QuestAcceptAvailabilityResult result = requirement.RequirementKind switch
             {
                 QuestAcceptRequirementKind.QuestCompleted =>
@@ -65,14 +83,15 @@ internal sealed class QuestAcceptRequirementEvaluator
         QuestAcceptContext context
     )
     {
-        if (context.PartyState == null)
+        PartyState partyState = context?.PartyState;
+        if (partyState == null)
             return QuestAcceptAvailabilityResult.Reject("missing_party_state", "PartyState 不存在，无法评估任务接取条件。");
 
-        StringName questId = requirement.QuestId;
+        StringName questId = requirement?.QuestId ?? "";
         if (questId == "")
             return QuestAcceptAvailabilityResult.Reject("missing_quest_id", "quest_completed 需求缺少 quest_id。");
 
-        if (context.PartyState.HasCompletedQuest(questId))
+        if (partyState.HasCompletedQuest(questId))
             return QuestAcceptAvailabilityResult.Accept();
 
         return QuestAcceptAvailabilityResult.Reject(
@@ -86,14 +105,15 @@ internal sealed class QuestAcceptRequirementEvaluator
         QuestAcceptContext context
     )
     {
-        if (context.PartyState == null)
+        PartyState partyState = context?.PartyState;
+        if (partyState == null)
             return QuestAcceptAvailabilityResult.Reject("missing_party_state", "PartyState 不存在，无法评估任务接取条件。");
 
-        StringName questId = requirement.QuestId;
+        StringName questId = requirement?.QuestId ?? "";
         if (questId == "")
             return QuestAcceptAvailabilityResult.Reject("missing_quest_id", "quest_active 需求缺少 quest_id。");
 
-        if (context.PartyState.HasActiveQuest(questId))
+        if (partyState.HasActiveQuest(questId))
             return QuestAcceptAvailabilityResult.Accept();
 
         return QuestAcceptAvailabilityResult.Reject(
@@ -107,14 +127,15 @@ internal sealed class QuestAcceptRequirementEvaluator
         QuestAcceptContext context
     )
     {
-        if (context.PartyState == null)
+        PartyState partyState = context?.PartyState;
+        if (partyState == null)
             return QuestAcceptAvailabilityResult.Reject("missing_party_state", "PartyState 不存在，无法评估任务接取条件。");
 
-        StringName questId = requirement.QuestId;
+        StringName questId = requirement?.QuestId ?? "";
         if (questId == "")
             return QuestAcceptAvailabilityResult.Reject("missing_quest_id", "quest_not_completed 需求缺少 quest_id。");
 
-        if (!context.PartyState.HasCompletedQuest(questId))
+        if (!partyState.HasCompletedQuest(questId))
             return QuestAcceptAvailabilityResult.Accept();
 
         return QuestAcceptAvailabilityResult.Reject(
@@ -134,20 +155,23 @@ internal sealed class QuestAcceptRequirementEvaluator
                 "missing_party_state",
                 "PartyState 不存在，无法评估任务接取条件。"
             );
-        if (requirement.Count <= 0)
+        if (requirement == null || requirement.Count <= 0)
             return QuestAcceptAvailabilityResult.Reject(
                 "invalid_active_party_members_min",
                 "active_party_members_min 需要正数 count。"
             );
 
         int activeAliveCount = 0;
-        foreach (StringName memberId in partyState.active_member_ids)
+        if (partyState.active_member_ids != null)
         {
-            if (IsReserveMember(partyState, memberId))
-                continue;
-            PartyMemberState memberState = partyState.GetMemberState(memberId);
-            if (memberState != null && !memberState.IsDead())
-                activeAliveCount++;
+            foreach (StringName memberId in partyState.active_member_ids)
+            {
+                if (IsReserveMember(partyState, memberId))
+                    continue;
+                PartyMemberState memberState = partyState.GetMemberState(memberId);
+                if (memberState != null && !memberState.IsDead())
+                    activeAliveCount++;
+            }
         }
         if (activeAliveCount >= requirement.Count)
             return QuestAcceptAvailabilityResult.Accept();
@@ -159,6 +183,8 @@ internal sealed class QuestAcceptRequirementEvaluator
 
     private static bool IsReserveMember(PartyState partyState, StringName memberId)
     {
+        if (partyState?.reserve_member_ids == null)
+            return false;
         foreach (StringName reserveMemberId in partyState.reserve_member_ids)
         {
             if (reserveMemberId == memberId)
@@ -169,8 +195,14 @@ internal sealed class QuestAcceptRequirementEvaluator
 
     private static string GetQuestDisplayName(StringName questId, QuestAcceptContext context)
     {
-        if (context.QuestDefs.TryGetValue(questId, out QuestDefinition questDef))
+        if (
+            questId != null
+            && context?.QuestDefs != null
+            && context.QuestDefs.TryGetValue(questId, out QuestDefinition questDef)
+            && questDef != null
+            && !string.IsNullOrEmpty(questDef.DisplayName)
+        )
             return questDef.DisplayName;
-        return questId.ToString();
+        return questId?.ToString() ?? "";
     }
 }

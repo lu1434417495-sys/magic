@@ -2,10 +2,16 @@ using System;
 using Godot;
 
 internal sealed class BattleCounterattackQueryService
-    : BattleRuntimeModuleBorrower
 {
+    private WeakReference<IBattleCounterattackRuntimePort> _runtimeRef;
     private readonly BattleImmediateWeaponAttackService
         _immediateWeaponAttackService;
+
+    private IBattleCounterattackRuntimePort _runtime =>
+        _runtimeRef != null
+        && _runtimeRef.TryGetTarget(out IBattleCounterattackRuntimePort runtime)
+            ? runtime
+            : null;
 
     internal BattleCounterattackQueryService(
         BattleImmediateWeaponAttackService immediateWeaponAttackService
@@ -18,11 +24,23 @@ internal sealed class BattleCounterattackQueryService
             );
     }
 
+    internal void Setup(IBattleCounterattackRuntimePort runtime)
+    {
+        _runtimeRef = runtime != null
+            ? new WeakReference<IBattleCounterattackRuntimePort>(runtime)
+            : null;
+    }
+
+    internal void DisposeRuntime()
+    {
+        _runtimeRef = null;
+    }
+
     internal BattleCounterattackQueryResult Build(
         in BattleCounterattackQueueEntry entry
     )
     {
-        BattleRuntimeModule runtime = _runtime
+        IBattleCounterattackRuntimePort runtime = _runtime
             ?? throw new InvalidOperationException(
                 "counterattack query service is not bound"
             );
@@ -125,7 +143,7 @@ internal sealed class BattleCounterattackQueryService
             in BattleImmediateWeaponAttackAvailability availability
         )
     {
-        BattleRuntimeModule runtime = _runtime
+        IBattleCounterattackRuntimePort runtime = _runtime
             ?? throw new InvalidOperationException(
                 "counterattack query service is not bound"
             );

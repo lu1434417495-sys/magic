@@ -11,11 +11,11 @@ internal sealed class EquipmentMovingAreaJsonDto
     [JsonPropertyName("activation_skill_id")]
     public string ActivationSkillId { get; init; } = "";
     [JsonPropertyName("required_trait_id")]
-    public string RequiredTraitId { get; init; } = "";
+    public string RequiredTraitId { get; set; } = "";
     [JsonPropertyName("required_status_id")]
-    public string RequiredStatusId { get; init; } = "";
+    public string RequiredStatusId { get; set; } = "";
     [JsonPropertyName("activated_source_status_id")]
-    public string ActivatedSourceStatusId { get; init; } = "";
+    public string ActivatedSourceStatusId { get; set; } = "";
     [JsonPropertyName("replacement_group_id")]
     public string ReplacementGroupId { get; init; } = "";
     [JsonPropertyName("priority")]
@@ -37,13 +37,13 @@ internal sealed class EquipmentMovingAreaJsonDto
     [JsonPropertyName("requires_save")]
     public bool RequiresSave { get; init; }
     [JsonPropertyName("save_ability")]
-    public string SaveAbility { get; init; } = "";
+    public string SaveAbility { get; set; } = "";
     [JsonPropertyName("save_tag")]
-    public string SaveTag { get; init; } = "";
+    public string SaveTag { get; set; } = "";
     [JsonPropertyName("save_dc_mode")]
-    public string SaveDcMode { get; init; } = "";
+    public string SaveDcMode { get; set; } = "";
     [JsonPropertyName("save_dc_source_ability")]
-    public string SaveDcSourceAbility { get; init; } = "";
+    public string SaveDcSourceAbility { get; set; } = "";
     [JsonPropertyName("save_dc_bonus")]
     public int SaveDcBonus { get; init; }
     [JsonPropertyName("half_damage_on_save_success")]
@@ -51,7 +51,7 @@ internal sealed class EquipmentMovingAreaJsonDto
     [JsonPropertyName("ignore_half_resistance")]
     public bool IgnoreHalfResistance { get; init; }
     [JsonPropertyName("save_failure_status_id")]
-    public string SaveFailureStatusId { get; init; } = "";
+    public string SaveFailureStatusId { get; set; } = "";
     [JsonPropertyName("save_failure_status_duration_tu")]
     public int SaveFailureStatusDurationTu { get; init; }
     [JsonPropertyName("movement_capacity_delta")]

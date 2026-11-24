@@ -123,10 +123,12 @@ internal sealed class GameRuntimeServiceWindowCommandHandler
             _owner.GetUniqueEquipmentPoolState(),
             settlementId,
             _owner._GetGearSetDefinitionsTyped(),
-            GameSession.GetRegisteredWorldUniqueEquipmentSetIds()
+            _owner.GetQuestDefsTyped(),
+            _owner.GetEnemyTemplateDefinitionsTyped()
         );
         if (!result.Success)
         {
+            _owner.RestoreRollbackSnapshotForFailure(rollbackSnapshot, transaction);
             string failureMessage = string.IsNullOrEmpty(result.Message)
                 ? "购买失败。"
                 : result.Message;
@@ -349,7 +351,8 @@ internal sealed class GameRuntimeServiceWindowCommandHandler
                 uniqueEquipmentPool,
                 _owner.GetPartyState(),
                 _owner._GetGearSetDefinitionsTyped(),
-                GameSession.GetRegisteredWorldUniqueEquipmentSetIds()
+                _owner.GetQuestDefsTyped(),
+                _owner.GetEnemyTemplateDefinitionsTyped()
             );
         if (!buildResult.HasWindowData)
         {
@@ -524,7 +527,8 @@ internal sealed class GameRuntimeServiceWindowCommandHandler
                 uniqueEquipmentPool,
                 _owner.GetPartyState(),
                 _owner._GetGearSetDefinitionsTyped(),
-                GameSession.GetRegisteredWorldUniqueEquipmentSetIds()
+                _owner.GetQuestDefsTyped(),
+                _owner.GetEnemyTemplateDefinitionsTyped()
             );
         if (!buildResult.HasWindowData)
         {

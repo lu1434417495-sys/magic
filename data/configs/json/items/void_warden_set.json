@@ -1,0 +1,334 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "void_warden_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_void_warden_head",
+      "display_name": "虚空守望者头盔",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 21000,
+      "buy_price": 21000,
+      "sell_price": 10500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "void_warden_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.void_warden.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_void_warden_head"
+        }
+      ],
+      "max_dex_bonus": 1
+    },
+    {
+      "item_id": "armor_void_warden_body",
+      "display_name": "虚空守望者板甲",
+      "description": "护甲AC+3；生命上限+30。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 36000,
+      "buy_price": 36000,
+      "sell_price": 18000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "void_warden_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.void_warden.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 3,
+          "source_type": "equipment",
+          "source_id": "armor_void_warden_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 30,
+          "source_type": "equipment",
+          "source_id": "armor_void_warden_body"
+        }
+      ],
+      "max_dex_bonus": 1
+    },
+    {
+      "item_id": "armor_void_warden_hands",
+      "display_name": "虚空守望者护手",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 16000,
+      "buy_price": 16000,
+      "sell_price": 8000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "void_warden_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.void_warden.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_void_warden_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_void_warden_feet",
+      "display_name": "虚空守望者胫甲",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 16000,
+      "buy_price": 16000,
+      "sell_price": 8000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "void_warden_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.void_warden.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_void_warden_feet"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_void_warden_cloak",
+      "display_name": "虚空守护者虚空斗篷",
+      "description": "世界唯一套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "void_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.void_warden.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_void_warden_necklace",
+      "display_name": "虚空守护者虚空之眼项链",
+      "description": "世界唯一套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "void_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.void_warden.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_void_warden_ring_1",
+      "display_name": "虚空守护者黑洞之戒",
+      "description": "攻击+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "void_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.void_warden.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_void_warden_ring_1"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_void_warden_ring_2",
+      "display_name": "虚空守护者虚无之戒",
+      "description": "世界唯一套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "void_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.void_warden.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_void_warden_trinket",
+      "display_name": "虚空守护者虚空碎片",
+      "description": "法力上限+20。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "void_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.void_warden.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "acc_void_warden_trinket"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_void_warden_badge",
+      "display_name": "虚空守护者徽章",
+      "description": "生命上限+20。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "void_warden_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.void_warden.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "acc_void_warden_badge"
+        }
+      ]
+    }
+  ]
+}

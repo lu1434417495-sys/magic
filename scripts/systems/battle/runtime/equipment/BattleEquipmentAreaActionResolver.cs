@@ -4,19 +4,50 @@ using Godot;
 
 internal sealed class BattleEquipmentAreaActionResolver
 {
-    private BattleRuntimeModule _runtime;
-    private BattleEquipmentAbilityRuntimeService _owner;
+    internal delegate bool CooldownPasses(
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
+        EquipmentAbilityBindingDefinition binding, EquipmentAbilityReactionDefinition reaction,
+        EquipmentAbilityActionDefinition action, BattleUnitState sourceUnit, int currentTu);
+    internal delegate void CommitCooldown(
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
+        EquipmentAbilityBindingDefinition binding, EquipmentAbilityReactionDefinition reaction,
+        EquipmentAbilityActionDefinition action, BattleUnitState sourceUnit, int currentTu);
 
-    internal void Setup(BattleRuntimeModule runtime, BattleEquipmentAbilityRuntimeService owner)
+    private BattleDelayedAreaEffectSystem _delayedAreaEffects;
+    private BattleTerrainEffectSystem _terrainEffects;
+    private BattleGridService _grid;
+    private Queue<int> _forcedAbilityCheckRolls;
+    private Func<StringName, BattleUnitState, BattleUnitState, BattleUnitState> _resolveSubject;
+    private CooldownPasses _cooldownPasses;
+    private CommitCooldown _commitCooldown;
+
+    internal void Setup(
+        BattleDelayedAreaEffectSystem delayedAreaEffects,
+        BattleTerrainEffectSystem terrainEffects,
+        BattleGridService grid,
+        Queue<int> forcedAbilityCheckRolls,
+        Func<StringName, BattleUnitState, BattleUnitState, BattleUnitState> resolveSubject,
+        CooldownPasses cooldownPasses,
+        CommitCooldown commitCooldown)
     {
-        _runtime = runtime;
-        _owner = owner;
+        _delayedAreaEffects = delayedAreaEffects;
+        _terrainEffects = terrainEffects;
+        _grid = grid;
+        _forcedAbilityCheckRolls = forcedAbilityCheckRolls;
+        _resolveSubject = resolveSubject;
+        _cooldownPasses = cooldownPasses;
+        _commitCooldown = commitCooldown;
     }
 
     internal void DisposeRuntime()
     {
-        _runtime = null;
-        _owner = null;
+        _delayedAreaEffects = null;
+        _terrainEffects = null;
+        _grid = null;
+        _forcedAbilityCheckRolls = null;
+        _resolveSubject = null;
+        _cooldownPasses = null;
+        _commitCooldown = null;
     }
 
     internal void ResolveScheduleAreaEffectAction(
@@ -26,12 +57,12 @@ internal sealed class BattleEquipmentAreaActionResolver
         BattleEquipmentAbilityOnKillContext context
     )
     {
-        BattleUnitState anchorUnit = BattleEquipmentAbilityRuntimeService.ResolveSubject(
+        BattleUnitState anchorUnit = _resolveSubject?.Invoke(
             payload?.AnchorSelector ?? "",
             context.SourceUnit,
             context.DefeatedUnit
         );
-        _runtime?._delayed_area_effect_system?.ScheduleFromEquipmentAction(
+        _delayedAreaEffects?.ScheduleFromEquipmentAction(
             context.SourceUnit,
             anchorUnit,
             binding,
@@ -46,14 +77,14 @@ internal sealed class BattleEquipmentAreaActionResolver
         EquipmentAbilityActionDefinition action,
         ApplyBattleTerrainEffectAfterCheckActionPayloadDefinition payload,
         BattleEquipmentAbilityAfterHitContext context,
+        BattleState state,
         BattleEquipmentAbilityAfterHitResult result
     )
     {
-        BattleState state = context?.BattleState ?? _runtime?.GetState();
-        BattleGridService gridService = _runtime?.GetGridService();
-        BattleTerrainEffectSystem terrainEffectSystem = _runtime?._terrain_effect_system;
+        BattleGridService gridService = _grid;
+        BattleTerrainEffectSystem terrainEffectSystem = _terrainEffects;
         BattleUnitState sourceUnit = context?.SourceUnit;
-        BattleUnitState anchorUnit = BattleEquipmentAbilityRuntimeService.ResolveSubject(
+        BattleUnitState anchorUnit = _resolveSubject?.Invoke(
             payload?.AnchorSelector == "" ? new StringName("attack_target") : payload?.AnchorSelector ?? "",
             sourceUnit,
             context?.TargetUnit
@@ -119,8 +150,8 @@ internal sealed class BattleEquipmentAreaActionResolver
 
     private int ResolveAbilityCheckD20()
     {
-        if (_owner.ForcedAbilityCheckRollValuesForTests.Count > 0)
-            return _owner.ForcedAbilityCheckRollValuesForTests.Dequeue();
+        if (_forcedAbilityCheckRolls?.Count > 0)
+            return _forcedAbilityCheckRolls.Dequeue();
         return TrueRandomSeedService.RandiRange(1, 20);
     }
 
@@ -240,17 +271,17 @@ internal sealed class BattleEquipmentAreaActionResolver
         EquipmentAbilityReactionDefinition reaction,
         EquipmentAbilityActionDefinition action,
         ApplyEdgeFeatureActionPayloadDefinition payload,
-        BattleEquipmentAbilityAfterHitContext context
+        BattleEquipmentAbilityAfterHitContext context,
+        BattleState state
     )
     {
-        BattleState state = context?.BattleState ?? _runtime?.GetState();
-        BattleGridService gridService = _runtime?.GetGridService();
-        BattleUnitState fromUnit = BattleEquipmentAbilityRuntimeService.ResolveSubject(
+        BattleGridService gridService = _grid;
+        BattleUnitState fromUnit = _resolveSubject?.Invoke(
             payload?.FromSelector == "" ? new StringName("source") : payload?.FromSelector ?? "",
             context?.SourceUnit,
             context?.TargetUnit
         );
-        BattleUnitState toUnit = BattleEquipmentAbilityRuntimeService.ResolveSubject(
+        BattleUnitState toUnit = _resolveSubject?.Invoke(
             payload?.ToSelector == "" ? new StringName("attack_target") : payload?.ToSelector ?? "",
             context?.SourceUnit,
             context?.TargetUnit
@@ -321,14 +352,14 @@ internal sealed class BattleEquipmentAreaActionResolver
             0
         );
         if (
-            !_owner.ReactionActionCooldownPasses(
+            _cooldownPasses?.Invoke(
                 activeBinding,
                 binding,
                 reaction,
                 action,
                 context.SourceUnit,
                 cooldownCurrentTu
-            )
+            ) != true
         )
         {
             return false;
@@ -357,7 +388,7 @@ internal sealed class BattleEquipmentAreaActionResolver
         );
         if (placed)
         {
-            _owner.CommitReactionActionCooldown(
+            _commitCooldown?.Invoke(
                 activeBinding,
                 binding,
                 reaction,

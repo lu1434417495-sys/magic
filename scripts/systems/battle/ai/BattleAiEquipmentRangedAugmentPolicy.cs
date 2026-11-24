@@ -66,10 +66,10 @@ internal static class BattleAiEquipmentRangedAugmentPolicy
                 )
                 {
                     BattleCommand candidateCommand = baselineCommand.Clone();
-                    candidateCommand.equipment_ranged_augment_modifier_id = option.ModifierId;
-                    candidateCommand.equipment_ranged_augment_mode = mode;
                     candidateCommand.target_unit_id = anchor.unit_id;
-                    candidateCommand.SetEquipmentRangedAugmentTargetUnitIds(
+                    candidateCommand.SetEquipmentRangedAugment(
+                        option.ModifierId,
+                        mode,
                         additionalTargetIds
                     );
                     BattlePreview candidatePreview = context.PreviewCommand(candidateCommand);

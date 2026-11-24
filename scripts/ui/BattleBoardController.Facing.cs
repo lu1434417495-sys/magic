@@ -70,10 +70,28 @@ public sealed partial class BattleBoardController
             }
             decoration.QueueRedraw();
         }
-        if (!preserveDefenseMarker) token.TokenDirectionMarker()?.SetFacing(facing);
+        if (!preserveDefenseMarker && token.TokenDirectionMarker() is { } marker)
+        {
+            marker.SetFacing(facing);
+            if (unit?.OccupiedCoords != null && unit.OccupiedCoords.Count > 1 && _input_layer != null)
+            {
+                Vector2 gridAnchor = _input_layer.MapToLocal(unit.AnchorCoord);
+                Vector2 groundEast = _input_layer.MapToLocal(unit.AnchorCoord + Vector2I.Right) - gridAnchor;
+                Vector2 groundSouth = _input_layer.MapToLocal(unit.AnchorCoord + Vector2I.Down) - gridAnchor;
+                marker.SetProjection(
+                    GetTokenFootprintGroundCenter(token),
+                    groundEast,
+                    groundSouth,
+                    ComputeDirectionOutward(unit.OccupiedCoords, facing)
+                );
+            }
+        }
         if (texture != null && token.TokenHealthBar() is { } bar)
+        {
             bar.Position = new(bar.Position.X,
                 _get_unit_sprite_top_y(texture) - UNIT_SPRITE_OVERLAY_GAP - UNIT_HEALTH_BAR_SIZE.Y);
+            SyncActiveUnitCrownPosition(token, bar);
+        }
         windup?.Rebase(facing);
     }
 }

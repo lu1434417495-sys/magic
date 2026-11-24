@@ -57,6 +57,19 @@ public static class GearSetGrantedActionProjection
     internal static readonly StringName UsageUnavailableReason = "equipment_skill_usage_unavailable";
     internal static readonly StringName CooldownActiveReason = "equipment_skill_cooldown_active";
 
+    public static string FormatDisabledReasonLabel(StringName disabledReason)
+    {
+        if (disabledReason == null || disabledReason == (StringName)"")
+            return "暂不可用";
+        if (disabledReason == UsageExhaustedReason)
+            return "次数已用完";
+        if (disabledReason == UsageUnavailableReason)
+            return "当前不可用";
+        if (disabledReason == CooldownActiveReason)
+            return "冷却中";
+        return "暂不可用";
+    }
+
     // Builds one summary per granted skill action of every active threshold, sorted
     // stably by (gear set id, threshold id, granted action id). Persistent-period
     // remaining uses are read from the usage anchor instance ledger inside the given

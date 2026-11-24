@@ -24,8 +24,8 @@ public partial class run_highland_eagle_ranged_ai_policy_regression : LifecycleT
             context.preview_command_callback = candidate =>
             {
                 previews++;
-                _test.Eq(candidate.equipment_ranged_augment_mode, BattleEquipmentRangedAugmentMode.Burst, "Burst option must evaluate only Burst.");
-                _test.Eq(candidate.EquipmentRangedAugmentTargetUnitIdsTyped.Count, 0, "Burst has no secondary targets.");
+                _test.Eq(candidate.GetEquipmentRangedAugmentMode(), BattleEquipmentRangedAugmentMode.Burst, "Burst option must evaluate only Burst.");
+                _test.Eq(candidate.GetEquipmentRangedAugmentTargetUnitIds().Count, 0, "Burst has no secondary targets.");
                 return fixture.Runtime.PreviewCommand(candidate);
             };
             var choice = BattleAiEquipmentRangedAugmentPolicy.SelectBest(context, skill,

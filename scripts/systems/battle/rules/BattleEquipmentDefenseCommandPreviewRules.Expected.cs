@@ -28,7 +28,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         BattleAmbushCommandPlan ambushPlan = null, AttackPreviewData hitProbabilities = null,
         bool resolveRandomChain = false, int randomChainAttempts = 0)
     {
-        if (!resolver.RequiresCommandScopedPreview(source) && ambushPlan == null && hitProbabilities == null && CanFactorIndependentTargets(state, source, skill, effects, targetIds, resolver))
+        if (!resolver.RequiresCommandScopedPreview(source, state) && ambushPlan == null && hitProbabilities == null && CanFactorIndependentTargets(state, source, skill, effects, targetIds, resolver))
             return ResolveIndependentTargets(state, source, skill, effects, targetIds, resolver, grid,
                 repeatStages, hasAttackCheck, plannedEffects);
         var detached = BattleDetachedPreviewState.Create(state, source);
@@ -43,7 +43,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         {
             State = detached.State,
             Action = new(new BattleAttackActionId(1), 1, BattleEffectOrigin.PlayerCommand(), delivery,
-                new BattleRootDamageCommandState(detached.State, actor.unit_id, ambushPlan?.Clone())),
+                BuildPreviewDamageRoot(detached.State, actor, skill, ambushPlan)),
             Rows = detached.State.GetUnitsTyped().ToDictionary(u => u.unit_id,
                 u => new BattleEquipmentDefenseUnitProjection { UnitId = u.unit_id, HpBefore = u.GetCurrentHp(), HpAfter = u.GetCurrentHp() }),
         };
@@ -73,6 +73,8 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
                 independent, ref peakBranches, ref packetResolutions);
         }
         ResolveExpectedAmbushStatusCompletions(ref branches, source.unit_id, resolver, ref peakBranches);
+        foreach (var branch in branches)
+            BattleProfessionDefenseRules.CompleteRoot(branch.State, branch.Action.RootDamageState);
         var completionStatuses = AggregateAmbushStatusOutcomes(branches);
         var output = new Dictionary<StringName, BattleEquipmentDefenseUnitProjection>();
         foreach (var id in initial.Rows.Keys)

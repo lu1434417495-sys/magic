@@ -22,6 +22,11 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
         TestCommitFailureRollsBackPartyAndWorld();
         TestPlacementPrefersSouthAndIsDeterministic();
         TestWorldOwnerAddsAndIndexesEncounterAnchor();
+        TestAbandonQuestRemovesEncountersAndValidatesGuards();
+        TestCompleteQuestCleansUpLeftoverEncounters();
+        TestMultiAnchorAcceptSpawnsAllAndAppendsCoords();
+        TestOutsideStartingAreaPlacementSkipsInteriorAndIsDeterministic();
+        TestWorldPortHasAndRemovesMultiObjectiveQuestEncounters();
 
         RequestTestExit(_test.Finish("Quest accept encounter binding regression"));
     }
@@ -398,26 +403,355 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
         }
     }
 
-    private static QuestDefinition BuildQuestDefinition() =>
-        new(
-            "farmers_plea",
-            "农夫的恳求",
-            "测试接取遭遇绑定。",
-            "npc_village_chief",
-            Array.Empty<StringName>(),
-            Array.Empty<QuestAcceptRequirementDefinition>(),
-            new[]
+    private void TestAbandonQuestRemovesEncountersAndValidatesGuards()
+    {
+        QuestDefinition sideQuest = BuildQuestDefinition();
+        var port = new RecordingQuestCommandPort(sideQuest)
+        {
+            QuestState = new QuestCommandStateData(
+                isActive: true,
+                isClaimable: false,
+                isCompleted: false,
+                isFailed: false
+            ),
+            HasBoundEncounters = true,
+            CompleteSucceeds = true,
+        };
+        var handler = new GameRuntimeQuestCommandHandler();
+        handler.Setup(port);
+        try
+        {
+            RuntimeCommandResult abandoned = handler.CommandAbandonQuestTyped(sideQuest.QuestId);
+            _test.True(abandoned.Ok, $"进行中的可放弃任务应允许放弃。message={abandoned.Message}");
+            _test.Eq(abandoned.Message, "已放弃任务《农夫的恳求》。", "放弃成功反馈文案应清晰。");
+            _test.Eq(
+                string.Join(",", port.Operations),
+                "capture,abandon,remove_all,commit",
+                "放弃绑定遭遇的任务必须先放弃任务、清理绑定遭遇，再统一提交。"
+            );
+            _test.True(
+                port.CapturedTransaction?.PersistPartyState ?? false,
+                "放弃事务必须包含 party。"
+            );
+            _test.True(
+                port.CapturedTransaction?.PersistWorldData ?? false,
+                "存在绑定遭遇时放弃事务必须包含 world。"
+            );
+        }
+        finally
+        {
+            handler.Dispose();
+        }
+
+        var rollbackPort = new RecordingQuestCommandPort(sideQuest)
+        {
+            QuestState = new QuestCommandStateData(true, false, false, false),
+            HasBoundEncounters = true,
+            CommitSucceeds = false,
+        };
+        var rollbackHandler = new GameRuntimeQuestCommandHandler();
+        rollbackHandler.Setup(rollbackPort);
+        try
+        {
+            RuntimeCommandResult failedCommit = rollbackHandler.CommandAbandonQuestTyped(
+                sideQuest.QuestId
+            );
+            _test.False(failedCommit.Ok, "放弃提交失败时命令必须返回失败。");
+            _test.Eq(
+                string.Join(",", rollbackPort.Operations),
+                "capture,abandon,remove_all,commit,rollback",
+                "放弃提交失败必须回滚 party+world 事务。"
+            );
+        }
+        finally
+        {
+            rollbackHandler.Dispose();
+        }
+
+        QuestDefinition mainStoryQuest = BuildQuestDefinition(
+            questId: "main_story_probe",
+            displayName: "主线试炼",
+            tags: new[] { new StringName("main_story") }
+        );
+        var protectedPort = new RecordingQuestCommandPort(mainStoryQuest)
+        {
+            QuestState = new QuestCommandStateData(true, false, false, false),
+        };
+        var protectedHandler = new GameRuntimeQuestCommandHandler();
+        protectedHandler.Setup(protectedPort);
+        try
+        {
+            RuntimeCommandResult rejected = protectedHandler.CommandAbandonQuestTyped(
+                mainStoryQuest.QuestId
+            );
+            _test.False(rejected.Ok, "主线任务不可放弃。");
+            _test.Eq(rejected.Message, "主线或教学任务不可放弃。", "主线任务拒绝文案必须准确。");
+            _test.Eq(protectedPort.Operations.Count, 0, "不可放弃任务不得启动事务。");
+        }
+        finally
+        {
+            protectedHandler.Dispose();
+        }
+
+        var claimablePort = new RecordingQuestCommandPort(sideQuest)
+        {
+            QuestState = new QuestCommandStateData(false, true, false, false),
+        };
+        var claimableHandler = new GameRuntimeQuestCommandHandler();
+        claimableHandler.Setup(claimablePort);
+        try
+        {
+            RuntimeCommandResult rejected = claimableHandler.CommandAbandonQuestTyped(
+                sideQuest.QuestId
+            );
+            _test.False(rejected.Ok, "可领奖任务不可放弃。");
+            _test.True(
+                rejected.Message.Contains("奖励待领取", StringComparison.Ordinal),
+                $"可领奖拒绝应给出清晰提示。message={rejected.Message}"
+            );
+        }
+        finally
+        {
+            claimableHandler.Dispose();
+        }
+    }
+
+    private void TestCompleteQuestCleansUpLeftoverEncounters()
+    {
+        QuestDefinition definition = BuildQuestDefinition();
+        var port = new RecordingQuestCommandPort(definition)
+        {
+            HasBoundEncounters = true,
+            CompleteSucceeds = true,
+        };
+        var handler = new GameRuntimeQuestCommandHandler();
+        handler.Setup(port);
+        try
+        {
+            RuntimeCommandResult result = handler.CommandCompleteQuestTyped(definition.QuestId);
+            _test.True(result.Ok, $"存在遗留遭遇时非战斗完成应成功。message={result.Message}");
+            _test.True(
+                port.CapturedTransaction?.PersistWorldData ?? false,
+                "存在遗留绑定遭遇时完成任务必须标记 world changed。"
+            );
+            _test.Eq(
+                string.Join(",", port.Operations),
+                "capture,complete,remove_all,commit",
+                "完成任务时必须同步清理遗留绑定遭遇。"
+            );
+        }
+        finally
+        {
+            handler.Dispose();
+        }
+    }
+
+    private void TestMultiAnchorAcceptSpawnsAllAndAppendsCoords()
+    {
+        QuestDefinition dualQuest = BuildQuestDefinition(
+            questId: "dual_hunt",
+            displayName: "双路清剿",
+            objectives: new[]
             {
                 new QuestObjectiveDefinition(
-                    "defeat_wolves",
+                    "first_pack",
                     "defeat_enemy_in_single_battle",
                     "wolf_pack",
-                    5,
+                    3,
                     "farm_wolves",
-                    "村南受袭农田",
+                    "村南狼群",
                     1
                 ),
+                new QuestObjectiveDefinition(
+                    "second_pack",
+                    "defeat_enemy_in_single_battle",
+                    "wolf_pack",
+                    3,
+                    "farm_wolves",
+                    "村东狼群",
+                    2
+                ),
+            }
+        );
+        var port = new RecordingQuestCommandPort(dualQuest)
+        {
+            SpawnCoords = new[] { new Vector2I(4, 5), new Vector2I(5, 5) },
+        };
+        var handler = new GameRuntimeQuestCommandHandler();
+        handler.Setup(port);
+        try
+        {
+            RuntimeCommandResult result = handler.CommandAcceptQuestTyped(dualQuest.QuestId);
+            _test.True(result.Ok, $"多目标遭遇任务应可接取。message={result.Message}");
+            _test.Eq(port.SpawnedAnchorIds.Count, 2, "多目标任务应生成全部绑定遭遇锚点。");
+            _test.Eq(
+                port.SpawnedAnchorIds[0],
+                new StringName("quest_dual_hunt_encounter"),
+                "首个锚点应保持原有稳定 ID 向后兼容。"
+            );
+            _test.Eq(
+                port.SpawnedAnchorIds[1],
+                new StringName("quest_dual_hunt_encounter_second_pack"),
+                "第二个起锚点应附带 objective_id 后缀。"
+            );
+            _test.True(
+                result.Message.Contains("（位于坐标 4, 5、5, 5）", StringComparison.Ordinal),
+                $"接取反馈应包含生成遭遇坐标。message={result.Message}"
+            );
+        }
+        finally
+        {
+            handler.Dispose();
+        }
+
+        var partialFailPort = new RecordingQuestCommandPort(dualQuest)
+        {
+            FailOnSpawnCallIndex = 1,
+        };
+        var partialFailHandler = new GameRuntimeQuestCommandHandler();
+        partialFailHandler.Setup(partialFailPort);
+        try
+        {
+            RuntimeCommandResult result = partialFailHandler.CommandAcceptQuestTyped(
+                dualQuest.QuestId
+            );
+            _test.False(result.Ok, "第二个锚点生成失败时接取必须中止。");
+            _test.Eq(
+                string.Join(",", partialFailPort.Operations),
+                "capture,spawn,spawn,remove,rollback",
+                "第二个锚点失败必须清理已添加的首个锚点并回滚。"
+            );
+            _test.Eq(
+                partialFailPort.RemovedAnchorId,
+                new StringName("quest_dual_hunt_encounter"),
+                "失败回滚应清理首个已生成的锚点。"
+            );
+        }
+        finally
+        {
+            partialFailHandler.Dispose();
+        }
+    }
+
+    private void TestOutsideStartingAreaPlacementSkipsInteriorAndIsDeterministic()
+    {
+        var grid = new WorldMapGridSystem();
+        grid.Setup(new Vector2I(10, 10), new Vector2I(100, 100));
+        var bounds = new Rect2I(400, 400, 200, 200);
+
+        int checks = 0;
+        bool foundCenter = QuestAcceptEncounterPlacement.TryFindAvailableCoordOutsideBounds(
+            grid,
+            new Vector2I(500, 500),
+            bounds,
+            candidate =>
+            {
+                checks++;
+                return !bounds.HasPoint(candidate);
             },
+            out Vector2I centerOutside
+        );
+        _test.True(foundCenter, "出生区中心应能在外缘找到合法坐标。");
+        _test.Eq(centerOutside, new Vector2I(500, 600), "中心点等距时应确定性优先南缘。");
+        _test.Eq(checks, 1, "出生区外缘首点可用时应仅检查 1 格而非扫描区内全部格子。");
+
+        int nwChecks = 0;
+        bool interiorVisited = false;
+        bool foundNearWest = QuestAcceptEncounterPlacement.TryFindAvailableCoordOutsideBounds(
+            grid,
+            new Vector2I(410, 420),
+            bounds,
+            candidate =>
+            {
+                nwChecks++;
+                if (bounds.HasPoint(candidate))
+                    interiorVisited = true;
+                return candidate != new Vector2I(399, 420) && !bounds.HasPoint(candidate);
+            },
+            out Vector2I nearWestOutside
+        );
+        _test.True(foundNearWest, "西缘首点被占用时应沿外缘环状扩张找到相邻合法格。");
+        _test.Eq(nearWestOutside, new Vector2I(399, 421), "西缘首点被占时应优先南邻外缘格。");
+        _test.False(interiorVisited, "外缘扩张不得把出生区内部格子送入判定。");
+        _test.True(nwChecks <= 4, $"邻近外缘落点检查次数应极少，实际={nwChecks}。");
+    }
+
+    private void TestWorldPortHasAndRemovesMultiObjectiveQuestEncounters()
+    {
+        var runtime = new GameRuntimeFacade();
+        try
+        {
+            runtime._grid_system.Setup(new Vector2I(8, 8), Vector2I.One);
+            runtime.SetupForTestFixture(playerCoord: new Vector2I(4, 4));
+            runtime._world_map_data_context.BindRootWorldData(WorldRuntimeData.Empty());
+            _test.True(
+                runtime._world_map_data_context.TryAddEncounterAnchor(
+                    BuildAnchor("quest_farmers_plea_encounter", new Vector2I(4, 5))
+                ),
+                "应能放入主锚点。"
+            );
+            _test.True(
+                runtime._world_map_data_context.TryAddEncounterAnchor(
+                    BuildAnchor("quest_farmers_plea_encounter_pack_two", new Vector2I(5, 5))
+                ),
+                "应能放入第二目标锚点。"
+            );
+            _test.True(
+                runtime._world_map_data_context.TryAddEncounterAnchor(
+                    BuildAnchor("quest_other_encounter", new Vector2I(3, 5))
+                ),
+                "应能放入其他任务锚点。"
+            );
+
+            IGameRuntimeQuestCommandPort port = runtime;
+            _test.True(
+                port.HasQuestAcceptEncounters("farmers_plea"),
+                "端口应能检测到该任务的绑定遭遇锚点。"
+            );
+            int removedCount = port.RemoveAllQuestAcceptEncounters("farmers_plea");
+            _test.Eq(removedCount, 2, "移除应命中主锚点与多目标后缀锚点。");
+            _test.False(
+                port.HasQuestAcceptEncounters("farmers_plea"),
+                "移除后该任务不应再残留绑定遭遇锚点。"
+            );
+            _test.True(
+                runtime._world_map_data_context.GetEncounterAnchorById("quest_other_encounter")
+                    != null,
+                "移除指定任务锚点不得误删其他任务的锚点。"
+            );
+        }
+        finally
+        {
+            runtime.Dispose();
+        }
+    }
+
+    private static QuestDefinition BuildQuestDefinition(
+        StringName questId = default,
+        string displayName = "农夫的恳求",
+        IReadOnlyList<StringName> tags = null,
+        IReadOnlyList<QuestObjectiveDefinition> objectives = null
+    ) =>
+        new(
+            questId != null && !questId.IsEmpty ? questId : new StringName("farmers_plea"),
+            displayName,
+            "测试接取遭遇绑定。",
+            "npc_village_chief",
+            tags ?? Array.Empty<StringName>(),
+            Array.Empty<QuestAcceptRequirementDefinition>(),
+            objectives
+                ?? new[]
+                {
+                    new QuestObjectiveDefinition(
+                        "defeat_wolves",
+                        "defeat_enemy_in_single_battle",
+                        "wolf_pack",
+                        5,
+                        "farm_wolves",
+                        "村南受袭农田",
+                        1
+                    ),
+                },
             Array.Empty<QuestRewardDefinition>(),
             false,
             "npc",
@@ -447,6 +781,7 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
     private sealed class RecordingQuestCommandPort : IGameRuntimeQuestCommandPort
     {
         private readonly QuestCommandDefData _definition;
+        private int _spawnCallCount;
 
         internal RecordingQuestCommandPort(QuestDefinition definition)
         {
@@ -454,15 +789,22 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
         }
 
         internal List<string> Operations { get; } = new();
+        internal QuestCommandStateData QuestState { get; set; }
         internal bool AcceptSucceeds { get; set; } = true;
+        internal bool AbandonSucceeds { get; set; } = true;
+        internal bool CompleteSucceeds { get; set; }
+        internal bool HasBoundEncounters { get; set; }
         internal bool SpawnSucceeds { get; set; } = true;
+        internal int FailOnSpawnCallIndex { get; set; } = -1;
         internal bool SpawnAsExisting { get; set; }
+        internal IReadOnlyList<Vector2I> SpawnCoords { get; set; }
         internal bool CommitSucceeds { get; set; } = true;
         internal RuntimeTransaction CapturedTransaction { get; private set; }
         internal StringName SpawnProfileId { get; private set; } = "";
         internal string SpawnDisplayName { get; private set; } = "";
         internal int SpawnGrowthStage { get; private set; }
         internal StringName SpawnAnchorId { get; private set; } = "";
+        internal List<StringName> SpawnedAnchorIds { get; } = new();
         internal StringName RemovedAnchorId { get; private set; } = "";
 
         public bool IsAvailable() => true;
@@ -474,7 +816,7 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
             _definition;
 
         public QuestCommandStateData GetQuestCommandStateData(StringName questId) =>
-            default;
+            QuestState;
 
         public int GetWorldStep() => 1;
 
@@ -484,6 +826,12 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
         {
             Operations.Add("accept");
             return AcceptSucceeds;
+        }
+
+        public bool AbandonQuestAndSyncParty(StringName questId)
+        {
+            Operations.Add("abandon");
+            return AbandonSucceeds;
         }
 
         public RuntimeTransactionRollbackState CaptureQuestRollbackState(
@@ -499,16 +847,29 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
             StringName questId,
             StringName encounterProfileId,
             string encounterDisplayName,
-            int encounterGrowthStage
+            int encounterGrowthStage,
+            StringName encounterAnchorId = default
         )
         {
+            int callIndex = _spawnCallCount++;
             Operations.Add("spawn");
             SpawnProfileId = encounterProfileId;
             SpawnDisplayName = encounterDisplayName;
             SpawnGrowthStage = encounterGrowthStage;
-            SpawnAnchorId = QuestAcceptEncounterPlacement.BuildStableAnchorId(questId);
-            if (!SpawnSucceeds)
+            SpawnAnchorId =
+                encounterAnchorId != null && !encounterAnchorId.IsEmpty
+                    ? encounterAnchorId
+                    : QuestAcceptEncounterPlacement.BuildStableAnchorId(questId);
+            if (!SpawnSucceeds || callIndex == FailOnSpawnCallIndex)
                 return QuestAcceptEncounterSpawnResult.Failure("spawn failed");
+            SpawnedAnchorIds.Add(SpawnAnchorId);
+            if (SpawnCoords != null && callIndex < SpawnCoords.Count)
+            {
+                Vector2I coord = SpawnCoords[callIndex];
+                return SpawnAsExisting
+                    ? QuestAcceptEncounterSpawnResult.ExistingAnchor(SpawnAnchorId, coord)
+                    : QuestAcceptEncounterSpawnResult.AddedAnchor(SpawnAnchorId, coord);
+            }
             return SpawnAsExisting
                 ? QuestAcceptEncounterSpawnResult.ExistingAnchor(SpawnAnchorId)
                 : QuestAcceptEncounterSpawnResult.AddedAnchor(SpawnAnchorId);
@@ -518,6 +879,17 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
         {
             Operations.Add("remove");
             RemovedAnchorId = encounterAnchorId;
+        }
+
+        public bool HasQuestAcceptEncounters(StringName questId) => HasBoundEncounters;
+
+        public int RemoveAllQuestAcceptEncounters(StringName questId)
+        {
+            Operations.Add("remove_all");
+            if (!HasBoundEncounters)
+                return 0;
+            HasBoundEncounters = false;
+            return 1;
         }
 
         public RuntimeCommitResult CommitQuestTransaction(
@@ -546,7 +918,11 @@ public partial class run_quest_accept_encounter_binding_regression : LifecycleTe
             QuestProgressCommandPayloadData progressPayload
         ) => new();
 
-        public bool CompleteQuestAndSyncParty(StringName questId) => false;
+        public bool CompleteQuestAndSyncParty(StringName questId)
+        {
+            Operations.Add("complete");
+            return CompleteSucceeds;
+        }
 
         public QuestSubmitItemResultData SubmitItemObjectiveAndSyncParty(
             StringName questId,

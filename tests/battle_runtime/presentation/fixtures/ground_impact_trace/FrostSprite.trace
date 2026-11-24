@@ -15,11 +15,11 @@ caption 156 FrostSpriteResultpreview_target_3 "−20" Details="寒冰 · 减速"
 stage 161 Recovery
 stage 271 None
 end 271 finished=True
-hash tokens 10f2ac15 3338f56f bf75bc1a eae77623 4801e174 35ccd83e 58916852 59ee79c2 59ee79c2 b314d319
+hash tokens 7e36b772 a1d5d3d7 8c1dc8f2 f897171f 42218bf6 eacaba5c ce3650f6 4c392766 4c392766 6c936459
 hash effects 27be6a12 ae96d649 95f7a42d 4a6f8e6c a0d133d0 c1d9001d baac6d0d eb4fb867 a7fca70b 32bcab13
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 e4212cea ac979d1a 567979bd 1f02550a e59a110f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 2b263d8d e47becb7 40cc46a0 1c6b5a92 4e618b9a
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
-final c525825e
+final 5a884eab
 case save
 player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 156 FrostSpriteResultpreview_target_3 "−10" Details="寒冰 · 豁免�
 stage 161 Recovery
 stage 271 None
 end 271 finished=True
-hash tokens 10f2ac15 3338f56f bf75bc1a eae77623 4801e174 5d7189b9 40e55142 75703eea 75703eea 7c6a7782
+hash tokens 7e36b772 a1d5d3d7 8c1dc8f2 f897171f 42218bf6 6a61d5a3 18bad970 85beb154 85beb154 ad0042a9
 hash effects 27be6a12 ae96d649 95f7a42d 4a6f8e6c a0d133d0 c1d9001d baac6d0d eb4fb867 a7fca70b 32bcab13
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a243fb40 7f8ed263 a3f1dc7c d9f612ba b6a13f3c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 f2ba48be 8c2b3469 1dd8bdd6 d8255f97 1a6a7296
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
-final 7a6a2340
+final 2de55ed1
 case shield
 player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 156 FrostSpriteResultpreview_target_3 "护盾 −20" Details="寒冰 · 
 stage 161 Recovery
 stage 271 None
 end 271 finished=True
-hash tokens 10f2ac15 3338f56f bf75bc1a eae77623 4801e174 4aace1a2 5e471319 38ccb63c 38ccb63c 864c03cc
+hash tokens a9e21d1e 51edab51 907c95ea 8a8e5944 09fe04cb aabd748d 674ac978 219c71f5 219c71f5 d591b1ac
 hash effects 27be6a12 ae96d649 95f7a42d 4a6f8e6c a0d133d0 c1d9001d baac6d0d eb4fb867 a7fca70b 32bcab13
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 825a229c 2ec48f2c 89fe7fd1 d45651e2 a10e512f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 abf256d3 848ac197 6f92cf05 0e3bbed6 a77f7416
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
-final ac6cd1e7
+final cf524bfd
 case kill
 player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 156 FrostSpriteResultpreview_target_3 "−18" Details="寒冰"
 stage 161 Recovery
 stage 271 None
 end 271 finished=True
-hash tokens d279ea83 77e51879 68dfaf98 ea77ff21 8b90b9a6 19fa9662 916b7605 d1487851 d3402c4a 68f37279
+hash tokens ffacb90b 7d644210 d81682ac b6e8d117 e5b8b315 eca46b05 d91b0365 d73e11fa 10dd1b10 5a769cce
 hash effects 27be6a12 ae96d649 95f7a42d 4a6f8e6c a0d133d0 c1d9001d baac6d0d eb4fb867 a7fca70b 32bcab13
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 838a84c7 4379cbac bccbaf17 24e29373 15afeb87
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 51dd997f 22c9de2b 13d4214b 111d9b46 01e6b458
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
-final 003c4f1c
+final 39a002a3
 case blocked
 player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 156 FrostSpriteBarrierpreview_barrier "阻断"
 stage 161 Recovery
 stage 271 None
 end 271 finished=True
-hash tokens 10f2ac15 3338f56f bf75bc1a eae77623 4801e174 0b9e2cd2 38ccb63c 38ccb63c 38ccb63c 864c03cc
+hash tokens 7e36b772 a1d5d3d7 8c1dc8f2 f897171f 42218bf6 0d23a5a6 67d9ebfa 67d9ebfa 67d9ebfa 2826170c
 hash effects 946d3b02 1fb648fd 02afbbd1 748c8428 121f36f5 fc04b5ac d84ee0e4 a0ed5a51 22553f28 dbb3e4bd
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 65021b91 db691e4b e9a3f445 1c455eda 08f84bc3
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 25043c70 cbcc4785 33bc5f53 315a92d0 3f246284
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f565b1f
-final ac6cd1e7
+final f216cf06
 case fizzle
 player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=0.7000
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 56 FrostSprite Fizzle -7.000 1.300
 stage 56 Strike
 stage 84 None
 end 84 finished=True
-hash tokens 10f2ac15 3338f56f a954c5fe
+hash tokens 7e36b772 a1d5d3d7 73ea9347
 hash effects e7b07b2b c9344bcd e9c4f5c8
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 8e874a4d
-final ac6cd1e7
+final f216cf06
 case north_height
 player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 156 FrostSpriteResultpreview_target_1 "−20" Details="寒冰 · 减速"
 stage 161 Recovery
 stage 271 None
 end 271 finished=True
-hash tokens 8f9fcbef 4d4158cb dc70d04a a5b67b00 6494deb2 8e8bbfa7 d42d4903 87766489 87766489 3349c86b
+hash tokens 484a7575 3cb831b9 dc27813c af3ed557 f194ec6b 29a385a6 6a602b90 9e81361f 9e81361f 492753a8
 hash effects 85963b3b 6e612095 26ecec2f e53fec31 117da010 1d7c766e 87cf56df 7d3e686e 684f499c 6ba34387
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 1d7ae711 2a2baad0 ade17cd3 485e9e3a 07ce27a7
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 d4b36b84 8d553ebc b60bd828 4b861b6b b568316f
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
-final ba4acde6
+final ff7eff13
 case artless_caster
 player BattleFrostSpritePresentationPlayer ContactTime=1.2850 DurationSeconds=2.2550
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 156 FrostSpriteResultpreview_target_3 "−20" Details="寒冰 · 减速"
 stage 161 Recovery
 stage 271 None
 end 271 finished=True
-hash tokens d06329b1 7438b34b 72904a44 28a5abd0 dcb08b0d 30418329 5f0fd045 417434eb cc6378c0 b89be8d8
+hash tokens 7c533a30 561534ae 916690eb e14caf8a 474fa395 e3a4802b fde2f45e cfa9374b a57cf0c3 6c72387c
 hash effects 7fd112cf 971f87c1 d147b4c3 cf14f889 57477f41 c248926d 7777de0f 43e78d23 1c076023 344ce3cc
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 e4212cea ac979d1a 567979bd 1f02550a e59a110f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 2b263d8d e47becb7 40cc46a0 1c6b5a92 4e618b9a
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 1f490d74 bfefe986 bfefe986 bfefe986 6f565b1f
-final 74ff875e
+final 0b607589

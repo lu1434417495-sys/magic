@@ -17,15 +17,15 @@ internal sealed class BattleShieldService
     private static readonly StringName Empty = "";
     private static readonly StringName ShieldEffect = "shield";
 
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleShieldRuntimePort> _runtimeRef;
 
-    private BattleRuntimeModule _runtime
+    private IBattleShieldRuntimePort _runtime
     {
         get => ResolveWeakRef(_runtimeRef);
-        set => _runtimeRef = value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+        set => _runtimeRef = value != null ? new WeakReference<IBattleShieldRuntimePort>(value) : null;
     }
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleShieldRuntimePort runtime)
     {
         _runtime = runtime;
     }
@@ -391,8 +391,8 @@ internal sealed class BattleShieldService
         {
             return 0;
         }
-        BattleRuntimeModule runtime = _runtime;
-        if (runtime == null || runtime._state == null)
+        IBattleShieldRuntimePort runtime = _runtime;
+        if (runtime == null || !runtime.HasActiveBattleState())
         {
             return 1;
         }
@@ -479,9 +479,9 @@ internal sealed class BattleShieldService
         return value == null || string.IsNullOrEmpty(value.ToString());
     }
 
-    private static BattleRuntimeModule ResolveWeakRef(WeakReference<BattleRuntimeModule> weakRef)
+    private static IBattleShieldRuntimePort ResolveWeakRef(WeakReference<IBattleShieldRuntimePort> weakRef)
     {
-        if (weakRef == null || !weakRef.TryGetTarget(out BattleRuntimeModule target))
+        if (weakRef == null || !weakRef.TryGetTarget(out IBattleShieldRuntimePort target))
         {
             return null;
         }

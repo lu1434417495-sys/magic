@@ -25,8 +25,6 @@ public sealed partial class BattleAiScoreService : IDisposable
         new();
     private readonly Dictionary<StringName, List<BattleUnitState>> _hostileUnitsByActorFactionCache =
         new();
-    private readonly Dictionary<TargetEffectMetricsCacheKey, TargetEffectMetrics> _targetEffectMetricsCache =
-        new();
     private readonly Dictionary<AnchorDistanceCacheKey, int> _anchorDistanceCache = new();
     private bool _decisionScopeActive;
     private bool _disposed;
@@ -56,16 +54,6 @@ public sealed partial class BattleAiScoreService : IDisposable
         StringName ActorUnitId,
         Vector2I ActorAnchorCoord,
         long SuppressedThreatSignature
-    );
-
-    private readonly record struct TargetEffectMetricsCacheKey(
-        StringName SkillId,
-        StringName SourceUnitId,
-        StringName TargetUnitId,
-        int HitCount,
-        int EffectSignature,
-        int SourceSignature,
-        int TargetSignature
     );
 
     private readonly record struct AnchorDistanceCacheKey(
@@ -380,11 +368,21 @@ public sealed partial class BattleAiScoreService : IDisposable
             scoringActor = scoringActor.DuplicateForPreview();
             scoringActor.EquipmentSpellCast = context.equipment_spell_cast.Clone();
         }
+        BattleSkillExpectedOutcomePreview expectedOutcome = ResolveSkillExpectedOutcome(
+            preview,
+            context,
+            skillDefinition,
+            command,
+            effectiveEffectDefinitions,
+            scoreMetadata.RandomChain,
+            scoringActor
+        );
         PopulateHitMetrics(
             scoreInput,
             context,
             skillDefinition,
             effectiveEffectDefinitions,
+            expectedOutcome,
             scoringActor
         );
         PopulateEquipmentAuraActivationMetrics(scoreInput, context);
@@ -401,6 +399,7 @@ public sealed partial class BattleAiScoreService : IDisposable
                 scoreInput.ally_target_count += 1;
         }
         PopulateGrantedResourceRecoveryMetrics(scoreInput, context);
+        PopulateEquipmentHealingAreaMetrics(scoreInput);
         PopulateCoordinatedWeaponAttackMetrics(scoreInput);
         PopulateEquipmentRangedDamageMetrics(scoreInput, context);
         PopulateHuntCaptureDamageMetrics(scoreInput, context);
@@ -438,14 +437,14 @@ public sealed partial class BattleAiScoreService : IDisposable
             scoreInput,
             context,
             skillDefinition,
-            effectiveEffectDefinitions,
             scoreMetadata.RandomChain,
+            expectedOutcome,
             scoringActor
         );
-        PopulateAmbushDamageMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions, scoringActor);
+        PopulateAmbushDamageMetrics(scoreInput, context, expectedOutcome, scoringActor);
         PopulateStealthBenefitMetrics(scoreInput, context, skillDefinition, scoringActor);
-        PopulateResourceSiphonMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions, scoringActor);
-        PopulateCommandEquipmentStatusMetrics(scoreInput, context, skillDefinition, effectiveEffectDefinitions, scoringActor);
+        PopulateResourceSiphonMetrics(scoreInput, expectedOutcome);
+        PopulateCommandEquipmentStatusMetrics(scoreInput, context, expectedOutcome, scoringActor);
         PopulateSpecialProfileMetrics(scoreInput, context);
         PopulatePathStepAoeMetrics(
             scoreInput,
@@ -496,7 +495,7 @@ public sealed partial class BattleAiScoreService : IDisposable
             + scoreInput.effective_target_count * _scoreProfile.TargetCountWeight
             - scoreInput.resource_cost_score
             - scoreInput.delayed_resolution_score
-            + BuildProfileScoreAdjustment(scoreInput, context, effectiveEffectDefinitions);
+            + BuildProfileScoreAdjustment(scoreInput, context, expectedOutcome);
         return scoreInput;
     }
 
@@ -576,7 +575,7 @@ public sealed partial class BattleAiScoreService : IDisposable
             + BuildProfileScoreAdjustment(
                 scoreInput,
                 context,
-                (IReadOnlyList<CombatEffectDefinition>)null
+                expectedOutcome: null
             );
         return scoreInput;
     }
@@ -628,7 +627,6 @@ public sealed partial class BattleAiScoreService : IDisposable
         _targetRoleThreatMultiplierCache.Clear();
         _threatProjectionCache.Clear();
         _hostileUnitsByActorFactionCache.Clear();
-        _targetEffectMetricsCache.Clear();
         _anchorDistanceCache.Clear();
     }
 
@@ -663,7 +661,7 @@ public sealed partial class BattleAiScoreService : IDisposable
     private int BuildProfileScoreAdjustment(
         BattleAiScoreInput scoreInput,
         IBattleAiScoreContext context,
-        IReadOnlyList<CombatEffectDefinition> effectDefinitions
+        BattleSkillExpectedOutcomePreview expectedOutcome
     )
     {
         if (scoreInput == null || _scoreProfile == null)
@@ -700,7 +698,7 @@ public sealed partial class BattleAiScoreService : IDisposable
         total += BuildSafeDistanceScoreAdjustment(scoreInput);
         total += BuildEnemyHealthScoreAdjustment(scoreInput, context);
         total -= BuildOverkillPenalty(scoreInput, context);
-        total -= BuildStatusRedundancyPenalty(scoreInput, context, effectDefinitions);
+        total -= BuildStatusRedundancyPenalty(scoreInput, context, expectedOutcome);
         return total;
     }
 
@@ -881,23 +879,19 @@ public sealed partial class BattleAiScoreService : IDisposable
     private int BuildStatusRedundancyPenalty(
         BattleAiScoreInput scoreInput,
         IBattleAiScoreContext context,
-        IReadOnlyList<CombatEffectDefinition> effectDefinitions
+        BattleSkillExpectedOutcomePreview expectedOutcome
     )
     {
         int weight = _scoreProfile.StatusRedundancyPenalty;
         BattleState state = ContextState(context);
+        IReadOnlyList<StringName> statusIds = expectedOutcome?.AppliedStatusIds;
         if (
             scoreInput == null
             || weight == 0
             || state == null
-            || effectDefinitions == null
-            || effectDefinitions.Count == 0
+            || statusIds == null
+            || statusIds.Count == 0
         )
-        {
-            return 0;
-        }
-        List<StringName> statusIds = CollectAppliedStatusIds(effectDefinitions);
-        if (statusIds.Count == 0)
         {
             return 0;
         }
@@ -918,41 +912,6 @@ public sealed partial class BattleAiScoreService : IDisposable
             }
         }
         return redundantCount * weight;
-    }
-
-    private static List<StringName> CollectAppliedStatusIds(
-        IEnumerable<CombatEffectDefinition> effectDefinitions
-    )
-    {
-        var result = new List<StringName>();
-        var seen = new HashSet<StringName>();
-        foreach (
-            CombatEffectDefinition effectDefinition in effectDefinitions
-                ?? System.Array.Empty<CombatEffectDefinition>()
-        )
-        {
-            if (effectDefinition == null)
-            {
-                continue;
-            }
-            AddStatusId(result, seen, effectDefinition.StatusId);
-            AddStatusId(result, seen, effectDefinition.SaveFailureStatusId);
-            AddStatusId(result, seen, effectDefinition.RepeatHitStatusId);
-        }
-        return result;
-    }
-
-    private static void AddStatusId(
-        List<StringName> result,
-        HashSet<StringName> seen,
-        StringName statusId
-    )
-    {
-        StringName normalized = ProgressionDataUtils.to_string_name(statusId);
-        if (!IsEmpty(normalized) && seen.Add(normalized))
-        {
-            result.Add(normalized);
-        }
     }
 
     private static int GetUnitHpBasisPoints(BattleUnitState unitState)
@@ -1106,34 +1065,91 @@ public sealed partial class BattleAiScoreService : IDisposable
         return seen.Count;
     }
 
+    private BattleSkillExpectedOutcomePreview ResolveSkillExpectedOutcome(
+        BattlePreview preview,
+        IBattleAiScoreContext context,
+        SkillDefinition skillDefinition,
+        BattleCommand command,
+        IReadOnlyList<CombatEffectDefinition> effectiveEffectDefinitions,
+        ScoreRandomChainMetadata randomChainMetadata,
+        BattleUnitState scoringActor
+    )
+    {
+        bool hasRandomChainMetadataOverride =
+            randomChainMetadata != null
+            && (
+                randomChainMetadata.CandidatePoolUnitIds.Count > 0
+                || randomChainMetadata.MaxHitsPerTarget.HasValue
+                || randomChainMetadata.MaxAttemptCount.HasValue
+            );
+        BattleSkillExpectedOutcomePreview cached = preview?.ExpectedOutcomeTyped;
+        if (cached != null && !hasRandomChainMetadataOverride)
+        {
+            if (cached.StateFingerprint == 0UL)
+            {
+                return cached;
+            }
+            BattleState state = ContextState(context);
+            BattleUnitState actor = scoringActor ?? ContextUnitState(context);
+            ulong expectedFingerprint =
+                BattleSkillExpectedOutcomeCalculator.ComputeStateFingerprint(
+                    state,
+                    actor,
+                    cached.PlannedTargetUnitIds,
+                    cached.RandomChainCandidateUnitIds,
+                    cached.RedirectedOutcomes
+                );
+            if (expectedFingerprint != 0UL && cached.StateFingerprint == expectedFingerprint)
+            {
+                return cached;
+            }
+        }
+        return BattleSkillExpectedOutcomeCalculator.Build(
+            new BattleSkillExpectedOutcomeRequest
+            {
+                State = ContextState(context),
+                GridService = ContextGridService(context),
+                DamageResolver = _damageResolver,
+                SourceUnit = scoringActor ?? ContextUnitState(context),
+                SkillDefinition = skillDefinition,
+                Command = command,
+                Preview = preview,
+                EffectDefinitions = effectiveEffectDefinitions,
+                SkillLevel = GetContextSkillLevel(context, ResolveSkillId(skillDefinition)),
+                SkillDefinitions = ContextSkillDefinitions(context),
+                ItemDefinitions = context?.item_definitions,
+                BarrierProfileDefinitions = context?.barrier_profile_definitions,
+                EquipmentAbilityBindings = context?.equipment_ability_bindings,
+                ActorAlreadyHasActiveAugmentScope = false,
+                RandomChainCandidateOverride = randomChainMetadata?.CandidatePoolUnitIds,
+                RandomChainMaxHitsOverride = randomChainMetadata?.MaxHitsPerTarget,
+                RandomChainMaxAttemptOverride = randomChainMetadata?.MaxAttemptCount,
+            }
+        );
+    }
+
     private void PopulateRandomChainMetrics(
         BattleAiScoreInput scoreInput,
         IBattleAiScoreContext context,
         SkillDefinition skillDefinition,
-        IReadOnlyList<CombatEffectDefinition> effectDefinitions,
         ScoreRandomChainMetadata metadata,
+        BattleSkillExpectedOutcomePreview expectedOutcome,
         BattleUnitState scoringActor = null
     )
     {
         if (
             scoreInput == null
-            || skillDefinition == null
-            || skillDefinition.CombatProfile == null
-        )
-        {
-            return;
-        }
-        if (
-            skillDefinition.CombatProfile.TargetSelectionModeKind
-            != BattleTargetSelectionMode.RandomChain
+            || skillDefinition?.CombatProfile == null
+            || skillDefinition.CombatProfile.TargetSelectionModeKind
+                != BattleTargetSelectionMode.RandomChain
         )
         {
             return;
         }
 
-        List<StringName> candidateUnitIds = DuplicateStringNameArray(
-            metadata?.CandidatePoolUnitIds
-        );
+        List<StringName> candidateUnitIds = expectedOutcome?.HasRandomChainOutcomes == true
+            ? new List<StringName>(expectedOutcome.RandomChainCandidateUnitIds)
+            : DuplicateStringNameArray(metadata?.CandidatePoolUnitIds);
         if (candidateUnitIds.Count == 0 && scoreInput.preview != null)
         {
             candidateUnitIds = DuplicateStringNameArray(
@@ -1142,19 +1158,20 @@ public sealed partial class BattleAiScoreService : IDisposable
         }
         scoreInput.random_chain_candidate_unit_ids = candidateUnitIds;
         scoreInput.random_chain_candidate_pool_count = candidateUnitIds.Count;
-        scoreInput.random_chain_max_hits_per_target = Math.Max(
-            metadata?.MaxHitsPerTarget ?? skillDefinition.CombatProfile.MaxHitsPerTarget,
-            1
-        );
-        scoreInput.random_chain_max_attempt_count = Math.Max(
-            metadata?.MaxAttemptCount
-                ?? (
-                    skillDefinition.CombatProfile.RandomChainAttackCount > 0
-                        ? skillDefinition.CombatProfile.RandomChainAttackCount
-                        : candidateUnitIds.Count * scoreInput.random_chain_max_hits_per_target
-                ),
-            1
-        );
+        scoreInput.random_chain_max_hits_per_target = expectedOutcome?.HasRandomChainOutcomes == true
+            ? expectedOutcome.RandomChainMaxHitsPerTarget
+            : Math.Max(metadata?.MaxHitsPerTarget ?? skillDefinition.CombatProfile.MaxHitsPerTarget, 1);
+        scoreInput.random_chain_max_attempt_count = expectedOutcome?.HasRandomChainOutcomes == true
+            ? expectedOutcome.RandomChainMaxAttemptCount
+            : Math.Max(
+                metadata?.MaxAttemptCount
+                    ?? (
+                        skillDefinition.CombatProfile.RandomChainAttackCount > 0
+                            ? skillDefinition.CombatProfile.RandomChainAttackCount
+                            : candidateUnitIds.Count * scoreInput.random_chain_max_hits_per_target
+                    ),
+                1
+            );
         scoreInput.random_chain_selection_policy =
             metadata?.SelectionPolicy ?? "random_from_living_pool";
         scoreInput.random_chain_pool_refresh_policy =
@@ -1163,25 +1180,25 @@ public sealed partial class BattleAiScoreService : IDisposable
             metadata?.ScoreEstimatePolicy ?? "expected_value";
 
         BattleState state = ContextState(context);
-        if (state == null)
+        BattleUnitState actor = scoringActor ?? ContextUnitState(context);
+        if (state == null || actor == null || expectedOutcome == null)
         {
             return;
         }
-        foreach (StringName candidateUnitId in candidateUnitIds)
+        foreach (BattleTargetExpectedOutcome outcome in expectedOutcome.RandomChainCandidateOutcomes)
         {
-            BattleUnitState candidateUnit = GetUnit(state, candidateUnitId);
+            BattleUnitState candidateUnit = GetUnit(state, outcome.TargetUnitId);
             if (candidateUnit == null)
             {
                 continue;
             }
-            PopulateTargetEffectMetrics(
+            ApplyTargetExpectedOutcome(
                 scoreInput,
                 context,
+                actor,
                 candidateUnit,
-                effectDefinitions,
-                scoreInput.random_chain_max_hits_per_target,
-                skillDefinition: skillDefinition,
-                sourceUnitOverride: scoringActor
+                outcome,
+                isChainTarget: false
             );
         }
     }
@@ -1191,6 +1208,7 @@ public sealed partial class BattleAiScoreService : IDisposable
         IBattleAiScoreContext context,
         SkillDefinition skillDefinition,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        BattleSkillExpectedOutcomePreview expectedOutcome,
         BattleUnitState scoringActor = null
     )
     {
@@ -1200,6 +1218,7 @@ public sealed partial class BattleAiScoreService : IDisposable
             context,
             skillDefinition,
             effectDefinitions,
+            expectedOutcome,
             scoringActor
         );
     }
@@ -1261,6 +1280,7 @@ public sealed partial class BattleAiScoreService : IDisposable
         IBattleAiScoreContext context,
         SkillDefinition skillDefinition,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        BattleSkillExpectedOutcomePreview expectedOutcome,
         BattleUnitState scoringActor = null
     )
     {
@@ -1268,158 +1288,45 @@ public sealed partial class BattleAiScoreService : IDisposable
         {
             return;
         }
-        scoreInput.estimated_hit_rate_percent = ResolveEstimatedHitRatePercent(scoreInput.preview?.hit_preview);
+        scoreInput.estimated_hit_rate_percent =
+            scoreInput.preview?.hit_preview != null
+                ? ResolveEstimatedHitRatePercent(scoreInput.preview.hit_preview)
+                : expectedOutcome?.HitRatePercent ?? 100;
         BattleState state = ContextState(context);
         BattleUnitState actor = scoringActor ?? ContextUnitState(context);
-        if (state == null || actor == null)
+        if (state == null || actor == null || expectedOutcome == null)
         {
             return;
         }
-        var candidateUnits = new List<BattleUnitState>();
-        foreach (StringName targetUnitId in scoreInput.target_unit_ids)
-        {
-            if (IsEquipmentRangedSupplementOnlyTarget(scoreInput.command, targetUnitId))
-            {
-                continue;
-            }
-            BattleUnitState candidateUnit = GetUnit(state, targetUnitId);
-            if (candidateUnit != null)
-            {
-                candidateUnits.Add(candidateUnit);
-            }
-        }
-        CombatDirectionalPiercingDefinition directionalPiercing =
-            skillDefinition?.CombatProfile?.DirectionalPiercing;
-        CombatLineThroughAttackDefinition lineThroughAttack =
-            skillDefinition?.CombatProfile?.LineThroughAttack;
-        CombatSequentialLineHitDefinition sequentialLineHit =
-            skillDefinition?.CombatProfile?.SequentialLineHit;
-        bool usesOrderedTargetSlots =
-            BattleTargetSlotCostRules.UsesOrderedTargetSlots(skillDefinition);
-        IReadOnlyDictionary<CombatEffectDefinition, IReadOnlyList<BattleUnitState>>
-            effectTargetPlan =
-                directionalPiercing == null
-                    && lineThroughAttack == null
-                    && sequentialLineHit == null
-                    ? BuildAiEffectTargetPlan(
-                        actor,
-                        skillDefinition,
-                        effectDefinitions,
-                        candidateUnits
-                    )
-                    : null;
-        IReadOnlyList<BattleUnitState> plannedTargets =
-            usesOrderedTargetSlots
-                ? candidateUnits
-                : directionalPiercing == null
-                && lineThroughAttack == null
-                && sequentialLineHit == null
-                ? CollectAiPlannedTargets(effectDefinitions, effectTargetPlan)
-                : candidateUnits;
+
         scoreInput.target_unit_ids.Clear();
-        foreach (BattleUnitState plannedTarget in plannedTargets)
+        foreach (StringName plannedTargetId in expectedOutcome.PlannedTargetUnitIds)
         {
-            scoreInput.target_unit_ids.Add(plannedTarget.unit_id);
+            scoreInput.target_unit_ids.Add(plannedTargetId);
         }
-        scoreInput.target_count = plannedTargets.Count;
-        int directionalTargetIndex = 0;
-        int directionalBaseDamagePercent =
-            directionalPiercing != null
-                ? directionalPiercing.GetBaseDamagePercent(
-                    GetContextSkillLevel(context, skillDefinition.SkillId)
-                )
-                : 100;
-        CombatEffectDefinition repeatAttackEffect = FindRepeatAttackEffect(
-            effectDefinitions
-        );
-        int repeatAttackStageCount =
-            repeatAttackEffect != null
-                ? Math.Max(scoreInput.preview?.hit_preview?.StageCount ?? 0, 1)
-                : 0;
-        BattleEquipmentDefenseCommandProjection defenseProjection =
-            BuildEquipmentDefenseCommandProjection(
-                scoreInput,
-                context,
-                skillDefinition,
-                effectDefinitions,
-                plannedTargets,
-                actor,
-                repeatAttackStageCount
-            );
-        foreach (BattleUnitState targetUnit in plannedTargets)
+        scoreInput.target_count = scoreInput.target_unit_ids.Count;
+
+        foreach (BattleTargetExpectedOutcome targetOutcome in expectedOutcome.TargetOutcomes)
         {
-            IReadOnlyList<CombatEffectDefinition> targetEffects;
-            if (sequentialLineHit != null)
-            {
-                targetEffects = BuildSequentialLineHitExpectedEffects(
-                    effectDefinitions,
-                    directionalTargetIndex,
-                    scoreInput.preview?.hit_preview
-                );
-            }
-            else if (lineThroughAttack != null)
-            {
-                targetEffects = BuildLineThroughAttackExpectedEffects(
-                        effectDefinitions,
-                        lineThroughAttack,
-                        GetContextSkillLevel(context, skillDefinition.SkillId),
-                        directionalTargetIndex,
-                        plannedTargets.Count,
-                        scoreInput.preview?.hit_preview
-                    );
-            }
-            else if (directionalPiercing == null)
-            {
-                targetEffects = CollectAiEffectsForTarget(
-                        effectDefinitions,
-                        effectTargetPlan,
-                        targetUnit.unit_id
-                    );
-            }
-            else
-            {
-                targetEffects = BattleDirectionalPiercingRules.BuildDirectionalPiercingEffects(
-                        effectDefinitions,
-                        directionalBaseDamagePercent / 100.0
-                            * BattleDirectionalPiercingRules.GetExpectedDecayMultiplier(
-                                directionalPiercing,
-                                directionalTargetIndex,
-                                scoreInput.estimated_hit_rate_percent
-                            )
-                    );
-            }
-            if (targetEffects.Count == 0)
+            BattleUnitState targetUnit = GetUnit(state, targetOutcome.TargetUnitId);
+            if (targetUnit == null)
             {
                 continue;
             }
-            if (repeatAttackEffect != null)
-            {
-                targetEffects = BattleRepeatAttackEffectRules.BuildPreviewEffects(
-                    targetEffects,
-                    repeatAttackEffect,
-                    repeatAttackStageCount
-                );
-            }
-            PopulateTargetEffectMetrics(
+            ApplyTargetExpectedOutcome(
                 scoreInput,
                 context,
+                actor,
                 targetUnit,
-                targetEffects,
-                skillDefinition: skillDefinition,
-                sourceUnitOverride: actor,
-                defenseProjection: GetEquipmentDefenseUnitProjection(
-                    defenseProjection,
-                    targetUnit.unit_id
-                )
+                targetOutcome,
+                isChainTarget: false
             );
-            directionalTargetIndex++;
         }
-        PopulateEquipmentDefenseRedirectMetrics(
+        ApplyRedirectedExpectedOutcomes(
             scoreInput,
             context,
             actor,
-            defenseProjection,
-            plannedTargets
+            expectedOutcome.RedirectedOutcomes
         );
         PopulatePositionSwapMetrics(
             scoreInput,
@@ -1432,12 +1339,14 @@ public sealed partial class BattleAiScoreService : IDisposable
             (scoreInput.estimated_ally_healing - scoreInput.estimated_enemy_healing)
             * _scoreProfile.HealWeight;
         int damagePayoff = scoreInput.hit_payoff_score - healingPayoff;
-        int hitPayoffProbabilityBasisPoints = ResolveHitPayoffProbabilityBasisPoints(
-            scoreInput.preview?.hit_preview,
-            scoreInput.estimated_hit_rate_percent
-        );
-        if (lineThroughAttack != null || sequentialLineHit != null)
-            hitPayoffProbabilityBasisPoints = 10000;
+        int hitPayoffProbabilityBasisPoints = expectedOutcome.UsesExactStageExpectedPayoff
+            ? 10000
+            : scoreInput.preview?.hit_preview != null
+                ? ResolveHitPayoffProbabilityBasisPoints(
+                    scoreInput.preview.hit_preview,
+                    scoreInput.estimated_hit_rate_percent
+                )
+                : expectedOutcome.HitPayoffProbabilityBasisPoints;
         scoreInput.hit_payoff_score = RoundToInt(
             (double)damagePayoff * hitPayoffProbabilityBasisPoints / 10000.0
         ) + healingPayoff;
@@ -1446,28 +1355,6 @@ public sealed partial class BattleAiScoreService : IDisposable
                 * hitPayoffProbabilityBasisPoints
                 / 10000.0
         );
-    }
-
-    private static bool IsEquipmentRangedSupplementOnlyTarget(
-        BattleCommand command,
-        StringName targetUnitId
-    )
-    {
-        if (
-            command == null
-            || command.equipment_ranged_augment_mode
-                != BattleEquipmentRangedAugmentMode.Scatter
-            || targetUnitId == ""
-            || !ContainsUnitId(
-                command.EquipmentRangedAugmentTargetUnitIdsTyped,
-                targetUnitId
-            )
-            || command.target_unit_id == targetUnitId
-        )
-        {
-            return false;
-        }
-        return !ContainsUnitId(command.TargetUnitIdsTyped, targetUnitId);
     }
 
     private static bool ContainsUnitId(
@@ -1483,46 +1370,13 @@ public sealed partial class BattleAiScoreService : IDisposable
         return false;
     }
 
-    private static CombatEffectDefinition FindRepeatAttackEffect(
-        IEnumerable<CombatEffectDefinition> effectDefinitions
-    )
-    {
-        foreach (
-            CombatEffectDefinition effectDefinition in
-                effectDefinitions ?? Array.Empty<CombatEffectDefinition>()
-        )
-        {
-            if (
-                effectDefinition?.EffectKind
-                is BattleEffectKind.RepeatAttackUntilFail
-                    or BattleEffectKind.FixedRepeatAttack
-            )
-            {
-                return effectDefinition;
-            }
-        }
-        return null;
-    }
-
     private static int ResolveHitPayoffProbabilityBasisPoints(
         AttackPreviewData hitPreview,
         int fallbackHitRatePercent
-    )
-    {
-        if (
-            hitPreview?.RepeatAttackPotentialDamageBasisPoints > 0
-            && hitPreview.RepeatAttackExpectedDamageBasisPoints >= 0
-        )
-        {
-            return (int)Math.Clamp(
-                (long)hitPreview.RepeatAttackExpectedDamageBasisPoints * 10000L
-                    / hitPreview.RepeatAttackPotentialDamageBasisPoints,
-                0L,
-                10000L
-            );
-        }
-        return Mathf.Clamp(fallbackHitRatePercent, 0, 100) * 100;
-    }
+    ) => BattleSkillExpectedOutcomeCalculator.ResolveHitPayoffProbabilityBasisPoints(
+        hitPreview,
+        fallbackHitRatePercent
+    );
 
     private void PopulateSpecialProfileMetrics(BattleAiScoreInput scoreInput, IBattleAiScoreContext context)
     {

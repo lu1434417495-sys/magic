@@ -256,7 +256,25 @@ internal sealed class CharacterTraitService
             if (entry == null || entry.IsEmpty())
                 continue;
 
-            AppendEquipmentFixedTraits(raw, entry);
+            ItemDefinition itemDefinition = _gateway.GetItemDefForTraitAggregation(entry.item_id);
+            if (
+                !EquipmentRules.IsActiveEquipmentEntry(
+                    entrySlotId,
+                    equipment,
+                    entry,
+                    itemDefinition
+                )
+            )
+            {
+                continue;
+            }
+
+            AppendDefinitionTraits(
+                raw,
+                itemDefinition.GetTraitIdsTyped(),
+                TraitSourceKind.EquipmentFixed,
+                entry.instance_id
+            );
             EquipmentInstanceState instance = entry.GetEquipmentInstance();
             if (instance?.trait_instances == null)
                 continue;
@@ -307,23 +325,6 @@ internal sealed class CharacterTraitService
                 }
             );
         }
-    }
-
-    private void AppendEquipmentFixedTraits(
-        List<EffectiveTraitInstance> raw,
-        EquipmentEntryState entry
-    )
-    {
-        ItemDefinition itemDefinition = _gateway.GetItemDefForTraitAggregation(entry.item_id);
-        if (itemDefinition == null)
-            return;
-
-        AppendDefinitionTraits(
-            raw,
-            itemDefinition.GetTraitIdsTyped(),
-            TraitSourceKind.EquipmentFixed,
-            entry.instance_id
-        );
     }
 
     private void AppendDefinitionTraits(

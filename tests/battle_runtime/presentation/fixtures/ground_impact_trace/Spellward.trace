@@ -15,11 +15,11 @@ caption 60 OrganicBurstResultpreview_target_3 "生效" Details="法术结界 · 
 stage 70 Recovery
 stage 178 None
 end 178 finished=True
-hash tokens dfbd134c 55003b8c 680d4817 335e705d 8f885dd0 8f885dd0
+hash tokens 5946e249 d6507202 8288611e 50a2c880 d3be457e d3be457e
 hash effects c80def02 eaa709e4 2ce7838c bd1c8d83 4bc88e3a a63dc15b
-hash captions 4fd0bfc1 4fd0bfc1 502f7fef d7bebca6 50b6918b 5b64acfe
+hash captions 4fd0bfc1 4fd0bfc1 c72638b2 e75083b4 d069d450 3a9158a7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
-final 68e1cb13
+final c80cc353
 case save
 player BattleOrganicBurstPresentationPlayer ContactTime=0.4760 DurationSeconds=1.4760
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 60 OrganicBurstResultpreview_target_3 "生效" Details="法术结界 · 
 stage 70 Recovery
 stage 178 None
 end 178 finished=True
-hash tokens dfbd134c 55003b8c 680d4817 335e705d 8f885dd0 8f885dd0
+hash tokens 5946e249 d6507202 8288611e 50a2c880 d3be457e d3be457e
 hash effects c80def02 eaa709e4 2ce7838c bd1c8d83 4bc88e3a a63dc15b
-hash captions 4fd0bfc1 4fd0bfc1 502f7fef d7bebca6 50b6918b 5b64acfe
+hash captions 4fd0bfc1 4fd0bfc1 c72638b2 e75083b4 d069d450 3a9158a7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
-final 68e1cb13
+final c80cc353
 case shield
 player BattleOrganicBurstPresentationPlayer ContactTime=0.4760 DurationSeconds=1.4760
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 60 OrganicBurstResultpreview_target_3 "生效" Details="法术结界 · 
 stage 70 Recovery
 stage 178 None
 end 178 finished=True
-hash tokens dfbd134c 55003b8c 680d4817 335e705d 8f885dd0 8f885dd0
+hash tokens 5946e249 d6507202 8288611e 50a2c880 d3be457e d3be457e
 hash effects c80def02 eaa709e4 2ce7838c bd1c8d83 4bc88e3a a63dc15b
-hash captions 4fd0bfc1 4fd0bfc1 502f7fef d7bebca6 50b6918b 5b64acfe
+hash captions 4fd0bfc1 4fd0bfc1 c72638b2 e75083b4 d069d450 3a9158a7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
-final 68e1cb13
+final c80cc353
 case kill
 player BattleOrganicBurstPresentationPlayer ContactTime=0.4760 DurationSeconds=1.4760
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 60 OrganicBurstResultpreview_target_3 "生效" Details="法术结界 · 
 stage 70 Recovery
 stage 178 None
 end 178 finished=True
-hash tokens dfbd134c 55003b8c 680d4817 335e705d 8f885dd0 8f885dd0
+hash tokens 5946e249 d6507202 8288611e 50a2c880 d3be457e d3be457e
 hash effects c80def02 eaa709e4 2ce7838c bd1c8d83 4bc88e3a a63dc15b
-hash captions 4fd0bfc1 4fd0bfc1 502f7fef d7bebca6 50b6918b 5b64acfe
+hash captions 4fd0bfc1 4fd0bfc1 c72638b2 e75083b4 d069d450 3a9158a7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
-final 68e1cb13
+final c80cc353
 case blocked
 player BattleOrganicBurstPresentationPlayer ContactTime=0.4760 DurationSeconds=1.4760
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 60 OrganicBurstBarrierpreview_barrier "阻断"
 stage 70 Recovery
 stage 178 None
 end 178 finished=True
-hash tokens dfbd134c 55003b8c bdf2a74b bc425925 8f885dd0 8f885dd0
+hash tokens 5946e249 d6507202 6818d038 abd8bfc8 d3be457e d3be457e
 hash effects f993becd bf4eee06 33dc563d 035037a2 6b9b5219 f2bb4cb2
-hash captions 4fd0bfc1 4fd0bfc1 04bca9d0 e87c685e 3c51d32e bbbcdb93
+hash captions 4fd0bfc1 4fd0bfc1 3f6f8012 41959df1 6f29158f 24e3896c
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
-final 68e1cb13
+final c80cc353
 case fizzle
 player BattleOrganicBurstPresentationPlayer ContactTime=0.4760 DurationSeconds=0.5400
 stage 0 Anticipation
@@ -110,11 +110,11 @@ stage 36 Strike
 stage 58 Impact
 stage 65 None
 end 65 finished=True
-hash tokens dfbd134c 55003b8c bea59df7
+hash tokens 5946e249 d6507202 00027b79
 hash effects 33a636f9 cc5810c4 91eebc0d
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 69bf386d
-final 68e1cb13
+final c80cc353
 case north_height
 player BattleOrganicBurstPresentationPlayer ContactTime=0.4760 DurationSeconds=1.4760
 stage 0 Anticipation
@@ -129,11 +129,11 @@ caption 60 OrganicBurstResultpreview_target_1 "生效" Details="法术结界 · 
 stage 70 Recovery
 stage 178 None
 end 178 finished=True
-hash tokens b041309f 6b5fcd2c 1986349c 3cb3935a 89197ba7 89197ba7
+hash tokens f80bb36e b9fa4abf 0e889b29 d0534a40 cb3effcd cb3effcd
 hash effects ff41f79a 20ddb312 2baf7450 9565223f 5f2ca2a0 63148005
-hash captions 4fd0bfc1 4fd0bfc1 efa60a2c 35b14b33 38c69c7f a2528d02
+hash captions 4fd0bfc1 4fd0bfc1 78800bdc c5af9f87 9504cb7c 7348cec2
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
-final 77b92069
+final 4be996c6
 case artless_caster
 player BattleOrganicBurstPresentationPlayer ContactTime=0.4760 DurationSeconds=1.4760
 stage 0 Anticipation
@@ -150,8 +150,8 @@ caption 60 OrganicBurstResultpreview_target_3 "生效" Details="法术结界 · 
 stage 70 Recovery
 stage 178 None
 end 178 finished=True
-hash tokens 2e073f94 795e9dad 8ac3c1ab 93845d01 9fb46199 6b937b4f
+hash tokens 9d6857cc 5eb63d7a 6fc54148 f64a4fea fe667a9e 689773b5
 hash effects 16bb6f4f 6b0d2d4f 441f2d5d 018ce22d 228e8c01 e2384d31
-hash captions 4fd0bfc1 4fd0bfc1 502f7fef d7bebca6 50b6918b 5b64acfe
+hash captions 4fd0bfc1 4fd0bfc1 c72638b2 e75083b4 d069d450 3a9158a7
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
-final af336c3b
+final 5b813b1c

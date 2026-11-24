@@ -1,10 +1,16 @@
 using System;
 
 internal sealed class BattleWeaponAttackOutcomeCommitter
-    : BattleRuntimeModuleBorrower
 {
+    private WeakReference<IBattleWeaponAttackOutcomeCommitRuntimePort> _runtimeRef;
     private readonly BattleEquipmentDurabilityResultProjector
         _durabilityResultProjector;
+
+    private IBattleWeaponAttackOutcomeCommitRuntimePort _runtime =>
+        _runtimeRef != null
+        && _runtimeRef.TryGetTarget(out IBattleWeaponAttackOutcomeCommitRuntimePort runtime)
+            ? runtime
+            : null;
 
     internal BattleWeaponAttackOutcomeCommitter(
         BattleEquipmentDurabilityResultProjector durabilityResultProjector
@@ -12,6 +18,20 @@ internal sealed class BattleWeaponAttackOutcomeCommitter
     {
         _durabilityResultProjector = durabilityResultProjector
             ?? throw new ArgumentNullException(nameof(durabilityResultProjector));
+    }
+
+    internal void Setup(IBattleWeaponAttackOutcomeCommitRuntimePort runtime)
+    {
+        _runtimeRef = runtime != null
+            ? new WeakReference<IBattleWeaponAttackOutcomeCommitRuntimePort>(runtime)
+            : null;
+        _durabilityResultProjector.Setup(runtime);
+    }
+
+    internal void DisposeRuntime()
+    {
+        _durabilityResultProjector.DisposeRuntime();
+        _runtimeRef = null;
     }
 
     internal void CommitResolverSurface(
@@ -23,11 +43,11 @@ internal sealed class BattleWeaponAttackOutcomeCommitter
             request.TargetUnit,
             request.Resolution.StatusEffectIds
         );
-        _runtime._append_changed_unit_id(
+        _runtime.AppendChangedUnitId(
             request.Batch,
             request.TargetUnit.unit_id
         );
-        _runtime._append_changed_unit_coords(
+        _runtime.AppendChangedUnitCoords(
             request.Batch,
             request.TargetUnit
         );
@@ -68,7 +88,7 @@ internal sealed class BattleWeaponAttackOutcomeCommitter
     )
     {
         RequireStandardOrCounter(request);
-        _runtime._report_formatter.AppendDamageResultLogLines(
+        _runtime.AppendDamageResultLogLines(
             request.Batch,
             request.SubjectLabel,
             request.TargetDisplayLabel,
@@ -110,6 +130,9 @@ internal sealed class BattleWeaponAttackOutcomeCommitter
 
         if (!request.TargetUnit.IsAlive())
         {
+            if (request.Kind == BattleWeaponAttackOutcomeKind.StandardWeaponSkillAttack
+                && request.KillProvenance.IsAttack && request.KillProvenance.IncludesWeaponDamage)
+                _runtime.RecordMovementFollowupDirectKill(request.SourceUnit, request.TargetUnit);
             _runtime.HandleUnitDefeatedByRuntimeEffect(
                 request.TargetUnit,
                 request.SourceUnit,
@@ -128,14 +151,14 @@ internal sealed class BattleWeaponAttackOutcomeCommitter
         int damage = request.Resolution.Damage;
         int healing = request.Resolution.Healing;
         bool causedDefeat = !request.TargetUnit.IsAlive();
-        _runtime._record_effect_metrics(
+        _runtime.RecordEffectMetrics(
             request.SourceUnit,
             request.TargetUnit,
             damage,
             healing,
             causedDefeat ? 1 : 0
         );
-        _runtime._battle_rating_system.RecordContributionFromUnits(
+        _runtime.RecordContributionFromUnits(
             request.SourceUnit,
             request.TargetUnit,
             damage,
@@ -184,8 +207,26 @@ internal sealed class BattleWeaponAttackOutcomeCommitter
 }
 
 internal sealed class BattleEquipmentDurabilityResultProjector
-    : BattleRuntimeModuleBorrower
 {
+    private WeakReference<IBattleWeaponAttackOutcomeCommitRuntimePort> _runtimeRef;
+
+    private IBattleWeaponAttackOutcomeCommitRuntimePort _runtime =>
+        _runtimeRef != null
+        && _runtimeRef.TryGetTarget(out IBattleWeaponAttackOutcomeCommitRuntimePort runtime)
+            ? runtime
+            : null;
+
+    internal void Setup(IBattleWeaponAttackOutcomeCommitRuntimePort runtime)
+    {
+        _runtimeRef = runtime != null
+            ? new WeakReference<IBattleWeaponAttackOutcomeCommitRuntimePort>(runtime)
+            : null;
+    }
+
+    internal void DisposeRuntime()
+    {
+        _runtimeRef = null;
+    }
     internal void Commit(
         BattleUnitState targetUnit,
         AttackEffectResolutionResult result,
@@ -242,7 +283,7 @@ internal sealed class BattleEquipmentDurabilityResultProjector
         }
         if (!destroyedAny)
             return;
-        _runtime._append_changed_unit_id(batch, targetUnit.unit_id);
-        _runtime._append_changed_unit_coords(batch, targetUnit);
+        _runtime.AppendChangedUnitId(batch, targetUnit.unit_id);
+        _runtime.AppendChangedUnitCoords(batch, targetUnit);
     }
 }

@@ -2,8 +2,17 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>Gameplay identity, command target and lifetime of an admitted summon.</summary>
-public sealed class BattleSummonState
+public sealed class BattleSummonState : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "summon_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.SummonState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset() { }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => Clone();
+
     public bool IsSummoned { get; set; }
     public bool IsTemporary { get; set; }
     public StringName SourceUnitId { get; set; } = "";

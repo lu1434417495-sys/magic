@@ -23,8 +23,6 @@ internal sealed class BattleEquipmentAbilityAfterHitContext
     public StringName SkillId { get; init; } = "";
     public BattleDamageOriginKind DamageOriginKind { get; init; } =
         BattleDamageOriginKind.Unknown;
-    // on_unit_enter_radius 触发时暴露的进入者；其余触发保持默认空值。
-    public StringName EnteredUnitId { get; init; } = "";
 }
 
 internal sealed class BattleEquipmentAbilityAttackCheckContext
@@ -179,6 +177,7 @@ internal sealed class BattleEquipmentAbilityBonusDamageDiceResult
     public int ReplacementPriority { get; init; }
     public bool OncePerCommandTarget { get; init; }
     public BattleAmbushCandidate AmbushCandidate { get; init; }
+    public BattleMovementAttackCandidate MovementAttackCandidate { get; init; }
     public bool RequiresChargeOpportunity { get; init; }
     public int DiceCount { get; init; }
     public int DiceSides { get; init; }

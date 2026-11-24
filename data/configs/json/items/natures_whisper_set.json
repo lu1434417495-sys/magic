@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "natures_whisper_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_natures_whisper_head",
+      "display_name": "自然之语叶冠",
+      "description": "护甲AC+1；自然检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "light_armor",
+        "natures_whisper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.natures_whisper.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_natures_whisper_head"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_natures_whisper_body",
+      "display_name": "自然之语树皮甲",
+      "description": "护甲AC+3、生命上限+30；自然检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 24000,
+      "buy_price": 24000,
+      "sell_price": 12000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "light_armor",
+        "natures_whisper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.natures_whisper.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 3,
+          "source_type": "equipment",
+          "source_id": "armor_natures_whisper_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 30,
+          "source_type": "equipment",
+          "source_id": "armor_natures_whisper_body"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_natures_whisper_hands",
+      "display_name": "自然之语根须手套",
+      "description": "护甲AC+1、自然检定+3；药草萌生每日三次，1 AP使1格友方恢复12%最大生命。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "light_armor",
+        "natures_whisper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.natures_whisper.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_natures_whisper_hands"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "armor_natures_whisper_feet",
+      "display_name": "自然之语根系靴",
+      "description": "护甲AC+1、移动容量+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "light_armor",
+        "natures_whisper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.natures_whisper.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_natures_whisper_feet"
+        },
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_natures_whisper_feet"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "acc_natures_whisper_cloak",
+      "display_name": "自然之语绿叶披风",
+      "description": "自然检定+3、隐匿检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "natures_whisper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.natures_whisper.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_natures_whisper_necklace",
+      "display_name": "自然之语生命之种项链",
+      "description": "意志+1、自然检定+3。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "natures_whisper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.natures_whisper.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "willpower",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_natures_whisper_necklace"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_natures_whisper_ring_1",
+      "display_name": "自然之语花粉之戒",
+      "description": "攻击+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "natures_whisper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.natures_whisper.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_natures_whisper_ring_1"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_natures_whisper_ring_2",
+      "display_name": "自然之语根系之戒",
+      "description": "体质豁免+2。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "natures_whisper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.natures_whisper.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_natures_whisper_trinket",
+      "display_name": "自然之语精灵之瓶",
+      "description": "法力上限+30；四种精灵之力与八/十件仪式共享每日一次。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "natures_whisper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.natures_whisper.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 30,
+          "source_type": "equipment",
+          "source_id": "acc_natures_whisper_trinket"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_natures_whisper_badge",
+      "display_name": "自然之语徽章",
+      "description": "生命上限+20、自然检定+1。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "natures_whisper_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.natures_whisper.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "acc_natures_whisper_badge"
+        }
+      ]
+    }
+  ]
+}

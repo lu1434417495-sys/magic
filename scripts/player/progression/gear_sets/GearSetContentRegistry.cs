@@ -72,6 +72,7 @@ internal sealed class GearSetContentRegistry : IDisposable
             );
         }
         AppendCrossSetMembershipErrors();
+        AppendWorldUniqueItemErrors(itemDefinitions);
 
         var result = new List<string>(_loadValidationErrors.Count + _definitionValidationErrors.Count);
         result.AddRange(_loadValidationErrors);
@@ -110,7 +111,7 @@ internal sealed class GearSetContentRegistry : IDisposable
         ArgumentNullException.ThrowIfNull(bindings);
         var errors = new List<string>();
         foreach (var binding in bindings.Values.OrderBy(value => value.BindingId.ToString(), StringComparer.Ordinal))
-        foreach (var profile in binding.TemporarySkillProfiles)
+        foreach (var profile in binding.GetProfiles<EquipmentTemporarySkillProfileDefinition>())
         {
             if (profile.ModeGearSetId == "") continue;
             string path = $"bindings[{binding.BindingId}].temporary_skill_profiles[{profile.ProfileId}]";
@@ -298,6 +299,7 @@ internal sealed class GearSetContentRegistry : IDisposable
                 threshold,
                 thresholdPath,
                 mandatoryIds,
+                itemDefinitions,
                 traitDefinitions,
                 bindingDefinitions
             );
@@ -310,6 +312,100 @@ internal sealed class GearSetContentRegistry : IDisposable
             itemDefinitions,
             bindingDefinitions
         );
+        AppendWorldUniqueAcquisitionConsistencyErrors(definition, itemDefinitions);
+    }
+
+    private void AppendWorldUniqueItemErrors(
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
+    )
+    {
+        if (itemDefinitions == null)
+            return;
+        var sortedItems = new List<(StringName ItemId, ItemDefinition Definition)>(
+            itemDefinitions.Count
+        );
+        foreach ((StringName itemId, ItemDefinition itemDefinition) in itemDefinitions)
+            sortedItems.Add((itemId, itemDefinition));
+        sortedItems.Sort(
+            (left, right) =>
+                string.CompareOrdinal(left.ItemId.ToString(), right.ItemId.ToString())
+        );
+
+        foreach ((StringName itemId, ItemDefinition itemDefinition) in sortedItems)
+        {
+            if (
+                itemDefinition == null
+                || !WorldUniqueEquipmentContentRules.HasWorldUniqueEquipmentTag(itemDefinition)
+            )
+            {
+                continue;
+            }
+            if (!itemDefinition.IsEquipment() || itemDefinition.IsStackable)
+            {
+                _definitionValidationErrors.Add(
+                    $"Item {itemId} tagged {WorldUniqueEquipmentContentRules.WorldUniqueEquipmentTag} must be a non-stackable equipment item."
+                );
+            }
+        }
+    }
+
+    private void AppendWorldUniqueAcquisitionConsistencyErrors(
+        GearSetDefinition definition,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
+    )
+    {
+        bool declaresWorldUniqueAcquisitionPolicy =
+            !definition.AllowRandomAcquisition
+            || definition.MinimumMainCharacterHighestProfessionRank > 0
+            || definition.MemberAcquisitionGates.Count > 0;
+        if (!declaresWorldUniqueAcquisitionPolicy)
+            return;
+
+        string owner = $"Gear set {definition.GearSetId}";
+        bool hasWorldUniqueMember = false;
+        if (itemDefinitions != null)
+        {
+            foreach (StringName memberItemId in definition.MemberItemIds)
+            {
+                if (
+                    memberItemId != ""
+                    && itemDefinitions.TryGetValue(memberItemId, out ItemDefinition memberItem)
+                    && WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(memberItem)
+                )
+                {
+                    hasWorldUniqueMember = true;
+                    break;
+                }
+            }
+        }
+        if (!hasWorldUniqueMember)
+        {
+            _definitionValidationErrors.Add(
+                $"{owner} declares world-unique acquisition settings but has no member item tagged {WorldUniqueEquipmentContentRules.WorldUniqueEquipmentTag}."
+            );
+        }
+
+        for (int index = 0; index < definition.MemberAcquisitionGates.Count; index++)
+        {
+            GearSetMemberAcquisitionGateDefinition gate =
+                definition.MemberAcquisitionGates[index];
+            string gatePath = $"{owner}.member_acquisition_gates[{index}]";
+            if (gate == null || gate.ItemId == "")
+            {
+                _definitionValidationErrors.Add($"{gatePath}.item_id must be non-empty.");
+                continue;
+            }
+            if (
+                itemDefinitions == null
+                || !itemDefinitions.TryGetValue(gate.ItemId, out ItemDefinition gateItem)
+                || !WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(gateItem)
+            )
+            {
+                _definitionValidationErrors.Add(
+                    $"{gatePath}.item_id {gate.ItemId} must reference an item tagged {WorldUniqueEquipmentContentRules.WorldUniqueEquipmentTag}."
+                );
+            }
+        }
     }
 
     private void AppendUsageAnchorUniquenessErrors(
@@ -353,42 +449,264 @@ internal sealed class GearSetContentRegistry : IDisposable
     {
         if (definition == null || bindingDefinitions == null)
             return false;
-        StringName sourceKind = TraitContentRules.ToStringName(TraitSourceKind.GearSetThreshold);
         foreach (GearSetThresholdDefinition threshold in definition.Thresholds)
         {
             if (threshold == null)
                 continue;
             foreach (StringName traitId in threshold.GrantedTraitIds)
             {
-                if (traitId == "")
-                    continue;
-                foreach (EquipmentAbilityBindingDefinition binding in bindingDefinitions.Values)
+                if (
+                    traitId != ""
+                    && GrantsPersistentWorldPeriodAbility(traitId, bindingDefinitions)
+                )
                 {
-                    if (
-                        binding == null
-                        || binding.TraitId != traitId
-                        || !binding.AllowedSourceKinds.Contains(sourceKind)
-                    )
-                    {
-                        continue;
-                    }
-                    foreach (EquipmentGrantedActionDefinition action in binding.GrantedActions)
-                    {
-                        if (
-                            action != null
-                            && EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(
-                                action.UsagePeriodKind
-                            )
-                        )
-                        {
-                            return true;
-                        }
-                    }
+                    return true;
                 }
             }
         }
         return false;
     }
+
+    private static bool GrantsPersistentWorldPeriodAbility(
+        StringName traitId,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingDefinitions
+    )
+    {
+        if (traitId == "" || bindingDefinitions == null)
+            return false;
+        StringName sourceKind = TraitContentRules.ToStringName(TraitSourceKind.GearSetThreshold);
+        foreach (EquipmentAbilityBindingDefinition binding in bindingDefinitions.Values)
+        {
+            if (
+                binding == null
+                || binding.TraitId != traitId
+                || !binding.AllowedSourceKinds.Contains(sourceKind)
+            )
+            {
+                continue;
+            }
+            if (BindingUsesPersistentWorldPeriod(binding, bindingDefinitions))
+                return true;
+        }
+        return false;
+    }
+
+    private static bool GrantsInstanceAnchoredPerBattleAbility(
+        StringName traitId,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingDefinitions
+    )
+    {
+        if (traitId == "" || bindingDefinitions == null)
+            return false;
+        StringName sourceKind = TraitContentRules.ToStringName(TraitSourceKind.GearSetThreshold);
+        foreach (EquipmentAbilityBindingDefinition binding in bindingDefinitions.Values)
+        {
+            if (
+                binding == null
+                || binding.TraitId != traitId
+                || !binding.AllowedSourceKinds.Contains(sourceKind)
+            )
+            {
+                continue;
+            }
+            foreach (EquipmentGrantedActionDefinition action in binding.GrantedActions)
+            {
+                if (
+                    action != null
+                    && action.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle
+                    && action.UsageOwnerKind != EquipmentAbilityUsageOwnerKind.GearSetBattle
+                )
+                {
+                    return true;
+                }
+            }
+            foreach (EquipmentFatalInterceptDefinition intercept in binding.FatalIntercepts)
+            {
+                if (
+                    intercept != null
+                    && intercept.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerBattle
+                )
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static bool BindingUsesPersistentWorldPeriod(
+        EquipmentAbilityBindingDefinition binding,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingDefinitions
+    )
+    {
+        if (binding == null)
+            return false;
+        foreach (EquipmentGrantedActionDefinition action in binding.GrantedActions)
+        {
+            if (
+                action != null
+                && EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(action.UsagePeriodKind)
+            )
+            {
+                return true;
+            }
+        }
+        foreach (EquipmentFatalInterceptDefinition intercept in binding.FatalIntercepts)
+        {
+            if (
+                intercept != null
+                && EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(
+                    intercept.UsagePeriodKind
+                )
+            )
+            {
+                return true;
+            }
+        }
+        foreach (EquipmentAbilityStateSchemaDefinition schema in binding.StateSchemas)
+        {
+            if (schema == null)
+                continue;
+            if (
+                IsPersistentWorldPeriodText(schema.ResetTiming)
+                || (
+                    schema.OwnerScope == new StringName("equipment_instance")
+                    && schema.ResetTiming == new StringName("never")
+                )
+            )
+            {
+                return true;
+            }
+        }
+        foreach (EquipmentAbilityReactionDefinition reaction in binding.Reactions)
+        {
+            if (reaction == null)
+                continue;
+            if (IsPersistentWorldPeriodText(reaction.OnceScope))
+                return true;
+            if (ReactionActionsUsePersistentState(binding, reaction.Actions, bindingDefinitions))
+                return true;
+            if (reaction.OutcomeTable != null)
+            {
+                foreach (EquipmentOutcomeEntryDefinition entry in reaction.OutcomeTable.Entries)
+                {
+                    if (
+                        entry != null
+                        && ReactionActionsUsePersistentState(
+                            binding,
+                            entry.Actions,
+                            bindingDefinitions
+                        )
+                    )
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        foreach (EquipmentDefenseProfileDefinition profile in binding.GetProfiles<EquipmentDefenseProfileDefinition>())
+            if (
+                profile is EquipmentLowHpRecoveryDefenseDefinition lowHp
+                && IsPersistentWorldPeriodText(lowHp.UsagePeriodKind)
+            )
+                return true;
+        foreach (EquipmentIncomingDamageConversionDefinition profile in binding.GetProfiles<EquipmentIncomingDamageConversionDefinition>())
+            if (
+                profile != null
+                && EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(profile.UsagePeriodKind)
+            )
+                return true;
+        foreach (EquipmentPredeterminedRollProfileDefinition profile in binding.GetProfiles<EquipmentPredeterminedRollProfileDefinition>())
+            if (
+                profile != null
+                && EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(profile.UsagePeriodKind)
+            )
+                return true;
+        foreach (EquipmentRescueRelocationDefinition profile in binding.GetProfiles<EquipmentRescueRelocationDefinition>())
+            if (
+                profile != null
+                && EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(profile.UsagePeriodKind)
+            )
+                return true;
+        foreach (EquipmentRetaliationDefinition profile in binding.GetProfiles<EquipmentRetaliationDefinition>())
+            if (
+                profile != null
+                && EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(profile.UsagePeriodKind)
+            )
+                return true;
+        foreach (EquipmentTemporaryHitPointDefinition profile in binding.GetProfiles<EquipmentTemporaryHitPointDefinition>())
+            if (
+                profile != null
+                && EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(profile.UsagePeriod)
+            )
+                return true;
+        foreach (EquipmentMeleeBurstDefinition profile in binding.GetProfiles<EquipmentMeleeBurstDefinition>())
+            if (
+                profile != null
+                && EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(profile.UsagePeriod)
+            )
+                return true;
+        foreach (EquipmentSaveModifierDefinition profile in binding.GetProfiles<EquipmentSaveModifierDefinition>())
+            if (
+                profile != null
+                && EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(profile.UsagePeriod)
+            )
+                return true;
+        foreach (EquipmentSpellAbsorptionProfileDefinition profile in binding.GetProfiles<EquipmentSpellAbsorptionProfileDefinition>())
+            if (profile != null && IsPersistentWorldPeriodText(profile.UsagePeriod))
+                return true;
+        return false;
+    }
+
+    private static bool ReactionActionsUsePersistentState(
+        EquipmentAbilityBindingDefinition owningBinding,
+        IReadOnlyList<EquipmentAbilityActionDefinition> actions,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingDefinitions
+    )
+    {
+        if (actions == null)
+            return false;
+        foreach (EquipmentAbilityActionDefinition action in actions)
+        {
+            if (action?.PayloadDefinition is not ModifyAbilityStateActionPayloadDefinition modify)
+                continue;
+            EquipmentAbilityBindingDefinition targetBinding =
+                modify.BindingId != ""
+                && bindingDefinitions != null
+                && bindingDefinitions.TryGetValue(
+                    modify.BindingId,
+                    out EquipmentAbilityBindingDefinition resolved
+                )
+                    ? resolved
+                    : owningBinding;
+            if (targetBinding == null)
+                continue;
+            foreach (EquipmentAbilityStateSchemaDefinition schema in targetBinding.StateSchemas)
+            {
+                if (schema == null || schema.StateKey != modify.StateKey)
+                    continue;
+                if (
+                    IsPersistentWorldPeriodText(schema.ResetTiming)
+                    || (
+                        schema.OwnerScope == new StringName("equipment_instance")
+                        && schema.ResetTiming == new StringName("never")
+                    )
+                )
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static bool IsPersistentWorldPeriodText(StringName rawPeriod) =>
+        rawPeriod != ""
+        && EquipmentAbilityUsagePeriodKinds.TryParse(
+            rawPeriod,
+            out EquipmentAbilityUsagePeriodKind period
+        )
+        && EquipmentAbilityUsagePeriodKinds.IsPersistentWorldPeriod(period);
 
     private void AppendModifierErrors(
         GearSetThresholdDefinition threshold,
@@ -425,10 +743,14 @@ internal sealed class GearSetContentRegistry : IDisposable
         GearSetThresholdDefinition threshold,
         string thresholdPath,
         IReadOnlySet<StringName> mandatoryIds,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
         IReadOnlyDictionary<StringName, TraitDefinition> traitDefinitions,
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingDefinitions
     )
     {
+        ItemDefinition anchorItem = null;
+        if (itemDefinitions != null && definition.UsageAnchorItemId != "")
+            itemDefinitions.TryGetValue(definition.UsageAnchorItemId, out anchorItem);
         var seenTraitIds = new HashSet<StringName>();
         for (int index = 0; index < threshold.GrantedTraitIds.Count; index++)
         {
@@ -471,14 +793,36 @@ internal sealed class GearSetContentRegistry : IDisposable
             }
 
             if (
-                GrantsPerWorldDayAction(traitId, bindingDefinitions)
+                GrantsPersistentWorldPeriodAbility(traitId, bindingDefinitions)
                 && threshold.RequiredPieceCount < definition.MemberItemIds.Count
                 && !mandatoryIds.Contains(definition.UsageAnchorItemId)
             )
             {
                 _definitionValidationErrors.Add(
-                    $"{path} grants a per_world_day action before the full-set threshold; usage_anchor_item_id {definition.UsageAnchorItemId} must be mandatory."
+                    $"{path} grants a persistent world-period ability before the full-set threshold; usage_anchor_item_id {definition.UsageAnchorItemId} must be mandatory."
                 );
+            }
+
+            if (GrantsInstanceAnchoredPerBattleAbility(traitId, bindingDefinitions))
+            {
+                if (
+                    threshold.RequiredPieceCount < definition.MemberItemIds.Count
+                    && !mandatoryIds.Contains(definition.UsageAnchorItemId)
+                )
+                {
+                    _definitionValidationErrors.Add(
+                        $"{path} grants an instance-anchored per_battle ability before the full-set threshold; declare usage_owner_kind=gear_set_battle or make usage_anchor_item_id {definition.UsageAnchorItemId} mandatory."
+                    );
+                }
+                if (
+                    anchorItem != null
+                    && !WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(anchorItem)
+                )
+                {
+                    _definitionValidationErrors.Add(
+                        $"{path} grants an instance-anchored per_battle ability on non-unique anchor {definition.UsageAnchorItemId}; declare usage_owner_kind=gear_set_battle to prevent mid-battle duplicate swap resets."
+                    );
+                }
             }
         }
     }
@@ -517,33 +861,6 @@ internal sealed class GearSetContentRegistry : IDisposable
         {
             if (modifier?.AttributeId == attributeId)
                 return true;
-        }
-        return false;
-    }
-
-    private static bool GrantsPerWorldDayAction(
-        StringName traitId,
-        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingDefinitions
-    )
-    {
-        if (bindingDefinitions == null)
-            return false;
-        StringName sourceKind = TraitContentRules.ToStringName(TraitSourceKind.GearSetThreshold);
-        foreach (EquipmentAbilityBindingDefinition binding in bindingDefinitions.Values)
-        {
-            if (
-                binding == null
-                || binding.TraitId != traitId
-                || !binding.AllowedSourceKinds.Contains(sourceKind)
-            )
-            {
-                continue;
-            }
-            foreach (EquipmentGrantedActionDefinition action in binding.GrantedActions)
-            {
-                if (action?.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerWorldDay)
-                    return true;
-            }
         }
         return false;
     }

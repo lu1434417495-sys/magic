@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "golden_butterfly_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "golden_butterfly_set",
+      "display_name": "金蝶幻术师",
+      "description": "十件轻甲法系套装，3/6/9/10件累计阈值；通过阶段狩猎任务和指定怪物掉落获取。",
+      "member_item_ids": [
+        "armor_golden_butterfly_head",
+        "armor_golden_butterfly_body",
+        "armor_golden_butterfly_hands",
+        "armor_golden_butterfly_feet",
+        "acc_golden_butterfly_cloak",
+        "acc_golden_butterfly_necklace",
+        "acc_golden_butterfly_ring_1",
+        "acc_golden_butterfly_ring_2",
+        "acc_golden_butterfly_trinket",
+        "acc_golden_butterfly_badge"
+      ],
+      "usage_anchor_item_id": "acc_golden_butterfly_badge",
+      "thresholds": [
+        {
+          "threshold_id": "golden_butterfly_3",
+          "required_piece_count": 3,
+          "display_name": "幻光储备",
+          "description": "法力上限+10。",
+          "granted_trait_ids": [
+            "gear_set.golden_butterfly.3.bonus"
+          ],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "mp_max",
+              "mode": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "threshold_id": "golden_butterfly_6",
+          "required_piece_count": 6,
+          "display_name": "迷蝶幻觉",
+          "description": "2 AP，6格内一名可见敌人意志（幻术）豁免；失败混乱120 TU，成功全免。与万花牢笼共享每日1次额度。",
+          "granted_trait_ids": [
+            "gear_set.golden_butterfly.6.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_golden_butterfly_badge"
+          ]
+        },
+        {
+          "threshold_id": "golden_butterfly_9",
+          "required_piece_count": 9,
+          "display_name": "镜心自守",
+          "description": "意志豁免+2。",
+          "granted_trait_ids": [
+            "gear_set.golden_butterfly.9.bonus"
+          ]
+        },
+        {
+          "threshold_id": "golden_butterfly_10",
+          "required_piece_count": 10,
+          "display_name": "万花牢笼",
+          "description": "2 AP，6格内一名可见敌人意志（幻术）豁免；失败震慑60 TU，自然到期后恐惧60 TU，成功全免。与迷蝶幻觉共享每日1次额度。",
+          "granted_trait_ids": [
+            "gear_set.golden_butterfly.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_golden_butterfly_badge"
+          ]
+        }
+      ],
+      "allow_random_acquisition": false
+    }
+  ]
+}

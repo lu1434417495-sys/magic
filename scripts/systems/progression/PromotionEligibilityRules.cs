@@ -28,4 +28,17 @@ public static class PromotionEligibilityRules
         UnitProgress progress, bool projectedCore = false) =>
         definition != null && skill?.is_learned == true && (skill.is_core || projectedCore)
         && (progress?.HasUsedGrowthTrigger(skill.skill_id) == true || HasReachedMilestone(definition, skill, progress));
+
+    public static bool HasPreviousProfessionPromotion(UnitSkillProgress skill, UnitProgress progress,
+        StringName professionId)
+    {
+        UnitProfessionProgress profession = progress?.GetProfessionProgress(professionId);
+        if (skill?.is_core != true || skill.assigned_profession_id != professionId
+            || profession == null || !profession.core_skill_ids.Contains(skill.skill_id))
+            return false;
+        foreach (ProfessionPromotionRecord record in profession.PromotionHistoryTyped)
+            if (record.growth_trigger_skill_id == skill.skill_id)
+                return true;
+        return false;
+    }
 }

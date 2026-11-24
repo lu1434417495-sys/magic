@@ -125,7 +125,8 @@ public partial class BattleDamageResolver
             mitigationBypassDamageTags,
             mitigationBypassTiers
         );
-        AppendVoidWalkerSpatialMitigationSource(
+        _equipmentDamageHooks.OnCollectMitigationSources(
+            this,
             targetUnit,
             sourceUnit,
             damageTag,
@@ -162,7 +163,7 @@ public partial class BattleDamageResolver
         );
     }
 
-    private void AppendVoidWalkerSpatialMitigationSource(
+    private void AppendSpatialEquipmentMitigationSource(
         BattleUnitState targetUnit,
         BattleUnitState sourceUnit,
         StringName damageTag,
@@ -191,7 +192,7 @@ public partial class BattleDamageResolver
         {
             halfSources.Add(
                 BuildMitigationSource(
-                    "void_walker_force_shelter",
+                    BattleEquipmentSpatialRules.ResolveForceShelterSourceId(targetUnit, now),
                     "equipment_spatial_force_shelter",
                     0,
                     MitigationTierHalf
@@ -220,7 +221,7 @@ public partial class BattleDamageResolver
         {
             immuneSources.Add(
                 BuildMitigationSource(
-                    "void_walker_form",
+                    BattleEquipmentSpatialRules.ResolveActiveFormSourceId(targetUnit, now),
                     "equipment_spatial_form",
                     0,
                     MitigationTierImmune
@@ -240,7 +241,7 @@ public partial class BattleDamageResolver
         {
             halfSources.Add(
                 BuildMitigationSource(
-                    "void_walker_phase",
+                    BattleEquipmentSpatialRules.ResolveActivePhaseSourceId(targetUnit, now),
                     "equipment_spatial_phase",
                     0,
                     MitigationTierHalf

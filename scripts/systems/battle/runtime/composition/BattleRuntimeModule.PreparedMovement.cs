@@ -27,7 +27,7 @@ public sealed partial class BattleRuntimeModule
             foreach (var coord in _grid_service.GetUnitTargetCoords(actor, anchor)) batch.AddChangedCoord(coord);
         if (actor.IsAlive() && actor.GetAnchorCoord() != start)
             EmitContingencyPositionChanged(actor, start, actor.GetAnchorCoord(), AllocateContingencySourceEventId("position_changed"));
-        batch.AddLogLine($"{actor.display_name} 登船移动 {System.Math.Max(result.ExecutedPath.Count - 1, 0)} 格；不消耗 AP 或普通移动点。");
+        batch.AddLogLine($"{actor.display_name} 预备移动 {System.Math.Max(result.ExecutedPath.Count - 1, 0)} 格；不消耗 AP 或普通移动点。");
         BattlePreparedMovementRules.Reconcile(_state);
     }
 }

@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "wind_whisperer_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.wind_whisperer.head",
+      "display_name": "风语者风之冠",
+      "description": "装备AC+1；感知检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.wind_whisperer.body",
+      "display_name": "风语者风之袍",
+      "description": "装备AC+3；HP上限+20；轻装风袍。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.wind_whisperer.hands",
+      "display_name": "风语者风之手套",
+      "description": "装备AC+1；1 AP风刃：6格单敌2D6斩击，敏捷DC16成功减半，每世界日2次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.wind_whisperer.feet",
+      "display_name": "风语者风之靴",
+      "description": "装备AC+1；移动容量+1，同组取最高。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.wind_whisperer.cloak",
+      "display_name": "风语者斗篷",
+      "description": "对远程武器攻击AC+1，同组取最高；不影响法术。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.wind_whisperer.necklace",
+      "display_name": "风语者项链",
+      "description": "HP上限+10；MP上限+10；自然检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.wind_whisperer.ring_1",
+      "display_name": "风语者戒指·疾风",
+      "description": "MP上限+10；奥秘检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.wind_whisperer.ring_2",
+      "display_name": "风语者戒指·云纹",
+      "description": "MP上限+5；敏捷豁免+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "agility",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.wind_whisperer.trinket",
+      "display_name": "风语者风铃",
+      "description": "1 AP驱风：4格单敌力量DC16失败击退2格，每世界日1次，至多大型。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.wind_whisperer.badge",
+      "display_name": "风语者徽章",
+      "description": "生存检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.wind_whisperer.2.bonus",
+      "display_name": "听风辨向",
+      "description": "移动容量同组提升至+2；感知检定+2。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.wind_whisperer.4.bonus",
+      "display_name": "风幕护身",
+      "description": "对远程武器攻击AC同组提升至+2。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.wind_whisperer.7.bonus",
+      "display_name": "贯空风刃",
+      "description": "2 AP，4格直线敌方4D6斩击，敏捷DC16成功减半，每战1次。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.wind_whisperer.10.bonus",
+      "display_name": "顺风领域",
+      "description": "2 AP，每战1次：施放时2格内可见友方含自己获得120 TU顺风，移动容量+1、借机免疫；不补当前移动点，来源失效撤销。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

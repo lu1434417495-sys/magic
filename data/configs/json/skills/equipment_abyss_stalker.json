@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_abyss_stalker",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_abyss_stalker_pulse",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "寒触束缚",
+      "description": "1 AP每战1次，2格单敌2D8寒冰；力量豁免成功半伤，失败束缚60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "abyss_stalker_set",
+        "damage",
+        "magic",
+        "freeze"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP每战1次，2格单敌2D8寒冰；力量豁免成功半伤，失败束缚60 TU。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_abyss_stalker_pulse",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 2,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "abyss_stalker_set",
+          "damage",
+          "freeze"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "freeze",
+            "damage_tags": [
+              "freeze"
+            ],
+            "dice_count": 2,
+            "dice_sides": 8,
+            "duration_tu": 60,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "strength",
+            "save_dc_bonus": 0,
+            "save_ability": "strength",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "save_failure_status_id": "restrained"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_abyss_stalker_cataclysm",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "深渊压迫",
+      "description": "2 AP每日1次，3格单敌3D8寒冰；力量豁免成功半伤，失败束缚60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "abyss_stalker_set",
+        "damage",
+        "magic",
+        "freeze"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP每日1次，3格单敌3D8寒冰；力量豁免成功半伤，失败束缚60 TU。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_abyss_stalker_cataclysm",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 3,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "abyss_stalker_set",
+          "damage",
+          "freeze"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "freeze",
+            "damage_tags": [
+              "freeze"
+            ],
+            "dice_count": 3,
+            "dice_sides": 8,
+            "duration_tu": 60,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "strength",
+            "save_dc_bonus": 0,
+            "save_ability": "strength",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "save_failure_status_id": "restrained"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

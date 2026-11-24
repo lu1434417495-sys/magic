@@ -9,8 +9,8 @@ using Godot;
 /// 依赖既不可声明也无法隔离单测。本接口把那 19 个穿透点收敛成一份显式契约：
 /// 只暴露**行为**，不暴露服务对象，因此 driver 不再知道哪个服务负责哪件事。
 ///
-/// 实现方为 <see cref="BattleTimelineBridgeService"/>（一个 BattleRuntimeModuleBorrower），
-/// 与 <see cref="IBattleContingencyRuntimePort"/> / <see cref="BattleContingencyBridgeService"/>
+/// 实现方为 <c>BattleTimelineBridgeService</c>（一个 BattleRuntimeModuleBorrower），
+/// 与 <see cref="IBattleContingencyRuntimePort"/> / <c>BattleContingencyBridgeService</c>
 /// 是同一套模式。
 internal interface IBattleTimelineRuntimePort
 {
@@ -23,6 +23,7 @@ internal interface IBattleTimelineRuntimePort
 
     bool HasEquipmentDamageAuras() => false;
     void ProcessTimedEquipmentEffects(BattleEventBatch batch) { }
+    void ExpireEquipmentDefenseEffects(BattleEventBatch batch) { }
     void OnEquipmentActivationStarted(BattleUnitState unit) { }
     void OnEquipmentActivationAccepted(BattleUnitState unit) { }
     void OnEquipmentActivationEnded(BattleUnitState unit) { }

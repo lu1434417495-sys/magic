@@ -8,7 +8,7 @@
       "profession_id": "archer",
       "display_name": "弓箭手",
       "description": "围绕中远距离点杀、牵制和区域火力展开的远程职业。",
-      "max_rank": 5,
+      "max_rank": 20,
       "hit_die_sides": 8,
       "bab_progression": "full",
       "is_initial_profession": true,
@@ -96,6 +96,322 @@
           "required_profession_ranks": [],
           "required_attribute_rules": [],
           "required_reputation_rules": []
+        },
+        {
+          "target_rank": 6,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 6,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 7,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 7,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 8,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 8,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 9,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 9,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 10,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 10,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 11,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 11,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 12,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 12,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 13,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 13,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 14,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 14,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 15,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 15,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 16,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 16,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 17,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 17,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 18,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 18,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 19,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 19,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 20,
+          "required_tag_rules": [
+            {
+              "tag": "archer",
+              "count": 20,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "archer",
+              "count": 8,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
         }
       ],
       "granted_skills": [
@@ -114,7 +430,7 @@
       "profession_id": "berserker",
       "display_name": "狂战士",
       "description": "围绕高压近战和范围破阵构建输出节奏的暴烈职业。",
-      "max_rank": 5,
+      "max_rank": 20,
       "hit_die_sides": 12,
       "bab_progression": "full",
       "is_initial_profession": true,
@@ -202,6 +518,322 @@
           "required_profession_ranks": [],
           "required_attribute_rules": [],
           "required_reputation_rules": []
+        },
+        {
+          "target_rank": 6,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 6,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 7,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 7,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 8,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 8,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 9,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 9,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 10,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 10,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 11,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 11,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 12,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 12,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 13,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 13,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 14,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 14,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 15,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 15,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 16,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 16,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 17,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 17,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 18,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 18,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 19,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 19,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 20,
+          "required_tag_rules": [
+            {
+              "tag": "berserker",
+              "count": 20,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "berserker",
+              "count": 8,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
         }
       ],
       "granted_skills": [],
@@ -214,7 +846,7 @@
       "profession_id": "mage",
       "display_name": "法师",
       "description": "以范围法术、元素压制和远距离点杀为核心的施法职业。",
-      "max_rank": 5,
+      "max_rank": 20,
       "hit_die_sides": 6,
       "bab_progression": "half",
       "is_initial_profession": true,
@@ -302,6 +934,322 @@
           "required_profession_ranks": [],
           "required_attribute_rules": [],
           "required_reputation_rules": []
+        },
+        {
+          "target_rank": 6,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 6,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 7,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 7,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 8,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 8,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 9,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 9,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 10,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 10,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 11,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 11,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 12,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 12,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 13,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 13,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 14,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 14,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 15,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 15,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 16,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 16,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 17,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 17,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 18,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 18,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 19,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 19,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 20,
+          "required_tag_rules": [
+            {
+              "tag": "mage",
+              "count": 20,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "mage",
+              "count": 8,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
         }
       ],
       "granted_skills": [],
@@ -314,7 +1262,7 @@
       "profession_id": "paladin",
       "display_name": "圣武士",
       "description": "兼顾前线惩击、祝福与小范围保护能力的重装圣职职业。",
-      "max_rank": 5,
+      "max_rank": 20,
       "hit_die_sides": 10,
       "bab_progression": "full",
       "is_initial_profession": true,
@@ -395,6 +1343,322 @@
               "tag": "paladin",
               "count": 3,
               "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 6,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 6,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 7,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 7,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 8,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 8,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 9,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 9,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 10,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 10,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 11,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 11,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 12,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 12,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 13,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 13,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 14,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 14,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 15,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 15,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 16,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 16,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 17,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 17,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 18,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 18,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 19,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 19,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 20,
+          "required_tag_rules": [
+            {
+              "tag": "paladin",
+              "count": 20,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "paladin",
+              "count": 8,
+              "skill_state": "core_max",
               "origin_filter": "unmerged_only",
               "selection_role": "assigned_core"
             }
@@ -414,7 +1678,7 @@
       "profession_id": "priest",
       "display_name": "牧师",
       "description": "以祷言、治疗和区域祝福维系队伍阵线的神职职业。",
-      "max_rank": 5,
+      "max_rank": 20,
       "hit_die_sides": 8,
       "bab_progression": "three_quarter",
       "is_initial_profession": true,
@@ -495,6 +1759,322 @@
               "tag": "priest",
               "count": 3,
               "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 6,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 6,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 7,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 7,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 8,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 8,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 9,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 9,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 10,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 10,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 11,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 11,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 12,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 12,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 13,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 13,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 14,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 14,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 15,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 15,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 16,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 16,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 17,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 17,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 18,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 18,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 19,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 19,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 20,
+          "required_tag_rules": [
+            {
+              "tag": "priest",
+              "count": 20,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "priest",
+              "count": 8,
+              "skill_state": "core_max",
               "origin_filter": "unmerged_only",
               "selection_role": "assigned_core"
             }
@@ -514,7 +2094,7 @@
       "profession_id": "rogue",
       "display_name": "盗贼",
       "description": "依赖机动、先手和压制手段撕开战局缝隙的轻装职业。",
-      "max_rank": 5,
+      "max_rank": 20,
       "hit_die_sides": 8,
       "bab_progression": "three_quarter",
       "is_initial_profession": true,
@@ -602,6 +2182,322 @@
           "required_profession_ranks": [],
           "required_attribute_rules": [],
           "required_reputation_rules": []
+        },
+        {
+          "target_rank": 6,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 6,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 7,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 7,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 8,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 8,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 9,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 9,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 10,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 10,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 11,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 11,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 12,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 12,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 13,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 13,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 14,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 14,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 15,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 15,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 16,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 16,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 17,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 17,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 18,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 18,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 19,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 19,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 20,
+          "required_tag_rules": [
+            {
+              "tag": "rogue",
+              "count": 20,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            },
+            {
+              "tag": "rogue",
+              "count": 8,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
         }
       ],
       "granted_skills": [],
@@ -614,7 +2510,7 @@
       "profession_id": "warrior",
       "display_name": "战士",
       "description": "门槛不高的通用近战职业。战士等级只提供基础体能与战斗素养，具体风格由玩家后续学习和融合出的技能体系决定。",
-      "max_rank": 5,
+      "max_rank": 20,
       "hit_die_sides": 10,
       "bab_progression": "full",
       "is_initial_profession": true,
@@ -627,14 +2523,16 @@
             "count": 3,
             "skill_state": "learned",
             "origin_filter": "unmerged_only",
-            "selection_role": "qualifier"
+            "selection_role": "qualifier",
+            "learn_source_filter": "book"
           },
           {
             "tag": "melee",
             "count": 1,
             "skill_state": "core_qualified",
             "origin_filter": "unmerged_only",
-            "selection_role": "assigned_core"
+            "selection_role": "assigned_core",
+            "learn_source_filter": "book"
           }
         ],
         "required_profession_ranks": [],
@@ -651,7 +2549,8 @@
               "count": 2,
               "skill_state": "core_qualified",
               "origin_filter": "unmerged_only",
-              "selection_role": "assigned_core"
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
             }
           ],
           "required_profession_ranks": [],
@@ -666,7 +2565,8 @@
               "count": 3,
               "skill_state": "core_qualified",
               "origin_filter": "unmerged_only",
-              "selection_role": "assigned_core"
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
             }
           ],
           "required_profession_ranks": [],
@@ -681,7 +2581,8 @@
               "count": 4,
               "skill_state": "core_qualified",
               "origin_filter": "unmerged_only",
-              "selection_role": "assigned_core"
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
             }
           ],
           "required_profession_ranks": [],
@@ -696,7 +2597,378 @@
               "count": 5,
               "skill_state": "core_qualified",
               "origin_filter": "unmerged_only",
-              "selection_role": "assigned_core"
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 6,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 6,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 7,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 7,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 8,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 8,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 9,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 9,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 10,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 10,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 11,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 11,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 2,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 12,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 12,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 13,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 13,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 14,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 14,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 15,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 15,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 4,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 16,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 16,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 17,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 17,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 18,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 18,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 19,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 19,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 6,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
+            }
+          ],
+          "required_profession_ranks": [],
+          "required_attribute_rules": [],
+          "required_reputation_rules": []
+        },
+        {
+          "target_rank": 20,
+          "required_tag_rules": [
+            {
+              "tag": "melee",
+              "count": 20,
+              "skill_state": "core_qualified",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book"
+            },
+            {
+              "tag": "melee",
+              "count": 8,
+              "skill_state": "core_max",
+              "origin_filter": "unmerged_only",
+              "selection_role": "assigned_core",
+              "learn_source_filter": "book",
+              "require_previous_profession_promotion": true,
+              "min_skill_level": 5
             }
           ],
           "required_profession_ranks": [],
@@ -704,17 +2976,160 @@
           "required_reputation_rules": []
         }
       ],
-      "granted_skills": [
-        {
-          "skill_id": "warrior_toughness",
-          "unlock_rank": 1,
-          "skill_type": "passive"
-        }
-      ],
+      "granted_skills": [],
       "attribute_modifiers": [],
       "active_conditions": [],
       "reactivation_mode": "auto",
-      "dependency_visibility_mode": "count_when_hidden"
+      "dependency_visibility_mode": "count_when_hidden",
+      "rank_features": [
+        {
+          "feature_id": "warrior_vitality",
+          "display_name": "强健",
+          "description": "按当前有效职业阶数累计固定生命和体力上限，不恢复当前资源。",
+          "attribute_growth": [
+            {
+              "from_rank": 1,
+              "to_rank": 4,
+              "hp_per_rank": 2,
+              "stamina_per_rank": 1
+            },
+            {
+              "from_rank": 5,
+              "to_rank": 8,
+              "hp_per_rank": 4,
+              "stamina_per_rank": 2
+            },
+            {
+              "from_rank": 9,
+              "to_rank": 12,
+              "hp_per_rank": 6,
+              "stamina_per_rank": 3
+            },
+            {
+              "from_rank": 13,
+              "to_rank": 16,
+              "hp_per_rank": 8,
+              "stamina_per_rank": 4
+            },
+            {
+              "from_rank": 17,
+              "to_rank": 20,
+              "hp_per_rank": 12,
+              "stamina_per_rank": 6
+            }
+          ]
+        },
+        {
+          "feature_id": "warrior_tempered_body",
+          "display_name": "百战筋骨",
+          "description": "共享职业防御间隔；普通减伤后、护盾前削减剩余物理伤害，最多削半。",
+          "physical_reduction": [
+            {
+              "min_rank": 1,
+              "amount": 1,
+              "interval_tu": 80
+            },
+            {
+              "min_rank": 8,
+              "amount": 2,
+              "interval_tu": 80
+            },
+            {
+              "min_rank": 16,
+              "amount": 3,
+              "interval_tu": 80
+            }
+          ]
+        },
+        {
+          "feature_id": "warrior_martial_economy",
+          "display_name": "武技节用",
+          "description": "当前归属本职业的核心近战主动武技起手体力折扣，追加费用照常支付。",
+          "stamina_discount": [
+            {
+              "min_rank": 4,
+              "percent": 5,
+              "required_skill_tag": "melee"
+            },
+            {
+              "min_rank": 8,
+              "percent": 10,
+              "required_skill_tag": "melee"
+            },
+            {
+              "min_rank": 12,
+              "percent": 15,
+              "required_skill_tag": "melee"
+            },
+            {
+              "min_rank": 16,
+              "percent": 20,
+              "required_skill_tag": "melee"
+            },
+            {
+              "min_rank": 20,
+              "percent": 25,
+              "required_skill_tag": "melee"
+            }
+          ]
+        },
+        {
+          "feature_id": "warrior_tempered_will",
+          "display_name": "百战意志",
+          "description": "指定精神控制豁免正加值与已有同类效果取高，不消除负面惩罚。",
+          "save_bonus": [
+            {
+              "min_rank": 8,
+              "bonus": 1,
+              "save_tags": [
+                "frightened",
+                "dragon_frightful_presence",
+                "charm"
+              ]
+            },
+            {
+              "min_rank": 12,
+              "bonus": 2,
+              "save_tags": [
+                "frightened",
+                "dragon_frightful_presence",
+                "charm"
+              ]
+            },
+            {
+              "min_rank": 16,
+              "bonus": 3,
+              "save_tags": [
+                "frightened",
+                "dragon_frightful_presence",
+                "charm"
+              ]
+            },
+            {
+              "min_rank": 20,
+              "bonus": 4,
+              "save_tags": [
+                "frightened",
+                "dragon_frightful_presence",
+                "charm"
+              ]
+            }
+          ]
+        },
+        {
+          "feature_id": "warrior_indomitable",
+          "display_name": "百战不屈",
+          "description": "每战一次；受到敌方主动攻击真实生命伤害且根结算仍存活低血时，自恢复生命与体力。根结算中曾死亡则不触发；生命受目标减疗。",
+          "low_health_recovery": [
+            {
+              "min_rank": 20,
+              "threshold_percent": 35,
+              "hp": 40,
+              "stamina": 40
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -45,7 +45,7 @@ public sealed partial class BattleBoardController
             _terrainRayPreview.Add(new Line2D
             {
                 Name = $"SandInterferencePreview_{coord.X}_{coord.Y}", Position = stage.PresentationGroundPosition(coord, cell.Height),
-                ZIndex = stage.PresentationDepth(coord) + 3, Width = 2,
+                ZIndex = GetGroundHighlightDrawDepth(coord), Width = 2,
                 DefaultColor = new Color(.95f, .69f, .29f, .9f), Antialiased = true,
                 Points = new[] { new Vector2(0, -half.Y), new Vector2(half.X, 0),
                     new Vector2(0, half.Y), new Vector2(-half.X, 0), new Vector2(0, -half.Y) },

@@ -732,7 +732,7 @@ public class BattleAiContext : IBattleAiScoreContext
     {
         if (command?.IsSkill() != true || equipment_spell_cast_callback == null
             || equipment_spell_option_callback == null) return false;
-        if (command.equipment_prepared_spell_modifier_id != "") return true;
+        if (command.GetEquipmentPreparedSpellModifierId() != "") return true;
         var actor = new BattleAiSelectedSkillScoreContext(this, command.skill_entry_id).unit_state;
         var skill = GetSkillDefinitionTyped(command.skill_id);
         if (skill?.CombatProfile == null || equipment_spell_option_callback.Invoke(actor, skill,
@@ -741,13 +741,13 @@ public class BattleAiContext : IBattleAiScoreContext
         if (cast == null) return false;
         var option = BattlePreparedSpellRules.Query(state, actor, cast, cast.NormalMpCost(cast.PreparedBaseMpCost));
         if (!option.Available) return false;
-        command.equipment_prepared_spell_modifier_id = option.ModifierId;
+        command.SetEquipmentPreparedSpellModifierId(option.ModifierId);
         return true;
     }
 
     private void FreezeEquipmentInsightTarget(BattleCommand command)
     {
-        if (command?.IsSkill() != true || command.equipment_insight_target_id != "")
+        if (command?.IsSkill() != true || command.GetEquipmentInsightTargetId() != "")
         {
             return;
         }
@@ -755,7 +755,7 @@ public class BattleAiContext : IBattleAiScoreContext
         BattleEquipmentSpellCast cast = equipment_spell_cast_callback?.Invoke(commandActor, command);
         if (cast != null && cast.InsightTargetId != "")
         {
-            command.equipment_insight_target_id = cast.InsightTargetId;
+            command.SetEquipmentInsightTargetId(cast.InsightTargetId);
         }
     }
 

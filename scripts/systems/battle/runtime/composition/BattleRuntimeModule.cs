@@ -22,12 +22,8 @@ internal static class BattleRuntimeDictionaryOptions
     }
 }
 
-internal enum BattleStartContextReferenceRole
-{
-    OwnedByStartScope = 0,
-    BorrowedForSynchronousStart = 1,
-}
-
+// BattleStartContextReferenceRole 与 BattleSpawnSides 已移至 battle/core/BattleStartContracts.cs（domain_state）；
+// BattleStartFailureSnapshot 已移至 battle/runtime/setup/BattleStartFailureSnapshot.cs。
 // BattleDefeatHandlingOptions 已移至 battle/core/BattleDefeatHandlingOptions.cs（domain_state）。
 
 internal readonly struct BattleStartOptions
@@ -128,83 +124,6 @@ internal sealed class BattleEndResult
         };
 }
 
-public sealed class BattleStartFailureSnapshot
-{
-    public string Reason { get; init; } = "";
-    public int AllyUnitCount { get; init; } = -1;
-    public int EnemyUnitCount { get; init; } = -1;
-    public int PlacementAttempt { get; init; } = -1;
-    public long TerrainSeed { get; init; } = 0;
-    public int AllySpawnCount { get; init; } = -1;
-    public int EnemySpawnCount { get; init; } = -1;
-    public int PlacementAttempts { get; init; } = -1;
-    internal BattleSpawnReachabilityResult ReachabilityResult { get; init; }
-
-    public bool IsEmpty =>
-        string.IsNullOrEmpty(Reason)
-        && AllyUnitCount < 0
-        && EnemyUnitCount < 0
-        && PlacementAttempt < 0
-        && AllySpawnCount < 0
-        && EnemySpawnCount < 0
-        && PlacementAttempts < 0
-        && ReachabilityResult == null;
-
-    internal static BattleStartFailureSnapshot FromDictionary(GDictionary source)
-    {
-        if (source == null || source.Count == 0)
-            return new BattleStartFailureSnapshot();
-        return new BattleStartFailureSnapshot
-        {
-            Reason = ReadString(source, "reason"),
-            AllyUnitCount = ReadOptionalInt(source, "ally_unit_count"),
-            EnemyUnitCount = ReadOptionalInt(source, "enemy_unit_count"),
-            PlacementAttempt = ReadOptionalInt(source, "placement_attempt"),
-            TerrainSeed = ReadOptionalLong(source, "terrain_seed", 0),
-            AllySpawnCount = ReadOptionalInt(source, "ally_spawn_count"),
-            EnemySpawnCount = ReadOptionalInt(source, "enemy_spawn_count"),
-            PlacementAttempts = ReadOptionalInt(source, "placement_attempts"),
-            ReachabilityResult = ReadReachabilityResult(source),
-        };
-    }
-
-    private static int ReadOptionalInt(GDictionary source, string key, int missingValue = -1)
-    {
-        if (!source.ContainsKey(key))
-            return missingValue;
-        Variant value = source[key];
-        return value.VariantType == Variant.Type.Int ? value.AsInt32() : missingValue;
-    }
-
-    private static long ReadOptionalLong(GDictionary source, string key, long missingValue = -1)
-    {
-        if (!source.ContainsKey(key))
-            return missingValue;
-        Variant value = source[key];
-        return value.VariantType == Variant.Type.Int ? value.AsInt64() : missingValue;
-    }
-
-    private static BattleSpawnReachabilityResult ReadReachabilityResult(GDictionary source)
-    {
-        if (!source.ContainsKey("reachability"))
-            return null;
-        Variant value = source["reachability"];
-        if (value.VariantType != Variant.Type.Dictionary)
-            return null;
-        GDictionary reachability = value.AsGodotDictionary();
-        return reachability.Count > 0
-            ? BattleSpawnReachabilityProjection.ParseResultPayload(reachability)
-            : null;
-    }
-
-    private static string ReadString(GDictionary source, string key)
-    {
-        if (source == null || string.IsNullOrEmpty(key) || !source.ContainsKey(key))
-            return "";
-        return source[key].ToString();
-    }
-}
-
 public sealed partial class BattleRuntimeModule : IDisposable
 {
     private const int MIN_BATTLE_SURFACE_HEIGHT = 4;
@@ -219,8 +138,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
     private static readonly StringName BOSS_TARGET_STAT_ID = "boss_target";
     private const int BATTLE_START_PLACEMENT_MAX_ATTEMPTS = 8;
     private const int BATTLE_START_TERRAIN_RETRY_SEED_STEP = 7919;
-    internal static readonly StringName SPAWN_SIDE_NEAR_LONG_EDGE_VALUE = "near_long_edge";
-    internal static readonly StringName SPAWN_SIDE_FAR_LONG_EDGE_VALUE = "far_long_edge";
+    internal static readonly StringName SPAWN_SIDE_NEAR_LONG_EDGE_VALUE = BattleSpawnSides.NearLongEdge;
+    internal static readonly StringName SPAWN_SIDE_FAR_LONG_EDGE_VALUE = BattleSpawnSides.FarLongEdge;
 
     internal IBattleRuntimeCharacterGateway _characterGateway;
     internal ISkillCatalog _skillCatalog;
@@ -231,7 +150,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
     private readonly Dictionary<StringName, EnemyAiBrainDefinition> _enemyAiBrainIndex = new();
     internal readonly Dictionary<StringName, ItemDefinition> _itemDefIndex = new();
     private readonly Dictionary<StringName, TraitDefinition> _traitDefIndex = new();
-    private readonly Dictionary<StringName, BarrierProfileDefinition> _barrierProfileIndex = new();
+    internal readonly Dictionary<StringName, BarrierProfileDefinition> _barrierProfileIndex = new();
     internal readonly Dictionary<StringName, EquipmentAbilityBindingDefinition> _equipmentAbilityBindingIndex = new();
     internal EncounterRosterBuilder _encounter_builder = new EncounterRosterBuilder();
     public BattleState _state;
@@ -274,6 +193,14 @@ public sealed partial class BattleRuntimeModule : IDisposable
         EffectExecutionContext = new();
     internal readonly BattleAttackActionCoordinator
         _attackActionCoordinator;
+    internal readonly BattleEquipmentDurabilityResultProjector
+        _equipmentDurabilityResultProjector = new();
+    internal readonly BattleWeaponAttackOutcomeCommitter
+        _weaponAttackOutcomeCommitter;
+    internal readonly BattleImmediateWeaponAttackService
+        _immediateWeaponAttackService;
+    internal readonly BattleCounterattackQueryService
+        _counterattackQueryService;
     internal readonly BattleCounterattackSystem
         _counterattackSystem;
     private BattleDamageResolver _reactionSinkBoundDamageResolver;
@@ -283,6 +210,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
     internal BattleContingencySystem _contingency_system => _runtime_services.Contingencies;
     internal BattleLayeredBarrierService _layered_barrier_service = new();
     internal BattleTimelineDriver _timeline_driver = new();
+    internal BattleSkillPreviewService _skill_preview_service = new();
     internal BattleSkillExecutionOrchestrator _skill_orchestrator = new();
     internal BattleCastingTimeService _casting_time_service = new();
     internal TraitTriggerHooks _trait_trigger_hooks = new();
@@ -340,14 +268,10 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _ai_skill_cast_block_reason_callback;
     internal BattleMetricsState _battle_metrics = new();
     internal readonly BattleRuntimeModuleBorrowerSet _moduleBorrowers = new();
-    internal BattleSpawnPlacementService _spawnPlacementService =>
-        _moduleBorrowers.SpawnPlacement;
-    internal BattleSpecialSkillGateService _specialSkillGateService =>
-        _moduleBorrowers.SpecialSkillGate;
-    internal BattleMovementCommandService _movementCommandService =>
-        _moduleBorrowers.MovementCommand;
-    internal BattleMetricsReportService _metricsReportService =>
-        _moduleBorrowers.MetricsReport;
+    internal readonly BattleSpawnPlacementService _spawnPlacementService = new();
+    internal readonly BattleSpecialSkillGateService _specialSkillGateService = new();
+    internal readonly BattleMovementCommandService _movementCommandService = new();
+    internal readonly BattleMetricsReportService _metricsReportService = new();
     internal readonly BattleAiDecisionBindingService _aiDecisionBindingService = new();
     internal BattleContingencyBridgeService _contingencyBridgeService =>
         _moduleBorrowers.ContingencyBridge;
@@ -373,16 +297,29 @@ public sealed partial class BattleRuntimeModule : IDisposable
             BattleReactionBoundarySafetyRules.Production
         );
         _moduleBorrowers.Setup(this);
+        _weaponAttackOutcomeCommitter = new BattleWeaponAttackOutcomeCommitter(
+            _equipmentDurabilityResultProjector
+        );
+        _immediateWeaponAttackService = new BattleImmediateWeaponAttackService(
+            _weaponAttackOutcomeCommitter,
+            _moduleBorrowers.CounterattackWeaponAttackDefinitionProvider
+        );
+        _counterattackQueryService = new BattleCounterattackQueryService(
+            _immediateWeaponAttackService
+        );
+        _weaponAttackOutcomeCommitter.Setup(_moduleBorrowers.WeaponAttackOutcomeCommitBridge);
+        _immediateWeaponAttackService.Setup(_moduleBorrowers.ImmediateWeaponAttackBridge);
+        _counterattackQueryService.Setup(_moduleBorrowers.CounterattackBridge);
         // 预览服务持端口而非 hub，端口就是 borrower set 里那个与本 module 同寿的 bridge 实例，
         // 所以这里绑一次即可；bridge 自己会随 Setup/DisposeRuntime 重新挂到 hub 上。
         _commandPreviewService.Setup(_moduleBorrowers.CommandPreviewBridge);
         _aiDecisionBindingService.Setup(_moduleBorrowers.AiDecisionBindingBridge);
         _counterattackSystem = new BattleCounterattackSystem(
-            this,
+            _moduleBorrowers.CounterattackBridge,
             _attackActionCoordinator,
             EffectExecutionContext,
-            _moduleBorrowers.CounterattackQuery,
-            _moduleBorrowers.ImmediateWeaponAttack,
+            _counterattackQueryService,
+            _immediateWeaponAttackService,
             counterattackChanceRoller
         );
         _attackActionCoordinator.BindDrainOwner(
@@ -494,7 +431,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _special_profile_gate ??= new BattleSpecialProfileGate();
         _special_profile_gate.Setup(GetSpecialProfileView());
         _skill_outcome_committer ??= new BattleSkillOutcomeCommitter();
-        _skill_outcome_committer.Setup(this);
+        _skill_outcome_committer.Setup(_moduleBorrowers.SkillOutcomeCommitBridge);
 
         _meteor_swarm_resolver?.Dispose();
         _meteor_swarm_resolver = null;
@@ -506,7 +443,10 @@ public sealed partial class BattleRuntimeModule : IDisposable
         )
             return;
         _meteor_swarm_resolver = new BattleMeteorSwarmResolver();
-        _meteor_swarm_resolver.Setup(this, _attack_check_policy_service);
+        _meteor_swarm_resolver.Setup(
+            _moduleBorrowers.MeteorSwarmBridge,
+            _attack_check_policy_service
+        );
     }
 
     internal BattleState StartBattle(
@@ -1099,7 +1039,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
             }
             // A promotion/reaction modal may have interrupted the final paid action.
             // Resume its completion before advancing any timeline time.
-            if (activeUnit.GetCurrentAp() <= 0 && !HasUsablePreparedMovement(activeUnit))
+            if (activeUnit.GetCurrentAp() <= 0 && !HasUsablePreparedMovement(activeUnit)
+                && !BattleEquipmentMovementFollowupRules.HasOpportunity(_state, activeUnit))
                 return IssueCommand(new BattleCommand
                 { CommandKind = BattleCommandKind.Wait, unit_id = activeUnit.unit_id });
             bool madnessAiControl = _skill_turn_resolver.IsTurnAiOverrideActive(activeUnit);
@@ -1154,7 +1095,11 @@ public sealed partial class BattleRuntimeModule : IDisposable
                             $"AI[{decision.brain_id}/{decision.state_id}/{decision.action_id}] {decision.reason_text}";
                         using (new BattleAiTraceSpan("advance:append_ai_log"))
                         {
-                            _state.AppendLogEntry(aiLine);
+                            GameLog.Debug(
+                                aiLine,
+                                eventId: "battle.ai.decision",
+                                domain: "battle.ai"
+                            );
                         }
                         BattleAiTurnTraceProjection aiTurnTrace = decisionResult?.TurnTrace;
                         Dictionary<StringName, BattleAiTraceUnitSnapshotProjection> snapshotsBefore =
@@ -1373,7 +1318,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         meleeActor = null;
         meleeCommandId = 0;
         if (command.CommandKind != BattleCommandKind.Skill
-            && (command.equipment_discharge_pool_id != "" || command.equipment_melee_burst_modifier_id != "" || command.equipment_melee_burst_segments != 0))
+            && command.GetEquipmentMeleeAugment()?.HasAny == true)
         {
             batch.AddLogLine("装备近战附伤选项只能用于近战技能命令。");
             return;
@@ -1820,25 +1765,43 @@ public sealed partial class BattleRuntimeModule : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         // The composition root prepares every port before binding any sidecar consumer.
         _moduleBorrowers.Setup(this);
+        _weaponAttackOutcomeCommitter.Setup(_moduleBorrowers.WeaponAttackOutcomeCommitBridge);
+        _immediateWeaponAttackService.Setup(_moduleBorrowers.ImmediateWeaponAttackBridge);
+        _counterattackQueryService.Setup(_moduleBorrowers.CounterattackBridge);
+        _spawnPlacementService.Setup(_moduleBorrowers.SpawnPlacementBridge);
+        _specialSkillGateService.Setup(_moduleBorrowers.SpecialSkillBridge);
+        _movementCommandService.Setup(_moduleBorrowers.MovementBridge);
+        _metricsReportService.Setup(_moduleBorrowers.SettlementBridge);
         _terrain_effect_system.Setup(this);
-        _delayed_area_effect_system.Setup(this);
+        _delayed_area_effect_system.Setup(_moduleBorrowers.DelayedAreaEffectBridge);
         _skill_outcome_committer ??= new BattleSkillOutcomeCommitter();
-        _skill_outcome_committer.Setup(this);
-        _battle_rating_system.Setup(this, _skill_mastery_service);
-        _unit_factory.Setup(this);
+        _skill_outcome_committer.Setup(_moduleBorrowers.SkillOutcomeCommitBridge);
+        _battle_rating_system.Setup(_moduleBorrowers.SettlementBridge, _skill_mastery_service);
+        _unit_factory.Setup(_moduleBorrowers.UnitFactoryBridge);
         _charge_resolver.Setup(_moduleBorrowers.ChargeBridge, _skill_mastery_service);
-        _repeat_attack_resolver.Setup(this, _skill_mastery_service);
-        _change_equipment_resolver.Setup(this);
-        _loot_resolver.Setup(this);
-        _skill_turn_resolver.Setup(this);
-        _metrics_collector.Setup(this);
-        _shield_service.Setup(this);
-        _runtime_services.SetupRuntimeSidecars(this, _contingencyBridgeService, _moduleBorrowers.GroundEffectBridge);
-        _layered_barrier_service.Setup(this, _barrierProfileIndex);
+        _repeat_attack_resolver.Setup(_moduleBorrowers.RepeatAttackBridge, _skill_mastery_service);
+        _change_equipment_resolver.Setup(_moduleBorrowers.ChangeEquipmentBridge);
+        _loot_resolver.Setup(_moduleBorrowers.LootBridge);
+        _skill_turn_resolver.Setup(_moduleBorrowers.SkillTurnBridge);
+        _metrics_collector.Setup(_moduleBorrowers.SettlementBridge);
+        _shield_service.Setup(_moduleBorrowers.ShieldBridge);
+        _runtime_services.SetupRuntimeSidecars(
+            this,
+            _contingencyBridgeService,
+            _moduleBorrowers.GroundEffectBridge,
+            _moduleBorrowers.MovementBridge,
+            _moduleBorrowers.SpecialSkillBridge
+        );
+        _layered_barrier_service.Setup(_moduleBorrowers.BarrierBridge, _barrierProfileIndex);
         _timeline_driver.Setup(_moduleBorrowers.TimelineBridge);
-        _skill_orchestrator.Setup(this, _moduleBorrowers.SkillPreviewBridge,
-            _moduleBorrowers.WeaponAttackOutcomeCommitter, _moduleBorrowers.EquipmentDurabilityResultProjector);
-        _casting_time_service.Setup(this);
+        _skill_orchestrator.Setup(
+            _moduleBorrowers.SkillExecutionBridge,
+            _moduleBorrowers.SkillTargetValidationBridge,
+            _weaponAttackOutcomeCommitter,
+            _equipmentDurabilityResultProjector
+        );
+        _skill_preview_service.Setup(_moduleBorrowers.SkillPreviewBridge, _skill_orchestrator.TargetValidationService);
+        _casting_time_service.Setup(_moduleBorrowers.CastingTimeBridge);
         EnsureReactionRuntimeReady();
         RuntimeSidecarBindingGeneration++;
     }
@@ -1861,7 +1824,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
     {
         if (_state == null)
             return BattleEndResult.Success();
-        if (options.CommitProgression) SettleEquipmentRitualsForBattleEnd();
+        if (options.CommitProgression) OnEquipmentBattleEnding();
         bool completeStatusHealing =
             options.CommitProgression
             && _state.FinalDecision?.Outcome == BattleOutcomeKind.PlayerSuccess;
@@ -2096,8 +2059,11 @@ public sealed partial class BattleRuntimeModule : IDisposable
         if (_damage_resolver != null)
             _damage_resolver.SetHitResolver(_hit_resolver);
         BindEquipmentRulePorts();
-        _meteor_swarm_resolver?.Setup(this, _attack_check_policy_service);
-        _skill_outcome_committer?.Setup(this);
+        _meteor_swarm_resolver?.Setup(
+            _moduleBorrowers.MeteorSwarmBridge,
+            _attack_check_policy_service
+        );
+        _skill_outcome_committer?.Setup(_moduleBorrowers.SkillOutcomeCommitBridge);
     }
 
     internal BattleTerrainGenerator GetTerrainGenerator() => EnsureTerrainGenerator();
@@ -2712,7 +2678,14 @@ public sealed partial class BattleRuntimeModule : IDisposable
             ref accumulatedFailure,
             EffectExecutionContext.Clear
         );
-        _moduleBorrowers.DisposeRuntime(ref accumulatedFailure);
+        RunTeardownStep(ref accumulatedFailure, () => _commandPreviewService?.DisposeRuntime());
+        RunTeardownStep(ref accumulatedFailure, _counterattackQueryService.DisposeRuntime);
+        RunTeardownStep(ref accumulatedFailure, _immediateWeaponAttackService.DisposeRuntime);
+        RunTeardownStep(ref accumulatedFailure, _weaponAttackOutcomeCommitter.DisposeRuntime);
+        RunTeardownStep(ref accumulatedFailure, _spawnPlacementService.DisposeRuntime);
+        RunTeardownStep(ref accumulatedFailure, _specialSkillGateService.DisposeRuntime);
+        RunTeardownStep(ref accumulatedFailure, _movementCommandService.DisposeRuntime);
+        RunTeardownStep(ref accumulatedFailure, _metricsReportService.DisposeRuntime);
         RunTeardownStep(ref accumulatedFailure, _runtime_services.Dispose);
         RunTeardownStep(ref accumulatedFailure, () => _terrain_effect_system?.Dispose());
         RunTeardownStep(ref accumulatedFailure, () => _delayed_area_effect_system?.Dispose());
@@ -2728,6 +2701,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         RunTeardownStep(ref accumulatedFailure, () => _shield_service?.DisposeRuntime());
         RunTeardownStep(ref accumulatedFailure, () => _layered_barrier_service?.Dispose());
         RunTeardownStep(ref accumulatedFailure, () => _timeline_driver?.Dispose());
+        RunTeardownStep(ref accumulatedFailure, () => _skill_preview_service?.DisposeRuntime());
         RunTeardownStep(ref accumulatedFailure, () => _skill_orchestrator?.DisposeRuntime());
         RunTeardownStep(ref accumulatedFailure, () => _casting_time_service?.Dispose());
         RunTeardownStep(ref accumulatedFailure, () => _meteor_swarm_resolver?.Dispose());
@@ -2744,6 +2718,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         RunTeardownStep(ref accumulatedFailure, () => _damage_resolver?.Dispose());
         RunTeardownStep(ref accumulatedFailure, _statusCompletionHealingService.EndBattle);
         RunTeardownStep(ref accumulatedFailure, () => _hit_resolver?.Dispose());
+        _moduleBorrowers.DisposeRuntime(ref accumulatedFailure);
 
         _meteor_swarm_resolver = null;
         _attack_check_policy_service = null;
@@ -2840,7 +2815,13 @@ public sealed partial class BattleRuntimeModule : IDisposable
         ArmReactionRuntimeForBoundBattle();
         _battleCacheEpoch = _battleCacheEpoch == long.MaxValue ? 1 : _battleCacheEpoch + 1;
         _runtime_services.BeginBattle(_battleCacheEpoch);
-        _runtime_services.SetupRuntimeSidecars(this, _contingencyBridgeService, _moduleBorrowers.GroundEffectBridge);
+        _runtime_services.SetupRuntimeSidecars(
+            this,
+            _contingencyBridgeService,
+            _moduleBorrowers.GroundEffectBridge,
+            _moduleBorrowers.MovementBridge,
+            _moduleBorrowers.SpecialSkillBridge
+        );
     }
 
     private void StopReactionRuntimeForBattleTransition()
@@ -2893,7 +2874,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
     )
     {
         AssertRuntimeAvailable();
-        _skill_orchestrator._preview_skill_command(active_unit, command, preview, skillEntry);
+        _skill_preview_service.PreviewSkillCommand(active_unit, command, preview, skillEntry);
     }
 
     internal void AppendDamageResultLogLines(
@@ -3010,7 +2991,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         options = NormalizeNonlethalDefeatOptions(unit_state, options);
         using var defeatBoundary = batch != null && !_attackActionCoordinator.HasActiveBoundary
             ? BeginReactionBoundary(batch) : null;
-        CaptureEquipmentPreyBounty(unit_state, source_unit);
+        OnEquipmentUnitDefeatedByRuntimeEffect(unit_state, source_unit);
         if (options.CollectLoot)
             _collect_defeated_unit_loot(
                 unit_state,
@@ -3043,7 +3024,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _casting_time_service.CancelForDeath(unit_state, batch);
         BattleCommandCategoryLockRules.ClearForDeath(unit_state);
         _clear_equipment_target_marks_for_defeated_unit(unit_state, batch);
-        OnEquipmentUnitDefeated(unit_state);
+        OnEquipmentUnitDefeated(unit_state, batch);
         GetEquipmentRitualRuntime()?.Refresh(batch);
         _grid_service.ClearUnitOccupancy(_state, unit_state);
         _append_changed_coords_typed(batch, previousCoords);
@@ -3060,7 +3041,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
             return;
         using var deathBoundary = batch != null && !_attackActionCoordinator.HasActiveBoundary
             ? BeginReactionBoundary(batch) : null;
-        CaptureEquipmentPreyDeath(unit_state);
+        OnEquipmentBeforeDefeatedUnitCleanup(unit_state);
         _casting_time_service.CancelForDeath(unit_state, batch);
         if (BattleCommandCategoryLockRules.ClearForDeath(unit_state))
             _append_changed_unit_id(batch, unit_state.unit_id);
@@ -3068,7 +3049,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
             _append_changed_unit_id(batch, unit_state.unit_id);
         _clear_equipment_target_marks_for_defeated_unit(unit_state, batch);
         _equipmentRangedRuntimeService?.HandleUnitDefeated(unit_state);
-        OnEquipmentUnitDefeated(unit_state);
+        OnEquipmentUnitDefeated(unit_state, batch);
         GetEquipmentRitualRuntime()?.Refresh(batch);
         _handle_adjacent_ally_defeat(unit_state);
         _handle_low_luck_relic_ally_defeat(unit_state, batch);
@@ -3224,14 +3205,21 @@ public sealed partial class BattleRuntimeModule : IDisposable
         CombatCastVariantDefinition castVariant = null,
         BattleEventBatch batch = null,
         int targetSlotCount = 1
-    ) =>
-        _skill_turn_resolver.ConsumeSkillCosts(
+    )
+    {
+        bool paid = _skill_turn_resolver.ConsumeSkillCosts(
             active_unit,
             skillDefinition,
             castVariant,
             batch,
             targetSlotCount
         );
+        if (paid)
+        {
+            OnEquipmentSkillCommitted(active_unit, skillDefinition, batch);
+        }
+        return paid;
+    }
 
     internal CombatSkillResourceCosts _get_effective_skill_resource_costs(
         BattleUnitState active_unit,
@@ -3425,13 +3413,13 @@ public sealed partial class BattleRuntimeModule : IDisposable
 
         _attack_check_policy_service ??= new BattleAttackCheckPolicyService();
         _equipment_ability_runtime_service ??= new BattleEquipmentAbilityRuntimeService();
-        _equipment_ability_runtime_service.Setup(this, _damage_resolver);
-        _equipmentTemporalRuntime ??= new BattleEquipmentTemporalRuntimeService(this, _equipment_ability_runtime_service);
+        _equipment_ability_runtime_service.Setup(_moduleBorrowers.EquipmentAbilityBridge, _damage_resolver);
+        _equipmentTemporalRuntime ??= new BattleEquipmentTemporalRuntimeService(_moduleBorrowers.EquipmentAbilityBridge, _equipment_ability_runtime_service);
         _grid_service.UnitPositionCommitted = OnEquipmentPositionCommitted;
         _damage_resolver.SetEquipmentSaveModifierPorts(_equipment_ability_runtime_service.SaveModifierQuery, _equipment_ability_runtime_service.SaveModifierSink);
         _equipmentRangedRuntimeService ??= new BattleEquipmentRangedRuntimeService();
         _equipmentRangedRuntimeService.Setup(
-            this,
+            _moduleBorrowers.EquipmentRangedBridge,
             _equipment_ability_runtime_service,
             _damage_resolver
         );
@@ -3442,7 +3430,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
         );
         _damage_resolver.SetEquipmentAbilityPorts(
             _equipment_ability_runtime_service.DamageQuery,
-            _equipment_ability_runtime_service.ReactionSink
+            _equipment_ability_runtime_service.ReactionSink,
+            _equipment_ability_runtime_service.SpellAbsorptionResolver
         );
         _damage_resolver.SetEquipmentRangedRuntime(_equipmentRangedRuntimeService);
         _damage_resolver.SetFatalInterceptArbiter(

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -18,9 +20,9 @@ NOOP_AUTOLOAD_PATH = (
 )
 CASES: tuple[tuple[str, int, str], ...] = (
     ("success", 0, "WINDOWS_EXPORT_SMOKE_PASS case=success"),
-    ("missing_file", 1, "WINDOWS_EXPORT_SMOKE_FAIL case=missing_file"),
-    ("missing_entry", 1, "WINDOWS_EXPORT_SMOKE_FAIL case=missing_entry"),
-    ("type_mismatch", 1, "WINDOWS_EXPORT_SMOKE_FAIL case=type_mismatch"),
+    ("missing_file", 1, "WINDOWS_EXPORT_SMOKE_EXPECTED_REJECTION case=missing_file"),
+    ("missing_entry", 1, "WINDOWS_EXPORT_SMOKE_EXPECTED_REJECTION case=missing_entry"),
+    ("type_mismatch", 1, "WINDOWS_EXPORT_SMOKE_EXPECTED_REJECTION case=type_mismatch"),
 )
 EXPORT_TIMEOUT_SECONDS = 600
 CASE_TIMEOUT_SECONDS = 120
@@ -28,6 +30,8 @@ MAX_STREAM_OUTPUT_CHARS = 8_000
 TEMP_PREFIX = "magic-windows-export-smoke-"
 CLEANUP_ATTEMPTS = 10
 CLEANUP_RETRY_SECONDS = 0.5
+CONTENT_DOMAINS = ("items", "traits", "equipment_abilities", "gear_sets", "recipes")
+EXPECTED_CONTENT_ENV = "MAGIC_EXPORT_SMOKE_EXPECTED_CONTENT"
 
 
 def main() -> int:
@@ -43,6 +47,13 @@ def main() -> int:
             file=sys.stderr,
         )
         return 2
+
+    try:
+        expected_content = _build_expected_content(repo_root)
+    except (OSError, ValueError) as error:
+        print(f"Cannot build authored-content manifest: {error}", file=sys.stderr)
+        return 1
+    expected_content_json = json.dumps(expected_content, separators=(",", ":"))
 
     with _temporary_directory() as temp_root:
         artifact_dir = temp_root / "artifacts"
@@ -112,6 +123,7 @@ def main() -> int:
         run_env = os.environ.copy()
         run_env["APPDATA"] = str(appdata_dir)
         run_env["LOCALAPPDATA"] = str(local_appdata_dir)
+        run_env[EXPECTED_CONTENT_ENV] = expected_content_json
         for case_name, expected_code, expected_marker in CASES:
             try:
                 result = _run(
@@ -144,6 +156,43 @@ def main() -> int:
 
     print("Windows export asset catalog smoke: PASS")
     return 0
+
+
+def _build_expected_content(repo_root: Path) -> dict[str, dict[str, object]]:
+    """Snapshot authored file bytes and entry counts before the export starts."""
+    base = repo_root / "data" / "configs" / "json"
+    counts: dict[str, int] = {}
+    hashes: dict[str, str] = {}
+    for domain in CONTENT_DOMAINS:
+        directory = base / domain
+        files = sorted(
+            (path for path in directory.iterdir()
+             if path.is_file() and path.suffix.lower() == ".json"),
+            key=lambda path: path.name,
+        )
+        if not files:
+            raise ValueError(f"No JSON files in content domain {domain}")
+        counts[domain] = 0
+        for path in files:
+            raw = path.read_bytes()
+            try:
+                document = json.loads(raw.decode("utf-8"), parse_constant=_reject_constant)
+            except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+                raise ValueError(f"Invalid JSON in {path}: {error}") from error
+            if (not isinstance(document, dict) or document.get("domain") != domain
+                    or not isinstance(document.get("entries"), list)
+                    or any(not isinstance(entry, dict) for entry in document["entries"])):
+                raise ValueError(f"Invalid domain or entries in {path}")
+            counts[domain] += len(document["entries"])
+            resource_path = f"res://data/configs/json/{domain}/{path.name}"
+            hashes[resource_path] = hashlib.sha256(raw).hexdigest()
+        if counts[domain] == 0:
+            raise ValueError(f"No entries in content domain {domain}")
+    return {"entry_counts": counts, "file_sha256": hashes}
+
+
+def _reject_constant(value: str) -> None:
+    raise ValueError(f"Nonstandard JSON constant: {value}")
 
 
 @contextmanager

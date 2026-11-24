@@ -20,6 +20,77 @@ internal interface IBattleGroundPresentationCapture : IBattleGroundImpactPresent
 
 internal sealed class BattleGroundImpactPresentationCapture : IBattleGroundPresentationCapture
 {
+    private static readonly HashSet<BattleGroundPresentationStyle> SupportedStyles = new()
+    {
+        BattleGroundPresentationStyle.Fireball,
+        BattleGroundPresentationStyle.FrostCollapse,
+        BattleGroundPresentationStyle.RadialWave,
+        BattleGroundPresentationStyle.FrostCone,
+        BattleGroundPresentationStyle.FlameCone,
+        BattleGroundPresentationStyle.ArrowRain,
+        BattleGroundPresentationStyle.MeteorFall,
+        BattleGroundPresentationStyle.HailStorm,
+        BattleGroundPresentationStyle.CrystalPike,
+        BattleGroundPresentationStyle.GravitySink,
+        BattleGroundPresentationStyle.StormCall,
+        BattleGroundPresentationStyle.ObsidianShards,
+        BattleGroundPresentationStyle.RimeBurst,
+        BattleGroundPresentationStyle.Sandstorm,
+        BattleGroundPresentationStyle.ArcaneCataclysm,
+        BattleGroundPresentationStyle.GraveMist,
+        BattleGroundPresentationStyle.TempestRing,
+        BattleGroundPresentationStyle.SunflareBomb,
+        BattleGroundPresentationStyle.TerraPulse,
+        BattleGroundPresentationStyle.Thunderclap,
+        BattleGroundPresentationStyle.BallLightning,
+        BattleGroundPresentationStyle.Whiteout,
+        BattleGroundPresentationStyle.GlitterDust,
+        BattleGroundPresentationStyle.ApocalypseWord,
+        BattleGroundPresentationStyle.HallucinatoryField,
+        BattleGroundPresentationStyle.LivingMeteor,
+        BattleGroundPresentationStyle.Quicksand,
+        BattleGroundPresentationStyle.SilenceOrb,
+        BattleGroundPresentationStyle.Skybreaker,
+        BattleGroundPresentationStyle.StarfallGate,
+        BattleGroundPresentationStyle.StaticField,
+        BattleGroundPresentationStyle.StormNexus,
+        BattleGroundPresentationStyle.WitherField,
+        BattleGroundPresentationStyle.ColdSnap,
+        BattleGroundPresentationStyle.DispelWave,
+        BattleGroundPresentationStyle.PermafrostField,
+        BattleGroundPresentationStyle.ArcaneAegis,
+        BattleGroundPresentationStyle.ManaFont,
+        BattleGroundPresentationStyle.MassHypnosis,
+        BattleGroundPresentationStyle.NullZone,
+        BattleGroundPresentationStyle.SleepDust,
+        BattleGroundPresentationStyle.SpellTotem,
+        BattleGroundPresentationStyle.Spellward,
+        BattleGroundPresentationStyle.ArcNet,
+        BattleGroundPresentationStyle.FaultLine,
+        BattleGroundPresentationStyle.FlameSpear,
+        BattleGroundPresentationStyle.GlacierEdge,
+        BattleGroundPresentationStyle.PhaseBeam,
+        BattleGroundPresentationStyle.SoulChain,
+        BattleGroundPresentationStyle.ConfusionWave,
+        BattleGroundPresentationStyle.PrismSpray,
+        BattleGroundPresentationStyle.ScorchWave,
+        BattleGroundPresentationStyle.InfernoPillar,
+        BattleGroundPresentationStyle.MudWave,
+        BattleGroundPresentationStyle.PhoenixArc,
+        BattleGroundPresentationStyle.PlasmaBeam,
+        BattleGroundPresentationStyle.StoneSpike,
+        BattleGroundPresentationStyle.ThunderLance,
+        BattleGroundPresentationStyle.VoidSpike,
+        BattleGroundPresentationStyle.ArcaneTurret,
+        BattleGroundPresentationStyle.CrystalSentinel,
+        BattleGroundPresentationStyle.EmberWisp,
+        BattleGroundPresentationStyle.FrostSprite,
+        BattleGroundPresentationStyle.EmberMine,
+        BattleGroundPresentationStyle.RunicTrap,
+        BattleGroundPresentationStyle.ManaLeech,
+        BattleGroundPresentationStyle.Snowblind,
+    };
+
     private readonly BattleState _state;
     private readonly BattleUnitState _source;
     private readonly BattleEventBatch _batch;
@@ -55,75 +126,10 @@ internal sealed class BattleGroundImpactPresentationCapture : IBattleGroundPrese
         BattleGroundPresentationStyle? style = skill?.CombatProfile?.GroundPresentationStyle;
         if (style == BattleGroundPresentationStyle.DirectionalBeam)
             return new BattleDirectionalBeamPresentationCapture(state, source, skill, targetCoords[0], batch);
-        if (!(style == BattleGroundPresentationStyle.Fireball
-            || style == BattleGroundPresentationStyle.FrostCollapse
-            || style == BattleGroundPresentationStyle.RadialWave
-            || style == BattleGroundPresentationStyle.FrostCone
-            || style == BattleGroundPresentationStyle.FlameCone
-            || style == BattleGroundPresentationStyle.ArrowRain
-            || style == BattleGroundPresentationStyle.MeteorFall
-            || style == BattleGroundPresentationStyle.HailStorm
-            || style == BattleGroundPresentationStyle.CrystalPike
-            || style == BattleGroundPresentationStyle.GravitySink
-            || style == BattleGroundPresentationStyle.StormCall
-            || style == BattleGroundPresentationStyle.ObsidianShards
-            || style == BattleGroundPresentationStyle.RimeBurst
-            || style == BattleGroundPresentationStyle.Sandstorm
-            || style == BattleGroundPresentationStyle.ArcaneCataclysm
-            || style == BattleGroundPresentationStyle.GraveMist
-            || style == BattleGroundPresentationStyle.TempestRing
-            || style == BattleGroundPresentationStyle.SunflareBomb
-            || style == BattleGroundPresentationStyle.TerraPulse
-            || style == BattleGroundPresentationStyle.Thunderclap
-            || style == BattleGroundPresentationStyle.BallLightning
-            || style == BattleGroundPresentationStyle.Whiteout
-            || style == BattleGroundPresentationStyle.GlitterDust
-            || style == BattleGroundPresentationStyle.ApocalypseWord
-            || style == BattleGroundPresentationStyle.HallucinatoryField
-            || style == BattleGroundPresentationStyle.LivingMeteor
-            || style == BattleGroundPresentationStyle.Quicksand
-            || style == BattleGroundPresentationStyle.SilenceOrb
-            || style == BattleGroundPresentationStyle.Skybreaker
-            || style == BattleGroundPresentationStyle.StarfallGate
-            || style == BattleGroundPresentationStyle.StaticField
-            || style == BattleGroundPresentationStyle.StormNexus
-            || style == BattleGroundPresentationStyle.WitherField
-            || style == BattleGroundPresentationStyle.ColdSnap
-            || style == BattleGroundPresentationStyle.DispelWave
-            || style == BattleGroundPresentationStyle.PermafrostField
-            || style == BattleGroundPresentationStyle.ArcaneAegis
-            || style == BattleGroundPresentationStyle.ManaFont
-            || style == BattleGroundPresentationStyle.MassHypnosis
-            || style == BattleGroundPresentationStyle.NullZone
-            || style == BattleGroundPresentationStyle.SleepDust
-            || style == BattleGroundPresentationStyle.SpellTotem
-            || style == BattleGroundPresentationStyle.Spellward
-            || style == BattleGroundPresentationStyle.ArcNet
-            || style == BattleGroundPresentationStyle.FaultLine
-            || style == BattleGroundPresentationStyle.FlameSpear
-            || style == BattleGroundPresentationStyle.GlacierEdge
-            || style == BattleGroundPresentationStyle.PhaseBeam
-            || style == BattleGroundPresentationStyle.SoulChain
-            || style == BattleGroundPresentationStyle.ConfusionWave
-            || style == BattleGroundPresentationStyle.PrismSpray
-            || style == BattleGroundPresentationStyle.ScorchWave
-            || style == BattleGroundPresentationStyle.InfernoPillar
-            || style == BattleGroundPresentationStyle.MudWave
-            || style == BattleGroundPresentationStyle.PhoenixArc
-            || style == BattleGroundPresentationStyle.PlasmaBeam
-            || style == BattleGroundPresentationStyle.StoneSpike
-            || style == BattleGroundPresentationStyle.ThunderLance
-            || style == BattleGroundPresentationStyle.VoidSpike
-            || style == BattleGroundPresentationStyle.ArcaneTurret
-            || style == BattleGroundPresentationStyle.CrystalSentinel
-            || style == BattleGroundPresentationStyle.EmberWisp
-            || style == BattleGroundPresentationStyle.FrostSprite
-            || style == BattleGroundPresentationStyle.EmberMine
-            || style == BattleGroundPresentationStyle.RunicTrap
-            || style == BattleGroundPresentationStyle.ManaLeech
-            || style == BattleGroundPresentationStyle.Snowblind)) return null;
+        if (style is not { } resolvedStyle || !SupportedStyles.Contains(resolvedStyle))
+            return null;
         return new BattleGroundImpactPresentationCapture(state, source,
-            skill.CombatProfile.GroundPresentationStyle, targetCoords[0], batch, skill.CombatProfile.AnimationProfileId, source.GetKnownSkillLevelTyped(skill.SkillId));
+            resolvedStyle, targetCoords[0], batch, skill.CombatProfile.AnimationProfileId, source.GetKnownSkillLevelTyped(skill.SkillId));
     }
 
     private BattleGroundImpactPresentationCapture(BattleState state, BattleUnitState source,

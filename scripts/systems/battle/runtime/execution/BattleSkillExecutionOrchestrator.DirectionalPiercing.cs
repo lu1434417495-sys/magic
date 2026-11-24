@@ -32,7 +32,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         }
 
         BattleDirectionalPiercingPlan plan = BattleDirectionalPiercingRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             skillDefinition,

@@ -320,16 +320,20 @@ public partial class run_scorpion_ambush_completion_regression : LifecycleTestSc
         fixture.State.active_unit_id = fixture.Actor.unit_id;
         fixture.State.PhaseKind = BattlePhaseKind.UnitActing;
         var skill = fixture.Runtime.GetSkillDefinitionTyped("equipment_scorpion_prepare");
-        var value = BattleAmbushPreparationPreviewRules.Build(fixture.Runtime, fixture.Actor, skill);
+        BattleAmbushPreparationPreview BuildPreparation() => BattleAmbushPreparationPreviewRules.Build(
+            fixture.State, fixture.Runtime.GetGridService(), fixture.Runtime.GetDamageResolver(),
+            fixture.Runtime.GetEquipmentAbilityRuntimeService(), fixture.Runtime.GetSkillDefinitionTyped,
+            fixture.Actor, skill);
+        var value = BuildPreparation();
         _test.True(value.IsUseful, "Preparation has value when an affordable ordinary melee can reach a known unseen enemy.");
         _test.False(fixture.Actor.HasStatusEffect("scorpion_prepared"), "Preparation estimate never grants the live status.");
         _test.False(fixture.Actor.AmbushUsage.IsConsumed("scorpion_sting"), "Preparation estimate never consumes live ambush budget.");
         fixture.Actor.ConcealmentState.Invisible = null;
-        var observed = BattleAmbushPreparationPreviewRules.Build(fixture.Runtime, fixture.Actor, skill);
+        var observed = BuildPreparation();
         _test.False(observed.IsUseful, "Observed actor has no invented unseen benefit for opening preparation.");
         fixture.Actor.ConcealmentState.Invisible = new BattleConcealmentSource { SourceKey = "prepare", ExpiresAtTu = 600 };
         fixture.Target.SetAnchorCoord(new(5, 4));
-        _test.False(BattleAmbushPreparationPreviewRules.Build(fixture.Runtime, fixture.Actor, skill).IsUseful,
+        _test.False(BuildPreparation().IsUseful,
             "A distant enemy cannot justify an immediate melee preparation payoff.");
     }
 

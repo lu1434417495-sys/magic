@@ -1,0 +1,557 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_plague_doctor",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_plague_stitch",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "缝合",
+      "description": "1 AP，每日2次；相邻存活友方恢复2D6。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "plague_doctor_set",
+        "heal"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_plague_stitch",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "plague_doctor_set",
+          "support"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 2,
+            "dice_sides": 6,
+            "effect_target_team_filter": "ally"
+          }
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_plague_disinfect",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "消毒雾",
+      "description": "2 AP，每日一次；自身2格内至多3友方恢复2D8并净化中毒与本套感染。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "plague_doctor_set",
+        "heal"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_plague_disinfect",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "plague_doctor_set",
+          "support"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 2,
+            "dice_sides": 8,
+            "effect_target_team_filter": "ally",
+            "max_affected_targets": 3,
+            "target_order": "lowest_hp_percent_then_unit_id"
+          },
+          {
+            "effect_type": "cleanse_harmful",
+            "payload": {},
+            "cleanse_allowed_status_ids": [
+              "poisoned",
+              "plague_infection"
+            ],
+            "cleanse_exact_status_ids": false,
+            "cleanse_max_status_kinds": 0,
+            "effect_target_team_filter": "ally",
+            "max_affected_targets": 3,
+            "target_order": "lowest_hp_percent_then_unit_id"
+          }
+        ],
+        "area_pattern": "radius",
+        "area_value": 2
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_plague_anatomy",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "精确解剖",
+      "description": "1 AP，每日3次；相邻敌人受到1D6斩击。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "plague_doctor_set",
+        "poison"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_plague_anatomy",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "plague_doctor_set",
+          "poison"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_slash",
+            "damage_tags": [
+              "physical_slash"
+            ],
+            "dice_count": 1,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy"
+          }
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_plague_potion_heal",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "药剂·治疗",
+      "description": "1 AP，与麻醉共享每日一次；相邻友方恢复2D8。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "plague_doctor_set",
+        "heal"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_plague_potion_heal",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "plague_doctor_set",
+          "support"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 2,
+            "dice_sides": 8,
+            "effect_target_team_filter": "ally"
+          }
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_plague_potion_sleep",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "药剂·麻醉",
+      "description": "1 AP，与治疗共享每日一次；相邻敌方DC14体质毒素豁免，失败睡眠60 TU。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "plague_doctor_set",
+        "poison"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_plague_potion_sleep",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "plague_doctor_set",
+          "poison"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "sleeping",
+            "duration_tu": 60,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 14,
+            "save_ability": "constitution",
+            "save_tag": "poison",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true
+          }
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_plague_culture",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "培养感染",
+      "description": "2 AP，对4格内单个可见敌人施加有限感染；与套装感染共享每日一次。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "plague_doctor_set",
+        "poison"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_plague_culture",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "plague_doctor_set",
+          "poison"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "plague_infection",
+            "duration_tu": 120,
+            "tick_interval_tu": 60,
+            "damage_tag": "poison",
+            "damage_tags": [
+              "poison"
+            ],
+            "effect_categories": [
+              "poison"
+            ],
+            "dice_count": 1,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "constitution",
+            "save_tag": "poison",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true,
+            "dispellable_magic": true,
+            "dispellable_harmful_magic": true
+          }
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_plague_soothe",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "安抚",
+      "description": "2 AP，每日一次；自身2格内至多3友方恢复1D10并净化恐惧。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "plague_doctor_set",
+        "heal"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_plague_soothe",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "plague_doctor_set",
+          "support"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 1,
+            "dice_sides": 10,
+            "effect_target_team_filter": "ally",
+            "max_affected_targets": 3,
+            "target_order": "lowest_hp_percent_then_unit_id"
+          },
+          {
+            "effect_type": "cleanse_harmful",
+            "payload": {},
+            "cleanse_allowed_status_ids": [
+              "frightened"
+            ],
+            "cleanse_exact_status_ids": false,
+            "cleanse_max_status_kinds": 0,
+            "effect_target_team_filter": "ally",
+            "max_affected_targets": 3,
+            "target_order": "lowest_hp_percent_then_unit_id"
+          }
+        ],
+        "area_pattern": "radius",
+        "area_value": 2
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_plague_medical_touch",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "医者之触",
+      "description": "1 AP，每日共享3次；相邻存活友方恢复2D6并净化中毒与本套感染。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "plague_doctor_set",
+        "heal"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_plague_medical_touch",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "range_value": 1,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "plague_doctor_set",
+          "support"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 2,
+            "dice_sides": 6,
+            "effect_target_team_filter": "ally"
+          },
+          {
+            "effect_type": "cleanse_harmful",
+            "payload": {},
+            "cleanse_allowed_status_ids": [
+              "poisoned",
+              "plague_infection"
+            ],
+            "cleanse_exact_status_ids": false,
+            "cleanse_max_status_kinds": 0,
+            "effect_target_team_filter": "ally"
+          }
+        ],
+        "target_selection_mode": "single_unit"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_plague_infection_8",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "定向感染",
+      "description": "3 AP，共用烧瓶每日一次；4格可见地格半径1内敌方体质毒素豁免，失败感染120 TU，每60 TU受1D6毒伤。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "plague_doctor_set",
+        "poison"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_plague_infection_8",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "range_value": 4,
+        "ap_cost": 3,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "plague_doctor_set",
+          "poison"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "plague_infection",
+            "duration_tu": 120,
+            "tick_interval_tu": 60,
+            "damage_tag": "poison",
+            "damage_tags": [
+              "poison"
+            ],
+            "effect_categories": [
+              "poison"
+            ],
+            "dice_count": 1,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "constitution",
+            "save_tag": "poison",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true,
+            "dispellable_magic": true,
+            "dispellable_harmful_magic": true
+          }
+        ],
+        "area_pattern": "radius",
+        "area_value": 1
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_plague_infection_10",
+      "icon_id": "warrior_holy_oath_strike",
+      "display_name": "瘟疫专精",
+      "description": "3 AP，共用烧瓶每日一次；4格可见地格半径2内敌方体质毒素豁免，失败感染120 TU，每60 TU受2D6毒伤。",
+      "learn_source": "internal",
+      "tags": [
+        "equipment",
+        "plague_doctor_set",
+        "poison"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_plague_infection_10",
+        "target_mode": "ground",
+        "target_team_filter": "any",
+        "range_value": 4,
+        "ap_cost": 3,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "plague_doctor_set",
+          "poison"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "plague_infection",
+            "duration_tu": 120,
+            "tick_interval_tu": 60,
+            "damage_tag": "poison",
+            "damage_tags": [
+              "poison"
+            ],
+            "effect_categories": [
+              "poison"
+            ],
+            "dice_count": 2,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "constitution",
+            "save_tag": "poison",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true,
+            "dispellable_magic": true,
+            "dispellable_harmful_magic": true
+          }
+        ],
+        "area_pattern": "radius",
+        "area_value": 2
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

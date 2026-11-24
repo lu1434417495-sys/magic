@@ -6,7 +6,7 @@ using Godot;
 public sealed partial class BattleRuntimeModule
 {
     private BattleConcealmentService _concealment;
-    internal BattleImmediateWeaponAttackService GetImmediateWeaponAttackService() => _moduleBorrowers.ImmediateWeaponAttack;
+    internal BattleImmediateWeaponAttackService GetImmediateWeaponAttackService() => _immediateWeaponAttackService;
     internal void DrainBeforeMovementContinues(BattleEventBatch batch) => _attackActionCoordinator.DrainBeforeMovementContinues(batch);
     internal BattleConcealmentService Concealment => _state == null || _grid_service == null ? null :
         _concealment ??= new(_state, _grid_service, () => TrueRandomSeedService.RandiRange(1, 20),
@@ -27,10 +27,10 @@ public sealed partial class BattleRuntimeModule
             {
                 string ownerKey = BattleEquipmentAbilityRuntimeService.ChargeSourceKey(active);
                 ownerKeys.Add(ownerKey);
-                foreach (var p in active.Binding.StealthProfiles)
+                foreach (var p in active.Binding.GetProfiles<EquipmentStealthProfileDefinition>())
                     if (p.RequiredStatusId == "" || unit.HasStatusEffect(p.RequiredStatusId))
                         sources.Add(new(ownerKey + ":stealth:" + p.ProfileId, ownerKey, active.Binding.BindingId, p));
-                foreach (var p in active.Binding.ExplorationModifiers)
+                foreach (var p in active.Binding.GetProfiles<EquipmentExplorationModifierDefinition>())
                     if (p.Kind == "ability_check_bonus") bonuses.Add(new()
                     {
                         BindingId = active.Binding.BindingId, ModifierId = p.ModifierId,

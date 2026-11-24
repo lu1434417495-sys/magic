@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_dream_weaver",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_dream_weaver_sleep",
+      "icon_id": "mage_sleep_dust",
+      "display_name": "织梦入眠",
+      "description": "1 AP每战2次，4格单敌意志睡眠豁免；失败睡眠120 TU，正伤害醒来；醒后清醒至正常行动结束。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "dream_weaver_set",
+        "magic"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_dream_weaver_sleep",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "dream_weaver_set",
+          "magic"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "power": 1,
+            "duration_tu": 120,
+            "payload": {},
+            "effect_categories": [
+              "mental_attack",
+              "psychic"
+            ],
+            "effect_target_team_filter": "enemy",
+            "status_id": "sleeping",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_tag": "sleep",
+            "lock_counterattack": true,
+            "lock_guard": true,
+            "lock_dodge_bonus": true,
+            "lock_crit": true,
+            "skip_turn": true,
+            "break_on_positive_damage": true,
+            "on_removed_status_id": "wakeful",
+            "on_removed_status_save_immunity_tags": [
+              "sleep"
+            ],
+            "on_removed_status_undispellable": true,
+            "on_removed_status_consume_after_normal_turn": true,
+            "save_immunity_tags": [
+              "sleep"
+            ],
+            "stack_behavior": "refresh",
+            "stack_limit": 1
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_dream_weaver_invasion",
+      "icon_id": "mage_sleep_dust",
+      "display_name": "梦境入侵",
+      "description": "2 AP每日一次，只可选择4格内睡眠敌人，3D8心灵伤害；智力动态DC意志豁免成功减半，正伤害唤醒。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "dream_weaver_set",
+        "magic"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_dream_weaver_invasion",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "dream_weaver_set",
+          "magic"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "psychic",
+            "damage_tags": [
+              "psychic"
+            ],
+            "dice_count": 3,
+            "dice_sides": 8,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "required_target_status_id": "sleeping",
+            "required_target_status_min_stacks": 1,
+            "effect_categories": [
+              "psychic",
+              "mental_attack"
+            ]
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

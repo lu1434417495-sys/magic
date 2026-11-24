@@ -22,13 +22,13 @@ public sealed class QuestAcceptRequirementDefinition
         RequirementType = requirementType;
         QuestId = questId;
         Count = count;
+        RequirementKind = QuestDefinition.ToAcceptRequirementKind(requirementType);
     }
 
     public StringName RequirementType { get; }
     public StringName QuestId { get; }
     public int Count { get; }
-    internal QuestAcceptRequirementKind RequirementKind =>
-        QuestDefinition.ToAcceptRequirementKind(RequirementType);
+    internal QuestAcceptRequirementKind RequirementKind { get; }
 }
 
 public sealed class QuestObjectiveDefinition
@@ -77,13 +77,13 @@ public sealed class QuestPendingRewardEntryDefinition
         EntryType = entryType;
         TargetId = targetId;
         Amount = amount;
+        EntryKind = PendingCharacterRewardContentRules.ToEntryKind(entryType);
     }
 
     public StringName EntryType { get; }
     public StringName TargetId { get; }
     public int Amount { get; }
-    internal PendingCharacterRewardEntryKind EntryKind =>
-        PendingCharacterRewardContentRules.ToEntryKind(EntryType);
+    internal PendingCharacterRewardEntryKind EntryKind { get; }
 }
 
 public sealed class QuestRewardDefinition
@@ -106,6 +106,7 @@ public sealed class QuestRewardDefinition
             pendingRewardEntries,
             "QuestRewardDefinition.PendingRewardEntries"
         );
+        RewardKind = QuestContentKinds.ToRewardKind(rewardType);
     }
 
     public StringName RewardType { get; }
@@ -114,11 +115,18 @@ public sealed class QuestRewardDefinition
     public int ItemQuantity { get; }
     public StringName PendingRewardMemberId { get; }
     public IReadOnlyList<QuestPendingRewardEntryDefinition> PendingRewardEntries { get; }
-    internal QuestRewardKind RewardKind => QuestContentKinds.ToRewardKind(RewardType);
+    internal QuestRewardKind RewardKind { get; }
 }
 
 public sealed class QuestDefinition
 {
+    private static readonly StringName TagTutorial = "tutorial";
+    private static readonly StringName TagMainStory = "main_story";
+    private static readonly StringName AcceptRequirementQuestCompleted = "quest_completed";
+    private static readonly StringName AcceptRequirementQuestActive = "quest_active";
+    private static readonly StringName AcceptRequirementQuestNotCompleted = "quest_not_completed";
+    private static readonly StringName AcceptRequirementActivePartyMembersMin =
+        "active_party_members_min";
     public QuestDefinition(
         StringName questId,
         string displayName,
@@ -152,6 +160,17 @@ public sealed class QuestDefinition
         );
         ProviderInteractionId = providerInteractionId;
         Tags = IdentityDefinitionProjection.FreezeList(tags, "QuestDefinition.Tags");
+        bool canAbandon = true;
+        for (int index = 0; index < Tags.Count; index++)
+        {
+            StringName tag = Tags[index];
+            if (tag == TagTutorial || tag == TagMainStory)
+            {
+                canAbandon = false;
+                break;
+            }
+        }
+        CanAbandon = canAbandon;
         AcceptRequirements = IdentityDefinitionProjection.FreezeList(
             acceptRequirements,
             "QuestDefinition.AcceptRequirements"
@@ -220,6 +239,7 @@ public sealed class QuestDefinition
     public IReadOnlyList<StringName> ListingWorldIds { get; }
     public IReadOnlyList<StringName> ListingSettlementIds { get; }
     public bool CanRestartAfterFailure { get; }
+    public bool CanAbandon { get; }
 
     internal static QuestDefinition FromImport(QuestImportModel source, string path)
     {
@@ -340,13 +360,13 @@ public sealed class QuestDefinition
 
     internal static QuestAcceptRequirementKind ToAcceptRequirementKind(StringName value)
     {
-        if (value == "quest_completed")
+        if (value == AcceptRequirementQuestCompleted)
             return QuestAcceptRequirementKind.QuestCompleted;
-        if (value == "quest_active")
+        if (value == AcceptRequirementQuestActive)
             return QuestAcceptRequirementKind.QuestActive;
-        if (value == "quest_not_completed")
+        if (value == AcceptRequirementQuestNotCompleted)
             return QuestAcceptRequirementKind.QuestNotCompleted;
-        if (value == "active_party_members_min")
+        if (value == AcceptRequirementActivePartyMembersMin)
             return QuestAcceptRequirementKind.ActivePartyMembersMin;
         return QuestAcceptRequirementKind.Unknown;
     }
@@ -369,13 +389,14 @@ public sealed class QuestDefinition
             StringName requirementType = new(entry.RequirementType);
             StringName requiredQuestId = new(entry.QuestId);
             RequireNonEmpty(requirementType, $"{entryPath}.requirement_type");
-            if (ToAcceptRequirementKind(requirementType) == QuestAcceptRequirementKind.Unknown)
+            QuestAcceptRequirementKind requirementKind = ToAcceptRequirementKind(requirementType);
+            if (requirementKind == QuestAcceptRequirementKind.Unknown)
             {
                 throw new InvalidDataException(
                     $"Content value at '{entryPath}.requirement_type' has unsupported quest requirement type '{entry.RequirementType}'."
                 );
             }
-            if (ToAcceptRequirementKind(requirementType) == QuestAcceptRequirementKind.ActivePartyMembersMin)
+            if (requirementKind == QuestAcceptRequirementKind.ActivePartyMembersMin)
             {
                 if (!entry.HasStrictCount || entry.Count.GetValueOrDefault() <= 0)
                 {
@@ -408,6 +429,7 @@ public sealed class QuestDefinition
         if (source.Count == 0)
             return System.Array.Empty<QuestObjectiveDefinition>();
         var result = new List<QuestObjectiveDefinition>(source.Count);
+        var seenObjectiveIds = new HashSet<StringName>();
         bool hasEncounterBinding = false;
         for (int index = 0; index < source.Count; index++)
         {
@@ -420,6 +442,12 @@ public sealed class QuestDefinition
             StringName targetId = new(entry.TargetId);
             StringName encounterProfileId = new(entry.EncounterProfileId);
             RequireNonEmpty(objectiveId, $"{entryPath}.objective_id");
+            if (!seenObjectiveIds.Add(objectiveId))
+            {
+                throw new InvalidDataException(
+                    $"Content value at '{entryPath}.objective_id' duplicates objective_id '{entry.ObjectiveId}'."
+                );
+            }
             RequireNonEmpty(objectiveType, $"{entryPath}.objective_type");
             QuestObjectiveKind objectiveKind = QuestObjectiveContentRules.FromToken(
                 entry.ObjectiveType
@@ -640,13 +668,23 @@ public sealed class QuestDefinition
             RequireNonEmpty(targetId, $"{entryPath}.target_id");
             if (!entry.HasStrictAmount)
                 throw new InvalidDataException($"Content value at '{entryPath}.amount' must be Int.");
-            if (entry.Amount.GetValueOrDefault() == 0)
-                throw new InvalidDataException($"Content value at '{entryPath}.amount' must not be zero.");
+            int amount = entry.Amount.GetValueOrDefault();
+            PendingCharacterRewardEntryKind entryKind =
+                PendingCharacterRewardContentRules.ToEntryKind(entryType);
+            if (entryKind == PendingCharacterRewardEntryKind.AttributeDelta)
+            {
+                if (amount == 0)
+                    throw new InvalidDataException($"Content value at '{entryPath}.amount' must not be zero.");
+            }
+            else if (amount <= 0)
+            {
+                throw new InvalidDataException($"Content value at '{entryPath}.amount' must be positive.");
+            }
             result.Add(
                 new QuestPendingRewardEntryDefinition(
                     entryType,
                     targetId,
-                    entry.Amount.GetValueOrDefault()
+                    amount
                 )
             );
         }

@@ -27,7 +27,6 @@ internal readonly struct EquipmentAbilityEventFacts
     internal readonly int SkillDamagedTargetCount;
     internal readonly int SkillKilledTargetCount;
     internal readonly int SkillHpDamageDealt;
-    internal readonly int SkillMovedTargetCount;
     internal readonly int SkillUnmovedTargetCount;
     internal readonly BattleKillProvenance KillProvenance;
     internal readonly BattleEquipmentTargetMarkState ExpiredTargetMark;
@@ -35,7 +34,6 @@ internal readonly struct EquipmentAbilityEventFacts
     internal readonly StringName SaveTag;
     internal readonly IReadOnlyList<StringName> EffectCategories;
     internal readonly BattleDamageOriginKind DamageOriginKind;
-    internal readonly StringName EnteredUnitId;
 
     internal EquipmentAbilityEventFacts(
         bool criticalHit,
@@ -48,7 +46,6 @@ internal readonly struct EquipmentAbilityEventFacts
         int skillDamagedTargetCount = 0,
         int skillKilledTargetCount = 0,
         int skillHpDamageDealt = 0,
-        int skillMovedTargetCount = 0,
         int skillUnmovedTargetCount = 0,
         BattleKillProvenance killProvenance = default,
         BattleEquipmentTargetMarkState expiredTargetMark = null,
@@ -56,7 +53,6 @@ internal readonly struct EquipmentAbilityEventFacts
         StringName saveTag = default,
         IReadOnlyList<StringName> effectCategories = null,
         BattleDamageOriginKind damageOriginKind = BattleDamageOriginKind.Unknown,
-        StringName enteredUnitId = default,
         int originalTypeHpDamage = 0,
         BattleAttackActionContext attackAction = null,
         int eventTu = -1
@@ -75,7 +71,6 @@ internal readonly struct EquipmentAbilityEventFacts
         SkillDamagedTargetCount = Math.Max(skillDamagedTargetCount, 0);
         SkillKilledTargetCount = Math.Max(skillKilledTargetCount, 0);
         SkillHpDamageDealt = Math.Max(skillHpDamageDealt, 0);
-        SkillMovedTargetCount = Math.Max(skillMovedTargetCount, 0);
         SkillUnmovedTargetCount = Math.Max(skillUnmovedTargetCount, 0);
         KillProvenance = killProvenance;
         ExpiredTargetMark = expiredTargetMark;
@@ -83,7 +78,6 @@ internal readonly struct EquipmentAbilityEventFacts
         SaveTag = ProgressionDataUtils.to_string_name(saveTag);
         EffectCategories = effectCategories ?? Array.Empty<StringName>();
         DamageOriginKind = damageOriginKind;
-        EnteredUnitId = ProgressionDataUtils.to_string_name(enteredUnitId);
     }
 
     /// <summary>The event's own TU, or -1 when the event reads the injected battle's TU.</summary>
@@ -102,7 +96,6 @@ internal readonly struct EquipmentAbilityEventFacts
             SkillDamagedTargetCount,
             SkillKilledTargetCount,
             SkillHpDamageDealt,
-            SkillMovedTargetCount,
             SkillUnmovedTargetCount,
             KillProvenance,
             ExpiredTargetMark,
@@ -110,7 +103,6 @@ internal readonly struct EquipmentAbilityEventFacts
             SaveTag,
             EffectCategories,
             DamageOriginKind,
-            EnteredUnitId,
             OriginalTypeHpDamage,
             AttackAction,
             eventTu

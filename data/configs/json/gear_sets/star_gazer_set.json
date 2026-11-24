@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "star_gazer_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "star_gazer_set",
+      "display_name": "星辰观测者",
+      "description": "十件世界唯一装备；2/4/7/10件累计，满套需徽章，主角最高单职业rank12起可获取。",
+      "minimum_main_character_highest_profession_rank": 12,
+      "member_item_ids": [
+        "armor_star_gazer_head",
+        "armor_star_gazer_body",
+        "armor_star_gazer_hands",
+        "armor_star_gazer_feet",
+        "acc_star_gazer_cloak",
+        "acc_star_gazer_necklace",
+        "acc_star_gazer_ring_1",
+        "acc_star_gazer_ring_2",
+        "acc_star_gazer_trinket",
+        "acc_star_gazer_badge"
+      ],
+      "usage_anchor_item_id": "acc_star_gazer_badge",
+      "thresholds": [
+        {
+          "threshold_id": "star_gazer_2",
+          "required_piece_count": 2,
+          "display_name": "共鸣",
+          "description": "法力上限+10。",
+          "granted_trait_ids": [
+            "gear_set.star_gazer.2.bonus"
+          ],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "mp_max",
+              "mode": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "threshold_id": "star_gazer_4",
+          "required_piece_count": 4,
+          "display_name": "观星预兆",
+          "description": "每日1次，8格内可选合法检定自然骰定为15，持续360 TU；不保证检定成功。",
+          "granted_trait_ids": [
+            "gear_set.star_gazer.4.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_star_gazer_badge"
+          ]
+        },
+        {
+          "threshold_id": "star_gazer_7",
+          "required_piece_count": 7,
+          "display_name": "壁垒",
+          "description": "意志豁免+2。",
+          "granted_trait_ids": [
+            "gear_set.star_gazer.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "star_gazer_10",
+          "required_piece_count": 10,
+          "display_name": "陨星坠落",
+          "description": "2 AP每日1次，6格目标点半径1格的敌人受到3D8光耀；敏捷豁免成功半伤。",
+          "granted_trait_ids": [
+            "gear_set.star_gazer.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_star_gazer_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

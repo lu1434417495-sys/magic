@@ -279,7 +279,7 @@ public partial class run_equipment_spatial_runtime_regression : LifecycleTestSce
             var form = Profile(EquipmentSpatialProfileKind.Form, "form", 300) with
                 { ActivationSkillId = "activate", CheckIntervalTu = 120, SaveDc = 1, StatusId = "madness", CheckStatusDurationTu = 60 };
             runtime.setup(equipment_ability_bindings: new Dictionary<StringName, EquipmentAbilityBindingDefinition>
-                { ["binding"] = new() { BindingId = "binding", SpatialProfiles = new[] { form } } });
+                { ["binding"] = new() { BindingId = "binding", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { form })} });
             var unit = BattleTestFixture.BuildUnit("holder", "ally", new(1, 1), currentHp: 100);
             var enemy = BattleTestFixture.BuildUnit("enemy", "enemy", new(4, 4), currentHp: 100);
             unit.attribute_snapshot.SetValue("willpower", 20);

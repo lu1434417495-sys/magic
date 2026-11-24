@@ -50,15 +50,15 @@ public class BattleSpecialSkillResolver
 
     private const int FORCED_MOVE_INVALID_SCORE = -999999;
 
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleSpecialSkillRuntimePort> _runtimeRef;
 
-    private BattleRuntimeModule _runtime
+    private IBattleSpecialSkillRuntimePort _runtime
     {
         get => ResolveWeakRef(_runtimeRef);
-        set => _runtimeRef = value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+        set => _runtimeRef = value != null ? new WeakReference<IBattleSpecialSkillRuntimePort>(value) : null;
     }
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleSpecialSkillRuntimePort runtime)
     {
         _runtime = runtime;
     }
@@ -78,7 +78,7 @@ public class BattleSpecialSkillResolver
         {
             return false;
         }
-        return _runtime._is_unit_valid_for_effect(
+        return _runtime.IsUnitValidForEffect(
             source_unit,
             target_unit,
             target_team_filter
@@ -95,7 +95,7 @@ public class BattleSpecialSkillResolver
         {
             return;
         }
-        _runtime._apply_skill_mastery_grant(unit_state, grant, batch);
+        _runtime.ApplySkillMasteryGrant(unit_state, grant, batch);
     }
 
     internal void ApplySkillMasteryGrantTyped(
@@ -117,7 +117,7 @@ public class BattleSpecialSkillResolver
         {
             return;
         }
-        _runtime._append_changed_coords_typed(batch, coords);
+        _runtime.AppendChangedCoords(batch, coords);
     }
 
     private void AppendChangedUnitId(BattleEventBatch batch, StringName unit_id)
@@ -126,7 +126,7 @@ public class BattleSpecialSkillResolver
         {
             return;
         }
-        _runtime._append_changed_unit_id(batch, unit_id);
+        _runtime.AppendChangedUnitId(batch, unit_id);
     }
 
     private void AppendChangedUnitCoords(BattleEventBatch batch, BattleUnitState unit_state)
@@ -135,7 +135,7 @@ public class BattleSpecialSkillResolver
         {
             return;
         }
-        _runtime._append_changed_unit_coords(batch, unit_state);
+        _runtime.AppendChangedUnitCoords(batch, unit_state);
     }
 
     public void ApplyOnKillGainResourcesEffects(
@@ -235,7 +235,7 @@ public class BattleSpecialSkillResolver
             effectDefinitions as IReadOnlyList<CombatEffectDefinition>
             ?? new List<CombatEffectDefinition>(effectDefinitions);
 
-        BattleLayeredBarrierService layeredBarrierService = _runtime._layered_barrier_service;
+        BattleLayeredBarrierService layeredBarrierService = _runtime.GetLayeredBarrierService();
         var seenForcedMoveEffects = new HashSet<long>();
         bool positionSwapHandled = false;
         bool applied = false;
@@ -350,7 +350,7 @@ public class BattleSpecialSkillResolver
                         effectDefinition,
                         saveContext
                     );
-                    string rerollLogLine = _runtime?._report_formatter
+                    string rerollLogLine = _runtime?.GetReportFormatter()
                         ?.FormatSaveRerollLogLine(
                             target_unit.display_name,
                             saveResult
@@ -462,7 +462,7 @@ public class BattleSpecialSkillResolver
             }
             if (forcedMoveFollowUpEffects.Count > 0)
             {
-                AttackEffectResolutionResult? followUpResult = _runtime._damage_resolver
+                AttackEffectResolutionResult? followUpResult = _runtime.GetDamageResolver()
                     ?.ResolveEffects(
                         active_unit,
                         target_unit ?? active_unit,
@@ -562,7 +562,7 @@ public class BattleSpecialSkillResolver
             );
             return false;
         }
-        _runtime?._equipment_ability_runtime_service?.ResolveUnitEnterRadius(
+        _runtime?.ResolveEquipmentUnitEnterRadius(
             activeUnit,
             vaultPreviousAnchor,
             batch
@@ -706,7 +706,7 @@ public class BattleSpecialSkillResolver
         {
             return false;
         }
-        BattleLayeredBarrierService layeredBarrierService = _runtime._layered_barrier_service;
+        BattleLayeredBarrierService layeredBarrierService = _runtime.GetLayeredBarrierService();
         if (layeredBarrierService == null)
         {
             return true;
@@ -1169,10 +1169,10 @@ public class BattleSpecialSkillResolver
             );
         }
 
-        BattleLayeredBarrierService layeredBarrierService = _runtime._layered_barrier_service;
+        BattleLayeredBarrierService layeredBarrierService = _runtime.GetLayeredBarrierService();
         int movedSteps = 0;
         var processedTerrainContactKeys = new HashSet<string>();
-        BattleTerrainMovementContactResult startingContact = _runtime._terrain_effect_system
+        BattleTerrainMovementContactResult startingContact = _runtime.GetTerrainEffectSystem()
             ?.ResolveMovementContactForUnit(
                 unitState,
                 saveContext,
@@ -1253,7 +1253,7 @@ public class BattleSpecialSkillResolver
                 );
                 return -movedSteps;
             }
-            _runtime?._equipment_ability_runtime_service?.ResolveUnitEnterRadius(
+            _runtime?.ResolveEquipmentUnitEnterRadius(
                 unitState,
                 stepPreviousAnchor,
                 eventBatch
@@ -1265,14 +1265,14 @@ public class BattleSpecialSkillResolver
                 );
                 break;
             }
-            _runtime._terrain_effect_system?.ApplyContactEffectsForUnit(
+            _runtime.GetTerrainEffectSystem()?.ApplyContactEffectsForUnit(
                 unitState,
                 saveContext,
                 eventBatch,
                 processedTerrainContactKeys
             );
             BattleTerrainMovementContactResult movementContact =
-                _runtime._terrain_effect_system?.ResolveMovementContactForUnit(
+                _runtime.GetTerrainEffectSystem()?.ResolveMovementContactForUnit(
                     unitState,
                     saveContext,
                     eventBatch,
@@ -1299,7 +1299,7 @@ public class BattleSpecialSkillResolver
             return 0;
         BattleState state = RtState();
         BattleGridService gridService = _runtime.GetGridService();
-        BattleLayeredBarrierService barrierService = _runtime._layered_barrier_service;
+        BattleLayeredBarrierService barrierService = _runtime.GetLayeredBarrierService();
         BattleAirbornePullPlan plan = BattleAirbornePullRules.BuildPlan(
             state,
             gridService,
@@ -1353,7 +1353,7 @@ public class BattleSpecialSkillResolver
             );
             return -plan.Distance;
         }
-        _runtime?._equipment_ability_runtime_service?.ResolveUnitEnterRadius(
+        _runtime?.ResolveEquipmentUnitEnterRadius(
             targetUnit,
             previousAnchor,
             eventBatch
@@ -1366,13 +1366,13 @@ public class BattleSpecialSkillResolver
             return plan.Distance;
         }
         var processedTerrainContactKeys = new HashSet<string>();
-        _runtime._terrain_effect_system?.ApplyContactEffectsForUnit(
+        _runtime.GetTerrainEffectSystem()?.ApplyContactEffectsForUnit(
             targetUnit,
             saveContext,
             eventBatch,
             processedTerrainContactKeys
         );
-        _runtime._terrain_effect_system?.ResolveMovementContactForUnit(
+        _runtime.GetTerrainEffectSystem()?.ResolveMovementContactForUnit(
             targetUnit,
             saveContext,
             eventBatch,
@@ -1405,7 +1405,7 @@ public class BattleSpecialSkillResolver
             effectDefinition,
             saveContext
         );
-        _runtime?._report_formatter?.AppendSaveRerollLogLine(
+        _runtime?.GetReportFormatter()?.AppendSaveRerollLogLine(
             eventBatch,
             unitState.display_name,
             saveResult
@@ -1564,7 +1564,7 @@ public class BattleSpecialSkillResolver
         BattleEventBatch batch = null
     )
     {
-        BattleSkillMasteryService skillMasteryService = _runtime?._skill_mastery_service;
+        BattleSkillMasteryService skillMasteryService = _runtime?.GetSkillMasteryService();
         if (skillMasteryService == null)
             return;
         BattleSkillMasteryGrant grant = skillMasteryService.BuildVajraBodyMasteryGrantTyped(
@@ -1966,12 +1966,14 @@ public class BattleSpecialSkillResolver
 
     private BattleState RtState()
     {
-        return _runtime?._state;
+        return _runtime?.GetState();
     }
 
-    private static BattleRuntimeModule ResolveWeakRef(WeakReference<BattleRuntimeModule> weakRef)
+    private static IBattleSpecialSkillRuntimePort ResolveWeakRef(
+        WeakReference<IBattleSpecialSkillRuntimePort> weakRef
+    )
     {
-        if (weakRef == null || !weakRef.TryGetTarget(out BattleRuntimeModule target))
+        if (weakRef == null || !weakRef.TryGetTarget(out IBattleSpecialSkillRuntimePort target))
         {
             return null;
         }

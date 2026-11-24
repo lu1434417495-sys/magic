@@ -57,8 +57,8 @@ public partial class run_world_map_battle_loading_overlay_regression : Lifecycle
         battleMapPanel?.EmitSignal(BattleMapPanel.SignalName.battle_loading_state_changed, true, 48.0f);
         await ProcessFrames(1);
 
-        _test.True(overlay != null && overlay.Visible, "BattleMapPanel 进入 loading 状态时应显示根层黑屏 overlay。");
-        _test.Eq(loadingLabel.Text, "LOADING...", "根层 overlay 只应显示 LOADING... 文本。");
+        _test.True(overlay != null && overlay.Visible, "BattleMapPanel 进入 loading 状态时应显示根层加载 overlay。");
+        _test.Eq(loadingLabel.Text, "正在进入战场…", "根层 overlay 应显示 Chronicle 中文加载标题。");
         _test.Eq(Mathf.RoundToInt((float)loadingProgressBar.Value), 48, "loading 时 progress bar 应同步 battle panel 的进度值。");
         _test.Eq(loadingPercentLabel.Text, "48%", "loading 时百分比标签应同步 battle panel 的进度值。");
 

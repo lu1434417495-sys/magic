@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "northwind_traveler_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.northwind_traveler.head",
+      "display_name": "北风旅者风帽",
+      "description": "护甲AC+1；生存与感知检定各+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.northwind_traveler.body",
+      "display_name": "北风旅者旅袍",
+      "description": "护甲AC+3，生命上限+40，闪避AC+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.northwind_traveler.hands",
+      "display_name": "北风旅者风行者手套",
+      "description": "护甲AC+1，运动检定+2；1 AP风刃造成3D6挥砍，每日3次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.northwind_traveler.feet",
+      "display_name": "北风旅者永行靴",
+      "description": "护甲AC+1，同组移动容量+1；1 AP准备下一次正常行动额外移动+1，每战1次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.northwind_traveler.cloak",
+      "display_name": "北风旅者风雪披风",
+      "description": "生存检定+3，寒冷伤害减半，对远程武器攻击AC+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "freeze",
+          "mitigation_tier": "half"
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.northwind_traveler.necklace",
+      "display_name": "北风旅者冰晶项链",
+      "description": "自然检定+3，生存检定+2；1 AP冰晶庇护，4格内一名友方获得15%最大生命临时生命与AC+2，120 TU，每日2次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.northwind_traveler.ring_1",
+      "display_name": "北风旅者霜冻之戒",
+      "description": "攻击+1；近战攻击可选择附加1D6寒冷，每战3个命中段。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.northwind_traveler.ring_2",
+      "display_name": "北风旅者寒风之戒",
+      "description": "敏捷+1；敏捷豁免+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "agility",
+          "bonus": 2
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.northwind_traveler.trinket",
+      "display_name": "北风旅者冰狼图腾",
+      "description": "法力上限+20；2 AP冰狼引路，使4格内一名其他可见友方净化移动控制、额外移动容量+3，持续120 TU，每战1次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.northwind_traveler.badge",
+      "display_name": "北风旅者徽章",
+      "description": "生命上限+20，自然与生存检定各+1；1 AP出发信号，使自身及2格友方攻击与豁免+1，120 TU，每战1次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.northwind_traveler.2.bonus",
+      "display_name": "顺风之路",
+      "description": "同组移动容量+2；忽略泥地、雪地和浅水的基础移动加耗。",
+      "categories": [
+        "equipment_ability",
+        "gear_set_bonus"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.northwind_traveler.3.bonus",
+      "display_name": "行者脱缚",
+      "description": "1 AP主动解除自身束缚、钉固和缓慢的可净化贡献，每战2次。",
+      "categories": [
+        "equipment_ability",
+        "gear_set_bonus"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.northwind_traveler.6.bonus",
+      "display_name": "余风续步",
+      "description": "1 AP选择敌人和远离它的正交方向，沿直线撤步至多3格，每战2次。",
+      "categories": [
+        "equipment_ability",
+        "gear_set_bonus"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.northwind_traveler.9.bonus",
+      "display_name": "北风闪步",
+      "description": "1 AP主动传送至3格内合法可见空格，每战2次。",
+      "categories": [
+        "equipment_ability",
+        "gear_set_bonus"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.northwind_traveler.10.bonus",
+      "display_name": "自由之风",
+      "description": "2 AP每日1次，自己及2格内友方解除移动控制并获得240 TU自由之风：额外移动容量+1、移动控制及借机免疫。",
+      "categories": [
+        "equipment_ability",
+        "gear_set_bonus"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    }
+  ]
+}

@@ -9,7 +9,8 @@
       "tags": [
         "warrior",
         "melee",
-        "defense"
+        "defense",
+        "paladin"
       ],
       "combat_profile": {
         "skill_id": "warrior_iron_will",
@@ -423,7 +424,8 @@
         "warrior",
         "melee",
         "mobility",
-        "output"
+        "output",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_light_retreat_cut",
@@ -744,7 +746,8 @@
       "tags": [
         "warrior",
         "melee",
-        "output"
+        "output",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_mirror_stab",
@@ -970,7 +973,8 @@
         "warrior",
         "melee",
         "debuff",
-        "aoe"
+        "aoe",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_mountain_roar",
@@ -1559,7 +1563,8 @@
       "tags": [
         "warrior",
         "melee",
-        "defense"
+        "defense",
+        "paladin"
       ],
       "combat_profile": {
         "skill_id": "warrior_oath_body_guard",

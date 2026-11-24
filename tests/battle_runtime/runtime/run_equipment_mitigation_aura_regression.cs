@@ -248,7 +248,7 @@ public partial class run_equipment_mitigation_aura_regression : LifecycleTestSce
             {
                 BindingId = BindingId,
                 TraitId = "trait.test.mitigation_aura",
-                MitigationAuras = new[]
+                Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
                 {
                     new EquipmentMitigationAuraDefinition
                     {
@@ -259,7 +259,7 @@ public partial class run_equipment_mitigation_aura_regression : LifecycleTestSce
                         MitigationTier = "half",
                         Label = "Test fire guard aura",
                     },
-                },
+                }),
             };
             var runtime = new BattleRuntimeModule();
             runtime.setup(

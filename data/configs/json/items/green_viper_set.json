@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "green_viper_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_green_viper_head",
+      "display_name": "青蛇刺客蛇之冠",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 14000,
+      "buy_price": 14000,
+      "sell_price": 7000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "green_viper_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_green_viper_head"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_green_viper_body",
+      "display_name": "青蛇刺客蛇鳞甲",
+      "description": "护甲AC+5；生命上限+20；法力上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 25000,
+      "buy_price": 25000,
+      "sell_price": 12500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "green_viper_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "armor_green_viper_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "armor_green_viper_body"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "armor_green_viper_body"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_green_viper_hands",
+      "display_name": "青蛇刺客毒爪手套",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "green_viper_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_green_viper_hands"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "armor_green_viper_feet",
+      "display_name": "青蛇刺客静音靴",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "green_viper_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_green_viper_feet"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "acc_green_viper_cloak",
+      "display_name": "青蛇刺客斗篷",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "green_viper_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_green_viper_necklace",
+      "display_name": "青蛇刺客项链",
+      "description": "攻击检定+1。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "green_viper_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_green_viper_necklace"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_green_viper_ring_1",
+      "display_name": "青蛇刺客戒指·毒牙",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "green_viper_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_green_viper_ring_2",
+      "display_name": "青蛇刺客戒指·蛇纹",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "green_viper_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_green_viper_trinket",
+      "display_name": "青蛇刺客毒囊",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "green_viper_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_green_viper_badge",
+      "display_name": "青蛇刺客徽章",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "green_viper_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

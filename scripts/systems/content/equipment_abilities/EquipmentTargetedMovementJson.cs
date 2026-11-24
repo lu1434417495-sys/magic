@@ -14,7 +14,7 @@ internal sealed class PrepareTargetedMovementActionPayloadJsonDto
     public int MaxOtherAllies { get; init; }
     [JsonPropertyName("include_source"), JsonRequired]
     public bool IncludeSource { get; init; }
-    [JsonPropertyName("require_recipient"), JsonRequired]
+    [JsonPropertyName("require_recipient")]
     public bool RequireRecipient { get; init; }
     [JsonPropertyName("max_distance"), JsonRequired]
     public int MaxDistance { get; init; }

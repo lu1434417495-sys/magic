@@ -65,9 +65,9 @@ public partial class run_predetermined_roll_ai_regression : LifecycleTestSceneTr
             fixture.Enemy.unit_id,
             "save preparation should preserve the evaluated spell target"
         );
-        _test.Eq(actual.command.PredeterminedRollSelection.OptionId, "low", "lowest useful slot should be selected");
+        _test.Eq(actual.command.GetPredeterminedRollSelection().OptionId, "low", "lowest useful slot should be selected");
         _test.Eq(
-            actual.command.PredeterminedRollSelection.CheckKind,
+            actual.command.GetPredeterminedRollSelection().CheckKind,
             PredeterminedCheckKind.SavingThrow,
             "enemy preparation must use the saving-throw category"
         );
@@ -142,14 +142,14 @@ public partial class run_predetermined_roll_ai_regression : LifecycleTestSceneTr
             planned
         );
 
-        _test.Eq(actual.command.PredeterminedRollSelection.OptionId, "twenty", "attack policy should prefer the strongest legal high slot");
+        _test.Eq(actual.command.GetPredeterminedRollSelection().OptionId, "twenty", "attack policy should prefer the strongest legal high slot");
         _test.Eq(
             actual.command.target_unit_id,
             fixture.Actor.unit_id,
             "an attack roll preparation should be assigned to the acting caster"
         );
         _test.Eq(
-            actual.command.PredeterminedRollSelection.CheckKind,
+            actual.command.GetPredeterminedRollSelection().CheckKind,
             PredeterminedCheckKind.Attack,
             "spell attack preparation should use the attack category"
         );

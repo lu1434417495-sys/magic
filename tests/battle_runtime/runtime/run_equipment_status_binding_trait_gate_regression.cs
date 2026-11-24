@@ -86,10 +86,10 @@ public partial class run_equipment_status_binding_trait_gate_regression : Lifecy
         BindingId = id, ActivationStatusId = status,
         RequiredEffectiveTraitIds = required == default ? new HashSet<StringName>() : new HashSet<StringName> { required },
         ExcludedEffectiveTraitIds = excluded == default ? new HashSet<StringName>() : new HashSet<StringName> { excluded },
-        CheckAuras = new[]
+        Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
         {
             new EquipmentCheckAuraDefinition { AuraId = id, ReplacementGroupId = id, SelfOnly = true, AttackBonus = 1 },
-        },
+        }),
     };
 
     private static void SetTraits(BattleUnitState source, params string[] ids)

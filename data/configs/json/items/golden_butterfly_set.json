@@ -1,0 +1,370 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "golden_butterfly_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_golden_butterfly_head",
+      "display_name": "金蝶幻术师蝶之冠",
+      "description": "护甲AC+1；意志豁免+1。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "cloth",
+        "light_armor",
+        "golden_butterfly_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.golden_butterfly.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_golden_butterfly_head"
+        }
+      ],
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_golden_butterfly_body",
+      "display_name": "金蝶幻术师幻光袍",
+      "description": "护甲AC+2；生命上限+10；法力上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 24000,
+      "buy_price": 24000,
+      "sell_price": 12000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "cloth",
+        "light_armor",
+        "golden_butterfly_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.golden_butterfly.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "source_type": "equipment",
+          "source_id": "armor_golden_butterfly_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "armor_golden_butterfly_body"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "armor_golden_butterfly_body"
+        }
+      ],
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_golden_butterfly_hands",
+      "display_name": "金蝶幻术师幻光手套",
+      "description": "护甲AC+1；奥秘检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "cloth",
+        "light_armor",
+        "golden_butterfly_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.golden_butterfly.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_golden_butterfly_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_golden_butterfly_feet",
+      "display_name": "金蝶幻术师飞舞靴",
+      "description": "护甲AC+1；移动容量+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "cloth",
+        "light_armor",
+        "golden_butterfly_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.golden_butterfly.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_golden_butterfly_feet"
+        },
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_golden_butterfly_feet"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_golden_butterfly_cloak",
+      "display_name": "金蝶幻术师斗篷",
+      "description": "生命上限+10；潜行检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "golden_butterfly_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.golden_butterfly.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_golden_butterfly_cloak"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_golden_butterfly_necklace",
+      "display_name": "金蝶幻术师项链",
+      "description": "法力上限+15。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "golden_butterfly_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.golden_butterfly.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 15,
+          "source_type": "equipment",
+          "source_id": "acc_golden_butterfly_necklace"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_golden_butterfly_ring_1",
+      "display_name": "金蝶幻术师戒指·幻光",
+      "description": "法力上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "golden_butterfly_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.golden_butterfly.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_golden_butterfly_ring_1"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_golden_butterfly_ring_2",
+      "display_name": "金蝶幻术师戒指·镜影",
+      "description": "生命上限+5；意志豁免+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "golden_butterfly_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.golden_butterfly.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "acc_golden_butterfly_ring_2"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_golden_butterfly_trinket",
+      "display_name": "金蝶幻术师万花筒",
+      "description": "法力上限+5。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "golden_butterfly_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.golden_butterfly.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "acc_golden_butterfly_trinket"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_golden_butterfly_badge",
+      "display_name": "金蝶幻术师徽章",
+      "description": "表演检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 5000,
+      "buy_price": 5000,
+      "sell_price": 2500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "golden_butterfly_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.golden_butterfly.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

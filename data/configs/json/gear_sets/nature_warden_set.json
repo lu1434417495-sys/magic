@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "nature_warden_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "nature_warden_set",
+      "display_name": "自然守护者",
+      "description": "十件世界唯一套装；主角最高单职业12级后获取。",
+      "member_item_ids": [
+        "armor_nature_warden_head",
+        "armor_nature_warden_body",
+        "armor_nature_warden_hands",
+        "armor_nature_warden_feet",
+        "acc_nature_warden_cloak",
+        "acc_nature_warden_necklace",
+        "acc_nature_warden_ring_1",
+        "acc_nature_warden_ring_2",
+        "acc_nature_warden_trinket",
+        "acc_nature_warden_badge"
+      ],
+      "usage_anchor_item_id": "acc_nature_warden_badge",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "nature_warden_2",
+          "required_piece_count": 2,
+          "display_name": "自然守护者·洞察",
+          "description": "感知与调查检定各+2。",
+          "granted_trait_ids": [
+            "gear_set.nature_warden.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "nature_warden_4",
+          "required_piece_count": 4,
+          "display_name": "自然守护者·立足",
+          "description": "毒素豁免+2，自然检定+2。",
+          "granted_trait_ids": [
+            "gear_set.nature_warden.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "nature_warden_7",
+          "required_piece_count": 7,
+          "display_name": "根须缠绕",
+          "description": "2 AP，每战1次：4格单敌2D8钝击，意志DC16成功减半，失败束缚60 TU。",
+          "granted_trait_ids": [
+            "gear_set.nature_warden.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "nature_warden_10",
+          "required_piece_count": 10,
+          "display_name": "生命绽放",
+          "description": "2 AP，每世界日1次：自身周围2格内最多四名友方各恢复10%最大生命，优先生命比例最低者。",
+          "granted_trait_ids": [
+            "gear_set.nature_warden.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_nature_warden_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

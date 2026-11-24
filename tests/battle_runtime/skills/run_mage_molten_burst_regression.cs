@@ -145,7 +145,7 @@ public partial class run_mage_molten_burst_regression : LifecycleTestSceneTree
         resolver.ResolveEffects(caster,target,new[]{Effect()},DamageResolutionContext.Empty().WithBattleState(f.State));
         _test.Eq(target.GetCurrentHp(),991,"提前3次3点");
         var turn=new BattleRuntimeSkillTurnResolver();
-        turn.Setup(f.Runtime);
+        turn.Setup(f.Runtime._moduleBorrowers.SkillTurnBridge);
         using var batch=new BattleEventBatch();
         f.State.timeline.current_tu=30;
         turn.ApplyUnitStatusPeriodicTicksResult(target,30,batch);
@@ -286,7 +286,7 @@ public partial class run_mage_molten_burst_regression : LifecycleTestSceneTree
                 if(advance)
                     immediate=resolver.ResolveEffects(caster,target,new[]{Effect(level)},DamageResolutionContext.Empty().WithBattleState(f.State)).Damage;
                 var turn=new BattleRuntimeSkillTurnResolver();
-                turn.Setup(f.Runtime);
+                turn.Setup(f.Runtime._moduleBorrowers.SkillTurnBridge);
                 using var batch=new BattleEventBatch();
                 for(int tu=5;tu<=320;tu+=5)
                 {

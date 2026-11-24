@@ -34,7 +34,7 @@ public sealed partial class BattleRuntimeModule
             && entry?.IsTemporaryPreparation == true && entry.IsSelectable;
         if (!preview.allowed)
             preview.AddLogLine(entry != null && !entry.IsSelectable
-                ? BattleSkillAvailabilityService.GetSkillEntryDisabledMessage(entry.DisabledReason) : "当前不能确认研习页。");
+                ? BattleSkillAvailabilityService.GetSkillEntryDisabledMessage(entry.DisabledReason, entry) : "当前不能确认研习页。");
         else preview.AddLogLine("确认消耗一页额度，获得一发临时访问，300 TU 有效；弃置不返还。签页免费。 ");
     }
 

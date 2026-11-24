@@ -180,8 +180,7 @@ public partial class run_ancient_emperor_acquisition_gate_regression : Lifecycle
                 new Dictionary<StringName, GearSetDefinition>
                 {
                     [emperorSet.GearSetId] = emperorSet,
-                },
-                new[] { emperorSet.GearSetId }
+                }
             );
         _test.False(
             locked.Satisfied,
@@ -191,22 +190,9 @@ public partial class run_ancient_emperor_acquisition_gate_regression : Lifecycle
             WorldUniqueEquipmentAcquisitionRules.Evaluate(
                 emperorSet.MemberItemIds[0],
                 party,
-                null,
-                new[] { emperorSet.GearSetId }
-            ).Satisfied,
-            "missing authoritative gear-set catalog must fail closed"
-        );
-        _test.False(
-            WorldUniqueEquipmentAcquisitionRules.Evaluate(
-                emperorSet.MemberItemIds[0],
-                party,
-                new Dictionary<StringName, GearSetDefinition>
-                {
-                    [emperorSet.GearSetId] = emperorSet,
-                },
                 null
             ).Satisfied,
-            "missing authoritative registered-set list must fail closed"
+            "missing authoritative gear-set catalog must fail closed"
         );
         _test.Eq(locked.ActualHighestProfessionRank, 14, "gate should read the main character only");
         mainCharacter.progression.RemoveProfessionProgress(
@@ -221,8 +207,7 @@ public partial class run_ancient_emperor_acquisition_gate_regression : Lifecycle
                 new Dictionary<StringName, GearSetDefinition>
                 {
                     [emperorSet.GearSetId] = emperorSet,
-                },
-                new[] { emperorSet.GearSetId }
+                }
             );
         _test.True(unlocked.Satisfied, "one main-character profession at rank 15 should unlock acquisition");
     }
@@ -277,8 +262,7 @@ public partial class run_ancient_emperor_acquisition_gate_regression : Lifecycle
             traitDefs,
             pool,
             party,
-            gearSets,
-            new[] { emperorSet.GearSetId }
+            gearSets
         );
         _test.Eq(
             pool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop),
@@ -300,8 +284,7 @@ public partial class run_ancient_emperor_acquisition_gate_regression : Lifecycle
             traitDefs,
             pool,
             party,
-            gearSets,
-            new[] { emperorSet.GearSetId }
+            gearSets
         );
         _test.Eq(
             pool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop),
@@ -338,8 +321,7 @@ public partial class run_ancient_emperor_acquisition_gate_regression : Lifecycle
             1,
             pool,
             "emperor_gate_settlement",
-            gearSets,
-            new[] { emperorSet.GearSetId }
+            gearSets
         );
         _test.False(lockedPurchase.Success, "purchase submission should recheck the current rank gate");
         _test.Eq(
@@ -360,8 +342,7 @@ public partial class run_ancient_emperor_acquisition_gate_regression : Lifecycle
             1,
             pool,
             "emperor_gate_settlement",
-            gearSets,
-            new[] { emperorSet.GearSetId }
+            gearSets
         );
         _test.True(purchase.Success, $"rank-15 purchase should succeed: {purchase.Message}");
         _test.True(

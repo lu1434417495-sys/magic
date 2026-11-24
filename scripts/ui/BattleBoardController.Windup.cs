@@ -16,7 +16,7 @@ public sealed partial class BattleBoardController
         token.AddChild(indicator);
         _windupMemory.TryGetValue(unit.UnitId, out BattleWindupCellsMemory memory);
         indicator.Configure(token, unit.Windup, unit.Facing, PresentationTileWidth,
-            PresentationGroundBias, UNIT_OVERLAY_ABSOLUTE_Z, memory);
+            PresentationGroundBias, UNIT_WINDUP_ABSOLUTE_Z, memory);
         _windupVisuals[unit.UnitId] = indicator;
     }
 

@@ -320,7 +320,7 @@ public partial class run_equipment_aura_movement_regression : LifecycleTestScene
                 ["aura_binding"] = new()
                 {
                     BindingId = "aura_binding",
-                    TemporalProfiles = new[]
+                    Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
                     {
                         new EquipmentTemporalProfileDefinition
                         {
@@ -332,12 +332,11 @@ public partial class run_equipment_aura_movement_regression : LifecycleTestScene
                             DamageAuraTag = "lightning",
                             DamageAuraIntervalTu = 120,
                         }
-                    }
-                },
+                    })},
                 [RerollBindingId] = new()
                 {
                     BindingId = RerollBindingId,
-                    SaveModifiers = new[]
+                    Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
                     {
                         new EquipmentSaveModifierDefinition
                         {
@@ -349,7 +348,7 @@ public partial class run_equipment_aura_movement_regression : LifecycleTestScene
                             UsagePeriod = EquipmentAbilityUsagePeriodKind.PerBattle,
                             MaxUses = 1,
                         },
-                    },
+                    }),
                 },
             };
             Runtime.setup(equipment_ability_bindings: profiles);

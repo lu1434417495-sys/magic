@@ -4,8 +4,17 @@ using Godot;
 
 public partial class BattleDamageResolver
 {
-    internal bool RequiresCommandScopedPreview(BattleUnitState source) =>
-        _equipment_ability_damage_query?.RequiresCommandScopedPreview(source) == true;
+    internal bool RequiresCommandScopedPreview(BattleUnitState source, BattleState state) =>
+        _equipment_ability_damage_query?.RequiresCommandScopedPreview(source, state) == true
+            || HasProfessionCommandDefense(state);
+
+    private static bool HasProfessionCommandDefense(BattleState state)
+    {
+        if (state == null) return false;
+        foreach (var unit in state.GetUnitsTyped())
+            if (unit?.IsAlive() == true && BattleProfessionDefenseRules.HasRelevantFeature(unit)) return true;
+        return false;
+    }
 
     internal static bool HasOriginalTypeHpLoss(IEnumerable<DamageEventResult> events, StringName damageTag)
     {

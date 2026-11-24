@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "red_fox_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_red_fox_head",
+      "display_name": "红狐盗贼狐之冠",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "red_fox_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_red_fox_head"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_red_fox_body",
+      "display_name": "红狐盗贼变色甲",
+      "description": "护甲AC+3；生命上限+30；法力上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 24000,
+      "buy_price": 24000,
+      "sell_price": 12000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "red_fox_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 3,
+          "source_type": "equipment",
+          "source_id": "armor_red_fox_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 30,
+          "source_type": "equipment",
+          "source_id": "armor_red_fox_body"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "armor_red_fox_body"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_red_fox_hands",
+      "display_name": "红狐盗贼窃贼手套",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "red_fox_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_red_fox_hands"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "armor_red_fox_feet",
+      "display_name": "红狐盗贼静音靴",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "red_fox_set",
+        "world_unique_equipment",
+        "cloth",
+        "light_armor"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_red_fox_feet"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "acc_red_fox_cloak",
+      "display_name": "红狐盗贼斗篷",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "red_fox_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_red_fox_necklace",
+      "display_name": "红狐盗贼项链",
+      "description": "攻击检定+1。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "red_fox_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_red_fox_necklace"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_red_fox_ring_1",
+      "display_name": "红狐盗贼戒指·灵巧",
+      "description": "敏捷+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "red_fox_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "agility",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_red_fox_ring_1"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_red_fox_ring_2",
+      "display_name": "红狐盗贼戒指·狡诈",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "red_fox_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_red_fox_trinket",
+      "display_name": "红狐盗贼万能钥匙",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "red_fox_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_red_fox_badge",
+      "display_name": "红狐盗贼徽章",
+      "description": "套装信物；按有效成员计入套装阈值。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 5000,
+      "buy_price": 5000,
+      "sell_price": 2500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "red_fox_set",
+        "world_unique_equipment"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

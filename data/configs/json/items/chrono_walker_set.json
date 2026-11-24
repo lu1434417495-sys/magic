@@ -1,0 +1,347 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "chrono_walker_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_chrono_walker_head",
+      "display_name": "时空旅者头冠",
+      "description": "护甲AC+1；洞悉检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 20000,
+      "buy_price": 20000,
+      "sell_price": 10000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "cloth",
+        "light_armor",
+        "chrono_walker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chrono_walker.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_chrono_walker_head"
+        }
+      ],
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_chrono_walker_body",
+      "display_name": "时空旅者长袍",
+      "description": "护甲AC+2；生命上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 35000,
+      "buy_price": 35000,
+      "sell_price": 17500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "cloth",
+        "light_armor",
+        "chrono_walker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chrono_walker.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "source_type": "equipment",
+          "source_id": "armor_chrono_walker_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "armor_chrono_walker_body"
+        }
+      ],
+      "max_dex_bonus": 6
+    },
+    {
+      "item_id": "armor_chrono_walker_hands",
+      "display_name": "时空旅者手套",
+      "description": "护甲AC+1；奥秘检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 15000,
+      "buy_price": 15000,
+      "sell_price": 7500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "cloth",
+        "light_armor",
+        "chrono_walker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chrono_walker.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_chrono_walker_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_chrono_walker_feet",
+      "display_name": "时空旅者便鞋",
+      "description": "护甲AC+1；移动容量+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 15000,
+      "buy_price": 15000,
+      "sell_price": 7500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "cloth",
+        "light_armor",
+        "chrono_walker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chrono_walker.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_chrono_walker_feet"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_chrono_walker_cloak",
+      "display_name": "时间行者时钟披风",
+      "description": "生命上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "chrono_walker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chrono_walker.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_chrono_walker_cloak"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_chrono_walker_necklace",
+      "display_name": "时间行者时间沙漏项链",
+      "description": "法力上限+10；调查检定+2。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "chrono_walker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chrono_walker.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_chrono_walker_necklace"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_chrono_walker_ring_1",
+      "display_name": "时间行者加速之戒",
+      "description": "法力上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "chrono_walker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chrono_walker.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_chrono_walker_ring_1"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_chrono_walker_ring_2",
+      "display_name": "时间行者减速之戒",
+      "description": "敏捷豁免+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "chrono_walker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chrono_walker.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_chrono_walker_trinket",
+      "display_name": "时间行者时间碎片",
+      "description": "法力上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "chrono_walker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chrono_walker.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_chrono_walker_trinket"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_chrono_walker_badge",
+      "display_name": "时间行者徽章",
+      "description": "察觉检定+2；意志豁免+1。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "chrono_walker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.chrono_walker.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

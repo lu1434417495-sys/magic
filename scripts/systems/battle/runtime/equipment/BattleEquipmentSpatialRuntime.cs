@@ -15,7 +15,7 @@ internal static class BattleEquipmentSpatialRuntime
             spatial.EvaluatedAtTu = now;
             var sources = new List<BattleEquipmentSpatialSource>();
             if (unit.IsAlive()) foreach (var binding in equipment.CollectActiveBindings(unit))
-                foreach (var p in binding.Binding.SpatialProfiles)
+                foreach (var p in binding.Binding.GetProfiles<EquipmentSpatialProfileDefinition>())
                 {
                     string key = BattleEquipmentDefenseActivationRules.SourceKey(binding.Source, binding.Binding.BindingId, p.ProfileId);
                     string budget = p.Kind == EquipmentSpatialProfileKind.TeleportAura ? key : p.GroupId.ToString();

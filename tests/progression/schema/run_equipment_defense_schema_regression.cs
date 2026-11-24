@@ -78,7 +78,7 @@ public partial class run_equipment_defense_schema_regression : LifecycleTestScen
         HashSet<EquipmentDefenseProfileKind> rebuiltKinds = registry
             .GetBindingDefinitionsTyped()
             .Values
-            .SelectMany(binding => binding.DefenseProfiles)
+            .SelectMany(binding => binding.GetProfiles<EquipmentDefenseProfileDefinition>())
             .Select(profile => profile.Kind)
             .ToHashSet();
         _test.Eq(rebuiltKinds.Count, expected.Length, "registry publishes every closed defense kind");
@@ -86,7 +86,7 @@ public partial class run_equipment_defense_schema_regression : LifecycleTestScen
             expected.All(rebuiltKinds.Contains),
             "registry publishes the exact defense vocabulary"
         );
-        _test.True(registry.GetBindingDefinitionsTyped().Values.SelectMany(binding => binding.DefenseProfiles)
+        _test.True(registry.GetBindingDefinitionsTyped().Values.SelectMany(binding => binding.GetProfiles<EquipmentDefenseProfileDefinition>())
             .Any(profile => profile is EquipmentRangedWeaponArmorClassDefenseDefinition ranged
                 && ranged.ProfileId == new StringName("fixture.ranged_ac") && ranged.ArmorClassBonus == 2),
             "ranged weapon armor class payload projects into its typed definition");
@@ -96,7 +96,7 @@ public partial class run_equipment_defense_schema_regression : LifecycleTestScen
             .Where(binding => binding.BindingId.ToString().StartsWith("iron_bulwark_", StringComparison.Ordinal))
             .ToArray();
         HashSet<EquipmentDefenseProfileKind> snapshotKinds = snapshot.EquipmentAbilityBindings.Values
-            .SelectMany(binding => binding.DefenseProfiles)
+            .SelectMany(binding => binding.GetProfiles<EquipmentDefenseProfileDefinition>())
             .Select(profile => profile.Kind)
             .ToHashSet();
         _test.True(
@@ -105,14 +105,14 @@ public partial class run_equipment_defense_schema_regression : LifecycleTestScen
         );
         _test.True(
             productionBindings.Any(binding =>
-                binding.DefenseProfiles.Count > 0
+                binding.GetProfiles<EquipmentDefenseProfileDefinition>().Count > 0
                 && binding.AllowedSourceKinds.Contains("equipment_fixed")
             ),
             "item-sourced bindings publish typed defense profiles"
         );
         _test.True(
             productionBindings.Any(binding =>
-                binding.DefenseProfiles.Count > 0
+                binding.GetProfiles<EquipmentDefenseProfileDefinition>().Count > 0
                 && binding.AllowedSourceKinds.Contains("gear_set_threshold")
             ),
             "gear-set threshold bindings publish typed defense profiles"
@@ -345,21 +345,21 @@ public partial class run_equipment_defense_schema_regression : LifecycleTestScen
         EquipmentAbilityBindingDefinition projected =
             registry.GetBindingDefinitionsTyped()["equipment.defense.freeze.binding"];
         mutableProfiles.Clear();
-        _test.Eq(projected.DefenseProfiles.Count, 1, "published definitions do not alias mutable import lists");
+        _test.Eq(projected.GetProfiles<EquipmentDefenseProfileDefinition>().Count, 1, "published definitions do not alias mutable import lists");
         _test.True(
-            projected.DefenseProfiles[0] is EquipmentAdjacentArmorClassDefenseDefinition adjacent
+            projected.GetProfiles<EquipmentDefenseProfileDefinition>()[0] is EquipmentAdjacentArmorClassDefenseDefinition adjacent
             && adjacent.MaximumBonus == 2,
             "plain imports freeze into the expected typed definition"
         );
         _test.False(
-            typeof(Resource).IsAssignableFrom(projected.DefenseProfiles[0].GetType()),
+            typeof(Resource).IsAssignableFrom(projected.GetProfiles<EquipmentDefenseProfileDefinition>()[0].GetType()),
             "defense definitions remain plain C# state"
         );
 
         bool mutationRejected = false;
         try
         {
-            ((IList<EquipmentDefenseProfileDefinition>)projected.DefenseProfiles).Clear();
+            ((IList<EquipmentDefenseProfileDefinition>)projected.GetProfiles<EquipmentDefenseProfileDefinition>()).Clear();
         }
         catch (NotSupportedException)
         {

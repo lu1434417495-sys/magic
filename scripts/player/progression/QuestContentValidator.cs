@@ -115,6 +115,41 @@ public static class QuestContentValidator
         return errors;
     }
 
+    internal static IReadOnlySet<StringName> CollectKnownNpcInteractionIds(
+        IReadOnlyDictionary<StringName, WorldGenerationDefinition> worldGenerations
+    )
+    {
+        var result = new HashSet<StringName>();
+        if (worldGenerations == null)
+            return result;
+        var visited = new HashSet<WorldGenerationDefinition>();
+        foreach (WorldGenerationDefinition generation in worldGenerations.Values)
+            CollectNpcInteractionIdsFromGeneration(generation, visited, result);
+        return result;
+    }
+
+    private static void CollectNpcInteractionIdsFromGeneration(
+        WorldGenerationDefinition generation,
+        ISet<WorldGenerationDefinition> visited,
+        ISet<StringName> target
+    )
+    {
+        if (generation == null || !visited.Add(generation))
+            return;
+        foreach (FacilityDefinition facility in generation.EffectiveFacilityLibrary)
+        {
+            if (facility == null)
+                continue;
+            foreach (FacilityNpcDefinition npc in facility.BoundServiceNpcs)
+            {
+                if (npc != null && !string.IsNullOrWhiteSpace(npc.InteractionScriptId))
+                    target.Add(new StringName(npc.InteractionScriptId.Trim()));
+            }
+        }
+        foreach (MountedSubmapDefinition submap in generation.MountedSubmaps)
+            CollectNpcInteractionIdsFromGeneration(submap?.Generation, visited, target);
+    }
+
     internal static List<string> ValidateTyped(
         IReadOnlyDictionary<StringName, QuestDefinition> questDefs,
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefs,
@@ -124,7 +159,8 @@ public static class QuestContentValidator
         IReadOnlyDictionary<StringName, BattleEncounterDefinition>
             battleEncounterDefinitions = null,
         IReadOnlyDictionary<StringName, WildEncounterRosterDefinition>
-            encounterRosterDefinitions = null
+            encounterRosterDefinitions = null,
+        IReadOnlySet<StringName> knownNpcInteractionIds = null
     )
     {
         var errors = new List<string>();
@@ -161,9 +197,12 @@ public static class QuestContentValidator
                 continue;
             }
 
-            AppendSchemaErrors(errors, questDef);
-
-            AppendProviderReferenceErrors(errors, questDef, supportedProviderIds);
+            AppendProviderReferenceErrors(
+                errors,
+                questDef,
+                supportedProviderIds,
+                knownNpcInteractionIds
+            );
             AppendProviderKindErrors(errors, questDef);
             AppendListingChannelErrors(errors, questDef);
             AppendAcceptRequirementErrors(errors, questDef, questDefs);
@@ -191,11 +230,63 @@ public static class QuestContentValidator
             encounterRosterDefinitions
     )
     {
-        if (battleEncounterDefinitions == null)
-            return;
         foreach (QuestObjectiveDefinition objective in questDef.Objectives)
         {
-            if (objective == null || objective.EncounterProfileId == "")
+            if (objective == null)
+                continue;
+
+            string prefix = $"Quest {questDef.QuestId}: ";
+            if (objective.EncounterGrowthStage < 0)
+            {
+                errors.Add(
+                    prefix
+                    + $"Quest {questDef.QuestId} 的 objective {objective.ObjectiveId} 的 encounter_growth_stage 不能为负数。"
+                );
+            }
+            if (objective.EncounterGrowthStage > 0 && objective.EncounterProfileId == "")
+            {
+                errors.Add(
+                    prefix
+                    + $"Quest {questDef.QuestId} 的 objective {objective.ObjectiveId} 只有绑定接取遭遇时才能配置 encounter_growth_stage。"
+                );
+            }
+            if (
+                objective.EncounterProfileId != ""
+                && objective.ObjectiveKind != QuestObjectiveKind.Unknown
+                && !QuestObjectiveContentRules.SupportsEncounterBinding(objective.ObjectiveKind)
+            )
+            {
+                errors.Add(
+                    prefix
+                    + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} 不支持绑定接取遭遇。"
+                );
+            }
+            if (QuestObjectiveContentRules.RequiresEncounterAnchor(objective.ObjectiveKind))
+            {
+                if (objective.EncounterProfileId == "")
+                {
+                    errors.Add(
+                        prefix
+                        + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} 必须绑定 encounter。"
+                    );
+                }
+                else if (objective.TargetId != objective.EncounterProfileId)
+                {
+                    errors.Add(
+                        prefix
+                        + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} target_id 必须等于 encounter profile_id。"
+                    );
+                }
+                if (objective.TargetValue != QuestObjectiveContentRules.EncounterAnchorTargetValue)
+                {
+                    errors.Add(
+                        prefix
+                        + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} target_value 必须为 {QuestObjectiveContentRules.EncounterAnchorTargetValue}。"
+                    );
+                }
+            }
+
+            if (battleEncounterDefinitions == null || objective.EncounterProfileId == "")
                 continue;
             if (
                 !battleEncounterDefinitions.TryGetValue(
@@ -273,7 +364,8 @@ public static class QuestContentValidator
     private static void AppendProviderReferenceErrors(
         ICollection<string> errors,
         QuestDefinition questDef,
-        ISet<StringName> supportedProviderIds
+        ISet<StringName> supportedProviderIds,
+        IReadOnlySet<StringName> knownNpcInteractionIds
     )
     {
         if (questDef.ProviderInteractionId == "")
@@ -284,7 +376,18 @@ public static class QuestContentValidator
 
         // NPC provider_interaction_id values are interaction_script_ids, not service-modal IDs.
         if (QuestProviderContentRules.ToProviderKind(questDef) == QuestProviderKind.Npc)
+        {
+            if (
+                knownNpcInteractionIds != null
+                && !knownNpcInteractionIds.Contains(questDef.ProviderInteractionId)
+            )
+            {
+                errors.Add(
+                    $"Quest {questDef.QuestId} references unknown NPC provider_interaction_id {questDef.ProviderInteractionId}."
+                );
+            }
             return;
+        }
 
         if (!supportedProviderIds.Contains(questDef.ProviderInteractionId))
             errors.Add(
@@ -465,13 +568,25 @@ public static class QuestContentValidator
     {
         foreach (QuestObjectiveDefinition objective in questDef.Objectives)
         {
+            if (objective == null)
+                continue;
             var objectiveId = objective.ObjectiveId;
             var objectiveType = objective.ObjectiveType;
             var targetId = objective.TargetId;
 
+            if (
+                QuestObjectiveContentRules.RequiresTargetId(objective.ObjectiveKind)
+                && targetId == ""
+            )
+            {
+                errors.Add(
+                    $"Quest {questDef.QuestId} 的 {objectiveType} objective {objectiveId} 缺少 target_id。"
+                );
+            }
+
             if (objective.ObjectiveKind == QuestObjectiveKind.SubmitItem)
             {
-                if (targetId != "" && itemDefs.Count > 0 && !itemDefs.ContainsKey(targetId))
+                if (targetId != "" && itemDefs != null && itemDefs.Count > 0 && !itemDefs.ContainsKey(targetId))
                     errors.Add(
                         $"Quest {questDef.QuestId} submit_item objective {objectiveId} references missing item {targetId}."
                     );
@@ -480,6 +595,7 @@ public static class QuestContentValidator
             {
                 if (
                     targetId != ""
+                    && enemyTemplates != null
                     && enemyTemplates.Count > 0
                     && !enemyTemplates.ContainsKey(targetId)
                 )
@@ -499,11 +615,12 @@ public static class QuestContentValidator
     {
         foreach (QuestRewardDefinition reward in questDef.Rewards)
         {
-            var rewardType = reward.RewardType;
+            if (reward == null)
+                continue;
             if (reward.RewardKind == QuestRewardKind.Item)
             {
                 var rewardItemId = reward.ItemId;
-                if (rewardItemId != "" && itemDefs.Count > 0 && !itemDefs.ContainsKey(rewardItemId))
+                if (rewardItemId != "" && itemDefs != null && itemDefs.Count > 0 && !itemDefs.ContainsKey(rewardItemId))
                     errors.Add(
                         $"Quest {questDef.QuestId} reward references missing item {rewardItemId}."
                     );
@@ -529,14 +646,18 @@ public static class QuestContentValidator
     {
         foreach (QuestPendingRewardEntryDefinition entry in reward.PendingRewardEntries)
         {
+            if (entry == null)
+                continue;
             var entryType = entry.EntryType;
             var targetId = entry.TargetId;
 
-            if (
-                entryType == ""
-                || !PendingCharacterRewardContentRules.IsSupportedEntryType(entryType)
-            )
+            if (entry.EntryKind == PendingCharacterRewardEntryKind.Unknown)
+            {
+                errors.Add(
+                    $"Quest {questDef.QuestId} has unsupported pending_character_reward entry_type {entryType}."
+                );
                 continue;
+            }
 
             if (PendingCharacterRewardContentRules.RequiresSkillTarget(entryType))
             {
@@ -552,203 +673,19 @@ public static class QuestContentValidator
             }
 
             if (
-                PendingCharacterRewardContentRules.IsAttributeProgressEntry(entryType)
+                entry.EntryKind
+                    is PendingCharacterRewardEntryKind.AttributeProgress
+                        or PendingCharacterRewardEntryKind.AttributeDelta
                 && targetId != ""
-                && !PendingCharacterRewardContentRules.IsValidAttributeProgressTarget(targetId)
+                && !PendingCharacterRewardContentRules.IsValidAttributeTarget(
+                    entry.EntryKind,
+                    targetId
+                )
             )
             {
                 errors.Add(
-                    $"Quest {questDef.QuestId} pending_character_reward attribute_progress references unsupported attribute {targetId}."
+                    $"Quest {questDef.QuestId} pending_character_reward {entryType} references unsupported attribute {targetId}."
                 );
-            }
-
-            if (
-                PendingCharacterRewardContentRules.IsAttributeDeltaEntry(entryType)
-                && targetId != ""
-                && !PendingCharacterRewardContentRules.IsValidAttributeProgressTarget(targetId)
-                && targetId != "hp_max"
-            )
-            {
-                errors.Add(
-                    $"Quest {questDef.QuestId} pending_character_reward attribute_delta references unsupported attribute {targetId}."
-                );
-            }
-        }
-    }
-
-    private static void AppendSchemaErrors(
-        ICollection<string> errors,
-        QuestDefinition questDef
-    )
-    {
-        if (questDef == null)
-            return;
-        string prefix = $"Quest {questDef.QuestId}: ";
-        if (questDef.QuestId == "")
-            errors.Add(prefix + "Quest 缺少 quest_id。");
-        if (string.IsNullOrWhiteSpace(questDef.DisplayName))
-            errors.Add(prefix + $"Quest {questDef.QuestId} 缺少 display_name。");
-        if (questDef.ProviderKind == "")
-            errors.Add(prefix + $"Quest {questDef.QuestId} 的 provider_kind 不能为空。");
-        if (questDef.ListingChannels.Count == 0)
-            errors.Add(prefix + $"Quest {questDef.QuestId} 的 listing_channels 不能为空数组。");
-        foreach (StringName channel in questDef.ListingChannels)
-        {
-            if (channel == "")
-                errors.Add(prefix + $"Quest {questDef.QuestId} 的 listing_channels 包含空值。");
-        }
-        foreach (StringName worldId in questDef.ListingWorldIds)
-        {
-            if (worldId == "")
-                errors.Add(prefix + $"Quest {questDef.QuestId} 的 listing_world_ids 包含空值。");
-        }
-        foreach (StringName settlementId in questDef.ListingSettlementIds)
-        {
-            if (settlementId == "")
-                errors.Add(prefix + $"Quest {questDef.QuestId} 的 listing_settlement_ids 包含空值。");
-        }
-
-        if (questDef.Objectives.Count == 0)
-            errors.Add(prefix + $"Quest {questDef.QuestId} 至少需要一个 objective_def。");
-        var seenObjectiveIds = new HashSet<StringName>();
-        foreach (QuestObjectiveDefinition objective in questDef.Objectives)
-        {
-            if (objective == null || objective.ObjectiveId == "")
-            {
-                errors.Add(prefix + $"Quest {questDef.QuestId} 存在空 objective_id。");
-                continue;
-            }
-            if (!seenObjectiveIds.Add(objective.ObjectiveId))
-            {
-                errors.Add(
-                    prefix
-                    + $"Quest {questDef.QuestId} 存在重复 objective_id {objective.ObjectiveId}。"
-                );
-                continue;
-            }
-            if (objective.ObjectiveKind == QuestObjectiveKind.Unknown)
-            {
-                errors.Add(
-                    prefix
-                    + $"Quest {questDef.QuestId} 的 objective {objective.ObjectiveId} 使用了不支持的 objective_type {objective.ObjectiveType}。"
-                );
-            }
-            if (objective.TargetValue <= 0)
-            {
-                errors.Add(
-                    prefix
-                    + $"Quest {questDef.QuestId} 的 objective {objective.ObjectiveId} 必须有正 target_value。"
-                );
-            }
-            if (
-                QuestObjectiveContentRules.RequiresTargetId(objective.ObjectiveKind)
-                && objective.TargetId == ""
-            )
-            {
-                errors.Add(
-                    prefix
-                    + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} 缺少 target_id。"
-                );
-            }
-            if (objective.EncounterGrowthStage < 0)
-            {
-                errors.Add(
-                    prefix
-                    + $"Quest {questDef.QuestId} 的 objective {objective.ObjectiveId} 的 encounter_growth_stage 不能为负数。"
-                );
-            }
-            if (
-                objective.EncounterGrowthStage > 0
-                && objective.EncounterProfileId == ""
-            )
-            {
-                errors.Add(
-                    prefix
-                    + $"Quest {questDef.QuestId} 的 objective {objective.ObjectiveId} 只有绑定接取遭遇时才能配置 encounter_growth_stage。"
-                );
-            }
-            if (
-                objective.EncounterProfileId != ""
-                && objective.ObjectiveKind != QuestObjectiveKind.Unknown
-                && !QuestObjectiveContentRules.SupportsEncounterBinding(objective.ObjectiveKind)
-            )
-            {
-                errors.Add(
-                    prefix
-                    + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} 不支持绑定接取遭遇。"
-                );
-            }
-            if (QuestObjectiveContentRules.RequiresEncounterAnchor(objective.ObjectiveKind))
-            {
-                if (objective.EncounterProfileId == "")
-                    errors.Add(
-                        prefix
-                        + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} 必须绑定 encounter。"
-                    );
-                else if (objective.TargetId != objective.EncounterProfileId)
-                    errors.Add(
-                        prefix
-                        + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} target_id 必须等于 encounter profile_id。"
-                    );
-                if (objective.TargetValue != QuestObjectiveContentRules.EncounterAnchorTargetValue)
-                    errors.Add(
-                        prefix
-                        + $"Quest {questDef.QuestId} 的 {objective.ObjectiveType} objective {objective.ObjectiveId} target_value 必须为 {QuestObjectiveContentRules.EncounterAnchorTargetValue}。"
-                    );
-            }
-        }
-
-        foreach (QuestRewardDefinition reward in questDef.Rewards)
-        {
-            if (reward == null || reward.RewardKind == QuestRewardKind.Unknown)
-            {
-                errors.Add(
-                    prefix
-                    + $"Quest {questDef.QuestId} 使用了不支持的 reward_type {reward?.RewardType}。"
-                );
-                continue;
-            }
-            if (reward.RewardKind == QuestRewardKind.Gold && reward.GoldAmount <= 0)
-                errors.Add(prefix + $"Quest {questDef.QuestId} 的 gold reward 必须有正 amount。");
-            else if (reward.RewardKind == QuestRewardKind.Item)
-            {
-                if (reward.ItemId == "")
-                    errors.Add(prefix + $"Quest {questDef.QuestId} 的 item reward 缺少 item_id。");
-                if (reward.ItemQuantity <= 0)
-                    errors.Add(prefix + $"Quest {questDef.QuestId} 的 item reward 必须有正 quantity。");
-            }
-            else if (reward.RewardKind == QuestRewardKind.PendingCharacterReward)
-            {
-                if (reward.PendingRewardMemberId == "")
-                    errors.Add(
-                        prefix
-                        + $"Quest {questDef.QuestId} 的 pending_character_reward 缺少 member_id。"
-                    );
-                if (reward.PendingRewardEntries.Count == 0)
-                    errors.Add(
-                        prefix
-                        + $"Quest {questDef.QuestId} 的 pending_character_reward 至少需要一条 entries。"
-                    );
-                foreach (QuestPendingRewardEntryDefinition entry in reward.PendingRewardEntries)
-                {
-                    if (entry.EntryKind == PendingCharacterRewardEntryKind.Unknown)
-                        errors.Add(
-                            prefix
-                            + $"Quest {questDef.QuestId} has unsupported pending_character_reward entry_type {entry.EntryType}."
-                        );
-                    if (entry.TargetId == "")
-                        errors.Add(
-                            prefix
-                            + $"Quest {questDef.QuestId} 的 pending_character_reward entry 缺少 target_id。"
-                        );
-                    if (entry.Amount == 0)
-                        errors.Add(
-                            prefix
-                            + $"Quest {questDef.QuestId} 的 pending_character_reward entry amount 不能为 0。"
-                        );
-                    if (entry.EntryKind == PendingCharacterRewardEntryKind.RacialGrowth && entry.Amount < 0)
-                        errors.Add(prefix + $"Quest {questDef.QuestId} 的种族成长奖励必须为正数。");
-                }
             }
         }
     }

@@ -29,200 +29,60 @@ public sealed class BattleAiLayeredBarrierProjection
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         CombatEffectDefinition effectDefinition
-    )
-    {
-        LayeredBarrierEffectPayloadDefinition payload =
-            effectDefinition?.Payload as LayeredBarrierEffectPayloadDefinition;
-        StringName profileId = payload?.ProfileId ?? new StringName("");
-        Vector2I anchorCoord =
-            targetUnit?.GetAnchorCoord()
-            ?? sourceUnit?.GetAnchorCoord()
-            ?? new Vector2I(-1, -1);
-        if (
-            context == null
-            || sourceUnit == null
-            || effectDefinition == null
-            || profileId == ""
-            || context.barrier_profile_definitions == null
-            || !context.barrier_profile_definitions.TryGetValue(
-                profileId,
-                out BarrierProfileDefinition profile
-            )
-            || profile == null
+    ) => Build(
+        context?.state,
+        context?.grid_service,
+        context?.barrier_profile_definitions,
+        sourceUnit,
+        targetUnit,
+        effectDefinition
+    );
+
+    internal static BattleAiLayeredBarrierProjection Build(
+        BattleState state,
+        BattleGridService grid,
+        IReadOnlyDictionary<StringName, BarrierProfileDefinition> barrierProfileDefinitions,
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        CombatEffectDefinition effectDefinition
+    ) => FromProjection(
+        BattleLayeredBarrierProjectionRules.Build(
+            state,
+            grid,
+            barrierProfileDefinitions,
+            sourceUnit,
+            targetUnit,
+            effectDefinition
         )
+    );
+
+    private static BattleAiLayeredBarrierProjection FromProjection(
+        BattleLayeredBarrierProjection projection
+    ) =>
+        new()
         {
-            return new BattleAiLayeredBarrierProjection
-            {
-                profile_id = profileId,
-                anchor_coord = anchorCoord,
-                reason = "missing_profile",
-            };
-        }
-
-        int radius = payload.RadiusCells;
-        if (radius <= 0)
-            radius = profile.RadiusCells;
-        radius = Math.Max(radius, 1);
-        StringName areaPattern = payload.AreaPattern;
-        if (areaPattern == "")
-            areaPattern = profile.AreaPattern;
-        int projectedDuration = effectDefinition.DurationTu > 0
-            ? effectDefinition.DurationTu
-            : profile.DurationTu;
-        projectedDuration = Math.Max(projectedDuration, 1);
-        int replacementThreshold = Math.Max(projectedDuration / 4, 1);
-
-        BattleState state = context.state;
-        BattleGridService grid = context.grid_service;
-        var areaCoords = new HashSet<Vector2I>();
-        if (state != null && grid != null)
-        {
-            foreach (
-                Vector2I coord in grid.GetAreaCoords(
-                    state,
-                    anchorCoord,
-                    areaPattern,
-                    radius,
-                    Vector2I.Zero
-                )
-            )
-            {
-                areaCoords.Add(coord);
-            }
-        }
-        if (areaCoords.Count == 0)
-            areaCoords.Add(anchorCoord);
-
-        int protectedAllyCount = 0;
-        int enemyInsideCount = 0;
-        int nearbyOutsideEnemyCount = 0;
-        int nearestEnemyDistance = int.MaxValue;
-        foreach (BattleUnitState unit in state?.Units() ?? Array.Empty<BattleUnitState>())
-        {
-            if (unit == null || !unit.IsAlive())
-                continue;
-            bool inside = false;
-            foreach (Vector2I occupiedCoord in unit.GetOccupiedCoordsTyped())
-            {
-                if (areaCoords.Contains(occupiedCoord))
-                {
-                    inside = true;
-                    break;
-                }
-            }
-            if (unit.faction_id == sourceUnit.faction_id)
-            {
-                if (inside)
-                    protectedAllyCount += 1;
-                continue;
-            }
-
-            int distance = grid != null
-                ? grid.GetDistanceFromUnitToCoord(unit, anchorCoord)
-                : BattleGridDistanceService.GetDistance(
-                    unit.GetAnchorCoord(),
-                    anchorCoord
-                );
-            nearestEnemyDistance = Math.Min(nearestEnemyDistance, Math.Max(distance, 0));
-            if (inside)
-            {
-                enemyInsideCount += 1;
-            }
-            else if (distance <= radius + 2)
-            {
-                nearbyOutsideEnemyCount += 1;
-            }
-        }
-
-        int sameProfileCount = 0;
-        int sameAnchorCount = 0;
-        int strongestActiveLayers = 0;
-        int strongestBrokenLayers = 0;
-        int strongestRemainingTu = 0;
-        bool redundantSameAnchor = false;
-        foreach (
-            BattleBarrierInstanceState barrier in state?.LayeredBarrierStore.ValuesSorted()
-                ?? Array.Empty<BattleBarrierInstanceState>()
-        )
-        {
-            if (
-                barrier == null
-                || barrier.IsEmpty
-                || barrier.RemainingTu <= 0
-                || barrier.ProfileId != profileId
-            )
-            {
-                continue;
-            }
-            sameProfileCount += 1;
-            if (barrier.AnchorCoord != anchorCoord)
-                continue;
-            sameAnchorCount += 1;
-
-            int activeLayers = 0;
-            int brokenLayers = 0;
-            foreach (BattleBarrierLayerState layer in barrier.GetLayersTyped())
-            {
-                if (layer == null)
-                    continue;
-                if (layer.Broken)
-                    brokenLayers += 1;
-                else
-                    activeLayers += 1;
-            }
-            if (
-                activeLayers > strongestActiveLayers
-                || (
-                    activeLayers == strongestActiveLayers
-                    && barrier.RemainingTu > strongestRemainingTu
-                )
-            )
-            {
-                strongestActiveLayers = activeLayers;
-                strongestBrokenLayers = brokenLayers;
-                strongestRemainingTu = barrier.RemainingTu;
-            }
-            if (
-                activeLayers >= profile.Layers.Count
-                && barrier.RemainingTu >= replacementThreshold
-            )
-            {
-                redundantSameAnchor = true;
-            }
-        }
-
-        bool positionRelevant = nearbyOutsideEnemyCount > 0;
-        int utilityControlCount = !redundantSameAnchor && positionRelevant ? 1 : 0;
-        string reason = redundantSameAnchor
-            ? "redundant_same_anchor"
-            : !positionRelevant
-                ? "no_nearby_outside_enemy"
-                : "tactical_boundary";
-        return new BattleAiLayeredBarrierProjection
-        {
-            profile_id = profileId,
-            anchor_coord = anchorCoord,
-            radius_cells = radius,
-            area_pattern = areaPattern,
-            projected_layer_count = profile.Layers.Count,
-            projected_duration_tu = projectedDuration,
-            replacement_threshold_tu = replacementThreshold,
-            same_profile_barrier_count = sameProfileCount,
-            same_anchor_barrier_count = sameAnchorCount,
-            strongest_same_anchor_active_layer_count = strongestActiveLayers,
-            strongest_same_anchor_broken_layer_count = strongestBrokenLayers,
-            strongest_same_anchor_remaining_tu = strongestRemainingTu,
-            protected_ally_count = protectedAllyCount,
-            enemy_inside_count = enemyInsideCount,
-            nearby_outside_enemy_count = nearbyOutsideEnemyCount,
-            nearest_enemy_distance = nearestEnemyDistance == int.MaxValue
-                ? -1
-                : nearestEnemyDistance,
-            redundant_same_anchor = redundantSameAnchor,
-            utility_control_count = utilityControlCount,
-            reason = reason,
+            profile_id = projection.ProfileId,
+            anchor_coord = projection.AnchorCoord,
+            radius_cells = projection.RadiusCells,
+            area_pattern = projection.AreaPattern,
+            projected_layer_count = projection.ProjectedLayerCount,
+            projected_duration_tu = projection.ProjectedDurationTu,
+            replacement_threshold_tu = projection.ReplacementThresholdTu,
+            same_profile_barrier_count = projection.SameProfileBarrierCount,
+            same_anchor_barrier_count = projection.SameAnchorBarrierCount,
+            strongest_same_anchor_active_layer_count =
+                projection.StrongestSameAnchorActiveLayerCount,
+            strongest_same_anchor_broken_layer_count =
+                projection.StrongestSameAnchorBrokenLayerCount,
+            strongest_same_anchor_remaining_tu = projection.StrongestSameAnchorRemainingTu,
+            protected_ally_count = projection.ProtectedAllyCount,
+            enemy_inside_count = projection.EnemyInsideCount,
+            nearby_outside_enemy_count = projection.NearbyOutsideEnemyCount,
+            nearest_enemy_distance = projection.NearestEnemyDistance,
+            redundant_same_anchor = projection.RedundantSameAnchor,
+            utility_control_count = projection.UtilityControlCount,
+            reason = projection.Reason ?? "",
         };
-    }
 
     internal BattleAiLayeredBarrierProjection Clone() =>
         new()

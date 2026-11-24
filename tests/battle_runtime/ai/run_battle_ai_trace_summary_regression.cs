@@ -34,24 +34,24 @@ public partial class run_battle_ai_trace_summary_regression : LifecycleTestScene
             skill_variant_id = "wide",
             target_unit_id = "target",
             target_coord = new Vector2I(3, 4),
-            equipment_ranged_augment_modifier_id = "full_moon_hunt",
-            equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Scatter,
         };
         command.SetTargetUnitIds(new[] { new StringName("target"), new StringName("support") });
-        command.SetEquipmentRangedAugmentTargetUnitIds(
+        command.SetEquipmentRangedAugment(
+            "full_moon_hunt",
+            BattleEquipmentRangedAugmentMode.Scatter,
             new[] { new StringName("secondary") }
         );
         command.SetTargetCoords(new[] { new Vector2I(3, 4), new Vector2I(4, 4) });
 
         BattleCommand copiedCommand = command.Clone();
-        command.ClearEquipmentRangedAugmentTargetUnitIds();
+        command.RemoveAugment<BattleEquipmentRangedCommandAugment>();
         _test.Eq(
-            copiedCommand.EquipmentRangedAugmentTargetUnitIdsTyped.Count,
+            copiedCommand.GetEquipmentRangedAugmentTargetUnitIds().Count,
             1,
             "Canonical command clone should own the ranged augment target list."
         );
         _test.Eq(
-            copiedCommand.equipment_ranged_augment_mode,
+            copiedCommand.GetEquipmentRangedAugmentMode(),
             BattleEquipmentRangedAugmentMode.Scatter,
             "Canonical command clone should preserve the ranged augment mode."
         );

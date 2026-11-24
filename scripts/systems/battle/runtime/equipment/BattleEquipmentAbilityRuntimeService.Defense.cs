@@ -6,13 +6,13 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService : IBattleEqui
         {
             var binding = active.Binding;
             if (binding.Reactions.Count > 0 || binding.FatalIntercepts.Count > 0
-                || binding.BattleResourceProfiles.Count > 0 || binding.NormalWeaponHitBonuses.Count > 0
-                || binding.MitigationAuras.Count > 0 || binding.RescueRelocations.Count > 0
-                || binding.IncomingDamageConversions.Count > 0 || binding.CheckAuras.Count > 0
-                || binding.ChargeProfiles.Count > 0 || binding.MeleeBursts.Count > 0
-                || binding.DamageResonances.Count > 0 || binding.TemporalProfiles.Count > 0
-                || binding.SpellModifiers.Count > 0 || binding.RangedModifiers.Count > 0
-                || binding.TemporaryHitPoints.Count > 0 || binding.EnvironmentalModifiers.Count > 0)
+                || binding.GetProfiles<EquipmentBattleResourceProfileDefinition>().Count > 0 || binding.GetProfiles<EquipmentNormalWeaponHitBonusDefinition>().Count > 0
+                || binding.GetProfiles<EquipmentMitigationAuraDefinition>().Count > 0 || binding.GetProfiles<EquipmentRescueRelocationDefinition>().Count > 0
+                || binding.GetProfiles<EquipmentIncomingDamageConversionDefinition>().Count > 0 || binding.GetProfiles<EquipmentCheckAuraDefinition>().Count > 0
+                || binding.GetProfiles<EquipmentChargeProfileDefinition>().Count > 0 || binding.GetProfiles<EquipmentMeleeBurstDefinition>().Count > 0
+                || binding.GetProfiles<EquipmentDamageResonanceDefinition>().Count > 0 || binding.GetProfiles<EquipmentTemporalProfileDefinition>().Count > 0
+                || binding.GetProfiles<EquipmentSpellModifierDefinition>().Count > 0 || binding.GetProfiles<EquipmentRangedModifierDefinition>().Count > 0
+                || binding.GetProfiles<EquipmentTemporaryHitPointDefinition>().Count > 0 || binding.GetProfiles<EquipmentEnvironmentalModifierDefinition>().Count > 0)
                 return false;
         }
         return true;

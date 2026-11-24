@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_green_viper",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_green_viper_domain",
+      "icon_id": "",
+      "display_name": "蛇毒之域",
+      "description": "2 AP每日一次，随身2格毒域120 TU；t0/t60各1D6毒，体质豁免半伤，失败中毒120 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "green_viper_set",
+        "poison",
+        "domain"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_green_viper_domain",
+        "target_team_filter": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "green_viper_set",
+          "poison",
+          "domain"
+        ],
+        "target_selection_mode": "self"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

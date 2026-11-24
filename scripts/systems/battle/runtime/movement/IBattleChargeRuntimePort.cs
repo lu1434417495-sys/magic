@@ -4,7 +4,7 @@ using Godot;
 /// <see cref="BattleChargeResolver"/> 需要的运行时能力面。
 ///
 /// 与 <see cref="IBattleTimelineRuntimePort"/> 同一套模式：消费者只声明**行为**，
-/// 不再引用 <see cref="BattleRuntimeModule"/>。实现见 <see cref="BattleChargeBridgeService"/>。
+/// 不再引用 <c>BattleRuntimeModule</c>。实现见 <c>BattleChargeBridgeService</c>。
 ///
 /// 分界原则：hub 自己拥有的状态与 <c>application</c> 层服务（护壁、装备能力、技能执行编排）
 /// 一律包成行为，消费者不知道哪个服务负责哪件事；而 <c>domain_runtime</c> 层的协作者

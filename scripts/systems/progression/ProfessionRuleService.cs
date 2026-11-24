@@ -4,8 +4,8 @@ using Godot;
 public sealed class ProfessionRuleService
 {
     private UnitProgress _unit_progress;
-    private readonly Dictionary<StringName, SkillDefinition> _skillDefinitions = new();
-    private readonly Dictionary<StringName, ProfessionDefinition> _professionDefs = new();
+    private IReadOnlyDictionary<StringName, SkillDefinition> _skillDefinitions = new Dictionary<StringName, SkillDefinition>();
+    private IReadOnlyDictionary<StringName, ProfessionDefinition> _professionDefs = new Dictionary<StringName, ProfessionDefinition>();
 
     public void Setup(
         UnitProgress unitProgress,
@@ -13,27 +13,14 @@ public sealed class ProfessionRuleService
         IReadOnlyDictionary<StringName, ProfessionDefinition> professionDefs
     )
     {
+        SetupWithCatalog(unitProgress, ProgressionContentCatalog.Create(skillDefinitions, professionDefs));
+    }
+
+    internal void SetupWithCatalog(UnitProgress unitProgress, ProgressionContentCatalog catalog)
+    {
         _unit_progress = unitProgress;
-        _skillDefinitions.Clear();
-        _professionDefs.Clear();
-
-        if (skillDefinitions != null)
-        {
-            foreach (KeyValuePair<StringName, SkillDefinition> pair in skillDefinitions)
-            {
-                if (pair.Key != "" && pair.Value != null)
-                    _skillDefinitions[pair.Key] = pair.Value;
-            }
-        }
-
-        if (professionDefs != null)
-        {
-            foreach (KeyValuePair<StringName, ProfessionDefinition> pair in professionDefs)
-            {
-                if (pair.Key != "" && pair.Value != null)
-                    _professionDefs[pair.Key] = pair.Value;
-            }
-        }
+        _skillDefinitions = catalog.Skills;
+        _professionDefs = catalog.Professions;
     }
 
     public bool IsProfessionKnowledgeUnlocked(StringName professionId)
@@ -330,6 +317,12 @@ public sealed class ProfessionRuleService
         SkillDefinition skillDefinition = GetSkillDefinition(skillId);
         if (skillDefinition == null || !skillDefinition.HasTag(tagRule.Tag))
             return false;
+        if (!MatchesLearnSource(skillDefinition, skillProgress, tagRule)
+            || skillProgress.skill_level < tagRule.MinSkillLevel)
+            return false;
+        if (tagRule.RequirePreviousProfessionPromotion
+            && !PromotionEligibilityRules.HasPreviousProfessionPromotion(skillProgress, _unit_progress, professionId))
+            return false;
         if (!MatchesSkillState(skillProgress, skillDefinition, tagRule, ContainsSkillId(previewAssignedSkillIds, skillId)))
             return false;
         if (!MatchesOriginFilter(skillProgress, tagRule))
@@ -356,6 +349,7 @@ public sealed class ProfessionRuleService
             TagRequirementSkillState.CoreQualified => PromotionEligibilityRules.HasCoreQualification(skillDefinition, skillProgress, _unit_progress, projectedCore),
             TagRequirementSkillState.CoreMax =>
                 (skillProgress.is_core || projectedCore)
+                && SkillEffectiveMaxLevelRules.GetEffectiveMaxLevel(skillDefinition, skillProgress, _unit_progress) >= tagRule.MinSkillLevel
                 && SkillEffectiveMaxLevelRules.IsAtEffectiveMaxLevel(
                     skillDefinition,
                     skillProgress,
@@ -364,6 +358,15 @@ public sealed class ProfessionRuleService
             _ => false,
         };
     }
+
+    private static bool MatchesLearnSource(SkillDefinition definition, UnitSkillProgress skill,
+        TagRequirementDefinition requirement) => requirement.LearnSourceFilterKind switch
+    {
+        TagRequirementLearnSourceFilter.Any => true,
+        TagRequirementLearnSourceFilter.Book => definition.LearnSourceKind == SkillLearnSourceKind.Book
+            && skill.GrantedSourceTypeKind == UnitSkillGrantSourceType.Player,
+        _ => false,
+    };
 
     private static bool MatchesOriginFilter(UnitSkillProgress skillProgress, TagRequirementDefinition tagRule)
     {

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "abyss_stalker_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "abyss_stalker_set",
+      "display_name": "深渊潜行者",
+      "description": "十件世界唯一装备；2/4/7/10件累计，满套需徽章，主角最高单职业rank12起可获取。",
+      "minimum_main_character_highest_profession_rank": 12,
+      "member_item_ids": [
+        "armor_abyss_stalker_head",
+        "armor_abyss_stalker_body",
+        "armor_abyss_stalker_hands",
+        "armor_abyss_stalker_feet",
+        "acc_abyss_stalker_cloak",
+        "acc_abyss_stalker_necklace",
+        "acc_abyss_stalker_ring_1",
+        "acc_abyss_stalker_ring_2",
+        "acc_abyss_stalker_trinket",
+        "acc_abyss_stalker_badge"
+      ],
+      "usage_anchor_item_id": "acc_abyss_stalker_badge",
+      "thresholds": [
+        {
+          "threshold_id": "abyss_stalker_2",
+          "required_piece_count": 2,
+          "display_name": "深渊体魄",
+          "description": "生命上限+10。",
+          "granted_trait_ids": [
+            "gear_set.abyss_stalker.2.bonus"
+          ],
+          "attribute_modifiers": [
+            {
+              "attribute_id": "hp_max",
+              "mode": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "threshold_id": "abyss_stalker_4",
+          "required_piece_count": 4,
+          "display_name": "深渊伏击",
+          "description": "隐匿或背面近战命中，每次正常行动至多一次额外1D6寒冰伤害。",
+          "granted_trait_ids": [
+            "gear_set.abyss_stalker.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "abyss_stalker_7",
+          "required_piece_count": 7,
+          "display_name": "寒触束缚",
+          "description": "1 AP每战1次，2格单敌2D8寒冰；力量豁免成功半伤，失败束缚60 TU。",
+          "granted_trait_ids": [
+            "gear_set.abyss_stalker.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "abyss_stalker_10",
+          "required_piece_count": 10,
+          "display_name": "深渊压迫",
+          "description": "2 AP每日1次，3格单敌3D8寒冰；力量豁免成功半伤，失败束缚60 TU。",
+          "granted_trait_ids": [
+            "gear_set.abyss_stalker.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_abyss_stalker_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

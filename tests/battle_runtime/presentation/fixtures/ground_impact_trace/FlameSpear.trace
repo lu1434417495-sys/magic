@@ -15,11 +15,11 @@ caption 63 FlameSpearResultpreview_target_3 "−30" Details="火焰 · 灼烧"
 stage 69 Recovery
 stage 153 None
 end 153 finished=True
-hash tokens c4fdfe5d f62b2e07 8b161781 cf9332f5 aef72ce0 9781af99
+hash tokens 0b60d85c 0919c315 8ce3d323 9523cf60 6dec4a3a 591fb3aa
 hash effects a9ba1699 4214a3da ffd13685 416c5a5c 25e039f0 a6544407
-hash captions 4fd0bfc1 4fd0bfc1 a785ce5a 10dc8287 89de7c22 3a44737d
+hash captions 4fd0bfc1 4fd0bfc1 7a833a88 1dbfd1a1 26cc5ab1 b9904675
 hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
-final 275b7410
+final 52bebd01
 case save
 player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 63 FlameSpearResultpreview_target_3 "−15" Details="火焰 · 豁免成
 stage 69 Recovery
 stage 153 None
 end 153 finished=True
-hash tokens c4fdfe5d f62b2e07 81728a39 daa82be1 917b7311 5b27d6dd
+hash tokens 0b60d85c 0919c315 1c7279ce bd361d8a 30edd127 98a562b0
 hash effects a9ba1699 4214a3da ffd13685 416c5a5c 25e039f0 a6544407
-hash captions 4fd0bfc1 4fd0bfc1 3912070c c5011836 e902ceb9 4ff6a8fb
+hash captions 4fd0bfc1 4fd0bfc1 22b93fb5 9c2e125e 3fa84e23 9b09deb1
 hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
-final 50021496
+final 52da75f9
 case shield
 player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 63 FlameSpearResultpreview_target_3 "护盾 −30" Details="火焰 · �
 stage 69 Recovery
 stage 153 None
 end 153 finished=True
-hash tokens c4fdfe5d f62b2e07 b0b80074 6614540f b7da84b2 66afe8fd
+hash tokens 557f54e0 eed99ed7 aad7f5c7 f0a8b3e5 5b6514b6 1b4329f5
 hash effects a9ba1699 4214a3da ffd13685 416c5a5c 25e039f0 a6544407
-hash captions 4fd0bfc1 4fd0bfc1 9db428b8 1df5a3d2 20e5d2a0 0066b80d
+hash captions 4fd0bfc1 4fd0bfc1 aecebc19 db3486fb 2bfc7c70 f7fa2be6
 hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
-final f81419ff
+final bfd3e0f1
 case kill
 player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 63 FlameSpearResultpreview_target_3 "−18" Details="火焰"
 stage 69 Recovery
 stage 153 None
 end 153 finished=True
-hash tokens ac0acb67 a452df41 b627e074 409e39c4 519f55f9 e63b9543
+hash tokens 8c4dd80e 93bf4478 fb8fc758 c7042411 e8bf240f 4c5a15c2
 hash effects a9ba1699 4214a3da ffd13685 416c5a5c 25e039f0 a6544407
-hash captions 4fd0bfc1 4fd0bfc1 5922a940 4e0a0879 1c911e8a 2d2ae275
+hash captions 4fd0bfc1 4fd0bfc1 fcc24c63 f9dcd6de ca99b182 1be4dcaa
 hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 63 FlameSpearBarrierpreview_barrier "阻断"
 stage 69 Recovery
 stage 153 None
 end 153 finished=True
-hash tokens c4fdfe5d f62b2e07 9c6613fb 6614540f b7da84b2 66afe8fd
+hash tokens 0b60d85c 0919c315 69c37054 78673b4a 7928aebe 3003dabc
 hash effects 961bba59 d37007df 7e1ff46d 8e26c131 6e95de89 347318ab
-hash captions 4fd0bfc1 4fd0bfc1 71c7afba b7c54d21 cf66b83b c759eb1c
+hash captions 4fd0bfc1 4fd0bfc1 c6a0cc88 001a40d1 b08c9a68 d54b1fe9
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 69bf386d
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=0.5400
 stage 0 Anticipation
@@ -110,11 +110,11 @@ stage 36 Strike
 stage 62 Impact
 stage 65 None
 end 65 finished=True
-hash tokens c4fdfe5d f62b2e07 4470f0aa
+hash tokens 0b60d85c 0919c315 0e204684
 hash effects 0d0c29b2 e5a5081a c84a1443
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 69bf386d
-final f81419ff
+final 6eb7047a
 case north_height
 player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
 stage 0 Anticipation
@@ -129,11 +129,11 @@ caption 63 FlameSpearResultpreview_target_1 "−30" Details="火焰 · 灼烧"
 stage 69 Recovery
 stage 153 None
 end 153 finished=True
-hash tokens e3e80917 238e232e a86c7b40 55998e22 969e209e 3c3a5d12
+hash tokens 3300f21c 865503c0 8429f4b0 6b23a36f 2ed1f17c a5e78e65
 hash effects c13947a9 39b53d9a 63ab80a2 daef213a b3c8b74d 04423ca0
-hash captions 4fd0bfc1 4fd0bfc1 0fdc2e20 5e08c277 3336d634 7789220a
+hash captions 4fd0bfc1 4fd0bfc1 b4a80676 0e433e1e d415dad1 14d3bd31
 hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
-final b0ee9a7e
+final 9de68695
 case artless_caster
 player BattleFlameSpearPresentationPlayer ContactTime=0.5125 DurationSeconds=1.2725
 stage 0 Anticipation
@@ -150,8 +150,8 @@ caption 63 FlameSpearResultpreview_target_3 "−30" Details="火焰 · 灼烧"
 stage 69 Recovery
 stage 153 None
 end 153 finished=True
-hash tokens bd3ee11b 55f33fec b0c6c570 3b23185e c49fa577 fdeccef4
+hash tokens edd9132d 02317bd5 5c3ff48f b711c3b1 1482bc8a d7165851
 hash effects a07d25f8 41f5c7e3 4192d2c6 5b335dc8 919257f7 84a75c6e
-hash captions 4fd0bfc1 4fd0bfc1 a785ce5a 10dc8287 89de7c22 3a44737d
+hash captions 4fd0bfc1 4fd0bfc1 7a833a88 1dbfd1a1 26cc5ab1 b9904675
 hash camera bfefe986 bfefe986 bd71de3a bfefe986 bfefe986 69bf386d
-final 83755539
+final a922ed3f

@@ -30,6 +30,7 @@ internal sealed class BattleTerrainFieldPresentationController : IDisposable
             foreach (BattleGroundImpactCell cell in snapshot.Cells)
             {
                 Vector2 point = stage.PresentationGroundPosition(cell.Coord, cell.Height);
+                int groundDepth = ResolveGroundOverlayDepth(stage, cell.Coord);
                 int seed = cell.Coord.X * 79 + cell.Coord.Y * 137;
                 var material = _materials.Own(new ShaderMaterial { Shader = shader }, "persistent terrain material");
                 if (sand)
@@ -37,7 +38,7 @@ internal sealed class BattleTerrainFieldPresentationController : IDisposable
                     var node = _resources.Add(new BattleSandstormEffect
                     {
                         Name = $"SandField_{cell.Coord.X}_{cell.Coord.Y}", Position = point,
-                        ZIndex = stage.PresentationDepth(cell.Coord) + 2,
+                        ZIndex = groundDepth,
                         Modulate = new Color(1, 1, 1, .82f),
                     });
                     node.Configure(BattleSandstormEffectKind.Cell, stage.PresentationTileWidth,
@@ -50,7 +51,7 @@ internal sealed class BattleTerrainFieldPresentationController : IDisposable
                     var node = _resources.Add(new BattleRimeBurstEffect
                     {
                         Name = $"RimeField_{cell.Coord.X}_{cell.Coord.Y}", Position = point,
-                        ZIndex = stage.PresentationDepth(cell.Coord) + 2,
+                        ZIndex = groundDepth,
                         Modulate = new Color(1, 1, 1, .52f),
                     });
                     node.Configure(BattleRimeBurstEffectKind.Cell, stage.PresentationTileWidth,
@@ -60,6 +61,13 @@ internal sealed class BattleTerrainFieldPresentationController : IDisposable
             }
             Advance(0);
         }
+
+        private static int ResolveGroundOverlayDepth(IBattlePresentationStage stage, Vector2I coord) =>
+            stage is BattleBoardController board
+                ? board.GetGroundOverlayDetailDrawDepth(coord)
+                : stage.PresentationDepth(coord)
+                    - (BattleBoardController.DYNAMIC_LAYER_Z_OFFSET
+                        - BattleBoardController.GROUND_OVERLAY_DETAIL_Z_OFFSET);
 
         internal void Retire() => Retiring = true;
         internal bool Owns(Node node) => _resources.Owns(node);

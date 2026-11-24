@@ -121,6 +121,22 @@ internal sealed class BattleAiSkillAffordanceClassifier
                         continue;
                     }
 
+                    if (BattleEquipmentSummonAvailabilityRules.FindSummonPayload(binding, skillId) != null)
+                    {
+                        record.AddEffectRole("equipment_summon");
+                        record.AddAffordance("self_or_ally_buff");
+                        record.AddActionFamily("use_unit_skill");
+                        return;
+                    }
+
+                    if (binding.GetProfiles<EquipmentHealingAreaDefinition>().Any(area => area.ActivationSkillId == skillId))
+                    {
+                        record.AddEffectRole("equipment_healing_area");
+                        record.AddAffordance("self_or_ally_buff");
+                        record.AddActionFamily("use_unit_skill");
+                        return;
+                    }
+
                     if (BattleAmbushPreparationRules.FindPreparation(binding, skillId) != null
                         || BattleTemporarySkillRules.TryGetPreparation(binding, grant.GrantedActionId, out _, out _)
                         || HasGrantedResourceRecovery(binding, grant.GrantedActionId))
@@ -142,7 +158,7 @@ internal sealed class BattleAiSkillAffordanceClassifier
                         return;
                     }
 
-                    foreach (EquipmentBattleResourceProfileDefinition resource in binding.BattleResourceProfiles)
+                    foreach (EquipmentBattleResourceProfileDefinition resource in binding.GetProfiles<EquipmentBattleResourceProfileDefinition>())
                         foreach (EquipmentBattleResourceActionDefinition resourceAction in resource.Actions)
                             if (resourceAction.GrantedActionId == grant.GrantedActionId
                                 && resourceAction.Kind != EquipmentBattleResourceActionKind.Damage)
@@ -153,7 +169,7 @@ internal sealed class BattleAiSkillAffordanceClassifier
                                 return;
                             }
 
-                    foreach (var hunt in binding.HuntProfiles)
+                    foreach (var hunt in binding.GetProfiles<EquipmentHuntProfileDefinition>())
                         if (hunt.DesignateSkillId == skillId.ToString())
                         {
                             record.AddEffectRole("equipment_hunt_designation");
@@ -165,7 +181,7 @@ internal sealed class BattleAiSkillAffordanceClassifier
                     bool grantsTemporaryHitPoints = false;
                     foreach (
                         EquipmentTemporaryHitPointDefinition profile
-                        in binding.TemporaryHitPoints
+                        in binding.GetProfiles<EquipmentTemporaryHitPointDefinition>()
                             ?? System.Array.Empty<EquipmentTemporaryHitPointDefinition>()
                     )
                     {
@@ -251,7 +267,7 @@ internal sealed class BattleAiSkillAffordanceClassifier
 
     private static bool HasGrantedResourceRecovery(EquipmentAbilityBindingDefinition binding, StringName grantedActionId)
     {
-        foreach (EquipmentGrantedResourceRecoveryDefinition recovery in binding.GrantedResourceRecoveries)
+        foreach (EquipmentGrantedResourceRecoveryDefinition recovery in binding.GetProfiles<EquipmentGrantedResourceRecoveryDefinition>())
             if (recovery.GrantedActionId == grantedActionId)
                 return true;
         return false;

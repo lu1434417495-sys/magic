@@ -15,11 +15,11 @@ caption 99 CrystalPikeResultpreview_target_3 "−30" Details="穿刺 · 标记"
 stage 107 Recovery
 stage 191 None
 end 191 finished=True
-hash tokens e21fee9d 1c5c2349 27333b30 c5a4afcd 23d37393 88b36ef6 32fb8c69
+hash tokens 69d779be f3344454 25fd4265 fb584aae 0b79cc34 29239595 c5670c91
 hash effects bcb6de7b d1e01b8f 1c910903 fa9d8653 a40700f3 07872dac ac900c83
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4e6f5290 e9585a43 d52d81a7 f96632aa
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 3547f47c 66ddbc90 23bf1a02 89f5972e
 hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
-final 47568d13
+final 51ecfa39
 case save
 player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 99 CrystalPikeResultpreview_target_3 "−15" Details="穿刺 · 豁免�
 stage 107 Recovery
 stage 191 None
 end 191 finished=True
-hash tokens e21fee9d 1c5c2349 27333b30 c52c8219 a8b5823f 771b70cd cfa60f1e
+hash tokens 69d779be f3344454 25fd4265 f9249621 d35886b0 63497bc5 740a1ab5
 hash effects bcb6de7b d1e01b8f 1c910903 fa9d8653 a40700f3 07872dac ac900c83
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e2948cbb 26e56c05 bee755b6 70bb1bcf
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a3e72755 3d6817f5 e974773e c99ca1a6
 hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
-final 085dd146
+final 95738239
 case shield
 player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 99 CrystalPikeResultpreview_target_3 "护盾 −30" Details="穿刺 · �
 stage 107 Recovery
 stage 191 None
 end 191 finished=True
-hash tokens e21fee9d 1c5c2349 27333b30 bfc73428 da2c28b5 982ef428 0854659b
+hash tokens cfd03e53 5684fe74 9d7de450 c5b41bc5 7e177920 4dfeeeba c1ffe57d
 hash effects bcb6de7b d1e01b8f 1c910903 fa9d8653 a40700f3 07872dac ac900c83
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 6e2e416d 8a836dc9 29fee398 7d22ada5
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ce696dc8 7a286d31 6a0dad7d b4bf2a36
 hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
-final e9bfc009
+final d74e1c87
 case kill
 player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 99 CrystalPikeResultpreview_target_3 "−18" Details="穿刺"
 stage 107 Recovery
 stage 191 None
 end 191 finished=True
-hash tokens 57ef576e d78125fb cbc5cf3d be60f7a6 d3e980bb cb0b5bea c6e5d477
+hash tokens 1db8fa66 0d90860f e97c2d88 a8ca8b25 8168b11b bd446c72 44cc4d62
 hash effects bcb6de7b d1e01b8f 1c910903 fa9d8653 a40700f3 07872dac ac900c83
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 bcccf46c c6488174 06c9022d ac778e2a
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 7049a8c4 d759f21f c0f3305c 176818ef
 hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 99 CrystalPikeBarrierpreview_barrier "阻断"
 stage 107 Recovery
 stage 191 None
 end 191 finished=True
-hash tokens e21fee9d 1c5c2349 27333b30 e545432a 25f7218b 982ef428 0854659b
+hash tokens 69d779be f3344454 25fd4265 10f67655 5ed36946 bfe46bf6 0511cab3
 hash effects 6372e935 5792de3c d9640f1f 15eb8253 ad497950 78ae702d d7c7f4d0
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f77ab78c 79d41b7e 10dd7f8f 2b52752d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 307c240e 5528918b fa9f2973 fe27f8f2
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 6f6e354e
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=0.7200
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 58 CrystalPike Fizzle -5.000 1.000
 stage 58 Strike
 stage 87 None
 end 87 finished=True
-hash tokens e21fee9d 1c5c2349 aefdc2ab
+hash tokens 69d779be f3344454 7aba589c
 hash effects 654c19eb 46538607 7c7cde69
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986
-final e9bfc009
+final 036051f8
 case north_height
 player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 99 CrystalPikeResultpreview_target_1 "−30" Details="穿刺 · 标记"
 stage 107 Recovery
 stage 191 None
 end 191 finished=True
-hash tokens dd878f14 ea93314a a8661e90 fc778bfc 09585ca4 86c5a08f 47b8f095
+hash tokens 297e2d9f 2a3044d9 605dfd05 d76f5a0a 09ce9406 f1495e3d 355298a9
 hash effects bbc3cb7a 58316702 84c42263 c3272f84 36cd5ecc 0078700e 316e9b0b
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c7ff842e 5aae5955 7af9cbe3 d244d098
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 19ad8000 159bb715 98037fbb d01d8f4f
 hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleCrystalPikePresentationPlayer ContactTime=0.8200 DurationSeconds=1.5850
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 99 CrystalPikeResultpreview_target_3 "−30" Details="穿刺 · 标记"
 stage 107 Recovery
 stage 191 None
 end 191 finished=True
-hash tokens 49a47cbf 950cdee6 123dc0fe 31b38028 7e5119c6 b9c213b3 76c3b8b3
+hash tokens 48fbe2df 08daec57 4f104de7 799cedff 01b7a9dd 1bf59382 f64426ac
 hash effects c0c3c6a9 2582112d 739701e9 ac61be16 e37f5fac 2046afc0 cce5c7f8
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4e6f5290 e9585a43 d52d81a7 f96632aa
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 3547f47c 66ddbc90 23bf1a02 89f5972e
 hash camera bfefe986 bfefe986 bfefe986 85245d1e bfefe986 bfefe986 6f6e354e
-final 868f243f
+final 1bd97cc4

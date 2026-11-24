@@ -10,7 +10,9 @@
         "warrior",
         "melee",
         "support",
-        "team"
+        "team",
+        "paladin",
+        "priest"
       ],
       "combat_profile": {
         "skill_id": "warrior_oath_domain",
@@ -207,7 +209,8 @@
         "warrior",
         "melee",
         "greatsword",
-        "output"
+        "output",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_overhead_chop",
@@ -1074,7 +1077,9 @@
         "warrior",
         "melee",
         "support",
-        "team"
+        "team",
+        "paladin",
+        "priest"
       ],
       "combat_profile": {
         "skill_id": "warrior_purify_roar",

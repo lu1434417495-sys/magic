@@ -5,6 +5,10 @@ using System.Collections.Generic;
 public sealed record BattleHuntCaptureSelectionSnapshot(bool Visible, string Summary,
     EquipmentHuntCaptureMode SelectedMode, IReadOnlyList<BattleHuntCaptureQuote> Options)
 {
+    public string NoneOptionLabel { get; init; } = "";
+    public string StaleOptionLabel { get; init; } = "";
+    public string TooltipText { get; init; } = "";
+
     public static BattleHuntCaptureSelectionSnapshot Empty { get; } = new(false, "",
         EquipmentHuntCaptureMode.None, Array.Empty<BattleHuntCaptureQuote>());
 

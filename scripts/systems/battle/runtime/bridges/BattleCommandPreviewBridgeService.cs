@@ -13,6 +13,8 @@ internal sealed class BattleCommandPreviewBridgeService
     : BattleRuntimeModuleBorrower,
         IBattleCommandPreviewRuntimePort
 {
+    bool IBattleCommandPreviewRuntimePort.TryPreviewMovementFollowup(BattleCommand command, BattlePreview preview) =>
+        _runtime?.TryPreviewMovementFollowup(command, preview) == true;
     void IBattleCommandPreviewRuntimePort.EnsureSidecarsReady() =>
         _runtime?.AssertRuntimeAvailable();
 
@@ -255,8 +257,8 @@ internal sealed class BattleCommandPreviewBridgeService
         );
         if (access.Allowed && runtime._state.TryGetUnitTyped(command.unit_id, out var user))
         {
-            if (access.Entry?.BattleResourceAction is { } resource)
-                command.BattleResourceStamp ??= resource.Stamp;
+            if (access.Entry?.BattleResourceAction is { } resource && command.GetBattleResourceStamp() == null)
+                command.SetBattleResourceStamp(resource.Stamp);
             string reason = runtime._equipment_ability_runtime_service?.GetGrantedTargetBlockReason(user, command, access.Entry) ?? "";
             if (reason != "") return BattleSkillAccessResult.Deny("equipment_target_invalid", reason);
         }

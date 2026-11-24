@@ -179,8 +179,7 @@ public partial class run_pirate_captain_acquisition_regression : LifecycleTestSc
                 new Dictionary<StringName, GearSetDefinition>
                 {
                     [pirateSet.GearSetId] = pirateSet,
-                },
-                new[] { pirateSet.GearSetId }
+                }
             );
         _test.False(
             locked.Satisfied,
@@ -190,22 +189,9 @@ public partial class run_pirate_captain_acquisition_regression : LifecycleTestSc
             WorldUniqueEquipmentAcquisitionRules.Evaluate(
                 pirateSet.MemberItemIds[0],
                 party,
-                null,
-                new[] { pirateSet.GearSetId }
-            ).Satisfied,
-            "missing authoritative gear-set catalog must fail closed"
-        );
-        _test.False(
-            WorldUniqueEquipmentAcquisitionRules.Evaluate(
-                pirateSet.MemberItemIds[0],
-                party,
-                new Dictionary<StringName, GearSetDefinition>
-                {
-                    [pirateSet.GearSetId] = pirateSet,
-                },
                 null
             ).Satisfied,
-            "missing authoritative registered-set list must fail closed"
+            "missing authoritative gear-set catalog must fail closed"
         );
         _test.Eq(locked.ActualHighestProfessionRank, 11, "gate should read the main character only");
         mainCharacter.progression.RemoveProfessionProgress(
@@ -220,8 +206,7 @@ public partial class run_pirate_captain_acquisition_regression : LifecycleTestSc
                 new Dictionary<StringName, GearSetDefinition>
                 {
                     [pirateSet.GearSetId] = pirateSet,
-                },
-                new[] { pirateSet.GearSetId }
+                }
             );
         _test.True(unlocked.Satisfied, "one main-character profession at rank 12 should unlock acquisition");
     }
@@ -276,8 +261,7 @@ public partial class run_pirate_captain_acquisition_regression : LifecycleTestSc
             traitDefs,
             pool,
             party,
-            gearSets,
-            new[] { pirateSet.GearSetId }
+            gearSets
         );
         _test.Eq(
             pool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop),
@@ -299,8 +283,7 @@ public partial class run_pirate_captain_acquisition_regression : LifecycleTestSc
             traitDefs,
             pool,
             party,
-            gearSets,
-            new[] { pirateSet.GearSetId }
+            gearSets
         );
         _test.Eq(
             pool.CountAtLocation(WorldUniqueEquipmentLocationKind.Shop),
@@ -337,8 +320,7 @@ public partial class run_pirate_captain_acquisition_regression : LifecycleTestSc
             1,
             pool,
             "pirate_gate_settlement",
-            gearSets,
-            new[] { pirateSet.GearSetId }
+            gearSets
         );
         _test.False(lockedPurchase.Success, "purchase submission should recheck the current rank gate");
         _test.Eq(
@@ -359,8 +341,7 @@ public partial class run_pirate_captain_acquisition_regression : LifecycleTestSc
             1,
             pool,
             "pirate_gate_settlement",
-            gearSets,
-            new[] { pirateSet.GearSetId }
+            gearSets
         );
         _test.True(purchase.Success, $"rank-12 purchase should succeed: {purchase.Message}");
         _test.True(

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using GDictionary = Godot.Collections.Dictionary;
@@ -31,6 +32,68 @@ internal interface IBattleSelectionSessionSurface
     BattleRefreshMode AttemptBattleMoveTo(Vector2I targetCoord);
     BattleRefreshMode ResetBattleMovement();
     void SyncSelectedBattleSkillState();
+    void ResetForBattleEnd() { }
+    void SetPredeterminedRollOptions(IReadOnlyList<BattlePredeterminedRollOption> options) { }
+    IReadOnlyList<BattlePredeterminedRollOption> GetCachedPredeterminedRollOptions() =>
+        Array.Empty<BattlePredeterminedRollOption>();
+    void SetPredeterminedRollDialogOverrides(
+        IReadOnlyList<BattlePredeterminedRollOption> options,
+        BattleState stateOverride,
+        Func<BattleCommand, BattlePreview> previewOverride = null
+    ) { }
+    void ClearPredeterminedRollDialogOverrides() { }
+    IReadOnlyList<BattlePredeterminedRollOptionItemView> BuildPredeterminedRollOptionItems(
+        out int firstAvailableItemIndex
+    )
+    {
+        firstAvailableItemIndex = -1;
+        return Array.Empty<BattlePredeterminedRollOptionItemView>();
+    }
+    IReadOnlyList<BattlePredeterminedRollTargetItemView> BuildPredeterminedRollTargetItems(
+        int optionIndex,
+        PredeterminedCheckKind kind,
+        StringName previousTarget,
+        BattleState fallbackState,
+        out int selectedIndex
+    )
+    {
+        selectedIndex = -1;
+        return Array.Empty<BattlePredeterminedRollTargetItemView>();
+    }
+    BattlePredeterminedRollOption GetPredeterminedRollOptionAt(int optionIndex) => null;
+    StringName GetPredeterminedRollTargetIdAt(int targetItemIndex) => new StringName("");
+    int FindPredeterminedRollTargetIndex(StringName targetUnitId) => -1;
+    BattleCommand BuildPredeterminedRollCommand(
+        int optionIndex,
+        PredeterminedCheckKind checkKind,
+        int targetItemIndex,
+        BattleState fallbackState = null
+    ) => null;
+    BattlePreview PreviewPredeterminedRoll(
+        int optionIndex,
+        PredeterminedCheckKind checkKind,
+        int targetItemIndex,
+        BattleState fallbackState = null,
+        Func<BattleCommand, BattlePreview> fallbackPreview = null
+    ) => null;
+    bool IsChoosingPreparedMovement => false;
+    void SyncPreparedMovementDock(
+        StringName actorId,
+        bool dockEnabled,
+        bool presentationBusy
+    ) { }
+    bool TogglePreparedMovementSelection(
+        StringName actorId,
+        bool dockEnabled,
+        bool presentationBusy
+    ) => false;
+    bool CancelPreparedMovementSelection() => false;
+    BattlePreparedMovementHoverPreview PreviewPreparedMovementHover(
+        StringName actorId,
+        Vector2I coord,
+        int distance,
+        Func<BattleCommand, BattlePreview> fallbackPreview = null
+    ) => null;
 }
 
 internal interface IGameRuntimeBattleSessionPort

@@ -133,7 +133,7 @@ public partial class run_molten_burning_damage_analysis : LifecycleTestSceneTree
 
     private void Advance(BattleTestFixture f,BattleUnitState target,int until)
     {
-        var turn=new BattleRuntimeSkillTurnResolver(); turn.Setup(f.Runtime);
+        var turn=new BattleRuntimeSkillTurnResolver(); turn.Setup(f.Runtime._moduleBorrowers.SkillTurnBridge);
         using var batch=new BattleEventBatch();
         while(f.State.timeline.current_tu<until)
         {

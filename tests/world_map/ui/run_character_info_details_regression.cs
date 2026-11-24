@@ -24,6 +24,7 @@ public partial class run_character_info_details_regression : LifecycleTestSceneT
                 builder.BuildBattleCharacterInfoSections(unit, "战斗单位", "玩家");
             CheckAttributes(sections);
             CheckTraits(unit, sections, builder, query);
+            CheckGearSetsAndLocalization(builder);
 
             Root.ContentScaleSize = new Vector2I(1280, 720);
             Root.Size = new Vector2I(1280, 720);
@@ -121,6 +122,169 @@ public partial class run_character_info_details_regression : LifecycleTestSceneT
         unit.ReplaceEffectiveTraitsTyped(new[] { Instance(query.RaceTrait, "identity", query.Race.RaceId, "remaining") });
         var remaining = builder.BuildBattleCharacterTraitEntries(unit);
         _test.Eq(remaining.Count, 1, "已移除特性不得从装备内容定义或世界角色重新补回。");
+    }
+
+    private void CheckGearSetsAndLocalization(GameRuntimeCharacterInfoBuilder builder)
+    {
+        // 1. Multi-set BuildGearSetEntries (2+ sets), mandatory/missing mandatory pieces, and localized cooldown reason.
+        var multiSetSnapshot = new GearSetEvaluationSnapshot(
+            new[]
+            {
+                new GearSetActivationSummary(
+                    "plague_doctor_set",
+                    "乌鸦面具·瘟疫医生",
+                    5,
+                    10,
+                    Array.Empty<StringName>(),
+                    Array.Empty<StringName>(),
+                    new[]
+                    {
+                        new GearSetThresholdStatus(
+                            "plague_5",
+                            5,
+                            "医者之触",
+                            "烧瓶在位时每日可治疗友方。",
+                            isActive: true,
+                            mandatoryMemberItemIds: new StringName[] { "acc_plague_doctor_trinket" },
+                            missingMandatoryMemberItemIds: Array.Empty<StringName>(),
+                            mandatoryMemberDisplayNames: new[] { "瘟疫烧瓶" },
+                            missingMandatoryMemberDisplayNames: Array.Empty<string>()
+                        ),
+                        new GearSetThresholdStatus(
+                            "plague_8",
+                            8,
+                            "定向感染",
+                            "对敌方施加感染。",
+                            isActive: false,
+                            mandatoryMemberItemIds: new StringName[] { "acc_plague_doctor_badge" },
+                            missingMandatoryMemberItemIds: new StringName[] { "acc_plague_doctor_badge" },
+                            mandatoryMemberDisplayNames: new[] { "瘟疫徽章" },
+                            missingMandatoryMemberDisplayNames: new[] { "瘟疫徽章" }
+                        ),
+                    }
+                ),
+                new GearSetActivationSummary(
+                    "phoenix_rebirth_set",
+                    "凤凰重生",
+                    1,
+                    10,
+                    Array.Empty<StringName>(),
+                    Array.Empty<StringName>(),
+                    new[]
+                    {
+                        new GearSetThresholdStatus(
+                            "phoenix_2",
+                            2,
+                            "余烬微光",
+                            "火焰抗性提高。",
+                            isActive: false
+                        ),
+                    }
+                ),
+            },
+            Array.Empty<AttributeModifierDefinition>(),
+            Array.Empty<GearSetDerivedTraitInstance>()
+        );
+        var cooldownAction = new GearSetGrantedActionSummary(
+            "plague_doctor_set",
+            "plague_5",
+            "grant.plague.heal",
+            "skill_plague_heal",
+            "医者之触",
+            EquipmentAbilityUsagePeriodKind.PerBattle,
+            2,
+            isAvailable: false,
+            remainingUses: 1,
+            disabledReason: GearSetGrantedActionProjection.CooldownActiveReason
+        );
+
+        IReadOnlyList<GameRuntimeCharacterInfoEntry> gearSetEntries =
+            GameRuntimeCharacterInfoBuilder.BuildGearSetEntries(
+                multiSetSnapshot,
+                new[] { cooldownAction }
+            );
+        _test.Eq(gearSetEntries.Count, 2, "BuildGearSetEntries 应完整展示多套（2+）装备套装。");
+        GameRuntimeCharacterInfoEntry plagueEntry = gearSetEntries.Single(entry => entry.Label == "乌鸦面具·瘟疫医生");
+        _test.True(
+            plagueEntry.Tooltip.Contains("[已激活] 5件 · 医者之触（必需：瘟疫烧瓶）"),
+            "已激活带必需件阈值应在 Tooltip 中展示“（必需：...）”。"
+        );
+        _test.True(
+            plagueEntry.Tooltip.Contains("[未激活] 8件 · 定向感染（缺少必需件：瘟疫徽章）"),
+            "未激活缺必需件阈值应在 Tooltip 中展示“（缺少必需件：...）”。"
+        );
+        _test.True(
+            plagueEntry.Tooltip.Contains("冷却中"),
+            "CooldownActiveReason 在套装技能摘要中应渲染为中文“冷却中”。"
+        );
+        _test.False(
+            plagueEntry.Tooltip.Contains("equipment_skill_cooldown_active"),
+            "套装技能摘要不得泄露原始英文键 equipment_skill_cooldown_active。"
+        );
+        _test.Eq(
+            GearSetGrantedActionProjection.FormatDisabledReasonLabel(
+                GearSetGrantedActionProjection.CooldownActiveReason
+            ),
+            "冷却中",
+            "FormatDisabledReasonLabel 对 CooldownActiveReason 应返回“冷却中”。"
+        );
+        _test.True(
+            gearSetEntries.Any(entry => entry.Label == "凤凰重生" && entry.Value.Contains("1/10件")),
+            "第二套混穿套装也应投影到 BuildGearSetEntries 结果中。"
+        );
+
+        // 2. body_size_category renders Chinese (e.g. "中型", not "medium").
+        var identityUnit = new BattleUnitState
+        {
+            display_name = "体型本地化验证",
+            source_member_id = "identity_probe",
+        };
+        IReadOnlyList<GameRuntimeCharacterInfoEntry> identityEntries =
+            builder.BuildBattleCharacterIdentityEntries(identityUnit);
+        GameRuntimeCharacterInfoEntry bodySizeEntry = identityEntries.Single(entry => entry.Label == "体型");
+        _test.True(
+            bodySizeEntry.Value.Contains("中型") && !bodySizeEntry.Value.Contains("medium"),
+            $"身份区块体型应渲染中文“中型”而非英文 medium，实际={bodySizeEntry.Value}。"
+        );
+
+        // 3. NPC ServiceType renders Chinese instead of raw "forge" / "shop".
+        WorldMapNpcData forgeNpc = WorldMapNpcData.FromDictionary(
+            new Godot.Collections.Dictionary
+            {
+                ["display_name"] = "铁匠",
+                ["faction_id"] = "town",
+                ["service_type"] = "forge",
+                ["facility_name"] = "铁匠铺",
+            }
+        );
+        IReadOnlyList<GameRuntimeCharacterInfoSection> forgeSections =
+            builder.BuildWorldCharacterInfoSections(forgeNpc, new Vector2I(1, 2), "中立");
+        GameRuntimeCharacterInfoEntry forgeService = forgeSections
+            .Single(section => section.Title == "基础概览")
+            .Entries.Single(entry => entry.Label == "服务");
+        _test.True(
+            forgeService.Value == "装备锻造" && !forgeService.Value.Contains("forge"),
+            $"NPC forge 服务应渲染中文“装备锻造”而非英文 forge，实际={forgeService.Value}。"
+        );
+
+        WorldMapNpcData shopNpc = WorldMapNpcData.FromDictionary(
+            new Godot.Collections.Dictionary
+            {
+                ["display_name"] = "商人",
+                ["faction_id"] = "town",
+                ["service_type"] = "shop",
+                ["facility_name"] = "杂货店",
+            }
+        );
+        IReadOnlyList<GameRuntimeCharacterInfoSection> shopSections =
+            builder.BuildWorldCharacterInfoSections(shopNpc, new Vector2I(3, 4), "中立");
+        GameRuntimeCharacterInfoEntry shopService = shopSections
+            .Single(section => section.Title == "基础概览")
+            .Entries.Single(entry => entry.Label == "服务");
+        _test.True(
+            shopService.Value == "物品交易" && !shopService.Value.Contains("shop"),
+            $"NPC shop 服务应渲染中文“物品交易”而非英文 shop，实际={shopService.Value}。"
+        );
     }
 
     private static BattleUnitState BuildUnit(Query query)
@@ -229,6 +393,22 @@ public partial class run_character_info_details_regression : LifecycleTestSceneT
         }
         public bool TryGetSkillDefinition(StringName id, out SkillDefinition definition) => _catalog.GetSkillDefinitionsTyped().TryGetValue(id, out definition);
         public ProgressionIdentityCatalogData GetIdentityCatalog() => _catalog.GetProgressionIdentityCatalogTyped();
-        public Godot.Collections.Dictionary GetIdentitySummary(StringName id) => new();
+        public Godot.Collections.Dictionary GetIdentitySummary(StringName id)
+        {
+            if (id == (StringName)"identity_probe")
+            {
+                return new Godot.Collections.Dictionary
+                {
+                    ["race_label"] = "人类",
+                    ["subrace_label"] = "凡人",
+                    ["age_years"] = 22,
+                    ["natural_age_stage_label"] = "青年",
+                    ["effective_age_stage_label"] = "青年",
+                    ["body_size_category"] = "medium",
+                    ["body_size"] = 0,
+                };
+            }
+            return new();
+        }
     }
 }

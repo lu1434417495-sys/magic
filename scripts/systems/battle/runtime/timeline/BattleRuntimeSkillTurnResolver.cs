@@ -56,15 +56,15 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         "bloodline",
     };
 
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleSkillTurnRuntimePort> _runtimeRef;
 
-    private BattleRuntimeModule _runtime
+    private IBattleSkillTurnRuntimePort _runtime
     {
         get => ResolveWeakRef(_runtimeRef);
-        set => _runtimeRef = value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+        set => _runtimeRef = value != null ? new WeakReference<IBattleSkillTurnRuntimePort>(value) : null;
     }
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleSkillTurnRuntimePort runtime)
     {
         _runtime = runtime;
     }
@@ -128,7 +128,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
                 "constitution",
                 "constitution"
             );
-            _runtime?._report_formatter?.AppendSaveRerollLogLine(
+            _runtime?.GetReportFormatter()?.AppendSaveRerollLogLine(
                 batch,
                 DisplayName(unit_state),
                 petrifiedSave
@@ -173,7 +173,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
                 "willpower",
                 "willpower"
             );
-            _runtime?._report_formatter?.AppendSaveRerollLogLine(
+            _runtime?.GetReportFormatter()?.AppendSaveRerollLogLine(
                 batch,
                 DisplayName(unit_state),
                 madnessSave
@@ -238,7 +238,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         if (HasForcedWeaponConfusion(unit_state))
             return BuildForcedWeaponConfusionCommand(unit_state);
         BattleUnitState activeUnit = unit_state;
-        BattleState state = _runtime?._state;
+        BattleState state = _runtime?.GetState();
         if (_runtime == null || state == null || activeUnit == null)
         {
             return null;
@@ -330,15 +330,10 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             return BattleSkillCastBlockReasonKind.InvalidSkillOrTarget;
         }
         CombatSkillResourceCosts costs = GetEffectiveSkillResourceCosts(
+            active_unit,
             skillDefinition,
-            skillLevel
+            skillLevelOverride: skillLevel
         );
-        var spellSource = active_unit.DuplicateForPreview();
-        costs = costs with { ApCost = EquipmentAbilityUsageRuntime.FirstUseApCost(_runtime?._state, spellSource, skillDefinition, costs.ApCost, _runtime?.GetSkillDefinitionIndexTyped(), _runtime?.GetEquipmentAbilityBindingIndexTyped(), _runtime?.GetItemDefIndexTyped(), _runtime?.GetBattleWorldStep() ?? 0) };
-        var spell = spellSource?.EquipmentSpellCast;
-        if (spell == null || spell.SkillId != skillDefinition.SkillId)
-            spell = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, spellSource, skillDefinition);
-        costs = costs with { MpCost = spell.MpCost(costs.MpCost) };
         int cooldown = active_unit.GetCooldown(skillDefinition.SkillId);
         if (cooldown > 0)
         {
@@ -555,7 +550,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         }
         int skillLevel =
             _runtime != null
-                ? _runtime._get_unit_skill_level(unit_state, skillDefinition.SkillId)
+                ? _runtime.GetUnitSkillLevel(unit_state, skillDefinition.SkillId)
                 : unit_state?.GetKnownSkillLevelTyped(skillDefinition.SkillId) ?? 0;
         foreach (CombatCastVariantDefinition castVariant in combatProfile.CastVariants)
         {
@@ -609,11 +604,11 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         BattleSkillCastBlockReasonKind blockReason
     )
     {
-        string stealthReason = active_unit.StealthBlockReason(_runtime?._state, _runtime?._grid_service, skillDefinition?.SkillId ?? Empty);
+        string stealthReason = active_unit.StealthBlockReason(_runtime?.GetState(), _runtime?.GetGridService(), skillDefinition?.SkillId ?? Empty);
         if (stealthReason != "") return stealthReason;
         string categoryReason = active_unit.CommandCategoryBlockReason(skillDefinition, castVariant);
         if (categoryReason != "") return categoryReason;
-        string spatialReason = active_unit.SpatialSkillBlockReason(_runtime?._state, skillDefinition?.SkillId ?? Empty);
+        string spatialReason = active_unit.SpatialSkillBlockReason(_runtime?.GetState(), skillDefinition?.SkillId ?? Empty);
         if (spatialReason != "") return spatialReason;
         if (BattleSkillCastBlockReasonKinds.IsBlocked(blockReason))
         {
@@ -713,7 +708,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             );
             return false;
         }
-        if (_runtime?._skill_orchestrator.ValidateHuntCost(active_unit, skillDefinition, batch) == false) return false;
+        if (_runtime?.ValidateHuntCost(active_unit, skillDefinition, batch) == false) return false;
         if (
             _is_black_contract_push_skill(skillDefinition.SkillId)
             && !ConsumeBlackContractPushCast(active_unit, castVariant, batch)
@@ -729,10 +724,10 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         {
             return false;
         }
-        if (!BattleEquipmentSpellRules.Commit(active_unit, costs.MpCost, combatProfile.GetEffectiveCastingTimeTu(ResolveSkillRuleLevel(active_unit, skillDefinition)), _runtime?._state?.GetEnvironmentSnapshot()?.WorldStep ?? -1, _runtime?._state))
+        if (!BattleEquipmentSpellRules.Commit(active_unit, costs.MpCost, combatProfile.GetEffectiveCastingTimeTu(ResolveSkillRuleLevel(active_unit, skillDefinition)), _runtime?.GetState()?.GetEnvironmentSnapshot()?.WorldStep ?? -1, _runtime?.GetState()))
             return false;
-        if (_runtime?._skill_orchestrator.CommitBattleResourceCost(active_unit, skillDefinition, batch) == false) return false;
-        _runtime?._skill_orchestrator.CommitHuntCost(active_unit);
+        if (_runtime?.CommitBattleResourceCost(active_unit, skillDefinition, batch) == false) return false;
+        _runtime?.CommitHuntCost(active_unit);
         active_unit.SetCurrentAp(active_unit.GetCurrentAp() - costs.ApCost);
         active_unit.SetCurrentMp(active_unit.GetCurrentMp() - costs.MpCost);
         active_unit.SetCurrentStamina(active_unit.GetCurrentStamina() - costs.StaminaCost);
@@ -742,7 +737,6 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         {
             active_unit.SetCooldownTyped(skillDefinition.SkillId, cooldown);
         }
-        _runtime?.OnStealthSkillCommitted(active_unit, skillDefinition, batch);
         return true;
     }
 
@@ -760,7 +754,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         return new SkillCostTransaction
         {
             SkillId = skillDefinition.SkillId,
-            SkillLevel = _runtime?._get_unit_skill_level(active_unit, skillDefinition.SkillId) ?? 1,
+            SkillLevel = _runtime?.GetUnitSkillLevel(active_unit, skillDefinition.SkillId) ?? 1,
             ApCost = Math.Max(costs.ApCost, 0),
             MpCost = Math.Max(costs.MpCost, 0),
             StaminaCost = checked(
@@ -785,8 +779,8 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             skillDefinition,
             additionalStaminaCost
         );
-        if (_runtime?._skill_orchestrator.TemporarySkillCostAvailable(active_unit, skillDefinition) == false) return false;
-        transaction.TemporarySkillOrigin = _runtime?._skill_orchestrator.CaptureTemporarySkillOrigin(active_unit, skillDefinition);
+        if (_runtime?.TemporarySkillCostAvailable(active_unit, skillDefinition) == false) return false;
+        transaction.TemporarySkillOrigin = _runtime?.CaptureTemporarySkillOrigin(active_unit, skillDefinition);
         CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
         if (active_unit == null || skillDefinition == null || combatProfile == null)
         {
@@ -814,7 +808,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             );
             return false;
         }
-        if (_runtime?._skill_orchestrator.ValidateHuntCost(active_unit, skillDefinition, batch) == false) return false;
+        if (_runtime?.ValidateHuntCost(active_unit, skillDefinition, batch) == false) return false;
         if (
             _is_black_contract_push_skill(skillDefinition.SkillId)
             && !ConsumeBlackContractPushCast(active_unit, castVariant, batch)
@@ -830,11 +824,11 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         {
             return false;
         }
-        if (!BattleEquipmentSpellRules.Commit(active_unit, costs.MpCost, combatProfile.GetEffectiveCastingTimeTu(ResolveSkillRuleLevel(active_unit, skillDefinition)), _runtime?._state?.GetEnvironmentSnapshot()?.WorldStep ?? -1, _runtime?._state))
+        if (!BattleEquipmentSpellRules.Commit(active_unit, costs.MpCost, combatProfile.GetEffectiveCastingTimeTu(ResolveSkillRuleLevel(active_unit, skillDefinition)), _runtime?.GetState()?.GetEnvironmentSnapshot()?.WorldStep ?? -1, _runtime?.GetState()))
             return false;
         active_unit.SetCurrentMp(active_unit.GetCurrentMp() - costs.MpCost);
-        _runtime?._skill_orchestrator.CommitHuntCost(active_unit);
-        var huntRoot = _runtime?._attackActionCoordinator.CurrentRootDamageState;
+        _runtime?.CommitHuntCost(active_unit);
+        var huntRoot = _runtime?.GetAttackActionCoordinator().CurrentRootDamageState;
         if (huntRoot != null)
         {
             foreach (var plan in huntRoot.HuntPlans.Values) transaction.HuntPlans.Add(plan.Clone());
@@ -842,9 +836,9 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         }
         active_unit.SetCurrentStamina(active_unit.GetCurrentStamina() - totalStaminaCost);
         active_unit.SetCurrentAura(active_unit.GetCurrentAura() - costs.AuraCost);
-        _runtime?._skill_orchestrator.CaptureCommittedTemporarySkillObservations(active_unit, skillDefinition);
+        _runtime?.CaptureCommittedTemporarySkillObservations(active_unit, skillDefinition);
         transaction.EquipmentSpellCast = active_unit.EquipmentSpellCast?.Clone();
-        _runtime?._skill_orchestrator.CommitTemporarySkillCost(active_unit, skillDefinition);
+        _runtime?.CommitTemporarySkillCost(active_unit, skillDefinition);
         return true;
     }
 
@@ -864,12 +858,12 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             : Math.Max(transaction?.ApCost ?? 0, 1);
         active_unit.SetCurrentAp(active_unit.GetCurrentAp() - apCost);
         active_unit.MarkTurnCastingExhaustedTyped();
-        _runtime?._record_action_issued(
+        _runtime?.RecordActionIssued(
             active_unit,
             BattleTypedNames.ToStringName(BattleCommandKind.Skill),
             apCost
         );
-        _runtime?._append_changed_unit_id(batch, active_unit.unit_id);
+        _runtime?.AppendChangedUnitId(batch, active_unit.unit_id);
     }
 
     internal void StartSkillCooldownFromTransaction(
@@ -888,7 +882,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             return;
         }
         active_unit.SetCooldownTyped(transaction.SkillId, cooldown);
-        _runtime?._append_changed_unit_id(batch, active_unit.unit_id);
+        _runtime?.AppendChangedUnitId(batch, active_unit.unit_id);
     }
 
     internal void RefundSkillCostTransaction(
@@ -926,7 +920,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         }
         if (changed)
         {
-            _runtime?._append_changed_unit_id(batch, active_unit.unit_id);
+            _runtime?.AppendChangedUnitId(batch, active_unit.unit_id);
         }
     }
 
@@ -963,7 +957,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
 
     private int GetUnitStaminaMax(BattleUnitState unit_state)
     {
-        return Math.Max(_runtime?._get_unit_stamina_max(unit_state) ?? 0, unit_state?.GetCurrentStamina() ?? 0);
+        return Math.Max(_runtime?.GetUnitStaminaMax(unit_state) ?? 0, unit_state?.GetCurrentStamina() ?? 0);
     }
 
     private static int GetUnitAuraMax(BattleUnitState unit_state)
@@ -1177,17 +1171,17 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             targetSlotCount
         );
         BattleUnitState spellSource = active_unit;
-        costs = costs with { ApCost = EquipmentAbilityUsageRuntime.FirstUseApCost(battleStateOverride ?? _runtime?._state, spellSource, skillDefinition, costs.ApCost, _runtime?.GetSkillDefinitionIndexTyped(), _runtime?.GetEquipmentAbilityBindingIndexTyped(), _runtime?.GetItemDefIndexTyped(), _runtime?.GetBattleWorldStep() ?? 0) };
+        costs = costs with { ApCost = EquipmentAbilityUsageRuntime.FirstUseApCost(battleStateOverride ?? _runtime?.GetState(), spellSource, skillDefinition, costs.ApCost, _runtime?.GetSkillDefinitionIndexTyped(), _runtime?.GetEquipmentAbilityBindingIndexTyped(), _runtime?.GetItemDefIndexTyped(), _runtime?.GetBattleWorldStep() ?? 0) };
         costs = costs with { ApCost = BattleEquipmentStealthRules.ApCost(spellSource, skillDefinition.SkillId, costs.ApCost) };
-        costs = costs with { ApCost = BattleEquipmentRetargetRules.ApCost(battleStateOverride ?? _runtime?._state, spellSource, skillDefinition.SkillId, costs.ApCost) };
+        costs = costs with { ApCost = BattleEquipmentRetargetRules.ApCost(battleStateOverride ?? _runtime?.GetState(), spellSource, skillDefinition.SkillId, costs.ApCost) };
         var spell = spellSource?.EquipmentSpellCast;
         if (spell == null || spell.SkillId != skillDefinition?.SkillId)
-            spell = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, spellSource, skillDefinition);
+            spell = BattleEquipmentSpellRules.Capture(_runtime?.GetEquipmentAbilityRuntimeService(), spellSource, skillDefinition);
         costs = costs with { MpCost = spell.MpCost(costs.MpCost) };
         CombatDirectionalPiercingDefinition piercing =
             skillDefinition?.CombatProfile?.DirectionalPiercing;
         if (active_unit == null || piercing == null)
-            return costs;
+            return BattleProfessionSkillRules.ApplyStartupDiscount(active_unit, skillDefinition, costs);
         int effectiveRange = BattleRangeService.GetEffectiveSkillRange(
             active_unit,
             skillDefinition
@@ -1195,7 +1189,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         int strengthModifier = active_unit.attribute_snapshot?.GetValue(
             new StringName("strength_modifier")
         ) ?? 0;
-        return costs with
+        costs = costs with
         {
             StaminaCost = BattleDirectionalPiercingRules.CalculateStaminaCost(
                 piercing,
@@ -1203,37 +1197,39 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
                 strengthModifier
             ),
         };
+        return BattleProfessionSkillRules.ApplyStartupDiscount(active_unit, skillDefinition, costs);
     }
 
     internal CombatSkillResourceCosts GetEffectiveSkillResourceCosts(
         BattleUnitReadView active_unit,
         SkillDefinition skillDefinition,
         int targetSlotCount = 1,
-        BattleState battleStateOverride = null
+        BattleState battleStateOverride = null,
+        int? skillLevelOverride = null
     )
     {
         CombatSkillResourceCosts costs = GetEffectiveSkillResourceCosts(
             skillDefinition,
-            ResolveSkillRuleLevel(active_unit, skillDefinition),
+            skillLevelOverride ?? ResolveSkillRuleLevel(active_unit, skillDefinition),
             targetSlotCount
         );
         BattleUnitState spellSource = active_unit.DuplicateForPreview();
-        costs = costs with { ApCost = EquipmentAbilityUsageRuntime.FirstUseApCost(battleStateOverride ?? _runtime?._state, spellSource, skillDefinition, costs.ApCost, _runtime?.GetSkillDefinitionIndexTyped(), _runtime?.GetEquipmentAbilityBindingIndexTyped(), _runtime?.GetItemDefIndexTyped(), _runtime?.GetBattleWorldStep() ?? 0) };
+        costs = costs with { ApCost = EquipmentAbilityUsageRuntime.FirstUseApCost(battleStateOverride ?? _runtime?.GetState(), spellSource, skillDefinition, costs.ApCost, _runtime?.GetSkillDefinitionIndexTyped(), _runtime?.GetEquipmentAbilityBindingIndexTyped(), _runtime?.GetItemDefIndexTyped(), _runtime?.GetBattleWorldStep() ?? 0) };
         costs = costs with { ApCost = BattleEquipmentStealthRules.ApCost(spellSource, skillDefinition.SkillId, costs.ApCost) };
-        costs = costs with { ApCost = BattleEquipmentRetargetRules.ApCost(battleStateOverride ?? _runtime?._state, spellSource, skillDefinition.SkillId, costs.ApCost) };
+        costs = costs with { ApCost = BattleEquipmentRetargetRules.ApCost(battleStateOverride ?? _runtime?.GetState(), spellSource, skillDefinition.SkillId, costs.ApCost) };
         var spell = spellSource?.EquipmentSpellCast;
         if (spell == null || spell.SkillId != skillDefinition?.SkillId)
-            spell = BattleEquipmentSpellRules.Capture(_runtime?._equipment_ability_runtime_service, spellSource, skillDefinition);
+            spell = BattleEquipmentSpellRules.Capture(_runtime?.GetEquipmentAbilityRuntimeService(), spellSource, skillDefinition);
         costs = costs with { MpCost = spell.MpCost(costs.MpCost) };
         CombatDirectionalPiercingDefinition piercing =
             skillDefinition?.CombatProfile?.DirectionalPiercing;
         if (!active_unit.IsValid || piercing == null)
-            return costs;
+            return BattleProfessionSkillRules.ApplyStartupDiscount(spellSource, skillDefinition, costs);
         int effectiveRange = BattleRangeService.GetEffectiveSkillRange(
             active_unit,
             skillDefinition
         );
-        return costs with
+        costs = costs with
         {
             StaminaCost = BattleDirectionalPiercingRules.CalculateStaminaCost(
                 piercing,
@@ -1241,6 +1237,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
                 active_unit.GetAttributeValue(new StringName("strength_modifier"))
             ),
         };
+        return BattleProfessionSkillRules.ApplyStartupDiscount(spellSource, skillDefinition, costs);
     }
 
     private static CombatSkillResourceCosts GetEffectiveSkillResourceCosts(
@@ -1324,7 +1321,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             return 0;
         }
         return _runtime != null
-            ? _runtime._get_unit_skill_level(activeUnit, skillDefinition.SkillId)
+            ? _runtime.GetUnitSkillLevel(activeUnit, skillDefinition.SkillId)
             : activeUnit.GetKnownSkillLevelTyped(skillDefinition.SkillId);
     }
 
@@ -1538,7 +1535,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         }
         else if (optionId == BLACK_CONTRACT_PUSH_OPTION_ACTION)
         {
-            _runtime._set_runtime_debuff_status_effect(
+            _runtime.SetRuntimeDebuffStatusEffect(
                 active_unit,
                 STATUS_STAGGERED,
                 DOOM_SHIFT_SELF_DEBUFF_DURATION_TU,
@@ -1550,7 +1547,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
                 $"{DisplayName(active_unit)} 透支了下一回合的行动力，换取这次黑契推进。"
             );
         }
-        _runtime._append_changed_unit_id(batch, active_unit.unit_id);
+        _runtime.AppendChangedUnitId(batch, active_unit.unit_id);
         return true;
     }
 
@@ -1606,7 +1603,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
     {
         if (target_unit == null || status_effect_ids == null || status_effect_ids.Count == 0)
             return;
-        int currentTu = _runtime?._state?.timeline?.current_tu ?? 0;
+        int currentTu = _runtime?.GetState()?.timeline?.current_tu ?? 0;
         var seenStatusIds = new HashSet<StringName>();
         foreach (StringName rawStatusId in status_effect_ids)
         {
@@ -1656,7 +1653,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             return;
 
         unit_state.EnsureCooldownAnchorTyped(
-            _runtime?._state?.timeline?.current_tu ?? 0
+            _runtime?.GetState()?.timeline?.current_tu ?? 0
         );
     }
 
@@ -1666,7 +1663,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         {
             return false;
         }
-        int currentTu = _runtime?._state?.timeline?.current_tu ?? 0;
+        int currentTu = _runtime?.GetState()?.timeline?.current_tu ?? 0;
         BattleUnitCooldownAdvanceResult advanceResult =
             unit_state.AdvanceCooldownClockToTyped(
                 currentTu,
@@ -1703,7 +1700,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         }
         if (changed)
         {
-            _runtime._append_changed_unit_id(
+            _runtime.AppendChangedUnitId(
                 batch,
                 unit_state.unit_id
             );
@@ -1724,7 +1721,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         if (!unit_state.IsAlive())
             return confusionDamage;
         bool changed =
-            _runtime?._skill_orchestrator.ExpireSpellReactionStatusesAtTurnStart(
+            _runtime?.ExpireSpellReactionStatusesAtTurnStart(
                 unit_state,
                 batch
             ) == true;
@@ -1802,7 +1799,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         }
         if (changed)
         {
-            _runtime._append_changed_unit_id(
+            _runtime.AppendChangedUnitId(
                 batch,
                 unit_state.unit_id
             );
@@ -1819,7 +1816,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         BattleEventBatch batch
     )
     {
-        BattleTimelineState timeline = _runtime?._state?.timeline;
+        BattleTimelineState timeline = _runtime?.GetState()?.timeline;
         if (timeline == null || unit_state == null || elapsed_tu <= 0)
         {
             return BattleStatusTickResult.Empty();
@@ -1950,11 +1947,11 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
                     tickDamage = BattleStatusSourceContributionState.ApplySpellDamageBonus(
                         tickDamage, statusEntry.timeline_spell_damage_percent_bonus);
                     BattleUnitState tickSource = null;
-                    _runtime?._state?.TryGetUnitTyped(statusEntry.source_unit_id, out tickSource);
+                    _runtime?.GetState()?.TryGetUnitTyped(statusEntry.source_unit_id, out tickSource);
                     if (tickDamage > 0)
                         _runtime?.GetDamageResolver()?.ApplyFrozenStatusSpellDamageToTargetTyped(
                             unit_state, tickDamage, statusEntry.damage_tag, statusEntry.timeline_ignore_half_resistance,
-                            tickSource, _runtime?._state, statusEntry.timeline_equipment_generated
+                            tickSource, _runtime?.GetState(), statusEntry.timeline_equipment_generated
                                 ? BattleDamageOriginKind.EquipmentDirectReaction : BattleDamageOriginKind.TimelineUpkeep);
                 }
                 else if (tickDamage > 0)
@@ -2008,7 +2005,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         }
         bool changed = false;
         StringName defeatSourceUnitId = Empty;
-        BattleState state = _runtime?._state;
+        BattleState state = _runtime?.GetState();
         BattleDamageResolver damageResolver = _runtime?.GetDamageResolver();
         foreach (
             BattleStatusSourceContributionState contribution
@@ -2282,17 +2279,17 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
     )
     {
         bool changed = unit_state?.ExpireTemporaryHitPointsTyped(
-            _runtime?._state?.timeline?.current_tu ?? 0
+            _runtime?.GetState()?.timeline?.current_tu ?? 0
         ) == true;
         if (changed)
-            _runtime?._append_changed_unit_id(batch, unit_state.unit_id);
+            _runtime?.AppendChangedUnitId(batch, unit_state.unit_id);
         changed |= BattleStatusDurationRules.Advance(
             unit_state,
             elapsed_tu,
             batch,
             _runtime != null ? this : null
         );
-        if (_runtime?._state?.timeline is BattleTimelineState timeline)
+        if (_runtime?.GetState()?.timeline is BattleTimelineState timeline)
             changed |= BattlePeriodicHealingSuppressionRules.AdvanceAbsoluteClock(unit_state, timeline.current_tu);
         return changed;
     }
@@ -2302,10 +2299,10 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         BattleEventBatch batch
     )
     {
-        BattleRuntimeModule runtime = _runtime;
+        IBattleSkillTurnRuntimePort runtime = _runtime;
         BattleStatusCompletionHealingService completionService =
-            runtime?._statusCompletionHealingService;
-        int currentTu = runtime?._state?.timeline?.current_tu ?? -1;
+            runtime?.GetStatusCompletionHealingService();
+        int currentTu = runtime?.GetState()?.timeline?.current_tu ?? -1;
         if (unitState == null || completionService == null || currentTu < 0)
             return false;
 
@@ -2347,9 +2344,9 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             unit_state.GetOccupiedCoordsReadViewTyped()
         );
         StringName currentCategory = unit_state.GetBodySizeCategory();
-        BattleRuntimeModule runtime = _runtime;
+        IBattleSkillTurnRuntimePort runtime = _runtime;
         BattleGridService gridService = runtime?.GetGridService();
-        BattleState state = runtime?._state;
+        BattleState state = runtime?.GetState();
         if (gridService != null && state != null)
         {
             gridService.ClearUnitOccupancy(state, unit_state);
@@ -2378,9 +2375,9 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         }
         if (runtime != null && batch != null)
         {
-            runtime._append_changed_coords_typed(batch, previousCoords);
-            runtime._append_changed_unit_coords(batch, unit_state);
-            runtime._append_changed_unit_id(batch, unit_state.unit_id);
+            runtime.AppendChangedCoords(batch, previousCoords);
+            runtime.AppendChangedUnitCoords(batch, unit_state);
+            runtime.AppendChangedUnitId(batch, unit_state.unit_id);
         }
         return true;
     }
@@ -2480,7 +2477,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         {
             return false;
         }
-        int currentTu = _runtime?._state?.timeline?.current_tu ?? 0;
+        int currentTu = _runtime?.GetState()?.timeline?.current_tu ?? 0;
         unit_state.AdvanceCooldownAnchorForStasisTyped(elapsed_tu, currentTu);
         bool reactionAnchorChanged =
             unit_state.AdvanceFrozenReactionAnchorTyped(
@@ -2494,7 +2491,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         {
             return reactionAnchorChanged;
         }
-        bool healingTimerChanged = false;
+        bool healingTimerChanged = BattleEquipmentHealingRuntime.AdvanceFrozenStationaryTimers(unit_state, elapsed_tu);
         foreach (var status in unit_state.GetStatusEffectsTyped())
             healingTimerChanged |= BattlePeriodicHealingRules.AdvanceFrozenTimer(status, elapsed_tu);
         // Silver-wound contributions explicitly use battle-time deadlines, unlike
@@ -2570,18 +2567,18 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         BattleUnitState sourceUnit = null;
         if (
             _runtime != null
-            && _runtime._state != null
+            && _runtime.GetState() != null
             && status_entry != null
             && status_entry.source_unit_id != Empty
         )
         {
-            _runtime._state.TryGetUnitTyped(status_entry.source_unit_id, out sourceUnit);
+            _runtime.GetState().TryGetUnitTyped(status_entry.source_unit_id, out sourceUnit);
         }
         context = _runtime
             ?.GetDamageResolver()
             ?.AttachEquipmentSaveModifierPorts(
                 context,
-                _runtime._state,
+                _runtime.GetState(),
                 isPreview: false
             ) ?? context;
         return BattleSaveResolver.ResolveSaveResult(
@@ -2597,7 +2594,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         SkillDefinition skillDefinition
     )
     {
-        BattleState state = _runtime?._state;
+        BattleState state = _runtime?.GetState();
         if (_runtime == null || state == null || unit_state == null)
         {
             return null;
@@ -2641,8 +2638,8 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         {
             return;
         }
-        _runtime._append_changed_unit_id(batch, unit_state.unit_id);
-        _runtime._append_changed_unit_coords(batch, unit_state);
+        _runtime.AppendChangedUnitId(batch, unit_state.unit_id);
+        _runtime.AppendChangedUnitCoords(batch, unit_state);
     }
 
     internal void _append_log(BattleEventBatch batch, string line)
@@ -2663,7 +2660,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         EraseStatusEffect(unit_state, status_id);
         if (batch != null)
         {
-            _runtime._append_changed_unit_id(
+            _runtime.AppendChangedUnitId(
                 batch,
                 unit_state.unit_id
             );
@@ -2916,11 +2913,11 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
     private static StringName ToStringName<TValue>(TValue value) =>
         ProgressionDataUtils.to_string_name(value);
 
-    private static BattleRuntimeModule ResolveWeakRef(
-        WeakReference<BattleRuntimeModule> weakRef
+    private static IBattleSkillTurnRuntimePort ResolveWeakRef(
+        WeakReference<IBattleSkillTurnRuntimePort> weakRef
     )
     {
-        if (weakRef == null || !weakRef.TryGetTarget(out BattleRuntimeModule target))
+        if (weakRef == null || !weakRef.TryGetTarget(out IBattleSkillTurnRuntimePort target))
         {
             return null;
         }

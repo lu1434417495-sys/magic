@@ -15,11 +15,11 @@ caption 102 EmberMineResultpreview_target_3 "−30" Details="火焰 · 灼烧"
 stage 111 Recovery
 stage 216 None
 end 216 finished=True
-hash tokens c4fdfe5d e568770c 2f653ffe 01fcf6b9 7a011432 aef72ce0 aef72ce0 2cccc1dc
+hash tokens 0b60d85c 88c02192 7811774c 3049ade8 0d652139 6dec4a3a 6dec4a3a 278f7dce
 hash effects 8f720c25 62510282 05030ee2 4c9e8bec cfc9f158 eacb2d49 f54e043d f1bbd678
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ccfac2fd ce286e15 c970a06b 14616737 225fa9d1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4a437d02 18aaf0b9 4fb39bc2 55f31b39 315d96f5
 hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
-final 275b7410
+final 52bebd01
 case save
 player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 102 EmberMineResultpreview_target_3 "−15" Details="火焰 · 豁免成
 stage 111 Recovery
 stage 216 None
 end 216 finished=True
-hash tokens c4fdfe5d e568770c 2f653ffe 287cc27f c59d0a76 917b7311 917b7311 bf3ca528
+hash tokens 0b60d85c 88c02192 7811774c 6c44ee76 b76b7ce0 30edd127 30edd127 5c643929
 hash effects 8f720c25 62510282 05030ee2 4c9e8bec cfc9f158 eacb2d49 f54e043d f1bbd678
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 cca2bcde c68a5854 40cf82a9 e1730e24 c09c7f67
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a3c629a7 ed7b54d4 91745aee 16e83cc6 7a5799a6
 hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
-final 50021496
+final 52da75f9
 case shield
 player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 102 EmberMineResultpreview_target_3 "护盾 −30" Details="火焰 · �
 stage 111 Recovery
 stage 216 None
 end 216 finished=True
-hash tokens c4fdfe5d e568770c 2f653ffe 7ec0ff10 e8db4776 b7da84b2 b7da84b2 8ed856d1
+hash tokens 557f54e0 6924f50e 942dfa4a 0b2c2048 17c7f7f8 5b6514b6 5b6514b6 1b415639
 hash effects 8f720c25 62510282 05030ee2 4c9e8bec cfc9f158 eacb2d49 f54e043d f1bbd678
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ccaf008c 662b86ab 498fc655 eadbc839 4e5c7170
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a15238af f046ef38 e0cdc630 57d4476e aff0f905
 hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
-final f81419ff
+final bfd3e0f1
 case kill
 player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 102 EmberMineResultpreview_target_3 "−18" Details="火焰"
 stage 111 Recovery
 stage 216 None
 end 216 finished=True
-hash tokens ac0acb67 349e0b51 daa6d84d c9afd777 7feff01d 2e231408 8fdef228 b110fc6e
+hash tokens 8c4dd80e cfc4baff 103b9a08 243e2704 fb8cbc86 feec225b 26dd8ef6 1a6835e7
 hash effects 8f720c25 62510282 05030ee2 4c9e8bec cfc9f158 eacb2d49 f54e043d f1bbd678
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 6670171d 8674bd5d 441eeb5f e2932e4a 0f05214e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ec4ef56c 67042180 6a389559 6c007f09 abe9a7ab
 hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 102 EmberMineBarrierpreview_barrier "阻断"
 stage 111 Recovery
 stage 216 None
 end 216 finished=True
-hash tokens c4fdfe5d e568770c 2f653ffe 2a55e5ff f152fa1e b7da84b2 b7da84b2 8ed856d1
+hash tokens 0b60d85c 88c02192 7811774c 336de941 39f335b6 7928aebe 7928aebe 051d6a2c
 hash effects 403c2ed7 166588ae 5bc355f5 3100dcf4 b1deb93e ed42651b 80bdf95b 547b8116
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a490ab5f 230ba690 0f0a562b a3f71349 57e483cb
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c8b9cf42 22afd9f7 bbc22fc3 c0a964a9 e4f69a38
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=0.6400
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 48 EmberMine Fizzle -5.000 0.880
 stage 48 Strike
 stage 77 None
 end 77 finished=True
-hash tokens c4fdfe5d e568770c abac5834
+hash tokens 0b60d85c 88c02192 d8b15727
 hash effects 2fbdee24 d9de0449 ac09ba67
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 c9b5f179
-final f81419ff
+final 6eb7047a
 case north_height
 player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 102 EmberMineResultpreview_target_1 "−30" Details="火焰 · 灼烧"
 stage 111 Recovery
 stage 216 None
 end 216 finished=True
-hash tokens 9ac18fec 2acd959e 8d65bcf4 3d79ee25 72753936 4a53825b 4a53825b 16be0b3e
+hash tokens 093c12d7 8a748fe8 7b3d7422 01469108 b644cc01 ba4c7eb6 ba4c7eb6 8b8842aa
 hash effects dc3ab06c c5f2eba9 c945caa0 abbae84f 2731bdc3 becd6341 c44bcaab e1a94428
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f2974e50 03aadb8c 8cccfa27 d327cc29 4ace27ed
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 7b608788 7a5e45fd dbff7cc6 72a157c9 024a4f46
 hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
-final c13d4ab5
+final 0956caec
 case artless_caster
 player BattleEmberMinePresentationPlayer ContactTime=0.8370 DurationSeconds=1.7970
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 102 EmberMineResultpreview_target_3 "−30" Details="火焰 · 灼烧"
 stage 111 Recovery
 stage 216 None
 end 216 finished=True
-hash tokens 536735c4 133b4077 08d59f77 3e27bf68 27f26b05 fb308c28 f4765947 63cc90f3
+hash tokens 3cd5c16b 49b1a2b9 9842b6a1 f76bd64b 6dda7651 cbb26136 9d8e0adc eeb7b672
 hash effects 9bdfa1bc 87da201a a2cfb91b ef614b5f 062bbfd6 d1797c07 2dbfca89 861b6664
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ccfac2fd ce286e15 c970a06b 14616737 225fa9d1
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4a437d02 18aaf0b9 4fb39bc2 55f31b39 315d96f5
 hash camera bfefe986 bfefe986 bfefe986 a809b9ee bfefe986 bfefe986 bfefe986 aa6dd7fa
-final 83755539
+final a922ed3f

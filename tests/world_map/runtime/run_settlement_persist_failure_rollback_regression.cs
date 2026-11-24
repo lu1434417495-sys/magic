@@ -790,6 +790,7 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
             _test.Eq(fixture.Runtime.GetPartyState().GetGold(), goldBefore + 50, "重复领奖不得增金。");
 
             _test.Eq(fixture.GameSession.LoadSave(fixture.GameSession.GetActiveSaveId()), (int)Error.Ok, "领奖存档应可回读。");
+            fixture.Runtime.SetPartyState(fixture.GameSession.GetPartyState());
             PartyState loaded = fixture.GameSession.GetPartyState();
             _test.True(loaded.HasCompletedQuest(quest.QuestId), "读档保留已领奖状态。");
             _test.Eq(loaded.GetGold(), goldBefore + 50, "读档保留金币。");
@@ -957,6 +958,7 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
                 fixture.GameSession.GetActiveSaveId()
             );
             _test.Eq(loadError, (int)Error.Ok, "奖励确认成功后的存档应能重新加载。");
+            fixture.Runtime.SetPartyState(fixture.GameSession.GetPartyState());
             PartyState reloadedParty = fixture.GameSession.GetPartyState();
             _test.Eq(
                 reloadedParty.pending_character_rewards.Count,
@@ -1209,6 +1211,7 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
                 (int)Error.Ok,
                 "带非空 shop_states 的 v15 存档必须能完整 LoadSave。"
             );
+            fixture.Runtime.SetPartyState(fixture.GameSession.GetPartyState());
             WorldMapSettlementStateData reloadedState = ReadSessionSettlementState(
                 fixture.GameSession,
                 "spring_village_01"
@@ -1337,8 +1340,11 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
             gameSession.GetAchievementDefsTyped(),
             itemDefs,
             gameSession.GetQuestDefsTyped(),
+            true,
+            content.GetTraitDefsTyped(),
             gameSession.AllocateEquipmentInstanceId,
-            gameSession.GetProgressionIdentityCatalogTyped()
+            gameSession.GetProgressionIdentityCatalogTyped(),
+            content.GetGearSetDefinitionsTyped()
         );
         runtime._party_warehouse_service.Setup(partyState, itemDefs, gameSession.AllocateEquipmentInstanceId);
         runtime._party_item_use_service.Setup(
@@ -1621,7 +1627,7 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
                 "contract_warehouse_visit",
                 "仓储访问追踪",
                 "据点仓储动作进度测试。",
-                "service_warehouse_hidden",
+                "service_contract_board",
                 new QuestObjectiveDefinition[]
                 {
                     BuildObjective(
@@ -1646,7 +1652,7 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
                 "contract_rumor_visit",
                 "传闻追踪",
                 "据点 world-only 服务进度回滚测试。",
-                "service_rumor_hidden",
+                "service_contract_board",
                 new QuestObjectiveDefinition[]
                 {
                     BuildObjective(
@@ -1949,8 +1955,8 @@ public partial class run_settlement_persist_failure_rollback_regression : Lifecy
             objectives,
             rewards,
             isRepeatable,
-            requiresProvider ? "npc" : "",
-            requiresProvider ? new StringName[] { "npc_offer" } : System.Array.Empty<StringName>(),
+            requiresProvider ? "npc" : "service_contract_board",
+            requiresProvider ? new StringName[] { "npc_offer" } : new StringName[] { "contract_board" },
             "",
             "",
             "",

@@ -67,6 +67,16 @@ public partial class BattleState
     private readonly Dictionary<BattleEquipmentPeriodUsageKey, BattleEquipmentPeriodUsageState>
         _equipmentPeriodUses = new();
 
+    private sealed class EquipmentPeriodUsageStateComponent : IBattleStateComponent
+    {
+        private readonly BattleState _owner;
+        public EquipmentPeriodUsageStateComponent(BattleState owner) => _owner = owner;
+        public string ComponentKey => "equipment_period_uses";
+        public void CloneForPreview(BattleState targetState) => targetState?.CopyEquipmentPeriodUsesFrom(_owner);
+        public void ClearForBattleReset() => _owner.ClearEquipmentPeriodUses();
+        public object CaptureMutationStableValue() => _owner.CaptureEquipmentPeriodUses();
+    }
+
     internal int GetEquipmentPeriodUses(StringName instanceId, StringName usageId) =>
         GetEquipmentPeriodUses(
             BattleEquipmentUsageOwnerKey.EquipmentInstance(instanceId),

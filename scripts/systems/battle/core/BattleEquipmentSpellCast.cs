@@ -9,8 +9,17 @@ internal readonly record struct BattleEquipmentSpellSource(
     internal StringName StateKey(string purpose) => $"spell::{EffectiveInstanceKey}::{BindingId}::{Modifier.ModifierId}::{purpose}";
 }
 
-internal sealed class BattleEquipmentSpellCast
+internal sealed class BattleEquipmentSpellCast : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "equipment_spell_cast";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.EquipmentSpellCast = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset() { }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     internal IReadOnlyList<BattleTemporarySkillObservationFact> TemporarySkillObservations = Array.Empty<BattleTemporarySkillObservationFact>();
     internal bool CanProvideTemporaryObservation;
     internal int ObservationSkillLevel;

@@ -1143,7 +1143,8 @@
         "mage",
         "magic",
         "support",
-        "control"
+        "control",
+        "priest"
       ],
       "level_description_template": "射程{range}，半径{area}格内友军同时获得法术结界（魔法类别伤害减半，{duration}TU）与死亡守护（负能量伤害无效，{duration2}TU）。消耗{ap}AP/{mp}法力，冷却{cooldown}TU",
       "level_description_configs": {

@@ -8,7 +8,7 @@ internal static class BattleEquipmentInsightRuntime
         BattleEquipmentSpellCast cast, int now)
     {
         if (cast == null || !cast.Committed || !cast.ResolutionCompleted || !owner.IsAlive()) return;
-        bool active = runtime.CollectActiveBindings(owner).Any(b => b.Binding.SpellModifiers.Any(m => m.InsightDurationTu > 0));
+        bool active = runtime.CollectActiveBindings(owner).Any(b => b.Binding.GetProfiles<EquipmentSpellModifierDefinition>().Any(m => m.InsightDurationTu > 0));
         if (!active) return;
         if (cast.InsightConsumed)
             runtime.GetEquipmentRitualRuntime()?.OnInsightConsumed(owner, now);
@@ -30,7 +30,7 @@ internal static class BattleEquipmentInsightRuntime
     internal static void Prune(BattleEquipmentAbilityRuntimeService runtime, BattleUnitState owner)
     {
         if (owner == null) return;
-        if (!owner.IsAlive() || !runtime.CollectActiveBindings(owner).Any(b => b.Binding.SpellModifiers.Any(m => m.InsightDurationTu > 0)))
+        if (!owner.IsAlive() || !runtime.CollectActiveBindings(owner).Any(b => b.Binding.GetProfiles<EquipmentSpellModifierDefinition>().Any(m => m.InsightDurationTu > 0)))
         { owner.EquipmentInsightState.Marks.Clear(); return; }
         var state = runtime.GetBattleState();
         int now = state?.timeline?.current_tu ?? 0;

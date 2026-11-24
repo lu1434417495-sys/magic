@@ -111,4 +111,9 @@ public sealed partial class GameRuntimeFacade : IBattleHudContext
     IReadOnlyDictionary<StringName, TraitDefinition> IBattleHudContext.GetTraitDefinitions() =>
         GetContentCatalogTyped()?.GetTraitDefsTyped()
         ?? new Dictionary<StringName, TraitDefinition>();
+
+    IBattleSelectionReadView IBattleHudContext.GetBattleSelectionReadView() => _battle_selection;
+
+    IReadOnlyList<BattlePredeterminedRollOption> IBattleHudContext.GetPredeterminedRollOptions() =>
+        GetPredeterminedRollOptions();
 }

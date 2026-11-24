@@ -1,0 +1,416 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "plague_doctor_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.plague_doctor",
+      "schema_version": 1,
+      "load_order": 100,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.plague_doctor.head",
+          "trait_id": "equipment.plague_doctor.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "plague_doctor_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "plague.head.medicine",
+              "kind": "ability_check_bonus",
+              "check_kind": "medicine",
+              "bonus": 2
+            }
+          ],
+          "check_auras": [
+            {
+              "aura_id": "plague.mask.poison_save",
+              "replacement_group_id": "plague_mask_save",
+              "self_only": true,
+              "save_bonus": 2,
+              "save_tags": [
+                "poison"
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.plague_doctor.body",
+          "trait_id": "equipment.plague_doctor.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "plague_doctor_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.plague_doctor.hands",
+          "trait_id": "equipment.plague_doctor.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "plague_doctor_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "plague.hands.sleight_of_hand",
+              "kind": "ability_check_bonus",
+              "check_kind": "sleight_of_hand",
+              "bonus": 2
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.plague.stitch",
+              "granted_kind": "skill",
+              "skill_id": "equipment_plague_stitch",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 2,
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.plague_doctor.feet",
+          "trait_id": "equipment.plague_doctor.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "plague_doctor_set"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "plague.feet.move",
+              "movement_capacity_bonus": 1,
+              "replacement_group_id": "plague_move"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.plague_doctor.cloak",
+          "trait_id": "equipment.plague_doctor.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "plague_doctor_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.plague.disinfect",
+              "granted_kind": "skill",
+              "skill_id": "equipment_plague_disinfect",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.plague_doctor.necklace",
+          "trait_id": "equipment.plague_doctor.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "plague_doctor_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "plague.necklace.medicine",
+              "kind": "ability_check_bonus",
+              "check_kind": "medicine",
+              "bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.plague_doctor.ring_1",
+          "trait_id": "equipment.plague_doctor.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "plague_doctor_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "plague.ring_1.sleight_of_hand",
+              "kind": "ability_check_bonus",
+              "check_kind": "sleight_of_hand",
+              "bonus": 2
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.plague.anatomy",
+              "granted_kind": "skill",
+              "skill_id": "equipment_plague_anatomy",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 3,
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.plague_doctor.ring_2",
+          "trait_id": "equipment.plague_doctor.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "plague_doctor_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.plague.potion_heal",
+              "granted_kind": "skill",
+              "skill_id": "equipment_plague_potion_heal",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_group_id": "plague_potion"
+            },
+            {
+              "granted_action_id": "grant.plague.potion_sleep",
+              "granted_kind": "skill",
+              "skill_id": "equipment_plague_potion_sleep",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_group_id": "plague_potion"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.plague_doctor.trinket.analysis",
+          "trait_id": "equipment.plague_doctor.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "plague_doctor_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "plague.trinket.arcana",
+              "kind": "ability_check_bonus",
+              "check_kind": "arcana",
+              "bonus": 2
+            },
+            {
+              "modifier_id": "plague.trinket.investigation",
+              "kind": "ability_check_bonus",
+              "check_kind": "investigation",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.plague_doctor.trinket",
+          "trait_id": "equipment.plague_doctor.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "plague_doctor_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.plague.culture",
+              "granted_kind": "skill",
+              "skill_id": "equipment_plague_culture",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_group_id": "plague_culture"
+            }
+          ],
+          "excluded_effective_trait_ids": [
+            "gear_set.plague_doctor.8.bonus",
+            "gear_set.plague_doctor.10.bonus"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.plague_doctor.badge",
+          "trait_id": "equipment.plague_doctor.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "plague_doctor_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.plague.soothe",
+              "granted_kind": "skill",
+              "skill_id": "equipment_plague_soothe",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.plague_doctor.2",
+          "trait_id": "gear_set.plague_doctor.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "plague.set2.medicine",
+              "kind": "ability_check_bonus",
+              "check_kind": "medicine",
+              "bonus": 3
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.plague_doctor.5",
+          "trait_id": "gear_set.plague_doctor.5.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.plague.medical_touch",
+              "granted_kind": "skill",
+              "skill_id": "equipment_plague_medical_touch",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 3,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_group_id": "plague_medical_touch"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.plague_doctor.8",
+          "trait_id": "gear_set.plague_doctor.8.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.plague.infection_8",
+              "granted_kind": "skill",
+              "skill_id": "equipment_plague_infection_8",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_group_id": "plague_culture"
+            }
+          ],
+          "excluded_effective_trait_ids": [
+            "gear_set.plague_doctor.10.bonus"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.plague_doctor.10",
+          "trait_id": "gear_set.plague_doctor.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.plague.infection_10",
+              "granted_kind": "skill",
+              "skill_id": "equipment_plague_infection_10",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_group_id": "plague_culture"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

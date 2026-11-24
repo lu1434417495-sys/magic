@@ -50,7 +50,7 @@ internal sealed class BattleRepeatAttackPresentationPlayer : IBattleActionPresen
     internal int CurrentRepeatStageIndex { get; private set; } = -1;
     internal int AppliedRepeatStageCount { get; private set; }
     internal int RepeatHitCount { get; private set; }
-    internal double DurationSeconds => _endAt;
+    public double DurationSeconds => _endAt;
 
     internal BattleRepeatAttackPresentationPlayer(IBattlePresentationStage stage, BattleRepeatAttackPresentation fact,
         BattleSpellVisualProfile profile = null, BattlePresentationPlaybackOptions options = null)

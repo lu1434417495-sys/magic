@@ -26,9 +26,7 @@ internal static class BattleAiEquipmentMeleePolicy
         {
             if (pool == "" && burst.Count == 0) continue;
             var command = baselineCommand.Clone();
-            command.equipment_discharge_pool_id = pool;
-            command.equipment_melee_burst_modifier_id = burst.Id;
-            command.equipment_melee_burst_segments = burst.Count;
+            command.SetEquipmentMeleeAugment(pool, burst.Id, burst.Count);
             var preview = context.PreviewCommand(command);
             if (preview?.allowed != true) continue;
             var score = buildScore(command,preview);

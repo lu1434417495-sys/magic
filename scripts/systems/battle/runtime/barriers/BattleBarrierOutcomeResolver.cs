@@ -86,12 +86,12 @@ internal sealed class BattleBarrierOutcomeResolver
     }
 
     private const int DEFAULT_FATAL_DAMAGE = 99999;
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleBarrierRuntimePort> _runtimeRef;
     private bool _disposed;
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleBarrierRuntimePort runtime)
     {
-        _runtimeRef = runtime != null ? new WeakReference<BattleRuntimeModule>(runtime) : null;
+        _runtimeRef = runtime != null ? new WeakReference<IBattleBarrierRuntimePort>(runtime) : null;
     }
 
     internal void Dispose()
@@ -306,15 +306,16 @@ internal sealed class BattleBarrierOutcomeResolver
         )
             previousCoords.Add(coord);
         var runtime = _ResolveRuntime();
-        var state = runtime._state;
-        runtime._grid_service.ClearUnitOccupancy(state, unitState);
+        var state = runtime.GetState();
+        var gridService = runtime.GetGridService();
+        gridService.ClearUnitOccupancy(state, unitState);
         unitState.SetAnchorCoord(destination);
-        runtime._grid_service.SetOccupantsTyped(
+        gridService.SetOccupantsTyped(
             state,
             unitState.GetOccupiedCoordsReadViewTyped(),
             unitState.unit_id
         );
-        runtime._grid_service.NotifyUnitPositionCommitted(state, unitState);
+        gridService.NotifyUnitPositionCommitted(state, unitState);
         _AppendChangedCoords(batch, previousCoords);
         _AppendChangedUnit(batch, unitState);
         _AppendLog(
@@ -342,7 +343,7 @@ internal sealed class BattleBarrierOutcomeResolver
             saveParams.SaveAbility,
             saveParams.SaveTag
         );
-        BattleRuntimeModule runtime = _ResolveRuntime();
+        IBattleBarrierRuntimePort runtime = _ResolveRuntime();
         BattleSaveContext saveContext = runtime
             ?.GetDamageResolver()
             ?.AttachEquipmentSaveModifierPorts(
@@ -356,7 +357,7 @@ internal sealed class BattleBarrierOutcomeResolver
             effect,
             saveContext
         );
-        runtime?._report_formatter?.AppendSaveRerollLogLine(
+        runtime?.GetReportFormatter()?.AppendSaveRerollLogLine(
             batch,
             unitState.display_name,
             result
@@ -379,7 +380,7 @@ internal sealed class BattleBarrierOutcomeResolver
             statusId
         );
         _ResolveRuntime()
-            ._set_runtime_barrier_status_effect(
+            .SetRuntimeBarrierStatusEffect(
                 unitState,
                 statusParams.StatusId,
                 statusParams.SourceUnitId,
@@ -400,9 +401,9 @@ internal sealed class BattleBarrierOutcomeResolver
     {
         var sourceUnit = _GetBarrierSourceUnit(barrier);
         int normalizedDamage = Mathf.Max(damageAmount, 0);
-        BattleRuntimeModule runtime = _ResolveRuntime();
+        IBattleBarrierRuntimePort runtime = _ResolveRuntime();
         int damage = runtime
-            ._damage_resolver
+            .GetDamageResolver()
             .ApplyTaggedDirectDamageToTargetTyped(
                 unitState,
                 normalizedDamage,
@@ -455,8 +456,8 @@ internal sealed class BattleBarrierOutcomeResolver
         var runtime = _ResolveRuntime();
         if (runtime == null)
             return new Vector2I(-1, -1);
-        var state = runtime._state;
-        var gridService = runtime._grid_service;
+        var state = runtime.GetState();
+        var gridService = runtime.GetGridService();
         if (state == null || gridService == null || unitState == null)
             return new Vector2I(-1, -1);
         var candidates = new List<Vector2I>();
@@ -522,7 +523,7 @@ internal sealed class BattleBarrierOutcomeResolver
         var runtime = _ResolveRuntime();
         if (runtime == null)
             return null;
-        var state = runtime._state;
+        var state = runtime.GetState();
         if (state == null)
             return null;
         var sourceUnitId = barrier?.SourceUnitId ?? new StringName("");
@@ -573,8 +574,8 @@ internal sealed class BattleBarrierOutcomeResolver
         var runtime = _ResolveRuntime();
         if (runtime == null || batch == null || unitState == null)
             return;
-        runtime._append_changed_unit_id(batch, unitState.unit_id);
-        runtime._append_changed_unit_coords(batch, unitState);
+        runtime.AppendChangedUnitId(batch, unitState.unit_id);
+        runtime.AppendChangedUnitCoords(batch, unitState);
     }
 
     private void _AppendChangedCoords(BattleEventBatch batch, IEnumerable<Vector2I> coords)
@@ -582,7 +583,7 @@ internal sealed class BattleBarrierOutcomeResolver
         var runtime = _ResolveRuntime();
         if (runtime == null || batch == null)
             return;
-        runtime._append_changed_coords_typed(batch, coords);
+        runtime.AppendChangedCoords(batch, coords);
     }
 
     private void _AppendLog(BattleEventBatch batch, string line)
@@ -592,11 +593,11 @@ internal sealed class BattleBarrierOutcomeResolver
         batch.AddLogLine(line);
     }
 
-    private BattleRuntimeModule _ResolveRuntime()
+    private IBattleBarrierRuntimePort _ResolveRuntime()
     {
         if (
             _runtimeRef == null
-            || !_runtimeRef.TryGetTarget(out BattleRuntimeModule target)
+            || !_runtimeRef.TryGetTarget(out IBattleBarrierRuntimePort target)
         )
             return null;
         return target;

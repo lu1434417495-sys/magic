@@ -8,40 +8,23 @@
       "pack_id": "equipment.shadow_assassin_set",
       "schema_version": 1,
       "load_order": 95,
-      "dependencies": [],
       "bindings": [
         {
           "binding_id": "shadow_assassin_head_stealth",
           "trait_id": "equipment.shadow_assassin.head",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "shadow.head.stealth",
               "kind": "ability_check_bonus",
               "check_kind": "stealth",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "shadow_stealth_bonus"
             },
             {
@@ -58,30 +41,18 @@
           "binding_id": "shadow_assassin_body_ambush",
           "trait_id": "equipment.shadow_assassin.body",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.shadow.body.ambush",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.shadow.body.ambush_damage",
@@ -92,86 +63,41 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "negative_energy",
                     "damage_type_mode": "explicit",
-                    "require_weapon_damage": false,
-                    "allow_equipment_triggered_skill": false,
-                    "once_per_command_target": false,
                     "melee_only": true,
-                    "subtract": false,
                     "replacement_group_id": "shadow_hidden_opener_die",
                     "replacement_priority": 100,
                     "damage_tags": [
                       "negative_energy"
                     ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": [],
-                    "ambush": {
-                      "allow_rear": false,
-                      "once_per_accepted_action": false,
-                      "agility_modifier_multiplier": 0,
-                      "level_dice_steps": [],
-                      "completion_invisibility_duration_tu": 0,
-                      "completion_effect_group_id": ""
-                    }
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "ambush": {}
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "shadow_assassin_hands_precision",
           "trait_id": "equipment.shadow_assassin.hands",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "shadow.hands.sleight",
               "kind": "ability_check_bonus",
               "check_kind": "sleight_of_hand",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             }
           ],
           "stealth_profiles": [
@@ -186,27 +112,12 @@
           "binding_id": "shadow_assassin_feet_mobility",
           "trait_id": "equipment.shadow_assassin.feet",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "stealth_profiles": [
             {
               "profile_id": "shadow.feet.opportunity_immunity",
@@ -219,55 +130,35 @@
           "binding_id": "shadow_assassin_cloak_hide",
           "trait_id": "equipment.shadow_assassin.cloak",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.shadow.cloak.hide",
               "granted_kind": "skill",
               "skill_id": "equipment_shadow_hide",
               "skill_level": 1,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
               "display_category": "equipment",
-              "display_priority": 110,
-              "availability_conditions": null
+              "display_priority": 110
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "shadow.cloak.stealth",
               "kind": "ability_check_bonus",
               "check_kind": "stealth",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "shadow_stealth_bonus"
             },
             {
               "modifier_id": "shadow.cloak.sleight",
               "kind": "ability_check_bonus",
               "check_kind": "sleight_of_hand",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ],
           "stealth_profiles": [
@@ -286,22 +177,12 @@
           "binding_id": "shadow_assassin_necklace_silence",
           "trait_id": "equipment.shadow_assassin.necklace",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.shadow.necklace.silence_field",
@@ -311,14 +192,9 @@
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 1,
               "display_category": "equipment",
-              "display_priority": 120,
-              "availability_conditions": null
+              "display_priority": 120
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "stealth_profiles": [
             {
               "profile_id": "shadow.necklace.silence_field",
@@ -333,22 +209,12 @@
           "binding_id": "shadow_assassin_ring_1_silent_step",
           "trait_id": "equipment.shadow_assassin.ring_1",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.shadow.ring_1.silent_step",
@@ -358,22 +224,15 @@
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 3,
               "display_category": "equipment",
-              "display_priority": 130,
-              "availability_conditions": null
+              "display_priority": 130
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "shadow.ring_1.sleight",
               "kind": "ability_check_bonus",
               "check_kind": "sleight_of_hand",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ],
           "stealth_profiles": [
@@ -381,8 +240,6 @@
               "profile_id": "shadow.ring_1.silent_step",
               "skill_id": "equipment_shadow_silent_step",
               "operation": "suppress_sound",
-              "duration_tu": 0,
-              "radius": 0,
               "ends_after_next_action": true
             }
           ]
@@ -391,22 +248,12 @@
           "binding_id": "shadow_assassin_ring_2_presence",
           "trait_id": "equipment.shadow_assassin.ring_2",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.shadow.ring_2.presence_veil",
@@ -416,21 +263,15 @@
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 1,
               "display_category": "equipment",
-              "display_priority": 140,
-              "availability_conditions": null
+              "display_priority": 140
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "shadow.ring_2.stealth",
               "kind": "ability_check_bonus",
               "check_kind": "stealth",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "shadow_stealth_bonus"
             }
           ],
@@ -449,29 +290,20 @@
           "binding_id": "shadow_assassin_trinket_toolbox",
           "trait_id": "equipment.shadow_assassin.trinket",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.shadow.trinket.poison_needle.agility_attack",
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.shadow.skill.equipment_shadow_poison_needle",
@@ -480,58 +312,28 @@
                       "left": {
                         "query_kind": "fact",
                         "fact_id": "skill_id",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "equipment_shadow_poison_needle"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.shadow.trinket.poison_needle.agility_attack",
                   "kind": "attack_roll_bonus",
                   "payload": {
                     "target_selector": "attack_target",
-                    "bonus": 0,
                     "attribute_modifier_id": "agility_modifier",
                     "stack_mode": "add",
-                    "label": "毒针敏捷攻击",
-                    "require_weapon_damage": false
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "label": "毒针敏捷攻击"
+                  }
                 }
               ]
             },
@@ -540,11 +342,8 @@
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.shadow.skill.equipment_shadow_garrote",
@@ -553,65 +352,32 @@
                       "left": {
                         "query_kind": "fact",
                         "fact_id": "skill_id",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "equipment_shadow_garrote"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.shadow.trinket.garrote.agility_attack",
                   "kind": "attack_roll_bonus",
                   "payload": {
                     "target_selector": "attack_target",
-                    "bonus": 0,
                     "attribute_modifier_id": "agility_modifier",
                     "stack_mode": "add",
-                    "label": "钢丝敏捷攻击",
-                    "require_weapon_damage": false
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "label": "钢丝敏捷攻击"
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.shadow.trinket.poison_needle",
@@ -622,7 +388,6 @@
               "max_uses_per_period": 1,
               "display_category": "equipment",
               "display_priority": 150,
-              "availability_conditions": null,
               "usage_group_id": "shadow_assassin_toolbox_daily"
             },
             {
@@ -634,7 +399,6 @@
               "max_uses_per_period": 1,
               "display_category": "equipment",
               "display_priority": 151,
-              "availability_conditions": null,
               "usage_group_id": "shadow_assassin_toolbox_daily"
             },
             {
@@ -646,29 +410,21 @@
               "max_uses_per_period": 1,
               "display_category": "equipment",
               "display_priority": 152,
-              "availability_conditions": null,
               "usage_group_id": "shadow_assassin_toolbox_daily"
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "shadow.trinket.sleight",
               "kind": "ability_check_bonus",
               "check_kind": "sleight_of_hand",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             },
             {
               "modifier_id": "shadow.trinket.stealth",
               "kind": "ability_check_bonus",
               "check_kind": "stealth",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "shadow_stealth_bonus"
             }
           ],
@@ -676,8 +432,7 @@
             {
               "profile_id": "shadow.trinket.poison_needle",
               "skill_id": "equipment_shadow_poison_needle",
-              "operation": "none",
-              "preserve_concealment": false
+              "operation": "none"
             },
             {
               "profile_id": "shadow.trinket.garrote",
@@ -700,34 +455,18 @@
           "binding_id": "shadow_assassin_badge_checks",
           "trait_id": "equipment.shadow_assassin.badge",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "shadow.badge.intimidation",
               "kind": "ability_check_bonus",
               "check_kind": "intimidation",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "shadow_intimidation_bonus"
             },
             {
@@ -735,7 +474,6 @@
               "kind": "ability_check_bonus",
               "check_kind": "stealth",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "shadow_stealth_bonus"
             }
           ]
@@ -744,34 +482,18 @@
           "binding_id": "shadow_assassin_2_night_blade_oath",
           "trait_id": "gear_set.shadow_assassin.2.night_blade_oath",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "shadow.set2.stealth",
               "kind": "ability_check_bonus",
               "check_kind": "stealth",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "shadow_set_stealth_bonus"
             }
           ]
@@ -780,39 +502,22 @@
           "binding_id": "shadow_assassin_3_shadow_step",
           "trait_id": "gear_set.shadow_assassin.3.shadow_step",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.shadow.set3.shadow_step",
               "granted_kind": "skill",
               "skill_id": "gear_set_shadow_step",
               "skill_level": 1,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
               "display_category": "equipment",
-              "display_priority": 180,
-              "availability_conditions": null
+              "display_priority": 180
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "stealth_profiles": [
             {
               "profile_id": "shadow.set3.shadow_step",
@@ -829,30 +534,18 @@
           "binding_id": "shadow_assassin_6_silent_execution",
           "trait_id": "gear_set.shadow_assassin.6.silent_execution",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.shadow.set6.ambush",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 200,
-              "once_scope": "",
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.shadow.set6.ambush_damage",
@@ -863,29 +556,18 @@
                       "terms": [
                         {
                           "dice_count": 2,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "negative_energy",
                     "damage_type_mode": "explicit",
-                    "require_weapon_damage": false,
-                    "allow_equipment_triggered_skill": false,
-                    "once_per_command_target": false,
                     "melee_only": true,
-                    "subtract": false,
                     "replacement_group_id": "shadow_hidden_opener_die",
                     "replacement_priority": 200,
                     "damage_tags": [
                       "negative_energy"
                     ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": [],
                     "ambush": {
                       "allow_rear": true,
                       "once_per_accepted_action": true,
@@ -907,63 +589,34 @@
                           "min_character_level": 17,
                           "dice_count": 5
                         }
-                      ],
-                      "completion_invisibility_duration_tu": 0,
-                      "completion_effect_group_id": ""
+                      ]
                     }
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "shadow_assassin_9_sheath_into_shadow",
           "trait_id": "gear_set.shadow_assassin.9.sheath_into_shadow",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.shadow.set9.shadow_veil",
               "granted_kind": "skill",
               "skill_id": "gear_set_shadow_veil",
               "skill_level": 1,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
               "display_category": "equipment",
-              "display_priority": 190,
-              "availability_conditions": null
+              "display_priority": 190
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "stealth_profiles": [
             {
               "profile_id": "shadow.set9.shadow_veil",
@@ -980,30 +633,18 @@
           "binding_id": "shadow_assassin_10_twenty_seventh_silence",
           "trait_id": "gear_set.shadow_assassin.10.twenty_seventh_silence",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.shadow.set10.activate_form",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.shadow.set10.activate_form",
@@ -1011,46 +652,18 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "shadow_assassin_form",
-                    "duration_turns": 0,
                     "duration_tu": 240,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "第二十七次寂静",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
                     "undispellable": true,
-                    "dispellable_magic": false,
-                    "dispellable_harmful_magic": false,
-                    "dispellable_beneficial_magic": false,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             },
@@ -1059,11 +672,8 @@
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 300,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.shadow.form.active",
@@ -1074,12 +684,8 @@
                       "require_source_binding_match": true
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.shadow.set10.ambush_damage",
@@ -1090,29 +696,18 @@
                       "terms": [
                         {
                           "dice_count": 3,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "negative_energy",
                     "damage_type_mode": "explicit",
-                    "require_weapon_damage": false,
-                    "allow_equipment_triggered_skill": false,
-                    "once_per_command_target": false,
                     "melee_only": true,
-                    "subtract": false,
                     "replacement_group_id": "shadow_hidden_opener_die",
                     "replacement_priority": 300,
                     "damage_tags": [
                       "negative_energy"
                     ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": [],
                     "ambush": {
                       "allow_rear": true,
                       "once_per_accepted_action": true,
@@ -1138,16 +733,11 @@
                       "completion_invisibility_duration_tu": 60,
                       "completion_effect_group_id": "shadow_veil"
                     }
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.shadow.set10.assassin_form",
@@ -1157,14 +747,9 @@
               "usage_period_kind": "per_battle",
               "max_uses_per_period": 1,
               "display_category": "equipment",
-              "display_priority": 200,
-              "availability_conditions": null
+              "display_priority": 200
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "stealth_profiles": [
             {
               "profile_id": "shadow.set10.form_invisibility",
@@ -1192,20 +777,7 @@
           "temporal_profiles": [
             {
               "profile_id": "shadow.set10.form_lifetime",
-              "required_status_id": "shadow_assassin_form",
-              "initial_action_progress": 0,
-              "refill_charge_pool_id": "",
-              "refill_on_skill_id": "",
-              "prepared_move_skill_id": "",
-              "prepared_move_bonus": 0,
-              "movement_capacity_bonus": 0,
-              "environment_tag": "",
-              "replacement_group_id": "",
-              "damage_aura_radius": 0,
-              "damage_aura_dice_count": 0,
-              "damage_aura_dice_sides": 0,
-              "damage_aura_tag": "",
-              "damage_aura_interval_tu": 0
+              "required_status_id": "shadow_assassin_form"
             }
           ]
         }

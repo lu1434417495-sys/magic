@@ -137,6 +137,8 @@
     <Compile Include="../../scripts/systems/battle/core/special_profiles/BattleSpecialProfileJsonImportParser.cs" Link="Shared/BattleSpecialProfileJsonImportParser.cs" />
     <Compile Include="../../scripts/systems/battle/core/special_profiles/BattleSpecialProfileImportValidator.cs" Link="Shared/BattleSpecialProfileImportValidator.cs" />
     <Compile Include="../../scripts/player/progression/ProfessionIdentityJsonContracts.cs" Link="Shared/ProfessionIdentityJsonContracts.cs" />
+    <Compile Include="../../scripts/player/progression/ProfessionRankFeatureJsonContracts.cs" Link="Shared/ProfessionRankFeatureJsonContracts.cs" />
+    <Compile Include="../../scripts/player/progression/ProfessionRankFeatureValidation.cs" Link="Shared/ProfessionRankFeatureValidation.cs" />
     <Compile Include="../../scripts/player/progression/ProfessionIdentityJsonImport.cs" Link="Shared/ProfessionIdentityJsonImport.cs" />
     <Compile Include="../../scripts/player/progression/QuestObjectiveContentRules.cs" Link="Shared/QuestObjectiveContentRules.cs" />
     <Compile Include="../../scripts/player/progression/QuestJsonContent.cs" Link="Shared/QuestJsonContent.cs" />

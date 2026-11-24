@@ -1,0 +1,334 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "solar_paladin_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_solar_paladin_head",
+      "display_name": "太阳圣骑士头盔",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 20000,
+      "buy_price": 20000,
+      "sell_price": 10000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "solar_paladin_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.solar_paladin.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_solar_paladin_head"
+        }
+      ],
+      "max_dex_bonus": 1
+    },
+    {
+      "item_id": "armor_solar_paladin_body",
+      "display_name": "太阳圣骑士板甲",
+      "description": "护甲AC+3；生命上限+30。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 35000,
+      "buy_price": 35000,
+      "sell_price": 17500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "solar_paladin_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.solar_paladin.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 3,
+          "source_type": "equipment",
+          "source_id": "armor_solar_paladin_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 30,
+          "source_type": "equipment",
+          "source_id": "armor_solar_paladin_body"
+        }
+      ],
+      "max_dex_bonus": 1
+    },
+    {
+      "item_id": "armor_solar_paladin_hands",
+      "display_name": "太阳圣骑士护手",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 15000,
+      "buy_price": 15000,
+      "sell_price": 7500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "solar_paladin_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.solar_paladin.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_solar_paladin_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_solar_paladin_feet",
+      "display_name": "太阳圣骑士胫甲",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 15000,
+      "buy_price": 15000,
+      "sell_price": 7500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "solar_paladin_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.solar_paladin.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_solar_paladin_feet"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_solar_paladin_cloak",
+      "display_name": "太阳圣骑士日冕披风",
+      "description": "世界唯一套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "solar_paladin_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.solar_paladin.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_solar_paladin_necklace",
+      "display_name": "太阳圣骑士圣徽项链",
+      "description": "世界唯一套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "solar_paladin_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.solar_paladin.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_solar_paladin_ring_1",
+      "display_name": "太阳圣骑士黎明之戒",
+      "description": "攻击+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "solar_paladin_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.solar_paladin.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_solar_paladin_ring_1"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_solar_paladin_ring_2",
+      "display_name": "太阳圣骑士日蚀之戒",
+      "description": "世界唯一套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "solar_paladin_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.solar_paladin.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_solar_paladin_trinket",
+      "display_name": "太阳圣骑士太阳水晶",
+      "description": "法力上限+20。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "solar_paladin_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.solar_paladin.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "acc_solar_paladin_trinket"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_solar_paladin_badge",
+      "display_name": "太阳圣骑士徽章",
+      "description": "生命上限+20。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "solar_paladin_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.solar_paladin.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "acc_solar_paladin_badge"
+        }
+      ]
+    }
+  ]
+}

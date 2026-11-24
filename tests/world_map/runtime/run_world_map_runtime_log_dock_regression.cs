@@ -155,10 +155,16 @@ public partial class run_world_map_runtime_log_dock_regression : LifecycleTestSc
             "进入战斗后共享日志窗口应切到 battle start 之后的战斗日志。"
         );
         _test.True(runtimeLogDock.meta_label.Text.Contains("战斗记录"), "进入战斗后共享日志窗口元信息应切到战斗记录摘要。");
-        _test.True(runtimeLogDock.meta_label.TooltipText.Contains("log_entries="), "战斗日志元信息提示应披露记录数量。");
-        _test.True(runtimeLogDock.meta_label.TooltipText.Contains(
-            $"log_entries={BattleObservedLogProjection.Build(runtime.GetBattleState()).Count}"),
-            "战斗日志元信息数量应来自同一可观察日志投影。");
+        _test.False(
+            runtimeLogDock.meta_label.TooltipText.Contains("log_entries=")
+                || runtimeLogDock.meta_label.TooltipText.Contains("battle_id="),
+            $"战斗日志元信息提示不应暴露内部字段 log_entries=/battle_id=，actual={runtimeLogDock.meta_label.TooltipText}"
+        );
+        int expectedVisibleLogCount = BattleObservedLogProjection.Build(runtime.GetBattleState()).Count;
+        _test.True(
+            runtimeLogDock.meta_label.TooltipText.Contains($"可见记录：{expectedVisibleLogCount} 条"),
+            $"战斗日志元信息提示应以中文披露来自同一可观察日志投影的记录数量（期望 {expectedVisibleLogCount}），actual={runtimeLogDock.meta_label.TooltipText}"
+        );
         _test.True(runtimeLogDock.IsCollapsed(), "进入战斗应把世界态展开的日志收成小入口。");
         _test.True(runtimeLogDock.Size.X <= 96 && runtimeLogDock.Size.Y <= 40,
             $"战斗日志默认只占用紧凑按钮空间，actual={runtimeLogDock.Size}。");
@@ -175,7 +181,10 @@ public partial class run_world_map_runtime_log_dock_regression : LifecycleTestSc
         _test.False(runtimeLogDock.IsCollapsed(),
             $"真实点击日志入口应展开完整记录；hover={Root.GuiGetHoveredControl()?.GetPath()}。");
         _test.True(runtimeLogDock.log_output.IsVisibleInTree(), "展开后应能查看战斗日志正文。");
-        _test.True(runtimeLogDock.Size.X >= 400, "展开日志应恢复可读宽度。");
+        _test.True(
+            runtimeLogDock.Size.X >= 340.0f && runtimeLogDock.Size.X <= 412.0f,
+            $"1280p 战斗态展开日志应使用响应式可读宽度 [340, 412]，actual={runtimeLogDock.Size.X}。"
+        );
         await input.ClickAsync(runtimeLogDock.collapse_button);
         await ProcessFrames(2);
         _test.True(runtimeLogDock.IsCollapsed() && runtimeLogDock.Size.X <= 96,

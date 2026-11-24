@@ -23,13 +23,11 @@
           "required_piece_count": 2,
           "display_name": "血饮",
           "description": "最大生命 \u002B10；近战武器命中有血目标后按武器伤害 20% 吸血（每击最多 6）。",
-          "mandatory_member_item_ids": [],
           "attribute_modifiers": [
             {
               "attribute_id": "hp_max",
               "mode": "flat",
-              "value": 10,
-              "value_per_rank": 0
+              "value": 10
             }
           ],
           "granted_trait_ids": [
@@ -41,8 +39,6 @@
           "required_piece_count": 4,
           "display_name": "血怒",
           "description": "体质豁免 \u002B2；HP 不高于 50% 时近战武器攻击 \u002B1、附加 1D4 negative_energy，不高于 25% 时改为 \u002B2、2D4。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.blood_knight.4.blood_fury"
           ]
@@ -52,8 +48,6 @@
           "required_piece_count": 6,
           "display_name": "血之狂怒",
           "description": "每场战斗一次，HP 不高于 50% 时消耗 1 AP：120 TU 内吸血提升为 30%（每击最多 10），血怒固定按最高档结算。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.blood_knight.6.blood_frenzy"
           ]

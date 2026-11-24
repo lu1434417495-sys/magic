@@ -15,11 +15,11 @@ caption 141 OrganicBurstResultpreview_target_3 "−30" Details="负能量 · 虚
 stage 143 Recovery
 stage 337 None
 end 337 finished=True
-hash tokens 5ead55c7 293b158d b1c679d0 eccf2612 1f510b4a ef8d1bd3 d2e8124e 3382fd58 82f60029 b35d913e dfa5635c 420db838
+hash tokens 0a7e9d6f 020815c0 79d476c1 b03e684a cb1c620c 71bfb4a1 5df82199 b0d01ed5 3c0457b7 f3ebe0dd 6a9697a1 1838f8ab
 hash effects f384e262 ea00202b 9a97aee1 2c93598f f0961736 5d4967c2 02b9fc54 b5647b19 2f03439c 0ab5cbaf 3399bb6b 500a2ace
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 0897ea2c 8ef0976f a55ad05c ec690a77 e81f1cc1 2887e402 cf40deac f1a4d220
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4e994dbf 33950597 2919b15c 78ba968f 9cbaeef9 9f51a96a 5a2154f7 6eba9b4a
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
-final 47568d13
+final 51ecfa39
 case save
 player BattleOrganicBurstPresentationPlayer ContactTime=1.1500 DurationSeconds=2.8000
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 141 OrganicBurstResultpreview_target_3 "−15" Details="负能量 · 豁
 stage 143 Recovery
 stage 337 None
 end 337 finished=True
-hash tokens 5ead55c7 293b158d b1c679d0 eccf2612 884c9c33 07597464 d4314cf2 cf3ee459 fa5df109 6bae5258 7411902d 97f10a44
+hash tokens 0a7e9d6f 020815c0 79d476c1 b03e684a eabbc972 0f66e4b1 72e4defa d4078050 5e600df4 f7148682 5a3f5a6c 18912b36
 hash effects f384e262 ea00202b 9a97aee1 2c93598f f0961736 5d4967c2 02b9fc54 b5647b19 2f03439c 0ab5cbaf 3399bb6b 500a2ace
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 77d00bbe fd37e725 fb6881b8 9e5ac7c6 01a8cd26 ddf9f523 b914582f 503d293b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 0e331a02 95a22809 32e74c04 05643d3b 54224984 407d9b12 a44f9f58 b87aa26b
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
-final 085dd146
+final 95738239
 case shield
 player BattleOrganicBurstPresentationPlayer ContactTime=1.1500 DurationSeconds=2.8000
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 141 OrganicBurstResultpreview_target_3 "护盾 −30" Details="负能量
 stage 143 Recovery
 stage 337 None
 end 337 finished=True
-hash tokens 5ead55c7 293b158d b1c679d0 eccf2612 85428d0f 5632676a 4d66cc3a cbd7fc5a 64d9e592 dd370925 11616dba 022fff18
+hash tokens c6d75fe2 523d4303 6b5bc065 b1dd195d 06db56a9 95193474 f90c5840 00715310 9411fe78 dc1f5bd5 167b19c4 aa1e3d5a
 hash effects f384e262 ea00202b 9a97aee1 2c93598f f0961736 5d4967c2 02b9fc54 b5647b19 2f03439c 0ab5cbaf 3399bb6b 500a2ace
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 0d12bee0 682c352f a7f79088 9f916491 f90678f5 063657e5 1aeec575 ef2ef784
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 e9556bf5 139c0a91 06f344d1 63bc353f b2167f38 93043cc4 c47420e0 c92e2388
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
-final e9bfc009
+final d74e1c87
 case kill
 player BattleOrganicBurstPresentationPlayer ContactTime=1.1500 DurationSeconds=2.8000
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 141 OrganicBurstResultpreview_target_3 "−18" Details="负能量"
 stage 143 Recovery
 stage 337 None
 end 337 finished=True
-hash tokens e5766cca 6b4129b0 1828ec1f d24fafca 8090218a 4c4df650 dbb46032 be92a705 e32c26ff 1a38b103 8984c6e4 6d684a5c
+hash tokens 857e85a0 9f7bc3c4 c150c6f5 5045b42f e5df1508 25abb61b 1bee49b8 32ac1144 6d219940 8d30d6be c85a84f4 9e6d1c2d
 hash effects f384e262 ea00202b 9a97aee1 2c93598f f0961736 5d4967c2 02b9fc54 b5647b19 2f03439c 0ab5cbaf 3399bb6b 500a2ace
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 ebf766dd 37cde4a7 bd1b45a5 c616cc3d 4f1cb986 200806e8 cb080802 769419a4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 c2082292 7cfb7566 4411aaf7 137fb49f d51c880f 5fb0e216 deb504db 900e126d
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleOrganicBurstPresentationPlayer ContactTime=1.1500 DurationSeconds=2.8000
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 141 OrganicBurstBarrierpreview_barrier "阻断"
 stage 143 Recovery
 stage 337 None
 end 337 finished=True
-hash tokens 5ead55c7 293b158d b1c679d0 eccf2612 4c6ecac7 47d30728 f38869d9 90a1bbe3 5b81de0c dd370925 11616dba 022fff18
+hash tokens 0a7e9d6f 020815c0 79d476c1 b03e684a 04c7b543 e2091ca4 99b2da2c cb9160c5 6b6269ee faf4d1bf 6a42cea2 d110a541
 hash effects 6f28d844 9a2639ff 417755a6 3347c18f 2620441f 3bdf13ec 42f31ce7 c36b077f 5da73b67 fe250f64 9a47fe21 080adfd3
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 51810e38 1e12255b effabfc1 97acec92 0b66a786 52ae168f 1d506e8f 4879b3cd
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 8a8b0d84 daf46d19 f860625c 4e18b0fa 5fc01a81 328ae3f6 8514830a 847a7e11
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleOrganicBurstPresentationPlayer ContactTime=1.1500 DurationSeconds=0.7900
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 66 OrganicBurst Fizzle -7.000 0.640
 stage 66 Strike
 stage 95 None
 end 95 finished=True
-hash tokens 5ead55c7 293b158d b1c679d0 a0a6e258
+hash tokens 0a7e9d6f 020815c0 79d476c1 58bc059d
 hash effects 8b959583 a31a39a6 4ee9d21a 3a89ca6e
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986 69bf386d
-final e9bfc009
+final 036051f8
 case north_height
 player BattleOrganicBurstPresentationPlayer ContactTime=1.1500 DurationSeconds=2.8000
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 141 OrganicBurstResultpreview_target_1 "−30" Details="负能量 · 虚
 stage 143 Recovery
 stage 337 None
 end 337 finished=True
-hash tokens 88c02611 510c4059 afec4fd3 98668dc6 0813f94c 80457ac8 8be2bc50 e96437c2 46943b6b 3129116b fcc2f90a 356787b4
+hash tokens cc39dcc1 6deeec85 3053a867 6019ca72 c528cc65 85576f61 7f00179f f5fb5a64 4c585440 2f8a7d46 605776ac a9931919
 hash effects 234b221d 83691306 9bc278a2 fd21943f cf4faaab 6968ac46 a1f8b340 9ef7276f 9ba38aa1 b4f972fd d7ac5c07 fe183d4e
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 8530f982 c7f3d960 859e14e3 44efd42e 3f08ea18 0848f988 e161a6db f861fe41
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 0bd52f39 e7a12fed c1ad345a 58749565 663436fb 9b561af1 2fec1f95 5bce782d
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleOrganicBurstPresentationPlayer ContactTime=1.1500 DurationSeconds=2.8000
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 141 OrganicBurstResultpreview_target_3 "−30" Details="负能量 · 虚
 stage 143 Recovery
 stage 337 None
 end 337 finished=True
-hash tokens b641df39 9abbc302 289127b2 78c11cda 379d86a6 2adf0ce5 bae318e3 a48a54e1 ad1029f4 d175483d ad3b3b04 74cc195a
+hash tokens ff2a133d f704d8c2 fb5f9dd4 39c3690e bdce41b3 29402ef1 036b676f 691348c1 744f06b3 c0b9b5c2 29d01191 a028a8e0
 hash effects f6bd9ca5 98ea4f0a 453af607 6302ec7e 14ea8956 3e4d5d3d b4e86f1c b15736d1 486bbfa4 f6979091 8815e078 ff7c946b
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 0897ea2c 8ef0976f a55ad05c ec690a77 e81f1cc1 2887e402 cf40deac f1a4d220
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 4e994dbf 33950597 2919b15c 78ba968f 9cbaeef9 9f51a96a 5a2154f7 6eba9b4a
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 aa6dd7fa
-final 868f243f
+final 1bd97cc4

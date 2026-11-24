@@ -1,18 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
+using System.Text.RegularExpressions;
 using Godot;
 
 internal sealed class EngineAssetResolver : IDisposable
 {
-    private const string AuditPathPrefix = "engine-asset:";
-    private const string CatalogAuditPathPrefix = "engine-asset-catalog:";
+    private sealed record AssetReference(string CanonicalPath, Type AssetType);
 
+    private readonly string _auditId = Guid.NewGuid().ToString("N");
     private readonly Dictionary<string, Resource> _assets = new(StringComparer.Ordinal);
-    private IReadOnlyDictionary<StringName, Resource> _catalogAssets =
-        new ReadOnlyDictionary<StringName, Resource>(
-            new Dictionary<StringName, Resource>()
-        );
+    private readonly HashSet<StringName> _loadedContentIds = new();
+    private IReadOnlyDictionary<StringName, AssetReference> _catalogAssets =
+        new ReadOnlyDictionary<StringName, AssetReference>(new Dictionary<StringName, AssetReference>());
     private EngineAssetCatalogDef _catalogRoot;
     private string _catalogCanonicalPath = "";
     private bool _catalogPublished;
@@ -21,25 +22,18 @@ internal sealed class EngineAssetResolver : IDisposable
 
     internal int CanonicalAssetCount => _assets.Count;
     internal int PublishedAssetCount => _catalogAssets.Count;
+    internal int LoadedContentAssetCount => _loadedContentIds.Count;
     internal bool HasCatalogRoot => _catalogRoot != null;
     internal bool HasPublishedCatalog => _catalogPublished;
 
-    internal IReadOnlySet<StringName> GetPublishedContentAssetIds<T>()
-        where T : Resource
+    internal IReadOnlySet<StringName> GetPublishedContentAssetIds<T>() where T : Resource
     {
         ThrowIfDisposed();
-        if (!_catalogPublished)
-        {
-            throw new InvalidOperationException(
-                "Engine asset catalog has not been published."
-            );
-        }
+        RequirePublishedCatalog();
         var result = new HashSet<StringName>();
-        foreach ((StringName assetId, Resource asset) in _catalogAssets)
-        {
-            if (asset is T)
-                result.Add(assetId);
-        }
+        foreach ((StringName id, AssetReference reference) in _catalogAssets)
+            if (typeof(T).IsAssignableFrom(reference.AssetType))
+                result.Add(id);
         return result;
     }
 
@@ -50,117 +44,80 @@ internal sealed class EngineAssetResolver : IDisposable
         if (_catalogRoot != null)
         {
             if (!string.Equals(_catalogCanonicalPath, canonicalPath, StringComparison.Ordinal))
-            {
                 throw new InvalidOperationException(
-                    "Engine asset catalog root is already anchored at "
-                        + $"{_catalogCanonicalPath}, not {canonicalPath}."
-                );
-            }
-
+                    $"Engine asset catalog root is already anchored at {_catalogCanonicalPath}, not {canonicalPath}.");
             if (!_catalogPublished)
                 PublishCatalogIndex(_catalogRoot);
             return _catalogRoot;
         }
 
-        // Keep this catalog and its inline entries independent while sharing
-        // external assets, including the base texture of each atlas frame.
+        // Only the catalog and its inline path descriptors are loaded here.
         EngineAssetCatalogDef loaded = ResourceLoader.Load<EngineAssetCatalogDef>(
-            canonicalPath,
-            cacheMode: ResourceLoader.CacheMode.Ignore
-        );
+            canonicalPath, cacheMode: ResourceLoader.CacheMode.Ignore);
         if (loaded == null)
-        {
-            throw new InvalidOperationException(
-                $"Failed to load engine asset catalog root {canonicalPath}."
-            );
-        }
-
+            throw new InvalidOperationException($"Failed to load engine asset catalog root {canonicalPath}.");
         _catalogRoot = loaded;
         _catalogCanonicalPath = canonicalPath;
         LifecycleAuditRegistry.Shared.RegisterEngineAssetRoot(
-            CatalogAuditPathPrefix + canonicalPath,
-            loaded.GetType(),
-            loaded
-        );
-
+            AuditPath(canonicalPath, catalog: true), loaded.GetType(), loaded);
         PublishCatalogIndex(loaded);
         return loaded;
     }
 
-    internal T ResolveContentAssetBorrowed<T>(StringName assetId, bool optional = false)
-        where T : Resource
+    internal void ValidateContentAssetReference<T>(StringName assetId) where T : Resource =>
+        _ = GetContentReference<T>(assetId);
+
+    internal T ResolveContentAssetBorrowed<T>(StringName assetId, bool optional = false) where T : Resource
+    {
+        ThrowIfDisposed();
+        if (IsEmptyAssetId(assetId) && optional)
+            return null;
+        AssetReference reference = GetContentReference<T>(assetId);
+        T asset = ResolveCanonicalPathBorrowed<T>(reference.CanonicalPath);
+        _loadedContentIds.Add(assetId);
+        return asset;
+    }
+
+    internal T ResolveCodeAssetBorrowed<T>(string codeOwnedPath) where T : Resource
+    {
+        ThrowIfDisposed();
+        return ResolveCanonicalPathBorrowed<T>(CanonicalizeResPath(codeOwnedPath, nameof(codeOwnedPath)));
+    }
+
+    private AssetReference GetContentReference<T>(StringName assetId) where T : Resource
     {
         ThrowIfDisposed();
         if (IsEmptyAssetId(assetId))
-        {
-            if (optional)
-                return null;
             throw new ArgumentException("Engine asset ID is required.", nameof(assetId));
-        }
         if (IsPathLikeAssetId(assetId))
-        {
-            throw new ArgumentException(
-                $"Engine asset ID must not be a resource path: {assetId}.",
-                nameof(assetId)
-            );
-        }
-        if (!_catalogPublished)
-        {
+            throw new ArgumentException($"Engine asset ID must not be a resource path: {assetId}.", nameof(assetId));
+        RequirePublishedCatalog();
+        if (!_catalogAssets.TryGetValue(assetId, out AssetReference reference))
+            throw new KeyNotFoundException($"Engine asset ID is not registered: {assetId}.");
+        // A texture descriptor can resolve a scripted Texture2D subtype. The
+        // exact runtime type is checked after its first actual load.
+        if (!typeof(T).IsAssignableFrom(reference.AssetType)
+            && !reference.AssetType.IsAssignableFrom(typeof(T)))
             throw new InvalidOperationException(
-                "Engine asset catalog has not been published."
-            );
-        }
-        if (!_catalogAssets.TryGetValue(assetId, out Resource asset))
-        {
-            throw new KeyNotFoundException(
-                $"Engine asset ID is not registered: {assetId}."
-            );
-        }
-        if (asset is not T typed)
-        {
-            throw new InvalidOperationException(
-                $"Engine asset {assetId} is {asset.GetType().Name}, not {typeof(T).Name}."
-            );
-        }
-        return typed;
+                $"Engine asset {assetId} is {reference.AssetType.Name}, not {typeof(T).Name}.");
+        return reference;
     }
 
-    internal T ResolveCodeAssetBorrowed<T>(string codeOwnedPath)
-        where T : Resource
-    {
-        ThrowIfLoadUnavailable();
-        string canonicalPath = CanonicalizeResPath(codeOwnedPath, nameof(codeOwnedPath));
-        return ResolveCanonicalPathBorrowed<T>(canonicalPath);
-    }
-
-    private T ResolveCanonicalPathBorrowed<T>(string canonicalPath)
-        where T : Resource
+    private T ResolveCanonicalPathBorrowed<T>(string canonicalPath) where T : Resource
     {
         if (_assets.TryGetValue(canonicalPath, out Resource existing))
-        {
-            return existing is T typed
-                ? typed
-                : throw new InvalidOperationException(
-                    $"Canonical engine asset {canonicalPath} was loaded as "
-                        + $"{existing.GetType().Name}, not {typeof(T).Name}."
-                );
-        }
-
-        T loaded = ResourceLoader.Load<T>(canonicalPath);
+            return existing is T typed ? typed : throw new InvalidOperationException(
+                $"Canonical engine asset {canonicalPath} was loaded as {existing.GetType().Name}, not {typeof(T).Name}.");
+        ThrowIfLoadUnavailable();
+        Resource loaded = ResourceLoader.Load(canonicalPath);
         if (loaded == null)
-        {
-            throw new InvalidOperationException(
-                $"Failed to load canonical engine asset {canonicalPath} as {typeof(T).Name}."
-            );
-        }
-
+            throw new InvalidOperationException($"Failed to load canonical engine asset {canonicalPath} as {typeof(T).Name}.");
+        // Anchor even a mismatched resource until teardown, so failed loads do
+        // not escape the same process-owned lifetime as successful loads.
         _assets.Add(canonicalPath, loaded);
-        LifecycleAuditRegistry.Shared.RegisterEngineAssetRoot(
-            AuditPathPrefix + canonicalPath,
-            loaded.GetType(),
-            loaded
-        );
-        return loaded;
+        LifecycleAuditRegistry.Shared.RegisterEngineAssetRoot(AuditPath(canonicalPath), loaded.GetType(), loaded);
+        return loaded is T result ? result : throw new InvalidOperationException(
+            $"Canonical engine asset {canonicalPath} is {loaded.GetType().Name}, not {typeof(T).Name}.");
     }
 
     internal void Quiesce()
@@ -175,144 +132,38 @@ internal sealed class EngineAssetResolver : IDisposable
             return;
         _disposed = true;
         _acceptingLoads = false;
-
-        _catalogAssets = new ReadOnlyDictionary<StringName, Resource>(
-            new Dictionary<StringName, Resource>()
-        );
+        _catalogAssets = new ReadOnlyDictionary<StringName, AssetReference>(new Dictionary<StringName, AssetReference>());
+        _loadedContentIds.Clear();
         _catalogPublished = false;
         if (_catalogRoot != null)
         {
-            LifecycleAuditRegistry.Shared.ReleaseEngineAssetRoot(
-                CatalogAuditPathPrefix + _catalogCanonicalPath
-            );
+            LifecycleAuditRegistry.Shared.ReleaseEngineAssetRoot(AuditPath(_catalogCanonicalPath, catalog: true));
             _catalogRoot = null;
             _catalogCanonicalPath = "";
         }
-
-        foreach (string canonicalPath in _assets.Keys)
-        {
-            LifecycleAuditRegistry.Shared.ReleaseEngineAssetRoot(
-                AuditPathPrefix + canonicalPath
-            );
-        }
+        foreach (string path in _assets.Keys)
+            LifecycleAuditRegistry.Shared.ReleaseEngineAssetRoot(AuditPath(path));
         _assets.Clear();
     }
 
     private void PublishCatalogIndex(EngineAssetCatalogDef catalog)
     {
-        var assetsById = new Dictionary<StringName, Resource>();
-        var idsByInstance = new Dictionary<ulong, StringName>();
-        RegisterTextureEntries(
-            catalog.texture_assets,
-            assetsById,
-            idsByInstance
-        );
-        RegisterSceneEntries(
-            catalog.scene_assets,
-            assetsById,
-            idsByInstance
-        );
-        RegisterAudioEntries(
-            catalog.audio_assets,
-            assetsById,
-            idsByInstance
-        );
-        RegisterShaderEntries(
-            catalog.shader_assets,
-            assetsById,
-            idsByInstance
-        );
-
-        _catalogAssets = new ReadOnlyDictionary<StringName, Resource>(assetsById);
+        var assets = new Dictionary<StringName, AssetReference>();
+        var idsByPath = new Dictionary<string, StringName>(StringComparer.Ordinal);
+        RequireArray(catalog.texture_assets, "texture");
+        foreach (EngineTextureAssetEntryDef entry in catalog.texture_assets)
+            RegisterEntry(entry, entry?.asset_id, entry?.resource_path, typeof(Texture2D), assets, idsByPath);
+        RequireArray(catalog.scene_assets, "scene");
+        foreach (EngineSceneAssetEntryDef entry in catalog.scene_assets)
+            RegisterEntry(entry, entry?.asset_id, entry?.resource_path, typeof(PackedScene), assets, idsByPath);
+        RequireArray(catalog.audio_assets, "audio");
+        foreach (EngineAudioAssetEntryDef entry in catalog.audio_assets)
+            RegisterEntry(entry, entry?.asset_id, entry?.resource_path, typeof(AudioStream), assets, idsByPath);
+        RequireArray(catalog.shader_assets, "shader");
+        foreach (EngineShaderAssetEntryDef entry in catalog.shader_assets)
+            RegisterEntry(entry, entry?.asset_id, entry?.resource_path, typeof(Shader), assets, idsByPath);
+        _catalogAssets = new ReadOnlyDictionary<StringName, AssetReference>(assets);
         _catalogPublished = true;
-    }
-
-    private static void RegisterTextureEntries(
-        Godot.Collections.Array<EngineTextureAssetEntryDef> entries,
-        Dictionary<StringName, Resource> assetsById,
-        Dictionary<ulong, StringName> idsByInstance
-    )
-    {
-        RequireArray(entries, "texture");
-        for (int index = 0; index < entries.Count; index++)
-        {
-            EngineTextureAssetEntryDef entry = entries[index];
-            RegisterEntry(
-                entry,
-                entry?.asset_id,
-                entry?.texture,
-                "texture",
-                index,
-                assetsById,
-                idsByInstance
-            );
-        }
-    }
-
-    private static void RegisterSceneEntries(
-        Godot.Collections.Array<EngineSceneAssetEntryDef> entries,
-        Dictionary<StringName, Resource> assetsById,
-        Dictionary<ulong, StringName> idsByInstance
-    )
-    {
-        RequireArray(entries, "scene");
-        for (int index = 0; index < entries.Count; index++)
-        {
-            EngineSceneAssetEntryDef entry = entries[index];
-            RegisterEntry(
-                entry,
-                entry?.asset_id,
-                entry?.scene,
-                "scene",
-                index,
-                assetsById,
-                idsByInstance
-            );
-        }
-    }
-
-    private static void RegisterAudioEntries(
-        Godot.Collections.Array<EngineAudioAssetEntryDef> entries,
-        Dictionary<StringName, Resource> assetsById,
-        Dictionary<ulong, StringName> idsByInstance
-    )
-    {
-        RequireArray(entries, "audio");
-        for (int index = 0; index < entries.Count; index++)
-        {
-            EngineAudioAssetEntryDef entry = entries[index];
-            RegisterEntry(
-                entry,
-                entry?.asset_id,
-                entry?.audio,
-                "audio",
-                index,
-                assetsById,
-                idsByInstance
-            );
-        }
-    }
-
-    private static void RegisterShaderEntries(
-        Godot.Collections.Array<EngineShaderAssetEntryDef> entries,
-        Dictionary<StringName, Resource> assetsById,
-        Dictionary<ulong, StringName> idsByInstance
-    )
-    {
-        RequireArray(entries, "shader");
-        for (int index = 0; index < entries.Count; index++)
-        {
-            EngineShaderAssetEntryDef entry = entries[index];
-            RegisterEntry(
-                entry,
-                entry?.asset_id,
-                entry?.shader,
-                "shader",
-                index,
-                assetsById,
-                idsByInstance
-            );
-        }
     }
 
     private static void RequireArray(object entries, string assetKind)
@@ -321,55 +172,81 @@ internal sealed class EngineAssetResolver : IDisposable
             throw new InvalidOperationException($"Engine asset catalog {assetKind} array is missing.");
     }
 
-    private static void RegisterEntry(
-        Resource entry,
-        StringName assetId,
-        Resource asset,
-        string assetKind,
-        int index,
-        Dictionary<StringName, Resource> assetsById,
-        Dictionary<ulong, StringName> idsByInstance
-    )
+    private static void RegisterEntry(Resource entry, StringName assetId, string resourcePath, Type assetType,
+        Dictionary<StringName, AssetReference> assets, Dictionary<string, StringName> idsByPath)
     {
         if (entry == null || !GodotObject.IsInstanceValid(entry))
-        {
-            throw new InvalidOperationException(
-                $"Engine asset catalog {assetKind} entry {index} is missing."
-            );
-        }
-
+            throw new InvalidOperationException($"Engine asset catalog {assetType.Name} entry is missing.");
         if (IsEmptyAssetId(assetId))
-        {
+            throw new InvalidOperationException($"Engine asset catalog {assetType.Name} entry has no asset_id.");
+        if (IsPathLikeAssetId(assetId))
+            throw new InvalidOperationException($"Engine asset catalog asset_id must not be a path: {assetId}.");
+        if (string.IsNullOrWhiteSpace(resourcePath))
+            throw new InvalidOperationException($"Engine asset catalog {assetId} has no target resource_path.");
+        if (assets.ContainsKey(assetId))
+            throw new InvalidOperationException($"Engine asset catalog declares duplicate asset_id {assetId}.");
+        string path = CanonicalizeResPath(resourcePath, nameof(resourcePath));
+        if (idsByPath.TryGetValue(path, out StringName existingId))
             throw new InvalidOperationException(
-                $"Engine asset catalog {assetKind} entry {index} has no asset_id."
-            );
-        }
+                $"Engine asset catalog registers the same underlying resource as both {existingId} and {assetId}.");
+        ValidateResourcePath(path, assetType);
+        assets.Add(assetId, new AssetReference(path, assetType));
+        idsByPath.Add(path, assetId);
+    }
 
-        if (asset == null || !GodotObject.IsInstanceValid(asset))
+    private static void ValidateResourcePath(string path, Type assetType)
+    {
+        if (!ResourceLoader.Exists(path))
+            throw new InvalidOperationException($"Engine asset resource does not exist: {path}.");
+        string extension = System.IO.Path.GetExtension(path).TrimStart('.');
+        string metadataType = null;
+        if (Godot.FileAccess.FileExists(path + ".import"))
         {
-            throw new InvalidOperationException(
-                $"Engine asset catalog {assetKind} entry {assetId} has no target."
-            );
+            using Godot.FileAccess file = Godot.FileAccess.Open(path + ".import", Godot.FileAccess.ModeFlags.Read);
+            if (file == null)
+                throw new InvalidOperationException($"Cannot read engine asset import metadata: {path}.");
+            while (!file.EofReached())
+            {
+                string line = file.GetLine();
+                if (line.StartsWith("[deps]", StringComparison.Ordinal))
+                    break;
+                Match type = Regex.Match(line, "^type=\"([^\"]+)\"");
+                if (type.Success)
+                {
+                    metadataType = type.Groups[1].Value;
+                    break;
+                }
+            }
         }
-        if (assetsById.ContainsKey(assetId))
+        else if (string.Equals(extension, "tres", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException(
-                $"Engine asset catalog declares duplicate asset_id {assetId}."
-            );
+            if (!Godot.FileAccess.FileExists(path))
+                throw new InvalidOperationException($"Cannot read engine asset type metadata: {path}.");
+            using Godot.FileAccess file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
+            if (file == null)
+                throw new InvalidOperationException($"Cannot read engine asset metadata: {path}.");
+            Match type = Regex.Match(file.GetLine(), "^\\[gd_resource[^\\]]*\\btype=\"([^\"]+)\"");
+            metadataType = type.Success ? type.Groups[1].Value : "";
         }
-
-        ulong instanceId = asset.GetInstanceId();
-        if (idsByInstance.TryGetValue(instanceId, out StringName existingId))
+        if (metadataType != null)
         {
-            throw new InvalidOperationException(
-                "Engine asset catalog registers the same underlying resource as "
-                    + $"both {existingId} and {assetId}."
-            );
+            if (!ClassDB.IsParentClass(metadataType, assetType.Name))
+                throw new InvalidOperationException($"Engine asset {path} is not {assetType.Name}.");
         }
+        else if (!ResourceLoader.GetRecognizedExtensionsForType(assetType.Name)
+            .Contains(extension, StringComparer.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException($"Engine asset {path} is not {assetType.Name}.");
+        }
+    }
 
-        assetsById.Add(assetId, asset);
-        idsByInstance.Add(instanceId, assetId);
+    private string AuditPath(string path, bool catalog = false) =>
+        $"{(catalog ? "engine-asset-catalog" : "engine-asset")}:{_auditId}:{path}";
 
+    private void RequirePublishedCatalog()
+    {
+        if (!_catalogPublished)
+            throw new InvalidOperationException("Engine asset catalog has not been published.");
     }
 
     private static bool IsEmptyAssetId(StringName assetId) =>
@@ -378,39 +255,25 @@ internal sealed class EngineAssetResolver : IDisposable
     private static bool IsPathLikeAssetId(StringName assetId)
     {
         string value = assetId.ToString();
-        return value.Contains("://", StringComparison.Ordinal)
-            || value.Contains('/')
-            || value.Contains('\\');
+        return value.Contains("://", StringComparison.Ordinal) || value.Contains('/') || value.Contains('\\');
     }
 
     private static string CanonicalizeResPath(string resourcePath, string parameterName)
     {
-        string canonicalPath = ContentPathCanonicalizer.Canonicalize(resourcePath);
-        if (!canonicalPath.StartsWith("res://", StringComparison.Ordinal))
-        {
-            throw new ArgumentException(
-                $"Engine asset paths must use the res:// scheme: {resourcePath}.",
-                parameterName
-            );
-        }
-        return canonicalPath;
+        string path = ContentPathCanonicalizer.Canonicalize(resourcePath);
+        if (!path.StartsWith("res://", StringComparison.Ordinal))
+            throw new ArgumentException($"Engine asset paths must use the res:// scheme: {resourcePath}.", parameterName);
+        return path;
     }
 
     private void ThrowIfLoadUnavailable()
     {
         ThrowIfDisposed();
         if (!_acceptingLoads)
-        {
-            throw new InvalidOperationException(
-                "Engine assets cannot be loaded after application quiescing begins."
-            );
-        }
+            throw new InvalidOperationException("Engine assets cannot be loaded after application quiescing begins.");
     }
 
-    private void ThrowIfDisposed()
-    {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-    }
+    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
 }
 
 internal static class ContentPathCanonicalizer

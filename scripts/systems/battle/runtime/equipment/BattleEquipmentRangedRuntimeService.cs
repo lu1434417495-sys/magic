@@ -11,13 +11,13 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
     private static readonly StringName MarkSkillId = "equipment_ranged_mark_bonus";
     private static readonly StringName VolleySkillId = "equipment_ranged_volley";
 
-    private BattleRuntimeModule _runtime;
+    private IBattleEquipmentRangedRuntimePort _runtime;
     private BattleEquipmentAbilityRuntimeService _abilityRuntime;
     private BattleDamageResolver _damageResolver;
     private ulong _nextCommandSequence;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
+        IBattleEquipmentRangedRuntimePort runtime,
         BattleEquipmentAbilityRuntimeService abilityRuntime,
         BattleDamageResolver damageResolver
     )
@@ -82,7 +82,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
                 {
                     ModifierId = modifier.ModifierId,
                     Available = remaining > 0,
-                    UnavailableReason = remaining > 0 ? "" : "本场月神齐射次数已耗尽。",
+                    UnavailableReason = remaining > 0 ? "" : $"本场{ResolveVolleyDisplayLabel(modifier)}次数已耗尽。",
                     RemainingUses = remaining,
                     MainDirectDamageMultiplierPercent =
                         Math.Max(modifier.MainDirectDamageMultiplierPercent, 100),
@@ -125,11 +125,11 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             || candidate.faction_id == source.faction_id
             || candidate.faction_id != anchor.faction_id
             || selectedIds?.Contains(candidate.unit_id) == true
-            || _runtime?._state == null
-            || _runtime._grid_service == null
+            || _runtime?.GetState() == null
+            || _runtime.GetGridService() == null
             || !BattleObservationRules.CanTarget(
-                _runtime._state,
-                _runtime._grid_service,
+                _runtime.GetState(),
+                _runtime.GetGridService(),
                 source,
                 candidate
             )
@@ -137,11 +137,11 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         {
             return false;
         }
-        return _runtime._grid_service.GetDistanceBetweenUnits(anchor, candidate)
+        return _runtime.GetGridService().GetDistanceBetweenUnits(anchor, candidate)
                 <= Math.Max(radius, 0)
             && BattleSkillLineOfSightRules.HasClearTargetLine(
-                _runtime._state,
-                _runtime._grid_service,
+                _runtime.GetState(),
+                _runtime.GetGridService(),
                 anchor,
                 candidate
             );
@@ -151,7 +151,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         CollectMarksForTarget(BattleUnitState target)
     {
         var result = new List<BattleEquipmentRangedMarkView>();
-        BattleState state = _runtime?._state;
+        BattleState state = _runtime?.GetState();
         int now = state?.timeline?.current_tu ?? 0;
         if (target == null || state == null)
             return result;
@@ -182,7 +182,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
                     active.Modifier.MarkBonusDice,
                     flatBonus,
                     active.Modifier.MarkDamageTag,
-                    "月标"
+                    ResolveMarkDisplayLabel(active.Modifier)
                 ));
             }
         }
@@ -229,7 +229,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             return false;
         IReadOnlyList<BattleEquipmentRangedModifierSource> sources = CollectSources(source);
         bool qualified = QualifiesNormalRangedCommand(source, skill, effects);
-        if (!qualified && command.equipment_ranged_augment_mode != BattleEquipmentRangedAugmentMode.None)
+        if (!qualified && command.GetEquipmentRangedAugmentMode() != BattleEquipmentRangedAugmentMode.None)
             return false;
 
         StringName anchorId = command.target_unit_id;
@@ -242,8 +242,8 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             SkillId = skill?.SkillId ?? Empty,
             Qualified = qualified,
             Sources = sources,
-            AugmentMode = command.equipment_ranged_augment_mode,
-            AugmentModifierId = command.equipment_ranged_augment_modifier_id,
+            AugmentMode = command.GetEquipmentRangedAugmentMode(),
+            AugmentModifierId = command.GetEquipmentRangedAugmentModifierId(),
             AnchorTargetUnitId = anchorId,
             EventBatch = batch,
             PreviewOnly = preview,
@@ -255,7 +255,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             WeaponDiceSides = BurstWeaponDice(weapon).DiceSides,
             HasWeaponDamageEffect = HasWeaponDamage(effects),
         };
-        state.SetScatterTargets(command.EquipmentRangedAugmentTargetUnitIdsTyped);
+        state.SetScatterTargets(command.GetEquipmentRangedAugmentTargetUnitIds());
         state.SetMarksAtCommandStart(CaptureMarksAtCommandStart(source, sources));
 
         if (
@@ -304,7 +304,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
     {
         ReleaseReservation(source, state);
         if (state?.Qualified == true)
-            BattleEquipmentCommandSupportRules.ClearPrecisionOnCommandCompleted(_runtime?._state, source);
+            BattleEquipmentCommandSupportRules.ClearPrecisionOnCommandCompleted(_runtime?.GetState(), source);
     }
 
     internal void CompleteCommand(BattleUnitState source)
@@ -315,7 +315,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         if (command.PreviewOnly)
         {
             if (command.Qualified)
-                BattleEquipmentCommandSupportRules.ClearPrecisionOnCommandCompleted(_runtime?._state, source);
+                BattleEquipmentCommandSupportRules.ClearPrecisionOnCommandCompleted(_runtime?.GetState(), source);
             source.EquipmentRangedCommandState = null;
             return;
         }
@@ -339,7 +339,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         {
             ReleaseReservation(source, command);
             if (command.Qualified)
-                BattleEquipmentCommandSupportRules.ClearPrecisionOnCommandCompleted(_runtime?._state, source);
+                BattleEquipmentCommandSupportRules.ClearPrecisionOnCommandCompleted(_runtime?.GetState(), source);
             source.EquipmentRangedCommandState = null;
         }
     }
@@ -359,7 +359,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
 
     internal void CompleteReadyCommands(BattleEventBatch batch)
     {
-        BattleState state = _runtime?._state;
+        BattleState state = _runtime?.GetState();
         if (state == null)
             return;
         foreach (BattleState.BattleUnitEntry entry in state.GetUnitEntriesTyped())
@@ -459,7 +459,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
 
     internal void HandleUnitDefeated(BattleUnitState defeated)
     {
-        BattleState state = _runtime?._state;
+        BattleState state = _runtime?.GetState();
         if (defeated == null || state == null)
             return;
         foreach (BattleState.BattleUnitEntry entry in state.GetUnitEntriesTyped())
@@ -608,7 +608,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         {
             foreach (
                 EquipmentRangedModifierDefinition modifier in
-                    active.Binding?.RangedModifiers
+                    active.Binding?.GetProfiles<EquipmentRangedModifierDefinition>()
                     ?? Array.Empty<EquipmentRangedModifierDefinition>()
             )
             {
@@ -728,7 +728,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         selected = ResolveSelectedAugmentSource(source, command);
         if (selected?.Modifier == null || command.AnchorTargetUnitId == "")
             return false;
-        if (!_runtime._state.TryGetUnitTyped(command.AnchorTargetUnitId, out BattleUnitState anchor)
+        if (!_runtime.GetState().TryGetUnitTyped(command.AnchorTargetUnitId, out BattleUnitState anchor)
             || !IsLegalEnemy(source, anchor))
             return false;
         if (command.AugmentMode == BattleEquipmentRangedAugmentMode.Focus)
@@ -741,7 +741,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         var selectedIds = new List<StringName>();
         foreach (StringName targetId in command.ScatterTargetUnitIds)
         {
-            if (!_runtime._state.TryGetUnitTyped(targetId, out BattleUnitState candidate)
+            if (!_runtime.GetState().TryGetUnitTyped(targetId, out BattleUnitState candidate)
                 || !CanSelectScatterAdditionalTarget(source, anchor, candidate, selectedIds,
                     selected.Modifier.ScatterRadius))
                 return false;
@@ -790,7 +790,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         }
 
         var targets = new List<BattleUnitState>();
-        BattleState state = _runtime?._state;
+        BattleState state = _runtime?.GetState();
         if (state == null)
             return;
         state.TryGetUnitTyped(command.AnchorTargetUnitId, out BattleUnitState anchor);
@@ -851,7 +851,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
                     target,
                     source,
                     command.EventBatch,
-                    $"{target.display_name} 被月神齐射击倒。",
+                    $"{target.display_name} 被{ResolveVolleyDisplayLabel(selected.Modifier)}击倒。",
                     new BattleDefeatHandlingOptions(
                         recordEnemyDefeatedAchievement: true,
                         killProvenance: BattleKillProvenance.None
@@ -872,8 +872,8 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         if (
             !IsLegalEnemy(source, target)
             || !BattleObservationRules.CanTarget(
-                _runtime?._state,
-                _runtime?._grid_service,
+                _runtime?.GetState(),
+                _runtime?.GetGridService(),
                 source,
                 target
             )
@@ -883,8 +883,8 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
                 command.AnchorFirstHitCoord.Value
             ) > Math.Max(modifier.ScatterRadius, 0)
             || !BattleSkillLineOfSightRules.HasClearLineFromCellToUnit(
-                _runtime?._state,
-                _runtime?._grid_service,
+                _runtime?.GetState(),
+                _runtime?.GetGridService(),
                 new BattleUnitReadView(source),
                 command.AnchorFirstHitCoord.Value,
                 new BattleUnitReadView(target)
@@ -901,7 +901,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         BattleEquipmentRangedCommandState command
     )
     {
-        int now = _runtime?._state?.timeline?.current_tu ?? 0;
+        int now = _runtime?.GetState()?.timeline?.current_tu ?? 0;
         BattleUnitState target = ResolveMarkCreationTarget(source, command);
         if (target == null)
             return;
@@ -925,9 +925,9 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             runtimeState.MarkExpiresAtTu = checked(now + modifier.MarkDurationTu);
             runtimeState.MarkCooldownUntilTu = checked(now + modifier.MarkCooldownTu);
             command.EventBatch?.AddLogLine(
-                $"{target.display_name} 被月标锁定，持续 {modifier.MarkDurationTu} TU。"
+                $"{target.display_name} 被{ResolveMarkDisplayLabel(modifier)}锁定，持续 {modifier.MarkDurationTu} TU。"
             );
-            _runtime?._append_changed_unit_id(command.EventBatch, target.unit_id);
+            _runtime?.AppendChangedUnitId(command.EventBatch, target.unit_id);
         }
     }
 
@@ -936,7 +936,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         BattleEquipmentRangedCommandState command
     )
     {
-        BattleState state = _runtime?._state;
+        BattleState state = _runtime?.GetState();
         if (state == null)
             return null;
         if (
@@ -967,7 +967,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
     )
     {
         var result = new List<BattleEquipmentRangedMarkSnapshot>();
-        int now = _runtime?._state?.timeline?.current_tu ?? 0;
+        int now = _runtime?.GetState()?.timeline?.current_tu ?? 0;
         foreach (BattleEquipmentRangedModifierSource modifierSource in sources)
         {
             if (modifierSource.Modifier?.MarkBonusDice == null)
@@ -1002,7 +1002,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
     )
     {
         int now = context?.BattleState?.timeline?.current_tu
-            ?? _runtime?._state?.timeline?.current_tu
+            ?? _runtime?.GetState()?.timeline?.current_tu
             ?? 0;
         foreach (BattleEquipmentRangedMarkSnapshot mark in command.MarksAtCommandStart)
         {
@@ -1050,10 +1050,10 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             state.MarkTargetUnitId = "";
             state.MarkExpiresAtTu = 0;
             command.EventBatch?.AddLogLine(
-                $"{target?.display_name ?? "目标"} 的月标被本次远程攻击消耗。"
+                $"{target?.display_name ?? "目标"} 的{ResolveMarkDisplayLabel(mark.Source?.Modifier)}被本次远程攻击消耗。"
             );
             if (target != null)
-                _runtime?._append_changed_unit_id(command.EventBatch, target.unit_id);
+                _runtime?.AppendChangedUnitId(command.EventBatch, target.unit_id);
         }
     }
 
@@ -1191,7 +1191,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
             return default;
         DamageResolutionContext context = DamageResolutionContext
             .ForSkill(skillId)
-            .WithBattleState(parentContext?.BattleState ?? _runtime?._state)
+            .WithBattleState(parentContext?.BattleState ?? _runtime?.GetState())
             .WithDamageOriginKind(BattleDamageOriginKind.EquipmentBonus)
             .WithDamageMultiplierPolicy(multiplierPolicy)
             .WithDamageApplicationHookContext(
@@ -1232,16 +1232,16 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
     private bool IsEnhanced(BattleUnitState source)
     {
         IReadOnlyList<StringName> tags =
-            _runtime?._state?.GetEnvironmentSnapshot()?.GlobalEnvironmentTags
+            _runtime?.GetState()?.GetEnvironmentSnapshot()?.GlobalEnvironmentTags
             ?? Array.Empty<StringName>();
         return tags.Contains(NightTag)
             || (
                 source != null
-                && _runtime?._state != null
-                && _runtime._grid_service != null
+                && _runtime?.GetState() != null
+                && _runtime.GetGridService() != null
                 && BattleLocalIlluminationRules.IsUnitMoonlit(
-                    _runtime._state,
-                    _runtime._grid_service,
+                    _runtime.GetState(),
+                    _runtime.GetGridService(),
                     new BattleUnitReadView(source)
                 )
             );
@@ -1339,4 +1339,14 @@ internal sealed partial class BattleEquipmentRangedRuntimeService : IBattleEquip
         Array.Copy(second, 0, merged, firstCount, secondCount);
         return merged;
     }
+
+    private static string ResolveMarkDisplayLabel(EquipmentRangedModifierDefinition modifier) =>
+        string.IsNullOrWhiteSpace(modifier?.MarkDisplayLabel)
+            ? "远程标记"
+            : modifier.MarkDisplayLabel.Trim();
+
+    private static string ResolveVolleyDisplayLabel(EquipmentRangedModifierDefinition modifier) =>
+        string.IsNullOrWhiteSpace(modifier?.VolleyDisplayLabel)
+            ? "齐射"
+            : modifier.VolleyDisplayLabel.Trim();
 }

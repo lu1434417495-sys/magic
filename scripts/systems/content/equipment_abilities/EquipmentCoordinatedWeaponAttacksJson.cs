@@ -10,7 +10,7 @@ internal sealed class CoordinatedWeaponAttacksActionPayloadJsonDto
     public string TargetSelector { get; init; } = "";
     [JsonPropertyName("actor_radius"), JsonRequired]
     public int ActorRadius { get; init; }
-    [JsonPropertyName("min_actors"), JsonRequired]
+    [JsonPropertyName("min_actors")]
     public int MinActors { get; init; }
     [JsonPropertyName("max_actors"), JsonRequired]
     public int MaxActors { get; init; }
@@ -19,7 +19,7 @@ internal sealed class CoordinatedWeaponAttacksActionPayloadJsonDto
     [JsonPropertyName("require_actor_line_of_sight"), JsonRequired]
     public bool RequireActorLineOfSight { get; init; }
     [JsonPropertyName("required_source_status_id")]
-    public string RequiredSourceStatusId { get; init; } = "";
+    public string RequiredSourceStatusId { get; set; } = "";
 }
 
 internal sealed class CoordinatedWeaponAttacksActionPayloadImportModel : IEquipmentAbilityActionPayloadImportModel

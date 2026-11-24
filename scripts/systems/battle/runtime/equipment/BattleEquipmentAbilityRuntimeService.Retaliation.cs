@@ -56,7 +56,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         {
             foreach (
                 EquipmentRetaliationDefinition definition in
-                active.Binding?.Retaliations ?? Array.Empty<EquipmentRetaliationDefinition>()
+                active.Binding?.GetProfiles<EquipmentRetaliationDefinition>() ?? Array.Empty<EquipmentRetaliationDefinition>()
             )
             {
                 if (

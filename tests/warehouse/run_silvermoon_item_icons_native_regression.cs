@@ -55,7 +55,7 @@ public partial class run_silvermoon_item_icons_native_regression : LifecycleTest
             window.ShowWarehouse(windowData);
             await Frames();
             _test.True(window.Visible, "银月十件装备应进入正式共享仓库窗口。 ");
-            _test.Eq(window.stack_list.ItemCount, ExpectedIcons.Length, "仓库应逐项列出银月十件装备。 ");
+            _test.Eq(window.OccupiedSlotCount, ExpectedIcons.Length, "仓库应逐项列出银月十件装备。 ");
 
             var presentedTextures = new List<Texture2D>(ExpectedIcons.Length);
             var textureInstanceIds = new HashSet<ulong>();
@@ -65,47 +65,72 @@ public partial class run_silvermoon_item_icons_native_regression : LifecycleTest
                 ItemDefinition definition = definitions[index];
                 await SelectWarehouseEntry(window, index);
 
-                Texture2D presented = window.item_icon.Texture;
+                PartyWarehouseSlotTile tile = window.GetSlotTileForEntry(index);
+                Texture2D tilePresented = tile?.IconTexture;
+                Texture2D previewPresented = window.item_icon.Texture;
+                Texture2D tooltipPresented = window.hover_tooltip.IconRect.Texture;
                 Texture2D canonical = EngineAssetAccess.ResolveContentAssetBorrowed<Texture2D>(
                     window,
                     expected.IconAssetId
                 );
-                _test.True(presented != null, $"{definition.DisplayName} 的正式仓库详情应显示图标。 ");
+                _test.True(tile != null && tilePresented != null, $"{definition.DisplayName} 的正式方格槽位应显示图标。 ");
+                _test.True(previewPresented != null, $"{definition.DisplayName} 的底部选中预览应显示图标。 ");
+                _test.True(
+                    window.hover_tooltip.Visible && tooltipPresented != null,
+                    $"{definition.DisplayName} 的悬停提示卡应可见并显示图标。 "
+                );
                 _test.True(canonical != null, $"{expected.IconAssetId} 应解析为正式 Texture2D。 ");
                 _test.Eq(
-                    presented?.GetInstanceId() ?? 0UL,
+                    tilePresented?.GetInstanceId() ?? 0UL,
                     canonical?.GetInstanceId() ?? 0UL,
-                    $"{definition.DisplayName} 的仓库详情应消费其 canonical 图标 ID。"
+                    $"{definition.DisplayName} 的方格槽位应消费其 canonical 图标 ID。"
+                );
+                _test.Eq(
+                    tooltipPresented?.GetInstanceId() ?? 0UL,
+                    canonical?.GetInstanceId() ?? 0UL,
+                    $"{definition.DisplayName} 的悬停提示卡应消费其 canonical 图标 ID。"
+                );
+                _test.Eq(
+                    previewPresented?.GetInstanceId() ?? 0UL,
+                    canonical?.GetInstanceId() ?? 0UL,
+                    $"{definition.DisplayName} 的底部选中预览应消费其 canonical 图标 ID。"
+                );
+                _test.Eq(
+                    window.hover_tooltip.TitleLabel.Text,
+                    definition.DisplayName,
+                    $"悬停索引 {index} 后提示卡标题应对应 {definition.DisplayName}。"
                 );
                 _test.True(
-                    window.details_label.Text.Contains(definition.DisplayName, StringComparison.Ordinal),
-                    $"选择索引 {index} 后仓库详情应对应 {definition.DisplayName}。"
+                    tile != null
+                        && Mathf.IsEqualApprox(tile.Size.X, PartyWarehouseSlotTile.TileSize)
+                        && Mathf.IsEqualApprox(tile.Size.Y, PartyWarehouseSlotTile.TileSize),
+                    $"{definition.DisplayName} 的方格槽位应为 {PartyWarehouseSlotTile.TileSize}x{PartyWarehouseSlotTile.TileSize} 正方形，实际 {tile?.Size}。"
+                );
+                Control tooltipIconFrame = window.hover_tooltip.IconFrame;
+                _test.True(
+                    tooltipIconFrame != null && tooltipIconFrame.Visible,
+                    $"{definition.DisplayName} 的悬停提示卡 64x64 图标框应可见。"
                 );
                 _test.True(
-                    window.item_icon.GetParent<Control>().Visible,
-                    $"{definition.DisplayName} 的 96x96 图标框应可见。"
-                );
-                Control iconFrame = window.item_icon.GetParent<Control>();
-                _test.True(
-                    Mathf.IsEqualApprox(iconFrame.Size.X, 96.0f)
-                        && Mathf.IsEqualApprox(iconFrame.Size.Y, 96.0f),
-                    $"{definition.DisplayName} 的正式详情图标外框应为 96x96，实际 {iconFrame.Size}。"
+                    tooltipIconFrame != null
+                        && Mathf.IsEqualApprox(tooltipIconFrame.Size.X, 64.0f)
+                        && Mathf.IsEqualApprox(tooltipIconFrame.Size.Y, 64.0f),
+                    $"{definition.DisplayName} 的悬停提示卡图标外框应为 64x64，实际 {tooltipIconFrame?.Size}。"
                 );
                 _test.True(
-                    Mathf.IsEqualApprox(window.item_icon.Size.X, 94.0f)
-                        && Mathf.IsEqualApprox(window.item_icon.Size.Y, 94.0f)
-                        && iconFrame.GetGlobalRect().Encloses(window.item_icon.GetGlobalRect()),
-                    $"{definition.DisplayName} 的贴图应填满扣除四边1px边框后的94x94内容区，实际 {window.item_icon.Size}。"
+                    tooltipIconFrame != null
+                        && tooltipIconFrame.GetGlobalRect().Encloses(window.hover_tooltip.IconRect.GetGlobalRect()),
+                    $"{definition.DisplayName} 的提示卡贴图应完整位于 64x64 图标框内。"
                 );
                 _test.True(
-                    presented != null && presented.GetWidth() > 0 && presented.GetHeight() > 0,
+                    tilePresented != null && tilePresented.GetWidth() > 0 && tilePresented.GetHeight() > 0,
                     $"{definition.DisplayName} 的正式贴图必须包含有效像素尺寸。"
                 );
 
-                if (presented != null)
+                if (tilePresented != null)
                 {
-                    presentedTextures.Add(presented);
-                    textureInstanceIds.Add(presented.GetInstanceId());
+                    presentedTextures.Add(tilePresented);
+                    textureInstanceIds.Add(tilePresented.GetInstanceId());
                 }
 
                 if (!string.IsNullOrEmpty(captureDirectory))
@@ -236,8 +261,8 @@ public partial class run_silvermoon_item_icons_native_regression : LifecycleTest
 
     private async Task SelectWarehouseEntry(PartyWarehouseWindow window, int index)
     {
-        window.stack_list.Select(index);
-        window.stack_list.EmitSignal(ItemList.SignalName.ItemSelected, index);
+        window.SelectEntry(index);
+        window.HoverEntry(index);
         await Frames(3);
     }
 

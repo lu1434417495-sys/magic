@@ -22,11 +22,11 @@
       ],
       "usage_anchor_item_id": "armor_silvermoon_ranger_body",
       "thresholds": [
-        {"threshold_id": "moon_hunter", "required_piece_count": 2, "display_name": "月下猎手", "description": "远程武器攻击检定 +1。", "mandatory_member_item_ids": [], "attribute_modifiers": [], "granted_trait_ids": ["gear_set.silvermoon_ranger.2.moon_hunter"]},
-        {"threshold_id": "long_night", "required_piece_count": 3, "display_name": "长夜视距", "description": "有效远程武器射程 +3 格。", "mandatory_member_item_ids": [], "attribute_modifiers": [], "granted_trait_ids": ["gear_set.silvermoon_ranger.3.long_night"]},
-        {"threshold_id": "silver_aim", "required_piece_count": 6, "display_name": "银月准星", "description": "套装提供的远程武器攻击加值为 +2；远程武器暴击阈值降低 1。", "mandatory_member_item_ids": [], "attribute_modifiers": [], "granted_trait_ids": ["gear_set.silvermoon_ranger.6.silver_aim"]},
-        {"threshold_id": "moon_mark", "required_piece_count": 9, "display_name": "月之标记", "description": "合格远程攻击命中后留下持续 60 TU 的月之标记；后续独立命令首次命中该目标时额外造成 1D6 光耀并消费标记；冷却 120 TU。", "mandatory_member_item_ids": [], "attribute_modifiers": [], "granted_trait_ids": ["gear_set.silvermoon_ranger.9.moon_mark"]},
-        {"threshold_id": "full_moon_hunt", "required_piece_count": 10, "display_name": "满月狩猎", "description": "合格远程直接伤害 +50%；每条原始命令对每名不同敌人首次命中时额外造成 2D8 光耀；每战三次可随攻击发动月神齐射。", "mandatory_member_item_ids": [], "attribute_modifiers": [], "granted_trait_ids": ["gear_set.silvermoon_ranger.10.full_moon_hunt"]}
+        {"threshold_id": "moon_hunter", "required_piece_count": 2, "display_name": "月下猎手", "description": "远程武器攻击检定 +1。", "granted_trait_ids": ["gear_set.silvermoon_ranger.2.moon_hunter"]},
+        {"threshold_id": "long_night", "required_piece_count": 3, "display_name": "长夜视距", "description": "有效远程武器射程 +3 格。", "granted_trait_ids": ["gear_set.silvermoon_ranger.3.long_night"]},
+        {"threshold_id": "silver_aim", "required_piece_count": 6, "display_name": "银月准星", "description": "套装提供的远程武器攻击加值为 +2；远程武器暴击阈值降低 1。", "granted_trait_ids": ["gear_set.silvermoon_ranger.6.silver_aim"]},
+        {"threshold_id": "moon_mark", "required_piece_count": 9, "display_name": "月之标记", "description": "合格远程攻击命中后留下持续 60 TU 的月之标记；后续独立命令首次命中该目标时额外造成 1D6 光耀并消费标记；冷却 120 TU。", "granted_trait_ids": ["gear_set.silvermoon_ranger.9.moon_mark"]},
+        {"threshold_id": "full_moon_hunt", "required_piece_count": 10, "display_name": "满月狩猎", "description": "合格远程直接伤害 +50%；每条原始命令对每名不同敌人首次命中时额外造成 2D8 光耀；每战三次可随攻击发动月神齐射。", "granted_trait_ids": ["gear_set.silvermoon_ranger.10.full_moon_hunt"]}
       ]
     }
   ]

@@ -361,7 +361,7 @@ public partial class run_equipment_command_support_regression
 
         using var batch = new BattleEventBatch();
         BattleEquipmentCommandSupportRuntime.ResolvePursuitOnRootCompleted(
-            runtime,
+            runtime._moduleBorrowers.EquipmentAbilityBridge,
             RootWithFact(actor, target, attackSucceeded: false, BattleEffectOrigin.PlayerCommand()),
             batch
         );
@@ -369,7 +369,7 @@ public partial class run_equipment_command_support_regression
             "a missed command should retain pursuit");
 
         BattleEquipmentCommandSupportRuntime.ResolvePursuitOnRootCompleted(
-            runtime,
+            runtime._moduleBorrowers.EquipmentAbilityBridge,
             RootWithFact(actor, target, attackSucceeded: true, BattleEffectOrigin.PlayerCommand()),
             batch
         );
@@ -384,7 +384,7 @@ public partial class run_equipment_command_support_regression
             duration = 30,
         });
         BattleEquipmentCommandSupportRuntime.ResolvePursuitOnRootCompleted(
-            runtime,
+            runtime._moduleBorrowers.EquipmentAbilityBridge,
             RootWithFact(actor, target, attackSucceeded: true, BattleEffectOrigin.PlayerCommand()),
             batch
         );
@@ -393,7 +393,7 @@ public partial class run_equipment_command_support_regression
         actor.EraseStatusEffect(BattleStatusSemanticTable.STATUS_TIME_STASIS);
 
         BattleEquipmentCommandSupportRuntime.ResolvePursuitOnRootCompleted(
-            runtime,
+            runtime._moduleBorrowers.EquipmentAbilityBridge,
             RootWithFact(actor, target, attackSucceeded: true, BattleEffectOrigin.EquipmentAbility()),
             batch
         );
@@ -915,7 +915,7 @@ public partial class run_equipment_command_support_regression
         private static EquipmentAbilityBindingDefinition RedirectBinding() => new()
         {
             BindingId = "test.command_support.redirect",
-            DefenseProfiles = new EquipmentDefenseProfileDefinition[]
+            Profiles = EquipmentAbilityBindingProfileSet.Of(new EquipmentDefenseProfileDefinition[]
             {
                 new EquipmentDamageRedirectDefenseDefinition
                 {
@@ -924,14 +924,14 @@ public partial class run_equipment_command_support_regression
                     ActivationSkillId = "test.command_support.redirect.prepare",
                     TargetRadius = 1,
                 },
-            },
+            }),
         };
 
         private static EquipmentAbilityBindingDefinition
             ConversionAbilityBinding() => new()
         {
             BindingId = ConversionBinding,
-            IncomingDamageConversions = new[]
+            Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
             {
                 new EquipmentIncomingDamageConversionDefinition
                 {
@@ -946,7 +946,7 @@ public partial class run_equipment_command_support_regression
                     MaxUsesPerPeriod = 1,
                     UsageKey = ConversionUsage,
                 },
-            },
+            }),
         };
 
         public void Dispose() => BattleTestFixture.DisposeBattleFixture(Runtime, State);

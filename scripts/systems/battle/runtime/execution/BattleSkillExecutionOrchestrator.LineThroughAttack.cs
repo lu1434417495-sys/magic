@@ -17,12 +17,12 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
         BattleUnitState primaryTarget = ResolveSingleCommandTarget(command);
         BattleLineThroughAttackPlan plan = BattleLineThroughAttackRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             primaryTarget,
             skillDefinition,
-            Runtime?._movement_service?.IsMovementBlocked(activeUnit) == true
+            Runtime?.GetMovementService()?.IsMovementBlocked(activeUnit) == true
         );
         if (!plan.Allowed)
         {
@@ -133,7 +133,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             );
             if (primaryAttackSucceeded)
             {
-                Runtime?._movement_service?.ExecuteLineThroughAttackLanding(
+                Runtime?.GetMovementService()?.ExecuteLineThroughAttackLanding(
                     activeUnit,
                     plan,
                     skillDefinition,
@@ -159,7 +159,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         StringName targetUnitId = command?.target_unit_id ?? new StringName("");
         if (targetUnitId == "" && command?.TargetUnitIdsTyped?.Count == 1)
             targetUnitId = command.TargetUnitIdsTyped[0];
-        return Runtime?._state?.GetAliveUnit(targetUnitId);
+        return Runtime?.GetState()?.GetAliveUnit(targetUnitId);
     }
 
 }

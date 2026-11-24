@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using Godot;
 
-// Phase adapters for the shared reaction runner. Each chain keeps its own action-kind
-// dispatch, changed-unit and result semantics; only the gate sequence and enumeration
-// live in the runner.
+// Phase adapters own event-specific actions and result reporting. The runner
+// controls gates and ordering, and common mutations share a dispatch.
 internal sealed partial class BattleEquipmentAbilityRuntimeService
 {
     /// <summary>
@@ -37,33 +36,18 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
 
         public void HandleAction(in EquipmentReactionActionInvocation invocation)
         {
-            EquipmentAbilityActionDefinition action = invocation.Action;
             if (
-                action.Kind == EquipmentAbilityActionKind.ModifyAbilityState
-                && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
-            )
-            {
-                _service._abilityStateResolver.ResolveModifyAbilityStateAction(
-                    invocation.ActiveBinding,
-                    invocation.Binding,
-                    statePayload,
-                    _sourceUnit,
-                    _targetUnit
-                );
-                Changed = true;
-            }
-            else if (
-                action.Kind == EquipmentAbilityActionKind.ConsumeStatusStacks
-                && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
-            )
-            {
-                List<StringName> consumedUnitIds = _service._statusActionResolver.ResolveConsumeStatusStacksAction(
-                    consumeStacksPayload,
+                _service.TryExecuteSharedReactionAction(
+                    invocation,
+                    ReactionActionPhaseKind.AbilityState,
                     _sourceUnit,
                     _targetUnit,
-                    _battleState
-                );
-                Changed = (consumedUnitIds != null && consumedUnitIds.Count > 0) || Changed;
+                    _battleState,
+                    out SharedReactionActionResult result
+                )
+            )
+            {
+                Changed |= result.Applied;
             }
         }
     }
@@ -214,12 +198,116 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             Changed = _service.HandleGrantedSkillAction(invocation, _context, _factContext) || Changed;
     }
 
+    private enum ReactionActionPhaseKind
+    {
+        AbilityState,
+        Hit,
+        OnKill,
+        FinalizedDamage,
+        GrantedSkill,
+    }
+
+    private readonly record struct SharedReactionActionResult(
+        bool Applied,
+        BattleUnitState ChangedUnit = null,
+        List<StringName> ConsumedUnitIds = null,
+        bool UnsupportedAbilityStatePreview = false
+    );
+
+    private bool TryExecuteSharedReactionAction(
+        in EquipmentReactionActionInvocation invocation,
+        ReactionActionPhaseKind phase,
+        BattleUnitState sourceUnit,
+        BattleUnitState targetUnit,
+        BattleState battleState,
+        out SharedReactionActionResult result,
+        bool allowAbilityStateMutation = true
+    )
+    {
+        EquipmentAbilityActionDefinition action = invocation.Action;
+        switch (action.Kind)
+        {
+            case EquipmentAbilityActionKind.ModifyAbilityState
+                when action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload:
+                if (!allowAbilityStateMutation)
+                {
+                    result = new(Applied: false, UnsupportedAbilityStatePreview: true);
+                    return true;
+                }
+                _abilityStateResolver.ResolveModifyAbilityStateAction(
+                    invocation.ActiveBinding,
+                    invocation.Binding,
+                    statePayload,
+                    sourceUnit,
+                    targetUnit
+                );
+                // The existing reaction result reports this invocation as applied.
+                result = new(Applied: true);
+                return true;
+            case EquipmentAbilityActionKind.ConsumeStatusStacks
+                when action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumePayload:
+                List<StringName> consumed = _statusActionResolver.ResolveConsumeStatusStacksAction(
+                    consumePayload, sourceUnit, targetUnit, battleState ?? _runtime?.GetState()
+                );
+                result = new(Applied: consumed?.Count > 0, ConsumedUnitIds: consumed);
+                return true;
+            case EquipmentAbilityActionKind.ModifyActionPoints
+                when (phase is ReactionActionPhaseKind.Hit or ReactionActionPhaseKind.OnKill
+                    or ReactionActionPhaseKind.GrantedSkill)
+                    && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition pointsPayload:
+                BattleUnitState changedUnit = _directEffectActionResolver.ResolveModifyActionPointsAction(
+                    invocation.ActiveBinding,
+                    invocation.Binding,
+                    action,
+                    pointsPayload,
+                    sourceUnit,
+                    targetUnit
+                );
+                result = new(Applied: changedUnit != null, ChangedUnit: changedUnit);
+                return true;
+            case EquipmentAbilityActionKind.ClearStatus
+                when (phase is ReactionActionPhaseKind.Hit or ReactionActionPhaseKind.FinalizedDamage
+                    or ReactionActionPhaseKind.GrantedSkill)
+                    && action.PayloadDefinition is ClearStatusActionPayloadDefinition clearPayload:
+                // The granted-skill batch needs the target before the clear can remove its mark.
+                BattleUnitState clearTarget = phase == ReactionActionPhaseKind.GrantedSkill
+                    ? ResolveEquipmentActionTarget(
+                        clearPayload.TargetSelector,
+                        sourceUnit,
+                        targetUnit,
+                        invocation.ActiveBinding,
+                        invocation.Binding,
+                        clearPayload.MarkBindingId,
+                        clearPayload.MarkStateKey,
+                        battleState
+                    )
+                    : null;
+                bool cleared = _statusActionResolver.ResolveClearStatusAction(
+                    invocation.ActiveBinding, invocation.Binding, clearPayload, sourceUnit, targetUnit,
+                    battleState ?? _runtime?.GetState()
+                );
+                result = new(Applied: cleared, ChangedUnit: cleared ? clearTarget : null);
+                return true;
+            default:
+                result = default;
+                return false;
+        }
+    }
+
     private void HandleHitAction(
         in EquipmentReactionActionInvocation invocation,
         BattleEquipmentAbilityAfterHitContext context,
         BattleEquipmentAbilityAfterHitResult result
     )
     {
+        if (
+            TryExecuteSharedReactionAction(
+                invocation, ReactionActionPhaseKind.Hit, context.SourceUnit, context.TargetUnit,
+                context.BattleState, out _
+            )
+        )
+            return;
+
         ActiveEquipmentAbilityBinding activeBinding = invocation.ActiveBinding;
         EquipmentAbilityBindingDefinition binding = invocation.Binding;
         EquipmentAbilityReactionDefinition reaction = invocation.Reaction;
@@ -245,7 +333,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 action,
                 dicePayload,
                 context,
-                result
+                result,
+                fallbackBattleState: context?.BattleState ?? _runtime?.GetState()
             );
         }
         else if (
@@ -257,7 +346,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 activeBinding,
                 binding,
                 dealDamagePayload,
-                context
+                context,
+                context?.BattleState ?? _runtime?.GetState()
             );
         }
         else if (
@@ -271,7 +361,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 healPayload,
                 context?.SourceUnit,
                 context?.TargetUnit,
-                context?.BattleState
+                context?.BattleState,
+                context?.BattleState ?? _runtime?.GetState()
             );
         }
         else if (
@@ -286,7 +377,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 context.SourceUnit,
                 context.TargetUnit,
                 context.BattleState,
-                EquipmentAbilityFactContext.FromAfterHit(context)
+                EquipmentAbilityFactContext.FromAfterHit(context),
+                context.BattleState ?? _runtime?.GetState()
             );
             if (healedUnit != null)
                 context.Batch?.AddChangedUnitId(healedUnit.unit_id);
@@ -303,7 +395,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 markPayload,
                 context.SourceUnit,
                 context.TargetUnit,
-                context.BattleState,
+                context.BattleState ?? _runtime?.GetState(),
                 context.Batch
             );
         }
@@ -312,7 +404,15 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
         )
         {
-            _statusActionResolver.ResolveApplyStatusAction(activeBinding.Source, binding, action, statusPayload, context, result);
+            BattleState hitSaveState = context.BattleState ?? _runtime?.GetState();
+            BattleEventBatch hitRerollBatch =
+                context.BattleState != null && !ReferenceEquals(context.BattleState, _runtime?.GetState())
+                    ? null
+                    : _runtime?.GetAttackActionCoordinator()?.CurrentRootBatch;
+            _statusActionResolver.ResolveApplyStatusAction(
+                activeBinding.Source, binding, action, statusPayload, context, result,
+                hitSaveState, hitRerollBatch
+            );
         }
         else if (
             action.Kind == EquipmentAbilityActionKind.TriggerSkill
@@ -320,13 +420,12 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         )
         {
             _skillTriggerActionResolver.ResolveTriggerSkillAction(
-                activeBinding,
                 binding,
                 action,
                 triggerSkillPayload,
                 context.SourceUnit,
                 context.TargetUnit,
-                context.BattleState,
+                context.BattleState ?? _runtime?.GetState(),
                 context.Batch,
                 context.SaveContext,
                 triggeredResult => result?.AddTriggeredSkillResult(triggeredResult)
@@ -343,6 +442,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 action,
                 terrainPayload,
                 context,
+                context.BattleState ?? _runtime?.GetState(),
                 result
             );
         }
@@ -357,60 +457,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 reaction,
                 action,
                 edgePayload,
-                context
-            );
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ModifyAbilityState
-            && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
-        )
-        {
-            _abilityStateResolver.ResolveModifyAbilityStateAction(
-                activeBinding,
-                binding,
-                statePayload,
-                context.SourceUnit,
-                context.TargetUnit
-            );
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ModifyActionPoints
-            && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition actionPointsPayload
-        )
-        {
-            _directEffectActionResolver.ResolveModifyActionPointsAction(
-                activeBinding,
-                binding,
-                action,
-                actionPointsPayload,
-                context.SourceUnit,
-                context.TargetUnit
-            );
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ClearStatus
-            && action.PayloadDefinition is ClearStatusActionPayloadDefinition clearStatusPayload
-        )
-        {
-            _statusActionResolver.ResolveClearStatusAction(
-                activeBinding,
-                binding,
-                clearStatusPayload,
-                context.SourceUnit,
-                context.TargetUnit,
-                context.BattleState
-            );
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ConsumeStatusStacks
-            && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
-        )
-        {
-            _statusActionResolver.ResolveConsumeStatusStacksAction(
-                consumeStacksPayload,
-                context.SourceUnit,
-                context.TargetUnit,
-                context.BattleState
+                context,
+                context.BattleState ?? _runtime?.GetState()
             );
         }
     }
@@ -421,6 +469,18 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         BattleEquipmentAbilityOnKillResult result
     )
     {
+        if (
+            TryExecuteSharedReactionAction(
+                invocation, ReactionActionPhaseKind.OnKill, context.SourceUnit, context.DefeatedUnit,
+                context.BattleState, out SharedReactionActionResult sharedAction
+            )
+        )
+        {
+            if (sharedAction.ChangedUnit != null)
+                context.Batch?.AddChangedUnitId(sharedAction.ChangedUnit.unit_id);
+            return;
+        }
+
         ActiveEquipmentAbilityBinding activeBinding = invocation.ActiveBinding;
         EquipmentAbilityBindingDefinition binding = invocation.Binding;
         EquipmentAbilityActionDefinition action = invocation.Action;
@@ -443,7 +503,16 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             && action.PayloadDefinition is ApplyStatusActionPayloadDefinition statusPayload
         )
         {
-            _statusActionResolver.ResolveApplyStatusAction(activeBinding.Source, binding, action, statusPayload, context, result);
+            BattleState killState = context.BattleState ?? _runtime?.GetState();
+            BattleEventBatch killRerollBatch =
+                context.BattleState != null && !ReferenceEquals(context.BattleState, _runtime?.GetState())
+                    ? null
+                    : _runtime?.GetAttackActionCoordinator()?.CurrentRootBatch;
+            _statusActionResolver.ResolveApplyStatusAction(
+                activeBinding.Source, binding, action, statusPayload, context, result,
+                killState, killState,
+                killRerollBatch
+            );
         }
         else if (
             action.Kind == EquipmentAbilityActionKind.ScheduleAreaEffect
@@ -458,6 +527,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         )
         {
             _summonResolver.ResolveSummonUnitsAction(
+                context?.BattleState ?? _runtime?.GetState(),
                 activeBinding,
                 binding,
                 action,
@@ -486,57 +556,15 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         )
         {
             _skillTriggerActionResolver.ResolveTriggerSkillAction(
-                activeBinding,
                 binding,
                 action,
                 triggerSkillPayload,
                 context.SourceUnit,
                 context.DefeatedUnit,
-                context.BattleState,
+                context.BattleState ?? _runtime?.GetState(),
                 context.Batch,
                 context.SaveContext,
                 triggeredResult => result?.AddTriggeredSkillResult(triggeredResult)
-            );
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ModifyActionPoints
-            && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition actionPointsPayload
-        )
-        {
-            BattleUnitState changedUnit = _directEffectActionResolver.ResolveModifyActionPointsAction(
-                activeBinding,
-                binding,
-                action,
-                actionPointsPayload,
-                context.SourceUnit,
-                context.DefeatedUnit
-            );
-            if (changedUnit != null)
-                context.Batch?.AddChangedUnitId(changedUnit.unit_id);
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ModifyAbilityState
-            && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
-        )
-        {
-            _abilityStateResolver.ResolveModifyAbilityStateAction(
-                activeBinding,
-                binding,
-                statePayload,
-                context.SourceUnit,
-                context.DefeatedUnit
-            );
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ConsumeStatusStacks
-            && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
-        )
-        {
-            _statusActionResolver.ResolveConsumeStatusStacksAction(
-                consumeStacksPayload,
-                context.SourceUnit,
-                context.DefeatedUnit,
-                context.BattleState
             );
         }
     }
@@ -575,7 +603,6 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             {
                 context.PreviewActionSink?.Invoke(
                     _skillTriggerActionResolver.PreviewTriggerSkillAction(
-                        activeBinding,
                         binding,
                         action,
                         conditionalSkillPayload,
@@ -619,11 +646,14 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
 
         bool actionApplied = false;
         if (
-            action.Kind == EquipmentAbilityActionKind.ModifyAbilityState
-            && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
+            TryExecuteSharedReactionAction(
+                invocation, ReactionActionPhaseKind.FinalizedDamage, context.SourceUnit, context.TargetUnit,
+                context.BattleState, out SharedReactionActionResult sharedAction,
+                allowAbilityStateMutation: !context.IsPreview || context.IsBranchLocalProjection
+            )
         )
         {
-            if (context.IsPreview && !context.IsBranchLocalProjection)
+            if (sharedAction.UnsupportedAbilityStatePreview)
             {
                 context.PreviewActionSink?.Invoke(
                     new BattleEquipmentAbilityActionPreviewResult
@@ -642,14 +672,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 );
                 return false;
             }
-            _abilityStateResolver.ResolveModifyAbilityStateAction(
-                activeBinding,
-                binding,
-                statePayload,
-                context.SourceUnit,
-                context.TargetUnit
-            );
-            actionApplied = true;
+            actionApplied = sharedAction.Applied;
         }
         else if (
             action.Kind == EquipmentAbilityActionKind.ApplyStatus
@@ -665,6 +688,13 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 )
             )
             {
+                BattleState finalizedSaveState = context.BattleState ?? _runtime?.GetState();
+                BattleEventBatch finalizedRerollBatch =
+                    context.IsPreview
+                    || context.IsBranchLocalProjection
+                    || (context.BattleState != null && !ReferenceEquals(context.BattleState, _runtime?.GetState()))
+                        ? null
+                        : _runtime?.GetAttackActionCoordinator()?.CurrentRootBatch;
                 _statusActionResolver.ResolveApplyStatusAction(
                     activeBinding.Source,
                     binding,
@@ -673,7 +703,9 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                     context.SourceUnit,
                     actionTarget,
                     context.SaveContext,
-                    null
+                    null,
+                    finalizedSaveState,
+                    finalizedRerollBatch
                 );
                 actionApplied = true;
             }
@@ -688,7 +720,6 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             {
                 context.PreviewActionSink?.Invoke(
                     _skillTriggerActionResolver.PreviewTriggerSkillAction(
-                        activeBinding,
                         binding,
                         action,
                         triggerSkillPayload,
@@ -701,30 +732,15 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 return false;
             }
             actionApplied = _skillTriggerActionResolver.ResolveTriggerSkillAction(
-                activeBinding,
                 binding,
                 action,
                 triggerSkillPayload,
                 context.SourceUnit,
                 context.TargetUnit,
-                context.BattleState,
+                context.BattleState ?? _runtime?.GetState(),
                 context.Batch,
                 context.SaveContext,
                 addResult: null
-            );
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ClearStatus
-            && action.PayloadDefinition is ClearStatusActionPayloadDefinition clearStatusPayload
-        )
-        {
-            actionApplied = _statusActionResolver.ResolveClearStatusAction(
-                activeBinding,
-                binding,
-                clearStatusPayload,
-                context.SourceUnit,
-                context.TargetUnit,
-                context.BattleState
             );
         }
         else if (
@@ -739,7 +755,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 context.SourceUnit,
                 context.TargetUnit,
                 context.BattleState,
-                factContext
+                factContext,
+                context.BattleState ?? _runtime?.GetState()
             );
             actionApplied = changedUnit != null;
         }
@@ -755,7 +772,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                     healPayload,
                     context.SourceUnit,
                     context.TargetUnit,
-                    context.BattleState
+                    context.BattleState,
+                    context.BattleState ?? _runtime?.GetState()
                 )
                 : _directEffectActionResolver.ResolveHealAction(
                     activeBinding,
@@ -763,22 +781,10 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                     healPayload,
                     context.SourceUnit,
                     context.TargetUnit,
-                    context.BattleState
+                    context.BattleState,
+                    context.BattleState ?? _runtime?.GetState()
                 );
             actionApplied = changedUnit != null;
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ConsumeStatusStacks
-            && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
-        )
-        {
-            List<StringName> consumedUnitIds = _statusActionResolver.ResolveConsumeStatusStacksAction(
-                consumeStacksPayload,
-                context.SourceUnit,
-                context.TargetUnit,
-                context.BattleState
-            );
-            actionApplied = consumedUnitIds != null && consumedUnitIds.Count > 0;
         }
         if (context.IsPreview)
         {
@@ -815,18 +821,18 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         BattleState battleState = context.BattleState ?? _runtime?.GetState();
         bool actionApplied = false;
         if (
-            action.Kind == EquipmentAbilityActionKind.ModifyAbilityState
-            && action.PayloadDefinition is ModifyAbilityStateActionPayloadDefinition statePayload
+            TryExecuteSharedReactionAction(
+                invocation, ReactionActionPhaseKind.GrantedSkill, context.SourceUnit, context.TargetUnit,
+                battleState, out SharedReactionActionResult sharedAction
+            )
         )
         {
-            _abilityStateResolver.ResolveModifyAbilityStateAction(
-                activeBinding,
-                binding,
-                statePayload,
-                context.SourceUnit,
-                context.TargetUnit
-            );
-            actionApplied = true;
+            actionApplied = sharedAction.Applied;
+            if (sharedAction.ChangedUnit != null)
+                context.Batch?.AddChangedUnitId(sharedAction.ChangedUnit.unit_id);
+            if (sharedAction.ConsumedUnitIds != null)
+                foreach (StringName consumedUnitId in sharedAction.ConsumedUnitIds)
+                    context.Batch?.AddChangedUnitId(consumedUnitId);
         }
         else if (
             action.Kind == EquipmentAbilityActionKind.MarkTarget
@@ -838,7 +844,10 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                     binding,
                     action,
                     markPayload,
-                    context
+                    context.SourceUnit,
+                    context.TargetUnit,
+                    battleState,
+                    context.Batch
                 );
         }
         else if (
@@ -847,6 +856,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         )
         {
             actionApplied = _summonResolver.ResolveCommandSummonedUnitsAction(
+                battleState,
                 activeBinding,
                 binding,
                 commandPayload,
@@ -859,6 +869,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         )
         {
             actionApplied = _summonResolver.ResolveSummonUnitsAction(
+                    battleState,
                     activeBinding,
                     binding,
                     action,
@@ -872,6 +883,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         )
         {
             actionApplied = _summonResolver.ResolveConsumeSummonedUnitsAction(
+                    battleState,
                     activeBinding,
                     binding,
                     consumePayload,
@@ -907,7 +919,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 dealDamagePayload,
                 context.SourceUnit,
                 context.TargetUnit,
-                battleState
+                battleState,
+                battleState ?? _runtime?.GetState()
             );
             if (changedUnit != null)
             {
@@ -927,7 +940,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                     healPayload,
                     context.SourceUnit,
                     context.TargetUnit,
-                    battleState
+                    battleState,
+                    battleState ?? _runtime?.GetState()
                 )
                 : _directEffectActionResolver.ResolveHealAction(
                     activeBinding,
@@ -935,7 +949,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                     healPayload,
                     context.SourceUnit,
                     context.TargetUnit,
-                    battleState
+                    battleState,
+                    battleState ?? _runtime?.GetState()
                 );
             if (changedUnit != null)
             {
@@ -1005,7 +1020,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                         context.SourceUnit,
                         context.TargetUnit,
                         battleState,
-                        factContext
+                        factContext,
+                        battleState ?? _runtime?.GetState()
                     );
                 int healed = changedPreviewUnit == null
                     ? 0
@@ -1041,59 +1057,12 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 context.SourceUnit,
                 context.TargetUnit,
                 battleState,
-                factContext
+                factContext,
+                battleState ?? _runtime?.GetState()
             );
             if (changedUnit != null)
             {
                 context.Batch?.AddChangedUnitId(changedUnit.unit_id);
-                actionApplied = true;
-            }
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ModifyActionPoints
-            && action.PayloadDefinition is ModifyActionPointsActionPayloadDefinition actionPointsPayload
-        )
-        {
-            BattleUnitState changedUnit = _directEffectActionResolver.ResolveModifyActionPointsAction(
-                activeBinding,
-                binding,
-                action,
-                actionPointsPayload,
-                context.SourceUnit,
-                context.TargetUnit
-            );
-            if (changedUnit != null)
-            {
-                context.Batch?.AddChangedUnitId(changedUnit.unit_id);
-                actionApplied = true;
-            }
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ClearStatus
-            && action.PayloadDefinition is ClearStatusActionPayloadDefinition clearStatusPayload
-        )
-        {
-            BattleUnitState changedUnit = ResolveEquipmentActionTarget(
-                clearStatusPayload.TargetSelector,
-                context.SourceUnit,
-                context.TargetUnit,
-                activeBinding,
-                binding,
-                clearStatusPayload.MarkBindingId,
-                clearStatusPayload.MarkStateKey,
-                battleState
-            );
-            bool cleared = _statusActionResolver.ResolveClearStatusAction(
-                activeBinding,
-                binding,
-                clearStatusPayload,
-                context.SourceUnit,
-                context.TargetUnit,
-                battleState
-            );
-            if (cleared)
-            {
-                context.Batch?.AddChangedUnitId(changedUnit?.unit_id ?? "");
                 actionApplied = true;
             }
         }
@@ -1111,6 +1080,12 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 )
             )
             {
+                BattleEventBatch grantedRerollBatch =
+                    context.IsPreview
+                    || context.IsDetachedPreview
+                    || (battleState != null && !ReferenceEquals(battleState, _runtime?.GetState()))
+                        ? null
+                        : _runtime?.GetAttackActionCoordinator()?.CurrentRootBatch;
                 _statusActionResolver.ResolveApplyStatusAction(
                     activeBinding.Source,
                     binding,
@@ -1119,27 +1094,11 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                     context.SourceUnit,
                     actionTarget,
                     BattleSaveContext.Empty,
-                    null
+                    null,
+                    battleState,
+                    grantedRerollBatch
                 );
                 context.Batch?.AddChangedUnitId(actionTarget?.unit_id ?? "");
-                actionApplied = true;
-            }
-        }
-        else if (
-            action.Kind == EquipmentAbilityActionKind.ConsumeStatusStacks
-            && action.PayloadDefinition is ConsumeStatusStacksActionPayloadDefinition consumeStacksPayload
-        )
-        {
-            List<StringName> consumedUnitIds = _statusActionResolver.ResolveConsumeStatusStacksAction(
-                consumeStacksPayload,
-                context.SourceUnit,
-                context.TargetUnit,
-                battleState
-            );
-            if (consumedUnitIds != null && consumedUnitIds.Count > 0)
-            {
-                foreach (StringName consumedUnitId in consumedUnitIds)
-                    context.Batch?.AddChangedUnitId(consumedUnitId);
                 actionApplied = true;
             }
         }

@@ -27,8 +27,6 @@
           "required_piece_count": 2,
           "display_name": "百毒识体",
           "description": "毒伤减半，体质豁免+2。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.vipers_kiss.2.venom_lore"
           ]
@@ -38,8 +36,6 @@
           "required_piece_count": 4,
           "display_name": "淬毒之吻",
           "description": "主动近战的基础附毒提高为1D6，每次攻击对每个目标至多一次。首个实际受到毒伤且存活的敌人，体质豁免失败则中毒120 TU。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.vipers_kiss.4.tempered_kiss"
           ]
@@ -49,8 +45,6 @@
           "required_piece_count": 6,
           "display_name": "乘毒而噬",
           "description": "攻击开始时目标已中毒，则近战命中+2，并额外附加2D6毒伤；每次主动攻击对每个目标至多追加一次。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.vipers_kiss.6.feed_on_venom"
           ]
@@ -63,7 +57,6 @@
           "mandatory_member_item_ids": [
             "acc_vipers_kiss_badge"
           ],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.vipers_kiss.8.mothers_mist"
           ]
@@ -76,7 +69,6 @@
           "mandatory_member_item_ids": [
             "acc_vipers_kiss_badge"
           ],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.vipers_kiss.10.one_with_all_venoms"
           ]

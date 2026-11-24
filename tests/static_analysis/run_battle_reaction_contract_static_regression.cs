@@ -68,6 +68,9 @@ public partial class
                 "tests/battle_runtime/runtime/run_equipment_spatial_runtime_regression.cs",
                 "tests/battle_runtime/runtime/run_equipment_temporal_regression.cs",
                 "tests/battle_runtime/runtime/run_frost_warden_set_regression.cs",
+                "tests/battle_runtime/runtime/run_movement_attack_preparation_regression.cs",
+                "tests/battle_runtime/runtime/run_natures_whisper_set_regression.cs",
+                "tests/battle_runtime/runtime/run_plague_doctor_set_regression.cs",
                 "tests/battle_runtime/runtime/run_status_completion_healing_regression.cs",
                 "tests/battle_runtime/runtime/run_viper_moving_domain_regression.cs"
             ),
@@ -110,7 +113,7 @@ public partial class
             string filePath in Directory.EnumerateFiles(
                 runtimeRoot,
                 "*.cs",
-                SearchOption.TopDirectoryOnly
+                SearchOption.AllDirectories
             )
         )
         {

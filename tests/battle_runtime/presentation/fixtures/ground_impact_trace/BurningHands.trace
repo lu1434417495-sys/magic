@@ -15,11 +15,11 @@ caption 81 FlameConeResultpreview_target_3 "−30" Details="火焰 · 灼烧"
 stage 84 Recovery
 stage 121 None
 end 121 finished=True
-hash tokens c078f1db 4602e3fe 4a0191d1 c8d78557 c79f3021
+hash tokens 0ef916a4 a941ac11 98c60bbb b7b3e03a c66c1096
 hash effects 51c0b560 6022b45f b36fa7fe a60205c7 fcffe09a
-hash captions 4fd0bfc1 4fd0bfc1 db4bc10b 254a4441 7aa4a4fc
+hash captions 4fd0bfc1 4fd0bfc1 7c4c6fcf 8704ddc7 0e241e55
 hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
-final 67e99c85
+final 61b829ae
 case save
 player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 81 FlameConeResultpreview_target_3 "−15" Details="火焰 · 豁免成�
 stage 84 Recovery
 stage 121 None
 end 121 finished=True
-hash tokens c078f1db 4602e3fe c5649194 ceb6d636 3cf53bec
+hash tokens 0ef916a4 a941ac11 73ad31c2 228e9a1e e6d010e8
 hash effects 51c0b560 6022b45f 41487955 6b69ccb1 6562ca10
-hash captions 4fd0bfc1 4fd0bfc1 7d81286e 9bed90b4 93c68302
+hash captions 4fd0bfc1 4fd0bfc1 780a6487 1630a58f e633a1fc
 hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
-final 54c857bd
+final 026d2b83
 case shield
 player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 81 FlameConeResultpreview_target_3 "护盾 −30" Details="火焰 · 灼
 stage 84 Recovery
 stage 121 None
 end 121 finished=True
-hash tokens c078f1db 4602e3fe 79f54917 19217350 f4162d81
+hash tokens 1df0c4fa d17645f8 50dcb1af bb7fcf65 1bbab196
 hash effects 51c0b560 6022b45f b36fa7fe a60205c7 fcffe09a
-hash captions 4fd0bfc1 4fd0bfc1 2a6f72a6 a6ef8dbd 8e877b7b
+hash captions 4fd0bfc1 4fd0bfc1 247aab10 38ee7696 addd32d3
 hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
-final c72fb59c
+final 03ba9e63
 case kill
 player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 81 FlameConeResultpreview_target_3 "−18" Details="火焰"
 stage 84 Recovery
 stage 121 None
 end 121 finished=True
-hash tokens f5059be4 dcf291e4 f8e52a67 67c76550 de670ce8
+hash tokens 69150b7f 76d14af0 995fc07f f552bb93 bf9f4c44
 hash effects 51c0b560 6022b45f 41487955 6b69ccb1 6562ca10
-hash captions 4fd0bfc1 4fd0bfc1 62df92ab c580d128 df9a4c40
+hash captions 4fd0bfc1 4fd0bfc1 98927f76 ad7ce708 2fae821d
 hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
-final fff6869a
+final 20ac4fab
 case blocked
 player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 81 FlameConeBarrierpreview_barrier "阻断"
 stage 84 Recovery
 stage 121 None
 end 121 finished=True
-hash tokens c078f1db 4602e3fe e4c0e4aa 67c7a483 f4162d81
+hash tokens 0ef916a4 a941ac11 a80de328 5d1f7423 45796798
 hash effects 0cb009b9 bcda9077 4e67e0e6 36ce2b14 e63f925e
-hash captions 4fd0bfc1 4fd0bfc1 1c679e64 101277aa 460ad208
+hash captions 4fd0bfc1 4fd0bfc1 cb20753e 7830f249 b372d0a6
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 6f565b1f
-final c72fb59c
+final 73e101be
 case fizzle
 player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=0.4400
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 27 FlameCone Fizzle -4.000 1.000
 stage 27 Strike
 stage 53 None
 end 53 finished=True
-hash tokens c078f1db 79636bd4
+hash tokens 0ef916a4 e7ee40a0
 hash effects 55073353 9c418c95
 hash captions 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 93920784
-final c72fb59c
+final 73e101be
 case north_height
 player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 81 FlameConeResultpreview_target_1 "−30" Details="火焰 · 灼烧"
 stage 84 Recovery
 stage 121 None
 end 121 finished=True
-hash tokens ebd78441 210b35b4 523745cc e85b0818 8562629a
+hash tokens 46a745b3 aef887ac a02ebeb0 d25ae373 dab271ef
 hash effects e895437c a6de8fe6 c05fcd9c 629b46e4 b0dc349b
-hash captions 4fd0bfc1 4fd0bfc1 efa4bb67 5d240778 b5495faf
+hash captions 4fd0bfc1 4fd0bfc1 f6760d4e 50d17770 32cd6e4c
 hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
-final a671721c
+final c3f070f2
 case artless_caster
 player BattleFlameConePresentationPlayer ContactTime=0.6600 DurationSeconds=1.0000
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 81 FlameConeResultpreview_target_3 "−30" Details="火焰 · 灼烧"
 stage 84 Recovery
 stage 121 None
 end 121 finished=True
-hash tokens 8ce68f64 ce20ddeb bda906ff 7fdcef47 1655676b
+hash tokens f724f779 32a87292 b08b9955 67c3c926 b56e875d
 hash effects 01177568 edb80218 d4356b91 4ae71d23 3a810f84
-hash captions 4fd0bfc1 4fd0bfc1 db4bc10b 254a4441 7aa4a4fc
+hash captions 4fd0bfc1 4fd0bfc1 7c4c6fcf 8704ddc7 0e241e55
 hash camera bfefe986 bfefe986 db7be29d 28bc8181 6f565b1f
-final 4418996e
+final f79c5381

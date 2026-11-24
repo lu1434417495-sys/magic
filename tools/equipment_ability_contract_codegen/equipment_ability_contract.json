@@ -907,7 +907,6 @@
     { "order": 14, "wire_id": "skill_damaged_target_count", "enum": "SkillDamagedTargetCount", "wire_authorable": true, "value_type": "int", "subject_policy": "ignored", "event_fact": true, "granted_availability": false, "aggregated": false },
     { "order": 15, "wire_id": "skill_killed_target_count", "enum": "SkillKilledTargetCount", "wire_authorable": true, "value_type": "int", "subject_policy": "ignored", "event_fact": true, "granted_availability": false, "aggregated": false },
     { "order": 16, "wire_id": "skill_hp_damage_dealt", "enum": "SkillHpDamageDealt", "wire_authorable": true, "value_type": "int", "subject_policy": "ignored", "event_fact": true, "granted_availability": false, "aggregated": false },
-    { "order": 17, "wire_id": "skill_moved_target_count", "enum": "SkillMovedTargetCount", "wire_authorable": true, "value_type": "int", "subject_policy": "ignored", "event_fact": true, "granted_availability": false, "aggregated": false },
     { "order": 18, "wire_id": "skill_unmoved_target_count", "enum": "SkillUnmovedTargetCount", "wire_authorable": true, "value_type": "int", "subject_policy": "ignored", "event_fact": true, "granted_availability": false, "aggregated": false },
     { "order": 19, "wire_id": "body_size", "enum": "BodySize", "wire_authorable": true, "value_type": "int", "subject_policy": "required", "event_fact": false, "granted_availability": false, "aggregated": false },
     { "order": 20, "wire_id": "attribute_value", "enum": "AttributeValue", "wire_authorable": true, "value_type": "int", "subject_policy": "required", "event_fact": false, "granted_availability": false, "aggregated": false },
@@ -932,7 +931,6 @@
     { "order": 39, "wire_id": "weapon_profile_kind", "enum": "WeaponProfileKind", "wire_authorable": true, "value_type": "string_name", "subject_policy": "required", "event_fact": false, "granted_availability": false, "aggregated": false },
     { "order": 40, "wire_id": "weapon_item_tags", "enum": "WeaponItemTags", "wire_authorable": true, "value_type": "string_name_set", "subject_policy": "required", "event_fact": false, "granted_availability": false, "aggregated": false },
     { "order": 41, "wire_id": "skill_id", "enum": "SkillId", "wire_authorable": true, "value_type": "string_name", "subject_policy": "ignored", "event_fact": true, "granted_availability": false, "aggregated": false },
-    { "order": 42, "wire_id": "entered_unit_id", "enum": "EnteredUnitId", "wire_authorable": true, "value_type": "string_name", "subject_policy": "ignored", "event_fact": true, "granted_availability": false, "aggregated": false },
     { "order": 43, "wire_id": "effect_categories", "enum": "EffectCategories", "wire_authorable": false },
     { "order": 44, "wire_id": "damage_origin_kind", "enum": "DamageOriginKind", "wire_authorable": false }
   ],
@@ -1133,7 +1131,7 @@
       "outcome_actions": true,
       "once_scope": true,
       "cooldown": true,
-      "captured_event_facts": ["entered_unit_id"],
+      "captured_event_facts": [],
       "requires_linked_bonus_damage_state": false
     },
     {
@@ -1256,7 +1254,7 @@
       "cooldown": true,
       "captured_event_facts": [
         "skill_damaged_target_count", "skill_killed_target_count",
-        "skill_hp_damage_dealt", "skill_moved_target_count",
+        "skill_hp_damage_dealt",
         "skill_unmoved_target_count", "skill_id"
       ],
       "requires_linked_bonus_damage_state": false
@@ -1273,7 +1271,7 @@
       "outcome_actions": false,
       "once_scope": false,
       "cooldown": true,
-      "captured_event_facts": ["skill_damaged_target_count", "skill_killed_target_count", "skill_hp_damage_dealt", "skill_moved_target_count", "skill_unmoved_target_count", "skill_id"],
+      "captured_event_facts": ["skill_damaged_target_count", "skill_killed_target_count", "skill_hp_damage_dealt", "skill_unmoved_target_count", "skill_id"],
       "requires_linked_bonus_damage_state": false
     },
     {
@@ -1343,6 +1341,9 @@
     "EquipmentAbilityBindingJsonDto",
     "EquipmentBonusStepJsonDto",
     "EquipmentIlluminationAuraJsonDto",
+    "EquipmentMovementAttackProfileJsonDto",
+    "EquipmentHealingAreaJsonDto",
+    "EquipmentStationaryHealingJsonDto",
     "EquipmentHuntProfileJsonDto",
     "EquipmentPredeterminedRollProfileJsonDto",
     "EquipmentSpatialProfileJsonDto",

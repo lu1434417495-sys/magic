@@ -37,7 +37,7 @@ public partial class run_lightbringer_content_regression : LifecycleTestSceneTre
                 && handsDice.RequireActiveCommand && handsDice.MeleeOnly && handsDice.RequireWeaponDamage
                 && handsDice.OncePerCommandTarget && !handsDice.AllowEquipmentTriggeredSkill,
                 "Glove damage requires a main active melee weapon command and one roll per target.");
-            var domainLifetime = snapshot.EquipmentAbilityBindings["lightbringer_domain"].TemporalProfiles.Single();
+            var domainLifetime = snapshot.EquipmentAbilityBindings["lightbringer_domain"].GetProfiles<EquipmentTemporalProfileDefinition>().Single();
             _test.Eq(domainLifetime.RequiredStatusId.ToString(), "lightbringer_domain", "Domain has source-bound lifetime.");
             var costs = new Dictionary<string, int>
             {

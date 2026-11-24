@@ -27,9 +27,8 @@
           "required_piece_count": 2,
           "display_name": "夜刃誓约",
           "description": "敏捷+2；独立套装隐匿检定+2。",
-          "mandatory_member_item_ids": [],
           "attribute_modifiers": [
-            {"attribute_id":"agility","mode":"flat","value":2,"value_per_rank":0}
+            {"attribute_id":"agility","mode":"flat","value":2}
           ],
           "granted_trait_ids": ["gear_set.shadow_assassin.2.night_blade_oath"]
         },
@@ -38,8 +37,6 @@
           "required_piece_count": 3,
           "display_name": "掠影步",
           "description": "1 AP传送至4格内可见合法空位，60 TU冷却且每次正常行动最多一次。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": ["gear_set.shadow_assassin.3.shadow_step"]
         },
         {
@@ -47,8 +44,6 @@
           "required_piece_count": 6,
           "display_name": "无声处刑",
           "description": "每次正常行动一次，隐匿、隐形或真实背面近战命中追加负能量：人物1/5/11/17级起分别为2/3/4/5D6，并加非负敏捷调整值；取代皮甲低档。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": ["gear_set.shadow_assassin.6.silent_execution"]
         },
         {
@@ -56,8 +51,6 @@
           "required_piece_count": 9,
           "display_name": "收刀入影",
           "description": "0 AP主动获得60 TU魔法隐形，120 TU冷却。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": ["gear_set.shadow_assassin.9.sheath_into_shadow"]
         },
         {
@@ -65,8 +58,6 @@
           "required_piece_count": 10,
           "display_name": "第二十七次寂静",
           "description": "每战一次，以1 AP进入240 TU形态并影遁60 TU；背刺在人物1/5/11/17级起为3/4/5/6D6负能量并加两倍非负敏捷调整值。掠影步降为0 AP；普通移动可穿过单位但不能停在占用格。每次正常行动首次背刺造成HP损失且根命令结束后再影遁60 TU。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": ["gear_set.shadow_assassin.10.twenty_seventh_silence"]
         }
       ]

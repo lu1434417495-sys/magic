@@ -4,8 +4,8 @@ using Godot;
 public sealed class ProfessionAssignmentService
 {
     private UnitProgress _unit_progress;
-    private readonly Dictionary<StringName, SkillDefinition> _skillDefinitions = new();
-    private readonly Dictionary<StringName, ProfessionDefinition> _professionDefs = new();
+    private IReadOnlyDictionary<StringName, SkillDefinition> _skillDefinitions = new Dictionary<StringName, SkillDefinition>();
+    private IReadOnlyDictionary<StringName, ProfessionDefinition> _professionDefs = new Dictionary<StringName, ProfessionDefinition>();
 
     public void Setup(
         UnitProgress unit_progress,
@@ -13,27 +13,14 @@ public sealed class ProfessionAssignmentService
         IReadOnlyDictionary<StringName, ProfessionDefinition> profession_defs
     )
     {
-        _unit_progress = unit_progress;
-        _skillDefinitions.Clear();
-        _professionDefs.Clear();
+        SetupWithCatalog(unit_progress, ProgressionContentCatalog.Create(skill_definitions, profession_defs));
+    }
 
-        if (skill_definitions != null)
-        {
-            foreach (KeyValuePair<StringName, SkillDefinition> pair in skill_definitions)
-            {
-                if (pair.Key != "" && pair.Value != null)
-                    _skillDefinitions[pair.Key] = pair.Value;
-            }
-        }
-
-        if (profession_defs != null)
-        {
-            foreach (KeyValuePair<StringName, ProfessionDefinition> pair in profession_defs)
-            {
-                if (pair.Key != "" && pair.Value != null)
-                    _professionDefs[pair.Key] = pair.Value;
-            }
-        }
+    internal void SetupWithCatalog(UnitProgress unitProgress, ProgressionContentCatalog catalog)
+    {
+        _unit_progress = unitProgress;
+        _skillDefinitions = catalog.Skills;
+        _professionDefs = catalog.Professions;
     }
 
     public bool CanAssignCoreSkillToProfession(StringName skill_id, StringName profession_id)

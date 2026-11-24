@@ -37,7 +37,7 @@ public partial class run_battle_metrics_collector_regression : LifecycleTestScen
         fixture.State.seed = 2701;
 
         var collector = new BattleMetricsCollector();
-        collector.Setup(runtime);
+        collector.Setup(runtime._moduleBorrowers.SettlementBridge);
         collector.InitializeBattleMetrics();
         _test.True(
             runtime._battle_metrics.Units.ContainsKey("metrics_source"),
@@ -185,7 +185,7 @@ public partial class run_battle_metrics_collector_regression : LifecycleTestScen
                 new FixedHitResolver(10)
             );
             var initializer = new BattleMetricsCollector();
-            initializer.Setup(fixture.Runtime);
+            initializer.Setup(fixture.Runtime._moduleBorrowers.SettlementBridge);
             initializer.InitializeBattleMetrics();
             initializer.Dispose();
 

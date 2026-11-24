@@ -26,6 +26,7 @@ internal sealed class BattleMeleeStrikePresentationPlayer : IBattleActionPresent
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied { get; private set; }
+    public double DurationSeconds => _source != null && _target != null ? 0.44 : 0;
 
     internal BattleMeleeStrikePresentationPlayer(IBattlePresentationStage stage, BattleMeleeStrikePresentation fact)
     {

@@ -9,6 +9,16 @@ internal sealed class BattleBarrierPassagePlayback
     private readonly IReadOnlyList<BattleBarrierPresentation> _facts;
     private int _index;
     private double _elapsed;
+    internal double DurationSeconds
+    {
+        get
+        {
+            double total = 0;
+            for (int i = 0; i < _facts.Count; i++)
+                total += i == _facts.Count - 1 && _facts[i].PassageStopped ? .55 : .13;
+            return total;
+        }
+    }
     internal BattleBarrierPassagePlayback(IBattlePresentationStage stage, BattleActionPresentation action)
     {
         _stage = stage;

@@ -93,15 +93,7 @@
         }
       },
       "required": [
-        "damage_tags",
-        "damage_type",
         "dice",
-        "mitigation_bypass_damage_tags",
-        "mitigation_bypass_tiers",
-        "replacement_group_id",
-        "replacement_priority",
-        "require_weapon_damage",
-        "subtract",
         "target_selector"
       ]
     },
@@ -379,44 +371,17 @@
         }
       },
       "required": [
-        "apply_on_save_failure",
-        "armor_class_bonus_per_stack",
-        "attack_roll_penalty",
-        "counts_as_debuff",
         "counts_as_debuff_override",
-        "damage_tag",
-        "damage_tags",
-        "dispellable_beneficial_magic",
-        "dispellable_harmful_magic",
-        "dispellable_magic",
         "display_label",
         "duration_tu",
-        "duration_turns",
-        "forced_move_immune",
         "heal_multiplier_percent",
-        "lock_counterattack",
-        "lock_dodge_bonus",
-        "lock_guard",
-        "mitigation_tier",
-        "move_point_capacity_delta",
-        "override_heal_multiplier_percent",
-        "save_ability",
-        "save_dc",
-        "save_tag",
-        "source_bound_attack_roll_penalty",
         "source_bound_attack_roll_penalty_min_stacks",
         "source_bound_incoming_attack_roll_bonus_min_stacks",
-        "source_bound_incoming_attack_roll_bonus_per_stack",
         "stack_behavior",
         "stack_delta",
         "stack_limit",
         "status_id",
-        "target_selector",
-        "tick_interval_tu",
-        "timeline_damage_dice_count",
-        "timeline_damage_dice_sides",
-        "timeline_damage_flat_bonus",
-        "undispellable"
+        "target_selector"
       ]
     },
     "AttackRollAdvantageActionPayloadJsonDto": {
@@ -476,10 +441,7 @@
         }
       },
       "required": [
-        "attribute_modifier_id",
-        "bonus",
         "label",
-        "require_weapon_damage",
         "stack_mode",
         "target_selector"
       ]
@@ -508,10 +470,6 @@
         }
       },
       "required": [
-        "clear_target_mark",
-        "mark_binding_id",
-        "mark_state_key",
-        "require_source_unit_match",
         "status_id",
         "target_selector"
       ]
@@ -586,8 +544,6 @@
       },
       "required": [
         "count",
-        "require_source_unit_match",
-        "selection_mode",
         "status_id",
         "target_selector"
       ]
@@ -649,7 +605,6 @@
         "actor_radius",
         "actor_selector",
         "max_actors",
-        "min_actors",
         "require_actor_line_of_sight",
         "require_actor_weapon_range",
         "target_selector"
@@ -762,8 +717,6 @@
         "damage_tags",
         "damage_type",
         "dice",
-        "mitigation_bypass_damage_tags",
-        "mitigation_bypass_tiers",
         "target_selector"
       ]
     },
@@ -783,19 +736,21 @@
             "$ref": "#/$defs/DiceExpressionTermJsonDto"
           }
         }
-      },
-      "required": [
-        "flat_bonus",
-        "preview_policy",
-        "terms"
-      ]
+      }
     },
     "DiceExpressionTermJsonDto": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "count_bonus_fact": {
-          "$ref": "#/$defs/EquipmentAbilityFactQueryJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityFactQueryJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "count_bonus_multiplier": {
           "type": "number"
@@ -811,11 +766,8 @@
         }
       },
       "required": [
-        "count_bonus_fact",
-        "count_bonus_multiplier",
         "dice_count",
-        "dice_sides",
-        "max_dice_count"
+        "dice_sides"
       ]
     },
     "EquipmentAbilityActionJsonDto": {
@@ -959,7 +911,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -969,15 +928,20 @@
           "$ref": "#/$defs/AddDamageDiceActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__apply_battle_terrain_effect_after_check": {
@@ -988,7 +952,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -998,15 +969,20 @@
           "$ref": "#/$defs/ApplyBattleTerrainEffectAfterCheckActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__apply_edge_feature": {
@@ -1017,7 +993,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1027,15 +1010,20 @@
           "$ref": "#/$defs/ApplyEdgeFeatureActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__apply_status": {
@@ -1046,7 +1034,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1056,15 +1051,20 @@
           "$ref": "#/$defs/ApplyStatusActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__attack_defense_modifier": {
@@ -1075,7 +1075,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1085,15 +1092,20 @@
           "$ref": "#/$defs/EquipmentAttackDefenseModifierJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__attack_roll_advantage": {
@@ -1104,7 +1116,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1114,15 +1133,20 @@
           "$ref": "#/$defs/AttackRollAdvantageActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__attack_roll_bonus": {
@@ -1133,7 +1157,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1143,15 +1174,20 @@
           "$ref": "#/$defs/AttackRollBonusActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__clear_status": {
@@ -1162,7 +1198,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1172,15 +1215,20 @@
           "$ref": "#/$defs/ClearStatusActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__command_summoned_units": {
@@ -1191,7 +1239,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1201,15 +1256,20 @@
           "$ref": "#/$defs/CommandSummonedUnitsActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__consume_status_stacks": {
@@ -1220,7 +1280,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1230,15 +1297,20 @@
           "$ref": "#/$defs/ConsumeStatusStacksActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__consume_summoned_units": {
@@ -1249,7 +1321,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1259,15 +1338,20 @@
           "$ref": "#/$defs/ConsumeSummonedUnitsActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__coordinated_weapon_attacks": {
@@ -1278,7 +1362,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1288,15 +1379,20 @@
           "$ref": "#/$defs/CoordinatedWeaponAttacksActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__critical_hit_override": {
@@ -1307,7 +1403,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1317,15 +1420,20 @@
           "$ref": "#/$defs/CriticalHitOverrideActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__damage_reduction": {
@@ -1336,7 +1444,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1346,15 +1461,20 @@
           "$ref": "#/$defs/DamageReductionActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__damage_roll_mode_override": {
@@ -1365,7 +1485,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1375,15 +1502,20 @@
           "$ref": "#/$defs/DamageRollModeOverrideActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__deal_damage": {
@@ -1394,7 +1526,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1404,15 +1543,20 @@
           "$ref": "#/$defs/DealDamageActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__equipment_durability_damage": {
@@ -1423,7 +1567,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1433,15 +1584,20 @@
           "$ref": "#/$defs/EquipmentDurabilityDamageActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__grant_mitigation_tier": {
@@ -1452,7 +1608,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1462,15 +1625,20 @@
           "$ref": "#/$defs/GrantMitigationTierActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__heal": {
@@ -1481,7 +1649,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1491,15 +1666,20 @@
           "$ref": "#/$defs/HealActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__heal_from_fact": {
@@ -1510,7 +1690,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1520,15 +1707,20 @@
           "$ref": "#/$defs/HealFromFactActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__immediate_weapon_attack": {
@@ -1539,7 +1731,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1549,15 +1748,20 @@
           "$ref": "#/$defs/ImmediateWeaponAttackActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__loot_quantity_multiplier": {
@@ -1568,7 +1772,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1578,15 +1789,20 @@
           "$ref": "#/$defs/LootQuantityMultiplierActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__mark_target": {
@@ -1597,7 +1813,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1607,15 +1830,20 @@
           "$ref": "#/$defs/MarkTargetActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__modify_ability_state": {
@@ -1626,7 +1854,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1636,15 +1871,20 @@
           "$ref": "#/$defs/ModifyAbilityStateActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__modify_action_points": {
@@ -1655,7 +1895,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1665,15 +1912,20 @@
           "$ref": "#/$defs/ModifyActionPointsActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__prepare_command_support": {
@@ -1684,7 +1936,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1694,15 +1953,20 @@
           "$ref": "#/$defs/PrepareCommandSupportActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__prepare_targeted_movement": {
@@ -1713,7 +1977,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1723,15 +1994,20 @@
           "$ref": "#/$defs/PrepareTargetedMovementActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__schedule_area_effect": {
@@ -1742,7 +2018,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1752,15 +2035,20 @@
           "$ref": "#/$defs/ScheduleAreaEffectActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__summon_units": {
@@ -1771,7 +2059,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1781,15 +2076,20 @@
           "$ref": "#/$defs/SummonUnitsActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__summoned_unit_attack_roll_modifier": {
@@ -1800,7 +2100,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1810,15 +2117,20 @@
           "$ref": "#/$defs/SummonedUnitAttackRollModifierActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityActionJsonDto__trigger_skill": {
@@ -1829,7 +2141,14 @@
           "type": "string"
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "kind": {
           "type": "string",
@@ -1839,15 +2158,20 @@
           "$ref": "#/$defs/TriggerSkillActionPayloadJsonDto"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "action_id",
-        "condition_group",
         "kind",
-        "payload",
-        "roll_gate"
+        "payload"
       ]
     },
     "EquipmentAbilityAmbushJsonDto": {
@@ -1917,15 +2241,7 @@
         "require_unseen": {
           "type": "boolean"
         }
-      },
-      "required": [
-        "agility_modifier_multiplier",
-        "allow_rear",
-        "completion_effect_group_id",
-        "completion_invisibility_duration_tu",
-        "level_dice_steps",
-        "once_per_accepted_action"
-      ]
+      }
     },
     "EquipmentAbilityAmbushLevelStepJsonDto": {
       "type": "object",
@@ -2040,6 +2356,12 @@
             "$ref": "#/$defs/EquipmentGrantedResourceRecoveryJsonDto"
           }
         },
+        "healing_areas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentHealingAreaJsonDto"
+          }
+        },
         "hunt_profiles": {
           "type": "array",
           "items": {
@@ -2086,6 +2408,12 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/EquipmentMitigationAuraJsonDto"
+          }
+        },
+        "movement_attack_profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentMovementAttackProfileJsonDto"
           }
         },
         "movement_cost_auras": {
@@ -2196,6 +2524,12 @@
             "$ref": "#/$defs/EquipmentAbilityStateSchemaJsonDto"
           }
         },
+        "stationary_healing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentStationaryHealingJsonDto"
+          }
+        },
         "stealth_profiles": {
           "type": "array",
           "items": {
@@ -2249,26 +2583,10 @@
         }
       },
       "required": [
-        "activation_status_id",
-        "allowed_source_kinds",
         "binding_id",
-        "cognition_ceiling_modifiers",
-        "fatal_intercepts",
-        "granted_actions",
-        "mitigation_auras",
-        "movement_trails",
         "override_mode",
-        "reactions",
-        "replaces_binding_id",
-        "required_effective_trait_ids",
-        "required_item_tags",
         "required_trait_categories",
-        "state_schemas",
-        "supported_equipment_type_ids",
-        "temporal_progress_modifiers",
-        "trait_id",
-        "weapon_profile_overlays",
-        "world_effects"
+        "trait_id"
       ]
     },
     "EquipmentAbilityConditionGroupJsonDto": {
@@ -2295,10 +2613,7 @@
         }
       },
       "required": [
-        "conditions",
-        "groups",
-        "mode",
-        "negate"
+        "mode"
       ]
     },
     "EquipmentAbilityConditionJsonDto": {
@@ -2413,7 +2728,6 @@
       },
       "required": [
         "bindings",
-        "dependencies",
         "load_order",
         "pack_id",
         "schema_version"
@@ -2545,19 +2859,7 @@
         }
       },
       "required": [
-        "aggregation",
-        "attribute_id",
-        "binding_id",
-        "bool_literal",
-        "fact_id",
-        "float_literal",
-        "int_literal",
         "query_kind",
-        "require_source_unit_match",
-        "state_key",
-        "status_id",
-        "string_name_literal",
-        "subject",
         "value_kind"
       ]
     },
@@ -2609,7 +2911,14 @@
           }
         },
         "condition_group": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "cooldown_tu": {
           "type": "integer"
@@ -2618,7 +2927,14 @@
           "type": "string"
         },
         "outcome_table": {
-          "$ref": "#/$defs/EquipmentOutcomeTableJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentOutcomeTableJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "priority": {
           "type": "integer"
@@ -2639,7 +2955,14 @@
           "type": "boolean"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "target_team_filter": {
           "type": "string"
@@ -2653,14 +2976,8 @@
       },
       "required": [
         "actions",
-        "condition_group",
-        "once_scope",
-        "outcome_table",
         "priority",
-        "projected_effect_categories",
         "reaction_id",
-        "requires_player_confirmation",
-        "roll_gate",
         "timing",
         "trigger"
       ]
@@ -2704,17 +3021,11 @@
         }
       },
       "required": [
-        "initial_int_value",
         "max_int_value",
         "owner_scope",
-        "persist_outside_battle",
         "reset_timing",
         "state_key",
-        "sync_aggregation",
-        "sync_int_literal",
-        "sync_source_state_key",
-        "value_kind",
-        "visible_to_ui"
+        "value_kind"
       ]
     },
     "EquipmentAcComponentMultiplierJsonDto": {
@@ -3124,6 +3435,9 @@
         "require_line_of_sight": {
           "type": "boolean"
         },
+        "require_stationary": {
+          "type": "boolean"
+        },
         "required_status_id": {
           "type": "string"
         },
@@ -3142,7 +3456,6 @@
       },
       "required": [
         "aura_id",
-        "radius",
         "replacement_group_id"
       ]
     },
@@ -3178,8 +3491,7 @@
       },
       "required": [
         "forced_move_immune",
-        "prone_immune",
-        "shove_only"
+        "prone_immune"
       ]
     },
     "EquipmentControlSaveBonusDefenseJsonDto": {
@@ -3198,7 +3510,6 @@
       },
       "required": [
         "bonus",
-        "forced_move",
         "prone"
       ]
     },
@@ -3364,8 +3675,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__control_immunity": {
@@ -3393,8 +3703,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__control_save_bonus": {
@@ -3422,8 +3731,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__cover_interception": {
@@ -3451,8 +3759,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__critical_downgrade": {
@@ -3480,8 +3787,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__damage_redirect": {
@@ -3509,8 +3815,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__fortress_form": {
@@ -3538,8 +3843,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__low_hp_recovery": {
@@ -3567,8 +3871,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__prepared_guard": {
@@ -3596,8 +3899,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__ranged_weapon_armor_class": {
@@ -3625,8 +3927,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__stationary_defense": {
@@ -3654,8 +3955,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__temporary_ally_defense": {
@@ -3683,8 +3983,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDefenseProfileJsonDto__temporary_ally_rally": {
@@ -3712,8 +4011,7 @@
         "kind",
         "payload",
         "profile_id",
-        "replacement_group_id",
-        "replacement_priority"
+        "replacement_group_id"
       ]
     },
     "EquipmentDurabilityDamageActionPayloadJsonDto": {
@@ -3787,6 +4085,9 @@
         "armor_class_bonus": {
           "type": "integer"
         },
+        "attack_roll_bonus": {
+          "type": "integer"
+        },
         "condition_kind": {
           "type": "string"
         },
@@ -3805,9 +4106,7 @@
       },
       "required": [
         "condition_kind",
-        "condition_value",
-        "modifier_id",
-        "replacement_group_id"
+        "modifier_id"
       ]
     },
     "EquipmentExplorationModifierJsonDto": {
@@ -3857,7 +4156,14 @@
           "type": "integer"
         },
         "recovery_dice": {
-          "$ref": "#/$defs/DiceExpressionJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiceExpressionJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "recovery_kind": {
           "type": "string"
@@ -3872,7 +4178,14 @@
           "type": "integer"
         },
         "roll_gate": {
-          "$ref": "#/$defs/EquipmentRollGateJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentRollGateJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "success_actions": {
           "type": "array",
@@ -3894,16 +4207,11 @@
         }
       },
       "required": [
-        "consume_on_attempt",
         "intercept_id",
         "max_attempts_per_period",
         "protection_priority",
-        "recovery_dice",
         "recovery_kind",
-        "recovery_percent_basis_points",
         "resolution_order",
-        "roll_gate",
-        "success_actions",
         "usage_period_kind"
       ]
     },
@@ -3972,7 +4280,14 @@
       "additionalProperties": false,
       "properties": {
         "availability_conditions": {
-          "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EquipmentAbilityConditionGroupJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "display_category": {
           "type": "string"
@@ -4009,15 +4324,12 @@
         }
       },
       "required": [
-        "availability_conditions",
         "display_category",
         "display_priority",
         "granted_action_id",
         "granted_kind",
-        "max_uses_per_period",
         "skill_id",
-        "skill_level",
-        "usage_period_kind"
+        "skill_level"
       ]
     },
     "EquipmentGrantedResourceRecoveryJsonDto": {
@@ -4038,9 +4350,38 @@
         }
       },
       "required": [
-        "granted_action_id",
-        "mp_amount"
+        "granted_action_id"
       ]
+    },
+    "EquipmentHealingAreaJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activation_skill_id": {
+          "type": "string"
+        },
+        "duration_tu": {
+          "type": "integer"
+        },
+        "heal_max_hp_percent": {
+          "type": "integer"
+        },
+        "max_targets": {
+          "type": "integer"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "radius": {
+          "type": "integer"
+        },
+        "required_summon_state_key": {
+          "type": "string"
+        },
+        "tick_interval_tu": {
+          "type": "integer"
+        }
+      }
     },
     "EquipmentHuntProfileJsonDto": {
       "type": "object",
@@ -4359,12 +4700,8 @@
         "conversion_id",
         "converted_percent_basis_points",
         "from_damage_tag",
-        "main_direct_only",
-        "max_uses_per_period",
         "priority",
-        "to_damage_tag",
-        "usage_key",
-        "usage_period_kind"
+        "to_damage_tag"
       ]
     },
     "EquipmentLowHpRecoveryDefenseJsonDto": {
@@ -4450,7 +4787,6 @@
       "required": [
         "activation_skill_id",
         "range",
-        "save_dc_bonus",
         "save_dc_source_ability"
       ]
     },
@@ -4488,6 +4824,84 @@
         "radius",
         "target_team_filter"
       ]
+    },
+    "EquipmentMovementAttackProfileJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "agility_modifier_multiplier": {
+          "type": "integer"
+        },
+        "allow_locked_movement": {
+          "type": "boolean"
+        },
+        "bleed_cooldown_tu": {
+          "type": "integer"
+        },
+        "bleed_dice_count": {
+          "type": "integer"
+        },
+        "bleed_dice_sides": {
+          "type": "integer"
+        },
+        "bleed_duration_tu": {
+          "type": "integer"
+        },
+        "bleed_status_id": {
+          "type": "string"
+        },
+        "bleed_straight_steps": {
+          "type": "integer"
+        },
+        "bleed_tick_interval_tu": {
+          "type": "integer"
+        },
+        "damage_tag": {
+          "type": "string"
+        },
+        "dice_sides": {
+          "type": "integer"
+        },
+        "followup_skill_id": {
+          "type": "string"
+        },
+        "form_activation_skill_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "type": "string"
+        },
+        "level_dice_steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EquipmentAbilityAmbushLevelStepJsonDto"
+          }
+        },
+        "max_bonus_move_distance": {
+          "type": "integer"
+        },
+        "max_followups": {
+          "type": "integer"
+        },
+        "min_steps": {
+          "type": "integer"
+        },
+        "preserve_preparation_skill_id": {
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "replacement_priority": {
+          "type": "integer"
+        },
+        "required_status_id": {
+          "type": "string"
+        },
+        "side_step_skill_id": {
+          "type": "string"
+        }
+      }
     },
     "EquipmentMovementCostAuraJsonDto": {
       "type": "object",
@@ -4570,7 +4984,6 @@
         "duration_tu",
         "priority",
         "replacement_group_id",
-        "required_skill_id",
         "target_team_filter",
         "trail_id"
       ]
@@ -4804,20 +5217,10 @@
         }
       },
       "required": [
-        "allow_enemy_save",
-        "display_name",
-        "duration_tu",
         "kind",
-        "max_uses_per_period",
-        "mp_recovery",
-        "natural_roll",
         "pool_id",
         "priority",
-        "profile_id",
-        "range",
-        "slots",
-        "usage_group_id",
-        "usage_period_kind"
+        "profile_id"
       ]
     },
     "EquipmentPredeterminedRollSlotJsonDto": {
@@ -4870,12 +5273,6 @@
       },
       "required": [
         "activation_skill_id",
-        "ally_radius",
-        "ally_reduction_basis_points",
-        "cooldown_tu",
-        "front_only",
-        "max_allies",
-        "melee_only",
         "opportunity_group_id",
         "self_reduction_basis_points"
       ]
@@ -5313,15 +5710,11 @@
       },
       "required": [
         "capacity",
-        "energy_duration_tu",
         "max_uses",
-        "prepare_duration_tu",
-        "prepare_skill_id",
         "profile_id",
         "release_damage_tag",
         "release_range",
         "release_save_ability",
-        "release_save_dc",
         "release_skill_id",
         "usage_key",
         "usage_period"
@@ -5480,10 +5873,23 @@
         }
       },
       "required": [
-        "armor_class_bonus",
-        "forced_move_immune",
-        "prone_immune"
+        "armor_class_bonus"
       ]
+    },
+    "EquipmentStationaryHealingJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "heal_amount": {
+          "type": "integer"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "tick_interval_tu": {
+          "type": "integer"
+        }
+      }
     },
     "EquipmentStealthProfileJsonDto": {
       "type": "object",
@@ -5722,10 +6128,25 @@
         "armor_class_bonus": {
           "type": "integer"
         },
+        "clear_status_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "duration_tu": {
           "type": "integer"
         },
         "forced_move_immune": {
+          "type": "boolean"
+        },
+        "include_source": {
+          "type": "boolean"
+        },
+        "movement_capacity_bonus": {
+          "type": "integer"
+        },
+        "opportunity_attack_immunity": {
           "type": "boolean"
         },
         "prone_immune": {
@@ -5737,8 +6158,20 @@
         "shove_only": {
           "type": "boolean"
         },
+        "single_target": {
+          "type": "boolean"
+        },
+        "source_bound": {
+          "type": "boolean"
+        },
         "status_id": {
           "type": "string"
+        },
+        "status_immunity_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -5746,7 +6179,6 @@
         "armor_class_bonus",
         "duration_tu",
         "forced_move_immune",
-        "prone_immune",
         "radius",
         "shove_only",
         "status_id"
@@ -5903,11 +6335,7 @@
         "kind",
         "level",
         "max_uses",
-        "skill_id",
-        "upgrade_required_trait_id",
-        "upgraded_duration_tu",
-        "upgraded_level",
-        "upgraded_max_uses"
+        "skill_id"
       ]
     },
     "EquipmentTemporarySkillProfileJsonDto": {
@@ -5949,12 +6377,7 @@
         }
       },
       "required": [
-        "actions",
         "allowed_skill_ids",
-        "mode_gear_set_id",
-        "mode_max_pages",
-        "mode_required_trait_id",
-        "mode_usage_id",
         "observation_capacity",
         "observation_radius",
         "profile_id"
@@ -5981,10 +6404,7 @@
         }
       },
       "required": [
-        "dice_count_delta",
         "dice_override",
-        "dice_sides_override",
-        "flat_bonus_delta",
         "mode"
       ]
     },
@@ -6028,6 +6448,9 @@
         "require_equipped_weapon": {
           "type": "boolean"
         },
+        "required_profile_kind": {
+          "type": "string"
+        },
         "required_weapon_families": {
           "type": "array",
           "items": {
@@ -6048,21 +6471,15 @@
         }
       },
       "required": [
-        "attack_range_delta",
         "condition_group",
-        "grip_override",
-        "is_versatile_override",
         "max_attack_range",
         "min_attack_range",
         "one_handed_dice_overlay",
         "overlay_id",
-        "physical_damage_tag_override",
         "priority",
-        "require_equipped_weapon",
         "required_weapon_families",
         "required_weapon_type_ids",
-        "two_handed_dice_overlay",
-        "uses_two_hands_override"
+        "two_handed_dice_overlay"
       ]
     },
     "EquipmentWorldEffectJsonDto": {
@@ -6147,8 +6564,6 @@
         }
       },
       "required": [
-        "all_tags",
-        "any_tags",
         "equipment_selector",
         "subject"
       ]
@@ -6221,7 +6636,6 @@
       },
       "required": [
         "amount_fact",
-        "max_amount",
         "multiplier_percent",
         "target_selector"
       ]
@@ -6378,7 +6792,6 @@
         }
       },
       "required": [
-        "binding_id",
         "int_delta",
         "operation",
         "state_key",
@@ -6480,7 +6893,6 @@
         "max_distance",
         "max_other_allies",
         "replacement_group_id",
-        "require_recipient",
         "required_source_trait_id"
       ]
     },
@@ -6701,7 +7113,14 @@
           "type": "integer"
         },
         "natural_weapon_damage_dice": {
-          "$ref": "#/$defs/DiceExpressionJsonDto"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiceExpressionJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "natural_weapon_damage_tag": {
           "type": "string"
@@ -6742,7 +7161,6 @@
         "anchor_selector",
         "armor_class",
         "attack_bonus",
-        "base_attack_bonus",
         "body_size_category",
         "cognition_kind",
         "control_mode",
@@ -6753,9 +7171,7 @@
         "known_active_skill_ids",
         "max_living_units",
         "move_points",
-        "movement_tags",
         "natural_weapon_attack_range",
-        "natural_weapon_damage_dice",
         "natural_weapon_damage_tag",
         "natural_weapon_family",
         "natural_weapon_profile_type_id",
@@ -6837,9 +7253,6 @@
       },
       "required": [
         "activation_log",
-        "handle_target_defeat",
-        "merge_into_parent_result",
-        "save_log_label",
         "skill_id",
         "skill_level",
         "target_selector"

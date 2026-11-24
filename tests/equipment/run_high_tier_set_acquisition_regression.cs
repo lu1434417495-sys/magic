@@ -23,6 +23,7 @@ public partial class run_high_tier_set_acquisition_regression : LifecycleTestSce
             _test.Eq((Error)session.CreateNewSave("test"), Error.Ok, "Fresh low-level world should initialize the expanded random pool.");
             PartyState party = session.GetPartyState();
             party.gold = 1000000;
+            SetPersistableMainCharacterProfessionRank(party, 10);
             foreach (PartyMemberState member in party.GetMemberStates())
                 member.progression.unit_base_attributes.custom_stats[PartyWarehouseService.StorageSpaceAttributeId] = 100;
             runtime = new GameRuntimeFacade();
@@ -36,17 +37,48 @@ public partial class run_high_tier_set_acquisition_regression : LifecycleTestSce
             _test.Eq(uniqueItems.Length, 5, "Four Dragon pieces and the Death robe retain world uniqueness.");
             _test.Eq(ordinaryItems.Length, 13, "Six Blood pieces and seven Death pieces remain ordinary equipment.");
             foreach (StringName itemId in uniqueItems)
-                _test.Eq(pool.SnapshotInstances().Count(instance => instance.item_id == itemId), 1, $"{itemId}: seeded once without a level gate.");
+                _test.Eq(pool.SnapshotInstances().Count(instance => instance.item_id == itemId), 1, $"{itemId}: seeded once in the new-world pool.");
             foreach (StringName itemId in ordinaryItems)
                 _test.False(pool.SnapshotInstances().Any(instance => instance.item_id == itemId), $"{itemId}: must not enter the unique pool.");
 
             var acquiredIds = new Dictionary<StringName, StringName>();
             foreach (StringName itemId in uniqueItems)
             {
-                EquipmentInstanceState[] reserve = pool.SnapshotInstances().ToArray();
+                // The weighted random selector draws from [0, totalWeight - 1] over eligible reserve entries.
+                EquipmentInstanceState[] reserve = pool.SnapshotInstances().Where(instance =>
+                    pool.TryPeekReserveByItem(instance.item_id, out EquipmentInstanceState reserved)
+                    && reserved.instance_id == instance.instance_id
+                    && WorldUniqueEquipmentAcquisitionRules.Evaluate(instance.item_id, runtime.GetPartyState(),
+                        content.GearSets).Satisfied
+                    && WorldUniqueEquipmentAcquisitionRules.AllowsRandomAcquisition(instance.item_id,
+                        content.GearSets)).ToArray();
                 int ordinal = Array.FindIndex(reserve, instance => instance.item_id == itemId);
+                if (ordinal < 0)
+                {
+                    WorldUniqueEquipmentAcquisitionGateResult gate = WorldUniqueEquipmentAcquisitionRules.Evaluate(
+                        itemId, runtime.GetPartyState(), content.GearSets);
+                    bool reserved = pool.TryPeekReserveByItem(itemId, out EquipmentInstanceState original);
+                    string sets = string.Join(",", content.GearSets.Values.Where(set => set.MemberItemIds.Contains(itemId))
+                        .Select(set => $"{set.GearSetId}:allow_random={set.AllowRandomAcquisition}:rank={set.GetMinimumMainCharacterHighestProfessionRankForMember(itemId)}"));
+                    _test.Fail($"{itemId}: original missing from eligible random reserve; reserve={reserved}; reserve_id={original?.instance_id}; "
+                        + $"snapshot_matches={pool.SnapshotInstances().Count(instance => instance.item_id == itemId)}; "
+                        + $"allow_random={WorldUniqueEquipmentAcquisitionRules.AllowsRandomAcquisition(itemId, content.GearSets)}; "
+                        + $"rank_satisfied={gate.Satisfied}; required_rank={gate.RequiredHighestProfessionRank}; actual_rank={gate.ActualHighestProfessionRank}; "
+                        + $"current_pool={ReferenceEquals(pool, runtime.GetActiveWorldRuntimeData().UniqueEquipmentPool)}; sets=[{sets}]");
+                    return;
+                }
+                IReadOnlyDictionary<StringName, int> ownedCounts =
+                    WorldUniqueEquipmentAcquisitionRules.ComputeOwnedSetPieceCounts(runtime.GetPartyState(), content.GearSets);
+                int targetWeightOffset = 0;
+                for (int index = 0; index < ordinal; index++)
+                {
+                    int weight = WorldUniqueEquipmentAcquisitionRules.ComputeSelectionWeight(
+                        reserve[index].item_id, content.GearSets, ownedCounts);
+                    if (weight > 0)
+                        targetWeightOffset += weight;
+                }
                 StringName instanceId = reserve[ordinal].instance_id;
-                runtime.SetUniqueEquipmentDropRollRangeForTesting((min, max) => min == 1 && max == 100 ? 1 : ordinal);
+                runtime.SetUniqueEquipmentDropRollRangeForTesting((min, max) => min == 1 && max == 100 ? 1 : targetWeightOffset);
                 // Start from an ordinary equipment drop. Only the existing random unique
                 // selection replaces it; no explicit Dragon/Death drop request is used.
                 var commit = BattleLootSettlementTestSteps.StageAndConfirmDefault(runtime,
@@ -138,6 +170,35 @@ public partial class run_high_tier_set_acquisition_regression : LifecycleTestSce
                 _test.True(party.warehouse_state.GetNonEmptyEquipmentInstancesTyped().Any(instance => instance.item_id == itemId),
                     $"{itemId}: a real instance reaches the shared warehouse.");
             }
+        }
+    }
+
+    private static void SetPersistableMainCharacterProfessionRank(PartyState party, int targetRank)
+    {
+        PartyMemberState main = party?.GetMemberState(party.GetResolvedMainCharacterMemberId());
+        UnitProgress progress = main?.progression;
+        if (progress == null)
+            return;
+        UnitProfessionProgress profession = progress.ProfessionsTyped.Values.FirstOrDefault();
+        if (profession == null)
+        {
+            profession = new UnitProfessionProgress { profession_id = "warrior", rank = 0 };
+            progress.SetProfessionProgress(profession);
+        }
+        while (profession.rank < targetRank)
+        {
+            int nextRank = profession.rank + 1;
+            StringName triggerSkill = $"test_rank_trigger_{profession.profession_id}_{nextRank}";
+            var record = new ProfessionPromotionRecord
+            {
+                new_rank = nextRank,
+                growth_trigger_skill_id = triggerSkill,
+                growth_trigger_level = 1,
+            };
+            record.qualifier_skill_ids.Add(triggerSkill);
+            if (!progress.TryAppendPromotionRecord(profession.profession_id, record))
+                throw new InvalidOperationException($"Failed to append promotion record to rank {nextRank}.");
+            progress.character_level++;
         }
     }
 

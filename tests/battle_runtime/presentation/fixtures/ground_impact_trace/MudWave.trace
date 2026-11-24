@@ -15,11 +15,11 @@ caption 123 MudWaveResultpreview_target_3 "−30" Details="钝击 · 标记"
 stage 132 Recovery
 stage 258 None
 end 258 finished=True
-hash tokens 596f2798 f541df8e 1269f427 9bcef444 85c5e113 50f244d6 7d20be6e 7d20be6e bd1e9d07
+hash tokens 72aed8ae a7dff6e3 a0086efe 96eec023 d4f235bd 00f2ce5e 4ec8b392 4ec8b392 daef6597
 hash effects 0aeba1b0 1aa6f356 20ef5b73 2388d825 bb8a2c55 3b8ab7c8 2db69ce4 1b7299b2 b069ff4f
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 23441059 8b96857d aa32d1be 91eeecae 87e4b0cf
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 3162dcad 7500c6d3 fcda94a5 f2f705fb b3574da9
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
-final 9879b58a
+final 3bc3f7f3
 case save
 player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 123 MudWaveResultpreview_target_3 "−15" Details="钝击 · 豁免成�
 stage 132 Recovery
 stage 258 None
 end 258 finished=True
-hash tokens 596f2798 f541df8e 1269f427 9bcef444 86a50a36 198caf60 6f9d5ade 6f9d5ade 3e2b95a2
+hash tokens 72aed8ae a7dff6e3 a0086efe 96eec023 b3b292aa dfe92baf 4311b802 4311b802 b73b9f81
 hash effects 0aeba1b0 1aa6f356 20ef5b73 2388d825 bb8a2c55 3b8ab7c8 2db69ce4 1b7299b2 b069ff4f
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 2ed1374e fe5e8949 7ddf52e5 4d213091 3eb20a97
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 42d6479a 7208c6e3 8724d845 d78da135 e461ff11
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
-final 36631983
+final 31e46e29
 case shield
 player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 123 MudWaveResultpreview_target_3 "护盾 −30" Details="钝击 · 标�
 stage 132 Recovery
 stage 258 None
 end 258 finished=True
-hash tokens 596f2798 f541df8e 1269f427 9bcef444 14750b06 7bc55bb1 82d38113 82d38113 9c166ead
+hash tokens d86bf1ec 6606ab93 c33e75c8 bd089525 cf55e3ba 63d4f703 b4543e4a b4543e4a 367827fe
 hash effects 0aeba1b0 1aa6f356 20ef5b73 2388d825 bb8a2c55 3b8ab7c8 2db69ce4 1b7299b2 b069ff4f
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 99ab72d0 580a711d 0da3e762 bf6c7fbc f158fb5c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 7a974a0a 97086481 e1410115 7da42048 843abd67
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
-final d0582169
+final 1d09b516
 case kill
 player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 123 MudWaveResultpreview_target_3 "−18" Details="钝击"
 stage 132 Recovery
 stage 258 None
 end 258 finished=True
-hash tokens 87c3638d 42960853 4c7772d8 50671912 5273fdaa 1ebda2e6 e6cf9798 fd409168 afd4a79d
+hash tokens 658e82a9 3d950183 a97152a1 6d36535b 834be5eb 5190433f 8070dfbb 4b56d1bf b01e8456
 hash effects 0aeba1b0 1aa6f356 20ef5b73 2388d825 bb8a2c55 3b8ab7c8 2db69ce4 1b7299b2 b069ff4f
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 bc70d9eb d42c6432 751a3717 3320900e 067c3792
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 477b6171 290c128f 24493747 0863e7c2 2394e8dc
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
-final ca79b6d3
+final 7b5df4e9
 case blocked
 player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 123 MudWaveBarrierpreview_barrier "阻断"
 stage 132 Recovery
 stage 258 None
 end 258 finished=True
-hash tokens 596f2798 f541df8e 1269f427 9bcef444 cefd3413 82d38113 82d38113 82d38113 9c166ead
+hash tokens 72aed8ae a7dff6e3 a0086efe 96eec023 cf5f9673 cd6aa396 cd6aa396 cd6aa396 32c69cd3
 hash effects 2930432d 868ffa61 b7f17cd5 11846b09 be38a75b d562e14c b37d3432 f6263360 33cbd024
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 7181314e aaedbd78 e039b8be 966f412a b87fbd20
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 d957e054 930b2722 a0985bd8 540af6e9 5f2c7294
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
-final d0582169
+final c817e617
 case fizzle
 player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=0.6800
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 53 MudWave Fizzle -5.000 0.680
 stage 53 Strike
 stage 82 None
 end 82 finished=True
-hash tokens 596f2798 f541df8e 1bba8cf4
+hash tokens 72aed8ae a7dff6e3 701260fd
 hash effects 48bc9197 0451b774 9a57b0b9
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 93920784
-final d0582169
+final c817e617
 case north_height
 player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 123 MudWaveResultpreview_target_1 "−30" Details="钝击 · 标记"
 stage 132 Recovery
 stage 258 None
 end 258 finished=True
-hash tokens 5ca42b80 625be87f 9d18ed8a 9ed1c9c0 115b6ad6 60361414 a5f3f30e a5f3f30e 89b4f91a
+hash tokens 8d958e3a c91421c9 0786d526 0dcef537 0565b92d 050a3422 47adca2b 47adca2b e827afd3
 hash effects a5387514 5b557182 c95da541 feb3a730 8a75b26a 3a204ad2 8bc52cd6 5c6b6d7a 3249e4f4
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 ffe64c14 7c8f827a 31bf8a86 b4c790c3 5882e00b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 08b2f60d 986587a6 b584f5bc b2a26ac6 2ce3288d
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
-final 34969149
+final a4ea427a
 case artless_caster
 player BattleMudWavePresentationPlayer ContactTime=1.0150 DurationSeconds=2.1450
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 123 MudWaveResultpreview_target_3 "−30" Details="钝击 · 标记"
 stage 132 Recovery
 stage 258 None
 end 258 finished=True
-hash tokens 6f9ed9ec 50eeff6e 74c577f3 74c577f3 87d1327f d98320b1 59a2d0f0 60ae660e 728b455b
+hash tokens a7040271 1bf8d9fb b28fc4bb b28fc4bb a15929c8 30e98035 49a23327 1f6bd447 cd122995
 hash effects 5a1ab3cc 298a2b3b f64f2402 f278d99e 5ad0d39d 8a4d9aa2 60352ccc abe0565f 01d63b17
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 23441059 8b96857d aa32d1be 91eeecae 87e4b0cf
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 3162dcad 7500c6d3 fcda94a5 f2f705fb b3574da9
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 93d7430b bfefe986 bfefe986 bfefe986 fcc4e920
-final 57c543b7
+final f3b452b3

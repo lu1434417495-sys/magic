@@ -27,6 +27,7 @@ public partial class run_settlement_forge_service_regression : LifecycleTestScen
             TestMasterReforgeServiceMissingMaterials();
             await TestSettlementHandlerRoutesMasterReforge();
             await TestSettlementHandlerRoutesGenericForge();
+            await TestForgePersistFailureRestoresBothAllocatorsAndRetries();
             await TestNewWorldGenerationExposesMasterReforgeService();
             await TestAshenIntersectionGenerationExposesGenericForgeService();
         }
@@ -116,6 +117,7 @@ public partial class run_settlement_forge_service_regression : LifecycleTestScen
 
         _test.True(result.Success, $"重铸服务成功路径应返回 success=true。message={result.Message}");
         _test.True(result.PersistPartyState, "重铸成功后应要求持久化队伍状态。");
+        _test.True(result.PersistWorldData, "铸造装备成功后应持久化世界 allocator 状态。");
         _test.Eq(warehouseService.CountItem("bronze_sword"), 0, "重铸成功后应消耗青铜短剑。");
         _test.Eq(warehouseService.CountItem("iron_ore"), 0, "重铸成功后应消耗两份铁矿石。");
         _test.Eq(warehouseService.CountItem("iron_greatsword"), 1, "重铸成功后应产出铁制大剑。");
@@ -149,6 +151,7 @@ public partial class run_settlement_forge_service_regression : LifecycleTestScen
 
         _test.False(result.Success, "缺少材料时重铸服务应失败。");
         _test.False(result.PersistPartyState, "重铸失败时不应要求持久化队伍状态。");
+        _test.False(result.PersistWorldData, "未执行锻造时不应标记世界变化。");
         _test.True(!string.IsNullOrEmpty(result.Message), "缺少材料时应返回失败信息。");
         _test.Eq(warehouseService.CountItem("bronze_sword"), 1, "失败时不应吞掉已有材料。");
         _test.Eq(warehouseService.CountItem("iron_greatsword"), 0, "失败时不应提前写入产物。");
@@ -302,6 +305,82 @@ public partial class run_settlement_forge_service_regression : LifecycleTestScen
         }
         finally
         {
+            await DisposeFixture(fixture);
+        }
+    }
+
+    private async Task TestForgePersistFailureRestoresBothAllocatorsAndRetries()
+    {
+        RuntimeFixture fixture = await BuildRuntimeFixture(
+            "rollback", BuildPartyState(8), BuildSettlementRecord(true)
+        );
+        try
+        {
+            GameRuntimeFacade runtime = fixture.Runtime;
+            GameSession session = fixture.GameSession;
+            runtime.SyncPartyStateServices();
+            runtime.GetPartyState().SetGold(200);
+            fixture.WarehouseService.AddItemTyped("bronze_sword", 1);
+            fixture.WarehouseService.AddItemTyped("iron_ore", 2);
+            _test.Eq((Error)runtime.FlushCanonicalRuntimeState("test.forge.baseline"), Error.Ok,
+                "锻造回滚前应持久化真实材料实例。");
+            _test.True(fixture.Handler.CommandExecuteSettlementActionRuntimeTyped(
+                "service:master_reforge", new GDictionary()).Ok,
+                "锻造回滚前应打开正式 forge modal。");
+
+            int sessionSerial = session.GetNextEquipmentInstanceSerial();
+            runtime._world_map_data_context.RootRuntimeData.AdvanceNextEquipmentInstanceSerial(sessionSerial + 20);
+            int runtimeSerial = runtime._world_map_data_context.RootRuntimeData.NextEquipmentInstanceSerial;
+            int originalGold = runtime.GetPartyState().GetGold();
+            var request = new ForgeActionRequest(
+                "forge_town", "service:master_reforge", "service:master_reforge",
+                default, "master_reforge_iron_greatsword"
+            );
+
+            session.fail_payload_write = true;
+            RuntimeCommandResult failure = fixture.Handler.CommandExecuteForgeActionRuntimeTyped(request);
+            _test.Eq(failure.Code, RuntimeCommandCode.PersistenceFailure,
+                "铸造成功但写盘失败时应返回持久化失败。");
+            _test.Eq(session.GetNextEquipmentInstanceSerial(), sessionSerial,
+                "失败必须恢复 session allocator baseline。");
+            _test.Eq(runtime._world_map_data_context.RootRuntimeData.NextEquipmentInstanceSerial, runtimeSerial,
+                "失败必须恢复独立的 runtime allocator baseline。");
+            _test.Eq(fixture.WarehouseService.CountItem("bronze_sword"), 1,
+                "失败必须退回原装备材料。");
+            _test.Eq(fixture.WarehouseService.CountItem("iron_ore"), 2,
+                "失败必须退回原堆叠材料。");
+            _test.Eq(fixture.WarehouseService.CountItem("iron_greatsword"), 0,
+                "失败不得残留铸造产物。");
+            _test.Eq(runtime.GetPartyState().GetGold(), originalGold, "失败不得改变金币。");
+            _test.True(ReferenceEquals(session.GetPartyState(), runtime.GetPartyState()),
+                "失败后 session/runtime 必须采用同一 party 根。");
+            _test.False(session.HasPendingSave(), "失败应恢复原干净保存状态。");
+
+            session.fail_payload_write = false;
+            RuntimeCommandResult retry = fixture.Handler.CommandExecuteForgeActionRuntimeTyped(request);
+            _test.True(retry.Ok, $"失败后应能重新锻造一次：{retry.Message}");
+            _test.Eq(fixture.WarehouseService.CountItem("iron_greatsword"), 1,
+                "重试应只产出一件装备。");
+            int committedSerial = session.GetNextEquipmentInstanceSerial();
+            _test.Eq(committedSerial, runtimeSerial + 1, "重试应只消耗一个新实例序号。");
+            _test.Eq((Error)runtime.FlushCanonicalRuntimeState("test.forge.retry_flush"), Error.Ok,
+                "重试成功后应能完整 flush。");
+            _test.Eq((Error)session.LoadSave(session.GetActiveSaveId()), Error.Ok,
+                "锻造提交后应能重新读档。");
+            runtime.SetPartyState(session.GetPartyState());
+            _test.Eq(fixture.WarehouseService.CountItem("bronze_sword"), 0,
+                "读档后装备材料应只扣除一次。");
+            _test.Eq(fixture.WarehouseService.CountItem("iron_ore"), 0,
+                "读档后堆叠材料应只扣除一次。");
+            _test.Eq(fixture.WarehouseService.CountItem("iron_greatsword"), 1,
+                "读档后铸造产物应恰好一件。");
+            _test.Eq(runtime.GetPartyState().GetGold(), originalGold, "读档后金币应保持正确。");
+            _test.Eq(session.GetNextEquipmentInstanceSerial(), committedSerial,
+                "读档后 allocator 序号应保留已提交值。");
+        }
+        finally
+        {
+            fixture.GameSession.fail_payload_write = false;
             await DisposeFixture(fixture);
         }
     }

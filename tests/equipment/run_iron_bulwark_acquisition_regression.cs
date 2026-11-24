@@ -18,7 +18,7 @@ public partial class run_iron_bulwark_acquisition_regression : LifecycleTestScen
         try
         {
             StringName setId = "iron_bulwark_set";
-            IReadOnlyList<StringName> registered = GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
+            IReadOnlyList<StringName> registered = GameSessionTestFactory.GetProcessSnapshot().WorldUniqueGearSetIds;
             _test.True(registered.Contains(setId), "铁壁套装应显式注册到新世界唯一装备池。");
             _test.True(registered.Contains(new StringName("dawn_paladin_set")), "新增铁壁套装时应保留既有黎明套装注册。");
 

@@ -8,7 +8,8 @@ using Godot;
 
 internal sealed class QuestContentRegistry
 {
-    private readonly Dictionary<StringName, QuestDefinition> _questDefs = new();
+    private Dictionary<StringName, QuestDefinition> _questDefs = new();
+    private IReadOnlyDictionary<StringName, QuestDefinition> _questDefsReadOnly;
     private readonly List<string> _validationErrors = new();
     private readonly IContentJsonSourceReader _sourceReader;
 
@@ -18,13 +19,14 @@ internal sealed class QuestContentRegistry
     internal QuestContentRegistry(IContentJsonSourceReader sourceReader)
     {
         _sourceReader = sourceReader ?? throw new ArgumentNullException(nameof(sourceReader));
+        _questDefsReadOnly = new ReadOnlyDictionary<StringName, QuestDefinition>(_questDefs);
     }
 
     public void Rebuild() => LoadFromDirectory(QuestJsonContentDomain.DirectoryPath);
 
     internal void LoadFromDirectory(string directoryPath)
     {
-        _questDefs.Clear();
+        var loadedQuestDefs = new Dictionary<StringName, QuestDefinition>();
         _validationErrors.Clear();
 
         ContentImportBatch<QuestImportModel> batch = QuestJsonContentDomain
@@ -39,7 +41,7 @@ internal sealed class QuestContentRegistry
                     entry.Import,
                     entry.Context.SourceLabel
                 );
-                if (!_questDefs.TryAdd(definition.QuestId, definition))
+                if (!loadedQuestDefs.TryAdd(definition.QuestId, definition))
                 {
                     _validationErrors.Add(
                         $"QuestContentRegistry: duplicate quest_id '{definition.QuestId}'."
@@ -53,15 +55,16 @@ internal sealed class QuestContentRegistry
                 );
             }
         }
+
+        _questDefs = loadedQuestDefs;
+        _questDefsReadOnly = new ReadOnlyDictionary<StringName, QuestDefinition>(_questDefs);
     }
 
     internal bool TryGetDefinition(StringName questId, out QuestDefinition? definition) =>
         _questDefs.TryGetValue(questId, out definition);
 
     internal IReadOnlyDictionary<StringName, QuestDefinition> GetQuestDefsTyped() =>
-        new ReadOnlyDictionary<StringName, QuestDefinition>(
-            new Dictionary<StringName, QuestDefinition>(_questDefs)
-        );
+        _questDefsReadOnly;
 
     internal IReadOnlyList<string> GetValidationErrors() => _validationErrors;
 

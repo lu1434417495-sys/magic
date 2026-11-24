@@ -37,8 +37,7 @@
         "mode",
         "source_id",
         "source_type",
-        "value",
-        "value_per_rank"
+        "value"
       ]
     },
     "ItemEquipmentAttributeRequirementJsonDto": {
@@ -269,30 +268,18 @@
         }
       },
       "required": [
-        "attribute_modifiers",
         "base_price",
         "buy_price",
-        "crafting_groups",
         "description",
         "display_name",
-        "equip_requirement",
         "equipment_slot_ids",
         "equipment_type_id",
-        "granted_skill_id",
-        "icon_asset_id",
-        "is_stackable",
         "item_category",
         "item_id",
-        "max_dex_bonus",
         "max_stack",
-        "occupied_slot_ids",
-        "quest_groups",
         "sell_price",
         "sellable",
-        "tags",
-        "trait_ids",
-        "trait_roll_groups",
-        "weapon_profile"
+        "tags"
       ]
     },
     "ItemJsonDto__authoring_item_id_template_with_ContentJsonTemplateReferenceSchemaDto": {

@@ -11,10 +11,10 @@ internal sealed partial class BattleImmediateWeaponAttackService
         var effective = SkillEffectiveCombatDefinition.BuildUncached(skill, Math.Max(source.GetKnownSkillLevelTyped(skill.SkillId), 1));
         var effects = effective.CombatProfile?.EffectDefinitions ?? Array.Empty<CombatEffectDefinition>();
         if (BattleAttackDeliveryRules.Resolve(skill, effects, source) != BattleAttackDeliveryKind.MeleeWeapon) return false;
-        if (runtime._layered_barrier_service.PreviewSkillBarrierInteractionResult(source, target, skill, effects).Blocked) return false;
+        if (runtime.GetLayeredBarrierService().PreviewSkillBarrierInteractionResult(source, target, skill, effects).Blocked) return false;
         if (source.GetCurrentStamina() < effective.ResourceCosts.StaminaCost || !source.EquipmentStealthState.TryConsumeOpportunity()) return false;
         if (!source.TryCommitCounterattackAttemptCostTyped(effective.ResourceCosts.StaminaCost, batch)) return false;
-        using var origin = runtime.EffectExecutionContext.Push(BattleEffectOrigin.OpportunityAttack());
+        using var origin = runtime.GetEffectExecutionContext().Push(BattleEffectOrigin.OpportunityAttack());
         using var boundary = runtime.BeginReactionBoundary(batch);
         try
         {

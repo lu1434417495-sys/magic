@@ -7,4 +7,5 @@ public enum BattleHealingOriginKind
     LifeSiphon,
     RegenerationTick,
     HealOverTimeTick,
+    ProfessionRecovery,
 }

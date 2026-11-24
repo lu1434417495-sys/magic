@@ -17,7 +17,7 @@ public partial class run_dawn_paladin_acquisition_regression : LifecycleTestScen
         string ownedSaveDirectory = null;
         try
         {
-            IReadOnlyList<StringName> registered = GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
+            IReadOnlyList<StringName> registered = GameSessionTestFactory.GetProcessSnapshot().WorldUniqueGearSetIds;
             _test.True(registered.Contains(new StringName("dawn_paladin_set")), "Dawn set is explicitly registered for new-world unique pool initialization.");
             GameSessionPersistenceOptions persistenceOptions =
                 GameSessionTestFactory.CreateAbsoluteTempPersistenceOptions(

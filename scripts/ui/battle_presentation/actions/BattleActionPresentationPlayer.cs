@@ -58,6 +58,7 @@ internal sealed class BattleActionPresentationPlayer : IBattleActionPresentation
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied { get; private set; }
+    public double DurationSeconds => _source != null && _target != null ? _endAt + _barrierPassages.DurationSeconds : 0;
 
     internal BattleActionPresentationPlayer(IBattlePresentationStage stage, BattleBlinkStrikePresentation fact)
     {

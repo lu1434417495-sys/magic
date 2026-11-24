@@ -19,7 +19,7 @@ public partial class run_vipers_kiss_acquisition_regression : LifecycleTestScene
         try
         {
             IReadOnlyList<StringName> registered =
-                GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
+                GameSessionTestFactory.GetProcessSnapshot().WorldUniqueGearSetIds;
             _test.True(registered.Contains(SetId), "毒蛇之吻应显式注册到新世界唯一装备池。");
 
             GameSessionPersistenceOptions persistenceOptions =

@@ -42,6 +42,8 @@ internal static class BattleEquipmentDefenseEventRules
                     opportunity = ""; automatic = true;
                 }
                 else continue;
+                // A control/AC-only form is not a zero-strength guard candidate.
+                if (self <= 0 && ally <= 0) continue;
                 var reductions = new Dictionary<StringName, int> { [protector.unit_id] = self };
                 if (ally > 0 && count > 0)
                 {

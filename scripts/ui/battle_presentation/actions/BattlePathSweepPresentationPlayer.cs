@@ -42,6 +42,7 @@ internal sealed class BattlePathSweepPresentationPlayer : IBattleActionPresentat
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied { get; private set; }
+    public double DurationSeconds => _end;
     internal int AppliedStepCount { get; private set; }
 
     internal BattlePathSweepPresentationPlayer(IBattlePresentationStage stage, BattlePathSweepPresentation fact)

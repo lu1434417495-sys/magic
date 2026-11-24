@@ -57,6 +57,12 @@ internal interface IBattleHudContext
         GearSetEvaluationSnapshot.Empty;
 
     IReadOnlyDictionary<StringName, TraitDefinition> GetTraitDefinitions() => null;
+
+    IBattleSelectionReadView GetBattleSelectionReadView() => null;
+
+    IReadOnlyList<BattlePredeterminedRollOption> GetPredeterminedRollOptions() =>
+        GetBattleSelectionReadView()?.GetPredeterminedRollOptions()
+        ?? System.Array.Empty<BattlePredeterminedRollOption>();
 }
 
 internal sealed class BattleHudSessionContext : IBattleHudContext

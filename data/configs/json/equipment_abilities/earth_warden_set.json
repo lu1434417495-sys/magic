@@ -1,0 +1,522 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "earth_warden_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.earth_warden",
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.earth_warden.head",
+          "trait_id": "equipment.earth_warden.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "earth_warden_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.earth_warden.body",
+          "trait_id": "equipment.earth_warden.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "earth_warden_set"
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "earth.body.stationary",
+              "replacement_group_id": "earth_guard_ac",
+              "kind": "stationary_defense",
+              "payload": {
+                "armor_class_bonus": 2
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.earth_warden.hands",
+          "trait_id": "equipment.earth_warden.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "earth_warden_set"
+          ],
+          "weapon_profile_overlays": [
+            {
+              "overlay_id": "earth.hands.fists",
+              "priority": 100,
+              "condition_group": {
+                "mode": "all"
+              },
+              "required_weapon_families": [
+                "unarmed"
+              ],
+              "required_weapon_type_ids": [
+                "unarmed"
+              ],
+              "min_attack_range": 1,
+              "max_attack_range": 1,
+              "one_handed_dice_overlay": {
+                "mode": "override",
+                "dice_override": {
+                  "terms": [
+                    {
+                      "dice_count": 1,
+                      "dice_sides": 8
+                    }
+                  ]
+                }
+              },
+              "two_handed_dice_overlay": {
+                "mode": "override",
+                "dice_override": {
+                  "terms": [
+                    {
+                      "dice_count": 1,
+                      "dice_sides": 8
+                    }
+                  ]
+                }
+              },
+              "physical_damage_tag_override": "physical_blunt",
+              "required_profile_kind": "unarmed"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.earth_warden.feet",
+          "trait_id": "equipment.earth_warden.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "earth_warden_set"
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "earth.feet.anchor",
+              "replacement_group_id": "earth_anchor",
+              "kind": "control_immunity",
+              "payload": {
+                "forced_move_immune": true,
+                "prone_immune": true
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.earth_warden.cloak",
+          "trait_id": "equipment.earth_warden.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "earth_warden_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "earth.cloak.nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 3
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.earth_warden.necklace",
+          "trait_id": "equipment.earth_warden.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "earth_warden_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.earth_warden.ring_1",
+          "trait_id": "equipment.earth_warden.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "earth_warden_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "earth.ring_1.strength",
+              "kind": "ability_check_bonus",
+              "check_kind": "strength",
+              "bonus": 2
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.earth.stone_skin",
+              "granted_kind": "skill",
+              "skill_id": "equipment_earth_stone_skin",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_owner_kind": "equipment_instance",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ],
+          "temporary_hit_points": [
+            {
+              "profile_id": "earth.ring.stone_skin",
+              "trigger": "granted_action",
+              "radius": 0,
+              "max_targets": 1,
+              "include_source_first": true,
+              "source_bound": false,
+              "minimum": 12,
+              "maximum": 12,
+              "duration_tu": 120,
+              "replacement_group_id": "earth_stone_skin",
+              "priority": 100,
+              "granted_action_id": "grant.earth.stone_skin"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.earth_warden.ring_2",
+          "trait_id": "equipment.earth_warden.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "earth_warden_set"
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "earth.ring_2.stationary",
+              "replacement_group_id": "earth_guard_ac",
+              "kind": "stationary_defense",
+              "payload": {
+                "armor_class_bonus": 1,
+                "forced_move_immune": true,
+                "prone_immune": true
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.earth_warden.trinket",
+          "trait_id": "equipment.earth_warden.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "earth_warden_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "earth.trinket.nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 3
+            },
+            {
+              "modifier_id": "earth.trinket.animal_handling",
+              "kind": "ability_check_bonus",
+              "check_kind": "animal_handling",
+              "bonus": 2
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.earth.healing_flower",
+              "granted_kind": "skill",
+              "skill_id": "equipment_earth_healing_flower",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_owner_kind": "equipment_instance",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.earth_warden.badge",
+          "trait_id": "equipment.earth_warden.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "earth_warden_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "earth.badge.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 2
+            },
+            {
+              "modifier_id": "earth.badge.nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.earth_warden.4",
+          "trait_id": "gear_set.earth_warden.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "check_auras": [
+            {
+              "aura_id": "earth.set4.physical_dr",
+              "replacement_group_id": "earth_physical_dr",
+              "radius": 0,
+              "self_only": true,
+              "exclude_source_unit": false,
+              "require_stationary": true,
+              "damage_reduction": 1,
+              "damage_tags": [
+                "physical_slash",
+                "physical_pierce",
+                "physical_blunt"
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.earth_warden.6",
+          "trait_id": "gear_set.earth_warden.6.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "check_auras": [
+            {
+              "aura_id": "earth.set6.physical_dr",
+              "replacement_group_id": "earth_physical_dr",
+              "radius": 1,
+              "self_only": false,
+              "exclude_source_unit": true,
+              "require_stationary": true,
+              "damage_reduction": 1,
+              "damage_tags": [
+                "physical_slash",
+                "physical_pierce",
+                "physical_blunt"
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.earth_warden.8",
+          "trait_id": "gear_set.earth_warden.8.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "check_auras": [
+            {
+              "aura_id": "earth.set8.pressure",
+              "replacement_group_id": "earth_pressure",
+              "radius": 1,
+              "hostile_attack_penalty": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.earth_warden.10",
+          "trait_id": "gear_set.earth_warden.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.earth.fortress",
+              "granted_kind": "skill",
+              "skill_id": "equipment_earth_fortress",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_owner_kind": "gear_set_battle",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_group_id": "earth_fortress"
+            }
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.earth.fortress",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "actions": [
+                {
+                  "action_id": "action.earth.fortress",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "source",
+                    "status_id": "equipment_earth_fortress",
+                    "duration_tu": 240,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "山岳堡垒",
+                    "armor_class_bonus_per_stack": 1,
+                    "heal_multiplier_percent": 100,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "counts_as_debuff_override": true,
+                    "counts_as_debuff": false,
+                    "remove_on_source_deactivated": true
+                  }
+                }
+              ]
+            }
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "earth.fortress.expiry",
+              "required_status_id": "equipment_earth_fortress"
+            }
+          ],
+          "check_auras": [
+            {
+              "aura_id": "earth.fortress.physical_dr",
+              "replacement_group_id": "earth_physical_dr",
+              "radius": 2,
+              "required_status_id": "equipment_earth_fortress",
+              "damage_reduction": 3,
+              "damage_tags": [
+                "physical_slash",
+                "physical_pierce",
+                "physical_blunt"
+              ]
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "earth.fortress.control",
+              "replacement_group_id": "earth_fortress_control",
+              "kind": "fortress_form",
+              "payload": {
+                "activation_skill_id": "equipment_earth_fortress",
+                "aura_replacement_group_id": "earth_fortress_control",
+                "duration_tu": 240,
+                "aura_radius": 2,
+                "ally_armor_class_bonus": 0,
+                "forced_move_immune": true,
+                "prone_immune": true,
+                "auto_guard_interval_tu": 60,
+                "self_reduction_basis_points": 0,
+                "ally_reduction_basis_points": 0,
+                "max_allies": 1,
+                "front_only": false,
+                "critical_downgrade_chance_basis_points": 0
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.earth_warden.10.grasp",
+          "trait_id": "gear_set.earth_warden.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.earth.grasp",
+              "granted_kind": "skill",
+              "skill_id": "equipment_earth_grasp",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_owner_kind": "equipment_instance",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "availability_conditions": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "condition.earth.fortress.required",
+                    "kind": "has_status",
+                    "payload": {
+                      "subject": "source",
+                      "status_id": "equipment_earth_fortress"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "schema_version": 1,
+      "load_order": 100
+    }
+  ]
+}

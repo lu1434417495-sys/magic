@@ -82,17 +82,17 @@ public partial class run_frost_warden_set_regression : LifecycleTestSceneTree
         AssertReplacementDefinition(fixture, SetTenBindingId, 2, 6, 400);
 
         EquipmentIncomingDamageConversionDefinition conversion = fixture.Bindings[SetSevenBindingId]
-            .IncomingDamageConversions.Single();
+            .GetProfiles<EquipmentIncomingDamageConversionDefinition>().Single();
         _test.Eq(conversion.FromDamageTag, new StringName("fire"), "七件转换源类型应为 fire。");
         _test.Eq(conversion.ToDamageTag, new StringName("freeze"), "七件转换目标类型应为 freeze。");
         _test.Eq(conversion.ConvertedPercentBasisPoints, 5000, "七件应转换一半火焰伤害。");
         _test.Eq(conversion.ChanceBasisPoints, 10000, "七件转换应必定触发。");
         _test.False(
-            fixture.Bindings["binding.equipment.frost_warden.body"].IncomingDamageConversions.Single().MainDirectOnly,
+            fixture.Bindings["binding.equipment.frost_warden.body"].GetProfiles<EquipmentIncomingDamageConversionDefinition>().Single().MainDirectOnly,
             "胸甲概率转换应覆盖持续与地形火焰。"
         );
         _test.False(
-            fixture.Bindings["binding.equipment.frost_warden.ring_1"].IncomingDamageConversions.Single().MainDirectOnly,
+            fixture.Bindings["binding.equipment.frost_warden.ring_1"].GetProfiles<EquipmentIncomingDamageConversionDefinition>().Single().MainDirectOnly,
             "戒指每日转换应覆盖持续与地形火焰。"
         );
 

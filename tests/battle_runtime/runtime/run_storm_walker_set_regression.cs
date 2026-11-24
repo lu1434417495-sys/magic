@@ -304,10 +304,8 @@ public partial class run_storm_walker_set_regression : LifecycleTestSceneTree
             skill_id = skillId,
             target_unit_id = enemy.unit_id,
             target_coord = enemy.GetAnchorCoord(),
-            equipment_discharge_pool_id = discharge.PoolId,
-            equipment_melee_burst_modifier_id = burst.BurstModifierId,
-            equipment_melee_burst_segments = 3,
         };
+        command.SetEquipmentMeleeAugment(discharge.PoolId, burst.BurstModifierId, 3);
         command.AddTargetUnitId(enemy.unit_id);
         BattlePreview preview = fixture.Runtime.PreviewCommand(command);
         _test.True(preview?.allowed == true,
@@ -327,7 +325,7 @@ public partial class run_storm_walker_set_regression : LifecycleTestSceneTree
 
         EquipmentMeleeBurstDefinition ring = fixture.Bindings[
             "binding.equipment.storm_walker.ring_1"
-        ].MeleeBursts.Single();
+        ].GetProfiles<EquipmentMeleeBurstDefinition>().Single();
         EquipmentInstanceState liveRing = holder.GetEquipmentView()
             .GetEquippedInstance("ring_1");
         _test.Eq(
@@ -458,7 +456,7 @@ public partial class run_storm_walker_set_regression : LifecycleTestSceneTree
         EquipmentGrantedActionDefinition call = fixture.Bindings["binding.equipment.storm_walker.cloak"]
             .GrantedActions.Single();
         EquipmentMeleeBurstDefinition ring = fixture.Bindings["binding.equipment.storm_walker.ring_1"]
-            .MeleeBursts.Single();
+            .GetProfiles<EquipmentMeleeBurstDefinition>().Single();
         EquipmentGrantedActionDefinition tailwind = fixture.Bindings["binding.equipment.storm_walker.ring_2"]
             .GrantedActions.Single();
         EquipmentGrantedActionDefinition bottle = fixture.Bindings["binding.equipment.storm_walker.trinket"]

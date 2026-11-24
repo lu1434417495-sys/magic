@@ -453,7 +453,7 @@ public partial class run_battle_map_panel_schema_regression : LifecycleTestScene
             panel._apply_snapshot(BuildSnapshot(skillSlots: new[]
             {
                 new BattleHudSkillSlotSnapshot(0, true),
-                new BattleHudSkillSlotSnapshot(4, false, displayName: "测试技能", shortName: "测试", hotkey: "5", accentColor: Colors.Purple),
+                new BattleHudSkillSlotSnapshot(4, false, displayName: "测试技能", shortName: "测试", accentColor: Colors.Purple),
                 new BattleHudSkillSlotSnapshot(5, true),
             }));
             for (int i = 0; i < 5; i++)
@@ -589,26 +589,50 @@ public partial class run_battle_map_panel_schema_regression : LifecycleTestScene
                 _test.True(panel.bottom_panel.Size.Y <= 224,
                     $"大量技能和状态应在固定区域内查看：{panel.bottom_panel.Size}。");
                 var scroll = panel.GetNode<ScrollContainer>("%SkillScroll");
-                var pager = scroll.GetParent().GetNode<HBoxContainer>("SkillPageControls");
-                var nextPage = pager.GetNode<Button>("NextSkillPage");
-                var previousPage = pager.GetNode<Button>("PreviousSkillPage");
-                _test.Eq(panel.skill_grid.GetChildCount(), 20, "大量技能的首页应显示20项。");
-                _test.True(pager.Visible && previousPage.Disabled && !nextPage.Disabled,
-                    "超过20项的技能应通过分页查看，首页只能向后翻页。");
+                _test.True(
+                    scroll.GetParent().GetNodeOrNull("SkillPageControls") == null,
+                    "统一滚动技能栏不应再创建旧 20 项分页控件 SkillPageControls。"
+                );
+                var categoryTabs = scroll.GetParent().GetNodeOrNull<HBoxContainer>("SkillCategoryTabs");
+                _test.True(
+                    categoryTabs != null && categoryTabs.Visible,
+                    "多分类技能应显示统一分类标签栏 SkillCategoryTabs。"
+                );
+                _test.Eq(
+                    panel.skill_grid.GetChildCount(),
+                    36,
+                    "统一单滚动技能栏应渲染全部 36 项技能，不再截断为 20 项分页。"
+                );
                 int beforeHudClick = boardMousePresses;
                 float beforeZoom = panel._battle_board.GetCameraZoom();
                 for (int i = 0; i < 12; i++) await input.ClickAsync(scroll, MouseButton.WheelDown);
                 _test.Eq(panel._battle_board.GetCameraZoom(), beforeZoom, "技能区滚轮不得缩放棋盘。");
-                await input.ClickAsync(nextPage);
-                await wait.FramesAsync(8);
-                _test.Eq(panel.skill_grid.GetChildCount(), 16, "真实翻页输入应显示剩余16项技能。");
-                _test.True(nextPage.Disabled && !previousPage.Disabled, "末页只能向前翻页。");
-                var lastSlot = panel.skill_grid.GetChild<Control>(15);
+                scroll.ScrollVertical = Mathf.RoundToInt(scroll.GetVScrollBar().MaxValue);
+                await wait.FramesAsync(2);
+                var lastSlot = panel.skill_grid.GetChild<Control>(35);
                 var button = lastSlot.FindChildren("*", "Control", true, false)
                     .OfType<BattleSkillSlotButton>().Single();
                 await input.ClickAsync(button);
-                _test.Eq(selectedIndex, 35, "翻页后仍应能点击末行技能并提交原索引。");
-                _test.Eq(boardMousePresses, beforeHudClick, "技能、分页点击和滚轮不得穿透到全屏棋盘。");
+                _test.Eq(selectedIndex, 35, "单滚动到底部后仍应能点击末行技能并提交原索引 35。");
+
+                var weaponTab = categoryTabs?.GetNodeOrNull<Button>("SkillCategoryTab_Weapon");
+                var allTab = categoryTabs?.GetNodeOrNull<Button>("SkillCategoryTab_All");
+                _test.True(weaponTab != null && allTab != null, "多分类技能栏应提供全部与武器分类标签。");
+                if (weaponTab != null && allTab != null)
+                {
+                    await input.ClickAsync(weaponTab);
+                    await wait.FramesAsync(2);
+                    _test.Eq(panel.skill_grid.GetChildCount(), 4, "点击武器分类标签后应仅显示 4 项武器技能。");
+                    allTab = categoryTabs?.GetNodeOrNull<Button>("SkillCategoryTab_All");
+                    _test.True(allTab != null, "切换分类后应保留全部分类标签。");
+                    if (allTab != null)
+                    {
+                        await input.ClickAsync(allTab);
+                        await wait.FramesAsync(2);
+                        _test.Eq(panel.skill_grid.GetChildCount(), 36, "切回全部分类标签后应恢复全部 36 项技能。");
+                    }
+                }
+                _test.Eq(boardMousePresses, beforeHudClick, "技能、分类标签点击和滚轮不得穿透到全屏棋盘。");
 
                 var statuses = panel.GetNode<HFlowContainer>(
                     "HudRoot/BottomPanel/BottomBand/UnitCard/CardLayout/InfoColumn/StatusBadgeRow");
@@ -638,7 +662,8 @@ public partial class run_battle_map_panel_schema_regression : LifecycleTestScene
             "warrior_aura_slash", "warrior_combo_strike", "warrior_sweeping_slash" };
         var slots = Enumerable.Range(0, skillCount).Select(index => new BattleHudSkillSlotSnapshot(
             index, false, displayName: $"技能 {index + 1}", shortName: "技能",
-            iconKey: iconKeys[index % iconKeys.Length], accentColor: Colors.Goldenrod));
+            iconKey: iconKeys[index % iconKeys.Length], accentColor: Colors.Goldenrod,
+            skillCategory: index < 4 ? BattleHudSkillCategory.Weapon : BattleHudSkillCategory.Profession));
         var statuses = Enumerable.Range(0, statusCount).Select(index => new BattleHudStatusEffectSnapshot(
             $"status_{index}", $"状态{index}", 1, 30, index % 2 == 0, $"状态{index}的完整说明")).ToArray();
         return BuildSnapshot(roundBadge: new("TU 12", "READY 3"),

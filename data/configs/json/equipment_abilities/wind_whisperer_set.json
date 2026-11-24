@@ -1,0 +1,348 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "wind_whisperer_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.wind_whisperer",
+      "schema_version": 1,
+      "load_order": 100,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.wind_whisperer.head",
+          "trait_id": "equipment.wind_whisperer.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wind_whisperer_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.wind_whisperer.head.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wind_whisperer.body",
+          "trait_id": "equipment.wind_whisperer.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wind_whisperer_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wind_whisperer.hands",
+          "trait_id": "equipment.wind_whisperer.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wind_whisperer_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.wind_whisperer.blade",
+              "granted_kind": "skill",
+              "skill_id": "equipment_wind_whisperer_blade",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 2,
+              "usage_group_id": "wind_whisperer_blade",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wind_whisperer.feet",
+          "trait_id": "equipment.wind_whisperer.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wind_whisperer_set"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "binding.equipment.wind_whisperer.feet.movement",
+              "replacement_group_id": "wind_whisperer_mobility",
+              "movement_capacity_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wind_whisperer.cloak",
+          "trait_id": "equipment.wind_whisperer.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wind_whisperer_set"
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "binding.equipment.wind_whisperer.cloak.ranged_weapon_armor_class",
+              "replacement_group_id": "wind_whisperer_ranged_ac",
+              "kind": "ranged_weapon_armor_class",
+              "payload": {
+                "armor_class_bonus": 1
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wind_whisperer.necklace",
+          "trait_id": "equipment.wind_whisperer.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wind_whisperer_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.wind_whisperer.necklace.nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wind_whisperer.ring_1",
+          "trait_id": "equipment.wind_whisperer.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wind_whisperer_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.wind_whisperer.ring_1.arcana",
+              "kind": "ability_check_bonus",
+              "check_kind": "arcana",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wind_whisperer.ring_2",
+          "trait_id": "equipment.wind_whisperer.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wind_whisperer_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wind_whisperer.trinket",
+          "trait_id": "equipment.wind_whisperer.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wind_whisperer_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.wind_whisperer.gust",
+              "granted_kind": "skill",
+              "skill_id": "equipment_wind_whisperer_gust",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "wind_whisperer_gust",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wind_whisperer.badge",
+          "trait_id": "equipment.wind_whisperer.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wind_whisperer_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.wind_whisperer.badge.survival",
+              "kind": "ability_check_bonus",
+              "check_kind": "survival",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.wind_whisperer.2",
+          "trait_id": "gear_set.wind_whisperer.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "binding.gear_set.wind_whisperer.2.movement",
+              "replacement_group_id": "wind_whisperer_mobility",
+              "movement_capacity_bonus": 2
+            }
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.gear_set.wind_whisperer.2.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.wind_whisperer.4",
+          "trait_id": "gear_set.wind_whisperer.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "binding.gear_set.wind_whisperer.4.ranged_weapon_armor_class",
+              "replacement_group_id": "wind_whisperer_ranged_ac",
+              "kind": "ranged_weapon_armor_class",
+              "payload": {
+                "armor_class_bonus": 2
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.wind_whisperer.7",
+          "trait_id": "gear_set.wind_whisperer.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.wind_whisperer.gale",
+              "granted_kind": "skill",
+              "skill_id": "equipment_wind_whisperer_gale",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "wind_whisperer_gale",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.wind_whisperer.10",
+          "trait_id": "gear_set.wind_whisperer.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.wind_whisperer.tailwind",
+              "granted_kind": "skill",
+              "skill_id": "equipment_wind_whisperer_tailwind",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "wind_whisperer_tailwind",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "binding.gear_set.wind_whisperer.10.temporary_ally_defense",
+              "replacement_group_id": "wind_whisperer_safe_passage",
+              "kind": "temporary_ally_defense",
+              "payload": {
+                "activation_skill_id": "equipment_wind_whisperer_tailwind",
+                "status_id": "wind_whisperer_tailwind",
+                "radius": 2,
+                "duration_tu": 120,
+                "armor_class_bonus": 0,
+                "forced_move_immune": false,
+                "prone_immune": false,
+                "shove_only": false,
+                "include_source": true,
+                "movement_capacity_bonus": 1,
+                "opportunity_attack_immunity": true,
+                "source_bound": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

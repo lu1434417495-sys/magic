@@ -19,6 +19,7 @@ internal sealed class BattleReactionSequencePresentationPlayer : IBattleActionPr
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage => _current?.Stage ?? BattleActionPresentationStage.None;
     public bool ImpactApplied => _current?.ImpactApplied == true;
+    public double DurationSeconds => _current?.DurationSeconds ?? 0;
     internal IBattleActionPresentationPlayer Current => _current;
 
     internal BattleReactionSequencePresentationPlayer(IBattlePresentationStage stage, BattleActionPresentation fact,

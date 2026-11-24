@@ -93,12 +93,17 @@ internal static class EnemyBattleEquipmentProjectionService
             return result;
         foreach (StringName entrySlotId in equipment.GetEntrySlotIdsTyped())
         {
-            StringName itemId = equipment.GetEquippedItemId(entrySlotId);
+            EquipmentEntryState entry = equipment.GetEntry(entrySlotId);
+            StringName itemId = entry?.item_id ?? new StringName("");
             if (
                 itemId == ""
                 || !itemDefinitions.TryGetValue(itemId, out ItemDefinition itemDefinition)
-                || itemDefinition == null
-                || !itemDefinition.IsEquipment()
+                || !EquipmentRules.IsActiveEquipmentEntry(
+                    entrySlotId,
+                    equipment,
+                    entry,
+                    itemDefinition
+                )
             )
             {
                 continue;

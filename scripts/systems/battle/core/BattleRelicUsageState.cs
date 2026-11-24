@@ -1,8 +1,17 @@
 using System.Collections.Generic;
 
 /// <summary>Battle-local relic consumption, independent of AI decision memory.</summary>
-public sealed class BattleRelicUsageState
+public sealed class BattleRelicUsageState : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "relic_usage";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.RelicUsage = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset() { }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => Clone();
+
     public bool ReverseFateUsed { get; set; }
     public bool BlackStarWedgeUsed { get; set; }
 

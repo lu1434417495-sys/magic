@@ -49,17 +49,17 @@ public partial class run_eternal_apprentice_content_regression : LifecycleTestSc
         var derived = GearSetEvaluationService.Evaluate(equipment, snapshot.Items, snapshot.GearSets);
         _test.Eq(derived.AttributeModifiers.Where(x => x.AttributeId == "mp_max").Sum(x => x.Value), 20, "Six pieces add twenty MP, for one hundred total.");
         _test.Eq(derived.ActiveSets.Single(x => x.GearSetId == set.GearSetId).EquippedPieceCount, 10, "Ten actual unique pieces contribute.");
-        var hands = snapshot.EquipmentAbilityBindings["binding.equipment.eternal_apprentice.hands"].SpellModifiers.Single();
-        var necklace = snapshot.EquipmentAbilityBindings["binding.equipment.eternal_apprentice.necklace"].SpellModifiers.Single();
-        var three = snapshot.EquipmentAbilityBindings["binding.gear_set.eternal_apprentice.3"].SpellModifiers.Single();
+        var hands = snapshot.EquipmentAbilityBindings["binding.equipment.eternal_apprentice.hands"].GetProfiles<EquipmentSpellModifierDefinition>().Single();
+        var necklace = snapshot.EquipmentAbilityBindings["binding.equipment.eternal_apprentice.necklace"].GetProfiles<EquipmentSpellModifierDefinition>().Single();
+        var three = snapshot.EquipmentAbilityBindings["binding.gear_set.eternal_apprentice.3"].GetProfiles<EquipmentSpellModifierDefinition>().Single();
         _test.Eq(hands.AttackBonus + three.AttackBonus, 3, "Total spell attack bonus.");
         _test.Eq(necklace.DynamicSaveDcBonus + three.DynamicSaveDcBonus, 3, "Total spell DC bonus.");
-        _test.Eq(snapshot.EquipmentAbilityBindings["binding.gear_set.eternal_apprentice.6"].SpellModifiers.Single().MpCostReductionPercent, 20, "Six-piece MP discount.");
-        _test.Eq(snapshot.EquipmentAbilityBindings["binding.gear_set.eternal_apprentice.10"].SpellModifiers.Single().DamagePercentBonus, 20, "Full-set spell damage.");
+        _test.Eq(snapshot.EquipmentAbilityBindings["binding.gear_set.eternal_apprentice.6"].GetProfiles<EquipmentSpellModifierDefinition>().Single().MpCostReductionPercent, 20, "Six-piece MP discount.");
+        _test.Eq(snapshot.EquipmentAbilityBindings["binding.gear_set.eternal_apprentice.10"].GetProfiles<EquipmentSpellModifierDefinition>().Single().DamagePercentBonus, 20, "Full-set spell damage.");
         var confusion = snapshot.Skills["equipment_eternal_apprentice_inspiration"].CombatProfile.EffectDefinitions.Single();
         _test.True(confusion.ForcedWeaponConfusion && confusion.ForcedWeaponConfusionActivationDamageMaxTriggers == 0,
             "Necklace uses pure confusion without activation damage.");
-        _test.True(snapshot.EquipmentAbilityBindings["binding.equipment.eternal_apprentice.badge"].TemporaryHitPoints.Single().SourceBound,
+        _test.True(snapshot.EquipmentAbilityBindings["binding.equipment.eternal_apprentice.badge"].GetProfiles<EquipmentTemporaryHitPointDefinition>().Single().SourceBound,
             "The v2 badge explicitly opts its temporary HP into source-bound cleanup.");
     }
 
@@ -67,7 +67,7 @@ public partial class run_eternal_apprentice_content_regression : LifecycleTestSc
     {
         var bindings = snapshot.EquipmentAbilityBindings;
         var bonuses = new[] { "head", "hands", "cloak" }.SelectMany(id =>
-            bindings["binding.equipment.eternal_apprentice." + id].ExplorationModifiers.Select(modifier => new AbilityCheckEquipmentBonus
+            bindings["binding.equipment.eternal_apprentice." + id].GetProfiles<EquipmentExplorationModifierDefinition>().Select(modifier => new AbilityCheckEquipmentBonus
             {
                 ModifierId = modifier.ModifierId, BindingId = bindings["binding.equipment.eternal_apprentice." + id].BindingId,
                 CheckKind = AbilityCheckService.Parse(modifier.CheckKind), Bonus = modifier.Bonus,
@@ -76,7 +76,7 @@ public partial class run_eternal_apprentice_content_regression : LifecycleTestSc
         int Bonus(AbilityCheckKind kind) => AbilityCheckService.GetAppliedEquipmentBonuses(kind, bonuses, Array.Empty<StringName>()).Sum(x => x.Bonus);
         _test.Eq(Bonus(AbilityCheckKind.Arcana), 5, "Hat beats hands without stacking.");
         _test.Eq(Bonus(AbilityCheckKind.Nature), 3, "Cloak nature.");
-        bonuses.AddRange(bindings["binding.gear_set.eternal_apprentice.3"].ExplorationModifiers.Select(modifier => new AbilityCheckEquipmentBonus
+        bonuses.AddRange(bindings["binding.gear_set.eternal_apprentice.3"].GetProfiles<EquipmentExplorationModifierDefinition>().Select(modifier => new AbilityCheckEquipmentBonus
         {
             ModifierId = modifier.ModifierId, BindingId = "binding.gear_set.eternal_apprentice.3",
             CheckKind = AbilityCheckService.Parse(modifier.CheckKind), Bonus = modifier.Bonus,
@@ -91,7 +91,7 @@ public partial class run_eternal_apprentice_content_regression : LifecycleTestSc
     {
         var bindings = snapshot.EquipmentAbilityBindings;
         var binding = bindings["binding.equipment.eternal_apprentice.ring_1"];
-        var ring = binding.TemporarySkillProfiles.Single();
+        var ring = binding.GetProfiles<EquipmentTemporarySkillProfileDefinition>().Single();
         _test.Eq(ring.ObservationRadius, 6, "Ring radius.");
         _test.Eq(ring.ObservationCapacity, 4, "Ring keeps four observations.");
         _test.Eq(ring.Actions.Count(x => x.Kind == EquipmentTemporarySkillActionKind.Copy), 6, "Six observed spell sources.");
@@ -127,7 +127,7 @@ public partial class run_eternal_apprentice_content_regression : LifecycleTestSc
     private void TestModeCrossReferences(ContentSnapshot snapshot)
     {
         var binding = snapshot.EquipmentAbilityBindings["binding.equipment.eternal_apprentice.ring_1"];
-        var original = binding.TemporarySkillProfiles.Single();
+        var original = binding.GetProfiles<EquipmentTemporarySkillProfileDefinition>().Single();
         IReadOnlyList<string> Validate(string setId, string requiredTrait, StringName sourceTrait)
         {
             var profile = new EquipmentTemporarySkillProfileDefinition
@@ -137,7 +137,7 @@ public partial class run_eternal_apprentice_content_regression : LifecycleTestSc
                 Actions = original.Actions, ModeGearSetId = setId, ModeRequiredTraitId = requiredTrait,
                 ModeUsageId = original.ModeUsageId, ModeMaxPages = original.ModeMaxPages,
             };
-            var candidate = binding with { TraitId = sourceTrait, TemporarySkillProfiles = new[] { profile } };
+            var candidate = binding with { TraitId = sourceTrait, Profiles = binding.Profiles.With(profile) };
             return GearSetContentRegistry.ValidateTemporarySkillModeReferences(snapshot.GearSets, snapshot.Items,
                 new Dictionary<StringName, EquipmentAbilityBindingDefinition> { [candidate.BindingId] = candidate });
         }
@@ -159,8 +159,8 @@ public partial class run_eternal_apprentice_content_regression : LifecycleTestSc
 
     private void TestRecoveryValidation(ContentSnapshot snapshot)
     {
-        var book = snapshot.EquipmentAbilityBindings["binding.equipment.eternal_apprentice.trinket"].GrantedResourceRecoveries.Single();
-        var heal = snapshot.EquipmentAbilityBindings["binding.equipment.eternal_apprentice.ring_2"].GrantedResourceRecoveries.Single();
+        var book = snapshot.EquipmentAbilityBindings["binding.equipment.eternal_apprentice.trinket"].GetProfiles<EquipmentGrantedResourceRecoveryDefinition>().Single();
+        var heal = snapshot.EquipmentAbilityBindings["binding.equipment.eternal_apprentice.ring_2"].GetProfiles<EquipmentGrantedResourceRecoveryDefinition>().Single();
         _test.Eq(book.ResolveMpAmount(503, 1, true), 100, "Percentage recovery rounds down.");
         _test.Eq(book.ResolveMpAmount(503, 500, true), 3, "MP recovery is capped by missing MP.");
         _test.Eq(book.ResolveMpAmount(503, 1, false), 0, "Recovery cannot establish a locked MP resource.");

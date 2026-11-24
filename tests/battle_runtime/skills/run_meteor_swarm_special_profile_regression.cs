@@ -257,7 +257,7 @@ public partial class run_meteor_swarm_special_profile_regression : LifecycleTest
             );
             setup = BuildRuntimeFixture(new Vector2I(9, 9), new[] { survivingEnemy });
             var initializer = new BattleMetricsCollector();
-            initializer.Setup(setup.Runtime);
+            initializer.Setup(setup.Runtime._moduleBorrowers.SettlementBridge);
             initializer.InitializeBattleMetrics();
             initializer.Dispose();
             invalidCommand = setup.Track(BuildCommand(setup.Caster, new Vector2I(-1, -1)));

@@ -7,27 +7,27 @@ using GDictionary = Godot.Collections.Dictionary;
 public partial class run_battle_hud_typed_projection_regression : LifecycleTestSceneTree
 {
     private const string HudRootKeys =
-        "header_title|header_subtitle|objective_progress|round_badge|mode_text|queue_entries|focus_unit|skill_title|selected_skill_variant_name|skill_subtitle|skill_slots|tile_text|selected_skill_hit_preview_text|selected_skill_hit_preview_payload|selected_skill_hit_badge_text|selected_skill_hit_stage_rates|selected_skill_damage_preview_text|selected_skill_damage_min|selected_skill_damage_max|selected_skill_save_branch_preview_payload|selected_skill_save_branch_preview_text|selected_skill_fate_preview_text|selected_skill_fate_badges|selected_skill_preview_tooltip_text|ambush_status_previews|selected_skill_target_selection_mode|selected_skill_target_min_count|selected_skill_target_max_count|selected_skill_target_count|selected_skill_confirm_ready|selected_skill_auto_cast_ready|command_dock|hint_text|recent_battle_log_lines|equipment_panel|equipment_melee_status|gear_set_summaries|barriers|barrier_summary_text";
+        "header_title|header_subtitle|objective_progress|round_badge|mode_text|queue_entries|ally_overview_entries|focus_unit|skill_title|selected_skill_variant_name|skill_subtitle|skill_slots|tile_text|selected_skill_hit_preview_text|selected_skill_hit_preview_payload|selected_skill_hit_badge_text|selected_skill_hit_stage_rates|selected_skill_damage_preview_text|selected_skill_damage_min|selected_skill_damage_max|selected_skill_save_branch_preview_payload|selected_skill_save_branch_preview_text|selected_skill_fate_preview_text|selected_skill_fate_badges|selected_skill_preview_tooltip_text|ambush_status_previews|selected_skill_target_selection_mode|selected_skill_target_min_count|selected_skill_target_max_count|selected_skill_target_count|selected_skill_confirm_ready|selected_skill_auto_cast_ready|command_dock|hint_text|recent_battle_log_lines|equipment_panel|equipment_melee_status|gear_set_summaries|barriers|barrier_summary_text";
     private const string ObjectiveProgressKeys =
         "mode|title|progress_text|target_actor_id|target_unit_id|target_display_name|target_alive|require_all_hostiles_defeated|target_secured|target_reached_exit|required_unit_ids|alive_required_unit_ids|reached_exit_unit_ids|required_unit_count|alive_required_unit_count|reached_exit_unit_count|exit_zone_id|exit_edge|exit_depth|exit_coords|current_tu|start_tu|deadline_tu|remaining_tu|enemy_unit_count|alive_enemy_unit_count|operation_nodes|operation_node_count|completed_operation_node_count|incomplete_operation_node_count|control_zones|control_zone_count|player_control_score|hostile_control_score|control_score_target";
     private const string HoverRootKeys =
-        "hover_coord|hover_is_valid_target|has_selected_skill|hit_preview|hit_stage_rates|hit_badge_text|fate_badges|save_branch_preview|save_branch_preview_text|damage_min|damage_max|damage_text|healing_text|healing_min|healing_max|revives|revive_recovery_delay_tu|target_unit|terrain_text";
+        "hover_coord|hover_is_valid_target|has_selected_skill|hit_preview|hit_stage_rates|hit_badge_text|hit_breakdown_text|fate_badges|save_branch_preview|save_branch_preview_text|damage_min|damage_max|damage_text|healing_text|healing_min|healing_max|revives|revive_recovery_delay_tu|target_unit|terrain_text|tile_detail_text|movement_path_coords|movement_path_cost|active_unit_move_remaining|invalid_target_reason";
     private const string QueueEntryKeys =
-        "slot_index|name|glyph|portrait_key|primary_color|secondary_color|edge_color|hp_ratio|hp_text|ap_text|is_active|is_ready|is_enemy";
+        "slot_index|unit_id|coord|name|glyph|portrait_key|primary_color|secondary_color|edge_color|hp_ratio|hp_text|shield_current|shield_max|ap_current|ap_max|move_current|move_max|ap_text|move_text|is_active|is_ready|is_enemy|sprite_asset_id";
     private const string SkillSlotKeys =
-        "index|is_empty|skill_entry_id|skill_id|source_kind|source_label_key|skill_level|is_battle_only|suppressed_source_keys|display_name|short_name|description|icon_key|hotkey|footer_text|is_selected|is_disabled|accent_color|accent_dark|edge_color|cooldown|disabled_reason|tooltip";
+        "index|is_empty|skill_entry_id|skill_id|source_kind|source_label_key|skill_level|is_battle_only|suppressed_source_keys|display_name|short_name|description|icon_key|footer_text|is_selected|is_disabled|accent_color|accent_dark|edge_color|cooldown|disabled_reason|compact_cost_text|remaining_uses_text|disabled_category|skill_category|tooltip";
     private const string FocusUnitKeys =
-        "name|role_text|resource_info|glyph|portrait_key|primary_color|secondary_color|edge_color|hp_current|hp_max|mp_current|mp_max|stamina_current|stamina_max|aura_current|aura_max|ap_current|ap_max|move_current|move_max|reaction_budget|status_effects";
+        "name|role_text|resource_info|glyph|portrait_key|primary_color|secondary_color|edge_color|hp_current|hp_max|shield_current|shield_max|shield_remaining_tu|shield_summary_text|mp_current|mp_max|stamina_current|stamina_max|aura_current|aura_max|ap_current|ap_max|move_current|move_max|reaction_budget|has_pending_cast|pending_cast_name|pending_cast_remaining_tu|can_cancel_pending_cast|unit_id|coord|status_effects|sprite_asset_id";
     private const string EquipmentPanelKeys =
         "title|meta|active_unit_id|active_unit_name|ap_cost|can_change_equipment|disabled_reason|slots|backpack_entries|summary_text";
     private const string EquipmentSlotKeys =
-        "slot_id|slot_label|is_filled|is_entry_slot|entry_slot_id|item_id|item_display_name|instance_id|occupied_slot_ids|occupied_slot_labels|can_unequip|disabled_reason";
+        "slot_id|slot_label|is_filled|is_entry_slot|entry_slot_id|item_id|item_display_name|instance_id|occupied_slot_ids|occupied_slot_labels|can_unequip|disabled_reason|icon|item_summary";
     private const string BackpackEntryKeys =
-        "instance_id|item_id|display_name|description|icon|allowed_slot_ids|allowed_slot_labels|default_slot_id|occupied_slot_ids_by_default|can_equip|disabled_reason";
+        "instance_id|item_id|display_name|description|icon|allowed_slot_ids|allowed_slot_labels|default_slot_id|occupied_slot_ids_by_default|can_equip|disabled_reason|slot_legalities|item_summary";
     private const string BarrierKeys =
         "barrier_instance_id|profile_id|display_name|source_unit_id|source_skill_id|anchor_coord|radius_cells|area_pattern|remaining_tu|current_layer_id|current_layer_name|active_layer_count|broken_layer_count|total_layer_count|broken_layer_names|summary_text";
     private const string HoverTargetKeys =
-        "unit_id|name|glyph|portrait_key|primary_color|edge_color|hp_current|hp_max|temporary_hp_current|temporary_hp_remaining_tu|mp_current|mp_max|mp_visible|stamina_current|stamina_max|aura_current|aura_max|aura_visible|ap_current|ap_max|is_enemy|is_self|status_effects|resources|attributes_text";
+        "unit_id|name|glyph|portrait_key|primary_color|edge_color|hp_current|hp_max|temporary_hp_current|temporary_hp_remaining_tu|shield_current|shield_max|shield_remaining_tu|armor_class|combat_stats_text|resistances_text|threat_range_coords|mp_current|mp_max|mp_visible|stamina_current|stamina_max|aura_current|aura_max|aura_visible|ap_current|ap_max|is_enemy|is_self|status_effects|resources|attributes_text|sprite_asset_id";
 
     private readonly TestHarness _test = new();
 
@@ -132,7 +132,6 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
                 "测试",
                 "技能说明",
                 "warrior_whirlwind_slash",
-                "1",
                 "AP 2",
                 true,
                 false,
@@ -783,7 +782,6 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
             displayName: "空图技能",
             shortName: "空图",
             iconKey: "",
-            hotkey: "1",
             footerText: "READY",
             accentColor: Colors.Orange,
             accentDark: Colors.DarkOrange,
@@ -813,7 +811,6 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
             displayName: "禁用技能",
             shortName: "禁",
             iconKey: "warrior_whirlwind_slash",
-            hotkey: "1",
             footerText: "不可用",
             isDisabled: true,
             accentColor: Colors.Orange,
@@ -835,7 +832,7 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
         );
         await ToSignal(this, SceneTree.SignalName.ProcessFrame);
 
-        _test.False(panel.barrier_status_label?.Visible == true, "紧凑 HUD 的屏障详情不常驻占用地图空间。");
+        _test.True(panel.barrier_status_label?.Visible == true, "存在激活屏障时应以可见状态条展示屏障摘要。");
         _test.True(panel.skill_panel.TooltipText.Contains("当前 橙色层", StringComparison.Ordinal),
             "屏障完整状态应能从技能栏悬停说明读取。");
         _test.True(panel.barrier_status_label?.Text.Contains("当前 橙色层", StringComparison.Ordinal) == true, "panel should render the current barrier layer.");
@@ -938,31 +935,49 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
     {
         var slots = new List<BattleHudSkillSlotSnapshot>();
         for (int index = 0; index < 25; index++)
+        {
+            BattleHudSkillCategory category = index < 2
+                ? BattleHudSkillCategory.Weapon
+                : index < 20
+                    ? BattleHudSkillCategory.Profession
+                    : BattleHudSkillCategory.Equipment;
             slots.Add(new BattleHudSkillSlotSnapshot(
                 index: index,
                 isEmpty: false,
                 skillEntryId: $"known:page_skill_{index}",
                 skillId: $"page_skill_{index}",
                 displayName: $"技能{index + 1}",
-                shortName: $"技{index + 1}"
+                shortName: $"技{index + 1}",
+                skillCategory: category
             ));
+        }
         BattleHudSnapshot snapshot = BuildHudSnapshot(
             Array.Empty<BattleHudQueueEntrySnapshot>(), slots, Array.Empty<string>(),
             Array.Empty<BattleHudEquipmentSlotSnapshot>(),
             Array.Empty<BattleHudBackpackEntrySnapshot>(), BattlePresentationPayload.Empty);
         panel._apply_snapshot(snapshot);
         Node layout = panel.skill_grid.GetParent().GetParent();
-        var pager = layout.GetNode<HBoxContainer>("SkillPageControls");
-        var previous = pager.GetNode<Button>("PreviousSkillPage");
-        var next = pager.GetNode<Button>("NextSkillPage");
-        _test.Eq(panel.skill_grid.GetChildCount(), 20, "第一页应显示20项技能。");
-        _test.True(pager.Visible && previous.Disabled && !next.Disabled,
-            "超过20项时应可向后翻页，第一页不能向前翻页。");
-        next.EmitSignal(BaseButton.SignalName.Pressed);
-        _test.Eq(panel.skill_grid.GetChildCount(), 5, "第二页应包含剩余5项技能。");
+        _test.True(layout.GetNodeOrNull<HBoxContainer>("SkillPageControls") == null,
+            "旧的 20 项分页控件 SkillPageControls 应已移除。");
+        var tabs = layout.GetNode<HBoxContainer>("SkillCategoryTabs");
+        var allTab = tabs.GetNode<Button>("SkillCategoryTab_All");
+        var weaponTab = tabs.GetNode<Button>("SkillCategoryTab_Weapon");
+        var professionTab = tabs.GetNode<Button>("SkillCategoryTab_Profession");
+        var equipmentTab = tabs.GetNode<Button>("SkillCategoryTab_Equipment");
+        _test.True(tabs.Visible, "多分类技能时应显示统一分类页签栏。");
+        _test.Eq(allTab.Text, "全部 (25)", "全部页签应显示技能总数。");
+        _test.Eq(weaponTab.Text, "武器 (2)", "武器页签应显示武器技能计数。");
+        _test.Eq(professionTab.Text, "职业 (18)", "职业页签应显示职业技能计数。");
+        _test.Eq(equipmentTab.Text, "装备 (5)", "装备页签应显示装备技能计数。");
+        _test.True(tabs.GetNodeOrNull<Button>("SkillCategoryTab_Temporary") == null,
+            "没有临时技能时不应显示空临时页签。");
+        _test.Eq(panel.skill_grid.GetChildCount(), 25,
+            "「全部」分类应在同一滚动网格内展示全部25项技能，不再按20项分页。");
+
+        equipmentTab.EmitSignal(BaseButton.SignalName.Pressed);
+        _test.Eq(panel.skill_grid.GetChildCount(), 5, "切换「装备」分类应仅显示5项装备技能。");
         _test.True(FindLabelByText(panel.skill_grid, "技25") != null,
-            "第25项技能必须实际出现在可点击的技能栏。");
-        _test.True(!previous.Disabled && next.Disabled, "最后一页不能继续向后翻页。");
+            "第25项技能必须实际出现在筛选后的可点击技能栏。");
         int selectedIndex = -1;
         void OnSelected(int index) => selectedIndex = index;
         panel.battle_skill_slot_selected += OnSelected;
@@ -971,21 +986,21 @@ public partial class run_battle_hud_typed_projection_regression : LifecycleTestS
             Node lastSlot = panel.skill_grid.GetChild(4);
             lastSlot.GetChild<Button>(lastSlot.GetChildCount() - 1)
                 .EmitSignal(BaseButton.SignalName.Pressed);
-            _test.Eq(selectedIndex, 24, "第二页点击应发出全局槽位24，而非第一页槽位4。");
+            _test.Eq(selectedIndex, 24, "分类筛选后点击末位技能应发出全局槽位24，而非筛选内槽位4。");
         }
         finally
         {
             panel.battle_skill_slot_selected -= OnSelected;
         }
         panel._apply_snapshot(snapshot);
-        _test.Eq(panel.skill_grid.GetChildCount(), 5, "同一单位刷新快照不得丢失当前页。");
-        previous.EmitSignal(BaseButton.SignalName.Pressed);
-        _test.Eq(panel.skill_grid.GetChildCount(), 20, "应可返回第一页。");
+        _test.Eq(panel.skill_grid.GetChildCount(), 5, "同一单位刷新快照不得丢失当前分类页签。");
+        tabs.GetNode<Button>("SkillCategoryTab_All").EmitSignal(BaseButton.SignalName.Pressed);
+        _test.Eq(panel.skill_grid.GetChildCount(), 25, "应可切回「全部」展示全部25项技能。");
         panel._apply_snapshot(BuildHudSnapshot(
-            Array.Empty<BattleHudQueueEntrySnapshot>(), slots.GetRange(0, 1),
+            Array.Empty<BattleHudQueueEntrySnapshot>(), slots.GetRange(0, 2),
             Array.Empty<string>(), Array.Empty<BattleHudEquipmentSlotSnapshot>(),
             Array.Empty<BattleHudBackpackEntrySnapshot>(), BattlePresentationPayload.Empty));
-        _test.False(pager.Visible, "只有一页时不显示翻页控制。");
+        _test.False(tabs.Visible, "仅包含单一分类时应自动隐藏分类页签栏。");
     }
 
     private static BattleHudSnapshot BuildHudSnapshot(

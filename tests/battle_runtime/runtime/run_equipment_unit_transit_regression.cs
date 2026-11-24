@@ -106,8 +106,8 @@ public partial class run_equipment_unit_transit_regression : LifecycleTestSceneT
             runtime.setup(skill_definitions: new System.Collections.Generic.Dictionary<StringName, SkillDefinition> { [skill.SkillId] = skill },
                 basic_attack_skill_id: skill.SkillId,
                 equipment_ability_bindings: new System.Collections.Generic.Dictionary<StringName, EquipmentAbilityBindingDefinition>
-                { ["boots"] = new EquipmentAbilityBindingDefinition { BindingId = "boots", StealthProfiles = new[] {
-                    new EquipmentStealthProfileDefinition { ProfileId = "boots", OpportunityAttackImmunity = true } } } });
+                { ["boots"] = new EquipmentAbilityBindingDefinition { BindingId = "boots", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] {
+                    new EquipmentStealthProfileDefinition { ProfileId = "boots", OpportunityAttackImmunity = true } })} });
             state = BattleTestFixture.BuildFlatState("opportunity_move", new(5, 4));
             var mover = Unit("mover", new(1, 1));
             var guard = Unit("guard", new(0, 1));

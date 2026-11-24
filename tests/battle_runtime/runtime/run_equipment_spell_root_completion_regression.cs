@@ -35,7 +35,7 @@ public partial class run_equipment_spell_root_completion_regression : LifecycleT
             RefundCooldownTu = 60, RefundMaxUsesPerBattle = 3,
         };
         runtime._equipmentAbilityBindingIndex["binding"] = new EquipmentAbilityBindingDefinition
-        { BindingId = "binding", SpellModifiers = new[] { insight, refund } };
+        { BindingId = "binding", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { insight, refund })};
         wearer.ReplaceEquipmentAbilityProjectionTyped(new[] { new BattleEquipmentAbilitySourceState
         {
             EffectiveInstanceKey = "source", SourceEquipmentInstanceId = "instance",

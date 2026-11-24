@@ -28,6 +28,9 @@ public partial class PartyManagementWindow : ModalWindowShell
     public delegate void promotion_requestedEventHandler(StringName member_id);
 
     [Signal]
+    public delegate void unequip_requestedEventHandler(StringName member_id, StringName slot_id);
+
+    [Signal]
     public delegate void closedEventHandler();
 
     private const float PanelViewportRatio = 0.82f;
@@ -77,9 +80,6 @@ public partial class PartyManagementWindow : ModalWindowShell
         new Dictionary<StringName, ProfessionDefinition>();
     private IReadOnlyDictionary<StringName, TraitDefinition> _trait_defs =
         new Dictionary<StringName, TraitDefinition>();
-    private IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> _equipment_ability_bindings =
-        new Dictionary<StringName, EquipmentAbilityBindingDefinition>();
-    private Func<int> _world_step_provider;
     public StringName _leader_member_id = "";
     public StringName _main_character_member_id = "";
     public StringName _selected_member_id = "";
@@ -116,6 +116,8 @@ public partial class PartyManagementWindow : ModalWindowShell
         overview_label = GetNode<RichTextLabel>("%OverviewLabel");
         attributes_label = GetNode<RichTextLabel>("%AttributesLabel");
         equipment_label = GetNode<RichTextLabel>("%EquipmentLabel");
+        equipment_label.MetaUnderlined = false;
+        equipment_label.MetaClicked += _on_equipment_meta_clicked;
         skills_label = GetNode<RichTextLabel>("%SkillsLabel");
         professions_label = GetNode<RichTextLabel>("%ProfessionsLabel");
         race_label = GetNode<RichTextLabel>("%RaceLabel");
@@ -140,11 +142,21 @@ public partial class PartyManagementWindow : ModalWindowShell
         base._Ready();
     }
 
+    public override void _ExitTree()
+    {
+        if (equipment_label != null)
+            equipment_label.MetaClicked -= _on_equipment_meta_clicked;
+        base._ExitTree();
+    }
+
     protected override void _on_modal_close_requested() => _close_window();
 
-    internal void ShowParty(PartyManagementViewData partyView)
+    internal void ShowParty(PartyManagementViewData partyView, StringName selectedMemberId = default)
     {
-        SetPartyView(partyView);
+        CapturePartyView(partyView);
+        if (_resolve_member_state(selectedMemberId) != null
+            && (_activeMemberIds.Contains(selectedMemberId) || _reserveMemberIds.Contains(selectedMemberId)))
+            _selected_member_id = selectedMemberId;
         Visible = true;
         _update_responsive_layout();
         title_label.Text = "人物管理";
@@ -199,23 +211,6 @@ public partial class PartyManagementWindow : ModalWindowShell
             RefreshView();
     }
 
-    public void SetEquipmentAbilityBindings(
-        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings
-    )
-    {
-        _equipment_ability_bindings =
-            bindings ?? new Dictionary<StringName, EquipmentAbilityBindingDefinition>();
-        if (Visible)
-            RefreshView();
-    }
-
-    public void SetWorldStepProvider(Func<int> worldStepProvider)
-    {
-        _world_step_provider = worldStepProvider;
-        if (Visible)
-            RefreshView();
-    }
-
     internal void SetPartyView(PartyManagementViewData partyView)
     {
         CapturePartyView(partyView);
@@ -238,6 +233,9 @@ public partial class PartyManagementWindow : ModalWindowShell
         PartyMemberState memberState = _resolve_member_state(member_id);
         if (memberState == null)
             return false;
+        if (_selected_member_id == member_id
+            && (_activeMemberIds.Contains(member_id) || _reserveMemberIds.Contains(member_id)))
+            return true;
 
         if (_activeMemberIds.Contains(member_id))
             _select_active_member_id(member_id);
@@ -266,6 +264,8 @@ public partial class PartyManagementWindow : ModalWindowShell
             _details_tabs.CurrentTab = 0;
         active_list?.Clear();
         reserve_list?.Clear();
+        _activeListMemberIds.Clear();
+        _reserveListMemberIds.Clear();
         _clear_detail_labels();
         if (status_label != null)
             status_label.Text = "";
@@ -376,7 +376,6 @@ public partial class PartyManagementWindow : ModalWindowShell
         _memberStates.Clear();
         _activeMemberIds.Clear();
         _reserveMemberIds.Clear();
-        _selected_member_id = "";
         _leader_member_id = view?.LeaderMemberId ?? new StringName("");
         _main_character_member_id = view?.MainCharacterMemberId ?? new StringName("");
         if (view == null)
@@ -389,34 +388,52 @@ public partial class PartyManagementWindow : ModalWindowShell
 
     private void _rebuild_lists()
     {
-        active_list.Clear();
-        reserve_list.Clear();
-        _activeListMemberIds.Clear();
-        _reserveListMemberIds.Clear();
-
-        foreach (StringName memberId in _activeMemberIds)
-        {
-            PartyMemberState memberState = _resolve_member_state(memberId);
-            if (memberState == null)
-                continue;
-            string label =
-                $"{(memberId == _leader_member_id ? "队长 · " : "")}{_build_member_list_label(memberState)}";
-            active_list.AddItem(label);
-            _activeListMemberIds.Add(memberId);
-        }
-
-        foreach (StringName memberId in _reserveMemberIds)
-        {
-            PartyMemberState memberState = _resolve_member_state(memberId);
-            if (memberState == null)
-                continue;
-            reserve_list.AddItem(_build_member_list_label(memberState));
-            _reserveListMemberIds.Add(memberId);
-        }
+        _refresh_member_list(active_list, _activeMemberIds, _activeListMemberIds, true);
+        _refresh_member_list(reserve_list, _reserveMemberIds, _reserveListMemberIds, false);
         bool hasReserve = _reserveListMemberIds.Count > 0;
         reserve_list.Visible = hasReserve;
         _reserve_empty_label.Visible = !hasReserve;
         reserve_list.GetParent<Control>().SizeFlagsVertical = hasReserve ? SizeFlags.ExpandFill : SizeFlags.Fill;
+    }
+
+    private void _refresh_member_list(ItemList list, List<StringName> memberIds,
+        List<StringName> displayedIds, bool showLeader)
+    {
+        int visibleCount = 0;
+        bool topologyChanged = false;
+        foreach (StringName memberId in memberIds)
+        {
+            if (_resolve_member_state(memberId) == null)
+                continue;
+            if (visibleCount >= displayedIds.Count || displayedIds[visibleCount] != memberId)
+                topologyChanged = true;
+            visibleCount++;
+        }
+        topologyChanged |= visibleCount != displayedIds.Count || list.ItemCount != visibleCount;
+        double scrollValue = list.GetVScrollBar().Value;
+        if (topologyChanged)
+        {
+            list.Clear();
+            displayedIds.Clear();
+        }
+        int index = 0;
+        foreach (StringName memberId in memberIds)
+        {
+            PartyMemberState member = _resolve_member_state(memberId);
+            if (member == null)
+                continue;
+            string label = $"{(showLeader && memberId == _leader_member_id ? "队长 · " : "")}{_build_member_list_label(member)}";
+            if (topologyChanged)
+            {
+                list.AddItem(label);
+                displayedIds.Add(memberId);
+            }
+            else if (list.GetItemText(index) != label)
+                list.SetItemText(index, label);
+            index++;
+        }
+        if (topologyChanged)
+            list.GetVScrollBar().Value = scrollValue;
     }
 
     private static string _build_member_list_label(PartyMemberState memberState)
@@ -426,12 +443,16 @@ public partial class PartyManagementWindow : ModalWindowShell
 
     private void _restore_selection()
     {
-        if (_selected_member_id == (StringName)"")
+        if (!_activeListMemberIds.Contains(_selected_member_id)
+            && !_reserveListMemberIds.Contains(_selected_member_id))
         {
-            if (_activeMemberIds.Count > 0)
-                _select_active_member_id(_activeMemberIds[0]);
-            else if (_reserveMemberIds.Count > 0)
-                _select_reserve_member_id(_reserveMemberIds[0]);
+            _selected_member_id = "";
+            active_list.DeselectAll();
+            reserve_list.DeselectAll();
+            if (_activeListMemberIds.Count > 0)
+                _select_active_member_id(_activeListMemberIds[0]);
+            else if (_reserveListMemberIds.Count > 0)
+                _select_reserve_member_id(_reserveListMemberIds[0]);
             return;
         }
 
@@ -670,7 +691,7 @@ public partial class PartyManagementWindow : ModalWindowShell
         }
 
         EquipmentState equipmentState = memberState.equipment_state;
-        bool hasGearSetSummary = _append_gear_set_summary(lines, memberState, equipmentState);
+        bool hasGearSetSummary = _append_gear_set_summary(lines, memberState);
         if (hasGearSetSummary)
         {
             lines.Add("");
@@ -715,46 +736,177 @@ public partial class PartyManagementWindow : ModalWindowShell
 
     private bool _append_gear_set_summary(
         List<string> lines,
-        PartyMemberState memberState,
-        EquipmentState equipmentState
+        PartyMemberState memberState
     )
     {
-        if (lines == null || memberState == null || GetMemberView(memberState.member_id)?.GearSets == null)
+        if (lines == null || memberState == null)
+            return false;
+        PartyManagementMemberView memberView = GetMemberView(memberState.member_id);
+        GearSetEvaluationSnapshot snapshot = memberView?.GearSets;
+        if (snapshot == null || snapshot.ActiveSets.Count == 0)
             return false;
 
-        GearSetEvaluationSnapshot snapshot = GetMemberView(memberState.member_id).GearSets;
-        IReadOnlyList<GearSetGrantedActionSummary> grantedActions =
-            GearSetGrantedActionProjection.Build(
-                snapshot,
-                equipmentState,
-                _equipment_ability_bindings,
-                _trait_defs,
-                _itemDefinitions,
-                _skill_definitions,
-                _world_step_provider?.Invoke() ?? -1
-            );
-        IReadOnlyList<GameRuntimeCharacterInfoEntry> entries =
-            GameRuntimeCharacterInfoBuilder.BuildGearSetEntries(snapshot, grantedActions);
-        if (entries.Count == 0)
+        var visibleSets = new List<GearSetActivationSummary>();
+        foreach (GearSetActivationSummary set in snapshot.ActiveSets)
+        {
+            if (set != null && set.EquippedPieceCount > 0)
+                visibleSets.Add(set);
+        }
+        if (visibleSets.Count == 0)
             return false;
+
+        visibleSets.Sort(CompareGearSetSummariesForDisplay);
+        IReadOnlyList<GearSetGrantedActionSummary> grantedActions =
+            memberView.GearSetGrantedActions ?? Array.Empty<GearSetGrantedActionSummary>();
 
         lines.Add("[b][color=#e8c36a]套装进度[/color][/b]");
         lines.Add("[color=#4d5468]━━━━━━━━━━━━━━━━━━━━━━━━[/color]");
-        foreach (GameRuntimeCharacterInfoEntry entry in entries)
+        foreach (GearSetActivationSummary set in visibleSets)
         {
-            if (entry == null || entry.Kind != GameRuntimeCharacterInfoEntryKind.Pair)
-                continue;
+            string setName = string.IsNullOrEmpty(set.DisplayName)
+                ? set.GearSetId.ToString()
+                : set.DisplayName;
+            var activeThresholds = new List<GearSetThresholdStatus>();
+            var inactiveThresholds = new List<GearSetThresholdStatus>();
+            foreach (GearSetThresholdStatus threshold in set.Thresholds)
+            {
+                if (threshold == null)
+                    continue;
+                if (threshold.IsActive)
+                    activeThresholds.Add(threshold);
+                else
+                    inactiveThresholds.Add(threshold);
+            }
+
+            string statusPill = activeThresholds.Count > 0
+                ? $"[color=#7fd18b]已激活 {activeThresholds.Count} 档[/color]"
+                : "[color=#6b7385]未激活[/color]";
             lines.Add(
-                $"[b][color=#f0d78c]{_escape_bbcode(entry.Label)}[/color][/b]  {_escape_bbcode(entry.Value)}"
+                $"[b][color=#f0d78c]{_escape_bbcode(setName)}[/color][/b]  [color=#e8e0cf]{set.EquippedPieceCount}/{set.TotalPieceCount}件[/color]  {statusPill}"
             );
-            if (!string.IsNullOrEmpty(entry.Tooltip))
-                lines.Add($"[color=#9fb0c4]{_escape_bbcode(entry.Tooltip)}[/color]");
+
+            foreach (GearSetThresholdStatus threshold in activeThresholds)
+            {
+                string thresholdName = string.IsNullOrEmpty(threshold.DisplayName)
+                    ? threshold.ThresholdId.ToString()
+                    : threshold.DisplayName;
+                string mandatorySuffix = threshold.MandatoryMemberDisplayNames.Count > 0
+                    ? $"（必需：{_escape_bbcode(string.Join("、", threshold.MandatoryMemberDisplayNames))}）"
+                    : "";
+                lines.Add(
+                    $"[color=#7fd18b][已激活][/color] [b][color=#e8e0cf]{threshold.RequiredPieceCount}件 · {_escape_bbcode(thresholdName)}[/color][/b]{mandatorySuffix}"
+                );
+                if (!string.IsNullOrEmpty(threshold.Description))
+                    lines.Add($"[color=#c9c3b3]{_escape_bbcode(threshold.Description)}[/color]");
+            }
+
+            foreach (GearSetGrantedActionSummary action in grantedActions)
+            {
+                if (action == null || action.GearSetId != set.GearSetId)
+                    continue;
+                string actionText = $"技能「{action.DisplayName}」";
+                if (action.RemainingUses >= 0)
+                {
+                    actionText +=
+                        $"：{_format_usage_period_label(action.UsagePeriodKind)}剩余 {action.RemainingUses}/{action.MaxUsesPerPeriod} 次";
+                }
+                if (!action.IsAvailable)
+                {
+                    actionText +=
+                        $"（{GearSetGrantedActionProjection.FormatDisabledReasonLabel(action.DisabledReason)}）";
+                }
+                string actionColor = action.IsAvailable ? "#7fd18b" : "#d97c74";
+                lines.Add($"[color={actionColor}]{_escape_bbcode(actionText)}[/color]");
+            }
+
+            if (inactiveThresholds.Count > 0)
+            {
+                GearSetThresholdStatus nextThreshold = inactiveThresholds[0];
+                string nextName = string.IsNullOrEmpty(nextThreshold.DisplayName)
+                    ? nextThreshold.ThresholdId.ToString()
+                    : nextThreshold.DisplayName;
+                int missingPieces = Math.Max(
+                    nextThreshold.RequiredPieceCount - set.EquippedPieceCount,
+                    0
+                );
+                string gapNote = _format_inactive_threshold_gap(
+                    missingPieces,
+                    nextThreshold.MissingMandatoryMemberDisplayNames
+                );
+                lines.Add(
+                    $"[color=#6b7385][未激活] {nextThreshold.RequiredPieceCount}件 · {_escape_bbcode(nextName)}{gapNote}[/color]"
+                );
+                int remainingTiers = inactiveThresholds.Count - 1;
+                if (remainingTiers > 0)
+                    lines.Add($"[color=#6b7385]… 另有 {remainingTiers} 档高阶效果[/color]");
+            }
+
             lines.Add("");
         }
         if (lines.Count > 0 && lines[^1] == "")
             lines.RemoveAt(lines.Count - 1);
         return true;
     }
+
+    private static int CompareGearSetSummariesForDisplay(
+        GearSetActivationSummary left,
+        GearSetActivationSummary right
+    )
+    {
+        bool leftHasActive = HasActiveThreshold(left);
+        bool rightHasActive = HasActiveThreshold(right);
+        int activeCompare = rightHasActive.CompareTo(leftHasActive);
+        if (activeCompare != 0)
+            return activeCompare;
+        int pieceCompare = right.EquippedPieceCount.CompareTo(left.EquippedPieceCount);
+        if (pieceCompare != 0)
+            return pieceCompare;
+        return string.CompareOrdinal(
+            left.GearSetId.ToString(),
+            right.GearSetId.ToString()
+        );
+    }
+
+    private static bool HasActiveThreshold(GearSetActivationSummary set)
+    {
+        if (set?.Thresholds == null)
+            return false;
+        foreach (GearSetThresholdStatus threshold in set.Thresholds)
+        {
+            if (threshold != null && threshold.IsActive)
+                return true;
+        }
+        return false;
+    }
+
+    private static string _format_inactive_threshold_gap(
+        int missingPieces,
+        IReadOnlyList<string> missingMandatoryDisplayNames
+    )
+    {
+        bool hasMissingMandatory =
+            missingMandatoryDisplayNames != null && missingMandatoryDisplayNames.Count > 0;
+        if (missingPieces > 0 && hasMissingMandatory)
+        {
+            return $"（还差 {missingPieces} 件，缺少必需件：{_escape_bbcode(string.Join("、", missingMandatoryDisplayNames))}）";
+        }
+        if (missingPieces > 0)
+            return $"（还差 {missingPieces} 件）";
+        if (hasMissingMandatory)
+        {
+            return $"（缺少必需件：{_escape_bbcode(string.Join("、", missingMandatoryDisplayNames))}）";
+        }
+        return "";
+    }
+
+    private static string _format_usage_period_label(EquipmentAbilityUsagePeriodKind kind) =>
+        kind switch
+        {
+            EquipmentAbilityUsagePeriodKind.PerWorldDay => "今日",
+            EquipmentAbilityUsagePeriodKind.PerWorldMonth => "本月",
+            EquipmentAbilityUsagePeriodKind.PerBattle => "本场战斗",
+            _ => "当前周期",
+        };
 
     private void _append_equipment_card(List<string> lines, StringName slotId, EquipmentEntryState entry)
     {
@@ -768,7 +920,9 @@ public partial class PartyManagementWindow : ModalWindowShell
                 header += $"（{_escape_bbcode(typeLabel)}）";
         }
         lines.Add(header);
-        lines.Add($"[color=#9fb0c4]槽位：{_escape_bbcode(EquipmentRules.GetSlotLabel(slotId))}[/color]");
+        lines.Add(
+            $"[color=#9fb0c4]槽位：{_escape_bbcode(EquipmentRules.GetSlotLabel(slotId))}[/color]  [url=unequip:{_escape_bbcode(slotId.ToString())}][color=#f0d78c][卸下][/color][/url]"
+        );
         _append_equipment_instance_lines(lines, entry.GetEquipmentInstance());
         string damageLabel = _build_weapon_damage_label(itemDef);
         if (!string.IsNullOrEmpty(damageLabel))
@@ -952,6 +1106,12 @@ public partial class PartyManagementWindow : ModalWindowShell
         }
 
         int professionCount = 0;
+        var progressionService = new ProgressionService();
+        progressionService.SetupDefinitions(progression, _skill_definitions, _profession_defs);
+        IReadOnlyList<ActiveProfessionFeature> activeFeatures = ProfessionRankFeatureRules.Resolve(
+            progression,
+            _profession_defs
+        );
         foreach (StringName professionId in progression.GetSortedProfessionIdsTyped())
         {
             UnitProfessionProgress professionProgress = progression.GetProfessionProgress(
@@ -977,6 +1137,25 @@ public partial class PartyManagementWindow : ModalWindowShell
             );
             if (modifierLines.Count > 0)
                 lines.Add($"  属性修正：{string.Join("，", modifierLines)}");
+            foreach (ActiveProfessionFeature feature in activeFeatures)
+                if (feature.SourceProfessionId == professionId)
+                    lines.Add($"  职业特性 · {feature.DisplayName}：{ProfessionRankFeatureDisplayText.DescribeEffect(feature.Effect)}");
+            PromotionRequirementProgress requirements = progressionService.GetPromotionRequirementProgress(professionId);
+            if (requirements != null)
+            {
+                lines.Add($"  下次晋升：{requirements.TargetRank} 阶；培养一项未消费成长技能至其基础门槛。");
+                foreach (PromotionTagRequirementProgress rule in requirements.TagRequirements)
+                {
+                    string label = rule.Requirement.RequirePreviousProfessionPromotion ? "旧核心深修"
+                        : rule.Requirement.SkillStateKind == TagRequirementSkillState.CoreMax ? "当前满级核心"
+                        : rule.Requirement.SelectionRoleKind == TagRequirementSelectionRole.Qualifier ? "已学资格技能"
+                        : "合格职业核心";
+                    lines.Add($"    {label}：{rule.CurrentCount}/{rule.Requirement.Count}，差 {rule.Deficit}。"
+                        + (rule.Requirement.LearnSourceFilterKind == TagRequirementLearnSourceFilter.Book ? " 仅计技能书来源。" : ""));
+                    if (rule.Requirement.RequirePreviousProfessionPromotion)
+                        lines.Add($"      补练此前用于本职业晋升的现有核心：当前等级、上限均至少 {rule.Requirement.MinSkillLevel} 且满级；本次新成长不计入。");
+                }
+            }
             if (professionProgress.core_skill_ids.Count > 0)
                 lines.Add(
                     $"  核心技能：{_format_skill_id_list(professionProgress.core_skill_ids)}"
@@ -1182,13 +1361,15 @@ public partial class PartyManagementWindow : ModalWindowShell
 
     private static string _get_skill_type_label(StringName skillType)
     {
+        if (skillType == null || skillType == (StringName)"")
+            return "";
         if (skillType == (StringName)"active")
             return "主动";
         if (skillType == (StringName)"passive")
             return "被动";
         if (skillType == (StringName)"combat")
             return "战斗";
-        return skillType != (StringName)"" ? skillType.ToString() : "";
+        return "其他";
     }
 
     private List<string> _build_achievement_summary_lines(UnitProgress progression)
@@ -1344,9 +1525,7 @@ public partial class PartyManagementWindow : ModalWindowShell
         StringName memberId = _activeListMemberIds[index];
         if (memberId == (StringName)"")
             return;
-        _select_active_member_id(memberId);
-        _refresh_controls();
-        _refresh_details();
+        SelectMember(memberId);
     }
 
     public void _on_reserve_item_selected(int index)
@@ -1356,9 +1535,7 @@ public partial class PartyManagementWindow : ModalWindowShell
         StringName memberId = _reserveListMemberIds[index];
         if (memberId == (StringName)"")
             return;
-        _select_reserve_member_id(memberId);
-        _refresh_controls();
-        _refresh_details();
+        SelectMember(memberId);
     }
 
     public void _on_set_leader_button_pressed()
@@ -1467,6 +1644,25 @@ public partial class PartyManagementWindow : ModalWindowShell
         if (_selected_member_id == (StringName)"")
             return;
         EmitSignal(SignalName.contingency_setup_requested, _selected_member_id);
+    }
+
+    private void _on_equipment_meta_clicked(Variant meta)
+    {
+        if (_selected_member_id == (StringName)"")
+            return;
+        string metaText = meta.VariantType switch
+        {
+            Variant.Type.String => meta.AsString(),
+            Variant.Type.StringName => meta.AsStringName().ToString(),
+            _ => meta.ToString(),
+        };
+        const string prefix = "unequip:";
+        if (string.IsNullOrEmpty(metaText) || !metaText.StartsWith(prefix, StringComparison.Ordinal))
+            return;
+        StringName slotId = ProgressionDataUtils.to_string_name(metaText[prefix.Length..]);
+        if (slotId == (StringName)"")
+            return;
+        EmitSignal(SignalName.unequip_requested, _selected_member_id, slotId);
     }
 
     private static GStringNameArray ToStringNameArray(IEnumerable<StringName> values)

@@ -30,6 +30,16 @@ public partial class run_engine_asset_catalog_regression : LifecycleTestSceneTre
             AssertDuplicateIdRejected();
             AssertDuplicateTargetRejected();
             AssertMissingTargetRejected();
+            AssertCatalogRejected(
+                FixtureRoot + "nonexistent_target_catalog.tres",
+                "does not exist",
+                "catalog entries pointing to missing resource paths are rejected"
+            );
+            AssertCatalogRejected(
+                FixtureRoot + "wrong_kind_catalog.tres",
+                "not Texture2D",
+                "catalog entries declaring the wrong resource kind are rejected"
+            );
             AssertSnapshotBuildFailureKeepsCatalogWhole();
             AssertTypedLookupOptionalAndLifecycle();
             AssertCatalogDependencySharing();
@@ -80,51 +90,31 @@ public partial class run_engine_asset_catalog_regression : LifecycleTestSceneTre
                 + catalog.audio_assets.Count + catalog.shader_assets.Count,
             "production bootstrap publishes every declared engine asset"
         );
-        _test.True(
-            ReferenceEquals(
-                resolver.ResolveContentAssetBorrowed<Texture2D>(ProductionTextureId),
-                catalog.texture_assets.Single(entry => entry.asset_id == ProductionTextureId).texture
-            ),
-            "production texture ID resolves the catalog-owned borrowed target"
-        );
-        _test.True(
-            ReferenceEquals(
-                    resolver.ResolveContentAssetBorrowed<Texture2D>(
-                        ProductionSkillIconId
-                    ),
-                    catalog.texture_assets.Single(entry => entry.asset_id == ProductionSkillIconId).texture
-                ),
-            "production skill icon ID resolves its catalog-owned borrowed texture"
-        );
-        _test.True(
-            ReferenceEquals(
-                    resolver.ResolveContentAssetBorrowed<Texture2D>(
-                        ProductionItemIconId
-                    ),
-                    catalog.texture_assets.Single(entry => entry.asset_id == ProductionItemIconId).texture
-                ),
-            "production item icon ID resolves its catalog-owned borrowed texture"
-        );
-        _test.True(
-            ReferenceEquals(
-                resolver.ResolveContentAssetBorrowed<PackedScene>(ProductionSceneId),
-                catalog.scene_assets[0].scene
-            ),
-            "production scene ID resolves the catalog-owned borrowed target"
-        );
-        _test.True(
-            ReferenceEquals(
-                resolver.ResolveContentAssetBorrowed<Shader>(ProductionShaderId),
-                catalog.shader_assets[0].shader
-            ),
-            "production shader ID resolves the catalog-owned borrowed target"
-        );
-        foreach (var entry in catalog.audio_assets)
-            _test.True(ReferenceEquals(resolver.ResolveContentAssetBorrowed<AudioStream>(entry.asset_id), entry.audio),
-                "production audio ID resolves its catalog-owned borrowed stream: " + entry.asset_id);
+        _test.Eq(resolver.LoadedContentAssetCount, 0,
+            "production content validation publishes asset metadata without loading media");
+        _test.True(resolver.GetPublishedContentAssetIds<Texture2D>().Contains(ProductionTextureId),
+            "production texture metadata is published under its declared kind");
+        _test.True(resolver.GetPublishedContentAssetIds<Texture2D>().Contains(ProductionSkillIconId),
+            "production skill icon metadata is published under its declared kind");
+        _test.True(resolver.GetPublishedContentAssetIds<Texture2D>().Contains(ProductionItemIconId),
+            "production item icon metadata is published under its declared kind");
+        _test.True(resolver.GetPublishedContentAssetIds<PackedScene>().Contains(ProductionSceneId),
+            "production scene metadata is published under its declared kind");
+        _test.True(resolver.GetPublishedContentAssetIds<Shader>().Contains(ProductionShaderId),
+            "production shader metadata is published under its declared kind");
         foreach (string cue in new[] { "charge", "flight", "impact", "blocked", "fizzle" })
-            _test.True(resolver.ResolveContentAssetBorrowed<AudioStream>("battle.animation.aimed_shot_" + cue) != null,
+            _test.True(resolver.GetPublishedContentAssetIds<AudioStream>().Contains(
+                new StringName("battle.animation.aimed_shot_" + cue)),
                 "aimed shot declares its required audio cue: " + cue);
+        _test.Eq(resolver.LoadedContentAssetCount, 0,
+            "typed asset discovery does not load production media");
+
+        EngineTextureAssetEntryDef textureEntry = catalog.texture_assets.Single(
+            entry => entry.asset_id == ProductionTextureId);
+        _test.True(ReferenceEquals(
+            resolver.ResolveContentAssetBorrowed<Texture2D>(ProductionTextureId),
+            resolver.ResolveCodeAssetBorrowed<Texture2D>(textureEntry.resource_path)),
+            "production content ID and canonical path share one borrowed resource");
     }
 
     private void AssertDuplicateIdRejected() =>
@@ -180,6 +170,10 @@ public partial class run_engine_asset_catalog_regression : LifecycleTestSceneTre
             resolver.HasPublishedCatalog,
             $"{assertionLabel}: failed catalog does not publish a partial index"
         );
+        _test.Eq(resolver.PublishedAssetCount, 0,
+            $"{assertionLabel}: failed catalog publishes no asset IDs");
+        _test.Eq(resolver.CanonicalAssetCount, 0,
+            $"{assertionLabel}: catalog validation failure loads no media");
         resolver.Dispose();
         _test.Eq(
             LifecycleAuditRegistry.Shared.CaptureSnapshot().EngineAssetRootCount,
@@ -245,85 +239,83 @@ public partial class run_engine_asset_catalog_regression : LifecycleTestSceneTre
 
     private void AssertTypedLookupOptionalAndLifecycle()
     {
-        int auditBaseline =
-            LifecycleAuditRegistry.Shared.CaptureSnapshot().EngineAssetRootCount;
+        LifecycleAuditSnapshot auditBaseline = LifecycleAuditRegistry.Shared.CaptureSnapshot();
         var resolver = new EngineAssetResolver();
-        EngineAssetCatalogDef catalog = resolver.LoadAndPublishCatalogBorrowed(
-            FixtureRoot + "valid_catalog.tres"
-        );
+        try
+        {
+            EngineAssetCatalogDef catalog = resolver.LoadAndPublishCatalogBorrowed(
+                FixtureRoot + "valid_catalog.tres"
+            );
+            _test.True(catalog.texture_assets != null, "typed texture array is deserialized");
+            _test.True(catalog.scene_assets != null, "typed scene array is deserialized");
+            _test.True(catalog.audio_assets != null, "typed audio array is deserialized");
+            _test.True(catalog.shader_assets != null, "typed shader array is deserialized");
+            _test.Eq(resolver.PublishedAssetCount, 2, "valid catalog publishes two asset IDs");
+            _test.Eq(resolver.LoadedContentAssetCount, 0, "publishing descriptors does not resolve media");
+            _test.Eq(resolver.CanonicalAssetCount, 0, "publishing descriptors creates no media cache roots");
+            _test.True(resolver.GetPublishedContentAssetIds<PackedScene>().SetEquals(new[] { ValidSceneId }),
+                "typed discovery selects the declared scene kind");
+            _test.True(resolver.GetPublishedContentAssetIds<Texture2D>().SetEquals(new[] { ProductionItemIconId }),
+                "typed discovery selects the declared texture kind");
+            _test.Eq(resolver.CanonicalAssetCount, 0, "typed discovery does not load media");
+            _test.True(Throws<InvalidOperationException>(() =>
+                resolver.ResolveContentAssetBorrowed<Texture2D>(ValidSceneId)),
+                "requesting a registered asset with the wrong Resource type is rejected");
+            _test.Eq(resolver.LoadedContentAssetCount, 0, "wrong-kind lookup does not load media");
 
-        _test.True(catalog.texture_assets != null, "typed texture array is deserialized");
-        _test.True(catalog.scene_assets != null, "typed scene array is deserialized");
-        _test.True(catalog.audio_assets != null, "typed audio array is deserialized");
-        _test.True(catalog.shader_assets != null, "typed shader array is deserialized");
-        _test.Eq(resolver.PublishedAssetCount, 2, "valid catalog publishes two asset IDs");
+            string scenePath = catalog.scene_assets[0].resource_path;
+            catalog.scene_assets[0].resource_path = "res://tests/runtime/fixtures/engine_asset_catalog/does_not_exist.tres";
+            PackedScene first = resolver.ResolveContentAssetBorrowed<PackedScene>(ValidSceneId);
+            PackedScene repeated = resolver.ResolveContentAssetBorrowed<PackedScene>(ValidSceneId);
+            _test.True(ReferenceEquals(first, repeated),
+                "asset ID lookup returns the same borrowed typed Resource");
+            _test.True(ReferenceEquals(first, resolver.ResolveCodeAssetBorrowed<PackedScene>(scenePath)),
+                "content and code paths reuse one canonical media resource");
+            _test.Eq(first.ResourcePath, scenePath,
+                "published descriptors remain independent of subsequent authoring Resource mutation");
+            _test.Eq(resolver.LoadedContentAssetCount, 1, "first successful content lookup records one loaded ID");
+            _test.Eq(resolver.CanonicalAssetCount, 1, "repeated content and code lookups share one loaded root");
+            _test.True(Throws<System.Collections.Generic.KeyNotFoundException>(() =>
+                resolver.ResolveContentAssetBorrowed<PackedScene>("test.unknown")),
+                "unknown asset IDs are rejected");
+            _test.True(Throws<ArgumentException>(() =>
+                resolver.ResolveContentAssetBorrowed<PackedScene>(default)),
+                "empty required asset IDs are rejected");
+            _test.True(resolver.ResolveContentAssetBorrowed<PackedScene>(default, optional: true) == null,
+                "empty asset IDs return null only through the explicit optional lookup");
 
-        PackedScene first = resolver.ResolveContentAssetBorrowed<PackedScene>(ValidSceneId);
-        PackedScene repeated = resolver.ResolveContentAssetBorrowed<PackedScene>(ValidSceneId);
-        _test.True(
-            ReferenceEquals(first, repeated),
-            "asset ID lookup returns the same borrowed typed Resource"
-        );
-        _test.True(
-            ReferenceEquals(first, catalog.scene_assets[0].scene),
-            "asset ID lookup borrows the catalog-owned typed target"
-        );
-        _test.True(
-            Throws<InvalidOperationException>(() =>
-                resolver.ResolveContentAssetBorrowed<Texture2D>(ValidSceneId)
-            ),
-            "requesting a registered asset with the wrong Resource type is rejected"
-        );
-        _test.True(
-            Throws<System.Collections.Generic.KeyNotFoundException>(() =>
-                resolver.ResolveContentAssetBorrowed<PackedScene>("test.unknown")
-            ),
-            "unknown asset IDs are rejected"
-        );
-        _test.True(
-            Throws<ArgumentException>(() =>
-                resolver.ResolveContentAssetBorrowed<PackedScene>(default)
-            ),
-            "empty required asset IDs are rejected"
-        );
-        _test.True(
-            resolver.ResolveContentAssetBorrowed<PackedScene>(default, optional: true) == null,
-            "empty asset IDs return null only through the explicit optional lookup"
-        );
-
-        resolver.Quiesce();
-        _test.True(
-            ReferenceEquals(
-                first,
-                resolver.ResolveContentAssetBorrowed<PackedScene>(ValidSceneId)
-            ),
-            "published asset ID lookup remains available after quiesce"
-        );
-        _test.True(
-            Throws<InvalidOperationException>(() =>
-                resolver.ResolveCodeAssetBorrowed<PackedScene>(
-                    "res://scenes/main/login_screen.tscn"
-                )
-            ),
-            "quiesce rejects a new code-path engine asset load"
-        );
-
-        resolver.Dispose();
+            resolver.Quiesce();
+            _test.True(ReferenceEquals(first, resolver.ResolveContentAssetBorrowed<PackedScene>(ValidSceneId)),
+                "loaded content lookup remains available after quiesce");
+            _test.True(ReferenceEquals(first, resolver.ResolveCodeAssetBorrowed<PackedScene>(scenePath)),
+                "loaded canonical code lookup remains available after quiesce");
+            _test.True(Throws<InvalidOperationException>(() =>
+                resolver.ResolveContentAssetBorrowed<Texture2D>(ProductionItemIconId)),
+                "quiesce rejects an unloaded content asset");
+            _test.True(Throws<InvalidOperationException>(() =>
+                resolver.ResolveCodeAssetBorrowed<Texture2D>("res://icon.svg")),
+                "quiesce rejects a new code-path engine asset load");
+            _test.Eq(resolver.LoadedContentAssetCount, 1, "rejected quiesce lookup does not record another loaded ID");
+            _test.Eq(resolver.CanonicalAssetCount, 1, "rejected quiesce lookup does not create another media root");
+        }
+        finally
+        {
+            resolver.Dispose();
+        }
         resolver.Dispose();
         _test.Eq(resolver.PublishedAssetCount, 0, "shutdown clears the asset ID index");
+        _test.Eq(resolver.LoadedContentAssetCount, 0, "shutdown clears loaded content IDs");
+        _test.Eq(resolver.CanonicalAssetCount, 0, "shutdown clears canonical media roots");
         _test.False(resolver.HasCatalogRoot, "shutdown releases the catalog root");
         _test.False(resolver.HasPublishedCatalog, "shutdown invalidates catalog publication");
-        _test.True(
-            Throws<ObjectDisposedException>(() =>
-                resolver.ResolveContentAssetBorrowed<PackedScene>(ValidSceneId)
-            ),
-            "shutdown rejects later asset ID lookup"
-        );
-        _test.Eq(
-            LifecycleAuditRegistry.Shared.CaptureSnapshot().EngineAssetRootCount,
-            auditBaseline,
-            "resolver shutdown restores the process-root baseline"
-        );
+        _test.True(Throws<ObjectDisposedException>(() =>
+            resolver.ResolveContentAssetBorrowed<PackedScene>(ValidSceneId)),
+            "shutdown rejects later asset ID lookup");
+        LifecycleAuditSnapshot auditAfter = LifecycleAuditRegistry.Shared.CaptureSnapshot();
+        _test.Eq(auditAfter.EngineAssetRootCount, auditBaseline.EngineAssetRootCount,
+            "resolver shutdown restores the process-root baseline");
+        _test.Eq(auditAfter.ViolationCount, auditBaseline.ViolationCount,
+            "resolver shutdown adds no lifecycle violation");
     }
 
     private void AssertCatalogDependencySharing()
@@ -335,8 +327,13 @@ public partial class run_engine_asset_catalog_regression : LifecycleTestSceneTre
         try
         {
             string path = FixtureRoot + "shared_atlas_catalog_a.tres";
+            string framePath = FixtureRoot + "shared_atlas_left.tres";
+            _test.False(ResourceLoader.HasCached(framePath), "fresh fixture frame has not been loaded");
             EngineAssetCatalogDef firstRoot = first.LoadAndPublishCatalogBorrowed(path);
+            _test.False(ResourceLoader.HasCached(framePath), "publishing catalog metadata does not load its frame");
+            _test.Eq(first.LoadedContentAssetCount, 0, "atlas catalog publication resolves no media");
             AtlasTexture left = first.ResolveContentAssetBorrowed<AtlasTexture>("test.atlas.left");
+            _test.True(ResourceLoader.HasCached(framePath), "first content lookup loads its frame on demand");
             AtlasTexture right = first.ResolveContentAssetBorrowed<AtlasTexture>("test.atlas.right");
             _test.True(left.GetInstanceId() != right.GetInstanceId(), "distinct atlas frames remain distinct resources");
             _test.Eq(left.Region, new Rect2(0, 0, 4, 8), "left atlas frame retains its region");

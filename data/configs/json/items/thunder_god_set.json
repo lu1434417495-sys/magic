@@ -1,0 +1,341 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "thunder_god_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_thunder_god_head",
+      "display_name": "雷神之锤头盔",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "item.thunder_god.head",
+      "base_price": 21000,
+      "buy_price": 21000,
+      "sell_price": 10500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "thunder_god_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.thunder_god.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_thunder_god_head"
+        }
+      ],
+      "max_dex_bonus": 1
+    },
+    {
+      "item_id": "armor_thunder_god_body",
+      "display_name": "雷神之锤板甲",
+      "description": "护甲AC+3；生命上限+20。",
+      "icon_asset_id": "item.thunder_god.body",
+      "base_price": 36000,
+      "buy_price": 36000,
+      "sell_price": 18000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "thunder_god_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.thunder_god.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 3,
+          "source_type": "equipment",
+          "source_id": "armor_thunder_god_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 20,
+          "source_type": "equipment",
+          "source_id": "armor_thunder_god_body"
+        }
+      ],
+      "max_dex_bonus": 1
+    },
+    {
+      "item_id": "armor_thunder_god_hands",
+      "display_name": "雷神之锤护手",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "item.thunder_god.hands",
+      "base_price": 16000,
+      "buy_price": 16000,
+      "sell_price": 8000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "thunder_god_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.thunder_god.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_thunder_god_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_thunder_god_feet",
+      "display_name": "雷神之锤胫甲",
+      "description": "护甲AC+1；移动容量+1。",
+      "icon_asset_id": "item.thunder_god.feet",
+      "base_price": 16000,
+      "buy_price": 16000,
+      "sell_price": 8000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "thunder_god_set",
+        "world_unique_equipment",
+        "heavy_armor"
+      ],
+      "trait_ids": [
+        "equipment.thunder_god.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_thunder_god_feet"
+        },
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_thunder_god_feet"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_thunder_god_cloak",
+      "display_name": "雷神之锤雷云披风",
+      "description": "生命上限+10。",
+      "icon_asset_id": "item.thunder_god.cloak",
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "thunder_god_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.thunder_god.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_thunder_god_cloak"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_thunder_god_necklace",
+      "display_name": "雷神之锤雷霆护符项链",
+      "description": "感知检定+1。",
+      "icon_asset_id": "item.thunder_god.necklace",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "thunder_god_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.thunder_god.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_thunder_god_ring_1",
+      "display_name": "雷神之锤风暴之戒",
+      "description": "威吓检定+1。",
+      "icon_asset_id": "item.thunder_god.ring_1",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "thunder_god_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.thunder_god.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_thunder_god_ring_2",
+      "display_name": "雷神之锤静电之戒",
+      "description": "运动检定+1。",
+      "icon_asset_id": "item.thunder_god.ring_2",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "thunder_god_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.thunder_god.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_thunder_god_trinket",
+      "display_name": "雷神之锤雷电核心",
+      "description": "法力上限+10。",
+      "icon_asset_id": "item.thunder_god.trinket",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "thunder_god_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.thunder_god.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_thunder_god_trinket"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_thunder_god_badge",
+      "display_name": "雷神之锤徽章",
+      "description": "生命上限+10。",
+      "icon_asset_id": "item.thunder_god.badge",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "thunder_god_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.thunder_god.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_thunder_god_badge"
+        }
+      ]
+    }
+  ]
+}

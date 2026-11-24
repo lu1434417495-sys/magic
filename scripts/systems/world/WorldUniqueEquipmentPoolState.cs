@@ -12,8 +12,6 @@ public enum WorldUniqueEquipmentLocationKind
 
 public sealed class WorldUniqueEquipmentPoolState
 {
-    internal const string PhoenixRebirthPoolId = "phoenix_rebirth_set";
-
     private sealed class Entry
     {
         internal EquipmentInstanceState Instance;
@@ -129,7 +127,54 @@ public sealed class WorldUniqueEquipmentPoolState
         return instanceId != "";
     }
 
-    internal int ReturnShopOffers(string settlementId, string shopId)
+    internal bool TryPeekShopOffer(
+        string settlementId,
+        string shopId,
+        StringName itemId,
+        out EquipmentInstanceState instanceCopy
+    )
+    {
+        instanceCopy = null;
+        Entry entry = FindShopEntry(settlementId, shopId, itemId);
+        if (entry?.Instance == null)
+            return false;
+        instanceCopy = entry.Instance.DuplicateState();
+        return instanceCopy != null;
+    }
+
+    internal IReadOnlyList<EquipmentInstanceState> SnapshotShopOffers(
+        string settlementId,
+        string shopId
+    )
+    {
+        string normalizedSettlementId = NormalizeId(settlementId);
+        string normalizedShopId = NormalizeId(shopId);
+        var result = new List<EquipmentInstanceState>();
+        if (normalizedSettlementId.Length == 0 || normalizedShopId.Length == 0)
+            return result.AsReadOnly();
+        foreach (Entry entry in _entries)
+        {
+            if (
+                entry?.Instance == null
+                || entry.LocationKind != WorldUniqueEquipmentLocationKind.Shop
+                || !string.Equals(entry.SettlementId, normalizedSettlementId, StringComparison.Ordinal)
+                || !string.Equals(entry.ShopId, normalizedShopId, StringComparison.Ordinal)
+            )
+            {
+                continue;
+            }
+            EquipmentInstanceState copy = entry.Instance.DuplicateState();
+            if (copy != null)
+                result.Add(copy);
+        }
+        return result.AsReadOnly();
+    }
+
+    internal int ReturnShopOffers(
+        string settlementId,
+        string shopId,
+        Func<EquipmentInstanceState, bool> shouldReturn = null
+    )
     {
         string normalizedSettlementId = NormalizeId(settlementId);
         string normalizedShopId = NormalizeId(shopId);
@@ -143,6 +188,7 @@ public sealed class WorldUniqueEquipmentPoolState
                 || entry.LocationKind != WorldUniqueEquipmentLocationKind.Shop
                 || !string.Equals(entry.SettlementId, normalizedSettlementId, StringComparison.Ordinal)
                 || !string.Equals(entry.ShopId, normalizedShopId, StringComparison.Ordinal)
+                || (shouldReturn != null && !shouldReturn(entry.Instance))
             )
             {
                 continue;
@@ -166,6 +212,7 @@ public sealed class WorldUniqueEquipmentPoolState
         shopId,
         rollRange,
         null,
+        null,
         out itemId,
         out instanceId
     );
@@ -177,6 +224,24 @@ public sealed class WorldUniqueEquipmentPoolState
         Func<EquipmentInstanceState, bool> eligibility,
         out StringName itemId,
         out StringName instanceId
+    ) => TryAssignRandomReserveToShop(
+        settlementId,
+        shopId,
+        rollRange,
+        eligibility,
+        null,
+        out itemId,
+        out instanceId
+    );
+
+    internal bool TryAssignRandomReserveToShop(
+        string settlementId,
+        string shopId,
+        Func<int, int, int> rollRange,
+        Func<EquipmentInstanceState, bool> eligibility,
+        Func<EquipmentInstanceState, int> weightSelector,
+        out StringName itemId,
+        out StringName instanceId
     )
     {
         itemId = "";
@@ -186,29 +251,18 @@ public sealed class WorldUniqueEquipmentPoolState
         if (
             normalizedSettlementId.Length == 0
             || normalizedShopId.Length == 0
-            || rollRange == null
+            || !TryPickWeightedReserveIndex(
+                rollRange,
+                eligibility,
+                weightSelector,
+                out int pickedIndex
+            )
         )
         {
             return false;
         }
 
-        var reserveIndices = new List<int>();
-        for (int index = 0; index < _entries.Count; index++)
-        {
-            Entry candidate = _entries[index];
-            if (
-                candidate?.Instance != null
-                && candidate.LocationKind == WorldUniqueEquipmentLocationKind.Reserve
-                && (eligibility == null || eligibility(candidate.Instance))
-            )
-            {
-                reserveIndices.Add(index);
-            }
-        }
-        if (reserveIndices.Count == 0)
-            return false;
-        int pickedOrdinal = Math.Clamp(rollRange(0, reserveIndices.Count - 1), 0, reserveIndices.Count - 1);
-        Entry picked = _entries[reserveIndices[pickedOrdinal]];
+        Entry picked = _entries[pickedIndex];
         picked.LocationKind = WorldUniqueEquipmentLocationKind.Shop;
         picked.SettlementId = normalizedSettlementId;
         picked.ShopId = normalizedShopId;
@@ -234,6 +288,19 @@ public sealed class WorldUniqueEquipmentPoolState
         instance = entry.Instance;
         _entries.RemoveAt(index);
         return true;
+    }
+
+    internal bool TryPeekReserveByItem(StringName itemId, out EquipmentInstanceState instance)
+    {
+        instance = null;
+        foreach (Entry entry in _entries)
+            if (entry?.Instance != null && entry.LocationKind == WorldUniqueEquipmentLocationKind.Reserve
+                && entry.Instance.item_id == itemId)
+            {
+                instance = entry.Instance.DuplicateState();
+                return instance != null;
+            }
+        return false;
     }
 
     internal bool TryTakeReserveByItem(
@@ -266,37 +333,85 @@ public sealed class WorldUniqueEquipmentPoolState
     internal bool TryTakeRandomReserve(
         Func<int, int, int> rollRange,
         out EquipmentInstanceState instance
-    ) => TryTakeRandomReserve(rollRange, null, out instance);
+    ) => TryTakeRandomReserve(rollRange, null, null, out instance);
 
     internal bool TryTakeRandomReserve(
         Func<int, int, int> rollRange,
         Func<EquipmentInstanceState, bool> eligibility,
         out EquipmentInstanceState instance
+    ) => TryTakeRandomReserve(rollRange, eligibility, null, out instance);
+
+    internal bool TryTakeRandomReserve(
+        Func<int, int, int> rollRange,
+        Func<EquipmentInstanceState, bool> eligibility,
+        Func<EquipmentInstanceState, int> weightSelector,
+        out EquipmentInstanceState instance
     )
     {
         instance = null;
+        if (
+            !TryPickWeightedReserveIndex(
+                rollRange,
+                eligibility,
+                weightSelector,
+                out int pickedIndex
+            )
+        )
+        {
+            return false;
+        }
+        instance = _entries[pickedIndex].Instance;
+        _entries.RemoveAt(pickedIndex);
+        return instance != null;
+    }
+
+    private bool TryPickWeightedReserveIndex(
+        Func<int, int, int> rollRange,
+        Func<EquipmentInstanceState, bool> eligibility,
+        Func<EquipmentInstanceState, int> weightSelector,
+        out int pickedIndex
+    )
+    {
+        pickedIndex = -1;
         if (rollRange == null)
             return false;
-        var reserveIndices = new List<int>();
+
+        var candidates = new List<(int EntryIndex, int Weight)>();
+        long totalWeight = 0;
         for (int index = 0; index < _entries.Count; index++)
         {
             Entry entry = _entries[index];
             if (
-                entry?.Instance != null
-                && entry.LocationKind == WorldUniqueEquipmentLocationKind.Reserve
-                && (eligibility == null || eligibility(entry.Instance))
+                entry?.Instance == null
+                || entry.LocationKind != WorldUniqueEquipmentLocationKind.Reserve
+                || (eligibility != null && !eligibility(entry.Instance))
             )
             {
-                reserveIndices.Add(index);
+                continue;
+            }
+            int weight = weightSelector != null ? weightSelector(entry.Instance) : 1;
+            if (weight <= 0)
+                continue;
+            candidates.Add((index, weight));
+            totalWeight += weight;
+        }
+        if (candidates.Count == 0 || totalWeight <= 0)
+            return false;
+
+        int rollMax = (int)Math.Min(totalWeight - 1, int.MaxValue - 1);
+        int target = Math.Clamp(rollRange(0, rollMax), 0, rollMax);
+        long cumulative = 0;
+        foreach ((int entryIndex, int weight) in candidates)
+        {
+            cumulative += weight;
+            if (target < cumulative)
+            {
+                pickedIndex = entryIndex;
+                return true;
             }
         }
-        if (reserveIndices.Count == 0)
-            return false;
-        int pickedOrdinal = Math.Clamp(rollRange(0, reserveIndices.Count - 1), 0, reserveIndices.Count - 1);
-        int pickedIndex = reserveIndices[pickedOrdinal];
-        instance = _entries[pickedIndex].Instance;
-        _entries.RemoveAt(pickedIndex);
-        return instance != null;
+        pickedIndex = candidates[^1].EntryIndex;
+        return true;
     }
 
     internal bool TryReturnToReserve(EquipmentInstanceState instance)

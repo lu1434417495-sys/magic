@@ -13,7 +13,8 @@ internal static class BattleEquipmentStealthRules
     internal static IEnumerable<BattleEquipmentStealthSource> ForSkill(BattleUnitState unit, StringName skillId) =>
         ActiveSources(unit).Where(s => s.Profile.SkillId != "" && s.Profile.SkillId == skillId);
 
-    internal static bool OpportunityImmune(BattleUnitState unit) => ActiveSources(unit).Any(s => s.Profile.OpportunityAttackImmunity);
+    internal static bool OpportunityImmune(BattleUnitState unit) => ActiveSources(unit).Any(s => s.Profile.OpportunityAttackImmunity)
+        || BattleEquipmentDefenseRules.OpportunityImmune(unit);
     internal static bool IgnoreUnitObstacles(BattleUnitState unit) => ActiveSources(unit).Any(s => s.Profile.IgnoreUnitObstacles);
     internal static bool PreserveConcealment(BattleUnitState unit, StringName skillId) => ForSkill(unit, skillId).Any(s => s.Profile.PreserveConcealment);
     internal static bool OrdinaryExecution(BattleUnitState unit, StringName skillId) => ForSkill(unit, skillId).Any(s => s.Profile.OrdinaryExecution);

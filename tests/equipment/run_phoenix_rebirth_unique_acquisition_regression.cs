@@ -8,6 +8,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
 {
     private const string TestWorldConfig =
         "test";
+    private static readonly StringName PhoenixRebirthSetId = "phoenix_rebirth_set";
 
     private readonly TestHarness _test = new();
 
@@ -36,9 +37,9 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
     private void TestNewSaveAndShopTransfer()
     {
         IReadOnlyList<StringName> registeredSetIds =
-            GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
+            GameSessionTestFactory.GetProcessSnapshot().WorldUniqueGearSetIds;
         _test.True(
-            Contains(registeredSetIds, WorldUniqueEquipmentPoolState.PhoenixRebirthPoolId),
+            Contains(registeredSetIds, PhoenixRebirthSetId),
             "世界唯一装备初始化注册表应包含凤凰套装。"
         );
         GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
@@ -58,7 +59,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
 
             GearSetDefinition phoenixSet = session
                 .GetContentCatalogTyped()
-                .GetGearSetDefinitionsTyped()[WorldUniqueEquipmentPoolState.PhoenixRebirthPoolId];
+                .GetGearSetDefinitionsTyped()[PhoenixRebirthSetId];
             IReadOnlyList<EquipmentInstanceState> seededInstances = pool.SnapshotInstances();
             int expectedPoolCount = CountRegisteredMembers(session, registeredSetIds);
             _test.Eq(seededInstances.Count, expectedPoolCount,
@@ -118,28 +119,37 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
         IReadOnlyList<EquipmentInstanceState> seededInstances
     )
     {
-        const string shopId = "village_basic_supply";
+        const string targetInteractionScriptId = "service_local_trade";
+        const string shopId = "town_local_trade";
         int initialPoolCount = sourcePool.RemainingInstanceCount;
         string saveId = session.GetActiveSaveId();
-        string settlementId = ReadSessionWorldData(session)?.PlayerStartSettlementId ?? "";
-        _test.True(settlementId.Length > 0, "正式商店链应能解析新世界的起始据点。");
-        if (settlementId.Length == 0)
-            return;
 
         GameRuntimeFacade runtime = null;
         EquipmentInstanceState offeredExpected = null;
         try
         {
-            session.GetPartyState().gold = 100000;
+            session.GetPartyState().gold = 1000000;
+            SetPersistableMainCharacterProfessionRank(session.GetPartyState(), 12);
             EnsureWarehouseCapacity(session.GetPartyState(), 20);
             runtime = new GameRuntimeFacade();
             runtime.Setup(session);
             runtime._settlement_command_handler._shop_service
                 .SetUniqueOfferRollRangeForTesting((min, _) => min);
 
-            WorldUniqueEquipmentPoolState runtimePool = runtime
-                .GetActiveWorldRuntimeData()
-                ?.UniqueEquipmentPool;
+            WorldRuntimeData activeWorld = runtime.GetActiveWorldRuntimeData();
+            bool foundShopSettlement = TryFindShopSettlementService(
+                activeWorld,
+                targetInteractionScriptId,
+                out WorldMapSettlementRecordData shopSettlement,
+                out string shopActionId
+            );
+            _test.True(foundShopSettlement, "正式商店链应能在测试世界解析具备唯一装备报价能力的城镇商店。");
+            if (!foundShopSettlement)
+                return;
+            string settlementId = shopSettlement.SettlementId;
+            Vector2I settlementOrigin = shopSettlement.Origin;
+
+            WorldUniqueEquipmentPoolState runtimePool = activeWorld?.UniqueEquipmentPool;
             _test.True(runtimePool != null, "正式 runtime root 应装载 CreateNewSave 生成的唯一池。");
             _test.Eq(
                 runtimePool?.RemainingInstanceCount ?? -1,
@@ -147,7 +157,12 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 "runtime 不得另造或漏掉 CreateNewSave 的凤凰实例。"
             );
 
-            RuntimeCommandResult openResult = OpenBasicSupplyShop(runtime, settlementId);
+            RuntimeCommandResult openResult = OpenShopService(
+                runtime,
+                settlementOrigin,
+                settlementId,
+                shopActionId
+            );
             _test.True(openResult.Ok, $"正式据点命令应打开并刷新商店：{openResult.Message}");
             if (!openResult.Ok || runtimePool == null)
                 return;
@@ -278,7 +293,12 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
                 "存档重载必须保留 shop 实例的耐久与 traits"
             );
 
-            RuntimeCommandResult reopenResult = OpenBasicSupplyShop(runtime, settlementId);
+            RuntimeCommandResult reopenResult = OpenShopService(
+                runtime,
+                settlementOrigin,
+                settlementId,
+                shopActionId
+            );
             _test.True(reopenResult.Ok, $"重载后正式商店应可重新打开：{reopenResult.Message}");
             _test.True(
                 ContainsPlainWindowBuyInstance(
@@ -355,6 +375,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
             if (createError != Error.Ok)
                 return;
 
+            SetPersistableMainCharacterProfessionRank(session.GetPartyState(), 12);
             EnsureWarehouseCapacity(session.GetPartyState(), 20);
             runtime = new GameRuntimeFacade();
             runtime.Setup(session);
@@ -516,6 +537,7 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
             if (createError != Error.Ok)
                 return;
 
+            SetPersistableMainCharacterProfessionRank(session.GetPartyState(), 12);
             EnsureWarehouseCapacity(session.GetPartyState(), 20);
             runtime = new GameRuntimeFacade();
             runtime.Setup(session);
@@ -861,23 +883,112 @@ public partial class run_phoenix_rebirth_unique_acquisition_regression : Lifecyc
         return null;
     }
 
-    private RuntimeCommandResult OpenBasicSupplyShop(
-        GameRuntimeFacade runtime,
-        string settlementId
+    private static bool TryFindShopSettlementService(
+        WorldRuntimeData world,
+        string interactionScriptId,
+        out WorldMapSettlementRecordData settlement,
+        out string actionId
     )
     {
+        settlement = null;
+        actionId = "";
+        if (world?.Settlements == null)
+            return false;
+        foreach (WorldMapSettlementRecordData candidateSettlement in world.Settlements)
+        {
+            if (candidateSettlement == null)
+                continue;
+            Dictionary<string, object> snapshot = candidateSettlement.BuildSaveSnapshotPlain();
+            if (
+                !snapshot.TryGetValue("available_services", out object rawServices)
+                || rawServices is not IReadOnlyList<object> services
+            )
+                continue;
+            foreach (object rawService in services)
+            {
+                if (rawService is not IReadOnlyDictionary<string, object> serviceDict)
+                    continue;
+                string candidateInteraction =
+                    serviceDict.TryGetValue("interaction_script_id", out object rawInteraction)
+                        ? rawInteraction?.ToString() ?? ""
+                        : "";
+                string candidateAction =
+                    serviceDict.TryGetValue("action_id", out object rawAction)
+                        ? rawAction?.ToString() ?? ""
+                        : "";
+                if (
+                    string.Equals(
+                        candidateInteraction,
+                        interactionScriptId,
+                        StringComparison.Ordinal
+                    )
+                    && candidateAction.Length > 0
+                )
+                {
+                    settlement = candidateSettlement;
+                    actionId = candidateAction;
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static RuntimeCommandResult OpenShopService(
+        GameRuntimeFacade runtime,
+        Vector2I settlementOrigin,
+        string settlementId,
+        string actionId
+    )
+    {
+        runtime.SetPlayerCoord(settlementOrigin);
+        runtime.RefreshWorldVisibility();
         runtime.SetActiveSettlementId(settlementId);
         runtime.SetRuntimeActiveModalKind(RuntimeModalKind.Settlement);
         return runtime.CommandExecuteSettlementActionTyped(
             new SettlementActionRequest(
                 new StringName(settlementId),
-                new StringName("service:basic_supply"),
-                new StringName("service:basic_supply"),
+                new StringName(actionId),
+                new StringName(actionId),
                 new StringName(""),
                 0,
                 SettlementSubmissionSource.Settlement
             )
         );
+    }
+
+    private static void SetPersistableMainCharacterProfessionRank(PartyState party, int targetRank)
+    {
+        PartyMemberState main = party?.GetMemberState(party.GetResolvedMainCharacterMemberId());
+        UnitProgress progress = main?.progression;
+        if (progress == null)
+            return;
+        UnitProfessionProgress profession = null;
+        foreach (UnitProfessionProgress existing in progress.ProfessionsTyped.Values)
+        {
+            profession = existing;
+            break;
+        }
+        if (profession == null)
+        {
+            profession = new UnitProfessionProgress { profession_id = "warrior", rank = 0 };
+            progress.SetProfessionProgress(profession);
+        }
+        while (profession.rank < targetRank)
+        {
+            int nextRank = profession.rank + 1;
+            StringName triggerSkill = $"test_rank_trigger_{profession.profession_id}_{nextRank}";
+            var record = new ProfessionPromotionRecord
+            {
+                new_rank = nextRank,
+                growth_trigger_skill_id = triggerSkill,
+                growth_trigger_level = 1,
+            };
+            record.qualifier_skill_ids.Add(triggerSkill);
+            if (!progress.TryAppendPromotionRecord(profession.profession_id, record))
+                throw new InvalidOperationException($"Failed to append promotion record to rank {nextRank}.");
+            progress.character_level++;
+        }
     }
 
     private static void EnsureWarehouseCapacity(PartyState party, int capacity)

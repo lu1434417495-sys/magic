@@ -10,7 +10,7 @@ internal sealed class EquipmentCheckAuraJsonDto
     public string AuraId { get; init; } = "";
     [JsonPropertyName("replacement_group_id"), JsonRequired]
     public string ReplacementGroupId { get; init; } = "";
-    [JsonPropertyName("radius"), JsonRequired]
+    [JsonPropertyName("radius")]
     public int Radius { get; init; }
     [JsonPropertyName("self_only")]
     public bool SelfOnly { get; init; }
@@ -26,6 +26,8 @@ internal sealed class EquipmentCheckAuraJsonDto
     public int DamageReduction { get; init; }
     [JsonPropertyName("require_line_of_sight")]
     public bool RequireLineOfSight { get; init; }
+    [JsonPropertyName("require_stationary")]
+    public bool RequireStationary { get; init; }
     [JsonPropertyName("attack_target_lower_cr")]
     public bool AttackTargetLowerCr { get; init; }
     [JsonPropertyName("hostile_armor_class_penalty")]
@@ -35,17 +37,17 @@ internal sealed class EquipmentCheckAuraJsonDto
     [JsonPropertyName("hostile_target_lower_cr")]
     public bool HostileTargetLowerCr { get; init; }
     [JsonPropertyName("environment_tag")]
-    public string EnvironmentTag { get; init; } = "";
+    public string EnvironmentTag { get; set; } = "";
     [JsonPropertyName("required_status_id")]
-    public string RequiredStatusId { get; init; } = "";
+    public string RequiredStatusId { get; set; } = "";
     [JsonPropertyName("attack_target_creature_tags")]
-    public IReadOnlyList<string> AttackTargetCreatureTags { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> AttackTargetCreatureTags { get; set; } = Array.Empty<string>();
     [JsonPropertyName("hostile_creature_tags")]
-    public IReadOnlyList<string> HostileCreatureTags { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> HostileCreatureTags { get; set; } = Array.Empty<string>();
     [JsonPropertyName("damage_tags")]
-    public IReadOnlyList<string> DamageTags { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> DamageTags { get; set; } = Array.Empty<string>();
     [JsonPropertyName("save_tags")]
-    public IReadOnlyList<string> SaveTags { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> SaveTags { get; set; } = Array.Empty<string>();
 }
 
 internal sealed class EquipmentCheckAuraImportModel
@@ -60,6 +62,7 @@ internal sealed class EquipmentCheckAuraImportModel
     internal int armor_class_bonus { get; init; }
     internal int damage_reduction { get; init; }
     internal bool require_line_of_sight { get; init; }
+    internal bool require_stationary { get; init; }
     internal bool attack_target_lower_cr { get; init; }
     internal int hostile_armor_class_penalty { get; init; }
     internal int hostile_attack_penalty { get; init; }
@@ -81,6 +84,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
         attack_bonus = value.AttackBonus, save_bonus = value.SaveBonus,
         armor_class_bonus = value.ArmorClassBonus, damage_reduction = value.DamageReduction,
         require_line_of_sight = value.RequireLineOfSight,
+        require_stationary = value.RequireStationary,
         attack_target_lower_cr = value.AttackTargetLowerCr,
         hostile_armor_class_penalty = value.HostileArmorClassPenalty,
         hostile_attack_penalty = value.HostileAttackPenalty,
@@ -98,6 +102,7 @@ internal static partial class EquipmentAbilityImportGraphMapper
         AttackBonus = value.attack_bonus, SaveBonus = value.save_bonus,
         ArmorClassBonus = value.armor_class_bonus, DamageReduction = value.damage_reduction,
         RequireLineOfSight = value.require_line_of_sight,
+        RequireStationary = value.require_stationary,
         AttackTargetLowerCr = value.attack_target_lower_cr,
         HostileArmorClassPenalty = value.hostile_armor_class_penalty,
         HostileAttackPenalty = value.hostile_attack_penalty,

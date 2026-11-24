@@ -86,7 +86,7 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
             BattleSkillCastBlockReasonKind blockReason = skillEntry.EntryRef.SourceKind == BattleSkillEntrySourceKind.TemporaryStudy
                 ? BattleSkillCastBlockReasonKind.None : _helper.GetSkillCastBlockReason(
                 context,
-                skillDefinition
+                skillDefinition, skillEntry
             );
             if (BattleSkillCastBlockReasonKinds.IsBlocked(blockReason))
             {
@@ -159,7 +159,7 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                         skillDefinition,
                         command
                     );
-                    BattlePreview preview = _helper.ResolveBarrierAwareUnitSkillPreview(
+                    BattlePreview preview = _helper.ResolveCanonicalUnitSkillPreview(
                         context,
                         command,
                         fastPreview,
@@ -208,124 +208,34 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                         effectDefinitions,
                         positionMetadata
                     );
-                    BattleEquipmentSpellOptionSnapshot equipmentSpellOption =
-                        context.QueryEquipmentSpellOption(skillDefinition, effectDefinitions);
-                    if (
-                        scoreInput != null
-                        && equipmentSpellOption.IsValid
-                        && equipmentSpellOption.Available
-                    )
-                    {
-                        command.equipment_spell_modifier_id = equipmentSpellOption.ModifierId;
-                        BattlePreview boostedPreview = context.PreviewCommand(command);
-                        BattleAiScoreInput boostedScoreInput = boostedPreview?.allowed == true
-                            ? BuildSkillScoreInput(
-                                action,
+                    BattleAiEquipmentAugmentSearchResult augmentResult =
+                        BattleAiEquipmentAugmentSearcher.Search(
+                            new BattleAiEquipmentAugmentSearchRequest(
                                 context,
                                 skillDefinition,
-                                command,
-                                boostedPreview,
                                 effectDefinitions,
-                                positionMetadata
-                            )
-                            : null;
-                        if (
-                            BattleAiEquipmentSpellModifierPolicy.ShouldSpendRareUse(
+                                command,
+                                preview,
                                 scoreInput,
-                                boostedScoreInput
+                                optionLabel,
+                                (candidateCommand, candidatePreview) =>
+                                    BuildSkillScoreInput(
+                                        action,
+                                        context,
+                                        skillDefinition,
+                                        candidateCommand,
+                                        candidatePreview,
+                                        effectDefinitions,
+                                        positionMetadata
+                                    ),
+                                updatedLabel => positionMetadata["action_label"] = updatedLabel,
+                                ActionTrace: actionTrace
                             )
-                        )
-                        {
-                            preview = boostedPreview;
-                            scoreInput = boostedScoreInput;
-                            optionLabel = $"{optionLabel}（{equipmentSpellOption.DiceCount}D{equipmentSpellOption.DiceSides} 强化）";
-                            positionMetadata["action_label"] = optionLabel;
-                            TraceCountIncrement(
-                                actionTrace,
-                                "equipment_spell_modifier_selected_count",
-                                1
-                            );
-                        }
-                        else
-                        {
-                            command.equipment_spell_modifier_id = "";
-                        }
-                    }
-                    BattleAiEquipmentMeleeChoice meleeChoice =
-                        BattleAiEquipmentMeleePolicy.SelectBest(
-                            context,
-                            skillDefinition,
-                            effectDefinitions,
-                            command,
-                            preview,
-                            scoreInput,
-                            (candidateCommand, candidatePreview) =>
-                                BuildSkillScoreInput(
-                                    action,
-                                    context,
-                                    skillDefinition,
-                                    candidateCommand,
-                                    candidatePreview,
-                                    effectDefinitions,
-                                    positionMetadata
-                                )
                         );
-                    if (meleeChoice != null)
-                    {
-                        command = meleeChoice.Command;
-                        preview = meleeChoice.Preview;
-                        scoreInput = meleeChoice.ScoreInput;
-                    }
-                    BattleAiEquipmentRangedAugmentChoice rangedChoice =
-                        BattleAiEquipmentRangedAugmentPolicy.SelectBest(
-                            context,
-                            skillDefinition,
-                            effectDefinitions,
-                            command,
-                            preview,
-                            scoreInput,
-                            (candidateCommand, candidatePreview) =>
-                                BuildSkillScoreInput(
-                                    action,
-                                    context,
-                                    skillDefinition,
-                                    candidateCommand,
-                                    candidatePreview,
-                                    effectDefinitions,
-                                    positionMetadata
-                                )
-                        );
-                    if (rangedChoice != null)
-                    {
-                        command = rangedChoice.Command;
-                        preview = rangedChoice.Preview;
-                        scoreInput = rangedChoice.ScoreInput;
-                        optionLabel = rangedChoice.Mode
-                            == BattleEquipmentRangedAugmentMode.Focus
-                            ? $"{optionLabel}（月神齐射·集火）"
-                            : $"{optionLabel}（月神齐射·散射 {command.EquipmentRangedAugmentTargetUnitIdsTyped.Count} 次目标）";
-                        positionMetadata["action_label"] = optionLabel;
-                        TraceCountIncrement(
-                            actionTrace,
-                            "equipment_ranged_augment_selected_count",
-                            1
-                        );
-                    }
-                    BattleAiHuntCaptureChoice captureChoice = BattleAiHuntCapturePolicy.SelectBest(
-                        context, command, preview, scoreInput,
-                        (candidateCommand, candidatePreview) => BuildSkillScoreInput(
-                            action, context, skillDefinition, candidateCommand, candidatePreview,
-                            effectDefinitions, positionMetadata));
-                    if (captureChoice != null)
-                    {
-                        command = captureChoice.Command;
-                        preview = captureChoice.Preview;
-                        scoreInput = captureChoice.ScoreInput;
-                        optionLabel += captureChoice.Quote.Mode == EquipmentHuntCaptureMode.Complete
-                            ? "（完整收网）" : "（简式收网）";
-                        positionMetadata["action_label"] = optionLabel;
-                        TraceCountIncrement(actionTrace, "hunt_capture_selected_count", 1);
-                    }
+                    command = augmentResult.Command;
+                    preview = augmentResult.Preview;
+                    scoreInput = augmentResult.ScoreInput;
+                    optionLabel = augmentResult.CandidateLabel;
                     int targetCount = preview.TargetUnitIdsTyped.Count;
 
                     if (actionTrace != null)
@@ -335,15 +245,15 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                             ["skill_id"] = skillId.ToString(),
                             ["target_count"] = targetCount,
                         };
-                        if (command.equipment_ranged_augment_modifier_id != "")
+                        if (command.GetEquipmentRangedAugmentModifierId() != "")
                         {
                             candidateExtra["equipment_ranged_augment_modifier_id"] =
-                                command.equipment_ranged_augment_modifier_id;
+                                command.GetEquipmentRangedAugmentModifierId();
                             candidateExtra["equipment_ranged_augment_mode"] =
-                                command.equipment_ranged_augment_mode.ToString();
+                                command.GetEquipmentRangedAugmentMode().ToString();
                             candidateExtra["equipment_ranged_augment_target_unit_ids"] =
                                 new List<StringName>(
-                                    command.EquipmentRangedAugmentTargetUnitIdsTyped
+                                    command.GetEquipmentRangedAugmentTargetUnitIds()
                                 );
                         }
                         TraceOfferCandidate(
@@ -609,7 +519,7 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                     singleCommand,
                     target
                 );
-                BattlePreview barrierAwarePreview = _helper.ResolveBarrierAwareUnitSkillPreview(
+                BattlePreview barrierAwarePreview = _helper.ResolveCanonicalUnitSkillPreview(
                     context,
                     singleCommand,
                     singlePreview,
@@ -617,7 +527,7 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
                 );
                 // Prepared commands can be affordable even when the fast probe's
                 // unmodified MP prefilter fails. Keep the canonical verdict for them.
-                BattlePreview resourceAwarePreview = singleCommand.equipment_prepared_spell_modifier_id != ""
+                BattlePreview resourceAwarePreview = singleCommand.GetEquipmentPreparedSpellModifierId() != ""
                     ? barrierAwarePreview : singlePreview;
                 if (
                     resourceAwarePreview?.allowed != true

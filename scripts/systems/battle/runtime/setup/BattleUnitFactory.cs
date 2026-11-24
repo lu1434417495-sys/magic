@@ -6,7 +6,7 @@ using GArray = Godot.Collections.Array;
 internal sealed class BattleUnitFactory
 {
     private static readonly StringName DEFAULT_ENEMY_MELEE_DAMAGE_TAG = "physical_slash";
-    private BattleRuntimeModule _runtime;
+    private IBattleUnitFactoryRuntimePort _runtime;
 
     private StringName BasicAttackSkillId => _runtime?.GetBasicAttackSkillId() ?? "";
 
@@ -135,7 +135,7 @@ internal sealed class BattleUnitFactory
         }
     }
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleUnitFactoryRuntimePort runtime)
     {
         _runtime = runtime;
     }
@@ -397,13 +397,20 @@ internal sealed class BattleUnitFactory
         {
             EnemyTemplateDefinition template = _runtime?.GetEnemyTemplateTyped(us.enemy_template_id);
             WeaponProjection baseline = template?.Weapon?.ToRuntimeProjection();
-            if (baseline == null || baseline.IsEmpty()) return;
-            us.ApplyWeaponProjectionTyped(EquipmentWeaponProfileOverlayService.ApplyOverlays(
-                us, baseline, GetEquipmentAbilityBindingIndex(), _runtime.GetItemDefIndexTyped()));
+            if (baseline == null || baseline.IsEmpty())
+            {
+                us.ClearWeaponProjection();
+            }
+            else
+            {
+                us.ApplyWeaponProjectionTyped(EquipmentWeaponProfileOverlayService.ApplyOverlays(
+                    us, baseline, GetEquipmentAbilityBindingIndex(), _runtime.GetItemDefIndexTyped()));
+            }
+            _runtime?.ReconcileRangedEquipmentSources(us);
             return;
         }
         _apply_member_weapon_projection(us, us.source_member_id, us.GetEquipmentView());
-        _runtime?._equipmentRangedRuntimeService?.ReconcileActiveSources(us);
+        _runtime?.ReconcileRangedEquipmentSources(us);
     }
 
     internal IReadOnlyList<StringName> RefreshEquipmentProjection(BattleUnitState us)
@@ -446,12 +453,10 @@ internal sealed class BattleUnitFactory
         ApplyRitualCharacterFacts(us, ms.progression);
         _apply_player_equipment_ability_projection(us);
         IReadOnlyList<StringName> changedUnitIds = _runtime
-            .GetEquipmentAbilityRuntimeService()
-            ?.ClearTargetMarksForRemovedEquipmentSources(_runtime.GetState(), us)
+            .ClearTargetMarksForRemovedEquipmentSources(_runtime.GetState(), us)
             ?? Array.Empty<StringName>();
         IReadOnlyList<StringName> statusChangedUnitIds = _runtime
-            .GetEquipmentAbilityRuntimeService()
-            ?.ClearSourceBoundStatusesForRemovedEquipmentSources(_runtime.GetState(), us)
+            .ClearSourceBoundStatusesForRemovedEquipmentSources(_runtime.GetState(), us)
             ?? Array.Empty<StringName>();
         if (statusChangedUnitIds.Count > 0)
         {
@@ -488,7 +493,7 @@ internal sealed class BattleUnitFactory
         _ensure_basic_attack_skill(us);
         _sync_passive_battle_statuses(us, prog, ms);
         _sync_trait_passive_projection(us);
-        _runtime.ReconcileEquipmentTemporalState();
+        changedUnitIds = ReconcileEquipmentTemporalChanges(changedUnitIds);
         us.ClampCurrentMovePointsToCapacity();
         return changedUnitIds;
     }
@@ -541,13 +546,12 @@ internal sealed class BattleUnitFactory
         );
         BattleEquipmentIlluminationRules.ProjectBindings(unit, GetEquipmentAbilityBindingIndex());
         BattleEquipmentHuntRules.ProjectBindings(unit, GetEquipmentAbilityBindingIndex());
+        RefreshWeaponProjection(unit);
         IReadOnlyList<StringName> changedUnitIds = _runtime
-            .GetEquipmentAbilityRuntimeService()
-            ?.ClearTargetMarksForRemovedEquipmentSources(_runtime.GetState(), unit)
+            .ClearTargetMarksForRemovedEquipmentSources(_runtime.GetState(), unit)
             ?? Array.Empty<StringName>();
         IReadOnlyList<StringName> statusChangedUnitIds = _runtime
-            .GetEquipmentAbilityRuntimeService()
-            ?.ClearSourceBoundStatusesForRemovedEquipmentSources(_runtime.GetState(), unit)
+            .ClearSourceBoundStatusesForRemovedEquipmentSources(_runtime.GetState(), unit)
             ?? Array.Empty<StringName>();
         if (statusChangedUnitIds.Count > 0)
         {
@@ -580,8 +584,20 @@ internal sealed class BattleUnitFactory
                 : unit.GetCurrentAura()
         );
         unit.SetActionThresholdTyped(_resolve_action_threshold_from_snapshot(snapshot));
-        _runtime.ReconcileEquipmentTemporalState();
+        changedUnitIds = ReconcileEquipmentTemporalChanges(changedUnitIds);
+        unit.ClampCurrentMovePointsToCapacity();
         return changedUnitIds;
+    }
+
+    private IReadOnlyList<StringName> ReconcileEquipmentTemporalChanges(IReadOnlyList<StringName> changedUnitIds)
+    {
+        using var batch = new BattleEventBatch();
+        _runtime.ReconcileEquipmentTemporalState(batch);
+        if (batch.ChangedUnitIdsTyped.Count == 0) return changedUnitIds;
+        var merged = new List<StringName>(changedUnitIds);
+        foreach (StringName changedUnitId in batch.ChangedUnitIdsTyped)
+            if (!merged.Contains(changedUnitId)) merged.Add(changedUnitId);
+        return merged;
     }
 
     internal IReadOnlyList<BattleUnitState> BuildEnemyUnits(
@@ -1438,6 +1454,8 @@ internal sealed class BattleUnitFactory
     {
         if (us == null)
             return;
+        // Refresh only the derived projection; per-battle usage survives equipment
+        // refresh, profession toggles and skill/profession promotion.
         PassiveSourceContext ctx = null;
         if ((string)us.source_member_id != "")
             ctx = BuildPassiveSourceContext(us.source_member_id, prog);
@@ -1449,6 +1467,7 @@ internal sealed class BattleUnitFactory
                 unit_progress = prog,
             };
         }
+        us.SetProfessionFeaturesTyped(ctx.profession_features, prog);
         PassiveStatusOrchestrator.ApplyToUnit(us, ctx, GetSkillDefinitionIndex());
     }
 

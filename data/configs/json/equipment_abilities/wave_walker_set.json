@@ -1,0 +1,323 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "wave_walker_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.wave_walker",
+      "schema_version": 1,
+      "load_order": 100,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.wave_walker.head",
+          "trait_id": "equipment.wave_walker.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wave_walker_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.wave_walker.head.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wave_walker.body",
+          "trait_id": "equipment.wave_walker.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wave_walker_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wave_walker.hands",
+          "trait_id": "equipment.wave_walker.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wave_walker_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.wave_walker.blade",
+              "granted_kind": "skill",
+              "skill_id": "equipment_wave_walker_blade",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 2,
+              "usage_group_id": "wave_walker_blade",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wave_walker.feet",
+          "trait_id": "equipment.wave_walker.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wave_walker_set"
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "binding.equipment.wave_walker.feet.control_save_bonus",
+              "replacement_group_id": "wave_walker_prone_save",
+              "kind": "control_save_bonus",
+              "payload": {
+                "bonus": 2,
+                "prone": true
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wave_walker.cloak",
+          "trait_id": "equipment.wave_walker.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wave_walker_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.wave_walker.cloak.survival",
+              "kind": "ability_check_bonus",
+              "check_kind": "survival",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wave_walker.necklace",
+          "trait_id": "equipment.wave_walker.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wave_walker_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.wave_walker.necklace.nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wave_walker.ring_1",
+          "trait_id": "equipment.wave_walker.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wave_walker_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.wave_walker.ring_1.athletics",
+              "kind": "ability_check_bonus",
+              "check_kind": "athletics",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wave_walker.ring_2",
+          "trait_id": "equipment.wave_walker.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wave_walker_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wave_walker.trinket",
+          "trait_id": "equipment.wave_walker.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wave_walker_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.wave_walker.recede",
+              "granted_kind": "skill",
+              "skill_id": "equipment_wave_walker_recede",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "wave_walker_recede",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.wave_walker.badge",
+          "trait_id": "equipment.wave_walker.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "wave_walker_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.wave_walker.badge.nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 1
+            },
+            {
+              "modifier_id": "binding.equipment.wave_walker.badge.athletics",
+              "kind": "ability_check_bonus",
+              "check_kind": "athletics",
+              "bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.wave_walker.2",
+          "trait_id": "gear_set.wave_walker.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.gear_set.wave_walker.2.athletics",
+              "kind": "ability_check_bonus",
+              "check_kind": "athletics",
+              "bonus": 2
+            },
+            {
+              "modifier_id": "binding.gear_set.wave_walker.2.survival",
+              "kind": "ability_check_bonus",
+              "check_kind": "survival",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.wave_walker.4",
+          "trait_id": "gear_set.wave_walker.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.wave_walker.surge",
+              "granted_kind": "skill",
+              "skill_id": "equipment_wave_walker_surge",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "wave_walker_surge",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.wave_walker.7",
+          "trait_id": "gear_set.wave_walker.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.wave_walker.10",
+          "trait_id": "gear_set.wave_walker.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.wave_walker.tidal_wave",
+              "granted_kind": "skill",
+              "skill_id": "equipment_wave_walker_tidal_wave",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "wave_walker_tidal_wave",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

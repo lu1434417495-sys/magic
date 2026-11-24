@@ -34,6 +34,12 @@
           "drop_type": "item",
           "item_id": "moonfern_sample",
           "quantity": 1
+        },
+        {
+          "drop_entry_id": "ashen_forge_coal",
+          "drop_type": "item",
+          "item_id": "forge_coal",
+          "quantity": 1
         }
       ],
       "enemy_count": 2,

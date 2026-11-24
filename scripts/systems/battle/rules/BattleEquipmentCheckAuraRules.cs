@@ -48,6 +48,7 @@ internal static class BattleEquipmentCheckAuraRules
         BattleUnitState target, EquipmentCheckAuraDefinition aura)
     {
         if (source == null || target == null || aura == null
+            || (aura.RequireStationary && !source.EquipmentDefenseState.Stationary)
             || BattleGridDistanceService.GetDistanceBetweenUnits(source, target) > aura.Radius) return false;
         if (!aura.RequireLineOfSight || source.unit_id == target.unit_id) return true;
         return BattleEquipmentDefenseRules.InReach(state, grid, source, target, aura.Radius);
@@ -57,6 +58,7 @@ internal static class BattleEquipmentCheckAuraRules
         Vector2I cell, EquipmentCheckAuraDefinition aura)
     {
         if (state == null || grid == null || source?.IsAlive() != true || aura == null
+            || (aura.RequireStationary && !source.EquipmentDefenseState.Stationary)
             || BattleGridDistanceService.GetDistanceFromUnitToCoord(source, cell) > aura.Radius) return false;
         bool sourceCell = source.GetOccupiedCoordsReadViewTyped().Contains(cell);
         if (aura.SelfOnly && !sourceCell || aura.ExcludeSourceUnit && sourceCell) return false;

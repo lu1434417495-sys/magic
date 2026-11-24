@@ -83,14 +83,14 @@ public sealed class AiCommandSummary
             targetCoords,
             command.source_retreat_direction,
             command.forced_move_destination_coord,
-            command.equipment_ranged_augment_modifier_id.ToString(),
-            command.equipment_ranged_augment_mode,
-            command.EquipmentRangedAugmentTargetUnitIdsTyped
+            command.GetEquipmentRangedAugmentModifierId().ToString(),
+            command.GetEquipmentRangedAugmentMode(),
+            command.GetEquipmentRangedAugmentTargetUnitIds()
         )
         {
-            EquipmentDischargePoolId = command.equipment_discharge_pool_id.ToString(),
-            EquipmentMeleeBurstModifierId = command.equipment_melee_burst_modifier_id.ToString(),
-            EquipmentMeleeBurstSegments = command.equipment_melee_burst_segments,
+            EquipmentDischargePoolId = command.GetEquipmentDischargePoolId().ToString(),
+            EquipmentMeleeBurstModifierId = command.GetEquipmentMeleeBurstModifierId().ToString(),
+            EquipmentMeleeBurstSegments = command.GetEquipmentMeleeBurstSegments(),
         };
     }
 

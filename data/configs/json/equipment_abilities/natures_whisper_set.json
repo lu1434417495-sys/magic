@@ -1,0 +1,482 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "natures_whisper_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "natures_whisper_set",
+      "schema_version": 1,
+      "load_order": 80,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.natures_whisper.hands",
+          "trait_id": "equipment.natures_whisper.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.natures_whisper.touch",
+              "granted_kind": "skill",
+              "skill_id": "equipment_natures_whisper_touch",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 3,
+              "usage_group_id": "nature_touch",
+              "display_category": "equipment",
+              "display_priority": 100
+            }
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "nature_hands_nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 3
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.natures_whisper.trinket",
+          "trait_id": "equipment.natures_whisper.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.natures_whisper.heal",
+              "granted_kind": "skill",
+              "skill_id": "equipment_natures_whisper_heal",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "verdant_rite",
+              "display_category": "equipment",
+              "display_priority": 120
+            },
+            {
+              "granted_action_id": "grant.natures_whisper.bind",
+              "granted_kind": "skill",
+              "skill_id": "equipment_natures_whisper_bind",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "verdant_rite",
+              "display_category": "equipment",
+              "display_priority": 121
+            },
+            {
+              "granted_action_id": "grant.natures_whisper.storm",
+              "granted_kind": "skill",
+              "skill_id": "equipment_natures_whisper_storm",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "verdant_rite",
+              "display_category": "equipment",
+              "display_priority": 122
+            },
+            {
+              "granted_action_id": "grant.natures_whisper.bloom",
+              "granted_kind": "skill",
+              "skill_id": "equipment_natures_whisper_bloom",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "verdant_rite",
+              "display_category": "equipment",
+              "display_priority": 123
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.natures_whisper.5.bonus",
+          "trait_id": "gear_set.natures_whisper.5.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "stationary_healing": [
+            {
+              "profile_id": "nature_stationary",
+              "tick_interval_tu": 120,
+              "heal_amount": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.natures_whisper.8.bonus",
+          "trait_id": "gear_set.natures_whisper.8.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [
+            "equipment.natures_whisper.trinket"
+          ],
+          "excluded_effective_trait_ids": [
+            "gear_set.natures_whisper.10.bonus"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.natures_whisper.rite_8",
+              "granted_kind": "skill",
+              "skill_id": "equipment_natures_whisper_rite_8",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "verdant_rite",
+              "display_category": "equipment",
+              "display_priority": 138
+            }
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.nature.rite_8",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "condition_group": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "condition.nature.rite_8",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "value_kind": "string_name"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "string_name",
+                        "string_name_literal": "equipment_natures_whisper_rite_8"
+                      }
+                    }
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "action_id": "action.nature.rite_8",
+                  "kind": "summon_units",
+                  "payload": {
+                    "anchor_selector": "source",
+                    "state_key": "nature_spirit",
+                    "count_dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 1
+                        }
+                      ]
+                    },
+                    "max_living_units": 1,
+                    "duration_tu": 180,
+                    "spawn_radius": 2,
+                    "unit_id_prefix": "nature_spirit",
+                    "unit_display_name": "根卫自然灵",
+                    "body_size_category": "medium",
+                    "control_mode": "ai",
+                    "ai_brain_id": "nature_summoned_spirit",
+                    "ai_state_id": "hunt",
+                    "cognition_kind": "instinctive",
+                    "hp_max": 30,
+                    "armor_class": 12,
+                    "attack_bonus": 3,
+                    "action_points": 2,
+                    "move_points": 3,
+                    "known_active_skill_ids": [
+                      "equipment_natures_whisper_spirit_attack"
+                    ],
+                    "natural_weapon_profile_type_id": "nature_spirit_branch",
+                    "natural_weapon_damage_tag": "physical_blunt",
+                    "natural_weapon_attack_range": 1,
+                    "natural_weapon_damage_dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6
+                        }
+                      ]
+                    },
+                    "natural_weapon_family": "natural",
+                    "creature_type_tags": [
+                      "summoned"
+                    ],
+                    "level_scaling": {
+                      "hp_per_rank": 4,
+                      "armor_class_rank_divisor": 5,
+                      "attack_bonus_rank_divisor": 4,
+                      "weapon_damage_rank_divisor": 4,
+                      "action_threshold_tu": 60,
+                      "strength": 10,
+                      "agility": 10,
+                      "constitution": 16,
+                      "intelligence": 6,
+                      "willpower": 12,
+                      "perception": 6
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.natures_whisper.10.bonus",
+          "trait_id": "gear_set.natures_whisper.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_effective_trait_ids": [
+            "equipment.natures_whisper.trinket"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.natures_whisper.rite_10",
+              "granted_kind": "skill",
+              "skill_id": "equipment_natures_whisper_rite_10",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "verdant_rite",
+              "display_category": "equipment",
+              "display_priority": 140
+            }
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.nature.rite_10",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "condition_group": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "condition.nature.rite_10",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "value_kind": "string_name"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "string_name",
+                        "string_name_literal": "equipment_natures_whisper_rite_10"
+                      }
+                    }
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "action_id": "action.nature.rite_10",
+                  "kind": "summon_units",
+                  "payload": {
+                    "anchor_selector": "source",
+                    "state_key": "nature_spirit",
+                    "count_dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 1
+                        }
+                      ]
+                    },
+                    "max_living_units": 1,
+                    "duration_tu": 180,
+                    "spawn_radius": 2,
+                    "unit_id_prefix": "nature_spirit",
+                    "unit_display_name": "根卫自然灵",
+                    "body_size_category": "medium",
+                    "control_mode": "ai",
+                    "ai_brain_id": "nature_summoned_spirit",
+                    "ai_state_id": "hunt",
+                    "cognition_kind": "instinctive",
+                    "hp_max": 30,
+                    "armor_class": 12,
+                    "attack_bonus": 3,
+                    "action_points": 2,
+                    "move_points": 3,
+                    "known_active_skill_ids": [
+                      "equipment_natures_whisper_spirit_attack"
+                    ],
+                    "natural_weapon_profile_type_id": "nature_spirit_branch",
+                    "natural_weapon_damage_tag": "physical_blunt",
+                    "natural_weapon_attack_range": 1,
+                    "natural_weapon_damage_dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6
+                        }
+                      ]
+                    },
+                    "natural_weapon_family": "natural",
+                    "creature_type_tags": [
+                      "summoned"
+                    ],
+                    "level_scaling": {
+                      "hp_per_rank": 4,
+                      "armor_class_rank_divisor": 5,
+                      "attack_bonus_rank_divisor": 4,
+                      "weapon_damage_rank_divisor": 4,
+                      "action_threshold_tu": 60,
+                      "strength": 10,
+                      "agility": 10,
+                      "constitution": 16,
+                      "intelligence": 6,
+                      "willpower": 12,
+                      "perception": 6
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "healing_areas": [
+            {
+              "profile_id": "nature_domain",
+              "activation_skill_id": "equipment_natures_whisper_rite_10",
+              "radius": 2,
+              "duration_tu": 180,
+              "tick_interval_tu": 60,
+              "heal_max_hp_percent": 4,
+              "max_targets": 4,
+              "required_summon_state_key": "nature_spirit"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.natures_whisper.head",
+          "trait_id": "equipment.natures_whisper.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "nature_head_nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.natures_whisper.body",
+          "trait_id": "equipment.natures_whisper.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "nature_body_nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.natures_whisper.cloak",
+          "trait_id": "equipment.natures_whisper.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "nature_cloak_nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 3
+            },
+            {
+              "modifier_id": "nature_cloak_stealth",
+              "kind": "ability_check_bonus",
+              "check_kind": "stealth",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.natures_whisper.necklace",
+          "trait_id": "equipment.natures_whisper.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "nature_necklace_nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 3
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.natures_whisper.badge",
+          "trait_id": "equipment.natures_whisper.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "nature_badge_nature",
+              "kind": "ability_check_bonus",
+              "check_kind": "nature",
+              "bonus": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

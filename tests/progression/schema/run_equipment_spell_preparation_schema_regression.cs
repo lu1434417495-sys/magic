@@ -35,7 +35,7 @@ public partial class run_equipment_spell_preparation_schema_regression : Lifecyc
         var result = registry.RebuildFromJson("memory://spell-preparation", new SourceReader(json), Context());
         _test.True(result.Success, $"Complete groups survive strict JSON import: {string.Join(" | ", result.Errors)}");
         if (!result.Success) return;
-        var modifier = registry.GetBindingDefinitionsTyped()["binding.test.preparation"].SpellModifiers.Single();
+        var modifier = registry.GetBindingDefinitionsTyped()["binding.test.preparation"].GetProfiles<EquipmentSpellModifierDefinition>().Single();
         _test.Eq(modifier.PreparedMpCostReductionPercent, 50, "Prepared discount survives immutable projection.");
         _test.Eq(modifier.PreparedMaxUsesPerBattle, 2, "Prepared battle limit survives projection.");
         _test.Eq(modifier.PreparedUsageKey.ToString(), "prepared-spell", "Prepared allowance group survives projection.");

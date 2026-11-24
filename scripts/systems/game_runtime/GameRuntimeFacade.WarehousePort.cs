@@ -5,15 +5,11 @@ using GDictionary = Godot.Collections.Dictionary;
 
 public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
 {
-    private sealed class WarehouseTransactionSnapshot
-    {
-        public IReadOnlyDictionary<string, object> RuntimeStatePlain { get; init; } =
-            new Dictionary<string, object>(StringComparer.Ordinal);
-        public PartyState PartyState { get; init; }
-        public IReadOnlyDictionary<string, object> WorldDataPlain { get; init; } =
-            new Dictionary<string, object>(StringComparer.Ordinal);
-        public StringName SelectedMemberId { get; init; }
-    }
+    private sealed record WarehouseTransactionSnapshot(
+        RuntimeTransaction Transaction,
+        RuntimeTransactionRollbackState State,
+        StringName SelectedMemberId
+    );
 
     WarehouseCommandContextSnapshot IGameRuntimeWarehousePort.CaptureWarehouseCommandContext() =>
         new(
@@ -75,6 +71,10 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
                     Rarity = entry.Rarity,
                     CurrentDurability = entry.CurrentDurability,
                     HasEquipmentInstance = entry.HasEquipmentInstance,
+                    IsWorldUnique =
+                        WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(
+                            entry.ItemDefinition
+                        ) || IsWorldUniqueEquipmentItem(entry.ItemId),
                 }
             );
         }
@@ -105,8 +105,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefs =
             _game_session?.GetItemDefsTyped()
             ?? new Dictionary<StringName, ItemDefinition>();
-        Func<StringName> allocator =
-            _game_session != null ? _game_session.AllocateEquipmentInstanceId : null;
+        Func<StringName> allocator = GetEquipmentInstanceIdAllocator();
         _party_warehouse_service.Setup(_party_state, itemDefs, allocator);
     }
 
@@ -126,14 +125,55 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
     )
     {
         StringName normalizedItemId = ProgressionDataUtils.to_string_name(itemId);
+        StringName normalizedInstanceId = ProgressionDataUtils.to_string_name(instanceId);
         string itemName = GetItemDisplayName(normalizedItemId);
-        WarehouseTransactionSnapshot snapshot = CaptureWarehouseTransactionSnapshot();
+        bool isWorldUnique = IsWorldUniqueEquipmentItem(normalizedItemId);
+        if (isWorldUnique)
+        {
+            IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions =
+                _content_catalog?.GetGearSetDefinitionsTyped();
+            if (
+                !WorldUniqueEquipmentAcquisitionRules.AllowsRandomAcquisition(
+                    normalizedItemId,
+                    gearSetDefinitions
+                )
+            )
+            {
+                return new WarehouseDiscardMutationResult(
+                    false,
+                    WarehouseDiscardFailureKind.UniqueEquipmentCannotDiscard,
+                    normalizedItemId,
+                    itemName,
+                    0
+                );
+            }
+            if (_world_map_data_context?.RootRuntimeData?.UniqueEquipmentPool == null)
+            {
+                return new WarehouseDiscardMutationResult(
+                    false,
+                    WarehouseDiscardFailureKind.UniqueEquipmentReturnFailed,
+                    normalizedItemId,
+                    itemName,
+                    0
+                );
+            }
+        }
+        EquipmentInstanceState discardedUniqueInstance =
+            isWorldUnique && normalizedInstanceId != ""
+                ? _party_warehouse_service?.GetEquipmentInstanceById(
+                    normalizedInstanceId,
+                    normalizedItemId
+                )
+                : null;
+        WarehouseTransactionSnapshot snapshot = CaptureWarehouseTransactionSnapshot(
+            changesWorld: isWorldUnique
+        );
         PartyWarehouseService.WarehouseRemoveItemResult result =
             RemoveWarehouseItemOrInstanceInternal(
                 _party_warehouse_service,
                 normalizedItemId,
                 1,
-                instanceId
+                normalizedInstanceId
             );
         if (result == null || result.RemovedQuantity <= 0)
         {
@@ -145,7 +185,37 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
                 0
             );
         }
-        if ((Error)StagePartyStateInternal() == Error.Ok)
+        if (isWorldUnique)
+        {
+            WorldUniqueEquipmentPoolState pool =
+                _world_map_data_context?.RootRuntimeData?.UniqueEquipmentPool;
+            if (
+                discardedUniqueInstance == null
+                || pool == null
+                || !pool.TryReturnToReserve(discardedUniqueInstance)
+            )
+            {
+                RollbackWarehouseTransaction(snapshot);
+                return new WarehouseDiscardMutationResult(
+                    false,
+                    WarehouseDiscardFailureKind.UniqueEquipmentReturnFailed,
+                    normalizedItemId,
+                    itemName,
+                    0
+                );
+            }
+        }
+        bool staged = (Error)StagePartyStateInternal() == Error.Ok;
+        if (staged && isWorldUnique)
+        {
+            MaterializeActiveWorldStateToRoot();
+            staged =
+                _game_session != null
+                && (Error)_game_session.SetWorldData(
+                    BuildRuntimeStateSource().GetWorldDataForCommit()
+                ) == Error.Ok;
+        }
+        if (staged)
         {
             return new WarehouseDiscardMutationResult(
                 true,
@@ -330,7 +400,9 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
     {
         StringName normalizedItemId = ProgressionDataUtils.to_string_name(itemId);
         string itemName = GetItemDisplayName(normalizedItemId);
-        WarehouseTransactionSnapshot snapshot = CaptureWarehouseTransactionSnapshot();
+        WarehouseTransactionSnapshot snapshot = CaptureWarehouseTransactionSnapshot(
+            changesWorld: _party_warehouse_service?.GetItemDef(normalizedItemId)?.IsEquipment() == true
+        );
         PartyWarehouseService.WarehouseAddItemResult result =
             _party_warehouse_service?.AddItemTyped(normalizedItemId, quantity);
         if (result == null || result.AddedQuantity <= 0)
@@ -436,102 +508,24 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
         return "";
     }
 
-    private WarehouseTransactionSnapshot CaptureWarehouseTransactionSnapshot()
+    private WarehouseTransactionSnapshot CaptureWarehouseTransactionSnapshot(bool changesWorld = false)
     {
-        IReadOnlyDictionary<string, object> runtimeState =
-            new Dictionary<string, object>(StringComparer.Ordinal);
-        IReadOnlyDictionary<string, object> worldData =
-            new Dictionary<string, object>(StringComparer.Ordinal);
-        if (_game_session != null)
-        {
-            using GodotProjectionLease<GDictionary> runtimeStateLease =
-                _game_session.CaptureRuntimeStateLease();
-            runtimeState = RuntimePlainPayload.NormalizeDictionary(
-                runtimeStateLease.Value,
-                "GameRuntimeFacade.WarehouseTransaction.RuntimeState"
-            );
-            using GodotProjectionLease<GDictionary> worldDataLease =
-                _game_session.GetWorldDataLease();
-            worldData = RuntimePlainPayload.NormalizeDictionary(
-                worldDataLease.Value,
-                "GameRuntimeFacade.WarehouseTransaction.WorldData"
-            );
-        }
-        return new WarehouseTransactionSnapshot
-        {
-            RuntimeStatePlain = runtimeState,
-            PartyState = _party_state?.DuplicateState(),
-            WorldDataPlain = worldData,
-            SelectedMemberId = _party_selected_member_id,
-        };
-    }
-
-    private bool RollbackWarehouseTransaction(WarehouseTransactionSnapshot snapshot)
-    {
-        if (snapshot?.PartyState == null)
-            return false;
-        PartyState restoredPartyState = snapshot.PartyState.DuplicateState();
-        if (restoredPartyState == null)
-            return false;
-
-        Dictionary<string, object> restoredWorldDataPlain =
-            RuntimePlainPayload.CloneDictionary(snapshot.WorldDataPlain);
-        using GodotProjectionLease<GDictionary> worldDataLease =
-            RuntimePlainPayload.ProjectDictionaryLease(
-                restoredWorldDataPlain,
-                "GameRuntimeFacade.WarehouseTransaction.RestoreWorldData",
-                LifetimeDomain.Request,
-                "GameRuntimeFacade.WarehouseTransaction.RestoreWorldData"
-            );
-        GDictionary restoredWorldData = worldDataLease.Value;
-        Dictionary<string, object> restoredRuntimeStatePlain =
-            RuntimePlainPayload.CloneDictionary(snapshot.RuntimeStatePlain);
-        if (_game_session != null && restoredRuntimeStatePlain.Count > 0)
-        {
-            restoredRuntimeStatePlain["party_state"] =
-                restoredPartyState.BuildSaveSnapshotPlain();
-            if (restoredWorldDataPlain.Count > 0)
-                restoredRuntimeStatePlain["world_data"] = restoredWorldDataPlain;
-            using GodotProjectionLease<GDictionary> runtimeStateLease =
-                RuntimePlainPayload.ProjectDictionaryLease(
-                    restoredRuntimeStatePlain,
-                    "GameRuntimeFacade.WarehouseTransaction.RestoreRuntimeState",
-                    LifetimeDomain.Request,
-                    "GameRuntimeFacade.WarehouseTransaction.RestoreRuntimeState"
-                );
-            _game_session.RestoreRuntimeState(runtimeStateLease.Value);
-        }
-        else if (_game_session != null)
-        {
-            _game_session.SetPartyState(restoredPartyState);
-            if (restoredWorldData.Count > 0)
-                _game_session.SetWorldData(restoredWorldData);
-            _game_session.DiscardPendingSave();
-        }
-
-        SetPartyState(_game_session?.GetPartyState() ?? restoredPartyState);
-        _party_selected_member_id = snapshot.SelectedMemberId;
-        RestoreWarehouseWorldDataContext(restoredWorldData);
-        return true;
-    }
-
-    private void RestoreWarehouseWorldDataContext(GDictionary restoredWorldData)
-    {
-        if (
-            restoredWorldData == null
-            || restoredWorldData.Count == 0
-            || _world_map_data_context == null
-        )
-        {
-            return;
-        }
-        _world_map_data_context.BindRootWorldData(restoredWorldData);
-        _world_map_data_context.SyncActiveWorldContext(
-            GetGenerationDefinition(),
-            GetGridSystem(),
-            _player_coord,
-            _selected_coord
+        var transaction = new RuntimeTransaction().MarkPartyChanged();
+        if (changesWorld)
+            transaction.MarkWorldChanged();
+        return new WarehouseTransactionSnapshot(
+            transaction,
+            RuntimeTransactionRollbackState.Capture(this, transaction),
+            _party_selected_member_id
         );
+    }
+
+    private void RollbackWarehouseTransaction(WarehouseTransactionSnapshot snapshot)
+    {
+        if (snapshot == null)
+            return;
+        snapshot.Transaction.Rollback(this, snapshot.State);
+        _party_selected_member_id = snapshot.SelectedMemberId;
     }
 
     private static PartyWarehouseService.WarehouseRemoveItemResult

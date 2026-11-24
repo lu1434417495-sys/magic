@@ -82,7 +82,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             unitState.EraseStatusEffect(statusId);
         if (expiredStatusIds.Count == 0)
             return false;
-        Runtime?._append_changed_unit_id(batch, unitState.unit_id);
+        Runtime?.AppendChangedUnitId(batch, unitState.unit_id);
         batch?.AddLogLine($"{ReactionDisplayName(unitState)} 的扰咒待机结束。");
         return true;
     }
@@ -116,7 +116,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 || caster.faction_id == ""
                 || reactor.faction_id == caster.faction_id
                 || BattleStatusSemanticTable.IsHardControlled(reactor)
-                || Runtime?._skill_turn_resolver.HasCounterattackLockStatus(reactor) == true
+                || Runtime?.GetSkillTurnResolver().HasCounterattackLockStatus(reactor) == true
             )
             {
                 continue;
@@ -188,7 +188,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
         if (candidate.Profile.ConsumeOnTrigger)
             candidate.Reactor.EraseStatusEffect(candidate.StatusId);
-        Runtime?._append_changed_unit_id(batch, candidate.Reactor.unit_id);
+        Runtime?.AppendChangedUnitId(batch, candidate.Reactor.unit_id);
         batch?.AddLogLine(
             $"{ReactionDisplayName(candidate.Reactor)} 的扰咒箭被 {ReactionDisplayName(caster)} 的施法触发。"
         );
@@ -259,7 +259,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             ?.GetDamageResolver()
             ?.AttachEquipmentSaveModifierPorts(
                 saveContext,
-                Runtime?._state,
+                Runtime?.GetState(),
                 isPreview: false
             ) ?? saveContext;
         BattleSaveResult saveResult = BattleSaveResolver.ResolveSaveResult(
@@ -268,7 +268,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             saveEffect,
             saveContext
         );
-        Runtime?._report_formatter?.AppendSaveRerollLogLine(
+        Runtime?.GetReportFormatter()?.AppendSaveRerollLogLine(
             batch,
             ReactionDisplayName(caster),
             saveResult

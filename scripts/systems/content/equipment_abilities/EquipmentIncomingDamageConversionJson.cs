@@ -14,16 +14,16 @@ internal sealed class EquipmentIncomingDamageConversionJsonDto
     public int ConvertedPercentBasisPoints { get; init; }
     [JsonPropertyName("priority"), JsonRequired]
     public int Priority { get; init; }
-    [JsonPropertyName("main_direct_only"), JsonRequired]
+    [JsonPropertyName("main_direct_only")]
     public bool MainDirectOnly { get; init; }
     [JsonPropertyName("chance_basis_points"), JsonRequired]
     public int ChanceBasisPoints { get; init; }
-    [JsonPropertyName("usage_period_kind"), JsonRequired]
-    public string UsagePeriodKind { get; init; } = "";
-    [JsonPropertyName("max_uses_per_period"), JsonRequired]
+    [JsonPropertyName("usage_period_kind")]
+    public string UsagePeriodKind { get; set; } = "";
+    [JsonPropertyName("max_uses_per_period")]
     public int MaxUsesPerPeriod { get; init; }
-    [JsonPropertyName("usage_key"), JsonRequired]
-    public string UsageKey { get; init; } = "";
+    [JsonPropertyName("usage_key")]
+    public string UsageKey { get; set; } = "";
 }
 
 internal sealed class EquipmentIncomingDamageConversionImportModel

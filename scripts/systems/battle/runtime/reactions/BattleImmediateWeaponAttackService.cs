@@ -3,12 +3,18 @@ using System.Collections.Generic;
 using Godot;
 
 internal sealed partial class BattleImmediateWeaponAttackService
-    : BattleRuntimeModuleBorrower
 {
+    private WeakReference<IBattleImmediateWeaponAttackRuntimePort> _runtimeRef;
     private readonly BattleWeaponAttackOutcomeCommitter
         _weaponAttackOutcomeCommitter;
     private readonly IBattleCounterattackWeaponAttackDefinitionProvider
         _counterattackDefinitionProvider;
+
+    private IBattleImmediateWeaponAttackRuntimePort _runtime =>
+        _runtimeRef != null
+        && _runtimeRef.TryGetTarget(out IBattleImmediateWeaponAttackRuntimePort runtime)
+            ? runtime
+            : null;
 
     internal BattleImmediateWeaponAttackService(
         BattleWeaponAttackOutcomeCommitter weaponAttackOutcomeCommitter,
@@ -26,6 +32,18 @@ internal sealed partial class BattleImmediateWeaponAttackService
             ?? throw new ArgumentNullException(
                 nameof(counterattackDefinitionProvider)
             );
+    }
+
+    internal void Setup(IBattleImmediateWeaponAttackRuntimePort runtime)
+    {
+        _runtimeRef = runtime != null
+            ? new WeakReference<IBattleImmediateWeaponAttackRuntimePort>(runtime)
+            : null;
+    }
+
+    internal void DisposeRuntime()
+    {
+        _runtimeRef = null;
     }
 
     internal BattleImmediateWeaponAttackPlan PrepareCounterattack(
@@ -69,7 +87,7 @@ internal sealed partial class BattleImmediateWeaponAttackService
             available ? definition.StaminaCost : 0,
             request.Capability.AttackRollBonus,
             request.Capability.InstanceId,
-            _runtime?._skill_mastery_service
+            _runtime?.GetSkillMasteryService()
                 ?.ResolveWeaponTrainingSkillId(request.SourceUnit)
                 ?? new StringName("")
         );
@@ -122,7 +140,7 @@ internal sealed partial class BattleImmediateWeaponAttackService
         BattleImmediateWeaponAttackEquipmentAttribution attribution
     )
     {
-        BattleRuntimeModule runtime = _runtime
+        IBattleImmediateWeaponAttackRuntimePort runtime = _runtime
             ?? throw new InvalidOperationException(
                 "immediate attack service is not bound"
             );
@@ -181,7 +199,7 @@ internal sealed partial class BattleImmediateWeaponAttackService
     {
         if (plan == null)
             throw new ArgumentNullException(nameof(plan));
-        BattleRuntimeModule runtime = _runtime
+        IBattleImmediateWeaponAttackRuntimePort runtime = _runtime
             ?? throw new InvalidOperationException(
                 "immediate attack service is not bound"
             );
@@ -220,7 +238,7 @@ internal sealed partial class BattleImmediateWeaponAttackService
         }
 
         BattleBarrierInteractionResult barrier =
-            runtime._layered_barrier_service
+            runtime.GetLayeredBarrierService()
                 .PreviewSkillBarrierInteractionResult(
                     plan.SourceUnit,
                     plan.TargetUnit,
@@ -265,7 +283,7 @@ internal sealed partial class BattleImmediateWeaponAttackService
             throw new ArgumentNullException(nameof(plan));
         if (batch == null)
             throw new ArgumentNullException(nameof(batch));
-        BattleRuntimeModule runtime = _runtime
+        IBattleImmediateWeaponAttackRuntimePort runtime = _runtime
             ?? throw new InvalidOperationException(
                 "immediate attack service is not bound"
             );
@@ -331,7 +349,7 @@ internal sealed partial class BattleImmediateWeaponAttackService
                             "attack policy is not bound"
                         );
                     BattleDamageResolver damageResolver =
-                        runtime._damage_resolver
+                        runtime.GetDamageResolver()
                         ?? throw new InvalidOperationException(
                             "damage resolver is not bound"
                         );
@@ -526,7 +544,7 @@ internal sealed partial class BattleImmediateWeaponAttackService
             )
         );
         BattleSkillMasteryGrant weaponTrainingGrant =
-            _runtime._skill_mastery_service
+            _runtime.GetSkillMasteryService()
                 ?.BuildCounterattackWeaponTrainingMasteryGrant(
                     plan.SourceUnit,
                     plan.TargetUnit,

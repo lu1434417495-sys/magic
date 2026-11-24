@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "black_iron_warlock_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.black_iron_warlock",
+      "schema_version": 1,
+      "load_order": 300,
+      "bindings": [
+        {
+          "binding_id": "binding.gear_set.black_iron_warlock.5.bonus",
+          "trait_id": "gear_set.black_iron_warlock.5.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.black_iron_warlock.hands.blood_siphon.after_skill",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "actions": [
+                {
+                  "action_id": "action.black_iron_warlock.hands.blood_siphon.drink",
+                  "kind": "heal_from_fact",
+                  "payload": {
+                    "target_selector": "source",
+                    "amount_fact": {
+                      "query_kind": "fact",
+                      "fact_id": "skill_hp_damage_dealt",
+                      "value_kind": "int"
+                    },
+                    "multiplier_percent": 100
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "groups": [
+                      {
+                        "mode": "any",
+                        "negate": true,
+                        "conditions": [
+                          {
+                            "condition_id": "condition.black_iron_warlock.target_is_undead",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "value_kind": "string_name_set"
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "value_kind": "string_name",
+                                "string_name_literal": "undead"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.black_iron_warlock.target_is_construct",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "value_kind": "string_name_set"
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "value_kind": "string_name",
+                                "string_name_literal": "construct"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.black_iron_warlock.target_is_elemental",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "value_kind": "string_name_set"
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "value_kind": "string_name",
+                                "string_name_literal": "elemental"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.black_iron_warlock.target_is_ooze",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "value_kind": "string_name_set"
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "value_kind": "string_name",
+                                "string_name_literal": "ooze"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "action_id": "action.black_iron_warlock.hands.blood_siphon.backlash",
+                  "kind": "deal_damage",
+                  "payload": {
+                    "target_selector": "source",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 6
+                        }
+                      ]
+                    },
+                    "damage_type": "psychic",
+                    "damage_tags": [
+                      "psychic"
+                    ]
+                  },
+                  "condition_group": {
+                    "mode": "all",
+                    "groups": [
+                      {
+                        "mode": "any",
+                        "conditions": [
+                          {
+                            "condition_id": "condition.black_iron_warlock.target_is_undead",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "value_kind": "string_name_set"
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "value_kind": "string_name",
+                                "string_name_literal": "undead"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.black_iron_warlock.target_is_construct",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "value_kind": "string_name_set"
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "value_kind": "string_name",
+                                "string_name_literal": "construct"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.black_iron_warlock.target_is_elemental",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "value_kind": "string_name_set"
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "value_kind": "string_name",
+                                "string_name_literal": "elemental"
+                              }
+                            }
+                          },
+                          {
+                            "condition_id": "condition.black_iron_warlock.target_is_ooze",
+                            "kind": "compare_fact",
+                            "payload": {
+                              "left": {
+                                "query_kind": "fact",
+                                "fact_id": "creature_type_tags",
+                                "subject": "target",
+                                "value_kind": "string_name_set"
+                              },
+                              "compare": "contains",
+                              "right": {
+                                "query_kind": "literal",
+                                "value_kind": "string_name",
+                                "string_name_literal": "ooze"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "granted_actions": [
+            {
+              "usage_owner_kind": "gear_set_battle",
+              "granted_action_id": "grant.equipment_black_iron_warlock_siphon",
+              "granted_kind": "skill",
+              "skill_id": "equipment_black_iron_warlock_siphon",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "black_iron_warlock_equipment_black_iron_warlock_siphon",
+              "display_category": "equipment",
+              "display_priority": 150
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.black_iron_warlock.8.bonus",
+          "trait_id": "gear_set.black_iron_warlock.8.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "spell_modifiers": [
+            {
+              "modifier_id": "black_iron_warlock_negative_dc",
+              "qualified_damage_tags_any": [
+                "negative_energy"
+              ],
+              "dynamic_save_dc_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.black_iron_warlock.10.bonus",
+          "trait_id": "gear_set.black_iron_warlock.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "moving_areas": [
+            {
+              "area_id": "black_iron_warlock_domain",
+              "activation_skill_id": "equipment_black_iron_warlock_domain",
+              "activated_source_status_id": "black_iron_warlock_domain_active",
+              "replacement_group_id": "black_iron_warlock_domain_area",
+              "priority": 100,
+              "radius": 2,
+              "duration_tu": 120,
+              "contact_interval_tu": 60,
+              "target_team_filter": "enemy",
+              "damage_dice_count": 1,
+              "damage_dice_sides": 6,
+              "damage_tag": "negative_energy"
+            }
+          ],
+          "check_auras": [
+            {
+              "aura_id": "black_iron_warlock_domain_oppression",
+              "replacement_group_id": "abyss_oppression_attack",
+              "radius": 2,
+              "require_line_of_sight": true,
+              "hostile_attack_penalty": 1,
+              "required_status_id": "black_iron_warlock_domain_active"
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.equipment_black_iron_warlock_domain",
+              "granted_kind": "skill",
+              "skill_id": "equipment_black_iron_warlock_domain",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "black_iron_warlock_equipment_black_iron_warlock_domain",
+              "display_category": "equipment",
+              "display_priority": 150
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

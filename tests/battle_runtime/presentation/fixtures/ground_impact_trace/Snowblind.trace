@@ -15,11 +15,11 @@ caption 105 SnowblindResultpreview_target_3 "−30" Details="寒冰 · 减速"
 stage 108 Recovery
 stage 228 None
 end 228 finished=True
-hash tokens 596f2798 9e6f388e 454339cc 5150ad84 4b31ebcb 7d20be6e 7d20be6e bd1e9d07
+hash tokens 72aed8ae c275f8fe 1b8955f7 f20a170a cba10025 4ec8b392 4ec8b392 daef6597
 hash effects 120eb954 aeb8f1f9 c7f2f119 cf848e8a 71b1388b 97e536ba 6d306a6e 976d3c38
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f5f59402 2e82a637 9f54c928 3d301cbf bdb0caf0
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 587fd804 aca03c8b da99c68e aed2c82c 3e35fff9
 hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
-final 9879b58a
+final 3bc3f7f3
 case save
 player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 105 SnowblindResultpreview_target_3 "−15" Details="寒冰 · 敏捷豁
 stage 108 Recovery
 stage 228 None
 end 228 finished=True
-hash tokens 596f2798 9e6f388e 454339cc cf274ca2 50997703 6f9d5ade 6f9d5ade 3e2b95a2
+hash tokens 72aed8ae c275f8fe 1b8955f7 f5710865 b2c6c8b0 4311b802 4311b802 b73b9f81
 hash effects 1bf89693 f66d740a e351e6cd 5ff155b6 24183377 ef8535f4 853fcfcb 628832c1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1ce1389f fdeb6eff d35d201f 6d123bb4 623c4351
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b4eade3d 6b205ed9 2185073b 71354c91 168f40ae
 hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
-final 36631983
+final 31e46e29
 case shield
 player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 105 SnowblindResultpreview_target_3 "护盾 −30" Details="寒冰 · �
 stage 108 Recovery
 stage 228 None
 end 228 finished=True
-hash tokens 596f2798 9e6f388e 454339cc 9f20aa8f 0b0e5c14 82d38113 82d38113 9c166ead
+hash tokens d86bf1ec 6ad72e34 748e5532 5e878279 61ace712 b4543e4a b4543e4a 367827fe
 hash effects 120eb954 aeb8f1f9 c7f2f119 cf848e8a 71b1388b 97e536ba 6d306a6e 976d3c38
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 12d73ec4 63917db6 7eca2550 baa9b90b 1d25bb8f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 27fc77ca 5ae67b40 f823bc2f 1ff61ff1 429c191d
 hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
-final d0582169
+final 1d09b516
 case kill
 player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 105 SnowblindResultpreview_target_3 "−18" Details="寒冰"
 stage 108 Recovery
 stage 228 None
 end 228 finished=True
-hash tokens 87c3638d 48fb65fb fdc59ff9 2b545084 a01eb64e 20a62cc6 89b6ba8f afd4a79d
+hash tokens 658e82a9 c1f8639c ba0959ef 7a165188 ed7897b2 bbcc2d5a 005c66a6 b01e8456
 hash effects 1bf89693 f66d740a e351e6cd 5ff155b6 24183377 ef8535f4 853fcfcb 628832c1
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8901bc63 4a46c947 806dc0f3 8c72f3bc 2ee474b4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 70633f89 de2e50f7 2c3a54ce 45772af1 96af8e48
 hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
-final ca79b6d3
+final 7b5df4e9
 case blocked
 player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 105 SnowblindBarrierpreview_barrier "阻断"
 stage 108 Recovery
 stage 228 None
 end 228 finished=True
-hash tokens 596f2798 9e6f388e 454339cc 16aa2aa7 df822465 82d38113 82d38113 9c166ead
+hash tokens 72aed8ae c275f8fe 1b8955f7 8d70d785 ca8528d7 cd6aa396 cd6aa396 32c69cd3
 hash effects 6f934cec 5b8e10a1 741f60aa 507f87c2 39042a3b 9e863668 5e5f027d 0ffe00ce
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c2ead408 d101163d a453e716 dd69c4ee aa31641c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 3e146bb4 c7ac16ca a52db0d7 f25f0a22 ebb09985
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
-final d0582169
+final c817e617
 case fizzle
 player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=0.6600
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 51 Snowblind Fizzle -6.000 1.080
 stage 51 Strike
 stage 80 None
 end 80 finished=True
-hash tokens 596f2798 9e6f388e 941b40ea
+hash tokens 72aed8ae c275f8fe f6573384
 hash effects 87367c46 52a7b38a 0e72a90a
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 fcc4e920
-final d0582169
+final c817e617
 case north_height
 player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 105 SnowblindResultpreview_target_1 "−30" Details="寒冰 · 减速"
 stage 108 Recovery
 stage 228 None
 end 228 finished=True
-hash tokens 5ca42b80 4433f2e6 fd154c20 90c7714e 1073c21e a5f3f30e a5f3f30e 89b4f91a
+hash tokens 8d958e3a b2d88452 378929d0 5b111819 7c9384e1 47adca2b 47adca2b e827afd3
 hash effects 79f7eb75 8c1f7323 ee17c5a3 588253bc 28e3b914 07e83d79 f3069b8d 19ddd76c
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 d390995e f423e472 504c9f65 15521ed9 1e2973a4
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 2e384f7c b4dce9c5 adc3928e c4999547 56b5e4b8
 hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
-final 34969149
+final a4ea427a
 case artless_caster
 player BattleSnowblindPresentationPlayer ContactTime=0.8520 DurationSeconds=1.8920
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 105 SnowblindResultpreview_target_3 "−30" Details="寒冰 · 减速"
 stage 108 Recovery
 stage 228 None
 end 228 finished=True
-hash tokens 911e9a4a 7b5e0deb 6c20bb83 2e924b97 78d7f2bf 9e19d637 bf2b51c6 9cc21aec
+hash tokens a99db59d ae2e142c 8d3af268 9f441d0b f4d86658 da84b820 742a6472 d38f49f1
 hash effects 43a1b7f3 7cee4fb7 b6bb401a da131d85 e077851c 70aea8b4 895e78fb ad51c8d4
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f5f59402 2e82a637 9f54c928 3d301cbf bdb0caf0
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 587fd804 aca03c8b da99c68e aed2c82c 3e35fff9
 hash camera bfefe986 bfefe986 bfefe986 1eb3ac4a bfefe986 bfefe986 bfefe986 fcc4e920
-final 57c543b7
+final f3b452b3

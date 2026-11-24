@@ -110,6 +110,13 @@ internal static partial class EquipmentAbilityDefinitionProjection
                 ForcedMoveImmune = v.forced_move_immune,
                 ProneImmune = v.prone_immune,
                 ShoveOnly = v.shove_only,
+                IncludeSource = v.include_source,
+                SingleTarget = v.single_target,
+                SourceBound = v.source_bound,
+                ClearStatusIds = CopyStringNames(v.clear_status_ids),
+                StatusImmunityIds = CopyStringNames(v.status_immunity_ids),
+                MovementCapacityBonus = v.movement_capacity_bonus,
+                OpportunityAttackImmunity = v.opportunity_attack_immunity,
             },
             EquipmentTemporaryAllyRallyImportModel v => new EquipmentTemporaryAllyRallyDefinition
             {

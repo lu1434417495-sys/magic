@@ -8,7 +8,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
     {
         if (targetUnit == null) return false;
         foreach (ActiveEquipmentAbilityBinding active in CollectActiveBindings(targetUnit))
-            if ((active.Binding.IncomingDamageConversions?.Count ?? 0) > 0)
+            if ((active.Binding.GetProfiles<EquipmentIncomingDamageConversionDefinition>()?.Count ?? 0) > 0)
                 return true;
         return false;
     }
@@ -22,7 +22,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         int worldStep = context.BattleState?.GetEnvironmentSnapshot()?.WorldStep ?? -1;
         foreach (ActiveEquipmentAbilityBinding active in CollectActiveBindings(context.TargetUnit))
         {
-            foreach (EquipmentIncomingDamageConversionDefinition definition in active.Binding.IncomingDamageConversions)
+            foreach (EquipmentIncomingDamageConversionDefinition definition in active.Binding.GetProfiles<EquipmentIncomingDamageConversionDefinition>())
             {
                 if (definition.FromDamageTag != context.DamageTag
                     || (definition.MainDirectOnly && context.DamageOriginKind != BattleDamageOriginKind.MainDirectEffect)
@@ -140,33 +140,4 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             context.BattleState?.GetEnvironmentSnapshot()?.WorldStep ?? -1
         );
     }
-}
-
-internal sealed partial class BattleEquipmentAttackModifierResolver :
-    IBattleEquipmentIncomingDamageConversionQuery, IBattleEquipmentIncomingDamageConversionSink
-{
-    public bool TryPrepareIncomingDamageConversion(
-        BattleIncomingDamageConversionContext context,
-        BattleIncomingDamageConversionCandidate candidate
-    ) => _owner?.TryPrepareIncomingDamageConversion(context, candidate) ?? false;
-
-    public bool CommitPreparedIncomingDamageConversion(
-        BattleIncomingDamageConversionContext context,
-        BattleIncomingDamageConversionCandidate candidate
-    ) => _owner?.CommitPreparedIncomingDamageConversion(context, candidate) ?? false;
-
-    public bool HasIncomingDamageConversionSource(BattleUnitState targetUnit) =>
-        _owner?.HasIncomingDamageConversionSource(targetUnit) ?? false;
-
-    public IReadOnlyList<BattleIncomingDamageConversionCandidate> CollectIncomingDamageConversions(
-        BattleIncomingDamageConversionContext context) => _owner?.CollectIncomingDamageConversions(context)
-            ?? Array.Empty<BattleIncomingDamageConversionCandidate>();
-
-    public bool TryCommitIncomingDamageConversion(BattleIncomingDamageConversionContext context,
-        BattleIncomingDamageConversionCandidate candidate) =>
-        _owner?.TryCommitIncomingDamageConversion(context, candidate, preview: false) ?? false;
-
-    public bool ApplyIncomingDamageConversionPreviewUsage(BattleIncomingDamageConversionContext context,
-        BattleIncomingDamageConversionCandidate candidate) =>
-        _owner?.TryCommitIncomingDamageConversion(context, candidate, preview: true) ?? false;
 }

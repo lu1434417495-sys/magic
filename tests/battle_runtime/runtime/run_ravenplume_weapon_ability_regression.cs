@@ -206,6 +206,7 @@ public partial class run_ravenplume_weapon_ability_regression : LifecycleTestSce
         List<BattleUnitState> crows = FindLivingCrows(state, holder);
         _test.Eq(crows.Count, 12, "修正和群鸦之宴 fixture 应先拥有 12 只存活乌鸦。");
         PlaceCrowCluster(fixture.Runtime, state, crows, enemyAttacker.GetAnchorCoord());
+        AssertDetachedFeastOnlyConsumesPreviewCrows(fixture, state, holder, feastTarget, crows);
 
         BattleAttackCheckPolicyService attackPolicy =
             fixture.Runtime.GetAttackCheckPolicyService();
@@ -291,6 +292,65 @@ public partial class run_ravenplume_weapon_ability_regression : LifecycleTestSce
             "乌鸦不足时群鸦之宴入口仍应保留给 UI 展示。"
         );
         _test.False(emptyEntry?.IsSelectable == true, "乌鸦不足 4 只时群鸦之宴不应可用。");
+    }
+
+    private void AssertDetachedFeastOnlyConsumesPreviewCrows(
+        RavenplumeFixture fixture,
+        BattleState state,
+        BattleUnitState holder,
+        BattleUnitState target,
+        List<BattleUnitState> crows
+    )
+    {
+        BattleDetachedPreviewState detached = BattleDetachedPreviewState.Create(state, holder, target);
+        try
+        {
+            BattleUnitState previewHolder = detached.GetUnit(holder.unit_id);
+            int lootCount = fixture.Runtime._active_loot_entries.Count;
+            int lootedUnitCount = fixture.Runtime._looted_defeated_unit_ids.Count;
+            int liveLogCount = state.log_entries.Count;
+            using BattleEventBatch batch = new();
+            bool changed = fixture.Runtime.GetEquipmentAbilityRuntimeService().ResolveGrantedSkillUsed(
+                new BattleEquipmentAbilityGrantedSkillUsedContext
+                {
+                    SourceUnit = previewHolder,
+                    TargetUnit = detached.GetUnit(target.unit_id),
+                    BattleState = detached.State,
+                    BindingId = CrowFeastBindingId,
+                    GrantedActionId = CrowFeastGrantId,
+                    SkillId = CrowFeastSkillId,
+                    IsPreview = true,
+                    IsDetachedPreview = true,
+                    Batch = batch,
+                }
+            );
+
+            _test.True(changed, "detached 群鸦之宴应执行消耗召唤物动作。");
+            _test.Eq(CountLivingCrows(detached.State, previewHolder), crows.Count - 4,
+                "detached 群鸦之宴应只消耗副本中的 4 只乌鸦。");
+            foreach (BattleUnitState crow in crows)
+            {
+                Vector2I coord = crow.GetAnchorCoord();
+                BattleUnitState previewCrow = detached.GetUnit(crow.unit_id);
+                _test.True(crow.IsAlive() && state.GetUnit(crow.unit_id) == crow,
+                    "预览消耗不得杀死或移除正式乌鸦。");
+                _test.True(fixture.Runtime._grid_service.GetUnitAtCoord(state, coord) == crow,
+                    "预览消耗不得清除正式乌鸦占格。");
+                if (previewCrow?.IsAlive() != true)
+                {
+                    _test.True(fixture.Runtime._grid_service.GetUnitAtCoord(detached.State, coord) == null,
+                        "被消耗的副本乌鸦应释放副本占格。");
+                }
+            }
+            _test.Eq(fixture.Runtime._active_loot_entries.Count, lootCount, "预览消耗不得生成正式战利品。");
+            _test.Eq(fixture.Runtime._looted_defeated_unit_ids.Count, lootedUnitCount, "预览消耗不得登记正式击败掉落。");
+            _test.Eq(state.log_entries.Count, liveLogCount, "预览消耗不得写入正式战斗日志。");
+            _test.Eq(batch.ReportEntriesTyped.Count, 0, "预览消耗不得生成正式战斗报告条目。");
+        }
+        finally
+        {
+            BattleTestFixture.DisposeBattleState(detached.State);
+        }
     }
 
     private static void AssertCrowSummonPayload(EquipmentAbilityBindingDefinition binding)

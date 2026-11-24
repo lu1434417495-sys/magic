@@ -119,6 +119,7 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             TestReportPayloadMutationIsDetectedWithoutRollback();
             TestPromotionPayloadMutationIsDetectedWithoutRollback();
             TestSnapshotIsPlainAndDetectsStateWithoutAuditGrowth();
+            TestMovementAttackStateAuthorityIsDetected();
             TestTurnStateAuthorityIsDetected();
             TestActionClockAuthorityIsDetected();
             TestCastingClockCarriesRemainderAndClonesIndependently();
@@ -824,6 +825,23 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             "typed mutation should change the stable fingerprint."
         );
         AssertAuditBaseline(baseline, "mutation snapshot capture/detection");
+    }
+
+    private void TestMovementAttackStateAuthorityIsDetected()
+    {
+        using Fixture fixture = BuildFixture(MakeMutationAction("none"));
+        fixture.Actor.MovementAttackState.ConsumedActions["group"] = (long)int.MaxValue + 42;
+        fixture.Actor.MovementAttackState.BleedReadyAtTu["group"] = 37;
+        BattleAiMutationSnapshot snapshot = BattleAiMutationSnapshot.Capture(fixture.Context);
+        fixture.Actor.MovementAttackState.ConsumedActions["group"]++;
+        AssertDiffContainsAll(snapshot.CompareCurrentState(fixture.Context),
+            "movement consumed action mutation", "consumed_actions", "group");
+        fixture.Actor.MovementAttackState.ConsumedActions["group"]--;
+        _test.Eq(snapshot.CompareCurrentState(fixture.Context).Count, 0,
+            "Restored consumed action should match baseline.");
+        fixture.Actor.MovementAttackState.BleedReadyAtTu["group"]++;
+        AssertDiffContainsAll(snapshot.CompareCurrentState(fixture.Context),
+            "movement bleed readiness mutation", "bleed_ready_at", "group");
     }
 
     private void TestTurnStateAuthorityIsDetected()

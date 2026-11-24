@@ -4,8 +4,33 @@ using System.Linq;
 using Godot;
 
 // Persistent only for this battle. Reprojection removes preparations, never budgets.
-internal sealed class BattleEquipmentDefenseState
+internal sealed class BattleEquipmentDefenseState : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "equipment_defense_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.EquipmentDefenseState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset()
+    {
+        ClearSources();
+        CooldownUntilTu.Clear();
+        SpentOpportunityGroups.Clear();
+        TimedGrants.Clear();
+        EvaluatedAtTu = 0;
+        MovementEpoch = 0;
+        ActivationStartMovementEpoch = 0;
+        NormalActivationSequence = 0;
+        NormalActivationActive = false;
+        Stationary = false;
+        StationaryBreakReason = "battle_start";
+        SacrificeAttackBonus = 0;
+        SacrificeBonusExpiresAfterActivation = 0;
+    }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
+    internal int EvaluatedAtTu { get; set; }
     internal long MovementEpoch { get; private set; }
     internal long ActivationStartMovementEpoch { get; private set; }
     internal int NormalActivationSequence { get; private set; }
@@ -63,6 +88,7 @@ internal sealed class BattleEquipmentDefenseState
     {
         var result = new BattleEquipmentDefenseState
         {
+            EvaluatedAtTu = EvaluatedAtTu,
             MovementEpoch = MovementEpoch, ActivationStartMovementEpoch = ActivationStartMovementEpoch,
             NormalActivationSequence = NormalActivationSequence, NormalActivationActive = NormalActivationActive,
             Stationary = Stationary, StationaryBreakReason = StationaryBreakReason,
@@ -73,15 +99,22 @@ internal sealed class BattleEquipmentDefenseState
         foreach (var pair in Preparations) result.Preparations.Add(pair.Key, pair.Value with { });
         foreach (var pair in CooldownUntilTu) result.CooldownUntilTu.Add(pair.Key, pair.Value);
         foreach (var pair in FormExpiresAtTu) result.FormExpiresAtTu.Add(pair.Key, pair.Value);
-        foreach (var pair in TimedGrants) result.TimedGrants.Add(pair.Key, pair.Value with { });
+        foreach (var pair in TimedGrants) result.TimedGrants.Add(pair.Key, pair.Value with
+        { StatusImmunityIds = Array.AsReadOnly(pair.Value.StatusImmunityIds.ToArray()) });
         result.SpentOpportunityGroups.UnionWith(SpentOpportunityGroups);
         return result;
     }
 
     internal IReadOnlyDictionary<string, object> ToPlainSnapshot() => new Dictionary<string, object>
     {
+        ["evaluated_at_tu"] = EvaluatedAtTu,
         ["timed_grants"] = TimedGrants.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => (object)new Dictionary<string, object>
-        { ["key"] = p.Key, ["group"] = p.Value.GroupKey, ["status_id"] = p.Value.StatusId.ToString(), ["expiry"] = p.Value.ExpiresAtTu, ["ac"] = p.Value.ArmorClassBonus, ["attack"] = p.Value.AttackBonus, ["save"] = p.Value.SaveBonus, ["forced_move"] = p.Value.ForcedMoveImmune, ["prone"] = p.Value.ProneImmune, ["shove_only"] = p.Value.ShoveOnly }).ToList(),
+        { ["key"] = p.Key, ["group"] = p.Value.GroupKey, ["status_id"] = p.Value.StatusId.ToString(), ["expiry"] = p.Value.ExpiresAtTu, ["ac"] = p.Value.ArmorClassBonus, ["attack"] = p.Value.AttackBonus, ["save"] = p.Value.SaveBonus, ["forced_move"] = p.Value.ForcedMoveImmune, ["prone"] = p.Value.ProneImmune, ["shove_only"] = p.Value.ShoveOnly,
+            ["movement_capacity_bonus"] = p.Value.MovementCapacityBonus,
+            ["source_bound"] = p.Value.SourceBound,
+            ["source_unit_id"] = p.Value.SourceUnitId.ToString(),
+            ["opportunity_attack_immunity"] = p.Value.OpportunityAttackImmunity,
+            ["status_immunity_ids"] = p.Value.StatusImmunityIds.Select(x => (object)x.ToString()).ToList() }).ToList(),
         ["movement_epoch"] = MovementEpoch, ["activation_movement_epoch"] = ActivationStartMovementEpoch,
         ["normal_activation_sequence"] = NormalActivationSequence, ["normal_activation_active"] = NormalActivationActive,
         ["stationary"] = Stationary, ["stationary_break_reason"] = StationaryBreakReason,
@@ -106,4 +139,11 @@ public partial class BattleUnitState
     internal BattleEquipmentDefenseState EquipmentDefenseState { get; set; } = new();
 }
 
-internal sealed record BattleEquipmentTimedDefenseGrant(string GroupKey, int ExpiresAtTu, int ArmorClassBonus, int AttackBonus, int SaveBonus, bool ForcedMoveImmune, bool ProneImmune, bool ShoveOnly, StringName StatusId);
+internal sealed record BattleEquipmentTimedDefenseGrant(string GroupKey, int ExpiresAtTu, int ArmorClassBonus, int AttackBonus, int SaveBonus, bool ForcedMoveImmune, bool ProneImmune, bool ShoveOnly, StringName StatusId)
+{
+    internal bool SourceBound { get; init; }
+    internal StringName SourceUnitId { get; init; } = "";
+    internal int MovementCapacityBonus { get; init; }
+    internal bool OpportunityAttackImmunity { get; init; }
+    internal IReadOnlyList<StringName> StatusImmunityIds { get; init; } = Array.Empty<StringName>();
+}

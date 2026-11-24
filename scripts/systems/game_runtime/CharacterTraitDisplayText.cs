@@ -11,7 +11,8 @@ internal static class CharacterTraitDisplayText
         ProgressionIdentityCatalogData identity,
         Func<StringName, TraitDefinition> getTrait,
         Func<StringName, SkillDefinition> getSkill,
-        Func<StringName, ItemDefinition> getItem)
+        Func<StringName, ItemDefinition> getItem,
+        IEnumerable<ActiveProfessionFeature> professionFeatures = null)
     {
         var entries = new List<GameRuntimeCharacterInfoEntry>();
         foreach (BattleEffectiveTraitInstanceReadView instance in instances)
@@ -40,6 +41,7 @@ internal static class CharacterTraitDisplayText
                 lines.Add($"词条数值：{rolls}");
             entries.Add(GameRuntimeCharacterInfoEntry.Pair(name, string.Join("\n", lines)));
         }
+        ProfessionRankFeatureDisplayText.AppendEntries(entries, professionFeatures);
         if (entries.Count == 0)
             entries.Add(GameRuntimeCharacterInfoEntry.TextEntry("当前没有生效特性。"));
         return entries.AsReadOnly();

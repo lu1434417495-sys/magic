@@ -24,7 +24,7 @@ internal sealed class BattleRangedShotPresentationPlayer : IBattleActionPresenta
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied { get; private set; }
-    internal double DurationSeconds => _endAt;
+    public double DurationSeconds => _endAt;
 
     internal BattleDamageCaption TransferContactCaptionTo(BattlePresentationResources next)
     {

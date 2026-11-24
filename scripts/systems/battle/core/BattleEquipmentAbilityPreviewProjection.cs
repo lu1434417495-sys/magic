@@ -191,6 +191,24 @@ internal static class BattleEquipmentAbilityPreviewProjection
                 healing.Add(grantEntry);
             }
             entry["healing_grants"] = healing;
+            if (action?.HealingArea is BattleEquipmentHealingAreaPreview area)
+            {
+                var areaEntry = lease.Own(new GDictionary(), $"{reason}[{index}].healing_area");
+                areaEntry["center"] = area.Center;
+                areaEntry["radius"] = area.Radius;
+                areaEntry["duration_tu"] = area.DurationTu;
+                areaEntry["first_tick_tu"] = area.FirstTickTu;
+                var potential = lease.Own(new GArray(), $"{reason}[{index}].healing_area.first_tick_potential");
+                foreach (var grant in area.FirstTickPotential)
+                {
+                    var grantEntry = lease.Own(new GDictionary(), $"{reason}[{index}].healing_area.first_tick_potential[{potential.Count}]");
+                    grantEntry["target_unit_id"] = grant.TargetUnitId;
+                    grantEntry["amount"] = grant.Amount;
+                    potential.Add(grantEntry);
+                }
+                areaEntry["first_tick_potential"] = potential;
+                entry["healing_area"] = areaEntry;
+            }
             GArray preparations = lease.Own(
                 new GArray(),
                 $"{reason}[{index}].command_support_preparations"

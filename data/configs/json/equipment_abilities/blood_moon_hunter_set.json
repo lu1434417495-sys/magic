@@ -8,42 +8,23 @@
       "pack_id": "blood_moon_hunter_set",
       "schema_version": 1,
       "load_order": 110,
-      "dependencies": [],
       "bindings": [
         {
           "binding_id": "bloodmoon_head",
           "trait_id": "equipment.blood_moon_hunter.head",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bloodmoon.head.perception",
               "kind": "ability_check_bonus",
               "check_kind": "perception",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bloodmoon_head_perception"
             }
           ]
@@ -52,29 +33,20 @@
           "binding_id": "bloodmoon_body",
           "trait_id": "equipment.blood_moon_hunter.body",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.bloodmoon.body.silver",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.lightbringer.opposing",
@@ -84,34 +56,13 @@
                         "query_kind": "fact",
                         "fact_id": "is_opposing_faction",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "bool",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "bool"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "bool",
-                        "bool_literal": true,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "bool_literal": true
                       }
                     }
                   },
@@ -123,43 +74,19 @@
                         "query_kind": "fact",
                         "fact_id": "creature_type_tags",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name_set",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name_set"
                       },
                       "compare": "contains",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
                         "bool_literal": true,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "shapechanger"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.bloodmoon.body.silver",
@@ -170,82 +97,47 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "radiant",
                     "require_weapon_damage": true,
-                    "allow_equipment_triggered_skill": false,
-                    "once_per_command_target": false,
-                    "subtract": false,
                     "replacement_group_id": "bloodmoon_silver_die",
                     "replacement_priority": 100,
                     "damage_tags": [
                       "radiant"
                     ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": [],
-                    "melee_only": false,
                     "require_active_command": true,
                     "require_primary_attack_segment": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "check_auras": [
             {
               "aura_id": "bloodmoon.body.focus",
               "replacement_group_id": "bloodmoon_hunt_focus",
-              "radius": 0,
               "attack_bonus": 2,
-              "save_bonus": 0,
               "self_only": true,
               "require_line_of_sight": true,
-              "environment_tag": "",
               "attack_target_creature_tags": [
                 "shapechanger"
               ]
             }
-          ],
-          "illumination_auras": []
+          ]
         },
         {
           "binding_id": "bloodmoon_hands",
           "trait_id": "equipment.blood_moon_hunter.hands",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bloodmoon.silver_fang",
@@ -256,71 +148,41 @@
               "max_uses_per_period": 3,
               "usage_group_id": "silver_fang",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
           "weapon_profile_overlays": [
             {
               "overlay_id": "bloodmoon.hands.silver_unarmed",
               "priority": 100,
               "condition_group": {
-                "mode": "all",
-                "negate": false,
-                "conditions": [],
-                "groups": []
+                "mode": "all"
               },
-              "require_equipped_weapon": false,
               "required_weapon_families": [
                 "unarmed"
               ],
               "required_weapon_type_ids": [
                 "unarmed"
               ],
-              "attack_range_delta": 0,
               "min_attack_range": 1,
               "max_attack_range": 1,
               "one_handed_dice_overlay": {
                 "mode": "none",
-                "dice_count_delta": 0,
-                "dice_sides_override": 0,
-                "flat_bonus_delta": 0,
-                "dice_override": {
-                  "terms": [],
-                  "flat_bonus": 0,
-                  "preview_policy": ""
-                }
+                "dice_override": {}
               },
               "two_handed_dice_overlay": {
                 "mode": "none",
-                "dice_count_delta": 0,
-                "dice_sides_override": 0,
-                "flat_bonus_delta": 0,
-                "dice_override": {
-                  "terms": [],
-                  "flat_bonus": 0,
-                  "preview_policy": ""
-                }
+                "dice_override": {}
               },
-              "physical_damage_tag_override": "",
-              "grip_override": "",
-              "uses_two_hands_override": false,
-              "is_versatile_override": false,
               "material_override": "silver"
             }
           ],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bloodmoon.hands.survival",
               "kind": "ability_check_bonus",
               "check_kind": "survival",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bloodmoon_hands_survival"
             }
           ]
@@ -329,32 +191,20 @@
           "binding_id": "bloodmoon_feet",
           "trait_id": "equipment.blood_moon_hunter.feet",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.bloodmoon.sprint",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "radius": 0,
-              "target_team_filter": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.equipment_blood_moon_sprint",
@@ -364,43 +214,18 @@
                         "query_kind": "fact",
                         "fact_id": "skill_id",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "equipment_blood_moon_sprint"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.bloodmoon.sprint",
@@ -408,53 +233,23 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "bloodmoon_sprint",
-                    "duration_turns": 0,
                     "duration_tu": 120,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "月光冲刺",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
-                    "undispellable": false,
                     "dispellable_magic": true,
-                    "dispellable_harmful_magic": false,
                     "dispellable_beneficial_magic": true,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bloodmoon.sprint",
@@ -465,33 +260,15 @@
               "max_uses_per_period": 1,
               "usage_group_id": "sprint",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "temporal_profiles": [
             {
               "profile_id": "bloodmoon.sprint.lifetime",
               "required_status_id": "bloodmoon_sprint",
-              "initial_action_progress": 0,
-              "refill_charge_pool_id": "",
-              "refill_on_skill_id": "",
-              "prepared_move_skill_id": "",
-              "prepared_move_bonus": 0,
               "movement_capacity_bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": "bloodmoon_movement",
-              "damage_aura_radius": 0,
-              "damage_aura_dice_count": 0,
-              "damage_aura_dice_sides": 0,
-              "damage_aura_tag": "",
-              "damage_aura_interval_tu": 0
+              "replacement_group_id": "bloodmoon_movement"
             }
           ]
         },
@@ -499,32 +276,20 @@
           "binding_id": "bloodmoon_cloak",
           "trait_id": "equipment.blood_moon_hunter.cloak",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.bloodmoon.borrow_form",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "radius": 0,
-              "target_team_filter": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.equipment_blood_moon_borrow_form",
@@ -534,43 +299,18 @@
                         "query_kind": "fact",
                         "fact_id": "skill_id",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "equipment_blood_moon_borrow_form"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.bloodmoon.borrow_form",
@@ -578,53 +318,23 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "bloodmoon_borrow_form",
-                    "duration_turns": 0,
                     "duration_tu": 120,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "银痕借形",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
-                    "undispellable": false,
                     "dispellable_magic": true,
-                    "dispellable_harmful_magic": false,
                     "dispellable_beneficial_magic": true,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bloodmoon.borrow_form",
@@ -635,35 +345,25 @@
               "max_uses_per_period": 1,
               "usage_group_id": "bloodmoon_form",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "check_auras": [
             {
               "aura_id": "bloodmoon.cloak.focus",
               "replacement_group_id": "bloodmoon_hunt_focus",
-              "radius": 0,
               "attack_bonus": 2,
-              "save_bonus": 0,
               "self_only": true,
               "require_line_of_sight": true,
-              "environment_tag": "night",
-              "attack_target_creature_tags": []
+              "environment_tag": "night"
             }
           ],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bloodmoon.cloak.stealth",
               "kind": "ability_check_bonus",
               "check_kind": "stealth",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bloodmoon_cloak_stealth"
             },
             {
@@ -671,7 +371,6 @@
               "kind": "ability_check_bonus",
               "check_kind": "perception",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "bloodmoon_cloak_perception"
             }
           ],
@@ -679,19 +378,8 @@
             {
               "profile_id": "bloodmoon.borrow_form.lifetime",
               "required_status_id": "bloodmoon_borrow_form",
-              "initial_action_progress": 0,
-              "refill_charge_pool_id": "",
-              "refill_on_skill_id": "",
-              "prepared_move_skill_id": "",
-              "prepared_move_bonus": 0,
               "movement_capacity_bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": "bloodmoon_movement",
-              "damage_aura_radius": 0,
-              "damage_aura_dice_count": 0,
-              "damage_aura_dice_sides": 0,
-              "damage_aura_tag": "",
-              "damage_aura_interval_tu": 0
+              "replacement_group_id": "bloodmoon_movement"
             }
           ]
         },
@@ -699,32 +387,20 @@
           "binding_id": "bloodmoon_necklace",
           "trait_id": "equipment.blood_moon_hunter.necklace",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.bloodmoon.call_wolves",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "radius": 0,
-              "target_team_filter": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.equipment_blood_moon_call_wolves",
@@ -734,43 +410,18 @@
                         "query_kind": "fact",
                         "fact_id": "skill_id",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "equipment_blood_moon_call_wolves"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.bloodmoon.call_wolves",
@@ -782,14 +433,10 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 4,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 4
                         }
                       ],
-                      "flat_bonus": 1,
-                      "preview_policy": ""
+                      "flat_bonus": 1
                     },
                     "max_living_units": 5,
                     "duration_tu": 120,
@@ -804,7 +451,6 @@
                     "hp_max": 15,
                     "armor_class": 13,
                     "attack_bonus": 4,
-                    "base_attack_bonus": 0,
                     "action_points": 1,
                     "move_points": 4,
                     "known_active_skill_ids": [
@@ -817,21 +463,16 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
                       ],
-                      "flat_bonus": 2,
-                      "preview_policy": ""
+                      "flat_bonus": 2
                     },
                     "natural_weapon_family": "natural",
                     "creature_type_tags": [
                       "beast",
                       "summoned"
                     ],
-                    "movement_tags": [],
                     "level_scaling": {
                       "hp_per_rank": 4,
                       "armor_class_rank_divisor": 5,
@@ -843,20 +484,13 @@
                       "constitution": 12,
                       "intelligence": 3,
                       "willpower": 10,
-                      "perception": 14,
-                      "resistance_damage_tag": "",
-                      "resistance_kind": ""
+                      "perception": 14
                     }
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bloodmoon.call_wolves",
@@ -867,23 +501,15 @@
               "max_uses_per_period": 1,
               "usage_group_id": "call_wolves",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bloodmoon.necklace.nature",
               "kind": "ability_check_bonus",
               "check_kind": "nature",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bloodmoon_necklace_nature"
             },
             {
@@ -891,7 +517,6 @@
               "kind": "ability_check_bonus",
               "check_kind": "survival",
               "bonus": 2,
-              "environment_tag": "",
               "replacement_group_id": "bloodmoon_necklace_survival"
             }
           ]
@@ -900,36 +525,18 @@
           "binding_id": "bloodmoon_ring_1",
           "trait_id": "equipment.blood_moon_hunter.ring_1",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bloodmoon.ring_1.survival",
               "kind": "ability_check_bonus",
               "check_kind": "survival",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bloodmoon_ring_1_survival"
             }
           ],
@@ -949,29 +556,20 @@
           "binding_id": "bloodmoon_ring_2",
           "trait_id": "equipment.blood_moon_hunter.ring_2",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.bloodmoon.ring.bite",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.lightbringer.opposing",
@@ -981,43 +579,18 @@
                         "query_kind": "fact",
                         "fact_id": "is_opposing_faction",
                         "subject": "target",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "bool",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "bool"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "bool",
-                        "bool_literal": true,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "bool_literal": true
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.bloodmoon.ring.bite",
@@ -1028,40 +601,24 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 4,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 4
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "negative_energy",
                     "require_weapon_damage": true,
-                    "allow_equipment_triggered_skill": false,
-                    "once_per_command_target": false,
-                    "subtract": false,
                     "replacement_group_id": "bloodmoon_ring_bite",
                     "replacement_priority": 100,
                     "damage_tags": [
                       "negative_energy"
                     ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": [],
-                    "melee_only": false,
                     "require_active_command": true,
                     "require_primary_attack_segment": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bloodmoon.curse",
@@ -1072,47 +629,28 @@
               "max_uses_per_period": 1,
               "usage_group_id": "curse",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": []
+          ]
         },
         {
           "binding_id": "bloodmoon_trinket",
           "trait_id": "equipment.blood_moon_hunter.trinket",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.bloodmoon.flute_summon",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "radius": 0,
-              "target_team_filter": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.equipment_blood_moon_flute_summon",
@@ -1122,43 +660,18 @@
                         "query_kind": "fact",
                         "fact_id": "skill_id",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "equipment_blood_moon_flute_summon"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.bloodmoon.flute_summon",
@@ -1170,14 +683,9 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 4,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 4
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "max_living_units": 4,
                     "duration_tu": 120,
@@ -1192,7 +700,6 @@
                     "hp_max": 20,
                     "armor_class": 14,
                     "attack_bonus": 5,
-                    "base_attack_bonus": 0,
                     "action_points": 1,
                     "move_points": 4,
                     "known_active_skill_ids": [
@@ -1205,21 +712,16 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
                       ],
-                      "flat_bonus": 2,
-                      "preview_policy": ""
+                      "flat_bonus": 2
                     },
                     "natural_weapon_family": "natural",
                     "creature_type_tags": [
                       "beast",
                       "summoned"
                     ],
-                    "movement_tags": [],
                     "level_scaling": {
                       "hp_per_rank": 4,
                       "armor_class_rank_divisor": 5,
@@ -1231,20 +733,13 @@
                       "constitution": 12,
                       "intelligence": 3,
                       "willpower": 10,
-                      "perception": 14,
-                      "resistance_damage_tag": "",
-                      "resistance_kind": ""
+                      "perception": 14
                     }
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bloodmoon.flute_summon",
@@ -1255,8 +750,7 @@
               "max_uses_per_period": 1,
               "usage_group_id": "bloodmoon_flute",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             },
             {
               "granted_action_id": "grant.bloodmoon.flute_track",
@@ -1267,8 +761,7 @@
               "max_uses_per_period": 1,
               "usage_group_id": "bloodmoon_flute",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             },
             {
               "granted_action_id": "grant.bloodmoon.flute_fear",
@@ -1279,8 +772,7 @@
               "max_uses_per_period": 1,
               "usage_group_id": "bloodmoon_flute",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             },
             {
               "granted_action_id": "grant.bloodmoon.flute_heal",
@@ -1291,16 +783,9 @@
               "max_uses_per_period": 1,
               "usage_group_id": "bloodmoon_flute",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "stealth_profiles": [
             {
               "profile_id": "bloodmoon.flute.track",
@@ -1317,32 +802,20 @@
           "binding_id": "bloodmoon_badge",
           "trait_id": "equipment.blood_moon_hunter.badge",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.bloodmoon.hunting_domain",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "radius": 0,
-              "target_team_filter": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.equipment_blood_moon_hunting_domain",
@@ -1352,43 +825,18 @@
                         "query_kind": "fact",
                         "fact_id": "skill_id",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "equipment_blood_moon_hunting_domain"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.bloodmoon.hunting_domain",
@@ -1396,53 +844,23 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "bloodmoon_hunting_domain",
-                    "duration_turns": 0,
                     "duration_tu": 120,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "狩猎领域",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
-                    "undispellable": false,
                     "dispellable_magic": true,
-                    "dispellable_harmful_magic": false,
                     "dispellable_beneficial_magic": true,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bloodmoon.hunting_domain",
@@ -1453,35 +871,25 @@
               "max_uses_per_period": 1,
               "usage_group_id": "hunting_domain",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "check_auras": [
             {
               "aura_id": "bloodmoon.badge.focus",
               "replacement_group_id": "bloodmoon_hunt_focus",
               "radius": 2,
               "attack_bonus": 1,
-              "save_bonus": 0,
-              "self_only": false,
               "require_line_of_sight": true,
-              "environment_tag": "night",
-              "attack_target_creature_tags": []
+              "environment_tag": "night"
             }
           ],
-          "illumination_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "bloodmoon.badge.nature",
               "kind": "ability_check_bonus",
               "check_kind": "nature",
               "bonus": 1,
-              "environment_tag": "",
               "replacement_group_id": "bloodmoon_badge_nature"
             },
             {
@@ -1489,27 +897,13 @@
               "kind": "ability_check_bonus",
               "check_kind": "perception",
               "bonus": 1,
-              "environment_tag": "",
               "replacement_group_id": "bloodmoon_badge_perception"
             }
           ],
           "temporal_profiles": [
             {
               "profile_id": "bloodmoon.hunting_domain.lifetime",
-              "required_status_id": "bloodmoon_hunting_domain",
-              "initial_action_progress": 0,
-              "refill_charge_pool_id": "",
-              "refill_on_skill_id": "",
-              "prepared_move_skill_id": "",
-              "prepared_move_bonus": 0,
-              "movement_capacity_bonus": 0,
-              "environment_tag": "",
-              "replacement_group_id": "",
-              "damage_aura_radius": 0,
-              "damage_aura_dice_count": 0,
-              "damage_aura_dice_sides": 0,
-              "damage_aura_tag": "",
-              "damage_aura_interval_tu": 0
+              "required_status_id": "bloodmoon_hunting_domain"
             }
           ]
         },
@@ -1517,42 +911,22 @@
           "binding_id": "bloodmoon_3",
           "trait_id": "gear_set.blood_moon_hunter.3.hunt",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bloodmoon.designate_prey",
               "granted_kind": "skill",
               "skill_id": "equipment_blood_moon_designate_prey",
               "skill_level": 1,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
-              "usage_group_id": "",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "hunt_profiles": [
             {
               "profile_id": "bloodmoon.hunt.3",
@@ -1572,7 +946,6 @@
               "kind": "ability_check_bonus",
               "check_kind": "perception",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bloodmoon_shapechanger_perception",
               "required_target_creature_tag": "shapechanger"
             },
@@ -1581,7 +954,6 @@
               "kind": "ability_check_bonus",
               "check_kind": "survival",
               "bonus": 3,
-              "environment_tag": "",
               "replacement_group_id": "bloodmoon_shapechanger_survival",
               "required_target_creature_tag": "shapechanger"
             }
@@ -1591,29 +963,12 @@
           "binding_id": "bloodmoon_5",
           "trait_id": "gear_set.blood_moon_hunter.5.hunt",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "hunt_profiles": [
             {
               "profile_id": "bloodmoon.hunt.5",
@@ -1640,29 +995,12 @@
           "binding_id": "bloodmoon_7",
           "trait_id": "gear_set.blood_moon_hunter.7.hunt",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "hunt_profiles": [
             {
               "profile_id": "bloodmoon.hunt.7",
@@ -1684,29 +1022,12 @@
           "binding_id": "bloodmoon_10",
           "trait_id": "gear_set.blood_moon_hunter.10.hunt",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "hunt_profiles": [
             {
               "profile_id": "bloodmoon.hunt.10",
@@ -1726,7 +1047,6 @@
           "binding_id": "bloodmoon_full_form",
           "trait_id": "equipment.blood_moon_hunter.cloak",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
@@ -1736,24 +1056,14 @@
           "required_effective_trait_ids": [
             "gear_set.blood_moon_hunter.10.hunt"
           ],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.bloodmoon.hunt_form",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "radius": 0,
-              "target_team_filter": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.equipment_blood_moon_hunt_form",
@@ -1763,43 +1073,18 @@
                         "query_kind": "fact",
                         "fact_id": "skill_id",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "equipment_blood_moon_hunt_form"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.bloodmoon.hunt_form",
@@ -1807,53 +1092,23 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "bloodmoon_hunt_form",
-                    "duration_turns": 0,
                     "duration_tu": 300,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "血月猎形",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
-                    "undispellable": false,
                     "dispellable_magic": true,
-                    "dispellable_harmful_magic": false,
                     "dispellable_beneficial_magic": true,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.bloodmoon.hunt_form",
@@ -1864,33 +1119,15 @@
               "max_uses_per_period": 1,
               "usage_group_id": "bloodmoon_form",
               "display_category": "equipment",
-              "display_priority": 100,
-              "availability_conditions": null
+              "display_priority": 100
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "temporal_profiles": [
             {
               "profile_id": "bloodmoon.form.lifetime",
               "required_status_id": "bloodmoon_hunt_form",
-              "initial_action_progress": 0,
-              "refill_charge_pool_id": "",
-              "refill_on_skill_id": "",
-              "prepared_move_skill_id": "",
-              "prepared_move_bonus": 0,
               "movement_capacity_bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": "bloodmoon_movement",
-              "damage_aura_radius": 0,
-              "damage_aura_dice_count": 0,
-              "damage_aura_dice_sides": 0,
-              "damage_aura_tag": "",
-              "damage_aura_interval_tu": 0
+              "replacement_group_id": "bloodmoon_movement"
             }
           ]
         },
@@ -1898,7 +1135,6 @@
           "binding_id": "bloodmoon_form_active",
           "trait_id": "equipment.blood_moon_hunter.cloak",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
@@ -1908,21 +1144,7 @@
           "required_effective_trait_ids": [
             "gear_set.blood_moon_hunter.10.hunt"
           ],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
           "activation_status_id": "bloodmoon_hunt_form",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
           "hunt_profiles": [
             {
               "profile_id": "bloodmoon.hunt.form",
@@ -1942,14 +1164,12 @@
               "add_perception_modifier": true,
               "attack_replacement_group": "bloodmoon_hunt_focus"
             }
-          ],
-          "temporal_profiles": []
+          ]
         },
         {
           "binding_id": "bloodmoon_borrow_active",
           "trait_id": "equipment.blood_moon_hunter.cloak",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
@@ -1959,124 +1179,69 @@
           "required_effective_trait_ids": [
             "equipment.blood_moon_hunter.cloak"
           ],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
           "activation_status_id": "bloodmoon_borrow_form",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
           "weapon_profile_overlays": [
             {
               "overlay_id": "bloodmoon.borrow.claws",
               "priority": 100,
               "condition_group": {
-                "mode": "all",
-                "negate": false,
-                "conditions": [],
-                "groups": []
+                "mode": "all"
               },
-              "require_equipped_weapon": false,
               "required_weapon_families": [
                 "unarmed"
               ],
               "required_weapon_type_ids": [
                 "unarmed"
               ],
-              "attack_range_delta": 0,
               "min_attack_range": 1,
               "max_attack_range": 1,
               "one_handed_dice_overlay": {
                 "mode": "override",
-                "dice_count_delta": 0,
-                "dice_sides_override": 0,
-                "flat_bonus_delta": 0,
                 "dice_override": {
                   "terms": [
                     {
                       "dice_count": 1,
-                      "dice_sides": 8,
-                      "count_bonus_multiplier": 0,
-                      "max_dice_count": 0,
-                      "count_bonus_fact": null
+                      "dice_sides": 8
                     }
-                  ],
-                  "flat_bonus": 0,
-                  "preview_policy": ""
+                  ]
                 }
               },
               "two_handed_dice_overlay": {
                 "mode": "override",
-                "dice_count_delta": 0,
-                "dice_sides_override": 0,
-                "flat_bonus_delta": 0,
                 "dice_override": {
                   "terms": [
                     {
                       "dice_count": 1,
-                      "dice_sides": 8,
-                      "count_bonus_multiplier": 0,
-                      "max_dice_count": 0,
-                      "count_bonus_fact": null
+                      "dice_sides": 8
                     }
-                  ],
-                  "flat_bonus": 0,
-                  "preview_policy": ""
+                  ]
                 }
               },
-              "physical_damage_tag_override": "physical_slash",
-              "grip_override": "",
-              "uses_two_hands_override": false,
-              "is_versatile_override": false
+              "physical_damage_tag_override": "physical_slash"
             }
           ],
-          "world_effects": [],
           "check_auras": [
             {
               "aura_id": "bloodmoon.borrow.focus",
               "replacement_group_id": "bloodmoon_hunt_focus",
-              "radius": 0,
               "self_only": true,
               "attack_bonus": 2,
               "required_status_id": "bloodmoon_borrow_form",
               "require_line_of_sight": true
             }
-          ],
-          "illumination_auras": [],
-          "temporal_profiles": []
+          ]
         },
         {
           "binding_id": "bloodmoon_domain_active",
           "trait_id": "equipment.blood_moon_hunter.badge",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
           "activation_status_id": "bloodmoon_hunting_domain",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "illumination_auras": [],
-          "temporal_profiles": [],
           "hunt_profiles": [
             {
               "profile_id": "bloodmoon.badge.domain",

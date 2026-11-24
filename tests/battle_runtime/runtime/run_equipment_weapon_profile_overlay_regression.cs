@@ -754,7 +754,7 @@ public partial class run_equipment_weapon_profile_overlay_regression : Lifecycle
             RequiredTraitCategories = new HashSet<StringName> { "weapon_feat" },
             RequiredItemTags = new HashSet<StringName> { requiredItemTag },
             SupportedEquipmentTypeIds = new HashSet<StringName> { equipmentTypeId },
-            WeaponProfileOverlays = overlays,
+            Profiles = EquipmentAbilityBindingProfileSet.Of(overlays),
         };
     }
 

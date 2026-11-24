@@ -47,3 +47,43 @@ internal readonly record struct SettlementRecruitmentActionRequest(
         && !SettlementActionRequest.IsEmpty(Action.ActionId)
         && !SettlementActionRequest.IsEmpty(CandidateId);
 }
+
+internal enum QuestBoardActionKind
+{
+    PrimaryAction = 0,
+    CancelConfirmation = 1,
+    Abandon = 2,
+}
+
+internal readonly record struct SettlementQuestBoardActionRequest(
+    SettlementActionRequest Action,
+    QuestBoardKind BoardKind,
+    QuestBoardActionKind ActionKind,
+    StringName QuestId,
+    bool ConfirmAccept = false
+)
+{
+    public bool IsValid =>
+        !SettlementActionRequest.IsEmpty(Action.SettlementId)
+        && !SettlementActionRequest.IsEmpty(Action.ActionId)
+        && (
+            ActionKind == QuestBoardActionKind.CancelConfirmation
+            || !SettlementActionRequest.IsEmpty(QuestId)
+        );
+}
+
+internal readonly record struct NpcQuestOfferTypedActionRequest(
+    SettlementActionRequest Action,
+    QuestBoardActionKind ActionKind,
+    StringName QuestId,
+    bool ConfirmAccept = false
+)
+{
+    public bool IsValid =>
+        !SettlementActionRequest.IsEmpty(Action.SettlementId)
+        && !SettlementActionRequest.IsEmpty(Action.ActionId)
+        && (
+            ActionKind == QuestBoardActionKind.CancelConfirmation
+            || !SettlementActionRequest.IsEmpty(QuestId)
+        );
+}

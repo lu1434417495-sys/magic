@@ -786,7 +786,9 @@
         "warrior",
         "melee",
         "support",
-        "team"
+        "team",
+        "paladin",
+        "priest"
       ],
       "combat_profile": {
         "skill_id": "warrior_courage_resonance",
@@ -1487,7 +1489,8 @@
       "tags": [
         "warrior",
         "melee",
-        "output"
+        "output",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_double_strike",

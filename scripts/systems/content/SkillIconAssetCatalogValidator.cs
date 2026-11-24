@@ -32,7 +32,7 @@ internal static class SkillIconAssetCatalogValidator
 
             try
             {
-                _ = engineAssets.ResolveContentAssetBorrowed<Texture2D>(iconId);
+                engineAssets.ValidateContentAssetReference<Texture2D>(iconId);
             }
             catch (Exception exception)
                 when (exception is ArgumentException

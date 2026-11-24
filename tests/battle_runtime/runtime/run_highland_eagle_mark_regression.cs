@@ -256,7 +256,7 @@ public partial class run_highland_eagle_mark_regression : LifecycleTestSceneTree
         internal readonly BattleUnitState Prey;
         internal readonly BattleUnitState NextPrey;
         internal BattleGridService Grid => Runtime.GetGridService();
-        internal EquipmentHuntProfileDefinition Profile => _snapshot.EquipmentAbilityBindings["highland_eagle_set9"].HuntProfiles.Single();
+        internal EquipmentHuntProfileDefinition Profile => _snapshot.EquipmentAbilityBindings["highland_eagle_set9"].GetProfiles<EquipmentHuntProfileDefinition>().Single();
 
         internal Fixture()
         {

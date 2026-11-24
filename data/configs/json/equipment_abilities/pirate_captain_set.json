@@ -8,170 +8,101 @@
       "pack_id": "equipment.pirate_captain_set",
       "schema_version": 1,
       "load_order": 90,
-      "dependencies": [],
       "bindings": [
         {
           "binding_id": "binding.equipment.pirate_captain.head",
           "trait_id": "equipment.pirate_captain.head",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "pirate.head.intimidation",
               "kind": "ability_check_bonus",
               "check_kind": "intimidation",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             },
             {
               "modifier_id": "pirate.head.persuasion",
               "kind": "ability_check_bonus",
               "check_kind": "persuasion",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             }
           ],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
-          ],
-          "defense_profiles": []
+          ]
         },
         {
           "binding_id": "binding.equipment.pirate_captain.hands",
           "trait_id": "equipment.pirate_captain.hands",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "pirate.hands.athletics",
               "kind": "ability_check_bonus",
               "check_kind": "athletics",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             }
           ],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
-          ],
-          "defense_profiles": []
+          ]
         },
         {
           "binding_id": "binding.equipment.pirate_captain.feet",
           "trait_id": "equipment.pirate_captain.feet",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "exploration_modifiers": [],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
           ],
           "defense_profiles": [
             {
               "profile_id": "pirate.feet.prone",
               "replacement_group_id": "pirate_prone_save",
-              "replacement_priority": 0,
               "kind": "control_save_bonus",
               "payload": {
                 "bonus": 2,
-                "forced_move": false,
                 "prone": true
               }
             }
@@ -181,65 +112,41 @@
           "binding_id": "binding.equipment.pirate_captain.cloak",
           "trait_id": "equipment.pirate_captain.cloak",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "pirate.cloak.intimidation",
               "kind": "ability_check_bonus",
               "check_kind": "intimidation",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             },
             {
               "modifier_id": "pirate.cloak.performance",
               "kind": "ability_check_bonus",
               "check_kind": "performance",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
           ],
           "defense_profiles": [
             {
               "profile_id": "pirate.cloak.ranged",
               "replacement_group_id": "pirate_ranged_ac",
-              "replacement_priority": 0,
               "kind": "ranged_weapon_armor_class",
               "payload": {
                 "armor_class_bonus": 1
@@ -251,186 +158,108 @@
           "binding_id": "binding.equipment.pirate_captain.necklace",
           "trait_id": "equipment.pirate_captain.necklace",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "pirate.necklace.perception",
               "kind": "ability_check_bonus",
               "check_kind": "perception",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
-          ],
-          "defense_profiles": []
+          ]
         },
         {
           "binding_id": "binding.equipment.pirate_captain.ring_1",
           "trait_id": "equipment.pirate_captain.ring_1",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "pirate.ring_1.persuasion",
               "kind": "ability_check_bonus",
               "check_kind": "persuasion",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
-          ],
-          "defense_profiles": []
+          ]
         },
         {
           "binding_id": "binding.equipment.pirate_captain.ring_2",
           "trait_id": "equipment.pirate_captain.ring_2",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "pirate.ring_2.survival",
               "kind": "ability_check_bonus",
               "check_kind": "survival",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             }
           ],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
-          ],
-          "defense_profiles": []
+          ]
         },
         {
           "binding_id": "binding.equipment.pirate_captain.trinket",
           "trait_id": "equipment.pirate_captain.trinket",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.pirate.flask",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.pirate.flask",
@@ -438,56 +267,25 @@
                   "payload": {
                     "target_selector": "target",
                     "status_id": "pirate_flask_courage",
-                    "duration_turns": 0,
                     "duration_tu": 120,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "烈酒壮胆",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
                     "undispellable": true,
-                    "dispellable_magic": false,
-                    "dispellable_harmful_magic": false,
-                    "dispellable_beneficial_magic": false,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true,
                     "save_bonus_by_tag": {
                       "frightened": 2
                     }
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.pirate.flask",
@@ -499,173 +297,105 @@
               "usage_group_id": "pirate_flask",
               "display_category": "equipment",
               "display_priority": 200,
-              "availability_conditions": null,
               "usage_owner_kind": "equipment_instance"
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "pirate.trinket.performance",
               "kind": "ability_check_bonus",
               "check_kind": "performance",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
-          ],
-          "defense_profiles": []
+          ]
         },
         {
           "binding_id": "binding.equipment.pirate_captain.badge",
           "trait_id": "equipment.pirate_captain.badge",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "pirate.badge.intimidation",
               "kind": "ability_check_bonus",
               "check_kind": "intimidation",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             },
             {
               "modifier_id": "pirate.badge.persuasion",
               "kind": "ability_check_bonus",
               "check_kind": "persuasion",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
-          ],
-          "defense_profiles": []
+          ]
         },
         {
           "binding_id": "binding.pirate_captain_set_2",
           "trait_id": "pirate_captain_set_2",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
           "exploration_modifiers": [
             {
               "modifier_id": "pirate.set2.athletics",
               "kind": "ability_check_bonus",
               "check_kind": "athletics",
-              "bonus": 3,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 3
             }
           ],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
-          ],
-          "defense_profiles": []
+          ]
         },
         {
           "binding_id": "binding.pirate_captain_set_5",
           "trait_id": "pirate_captain_set_5",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.pirate.5",
@@ -677,60 +407,37 @@
               "usage_group_id": "pirate_set_5",
               "display_category": "equipment",
               "display_priority": 200,
-              "availability_conditions": null,
               "usage_owner_kind": "gear_set_battle"
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "exploration_modifiers": [],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
-          ],
-          "defense_profiles": []
+          ]
         },
         {
           "binding_id": "binding.pirate_captain_set_8",
           "trait_id": "pirate_captain_set_8",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.pirate.8",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.pirate.boarding.8",
@@ -746,16 +453,11 @@
                     "enhancement_status_id": "pirate_black_flag",
                     "required_source_trait_id": "pirate_captain_set_8",
                     "require_recipient": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.pirate.8",
@@ -767,60 +469,37 @@
               "usage_group_id": "pirate_set_8",
               "display_category": "equipment",
               "display_priority": 200,
-              "availability_conditions": null,
               "usage_owner_kind": "gear_set_battle"
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "check_auras": [],
-          "exploration_modifiers": [],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
-          ],
-          "defense_profiles": []
+          ]
         },
         {
           "binding_id": "binding.pirate_captain_set_10",
           "trait_id": "pirate_captain_set_10",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.pirate.10",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.pirate.black_flag",
@@ -828,46 +507,18 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "pirate_black_flag",
-                    "duration_turns": 0,
                     "duration_tu": 240,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "黑帆",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
                     "undispellable": true,
-                    "dispellable_magic": false,
-                    "dispellable_harmful_magic": false,
-                    "dispellable_beneficial_magic": false,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 },
                 {
                   "action_id": "action.pirate.boarding.10",
@@ -881,18 +532,12 @@
                     "max_distance": 2,
                     "enhanced_max_distance": 3,
                     "enhancement_status_id": "pirate_black_flag",
-                    "required_source_trait_id": "pirate_captain_set_8",
-                    "require_recipient": false
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "required_source_trait_id": "pirate_captain_set_8"
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.pirate.10",
@@ -904,14 +549,9 @@
               "usage_group_id": "pirate_set_10",
               "display_category": "equipment",
               "display_priority": 200,
-              "availability_conditions": null,
               "usage_owner_kind": "gear_set_battle"
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "check_auras": [
             {
               "aura_id": "pirate.banner",
@@ -919,45 +559,25 @@
               "radius": 4,
               "attack_bonus": 2,
               "save_bonus": 1,
-              "hostile_armor_class_penalty": 0,
-              "hostile_target_lower_cr": false,
               "require_line_of_sight": true,
               "required_status_id": "pirate_black_flag"
             }
           ],
-          "exploration_modifiers": [],
           "save_modifiers": [
             {
               "modifier_id": "emperor.crown.courage",
-              "required_damage_tags": [],
               "required_save_tags": [
                 "frightened",
                 "charm"
               ],
               "source_team_filter": "any",
-              "grant_advantage": true,
-              "usage_period": "",
-              "max_uses": 0
+              "grant_advantage": true
             }
           ],
-          "defense_profiles": [],
           "temporal_profiles": [
             {
               "profile_id": "pirate.flag.lifetime",
-              "required_status_id": "pirate_black_flag",
-              "initial_action_progress": 0,
-              "refill_charge_pool_id": "",
-              "refill_on_skill_id": "",
-              "prepared_move_skill_id": "",
-              "prepared_move_bonus": 0,
-              "movement_capacity_bonus": 0,
-              "environment_tag": "",
-              "replacement_group_id": "",
-              "damage_aura_radius": 0,
-              "damage_aura_dice_count": 0,
-              "damage_aura_dice_sides": 0,
-              "damage_aura_tag": "",
-              "damage_aura_interval_tu": 0
+              "required_status_id": "pirate_black_flag"
             }
           ]
         }

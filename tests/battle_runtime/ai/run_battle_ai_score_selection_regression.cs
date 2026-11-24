@@ -76,7 +76,7 @@ public partial class run_battle_ai_score_selection_regression : LifecycleTestSce
         SkillDefinition heavySkill = BuildUnitSkill(
             "warrior_heavy_strike",
             "Heavy Strike",
-            5,
+            4,
             range: 1
         );
         SkillDefinition executeSkill = BuildUnitSkill(
@@ -555,6 +555,7 @@ public partial class run_battle_ai_score_selection_regression : LifecycleTestSce
         CombatEffectDefinition effect = TestSkillDefinitionProjection.BuildEffect(
             "damage",
             effectTargetTeamFilter: "enemy",
+            damageTag: "physical_slash",
             power: power
         );
         return TestSkillDefinitionProjection.BuildSkill(

@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_chrono_walker",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_chrono_walker_slow",
+      "icon_id": "mage_fear_whisper",
+      "display_name": "时间减缓",
+      "description": "1 AP每战2次，4格单敌意志豁免；失败移动成本+1、攻击-1，60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "chrono_walker_set",
+        "magic"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_chrono_walker_slow",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "chrono_walker_set",
+          "magic"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "slow",
+            "duration_tu": 60,
+            "effect_target_team_filter": "enemy",
+            "attack_roll_bonus": -1,
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true,
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "willpower",
+            "save_tag": "magic",
+            "power": 1
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_chrono_walker_glide",
+      "icon_id": "mage_mirror_image",
+      "display_name": "时间滑行",
+      "description": "1 AP每战1次，自身移动容量额外+1且免借机120 TU；来源解除即撤销。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "chrono_walker_set",
+        "magic"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_chrono_walker_glide",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "chrono_walker_set",
+          "control"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_chrono_walker_repair",
+      "icon_id": "mage_mirror_image",
+      "display_name": "时光修复",
+      "description": "2 AP每日一次，自疗3D8 HP，护甲AC+2持续60 TU；防护来源解除即撤销。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "chrono_walker_set",
+        "magic"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_chrono_walker_repair",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "chrono_walker_set",
+          "magic"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "heal",
+            "payload": {},
+            "dice_count": 3,
+            "dice_sides": 8,
+            "effect_target_team_filter": "self"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

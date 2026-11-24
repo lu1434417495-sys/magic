@@ -1,0 +1,3848 @@
+{
+  "schema": 1,
+  "domain": "enemy_templates",
+  "family": "sets_31_40_hunts",
+  "templates": {},
+  "entries": [
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 10,
+        "perception": 12,
+        "willpower": 12
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "遗物猎团刀盾卫·8阶",
+      "drop_entries": [],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 8,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 1,
+        "warrior_shield_bash": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "normal",
+      "template_id": "set_relic_hunt_blade_1"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 100,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 10,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 15,
+        "perception": 12,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "遗物猎团咒术卫·8阶",
+      "drop_entries": [],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 8,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 1,
+        "mage_fireball": 1,
+        "mage_glacial_prison": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "normal",
+      "template_id": "set_relic_hunt_caster_1"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 15,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 11,
+        "perception": 13,
+        "willpower": 13
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "遗物猎团刀盾卫·11阶",
+      "drop_entries": [],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 8,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 2,
+        "warrior_shield_bash": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "normal",
+      "template_id": "set_relic_hunt_blade_2"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 130,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 11,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 16,
+        "perception": 13,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "遗物猎团咒术卫·11阶",
+      "drop_entries": [],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 8,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 2,
+        "mage_fireball": 2,
+        "mage_glacial_prison": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "normal",
+      "template_id": "set_relic_hunt_caster_2"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 16,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 12,
+        "perception": 14,
+        "willpower": 14
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "遗物猎团刀盾卫·14阶",
+      "drop_entries": [],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 8,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 3,
+        "warrior_shield_bash": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "normal",
+      "template_id": "set_relic_hunt_blade_3"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 160,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 12,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 17,
+        "perception": 14,
+        "willpower": 17
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "遗物猎团咒术卫·14阶",
+      "drop_entries": [],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 8,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 3,
+        "mage_fireball": 3,
+        "mage_glacial_prison": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "normal",
+      "template_id": "set_relic_hunt_caster_3"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 17,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 13,
+        "perception": 15,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "遗物猎团刀盾卫·17阶",
+      "drop_entries": [],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 8,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 4,
+        "warrior_shield_bash": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "normal",
+      "template_id": "set_relic_hunt_blade_4"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 190,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 13,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 18,
+        "perception": 15,
+        "willpower": 18
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "遗物猎团咒术卫·17阶",
+      "drop_entries": [],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 8,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 4,
+        "mage_fireball": 4,
+        "mage_glacial_prison": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "normal",
+      "template_id": "set_relic_hunt_caster_4"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 18,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 14,
+        "perception": 16,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "遗物猎团刀盾卫·20阶",
+      "drop_entries": [],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 8,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 5,
+        "warrior_shield_bash": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "normal",
+      "template_id": "set_relic_hunt_blade_5"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 220,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 19,
+        "perception": 16,
+        "willpower": 19
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "遗物猎团咒术卫·20阶",
+      "drop_entries": [],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 8,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 5,
+        "mage_fireball": 5,
+        "mage_glacial_prison": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "normal",
+      "template_id": "set_relic_hunt_caster_5"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 10,
+        "perception": 12,
+        "willpower": 12
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "逆风盗猎者·1",
+      "drop_entries": [
+        {
+          "drop_entry_id": "wind_whisperer_hunt_1_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_wind_whisperer_head",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 1,
+        "warrior_shield_bash": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "wind_whisperer_relic_keeper_1"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 15,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 11,
+        "perception": 13,
+        "willpower": 13
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "逆风盗猎者·2",
+      "drop_entries": [
+        {
+          "drop_entry_id": "wind_whisperer_hunt_2_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_wind_whisperer_hands",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 2,
+        "warrior_shield_bash": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "wind_whisperer_relic_keeper_2"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 16,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 12,
+        "perception": 14,
+        "willpower": 14
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "逆风盗猎者·3",
+      "drop_entries": [
+        {
+          "drop_entry_id": "wind_whisperer_hunt_3_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_wind_whisperer_badge",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 3,
+        "warrior_shield_bash": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "wind_whisperer_relic_keeper_3"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 17,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 13,
+        "perception": 15,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "逆风盗猎者·4",
+      "drop_entries": [
+        {
+          "drop_entry_id": "wind_whisperer_hunt_4_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_wind_whisperer_necklace",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 4,
+        "warrior_shield_bash": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "wind_whisperer_relic_keeper_4"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 18,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 14,
+        "perception": 16,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "逆风盗猎者·5",
+      "drop_entries": [
+        {
+          "drop_entry_id": "wind_whisperer_hunt_5_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_wind_whisperer_ring_2",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 5,
+        "warrior_shield_bash": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "boss",
+      "template_id": "wind_whisperer_relic_keeper_5"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 10,
+        "perception": 12,
+        "willpower": 12
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "沉湾掠夺者·1",
+      "drop_entries": [
+        {
+          "drop_entry_id": "wave_walker_hunt_1_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_wave_walker_head",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 1,
+        "warrior_shield_bash": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "wave_walker_relic_keeper_1"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 15,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 11,
+        "perception": 13,
+        "willpower": 13
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "沉湾掠夺者·2",
+      "drop_entries": [
+        {
+          "drop_entry_id": "wave_walker_hunt_2_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_wave_walker_hands",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 2,
+        "warrior_shield_bash": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "wave_walker_relic_keeper_2"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 16,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 12,
+        "perception": 14,
+        "willpower": 14
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "沉湾掠夺者·3",
+      "drop_entries": [
+        {
+          "drop_entry_id": "wave_walker_hunt_3_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_wave_walker_badge",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 3,
+        "warrior_shield_bash": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "wave_walker_relic_keeper_3"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 17,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 13,
+        "perception": 15,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "沉湾掠夺者·4",
+      "drop_entries": [
+        {
+          "drop_entry_id": "wave_walker_hunt_4_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_wave_walker_necklace",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 4,
+        "warrior_shield_bash": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "wave_walker_relic_keeper_4"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 18,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 14,
+        "perception": 16,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "沉湾掠夺者·5",
+      "drop_entries": [
+        {
+          "drop_entry_id": "wave_walker_hunt_5_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_wave_walker_ring_2",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 5,
+        "warrior_shield_bash": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "boss",
+      "template_id": "wave_walker_relic_keeper_5"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 100,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 10,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 15,
+        "perception": 12,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "裂岩守卫·1",
+      "drop_entries": [
+        {
+          "drop_entry_id": "earthquake_seer_hunt_1_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_earthquake_seer_head",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 1,
+        "mage_fireball": 1,
+        "mage_glacial_prison": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "earthquake_seer_relic_keeper_1"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 130,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 11,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 16,
+        "perception": 13,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "裂岩守卫·2",
+      "drop_entries": [
+        {
+          "drop_entry_id": "earthquake_seer_hunt_2_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_earthquake_seer_hands",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 2,
+        "mage_fireball": 2,
+        "mage_glacial_prison": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "earthquake_seer_relic_keeper_2"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 160,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 12,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 17,
+        "perception": 14,
+        "willpower": 17
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "裂岩守卫·3",
+      "drop_entries": [
+        {
+          "drop_entry_id": "earthquake_seer_hunt_3_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_earthquake_seer_badge",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 3,
+        "mage_fireball": 3,
+        "mage_glacial_prison": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "earthquake_seer_relic_keeper_3"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 190,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 13,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 18,
+        "perception": 15,
+        "willpower": 18
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "裂岩守卫·4",
+      "drop_entries": [
+        {
+          "drop_entry_id": "earthquake_seer_hunt_4_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_earthquake_seer_necklace",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 4,
+        "mage_fireball": 4,
+        "mage_glacial_prison": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "earthquake_seer_relic_keeper_4"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 220,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 19,
+        "perception": 16,
+        "willpower": 19
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "裂岩守卫·5",
+      "drop_entries": [
+        {
+          "drop_entry_id": "earthquake_seer_hunt_5_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_earthquake_seer_ring_2",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 5,
+        "mage_fireball": 5,
+        "mage_glacial_prison": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "boss",
+      "template_id": "earthquake_seer_relic_keeper_5"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 100,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 10,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 15,
+        "perception": 12,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "噤歌窃声者·1",
+      "drop_entries": [
+        {
+          "drop_entry_id": "night_bard_hunt_1_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_night_bard_head",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 1,
+        "mage_fireball": 1,
+        "mage_glacial_prison": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "night_bard_relic_keeper_1"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 130,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 11,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 16,
+        "perception": 13,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "噤歌窃声者·2",
+      "drop_entries": [
+        {
+          "drop_entry_id": "night_bard_hunt_2_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_night_bard_hands",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 2,
+        "mage_fireball": 2,
+        "mage_glacial_prison": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "night_bard_relic_keeper_2"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 160,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 12,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 17,
+        "perception": 14,
+        "willpower": 17
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "噤歌窃声者·3",
+      "drop_entries": [
+        {
+          "drop_entry_id": "night_bard_hunt_3_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_night_bard_badge",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 3,
+        "mage_fireball": 3,
+        "mage_glacial_prison": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "night_bard_relic_keeper_3"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 190,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 13,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 18,
+        "perception": 15,
+        "willpower": 18
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "噤歌窃声者·4",
+      "drop_entries": [
+        {
+          "drop_entry_id": "night_bard_hunt_4_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_night_bard_necklace",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 4,
+        "mage_fireball": 4,
+        "mage_glacial_prison": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "night_bard_relic_keeper_4"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 220,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 19,
+        "perception": 16,
+        "willpower": 19
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "噤歌窃声者·5",
+      "drop_entries": [
+        {
+          "drop_entry_id": "night_bard_hunt_5_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_night_bard_ring_2",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 5,
+        "mage_fireball": 5,
+        "mage_glacial_prison": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "boss",
+      "template_id": "night_bard_relic_keeper_5"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 100,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 10,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 15,
+        "perception": 12,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "灰誓弃誓者·1",
+      "drop_entries": [
+        {
+          "drop_entry_id": "white_raven_hunt_1_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_white_raven_head",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 1,
+        "mage_fireball": 1,
+        "mage_glacial_prison": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "white_raven_relic_keeper_1"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 130,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 11,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 16,
+        "perception": 13,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "灰誓弃誓者·2",
+      "drop_entries": [
+        {
+          "drop_entry_id": "white_raven_hunt_2_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_white_raven_hands",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 2,
+        "mage_fireball": 2,
+        "mage_glacial_prison": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "white_raven_relic_keeper_2"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 160,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 12,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 17,
+        "perception": 14,
+        "willpower": 17
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "灰誓弃誓者·3",
+      "drop_entries": [
+        {
+          "drop_entry_id": "white_raven_hunt_3_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_white_raven_badge",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 3,
+        "mage_fireball": 3,
+        "mage_glacial_prison": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "white_raven_relic_keeper_3"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 190,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 13,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 18,
+        "perception": 15,
+        "willpower": 18
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "灰誓弃誓者·4",
+      "drop_entries": [
+        {
+          "drop_entry_id": "white_raven_hunt_4_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_white_raven_necklace",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 4,
+        "mage_fireball": 4,
+        "mage_glacial_prison": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "white_raven_relic_keeper_4"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 220,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 19,
+        "perception": 16,
+        "willpower": 19
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "灰誓弃誓者·5",
+      "drop_entries": [
+        {
+          "drop_entry_id": "white_raven_hunt_5_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_white_raven_ring_2",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 5,
+        "mage_fireball": 5,
+        "mage_glacial_prison": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "boss",
+      "template_id": "white_raven_relic_keeper_5"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 10,
+        "perception": 12,
+        "willpower": 12
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "赤影伪面者·1",
+      "drop_entries": [
+        {
+          "drop_entry_id": "red_fox_hunt_1_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_red_fox_head",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 1,
+        "warrior_shield_bash": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "red_fox_relic_keeper_1"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 15,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 11,
+        "perception": 13,
+        "willpower": 13
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "赤影伪面者·2",
+      "drop_entries": [
+        {
+          "drop_entry_id": "red_fox_hunt_2_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_red_fox_hands",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 2,
+        "warrior_shield_bash": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "red_fox_relic_keeper_2"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 16,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 12,
+        "perception": 14,
+        "willpower": 14
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "赤影伪面者·3",
+      "drop_entries": [
+        {
+          "drop_entry_id": "red_fox_hunt_3_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_red_fox_badge",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 3,
+        "warrior_shield_bash": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "red_fox_relic_keeper_3"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 17,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 13,
+        "perception": 15,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "赤影伪面者·4",
+      "drop_entries": [
+        {
+          "drop_entry_id": "red_fox_hunt_4_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_red_fox_necklace",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 4,
+        "warrior_shield_bash": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "red_fox_relic_keeper_4"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 18,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 14,
+        "perception": 16,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "赤影伪面者·5",
+      "drop_entries": [
+        {
+          "drop_entry_id": "red_fox_hunt_5_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_red_fox_ring_2",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 5,
+        "warrior_shield_bash": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "boss",
+      "template_id": "red_fox_relic_keeper_5"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 10,
+        "perception": 12,
+        "willpower": 12
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "腐牙巢卫·1",
+      "drop_entries": [
+        {
+          "drop_entry_id": "green_viper_hunt_1_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_green_viper_head",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 1,
+        "warrior_shield_bash": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "green_viper_relic_keeper_1"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 15,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 11,
+        "perception": 13,
+        "willpower": 13
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "腐牙巢卫·2",
+      "drop_entries": [
+        {
+          "drop_entry_id": "green_viper_hunt_2_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_green_viper_hands",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 2,
+        "warrior_shield_bash": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "green_viper_relic_keeper_2"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 16,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 12,
+        "perception": 14,
+        "willpower": 14
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "腐牙巢卫·3",
+      "drop_entries": [
+        {
+          "drop_entry_id": "green_viper_hunt_3_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_green_viper_badge",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 3,
+        "warrior_shield_bash": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "green_viper_relic_keeper_3"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 17,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 13,
+        "perception": 15,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "腐牙巢卫·4",
+      "drop_entries": [
+        {
+          "drop_entry_id": "green_viper_hunt_4_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_green_viper_necklace",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 4,
+        "warrior_shield_bash": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "green_viper_relic_keeper_4"
+    },
+    {
+      "attack_equipment_item_id": "curved_scimitar",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 0,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 18,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 14,
+        "perception": 16,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "melee_aggressor",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "腐牙巢卫·5",
+      "drop_entries": [
+        {
+          "drop_entry_id": "green_viper_hunt_5_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_green_viper_ring_2",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "engage",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "warrior_heavy_strike",
+        "warrior_shield_bash"
+      ],
+      "skill_level_map": {
+        "warrior_heavy_strike": 5,
+        "warrior_shield_bash": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "boss",
+      "template_id": "green_viper_relic_keeper_5"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 100,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 10,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 15,
+        "perception": 12,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "蜕蛹掠魂者·1",
+      "drop_entries": [
+        {
+          "drop_entry_id": "golden_butterfly_hunt_1_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_golden_butterfly_head",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 1,
+        "mage_fireball": 1,
+        "mage_glacial_prison": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "golden_butterfly_relic_keeper_1"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 130,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 11,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 16,
+        "perception": 13,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "蜕蛹掠魂者·2",
+      "drop_entries": [
+        {
+          "drop_entry_id": "golden_butterfly_hunt_2_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_golden_butterfly_hands",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 2,
+        "mage_fireball": 2,
+        "mage_glacial_prison": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "golden_butterfly_relic_keeper_2"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 160,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 12,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 17,
+        "perception": 14,
+        "willpower": 17
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "蜕蛹掠魂者·3",
+      "drop_entries": [
+        {
+          "drop_entry_id": "golden_butterfly_hunt_3_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_golden_butterfly_badge",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 3,
+        "mage_fireball": 3,
+        "mage_glacial_prison": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "golden_butterfly_relic_keeper_3"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 190,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 13,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 18,
+        "perception": 15,
+        "willpower": 18
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "蜕蛹掠魂者·4",
+      "drop_entries": [
+        {
+          "drop_entry_id": "golden_butterfly_hunt_4_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_golden_butterfly_necklace",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 4,
+        "mage_fireball": 4,
+        "mage_glacial_prison": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "golden_butterfly_relic_keeper_4"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 220,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 19,
+        "perception": 16,
+        "willpower": 19
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "蜕蛹掠魂者·5",
+      "drop_entries": [
+        {
+          "drop_entry_id": "golden_butterfly_hunt_5_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_golden_butterfly_ring_2",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 5,
+        "mage_fireball": 5,
+        "mage_glacial_prison": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "boss",
+      "template_id": "golden_butterfly_relic_keeper_5"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 100,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 10,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 15,
+        "perception": 12,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "裂镜心狱者·1",
+      "drop_entries": [
+        {
+          "drop_entry_id": "amethyst_psychic_hunt_1_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_amethyst_psychic_head",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 1,
+        "mage_fireball": 1,
+        "mage_glacial_prison": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "amethyst_psychic_relic_keeper_1"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 130,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 11,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 16,
+        "perception": 13,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "裂镜心狱者·2",
+      "drop_entries": [
+        {
+          "drop_entry_id": "amethyst_psychic_hunt_2_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_amethyst_psychic_hands",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 2,
+        "mage_fireball": 2,
+        "mage_glacial_prison": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "amethyst_psychic_relic_keeper_2"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 160,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 12,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 17,
+        "perception": 14,
+        "willpower": 17
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "裂镜心狱者·3",
+      "drop_entries": [
+        {
+          "drop_entry_id": "amethyst_psychic_hunt_3_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_amethyst_psychic_badge",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 3,
+        "mage_fireball": 3,
+        "mage_glacial_prison": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "amethyst_psychic_relic_keeper_3"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 190,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 13,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 18,
+        "perception": 15,
+        "willpower": 18
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "裂镜心狱者·4",
+      "drop_entries": [
+        {
+          "drop_entry_id": "amethyst_psychic_hunt_4_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_amethyst_psychic_necklace",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 4,
+        "mage_fireball": 4,
+        "mage_glacial_prison": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "amethyst_psychic_relic_keeper_4"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 220,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 19,
+        "perception": 16,
+        "willpower": 19
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "裂镜心狱者·5",
+      "drop_entries": [
+        {
+          "drop_entry_id": "amethyst_psychic_hunt_5_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_amethyst_psychic_ring_2",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 5,
+        "mage_fireball": 5,
+        "mage_glacial_prison": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "boss",
+      "template_id": "amethyst_psychic_relic_keeper_5"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 100,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 10,
+        "agility": 12,
+        "constitution": 14,
+        "intelligence": 15,
+        "perception": 12,
+        "willpower": 15
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 8,
+      "challenge_rating": 8,
+      "damage_resistances": {},
+      "display_name": "黑炉契约师·1",
+      "drop_entries": [
+        {
+          "drop_entry_id": "black_iron_warlock_hunt_1_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_black_iron_warlock_head",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 1,
+        "mage_fireball": 1,
+        "mage_glacial_prison": 1
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "black_iron_warlock_relic_keeper_1"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 130,
+        "deflection_bonus": 2
+      },
+      "base_attribute_overrides": {
+        "strength": 11,
+        "agility": 13,
+        "constitution": 15,
+        "intelligence": 16,
+        "perception": 13,
+        "willpower": 16
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 11,
+      "challenge_rating": 11,
+      "damage_resistances": {},
+      "display_name": "黑炉契约师·2",
+      "drop_entries": [
+        {
+          "drop_entry_id": "black_iron_warlock_hunt_2_relic",
+          "drop_type": "random_equipment",
+          "item_id": "armor_black_iron_warlock_hands",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 2,
+        "mage_fireball": 2,
+        "mage_glacial_prison": 2
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "black_iron_warlock_relic_keeper_2"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 160,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 12,
+        "agility": 14,
+        "constitution": 16,
+        "intelligence": 17,
+        "perception": 14,
+        "willpower": 17
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 14,
+      "challenge_rating": 14,
+      "damage_resistances": {},
+      "display_name": "黑炉契约师·3",
+      "drop_entries": [
+        {
+          "drop_entry_id": "black_iron_warlock_hunt_3_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_black_iron_warlock_badge",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 3,
+        "mage_fireball": 3,
+        "mage_glacial_prison": 3
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "black_iron_warlock_relic_keeper_3"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 190,
+        "deflection_bonus": 3
+      },
+      "base_attribute_overrides": {
+        "strength": 13,
+        "agility": 15,
+        "constitution": 17,
+        "intelligence": 18,
+        "perception": 15,
+        "willpower": 18
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 17,
+      "challenge_rating": 17,
+      "damage_resistances": {},
+      "display_name": "黑炉契约师·4",
+      "drop_entries": [
+        {
+          "drop_entry_id": "black_iron_warlock_hunt_4_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_black_iron_warlock_necklace",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 4,
+        "mage_fireball": 4,
+        "mage_glacial_prison": 4
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "elite",
+      "template_id": "black_iron_warlock_relic_keeper_4"
+    },
+    {
+      "attack_equipment_item_id": "watchman_mace",
+      "attribute_overrides": {
+        "action_points": 2,
+        "mp_max": 220,
+        "deflection_bonus": 4
+      },
+      "base_attribute_overrides": {
+        "strength": 14,
+        "agility": 16,
+        "constitution": 18,
+        "intelligence": 19,
+        "perception": 16,
+        "willpower": 19
+      },
+      "battle_equipment_entries": [
+        {
+          "current_durability": 56,
+          "item_id": "leather_jerkin",
+          "rarity": 0,
+          "slot_id": "body"
+        }
+      ],
+      "battle_sprite_asset_id": "",
+      "body_size": 2,
+      "brain_id": "ranged_controller",
+      "cognition_kind": "sapient",
+      "creature_level": 20,
+      "challenge_rating": 20,
+      "damage_resistances": {},
+      "display_name": "黑炉契约师·5",
+      "drop_entries": [
+        {
+          "drop_entry_id": "black_iron_warlock_hunt_5_relic",
+          "drop_type": "random_equipment",
+          "item_id": "acc_black_iron_warlock_ring_2",
+          "quantity": 1
+        }
+      ],
+      "enemy_count": 1,
+      "generated_core_skill_count": 0,
+      "hit_die_sides": 12,
+      "initial_state_id": "pressure",
+      "natural_weapon_attack_range": 1,
+      "natural_weapon_damage_tag": "",
+      "save_advantage_tags": [],
+      "save_disadvantage_tags": [],
+      "save_immunity_tags": [],
+      "skill_ids": [
+        "basic_attack",
+        "mage_ice_lance",
+        "mage_fireball",
+        "mage_glacial_prison"
+      ],
+      "skill_level_map": {
+        "mage_ice_lance": 5,
+        "mage_fireball": 5,
+        "mage_glacial_prison": 5
+      },
+      "tags": [
+        "humanoid",
+        "set_relic_hunt"
+      ],
+      "target_rank": "boss",
+      "template_id": "black_iron_warlock_relic_keeper_5"
+    }
+  ]
+}

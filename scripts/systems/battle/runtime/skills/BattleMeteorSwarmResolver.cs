@@ -22,11 +22,11 @@ internal sealed class BattleMeteorSwarmResolver
 
     private readonly BattleReportFormatter _reportFormatter = new();
 
-    private BattleRuntimeModule _runtime;
+    private IBattleMeteorSwarmRuntimePort _runtime;
     private BattleAttackCheckPolicyService _attack_check_policy_service;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
+        IBattleMeteorSwarmRuntimePort runtime,
         BattleAttackCheckPolicyService attack_check_policy_service = null
     )
     {
@@ -590,7 +590,7 @@ internal sealed class BattleMeteorSwarmResolver
     {
         var effects = new List<MeteorSwarmTerrainEffectFact>();
         BattleState state = State();
-        BattleTerrainEffectSystem terrainSystem = _runtime?._terrain_effect_system;
+        BattleTerrainEffectSystem terrainSystem = _runtime?.GetTerrainEffectSystem();
         if (state == null || terrainSystem == null)
         {
             return effects;
@@ -601,7 +601,7 @@ internal sealed class BattleMeteorSwarmResolver
             foreach (MeteorSwarmTerrainProfileData terrainProfile in TerrainProfilesForRing(plan.profile, ring))
             {
                 CombatEffectDefinition effectDefinition = _build_terrain_effect_def(terrainProfile);
-                StringName fieldInstanceId = _runtime._build_terrain_effect_instance_id(
+                StringName fieldInstanceId = _runtime.BuildTerrainEffectInstanceId(
                     effectDefinition.TerrainEffectId
                 );
                 if (
@@ -1939,7 +1939,7 @@ internal sealed class BattleMeteorSwarmResolver
         {
             return null;
         }
-        return _runtime._skill_resolution_rules?.ResolveGroundCastVariantDefinition(
+        return _runtime.GetSkillResolutionRules()?.ResolveGroundCastVariantDefinition(
             skillDefinition,
             active_unit,
             command != null ? command.skill_variant_id : new StringName("")
@@ -1956,7 +1956,7 @@ internal sealed class BattleMeteorSwarmResolver
         {
             return null;
         }
-        return _runtime._skill_resolution_rules?.ResolveGroundCastVariantDefinition(
+        return _runtime.GetSkillResolutionRules()?.ResolveGroundCastVariantDefinition(
             skillDefinition,
             active_unit,
             command != null ? command.skill_variant_id : new StringName("")
@@ -2082,7 +2082,7 @@ internal sealed class BattleMeteorSwarmResolver
 
     private BattleState State()
     {
-        return _runtime?._state;
+        return _runtime?.GetState();
     }
 
     private BattleGridService GridService()

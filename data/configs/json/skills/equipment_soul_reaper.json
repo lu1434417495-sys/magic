@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_soul_reaper",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_soul_reaper_release",
+      "icon_id": "mage_life_drain",
+      "display_name": "灵魂释放",
+      "description": "2 AP每日一次，4格内半径1敌人3D6负能；智力动态DC体质豁免，成功减半。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "soul_reaper_set",
+        "magic"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_soul_reaper_release",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "soul_reaper_set",
+          "magic"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "negative_energy",
+            "damage_tags": [
+              "negative_energy"
+            ],
+            "dice_count": 3,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_ability": "constitution",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ],
+        "area_pattern": "radius",
+        "area_value": 1,
+        "area_origin_mode": "target"
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

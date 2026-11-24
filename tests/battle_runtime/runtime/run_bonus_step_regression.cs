@@ -84,6 +84,11 @@ public partial class run_bonus_step_regression : LifecycleTestSceneTree
         var clone = BattleDetachedPreviewState.Create(f.State).State;
         _test.True(clone.BonusStep != null && !ReferenceEquals(clone.BonusStep, f.State.BonusStep),
             "Detached previews own an independent typed opportunity.");
+        _test.True(
+            clone.ObjectiveRuntimeState != null
+            && !ReferenceEquals(clone.ObjectiveRuntimeState, f.State.ObjectiveRuntimeState),
+            "Detached previews own an independent ObjectiveRuntimeState clone."
+        );
         clone.ClearBonusStep();
         _test.True(f.State.BonusStep != null, "Clearing a detached opportunity does not mutate the live stage.");
         int nonce = f.State.attack_roll_nonce;

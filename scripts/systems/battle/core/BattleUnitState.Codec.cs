@@ -72,6 +72,10 @@ public partial class BattleUnitState
             Func<T, Projection, object> encode) =>
             new(key, Scope.DetachedOnly, (context, mode) => encode(accessor(context), mode), null);
 
+        private static Field<T> DetachedComponent<T>(string key, Func<EncodeContext, T> accessor)
+            where T : class, IBattleUnitStateComponent =>
+            Detached(key, accessor, (v, _) => v?.CaptureMutationStableValue());
+
         // Declaration order is wire order; there is no second root-key list.
         // Canonical payloads are unit seeds; battle-local ledgers are detached only.
         private static readonly Field<BattleRelicUsageState> RelicUsage =
@@ -84,57 +88,53 @@ public partial class BattleUnitState
             Detached<AuthoredMindReadFactsDefinition>("mind_read_facts",
                 c => c.Unit.MindReadFacts, (v, _) => v?.ToPlainSnapshot());
         private static readonly Field<BattleEquipmentChargeState> EquipmentChargeState =
-            Detached<BattleEquipmentChargeState>("equipment_charge_state",
-                c => c.Unit.EquipmentChargeState, (v, _) => v?.ToPlainSnapshot());
+            DetachedComponent("equipment_charge_state", c => c.Unit.EquipmentChargeState);
         private static readonly Field<BattleEquipmentTemporalState> EquipmentTemporalState =
-            Detached<BattleEquipmentTemporalState>("equipment_temporal_state",
-                c => c.Unit.EquipmentTemporalState, (v, _) => v?.ToPlainSnapshot());
+            DetachedComponent("equipment_temporal_state", c => c.Unit.EquipmentTemporalState);
         private static readonly Field<BattleEquipmentInsightState> EquipmentInsightState =
-            Detached<BattleEquipmentInsightState>("equipment_insight_state",
-                c => c.Unit.EquipmentInsightState, (v, _) => v?.ToPlainSnapshot());
+            DetachedComponent("equipment_insight_state", c => c.Unit.EquipmentInsightState);
         private static readonly Field<BattleEquipmentRitualState> EquipmentRitualState =
-            Detached<BattleEquipmentRitualState>("equipment_ritual_state",
-                c => c.Unit.EquipmentRitualState, (v, _) => v?.ToPlainSnapshot());
+            DetachedComponent("equipment_ritual_state", c => c.Unit.EquipmentRitualState);
         private static readonly Field<BattleEquipmentSpatialState> EquipmentSpatialState =
-            Detached<BattleEquipmentSpatialState>("equipment_spatial_state",
-                c => c.Unit.EquipmentSpatialState, (v, _) => v?.ToPlainSnapshot());
+            DetachedComponent("equipment_spatial_state", c => c.Unit.EquipmentSpatialState);
         private static readonly Field<BattleEquipmentSpellAbsorptionState> EquipmentSpellAbsorptionState =
-            Detached<BattleEquipmentSpellAbsorptionState>("equipment_spell_absorption_state",
-                c => c.Unit.EquipmentSpellAbsorptionState, (v, _) => v?.ToPlainSnapshot());
+            DetachedComponent("equipment_spell_absorption_state", c => c.Unit.EquipmentSpellAbsorptionState);
         private static readonly Field<BattleTemporarySkillState> TemporarySkillState =
             Shared<BattleTemporarySkillState, BattleTemporarySkillState>("temporary_skills",
-                c => c.Unit.TemporarySkills, (v, _) => v.ToPlainSnapshot(), ReadTemporarySkillState);
+                c => c.Unit.TemporarySkills, (v, _) => ((IBattleUnitStateComponent)v).CaptureMutationStableValue(), ReadTemporarySkillState);
         private static readonly Field<BattleUnitPredeterminedRollState> PredeterminedRollState =
             Shared<BattleUnitPredeterminedRollState, BattleUnitPredeterminedRollState>("predetermined_rolls",
-                c => c.Unit.PredeterminedRolls, (v, _) => v.ToPlainSnapshot(), ReadPredeterminedRollState);
+                c => c.Unit.PredeterminedRolls, (v, _) => ((IBattleUnitStateComponent)v).CaptureMutationStableValue(), ReadPredeterminedRollState);
         private static readonly Field<BattleEquipmentDefenseState> EquipmentDefenseState =
-            Detached<BattleEquipmentDefenseState>("equipment_defense_state",
-                c => c.Unit.EquipmentDefenseState, (v, _) => v?.ToPlainSnapshot());
+            DetachedComponent("equipment_defense_state", c => c.Unit.EquipmentDefenseState);
         private static readonly Field<StringName> UnitId =
             Shared<StringName, StringName>("unit_id",
                 c => c.Unit.unit_id, EncodeName, ReadRequiredName);
         private static readonly Field<BattleConcealmentState> ConcealmentState =
-            Detached<BattleConcealmentState>("concealment_state",
-                c => c.Unit.ConcealmentState, (v, _) => v?.ToPlainSnapshot());
+            DetachedComponent("concealment_state", c => c.Unit.ConcealmentState);
         private static readonly Field<int> CharacterLevel =
             Shared<int, int>("character_level",
                 c => c.Unit.CharacterLevel, Scalar, ReadInt);
         private static readonly Field<int> HighestProfessionRank =
             Shared<int, int>("highest_profession_rank", c => c.Unit.HighestProfessionRank, Scalar, ReadInt);
+        private static readonly Field<BattleProfessionFeatureState> ProfessionFeatures =
+            Shared<BattleProfessionFeatureState, BattleProfessionFeatureState>("profession_features",
+                c => c.Unit.ProfessionFeatureState, (v, _) => ((IBattleUnitStateComponent)v).CaptureMutationStableValue(), ReadProfessionFeatures);
         private static readonly Field<int> PersistentHpMaxPenalty =
             Shared<int, int>("persistent_hp_max_penalty", c => c.Unit.PersistentHpMaxPenalty, Scalar, ReadInt);
         private static readonly Field<double?> ChallengeRating =
             Shared<double?, double?>("challenge_rating",
                 c => c.Unit.ChallengeRating, Scalar, ReadChallengeRating);
         private static readonly Field<BattleEquipmentStealthState> EquipmentStealthState =
-            Detached<BattleEquipmentStealthState>("equipment_stealth_state",
-                c => c.Unit.EquipmentStealthState, (v, _) => v?.ToPlainSnapshot());
+            DetachedComponent("equipment_stealth_state", c => c.Unit.EquipmentStealthState);
         private static readonly Field<BattleAmbushUsageState> AmbushUsage =
-            Detached<BattleAmbushUsageState>("ambush_usage",
-                c => c.Unit.AmbushUsage, (v, _) => v?.CaptureSnapshotTokens());
+            DetachedComponent("ambush_usage", c => c.Unit.AmbushUsage);
         private static readonly Field<BattleAmbushCommandPlan> PendingAmbushPlan =
             Detached<BattleAmbushCommandPlan>("pending_ambush_plan",
                 c => c.Unit.pending_cast?.CostTransaction?.AmbushPlan, (v, _) => v?.ToPlainSnapshot());
+        private static readonly Field<BattleMovementAttackCommandPlan> PendingMovementAttackPlan =
+            Detached<BattleMovementAttackCommandPlan>("pending_movement_attack_plan",
+                c => c.Unit.pending_cast?.CostTransaction?.MovementAttackPlan, (v, _) => v?.ToPlainSnapshot());
         private static readonly Field<List<BattleHuntRootPlan>> PendingHuntPlans =
             Detached<List<BattleHuntRootPlan>>("pending_hunt_plans",
                 c => c.Unit.pending_cast?.CostTransaction?.HuntPlans,
@@ -506,6 +506,7 @@ public partial class BattleUnitState
                 TemporarySkills = values.Get(TemporarySkillState),
                 CharacterLevel = values.Get(CharacterLevel),
                 HighestProfessionRank = values.Get(HighestProfessionRank),
+                ProfessionFeatureState = values.Get(ProfessionFeatures),
                 PersistentHpMaxPenalty = values.Get(PersistentHpMaxPenalty),
                 ChallengeRating = values.Get(ChallengeRating),
                 source_member_id = values.Get(SourceMemberId),

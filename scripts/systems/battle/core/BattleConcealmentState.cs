@@ -69,8 +69,35 @@ internal sealed class BattleConcealmentField
 }
 
 /// <summary>Battle-only state. Positions remain owned by unit geometry; observations are memories.</summary>
-internal sealed class BattleConcealmentState
+internal sealed class BattleConcealmentState : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "concealment_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.ConcealmentState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset()
+    {
+        CurrentTu = 0;
+        AcceptedActionSerial = 0;
+        HideAttemptActionSerial = -1;
+        Hidden = null;
+        Invisible = null;
+        HideTotal = 0;
+        InvisibleSearchDc = 0;
+        Observations.Clear();
+        SoundSuppressions.Clear();
+        PerceptionObscurities.Clear();
+        ObservationSenses.Clear();
+        SmokeFields.Clear();
+        DarknessFields.Clear();
+        IlluminationBindings = Array.Empty<EquipmentAbilityBindingDefinition>();
+        FrozenIlluminationCells.Clear();
+        FrozenObservationProjection = null;
+    }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     internal int CurrentTu;
     internal int AcceptedActionSerial;
     internal int HideAttemptActionSerial = -1;

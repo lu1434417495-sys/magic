@@ -36,7 +36,7 @@ public partial class run_prepared_spell_ai_regression : LifecycleTestSceneTree
             context.preview_command_callback = command =>
             {
                 canonicalPreviewCount++;
-                _test.Eq(command.equipment_prepared_spell_modifier_id.ToString(), "prepared-probe",
+                _test.Eq(command.GetEquipmentPreparedSpellModifierId().ToString(), "prepared-probe",
                     "The selected preparation enters canonical command preview.");
                 return preview(command);
             };
@@ -44,9 +44,9 @@ public partial class run_prepared_spell_ai_regression : LifecycleTestSceneTree
             _test.True(decision?.command != null, $"{route}: AI retains a discounted candidate that full-price MP would reject.");
             if (decision?.command == null) return;
             _test.True(canonicalPreviewCount > 0, "Prepared candidates use canonical preview even on the fast unit/multi routes.");
-            _test.Eq(decision.command.equipment_prepared_spell_modifier_id.ToString(), "prepared-probe",
+            _test.Eq(decision.command.GetEquipmentPreparedSpellModifierId().ToString(), "prepared-probe",
                 "The detached AI command retains its selected preparation.");
-            _test.Eq(decision.command.equipment_spell_modifier_id, fixture.Option(route).ModifierId,
+            _test.Eq(decision.command.GetEquipmentSpellModifierId(), fixture.Option(route).ModifierId,
                 "Preparation coexists with a separately selected lethal-gain damage option.");
             _test.True(before.MatchesCurrentState(context),
                 $"AI candidate generation preserves resources, allowance and RNG: {string.Join(" | ", before.CompareCurrentState(context))}");
@@ -78,7 +78,7 @@ public partial class run_prepared_spell_ai_regression : LifecycleTestSceneTree
         {
             decision = BattleAiDecisionResult.Capture(context, Evaluate(FlameMageSpellCommandFixture.UnitId, context), captureTrace: false).Decision;
             _test.True(decision?.command != null, "An affordable ordinary spell remains a candidate after preparation is exhausted.");
-            _test.Eq(decision?.command?.equipment_prepared_spell_modifier_id.ToString() ?? "", "",
+            _test.Eq(decision?.command?.GetEquipmentPreparedSpellModifierId().ToString() ?? "", "",
                 "AI does not select exhausted preparation.");
             _test.Eq(Used(fixture), 2, "Exhausted candidate evaluation preserves the battle ledger.");
         }
@@ -97,8 +97,8 @@ public partial class run_prepared_spell_ai_regression : LifecycleTestSceneTree
     {
         fixture.Runtime._equipmentAbilityBindingIndex["binding.prepared-probe"] = new EquipmentAbilityBindingDefinition
         {
-            BindingId = "binding.prepared-probe", SpellModifiers = new[] { new EquipmentSpellModifierDefinition
-            { ModifierId = "prepared-probe", PreparedMpCostReductionPercent = 50, PreparedMaxUsesPerBattle = 2, PreparedUsageKey = "prepared-usage" } },
+            BindingId = "binding.prepared-probe", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { new EquipmentSpellModifierDefinition
+            { ModifierId = "prepared-probe", PreparedMpCostReductionPercent = 50, PreparedMaxUsesPerBattle = 2, PreparedUsageKey = "prepared-usage" } }),
         };
         var sources = fixture.Actor.GetEquipmentAbilitySourcesReadViewTyped().Select(source => new BattleEquipmentAbilitySourceState
         {

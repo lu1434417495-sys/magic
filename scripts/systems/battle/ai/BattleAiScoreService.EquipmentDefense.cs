@@ -119,13 +119,11 @@ public partial class BattleAiScoreService
                     break;
                 }
                 case EquipmentTemporaryAllyDefenseDefinition defense:
-                    foreach (BattleUnitState ally in EnumerateReachableAllies(
-                        state,
-                        grid,
-                        actor,
-                        defense.Radius
-                    ))
+                    foreach (BattleUnitState ally in BattleEquipmentDefenseRules.TemporaryDefenseTargets(
+                        state, grid, actor, ResolveCommandTarget(state, command), defense))
                     {
+                        if (defense.DurationTu == 0 && (defense.ClearStatusIds.Count == 0
+                            || BattleHealingRules.SelectCleanseStatuses(ally, defense.ClearStatusIds).Count == 0)) continue;
                         if (AddBeneficiary(beneficiaryIds, ally))
                         {
                             statusCount++;

@@ -15,11 +15,11 @@ caption 45 OrganicBurstResultpreview_target_3 "−30" Details="闪电 · 感电"
 stage 48 Recovery
 stage 144 None
 end 144 finished=True
-hash tokens d75aa696 4d3147f6 475d59ff b7a10b28 807a2f6a
+hash tokens 2dafc12f 37093897 df8eaf1a 16b33fd5 50f645ed
 hash effects a00bf301 cd77bb53 7f114037 0f3dce88 5757ddf9
-hash captions 4fd0bfc1 ffe66a6f 38791a9f cbae42fb 28a6b7c4
+hash captions 4fd0bfc1 f890c890 a1eefa4f 242d3f1f be789c77
 hash camera bfefe986 0d623e11 bfefe986 bfefe986 8e874a4d
-final 47568d13
+final 51ecfa39
 case save
 player BattleOrganicBurstPresentationPlayer ContactTime=0.3540 DurationSeconds=1.1940
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 45 OrganicBurstResultpreview_target_3 "−15" Details="闪电 · 豁免�
 stage 48 Recovery
 stage 144 None
 end 144 finished=True
-hash tokens d75aa696 75dcc589 8c7b51fa d26bc80e 5d993540
+hash tokens 2dafc12f 9d01bb3f c3f4d929 da2b783b 632a8208
 hash effects a00bf301 cd77bb53 7f114037 0f3dce88 5757ddf9
-hash captions 4fd0bfc1 82085765 a104cf4e ede4383e 726383c3
+hash captions 4fd0bfc1 a6ef298a 4b964bca afb55802 72fd4e50
 hash camera bfefe986 0d623e11 bfefe986 bfefe986 8e874a4d
-final 085dd146
+final 95738239
 case shield
 player BattleOrganicBurstPresentationPlayer ContactTime=0.3540 DurationSeconds=1.1940
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 45 OrganicBurstResultpreview_target_3 "护盾 −30" Details="闪电 · 
 stage 48 Recovery
 stage 144 None
 end 144 finished=True
-hash tokens d75aa696 022ccacd 3facaac9 9b2bba21 9fdb0a8f
+hash tokens 3c7ee61a a199011d 1d2b2c84 38cc371a 30f8313b
 hash effects a00bf301 cd77bb53 7f114037 0f3dce88 5757ddf9
-hash captions 4fd0bfc1 596866e8 df9f1739 8c033ce8 4b2c69db
+hash captions 4fd0bfc1 34897f55 43c30b1f ef67d80f ee735bf2
 hash camera bfefe986 0d623e11 bfefe986 bfefe986 8e874a4d
-final e9bfc009
+final d74e1c87
 case kill
 player BattleOrganicBurstPresentationPlayer ContactTime=0.3540 DurationSeconds=1.1940
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 45 OrganicBurstResultpreview_target_3 "−18" Details="闪电"
 stage 48 Recovery
 stage 144 None
 end 144 finished=True
-hash tokens e5fe151e 8ec6f10b 8d321c1a fa46ee3d 7546b979
+hash tokens 05bf479d f9ebc26a ca6b344b 4dabda10 e034d864
 hash effects a00bf301 cd77bb53 7f114037 0f3dce88 5757ddf9
-hash captions 4fd0bfc1 092c92fa 6763ba12 cabb7431 e5d0660c
+hash captions 4fd0bfc1 18658de3 3de8df3c 5f6b60e0 c8398879
 hash camera bfefe986 0d623e11 bfefe986 bfefe986 8e874a4d
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleOrganicBurstPresentationPlayer ContactTime=0.3540 DurationSeconds=1.1940
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 45 OrganicBurstBarrierpreview_barrier "阻断"
 stage 48 Recovery
 stage 144 None
 end 144 finished=True
-hash tokens d75aa696 fd0ef752 66e7b07a 9b2bba21 9fdb0a8f
+hash tokens 2dafc12f 304bd767 abbdad76 25d80ed0 54dff0a8
 hash effects 8f3cb8e4 cc1529f5 a66e5cb1 519dcb15 582f9277
-hash captions 4fd0bfc1 c33ee470 637a91fb fddf90db ecb83946
+hash captions 4fd0bfc1 7c03faf5 c2a13b0e daf9b764 08114efc
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 8e874a4d
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleOrganicBurstPresentationPlayer ContactTime=0.3540 DurationSeconds=0.4400
 stage 0 Anticipation
@@ -111,11 +111,11 @@ stage 43 Impact
 stage 48 Recovery
 stage 53 None
 end 53 finished=True
-hash tokens d75aa696 3ae4951d
+hash tokens 2dafc12f f8431e9d
 hash effects b0609a98 c6901058
 hash captions 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 93920784
-final e9bfc009
+final 036051f8
 case north_height
 player BattleOrganicBurstPresentationPlayer ContactTime=0.3540 DurationSeconds=1.1940
 stage 0 Anticipation
@@ -130,11 +130,11 @@ caption 45 OrganicBurstResultpreview_target_1 "−30" Details="闪电 · 感电"
 stage 48 Recovery
 stage 144 None
 end 144 finished=True
-hash tokens 8c1c6717 c1b544f7 dc095eeb 2599b19b ff3f7295
+hash tokens 2482eab8 f61ab177 40f6a82a 9af03f5f 69ecbe59
 hash effects 212e770a 3d777eb2 31d9181a c8941cf6 47caaa10
-hash captions 4fd0bfc1 eba254f9 e25dabe4 bbfb3b3c a8bd0fc3
+hash captions 4fd0bfc1 67cf8e1e 8fabb022 87701c2f e49a60de
 hash camera bfefe986 0d623e11 bfefe986 bfefe986 8e874a4d
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleOrganicBurstPresentationPlayer ContactTime=0.3540 DurationSeconds=1.1940
 stage 0 Anticipation
@@ -151,8 +151,8 @@ caption 45 OrganicBurstResultpreview_target_3 "−30" Details="闪电 · 感电"
 stage 48 Recovery
 stage 144 None
 end 144 finished=True
-hash tokens 496e46cb 5f68608e ce504520 11f160b4 86bd0c13
+hash tokens d673c792 06741dd1 193f1da6 0a5a8fa7 a68ef517
 hash effects 3f5dcd52 a368e613 91448700 cc2fa86e e4fa8730
-hash captions 4fd0bfc1 ffe66a6f 38791a9f cbae42fb 28a6b7c4
+hash captions 4fd0bfc1 f890c890 a1eefa4f 242d3f1f be789c77
 hash camera bfefe986 0d623e11 bfefe986 bfefe986 8e874a4d
-final 868f243f
+final 1bd97cc4

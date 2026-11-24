@@ -8,27 +8,17 @@
       "pack_id": "equipment_ability.gear_set.storm_walker",
       "schema_version": 1,
       "load_order": 270,
-      "dependencies": [],
       "bindings": [
         {
           "binding_id": "binding.equipment.storm_walker.head",
           "trait_id": "equipment.storm_walker.head",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
           "exploration_modifiers": [
             {
               "modifier_id": "storm_walker_head_perception",
@@ -37,108 +27,50 @@
               "bonus": 3,
               "environment_tag": "storm"
             }
-          ],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.equipment.storm_walker.body",
           "trait_id": "equipment.storm_walker.body",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
           "charge_profiles": [
             {
               "profile_id": "storm_walker_body_absorb",
               "pool_id": "storm_charge",
               "capacity": 3,
-              "initial_tokens": 0,
-              "move_min_distance": 0,
-              "move_cooldown_tu": 0,
               "incoming_damage_tag": "lightning",
-              "gain_on_hp_damage": false,
               "absorb_chance_basis_points": 5000,
               "allows_discharge": true,
               "discharge_dice_count": 1,
               "discharge_dice_sides": 6,
               "discharge_damage_tag": "lightning"
             }
-          ],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.equipment.storm_walker.hands",
           "trait_id": "equipment.storm_walker.hands",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.storm_walker.200",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.storm_walker.melee",
@@ -148,43 +80,18 @@
                         "query_kind": "fact",
                         "fact_id": "weapon_range_type",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "melee"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.storm_walker.200.lightning",
@@ -195,149 +102,60 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 4,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 4
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "lightning",
                     "require_weapon_damage": true,
-                    "subtract": false,
                     "replacement_group_id": "storm_melee_die",
                     "replacement_priority": 200,
                     "damage_tags": [
                       "lightning"
-                    ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": []
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.equipment.storm_walker.feet",
           "trait_id": "equipment.storm_walker.feet",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
           "temporal_profiles": [
             {
               "profile_id": "storm_walker_storm_move_feet",
-              "required_status_id": "",
-              "initial_action_progress": 0,
-              "refill_charge_pool_id": "",
-              "refill_on_skill_id": "",
-              "prepared_move_skill_id": "",
-              "prepared_move_bonus": 0,
               "movement_capacity_bonus": 3,
               "environment_tag": "storm",
-              "replacement_group_id": "storm_weather_move",
-              "damage_aura_radius": 0,
-              "damage_aura_dice_count": 0,
-              "damage_aura_dice_sides": 0,
-              "damage_aura_tag": "",
-              "damage_aura_interval_tu": 0
+              "replacement_group_id": "storm_weather_move"
             }
-          ],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.equipment.storm_walker.cloak",
           "trait_id": "equipment.storm_walker.cloak",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
           "temporal_profiles": [
             {
               "profile_id": "storm_walker_storm_move_cloak",
-              "required_status_id": "",
-              "initial_action_progress": 0,
-              "refill_charge_pool_id": "",
-              "refill_on_skill_id": "",
-              "prepared_move_skill_id": "",
-              "prepared_move_bonus": 0,
               "movement_capacity_bonus": 2,
               "environment_tag": "storm",
-              "replacement_group_id": "storm_weather_move",
-              "damage_aura_radius": 0,
-              "damage_aura_dice_count": 0,
-              "damage_aura_dice_sides": 0,
-              "damage_aura_tag": "",
-              "damage_aura_interval_tu": 0
+              "replacement_group_id": "storm_weather_move"
             }
           ],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.storm_walker.call_lightning",
@@ -350,7 +168,6 @@
               "display_priority": 140,
               "availability_conditions": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.storm_walker.call_lightning.storm",
@@ -360,64 +177,31 @@
                         "query_kind": "fact",
                         "fact_id": "battle_environment_tag",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name_set",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name_set"
                       },
                       "compare": "contains",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "storm"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               }
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.equipment.storm_walker.necklace",
           "trait_id": "equipment.storm_walker.necklace",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
           "damage_resonances": [
             {
               "modifier_id": "storm_walker_storm_resonance",
@@ -428,8 +212,6 @@
               "environment_tag": "storm"
             }
           ],
-          "temporal_profiles": [],
-          "exploration_modifiers": [],
           "save_modifiers": [
             {
               "modifier_id": "storm_walker_lightning_warning",
@@ -441,41 +223,18 @@
               "usage_period": "per_world_day",
               "max_uses": 1
             }
-          ],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.equipment.storm_walker.ring_1",
           "trait_id": "equipment.storm_walker.ring_1",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
           "melee_bursts": [
             {
               "modifier_id": "storm_walker_thunder_ring_burst",
@@ -487,87 +246,32 @@
               "max_uses": 3
             }
           ],
-          "damage_resonances": [],
-          "temporal_profiles": [],
           "exploration_modifiers": [
             {
               "modifier_id": "storm_walker_ring_strength",
               "kind": "ability_check_bonus",
               "check_kind": "strength",
-              "bonus": 2,
-              "environment_tag": ""
+              "bonus": 2
             }
-          ],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.equipment.storm_walker.ring_2",
           "trait_id": "equipment.storm_walker.ring_2",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
           "temporal_profiles": [
             {
               "profile_id": "storm_walker_tailwind",
-              "required_status_id": "",
-              "initial_action_progress": 0,
-              "refill_charge_pool_id": "",
-              "refill_on_skill_id": "",
               "prepared_move_skill_id": "equipment_storm_walker_tailwind",
-              "prepared_move_bonus": 2,
-              "movement_capacity_bonus": 0,
-              "environment_tag": "",
-              "replacement_group_id": "",
-              "damage_aura_radius": 0,
-              "damage_aura_dice_count": 0,
-              "damage_aura_dice_sides": 0,
-              "damage_aura_tag": "",
-              "damage_aura_interval_tu": 0
+              "prepared_move_bonus": 2
             }
           ],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.storm_walker.tailwind",
@@ -577,70 +281,38 @@
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 1,
               "display_category": "equipment",
-              "display_priority": 150,
-              "availability_conditions": null
+              "display_priority": 150
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.equipment.storm_walker.trinket",
           "trait_id": "equipment.storm_walker.trinket",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
           "exploration_modifiers": [
             {
               "modifier_id": "storm_walker_trinket_arcana",
               "kind": "ability_check_bonus",
               "check_kind": "arcana",
-              "bonus": 2,
-              "environment_tag": ""
+              "bonus": 2
             },
             {
               "modifier_id": "storm_walker_trinket_nature",
               "kind": "ability_check_bonus",
               "check_kind": "nature",
-              "bonus": 2,
-              "environment_tag": ""
+              "bonus": 2
             },
             {
               "modifier_id": "storm_walker_weather_forecast",
-              "kind": "weather_forecast",
-              "check_kind": "",
-              "bonus": 0,
-              "environment_tag": ""
+              "kind": "weather_forecast"
             }
           ],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.storm_walker.storm_bottle",
@@ -650,153 +322,70 @@
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 1,
               "display_category": "equipment",
-              "display_priority": 160,
-              "availability_conditions": null
+              "display_priority": 160
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.equipment.storm_walker.badge",
           "trait_id": "equipment.storm_walker.badge",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
           "exploration_modifiers": [
             {
               "modifier_id": "storm_walker_badge_intimidation",
               "kind": "ability_check_bonus",
               "check_kind": "intimidation",
-              "bonus": 2,
-              "environment_tag": ""
+              "bonus": 2
             },
             {
               "modifier_id": "storm_walker_badge_persuasion",
               "kind": "ability_check_bonus",
               "check_kind": "persuasion",
-              "bonus": 2,
-              "environment_tag": ""
+              "bonus": 2
             }
-          ],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.storm_walker.3.thunder_omen",
           "trait_id": "gear_set.storm_walker.3.thunder_omen",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
           "temporal_profiles": [
             {
               "profile_id": "storm_walker_initial_progress",
-              "required_status_id": "",
-              "initial_action_progress": 5,
-              "refill_charge_pool_id": "",
-              "refill_on_skill_id": "",
-              "prepared_move_skill_id": "",
-              "prepared_move_bonus": 0,
-              "movement_capacity_bonus": 0,
-              "environment_tag": "",
-              "replacement_group_id": "",
-              "damage_aura_radius": 0,
-              "damage_aura_dice_count": 0,
-              "damage_aura_dice_sides": 0,
-              "damage_aura_tag": "",
-              "damage_aura_interval_tu": 0
+              "initial_action_progress": 5
             }
-          ],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.storm_walker.5.thunder_fist",
           "trait_id": "gear_set.storm_walker.5.thunder_fist",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.storm_walker.300",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.storm_walker.melee",
@@ -806,43 +395,18 @@
                         "query_kind": "fact",
                         "fact_id": "weapon_range_type",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "melee"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.storm_walker.300.lightning",
@@ -853,56 +417,33 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "lightning",
                     "require_weapon_damage": true,
-                    "subtract": false,
                     "replacement_group_id": "storm_melee_die",
                     "replacement_priority": 300,
                     "damage_tags": [
                       "lightning"
-                    ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": []
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.storm_walker.7.storm_charge",
           "trait_id": "gear_set.storm_walker.7.storm_charge",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
           "charge_profiles": [
             {
               "profile_id": "storm_walker_seven_piece_charge",
@@ -913,66 +454,30 @@
               "move_cooldown_tu": 80,
               "incoming_damage_tag": "lightning",
               "gain_on_hp_damage": true,
-              "absorb_chance_basis_points": 0,
               "allows_discharge": true,
               "discharge_dice_count": 1,
               "discharge_dice_sides": 6,
               "discharge_damage_tag": "lightning"
             }
-          ],
-          "melee_bursts": [],
-          "damage_resonances": [],
-          "temporal_profiles": [],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.storm_walker.10.avatar",
           "trait_id": "gear_set.storm_walker.10.avatar",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "charge_profiles": [],
-          "melee_bursts": [],
-          "damage_resonances": [],
           "temporal_profiles": [
             {
               "profile_id": "storm_walker_avatar",
               "required_status_id": "storm_walker_avatar",
-              "initial_action_progress": 0,
               "refill_charge_pool_id": "storm_charge",
               "refill_on_skill_id": "gear_set_storm_walker_avatar",
-              "prepared_move_skill_id": "",
-              "prepared_move_bonus": 0,
               "movement_capacity_bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": "",
               "damage_aura_radius": 2,
               "damage_aura_dice_count": 1,
               "damage_aura_dice_sides": 6,
@@ -980,20 +485,14 @@
               "damage_aura_interval_tu": 120
             }
           ],
-          "exploration_modifiers": [],
-          "save_modifiers": [],
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.storm_walker.form",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.storm_walker.form_skill",
@@ -1003,43 +502,18 @@
                         "query_kind": "fact",
                         "fact_id": "skill_id",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "gear_set_storm_walker_avatar"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.storm_walker.form",
@@ -1047,46 +521,18 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "storm_walker_avatar",
-                    "duration_turns": 0,
                     "duration_tu": 240,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "风暴化身",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
                     "undispellable": true,
-                    "dispellable_magic": false,
-                    "dispellable_harmful_magic": false,
-                    "dispellable_beneficial_magic": false,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 },
                 {
                   "action_id": "action.storm_walker.avatar.storm_bonus",
@@ -1094,49 +540,22 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "storm_walker_avatar",
-                    "duration_turns": 0,
                     "duration_tu": 240,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "风暴化身·雷暴",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
                     "undispellable": true,
-                    "dispellable_magic": false,
-                    "dispellable_harmful_magic": false,
-                    "dispellable_beneficial_magic": false,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true,
                     "attack_roll_bonus": 2,
                     "save_bonus": 2
                   },
                   "condition_group": {
                     "mode": "all",
-                    "negate": false,
                     "conditions": [
                       {
                         "condition_id": "condition.storm_walker.avatar.storm",
@@ -1146,55 +565,22 @@
                             "query_kind": "fact",
                             "fact_id": "battle_environment_tag",
                             "subject": "source",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
-                            "value_kind": "string_name_set",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
-                            "string_name_literal": ""
+                            "value_kind": "string_name_set"
                           },
                           "compare": "contains",
                           "right": {
                             "query_kind": "literal",
-                            "fact_id": "",
-                            "subject": "",
-                            "binding_id": "",
-                            "state_key": "",
-                            "status_id": "",
-                            "require_source_unit_match": false,
-                            "attribute_id": "",
-                            "aggregation": "",
                             "value_kind": "string_name",
-                            "bool_literal": false,
-                            "int_literal": 0,
-                            "float_literal": 0,
                             "string_name_literal": "storm"
                           }
                         }
                       }
-                    ],
-                    "groups": []
-                  },
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "rescue_relocations": [],
-          "spell_modifiers": [],
-          "ranged_modifiers": [],
-          "environmental_modifiers": [],
-          "incoming_damage_conversions": [],
-          "movement_cost_auras": [],
-          "ignored_terrain_move_cost_surcharges": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.storm_walker.avatar",
@@ -1204,14 +590,9 @@
               "usage_period_kind": "per_battle",
               "max_uses_per_period": 1,
               "display_category": "equipment",
-              "display_priority": 200,
-              "availability_conditions": null
+              "display_priority": 200
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         }
       ]
     }

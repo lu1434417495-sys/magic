@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -31,6 +32,8 @@ public partial class SettlementWindow : ModalWindowShell
     public Label feedback_label;
     public Button close_button;
 
+    private Label _serviceCostTitle;
+    private readonly List<(Button Button, Action Handler)> _serviceButtons = new();
     private SettlementOverviewWindowData _windowData = SettlementOverviewWindowData.Empty;
     private string _settlementId = "";
     private StringName _selectedMemberId = "";
@@ -63,6 +66,9 @@ public partial class SettlementWindow : ModalWindowShell
         service_state_label = GetNode<Label>(
             "CenterContainer/Panel/MarginContainer/Content/Body/RightColumn/ServiceStateLabel"
         );
+        _serviceCostTitle = GetNodeOrNull<Label>(
+            "CenterContainer/Panel/MarginContainer/Content/Body/RightColumn/ServiceCostTitle"
+        );
         service_cost_label = GetNode<Label>(
             "CenterContainer/Panel/MarginContainer/Content/Body/RightColumn/ServiceCostLabel"
         );
@@ -78,8 +84,18 @@ public partial class SettlementWindow : ModalWindowShell
 
         HideWindow();
         close_button.Pressed += _close_from_button;
-        member_selector.ItemSelected += index => _on_member_selected((int)index);
+        member_selector.ItemSelected += _on_member_selected_long;
         base._Ready();
+    }
+
+    public override void _ExitTree()
+    {
+        _clear_service_buttons();
+        if (close_button != null)
+            close_button.Pressed -= _close_from_button;
+        if (member_selector != null)
+            member_selector.ItemSelected -= _on_member_selected_long;
+        base._ExitTree();
     }
 
     protected override void _on_modal_close_requested() => _close_from_button();
@@ -291,8 +307,10 @@ public partial class SettlementWindow : ModalWindowShell
             if (button.Disabled)
                 button.TooltipText = service.DisabledReason;
             int capturedIndex = index;
-            button.Pressed += () => _on_service_button_pressed(capturedIndex);
+            Action handler = () => _on_service_button_pressed(capturedIndex);
+            button.Pressed += handler;
             services_container.AddChild(button);
+            _serviceButtons.Add((button, handler));
         }
 
         if (services_container.GetChildCount() == 0)
@@ -322,7 +340,7 @@ public partial class SettlementWindow : ModalWindowShell
             service_state_label.Text = "状态：暂无服务";
             service_cost_label.Text = "";
             service_cost_label.Hide();
-            service_cost_label.GetParent().GetNode<Label>("ServiceCostTitle").Hide();
+            _serviceCostTitle?.Hide();
             service_details_label.Text = "当前据点没有可用服务。";
             return;
         }
@@ -335,7 +353,8 @@ public partial class SettlementWindow : ModalWindowShell
         service_state_label.Text = service.StateLabel;
         service_cost_label.Text = service.CostLabel;
         service_cost_label.Visible = !string.IsNullOrEmpty(service.CostLabel);
-        service_cost_label.GetParent().GetNode<Label>("ServiceCostTitle").Visible = service_cost_label.Visible;
+        if (_serviceCostTitle != null)
+            _serviceCostTitle.Visible = service_cost_label.Visible;
         service_details_label.Text = _build_service_detail_text(service);
     }
 
@@ -432,9 +451,22 @@ public partial class SettlementWindow : ModalWindowShell
 
     private void _clear_service_buttons()
     {
+        foreach (var (button, handler) in _serviceButtons)
+        {
+            if (button != null && GodotObject.IsInstanceValid(button))
+                button.Pressed -= handler;
+        }
+        _serviceButtons.Clear();
+        if (services_container == null)
+            return;
         foreach (Node child in services_container.GetChildren())
+        {
+            services_container.RemoveChild(child);
             child.QueueFree();
+        }
     }
+
+    private void _on_member_selected_long(long index) => _on_member_selected((int)index);
 
     public void _on_member_selected(int index)
     {

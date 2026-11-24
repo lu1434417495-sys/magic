@@ -7,5 +7,5 @@ public partial class EngineTextureAssetEntryDef : Resource
     public StringName asset_id { get; set; } = "";
 
     [Export]
-    public Texture2D texture { get; set; }
+    public string resource_path { get; set; } = "";
 }

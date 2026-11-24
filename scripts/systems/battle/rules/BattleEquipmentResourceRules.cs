@@ -44,7 +44,7 @@ internal static class BattleEquipmentResourceRules
         EquipmentAbilityBindingDefinition binding, StringName grantedActionId)
     {
         if (state == null || unit == null || binding == null) return null;
-        foreach (var profile in binding.BattleResourceProfiles)
+        foreach (var profile in binding.GetProfiles<EquipmentBattleResourceProfileDefinition>())
         {
             var action = profile.Actions.FirstOrDefault(a => a.GrantedActionId == grantedActionId);
             if (action == null) continue;
@@ -94,8 +94,8 @@ internal static class BattleEquipmentResourceRules
         var result = new List<BattleEquipmentResourceActionView>();
         if (state == null || unit == null || bindings == null) return result;
         foreach (var binding in bindings.Values)
-            if (binding.BattleResourceProfiles.Count > 0 && SourceActive(unit, binding))
-                foreach (var profile in binding.BattleResourceProfiles)
+            if (binding.GetProfiles<EquipmentBattleResourceProfileDefinition>().Count > 0 && SourceActive(unit, binding))
+                foreach (var profile in binding.GetProfiles<EquipmentBattleResourceProfileDefinition>())
                     foreach (var action in profile.Actions)
                         if (ResolveAction(state, unit, binding, action.GrantedActionId) is { } view) result.Add(view);
         return result;
@@ -109,7 +109,7 @@ internal static class BattleEquipmentResourceRules
         int now = state.timeline?.current_tu ?? 0;
         foreach (var unit in state.GetUnitsTyped())
             foreach (var binding in bindings.Values)
-                foreach (var profile in binding.BattleResourceProfiles)
+                foreach (var profile in binding.GetProfiles<EquipmentBattleResourceProfileDefinition>())
                 {
                     var key = new BattleEquipmentResourceKey(unit.unit_id, profile.GearSetId, profile.PoolId);
                     bool active = SourceActive(unit, binding);
@@ -133,17 +133,20 @@ internal static class BattleEquipmentResourceRules
         BattleUnitState target, BattleEquipmentResourceActionView view)
     {
         if (view == null || view.Action.Kind != EquipmentBattleResourceActionKind.TemporaryHitPoints) return "";
+        string actionLabel = !string.IsNullOrWhiteSpace(view.Profile?.DisplayName)
+            ? $"{view.Profile.DisplayName.Trim()}防护"
+            : "防护动作";
         target ??= unit;
         if (target?.IsAlive() != true || !BattleTargetTeamRules.IsUnitValidForFilter(unit, target, "ally")
             || BattleGridDistanceService.GetDistanceBetweenUnits(unit, target) > view.GuardRange
             || view.GuardRange == 0 && target.unit_id != unit.unit_id)
-            return "护板只能用于当前档位允许的范围内存活友方。";
+            return $"{actionLabel}只能用于当前档位允许的范围内存活友方。";
         if (target != unit && (grid == null || !BattleObservationRules.IsKnown(state, grid, unit, target)
             || BattleSkillLineOfSightRules.EnumerateClearTargetLines(state, grid, unit, target.GetAnchorCoord()).Count == 0))
-            return "无法观察目标或护板作用线被阻挡。";
+            return $"无法观察目标或{actionLabel}作用线被阻挡。";
         int now = state.timeline?.current_tu ?? 0;
         return BattleTemporaryHitPointService.CanImprove(target, view.GuardAmount, now + view.Action.DurationTu,
-            TemporaryHpIdentity(unit, view.Profile, view.Action), now) ? "" : "护板无法改善当前临时生命。";
+            TemporaryHpIdentity(unit, view.Profile, view.Action), now) ? "" : $"{actionLabel}无法改善当前临时生命。";
     }
 
     internal static int ArmorClassBonus(BattleState state, BattleUnitState unit) => ActiveForms(state, unit).Select(p => p.FormArmorClassBonus).DefaultIfEmpty().Max();
@@ -155,8 +158,8 @@ internal static class BattleEquipmentResourceRules
         if (state?.EquipmentResourceBindings == null || unit == null) yield break;
         int now = state.timeline?.current_tu ?? 0;
         foreach (var binding in state.EquipmentResourceBindings.Values)
-            if (binding.BattleResourceProfiles.Count > 0 && SourceActive(unit, binding))
-                foreach (var profile in binding.BattleResourceProfiles)
+            if (binding.GetProfiles<EquipmentBattleResourceProfileDefinition>().Count > 0 && SourceActive(unit, binding))
+                foreach (var profile in binding.GetProfiles<EquipmentBattleResourceProfileDefinition>())
                     if (unit.HasEffectiveTrait(profile.FormRequiredTraitId)
                         && state.TryGetEquipmentResource(new(unit.unit_id, profile.GearSetId, profile.PoolId), out var pool)
                         && pool.IsFormActive(now)) yield return profile;

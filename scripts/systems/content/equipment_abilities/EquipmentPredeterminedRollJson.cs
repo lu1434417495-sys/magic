@@ -20,48 +20,38 @@ internal sealed class EquipmentPredeterminedRollProfileJsonDto
     public string PoolId { get; init; } = "";
 
     [JsonPropertyName("display_name")]
-    [JsonRequired]
-    public string DisplayName { get; init; } = "";
+    public string DisplayName { get; set; } = "";
 
     [JsonPropertyName("priority")]
     [JsonRequired]
     public int Priority { get; init; }
 
     [JsonPropertyName("range")]
-    [JsonRequired]
     public int Range { get; init; }
 
     [JsonPropertyName("duration_tu")]
-    [JsonRequired]
     public int DurationTu { get; init; }
 
     [JsonPropertyName("slots")]
-    [JsonRequired]
-    public IReadOnlyList<EquipmentPredeterminedRollSlotJsonDto> Slots { get; init; } =
+    public IReadOnlyList<EquipmentPredeterminedRollSlotJsonDto> Slots { get; set; } =
         Array.Empty<EquipmentPredeterminedRollSlotJsonDto>();
 
     [JsonPropertyName("natural_roll")]
-    [JsonRequired]
     public int NaturalRoll { get; init; }
 
     [JsonPropertyName("mp_recovery")]
-    [JsonRequired]
     public int MpRecovery { get; init; }
 
     [JsonPropertyName("allow_enemy_save")]
-    [JsonRequired]
     public bool AllowEnemySave { get; init; }
 
     [JsonPropertyName("usage_group_id")]
-    [JsonRequired]
-    public string UsageGroupId { get; init; } = "";
+    public string UsageGroupId { get; set; } = "";
 
     [JsonPropertyName("usage_period_kind")]
-    [JsonRequired]
-    public string UsagePeriodKind { get; init; } = "";
+    public string UsagePeriodKind { get; set; } = "";
 
     [JsonPropertyName("max_uses_per_period")]
-    [JsonRequired]
     public int MaxUsesPerPeriod { get; init; }
 }
 

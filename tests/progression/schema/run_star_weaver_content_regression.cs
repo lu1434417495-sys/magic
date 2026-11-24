@@ -282,20 +282,20 @@ public partial class run_star_weaver_content_regression : LifecycleTestSceneTree
         EquipmentAbilityBindingDefinition six = Binding(snapshot, "binding.gear_set.star_weaver_11.6.foresee_future");
         EquipmentAbilityBindingDefinition nine = Binding(snapshot, "binding.gear_set.star_weaver_11.9.northern_array");
         EquipmentAbilityBindingDefinition ten = Binding(snapshot, "binding.gear_set.star_weaver_11.10.fate_veil");
-        _test.Eq(body.SpellModifiers.Single().DynamicSaveDcBonus, 2, "Robe dynamic spell DC.");
-        _test.Eq(hands.SpellModifiers.Single().AttackBonus, 2, "Bracers spell attack bonus.");
-        _test.Eq(three.SpellModifiers.Single().AttackBonus, 2, "Three-piece spell attack bonus.");
-        _test.Eq(three.SpellModifiers.Single().DynamicSaveDcBonus, 2, "Three-piece dynamic spell DC.");
-        _test.Eq(six.SpellModifiers.Single().DamagePercentBonus, 30, "Six-piece spell damage tier.");
-        _test.Eq(ten.SpellModifiers.Single().DamagePercentBonus, 50, "Ten-piece replacement spell damage tier.");
-        _test.Eq(nine.SpellModifiers.Single().MpCostReductionPercent, 30, "Nine-piece spell MP reduction.");
-        _test.Eq(nine.CheckAuras.Single().SaveBonus, 3, "Nine-piece save aura.");
-        _test.Eq(Binding(snapshot, "binding.equipment.star_weaver_11.ring_2").CheckAuras.Single().SaveBonus,
+        _test.Eq(body.GetProfiles<EquipmentSpellModifierDefinition>().Single().DynamicSaveDcBonus, 2, "Robe dynamic spell DC.");
+        _test.Eq(hands.GetProfiles<EquipmentSpellModifierDefinition>().Single().AttackBonus, 2, "Bracers spell attack bonus.");
+        _test.Eq(three.GetProfiles<EquipmentSpellModifierDefinition>().Single().AttackBonus, 2, "Three-piece spell attack bonus.");
+        _test.Eq(three.GetProfiles<EquipmentSpellModifierDefinition>().Single().DynamicSaveDcBonus, 2, "Three-piece dynamic spell DC.");
+        _test.Eq(six.GetProfiles<EquipmentSpellModifierDefinition>().Single().DamagePercentBonus, 30, "Six-piece spell damage tier.");
+        _test.Eq(ten.GetProfiles<EquipmentSpellModifierDefinition>().Single().DamagePercentBonus, 50, "Ten-piece replacement spell damage tier.");
+        _test.Eq(nine.GetProfiles<EquipmentSpellModifierDefinition>().Single().MpCostReductionPercent, 30, "Nine-piece spell MP reduction.");
+        _test.Eq(nine.GetProfiles<EquipmentCheckAuraDefinition>().Single().SaveBonus, 3, "Nine-piece save aura.");
+        _test.Eq(Binding(snapshot, "binding.equipment.star_weaver_11.ring_2").GetProfiles<EquipmentCheckAuraDefinition>().Single().SaveBonus,
             2, "Galaxy ring grants all six saves.");
         EquipmentControlSaveBonusDefenseDefinition boots = Binding(
             snapshot,
             "binding.equipment.star_weaver_11.feet"
-        ).DefenseProfiles.OfType<EquipmentControlSaveBonusDefenseDefinition>().Single();
+        ).GetProfiles<EquipmentDefenseProfileDefinition>().OfType<EquipmentControlSaveBonusDefenseDefinition>().Single();
         _test.True(boots.Bonus == 3 && boots.ForcedMove && boots.Prone,
             "Star-step boots grant +3 only to forced-move and prone saves.");
     }
@@ -401,7 +401,7 @@ public partial class run_star_weaver_content_regression : LifecycleTestSceneTree
             "Fate Veil uses percent recovery.");
         _test.Eq(fatal.RecoveryPercentBasisPoints, 3500, "Fate Veil restores thirty-five percent.");
         _test.Eq(fatal.RecoveryMinimumHp, 30, "Fate Veil restores at least thirty HP.");
-        EquipmentTemporaryHitPointDefinition temporary = ten.TemporaryHitPoints.Single();
+        EquipmentTemporaryHitPointDefinition temporary = ten.GetProfiles<EquipmentTemporaryHitPointDefinition>().Single();
         _test.Eq(temporary.Trigger, EquipmentTemporaryHitPointTriggerKind.FatalIntercept,
             "Temporary HP is tied to successful fatal interception.");
         _test.Eq(temporary.FatalInterceptId, fatal.InterceptId, "Temporary HP names the exact fatal rule.");
@@ -417,7 +417,7 @@ public partial class run_star_weaver_content_regression : LifecycleTestSceneTree
         ContentSnapshot snapshot,
         string bindingId,
         EquipmentPredeterminedRollProfileKind kind
-    ) => Binding(snapshot, bindingId).PredeterminedRollProfiles.Single(x => x.Kind == kind);
+    ) => Binding(snapshot, bindingId).GetProfiles<EquipmentPredeterminedRollProfileDefinition>().Single(x => x.Kind == kind);
 
     private sealed class FixedRoller : IAbilityCheckD20Roller
     {

@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_chaos_herald",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_chaos_herald_pulse",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "混沌弹",
+      "description": "1 AP每战1次，4格单敌2D6火焰；敏捷豁免成功半伤。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "chaos_herald_set",
+        "damage",
+        "magic",
+        "fire"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP每战1次，4格单敌2D6火焰；敏捷豁免成功半伤。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_chaos_herald_pulse",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "chaos_herald_set",
+          "damage",
+          "fire"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "fire",
+            "damage_tags": [
+              "fire"
+            ],
+            "dice_count": 2,
+            "dice_sides": 6,
+            "duration_tu": 0,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_dc_bonus": 0,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_chaos_herald_cataclysm",
+      "icon_id": "mage_banshee_wail",
+      "display_name": "混沌爆发",
+      "description": "2 AP每日1次，6格单敌3D8闪电；体质豁免成功半伤，失败等概率目眩、失衡或感电，持续最多60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "chaos_herald_set",
+        "damage",
+        "magic",
+        "lightning"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP每日1次，6格单敌3D8闪电；体质豁免成功半伤，失败等概率目眩、失衡或感电，持续最多60 TU。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_chaos_herald_cataclysm",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 6,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "chaos_herald_set",
+          "damage",
+          "lightning"
+        ],
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "lightning",
+            "damage_tags": [
+              "lightning"
+            ],
+            "dice_count": 3,
+            "dice_sides": 8,
+            "duration_tu": 60,
+            "effect_target_team_filter": "enemy",
+            "save_dc_mode": "caster_spell",
+            "save_dc_source_ability": "intelligence",
+            "save_dc_bonus": 0,
+            "save_ability": "constitution",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "save_failure_status_outcomes": [
+              {
+                "outcome_id": "dazzled",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 60,
+                  "payload": {},
+                  "display_name": "目眩",
+                  "attack_roll_penalty": 2,
+                  "consume_on_next_attack_check": true,
+                  "dispellable_harmful_magic": true,
+                  "status_id": "chaos_herald_dazzled",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "staggered",
+                "status_effect": {
+                  "effect_type": "status",
+                  "power": 1,
+                  "duration_tu": 60,
+                  "payload": {},
+                  "display_name": "失衡",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "staggered",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true
+                }
+              },
+              {
+                "outcome_id": "shocked",
+                "status_effect": {
+                  "effect_type": "status",
+                  "duration_tu": 60,
+                  "payload": {},
+                  "display_name": "感电",
+                  "dispellable_harmful_magic": true,
+                  "status_id": "chaos_herald_shocked",
+                  "stack_limit": 1,
+                  "counts_as_debuff_override": true,
+                  "counts_as_debuff": true,
+                  "lock_counterattack": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

@@ -80,6 +80,7 @@ internal sealed class WarehouseInventoryEntrySnapshot
     public int Rarity { get; init; }
     public int CurrentDurability { get; init; }
     public bool HasEquipmentInstance { get; init; }
+    public bool IsWorldUnique { get; init; }
 }
 
 internal sealed class WarehouseWindowSnapshot
@@ -158,6 +159,8 @@ internal enum WarehouseDiscardFailureKind
     ItemNotFound = 7,
     MutationFailed = 8,
     StageFailed = 9,
+    UniqueEquipmentCannotDiscard = 10,
+    UniqueEquipmentReturnFailed = 11,
 }
 
 internal readonly struct WarehouseDiscardMutationResult

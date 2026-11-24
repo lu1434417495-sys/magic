@@ -112,12 +112,10 @@ internal sealed class TraitPassiveStatusEffectJsonDto
     public bool CountsAsDebuffOverride { get; init; }
 
     [JsonPropertyName("counts_as_debuff")]
-    [JsonRequired]
     public bool CountsAsDebuff { get; init; }
 
     [JsonPropertyName("save_immunity_tags")]
-    [JsonRequired]
-    public IReadOnlyList<string> SaveImmunityTags { get; init; } = null!;
+    public IReadOnlyList<string> SaveImmunityTags { get; set; } = Array.Empty<string>();
 }
 
 [Description("One typed per-instance trait roll value.")]
@@ -163,8 +161,7 @@ internal sealed class TraitJsonDto
     public string Description { get; init; } = null!;
 
     [JsonPropertyName("categories")]
-    [JsonRequired]
-    public IReadOnlyList<string> Categories { get; init; } = null!;
+    public IReadOnlyList<string> Categories { get; set; } = Array.Empty<string>();
 
     [JsonPropertyName("allowed_source_kinds")]
     [JsonRequired]
@@ -187,25 +184,20 @@ internal sealed class TraitJsonDto
     public string StackPolicy { get; init; } = null!;
 
     [JsonPropertyName("charge_scope")]
-    [JsonRequired]
     [ContentJsonSchemaStableStringValues(typeof(TraitChargeScopeSchemaValues))]
-    public string ChargeScope { get; init; } = null!;
+    public string ChargeScope { get; set; } = "none";
 
     [JsonPropertyName("charge_reset_timing")]
-    [JsonRequired]
     [ContentJsonSchemaStableStringValues(typeof(TraitChargeResetTimingSchemaValues))]
-    public string ChargeResetTiming { get; init; } = null!;
+    public string ChargeResetTiming { get; set; } = "none";
 
     [JsonPropertyName("highest_roll_compare_key")]
-    [JsonRequired]
-    public string HighestRollCompareKey { get; init; } = null!;
+    public string HighestRollCompareKey { get; set; } = "";
 
     [JsonPropertyName("vision_range")]
-    [JsonRequired]
     public int VisionRange { get; init; }
 
     [JsonPropertyName("proficiency_choice_count")]
-    [JsonRequired]
     public int ProficiencyChoiceCount { get; init; }
 
     [JsonPropertyName("mastery_gain_multiplier")]
@@ -252,39 +244,31 @@ internal sealed class TraitJsonDto
     public IReadOnlyList<string> GrantedMovementTags { get; init; } = Array.Empty<string>();
 
     [JsonPropertyName("attribute_modifiers")]
-    [JsonRequired]
-    public IReadOnlyList<TraitAttributeModifierJsonDto> AttributeModifiers { get; init; } = null!;
+    public IReadOnlyList<TraitAttributeModifierJsonDto> AttributeModifiers { get; set; } = Array.Empty<TraitAttributeModifierJsonDto>();
 
     [JsonPropertyName("save_advantage_tags")]
-    [JsonRequired]
-    public IReadOnlyList<string> SaveAdvantageTags { get; init; } = null!;
+    public IReadOnlyList<string> SaveAdvantageTags { get; set; } = Array.Empty<string>();
 
     [JsonPropertyName("save_disadvantage_tags")]
-    [JsonRequired]
-    public IReadOnlyList<string> SaveDisadvantageTags { get; init; } = null!;
+    public IReadOnlyList<string> SaveDisadvantageTags { get; set; } = Array.Empty<string>();
 
     [JsonPropertyName("save_immunity_tags")]
-    [JsonRequired]
-    public IReadOnlyList<string> SaveImmunityTags { get; init; } = null!;
+    public IReadOnlyList<string> SaveImmunityTags { get; set; } = Array.Empty<string>();
 
     [JsonPropertyName("damage_resistance_entries")]
-    [JsonRequired]
-    public IReadOnlyList<TraitDamageResistanceEntryJsonDto> DamageResistanceEntries { get; init; } = null!;
+    public IReadOnlyList<TraitDamageResistanceEntryJsonDto> DamageResistanceEntries { get; set; } = Array.Empty<TraitDamageResistanceEntryJsonDto>();
 
     [JsonPropertyName("save_bonus_entries")]
-    [JsonRequired]
-    public IReadOnlyList<TraitSaveBonusEntryJsonDto> SaveBonusEntries { get; init; } = null!;
+    public IReadOnlyList<TraitSaveBonusEntryJsonDto> SaveBonusEntries { get; set; } = Array.Empty<TraitSaveBonusEntryJsonDto>();
 
     [JsonPropertyName("save_tag_bonus_entries")]
     public IReadOnlyList<TraitSaveTagBonusEntryJsonDto> SaveTagBonusEntries { get; init; } = null!;
 
     [JsonPropertyName("passive_status_effects")]
-    [JsonRequired]
-    public IReadOnlyList<TraitPassiveStatusEffectJsonDto> PassiveStatusEffects { get; init; } = null!;
+    public IReadOnlyList<TraitPassiveStatusEffectJsonDto> PassiveStatusEffects { get; set; } = Array.Empty<TraitPassiveStatusEffectJsonDto>();
 
     [JsonPropertyName("roll_value_schema")]
-    [JsonRequired]
-    public IReadOnlyList<TraitRollValueSchemaEntryJsonDto> RollValueSchema { get; init; } = null!;
+    public IReadOnlyList<TraitRollValueSchemaEntryJsonDto> RollValueSchema { get; set; } = Array.Empty<TraitRollValueSchemaEntryJsonDto>();
 }
 
 [Description("Trait authoring document with file-local templates.")]

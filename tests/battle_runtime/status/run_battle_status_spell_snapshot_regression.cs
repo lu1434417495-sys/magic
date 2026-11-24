@@ -138,7 +138,7 @@ public partial class run_battle_status_spell_snapshot_regression : LifecycleTest
 
         spellSource.EquipmentSpellCast = null;
         var turnResolver = new BattleRuntimeSkillTurnResolver();
-        turnResolver.Setup(fixture.Runtime);
+        turnResolver.Setup(fixture.Runtime._moduleBorrowers.SkillTurnBridge);
         fixture.State.timeline.current_tu = 10;
         using var batch = new BattleEventBatch();
         turnResolver.ApplyUnitStatusPeriodicTicksResult(target, 10, batch);
@@ -303,7 +303,7 @@ public partial class run_battle_status_spell_snapshot_regression : LifecycleTest
         target.SetStatusEffect(BuildBurning(identity, percentBonus: 25, ignoreHalf: true));
 
         var turnResolver = new BattleRuntimeSkillTurnResolver();
-        turnResolver.Setup(fixture.Runtime);
+        turnResolver.Setup(fixture.Runtime._moduleBorrowers.SkillTurnBridge);
         fixture.State.timeline.current_tu = 10;
         using var batch = new BattleEventBatch();
         turnResolver.ApplyUnitStatusPeriodicTicksResult(target, 10, batch);

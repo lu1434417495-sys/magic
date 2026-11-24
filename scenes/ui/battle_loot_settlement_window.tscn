@@ -1,16 +1,74 @@
-[gd_scene load_steps=5 format=3]
-; Scene purpose: Post-battle loot settlement modal: pick loot to keep, mark warehouse items to discard, confirm.
-; Review focus: mandatory confirmation (no close button), list/detail/footer subtrees match BattleLootSettlementWindow.cs paths.
-
+[gd_scene load_steps=9 format=3]
+; Scene purpose: BG3-style two-pane square-icon post-battle loot settlement modal with capacity gauge and bottom action dock.
+; Review focus: mandatory confirmation (no close button), recessed dual grids, hover tooltip target, and 1280x720 + 4K enclosure.
 
 ; External scripts, scenes, and shared assets referenced by this scene.
 [ext_resource type="Script" path="res://scripts/ui/BattleLootSettlementWindow.cs" id="1_loot"]
 [ext_resource type="StyleBoxFlat" path="res://scenes/ui/styles/chronicle_panel.tres" id="2_panel_default"]
-
-; Root node and primary scene tree.
 [ext_resource type="Theme" path="res://scenes/ui/styles/chronicle_theme.tres" id="90_chronicle"]
 [ext_resource type="Texture2D" path="res://assets/ui/windows/travel_kit_vignette.png" id="91_art"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grid_frame"]
+bg_color = Color(0.031, 0.047, 0.067, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.416, 0.345, 0.231, 0.38)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_action_dock"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.047, 0.063, 0.086, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.56, 0.46, 0.31, 0.45)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_selected_icon_frame"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.067, 0.086, 0.114, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.54, 0.35, 0.78)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_zero_loot_card"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0.031, 0.047, 0.067, 0.90)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.66, 0.54, 0.34, 0.58)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+; Root node and primary scene tree.
 [node name="BattleLootSettlementWindow" type="Control"]
 theme = ExtResource("90_chronicle")
 visible = false
@@ -25,7 +83,6 @@ HeaderArtwork = ExtResource("91_art")
 
 ; Modal backdrop that dims the parent scene and blocks background input.
 [node name="Shade" type="ColorRect" parent="."]
-color = Color(0.018, 0.023, 0.03, 0.48)
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -33,6 +90,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+color = Color(0.018, 0.023, 0.03, 0.48)
 
 ; Centered container that keeps the main panel anchored in the viewport.
 [node name="CenterContainer" type="CenterContainer" parent="."]
@@ -45,179 +103,368 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(1120, 640)
+custom_minimum_size = Vector2(1040, 636)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("2_panel_default")
 
 [node name="MarginContainer" type="MarginContainer" parent="CenterContainer/Panel"]
-theme_override_constants/margin_bottom = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 26
-theme_override_constants/margin_left = 26
 layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
 
 [node name="Content" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer"]
-theme_override_constants/separation = 14
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="Header" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="HeaderText" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Header/HeaderText"]
-theme_type_variation = &"ChronicleTitle"
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"ChronicleTitle"
 text = "战利品结算"
 
 [node name="MetaLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Header/HeaderText"]
-theme_override_colors/font_color = Color(0.69, 0.68, 0.62, 1)
 unique_name_in_owner = true
-custom_minimum_size = Vector2(720, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.69, 0.68, 0.62, 1)
+theme_override_font_sizes/font_size = 14
+text = "双击槽位或点击按钮切换拿取/丢弃；未带走的战利品将被放弃。"
 autowrap_mode = 3
-text = "勾选要带走的物品。"
+
+[node name="Toolbar" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SummaryCountsLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.87, 0.78, 0.58, 1)
+theme_override_font_sizes/font_size = 14
+text = "拿取 0/0 项  ·  丢弃仓库 0 项"
+
+[node name="ToolbarSpacer" type="Control" parent="CenterContainer/Panel/MarginContainer/Content/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="CapacityBox" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Toolbar"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 10
+
+[node name="CapacityLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Toolbar/CapacityBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.78, 0.58, 1)
+theme_override_font_sizes/font_size = 14
+text = "确认后占用"
+
+[node name="CapacityBar" type="ProgressBar" parent="CenterContainer/Panel/MarginContainer/Content/Toolbar/CapacityBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 10)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 12.0
+show_percentage = false
 
 [node name="Body" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
-[node name="LootColumn" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body"]
-custom_minimum_size = Vector2(360, 0)
+[node name="LootPane" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.35
 size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="LootTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootColumn"]
-theme_type_variation = &"ChronicleSection"
+[node name="LootHeader" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootPane"]
 layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LootTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootPane/LootHeader"]
+layout_mode = 2
+theme_type_variation = &"ChronicleSection"
 text = "本场战利品"
 
-[node name="LootList" type="ItemList" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootColumn"]
+[node name="LootHeaderSpacer" type="Control" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootPane/LootHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="TakeAllButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootPane/LootHeader"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 380)
+custom_minimum_size = Vector2(78, 28)
+layout_mode = 2
+theme_type_variation = &"ChronicleQuiet"
+theme_override_font_sizes/font_size = 13
+tooltip_text = "拿取全部本场战利品（快捷键 A）"
+text = "全部拿取"
+
+[node name="DropAllButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootPane/LootHeader"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 28)
+layout_mode = 2
+theme_type_variation = &"ChronicleQuiet"
+theme_override_font_sizes/font_size = 13
+tooltip_text = "放弃全部本场战利品（快捷键 X）"
+text = "全部放弃"
+
+[node name="LootLegendLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootPane/LootHeader"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.69, 0.68, 0.62, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "绿=拿 暗=弃"
+
+[node name="LootGridFrame" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootPane"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-select_mode = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_grid_frame")
 
-[node name="ToggleLootButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootColumn"]
+[node name="LootGridMargin" type="MarginContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootPane/LootGridFrame"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="LootScroll" type="ScrollContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootPane/LootGridFrame/LootGridMargin"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="LootGrid" type="GridContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootPane/LootGridFrame/LootGridMargin/LootScroll"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
-text = "改为放弃"
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 5
 
-[node name="WarehouseColumn" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body"]
-custom_minimum_size = Vector2(260, 0)
+[node name="LootEmptyLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/LootPane/LootGridFrame/LootGridMargin"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 0.92)
+theme_override_font_sizes/font_size = 15
+text = "本场战斗没有战利品，确认即可继续。"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="WarehousePane" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="WarehouseTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehouseColumn"]
-theme_type_variation = &"ChronicleSection"
+[node name="WarehouseHeader" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehousePane"]
 layout_mode = 2
-text = "共享仓库（可丢弃腾位）"
+theme_override_constants/separation = 8
 
-[node name="WarehouseList" type="ItemList" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehouseColumn"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 380)
+[node name="WarehouseTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehousePane/WarehouseHeader"]
+layout_mode = 2
+theme_type_variation = &"ChronicleSection"
+text = "共享仓库"
+
+[node name="WarehouseHeaderSpacer" type="Control" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehousePane/WarehouseHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="WarehouseLegendLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehousePane/WarehouseHeader"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.69, 0.68, 0.62, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "红框=丢弃腾位"
+
+[node name="WarehouseGridFrame" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehousePane"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-select_mode = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_grid_frame")
 
-[node name="ToggleDiscardButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehouseColumn"]
+[node name="WarehouseGridMargin" type="MarginContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehousePane/WarehouseGridFrame"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="WarehouseScroll" type="ScrollContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehousePane/WarehouseGridFrame/WarehouseGridMargin"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="WarehouseGrid" type="GridContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehousePane/WarehouseGridFrame/WarehouseGridMargin/WarehouseScroll"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
-text = "丢弃此项"
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 5
 
-[node name="DetailsColumn" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body"]
-custom_minimum_size = Vector2(340, 0)
+[node name="WarehouseEmptyLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/WarehousePane/WarehouseGridFrame/WarehouseGridMargin"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.2
 size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 0.92)
+theme_override_font_sizes/font_size = 15
+text = "共享仓库当前为空。"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ZeroLootCard" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_zero_loot_card")
+
+[node name="ZeroLootLayout" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/ZeroLootCard"]
+layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="DetailsTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsColumn"]
-theme_type_variation = &"ChronicleSection"
+[node name="ZeroLootSummaryLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/ZeroLootCard/ZeroLootLayout"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "物品详情"
+theme_override_colors/font_color = Color(0.91, 0.88, 0.81, 0.98)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "本场战斗未获得战利品，无需整理仓库。"
 
-[node name="ItemRow" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsColumn"]
+[node name="ZeroLootReportLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/ZeroLootCard/ZeroLootLayout"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
-size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.84, 0.74, 0.52, 0.96)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3
+text = ""
+
+[node name="ZeroLootCapacityLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/ZeroLootCard/ZeroLootLayout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.68, 0.62, 0.94)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+autowrap_mode = 3
+text = ""
+
+[node name="ActionDock" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_action_dock")
+
+[node name="ActionBar" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock"]
+layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="IconFrame" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsColumn/ItemRow"]
-custom_minimum_size = Vector2(80, 80)
-size_flags_vertical = 0
+[node name="SelectedSummary" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/ActionBar"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
 
-[node name="ItemIcon" type="TextureRect" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsColumn/ItemRow/IconFrame"]
+[node name="SelectedIconFrame" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/ActionBar/SelectedSummary"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_selected_icon_frame")
+
+[node name="ItemIcon" type="TextureRect" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/ActionBar/SelectedSummary/SelectedIconFrame"]
 unique_name_in_owner = true
 texture_filter = 4
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-stretch_mode = 5
-expand_mode = 1
-
-[node name="DetailsLabel" type="RichTextLabel" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsColumn/ItemRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 240)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-bbcode_enabled = false
-scroll_active = true
-fit_content = false
-text = "物品详情"
+expand_mode = 1
+stretch_mode = 5
 
-[node name="CapacityTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsColumn"]
-theme_type_variation = &"ChronicleSection"
+[node name="SelectedText" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/ActionBar/SelectedSummary"]
 layout_mode = 2
-text = "仓库容量"
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 3
 
-[node name="CapacityLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsColumn"]
+[node name="SelectedNameLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/ActionBar/SelectedSummary/SelectedText"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "未选择物品"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="SelectedStatusLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/ActionBar/SelectedSummary/SelectedText"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.69, 0.68, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "状态说明"
 autowrap_mode = 3
-text = "确认后占用"
 
-[node name="Footer" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
+[node name="Controls" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/ActionBar"]
 layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 8
 
-[node name="FillDefaultButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Footer"]
-theme_type_variation = &"ChronicleQuiet"
+[node name="ToggleLootButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/ActionBar/Controls"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 44)
+custom_minimum_size = Vector2(110, 38)
 layout_mode = 2
+text = "改为放弃"
+
+[node name="ToggleDiscardButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/ActionBar/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 38)
+layout_mode = 2
+text = "丢弃此项"
+
+[node name="FillDefaultButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/ActionBar/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 38)
+layout_mode = 2
+theme_type_variation = &"ChronicleQuiet"
+tooltip_text = "按顺序恢复默认拿取方案（快捷键 R）"
 text = "按顺序选满"
 
-[node name="ConfirmButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Footer"]
-theme_type_variation = &"ChroniclePrimary"
+[node name="ConfirmButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/ActionBar/Controls"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 44)
+custom_minimum_size = Vector2(124, 38)
 layout_mode = 2
+theme_type_variation = &"ChroniclePrimary"
+tooltip_text = "确认并完成结算（快捷键 Enter）"
 text = "确认结算"

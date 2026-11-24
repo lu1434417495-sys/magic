@@ -63,7 +63,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             candidate.Status,
             candidate.Profile.ConsumeStatusStacks
         );
-        Runtime._append_changed_unit_id(context.Batch, defender.unit_id);
+        Runtime.AppendChangedUnitId(context.Batch, defender.unit_id);
         context.Batch?.AddLogLine(
             $"{ReactionDisplayName(defender)} 的{candidate.SkillDefinition.DisplayName}被 {ReactionDisplayName(attacker)} 的{FormatWeaponFamily(snapshot.WeaponFamily)}攻击触发，消耗{candidate.Profile.ConsumeStatusStacks}次反应准备。"
         );
@@ -110,7 +110,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             using BattleMeleeStrikePresentationCapture attackPresentation =
                 presentsOrbit ? null : BattleMeleeStrikePresentationCapture.TryCreate(context.BattleState, defender,
                     attacker, context.Batch, new[] { reactionDamage });
-            AttackEffectResolutionResult result = Runtime._damage_resolver.ResolveAttackEffects(
+            AttackEffectResolutionResult result = Runtime.GetDamageResolver().ResolveAttackEffects(
                 defender,
                 attacker,
                 new[] { reactionDamage },
@@ -119,7 +119,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             );
             attackPresentation?.CaptureAttack(result);
             if (result.Applied)
-                Runtime._append_changed_unit_id(context.Batch, attacker.unit_id);
+                Runtime.AppendChangedUnitId(context.Batch, attacker.unit_id);
 
             bool attackerOccupiesCurrentFootprint = false;
             foreach (Vector2I occupiedCoord in attacker.GetOccupiedCoordsReadViewTyped())
@@ -136,7 +136,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
                 }
             }
             bool defeatAlreadyCommitted =
-                Runtime._looted_defeated_unit_ids.Contains(attacker.unit_id)
+                Runtime.HasLootedDefeatedUnit(attacker.unit_id)
                 || (attackerOccupiedBeforeReaction && !attackerOccupiesCurrentFootprint);
             if (!attacker.IsAlive() && !defeatAlreadyCommitted)
             {

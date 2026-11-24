@@ -6,7 +6,7 @@ internal sealed class BattleCounterattackSystem
     : IBattleAttackResolutionSink,
         IBattleReactionDrainOwner
 {
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleCounterattackRuntimePort> _runtimeRef;
     private readonly BattleAttackActionCoordinator
         _attackActionCoordinator;
     private readonly BattleEffectExecutionContextService
@@ -27,7 +27,7 @@ internal sealed class BattleCounterattackSystem
     internal bool IsDraining => _isDraining;
 
     internal BattleCounterattackSystem(
-        BattleRuntimeModule runtime,
+        IBattleCounterattackRuntimePort runtime,
         BattleAttackActionCoordinator attackActionCoordinator,
         BattleEffectExecutionContextService effectExecutionContext,
         BattleCounterattackQueryService queryService,
@@ -35,7 +35,7 @@ internal sealed class BattleCounterattackSystem
         IBattleCounterattackChanceRoller chanceRoller
     )
     {
-        _runtimeRef = new WeakReference<BattleRuntimeModule>(
+        _runtimeRef = new WeakReference<IBattleCounterattackRuntimePort>(
             runtime ?? throw new ArgumentNullException(nameof(runtime))
         );
         _attackActionCoordinator = attackActionCoordinator
@@ -65,9 +65,9 @@ internal sealed class BattleCounterattackSystem
         _disposed = true;
     }
 
-    private BattleRuntimeModule Runtime =>
+    private IBattleCounterattackRuntimePort Runtime =>
         _runtimeRef != null
-        && _runtimeRef.TryGetTarget(out BattleRuntimeModule runtime)
+        && _runtimeRef.TryGetTarget(out IBattleCounterattackRuntimePort runtime)
             ? runtime
             : throw new InvalidOperationException(
                 "battle runtime is not bound"
@@ -226,10 +226,10 @@ internal sealed class BattleCounterattackSystem
             );
         if (!eligibility.IsAllowed)
         {
-            BattleRuntimeModule runtime = Runtime;
-            runtime._append_report_entry_to_batch(
+            IBattleCounterattackRuntimePort runtime = Runtime;
+            runtime.AppendReportEntryToBatch(
                 batch,
-                runtime._report_formatter
+                runtime.GetReportFormatter()
                     .BuildCounterattackBlockedEntry(
                         entry,
                         eligibility,
@@ -278,10 +278,10 @@ internal sealed class BattleCounterattackSystem
         }
         if (!chancePassed)
         {
-            BattleRuntimeModule runtime = Runtime;
-            runtime._append_report_entry_to_batch(
+            IBattleCounterattackRuntimePort runtime = Runtime;
+            runtime.AppendReportEntryToBatch(
                 batch,
-                runtime._report_formatter
+                runtime.GetReportFormatter()
                     .BuildCounterattackChanceFailedEntry(
                         entry,
                         chancePercent,

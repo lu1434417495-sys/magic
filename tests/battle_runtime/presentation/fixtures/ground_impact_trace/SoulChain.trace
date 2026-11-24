@@ -15,11 +15,11 @@ caption 108 SoulChainResultpreview_target_3 "−30" Details="负能量 · 标记
 stage 116 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 009001ca fb8c07eb c5ee133b 4d463c72 91e3e077 aef72ce0 aef72ce0 6ab97d79
+hash tokens 3448df4e abde7428 90848a84 1dcb2e8e 315ceff7 6dec4a3a 6dec4a3a 2ce3274a
 hash effects 4cb7e183 1343eeca 09799a8a 128f5253 705f9f26 e2990a76 f2e01075 4ab85669
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1f6a0a74 12ff5ad1 83547139 d09b00fa 88e2ce85
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 18bc4eb6 b3112b07 b867778a 63b6c97b 6be462a3
 hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
-final 275b7410
+final 52bebd01
 case save
 player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 108 SoulChainResultpreview_target_3 "−15" Details="负能量 · 豁免
 stage 116 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 009001ca fb8c07eb c5ee133b f4b892a9 a010c604 917b7311 917b7311 ed60d293
+hash tokens 3448df4e abde7428 90848a84 c21dace3 9429ef64 30edd127 30edd127 2fbc6e09
 hash effects 4cb7e183 1343eeca 09799a8a 128f5253 705f9f26 e2990a76 f2e01075 4ab85669
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f6473e74 526586c2 90d332d8 a80b9ab9 dca4621b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 2e4f3441 cf291f66 c736a663 77395da3 fcda1a06
 hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
-final 50021496
+final 52da75f9
 case shield
 player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 108 SoulChainResultpreview_target_3 "护盾 −30" Details="负能量 ·
 stage 116 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 009001ca fb8c07eb c5ee133b 2e0d0ccc 2b0311f4 b7da84b2 b7da84b2 70740e20
+hash tokens 6567410c 8e6ef27c 635603b4 fc345a5b 2d83108d 5b6514b6 5b6514b6 be239f8b
 hash effects 4cb7e183 1343eeca 09799a8a 128f5253 705f9f26 e2990a76 f2e01075 4ab85669
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f9e25f6b c5bcd558 af7525fc 1a2512b0 188c3c38
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 0765a5cc 09c279e5 fe82dac1 fba98e83 48be2d2f
 hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
-final f81419ff
+final bfd3e0f1
 case kill
 player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 108 SoulChainResultpreview_target_3 "−18" Details="负能量"
 stage 116 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens ea13113e 6bb43c1a c7bb614e cacb15f0 e9347a37 1080233e ee136c15 cf559695
+hash tokens ea080c93 24cf2394 d3de742b a52329c9 b2f4add3 40343b0f 5b42b670 c6c883fa
 hash effects 4cb7e183 1343eeca 09799a8a 128f5253 705f9f26 e2990a76 f2e01075 4ab85669
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4babf3aa f09bfcee 1e1ca850 45ee4fbb e90d8b15
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 64f2766c e16b966c 3d9b6474 9f58cc41 1da87a95
 hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 108 SoulChainBarrierpreview_barrier "阻断"
 stage 116 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 009001ca fb8c07eb c5ee133b fbc33f56 3692e0f1 b7da84b2 b7da84b2 70740e20
+hash tokens 3448df4e abde7428 90848a84 a2c6c82e 73e4ba67 7928aebe 7928aebe 8d11431e
 hash effects 87e5816a b75164fb 6bc0fde5 2d8d4d13 78a7c8bd 56d0c0a3 e8bb40ac b688b386
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9cc9898e f4774322 054361f8 10495021 9e2d2101
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 0ee15b82 ce4e81a9 23fddd59 631386b5 7922b4bd
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=0.7400
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 60 SoulChain Fizzle -8.000 0.720
 stage 60 Strike
 stage 89 None
 end 89 finished=True
-hash tokens 009001ca fb8c07eb c5ee133b
+hash tokens 3448df4e abde7428 90848a84
 hash effects e9cafebb bfbb2873 8300ae0a
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986
-final f81419ff
+final 6eb7047a
 case north_height
 player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 108 SoulChainResultpreview_target_1 "−30" Details="负能量 · 标记
 stage 116 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 365efec2 f1297eac b912892b f6abf1b0 25d9a383 969e209e 969e209e a4636ffd
+hash tokens dcdf2dfc 5a802766 ad3b747a 0bbd8cf9 5c59c3ad 2ed1f17c 2ed1f17c 2c178eb8
 hash effects baf71cac c9f4fa21 e0ffe357 fb49bf7b 4440f433 91380502 9df29067 ff7fcb5b
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 5d0d9f0d c0cb4f9c 1cc47dba 17c4836d 96799811
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 c85ab1da b1fdb364 82744630 0430a12e e1fef0c9
 hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
-final b0ee9a7e
+final 9de68695
 case artless_caster
 player BattleSoulChainPresentationPlayer ContactTime=0.8910 DurationSeconds=1.8810
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 108 SoulChainResultpreview_target_3 "−30" Details="负能量 · 标记
 stage 116 Recovery
 stage 226 None
 end 226 finished=True
-hash tokens 57ce3ee8 d92e15c0 526d6d91 226bf76f 67024fc8 787096e8 4f5aec41 bf1ef7c6
+hash tokens cc543c33 a19b210a 9dac7dec 7cf23ce2 895cb103 246abb36 71d08123 1eb9e355
 hash effects 0d110ace a03a7b86 416d2c7f 1d10790b 6c8911ee eff474de f861c61f 42659b59
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1f6a0a74 12ff5ad1 83547139 d09b00fa 88e2ce85
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 18bc4eb6 b3112b07 b867778a 63b6c97b 6be462a3
 hash camera bfefe986 bfefe986 bfefe986 c8f7eee9 cfe9bfd4 bfefe986 bfefe986 c9b5f179
-final 83755539
+final a922ed3f

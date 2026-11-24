@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "plague_doctor_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "plague_doctor_set",
+      "display_name": "乌鸦面具·瘟疫医生",
+      "description": "十件世界唯一中甲医疗与有限感染套装。",
+      "member_item_ids": [
+        "armor_plague_doctor_head",
+        "armor_plague_doctor_body",
+        "armor_plague_doctor_hands",
+        "armor_plague_doctor_feet",
+        "acc_plague_doctor_cloak",
+        "acc_plague_doctor_necklace",
+        "acc_plague_doctor_ring_1",
+        "acc_plague_doctor_ring_2",
+        "acc_plague_doctor_trinket",
+        "acc_plague_doctor_badge"
+      ],
+      "usage_anchor_item_id": "acc_plague_doctor_trinket",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "plague_2",
+          "required_piece_count": 2,
+          "display_name": "防疫学识",
+          "description": "毒伤减半，医学检定+3。",
+          "granted_trait_ids": [
+            "gear_set.plague_doctor.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "plague_5",
+          "required_piece_count": 5,
+          "display_name": "医者之触",
+          "description": "烧瓶在位时，每日共享3次：1 AP使相邻存活友方恢复2D6并净化中毒与本套感染。",
+          "granted_trait_ids": [
+            "gear_set.plague_doctor.5.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_plague_doctor_trinket"
+          ]
+        },
+        {
+          "threshold_id": "plague_8",
+          "required_piece_count": 8,
+          "display_name": "定向感染",
+          "description": "烧瓶在位时，3 AP对4格可见地格半径1敌方施加感染：体质豁免失败后120 TU内每60 TU受1D6毒伤。与单件培养感染共享每日一次。",
+          "granted_trait_ids": [
+            "gear_set.plague_doctor.8.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_plague_doctor_trinket"
+          ]
+        },
+        {
+          "threshold_id": "plague_10",
+          "required_piece_count": 10,
+          "display_name": "瘟疫专精",
+          "description": "替换8件感染为半径2、每60 TU受2D6毒伤，持续120 TU；共用烧瓶每日一次，不传播。",
+          "granted_trait_ids": [
+            "gear_set.plague_doctor.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_plague_doctor_trinket"
+          ]
+        }
+      ]
+    }
+  ]
+}

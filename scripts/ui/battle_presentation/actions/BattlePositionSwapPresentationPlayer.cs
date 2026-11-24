@@ -70,6 +70,7 @@ internal sealed class BattlePositionSwapPresentationPlayer : IBattleActionPresen
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied { get; private set; }
+    public double DurationSeconds => _source != null && _target != null ? Duration : 0;
 
     internal BattlePositionSwapPresentationPlayer(IBattlePresentationStage stage,
         BattlePositionSwapPresentation fact, BattlePresentationPlaybackOptions options)

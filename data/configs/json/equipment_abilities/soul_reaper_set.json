@@ -1,0 +1,408 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "soul_reaper_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.soul_reaper",
+      "schema_version": 1,
+      "load_order": 345,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.soul_reaper.head",
+          "trait_id": "equipment.soul_reaper.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "soul_reaper_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "soul_reaper_head_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.soul_reaper.body",
+          "trait_id": "equipment.soul_reaper.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "soul_reaper_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.soul_reaper.hands",
+          "trait_id": "equipment.soul_reaper.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "soul_reaper_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.soul_reaper.feet",
+          "trait_id": "equipment.soul_reaper.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "soul_reaper_set"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "soul_reaper_feet_capacity",
+              "replacement_group_id": "soul_reaper_mobility",
+              "movement_capacity_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.soul_reaper.cloak",
+          "trait_id": "equipment.soul_reaper.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "soul_reaper_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "soul_reaper_cloak_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "religion",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.soul_reaper.necklace",
+          "trait_id": "equipment.soul_reaper.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "soul_reaper_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.soul_reaper.ring_1",
+          "trait_id": "equipment.soul_reaper.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "soul_reaper_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.soul_reaper.ring_2",
+          "trait_id": "equipment.soul_reaper.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "soul_reaper_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.soul_reaper.trinket",
+          "trait_id": "equipment.soul_reaper.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "soul_reaper_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "soul_reaper_trinket_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "religion",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.soul_reaper.badge",
+          "trait_id": "equipment.soul_reaper.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "soul_reaper_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "soul_reaper_badge_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "intimidation",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.soul_reaper.2.bonus",
+          "trait_id": "gear_set.soul_reaper.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.soul_reaper.4.bonus",
+          "trait_id": "gear_set.soul_reaper.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.soul_reaper.kill_harvest",
+              "trigger": "on_damage_applied",
+              "timing": "after_damage",
+              "priority": 100,
+              "cooldown_tu": 120,
+              "condition_group": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "condition.soul_reaper.kill_blow",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "hp_before",
+                        "subject": "target",
+                        "value_kind": "int"
+                      },
+                      "compare": "lte",
+                      "right": {
+                        "query_kind": "fact",
+                        "fact_id": "hp_damage",
+                        "subject": "target",
+                        "value_kind": "int"
+                      }
+                    }
+                  },
+                  {
+                    "condition_id": "condition.soul_reaper.hostile_target",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "is_opposing_faction",
+                        "subject": "target",
+                        "value_kind": "bool"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "bool",
+                        "bool_literal": true
+                      }
+                    }
+                  },
+                  {
+                    "condition_id": "condition.soul_reaper.target_defeated",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "hp_percent_bp",
+                        "subject": "target",
+                        "value_kind": "int"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "int",
+                        "int_literal": 0
+                      }
+                    }
+                  }
+                ],
+                "groups": [
+                  {
+                    "mode": "any",
+                    "negate": true,
+                    "conditions": [
+                      {
+                        "condition_id": "condition.soul_reaper.target_is_construct",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "value_kind": "string_name_set"
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "value_kind": "string_name",
+                            "string_name_literal": "construct"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.soul_reaper.target_is_elemental",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "value_kind": "string_name_set"
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "value_kind": "string_name",
+                            "string_name_literal": "elemental"
+                          }
+                        }
+                      },
+                      {
+                        "condition_id": "condition.soul_reaper.target_is_ooze",
+                        "kind": "compare_fact",
+                        "payload": {
+                          "left": {
+                            "query_kind": "fact",
+                            "fact_id": "creature_type_tags",
+                            "subject": "target",
+                            "value_kind": "string_name_set"
+                          },
+                          "compare": "contains",
+                          "right": {
+                            "query_kind": "literal",
+                            "value_kind": "string_name",
+                            "string_name_literal": "ooze"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "action_id": "action.soul_reaper.kill_heal",
+                  "kind": "heal",
+                  "payload": {
+                    "target_selector": "source",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 2,
+                          "dice_sides": 6
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.soul_reaper.7.bonus",
+          "trait_id": "gear_set.soul_reaper.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "spell_modifiers": [
+            {
+              "modifier_id": "soul_reaper_negative_dc",
+              "qualified_damage_tags_any": [
+                "negative_energy"
+              ],
+              "dynamic_save_dc_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.soul_reaper.10.bonus",
+          "trait_id": "gear_set.soul_reaper.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.equipment_soul_reaper_release",
+              "granted_kind": "skill",
+              "skill_id": "equipment_soul_reaper_release",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "soul_reaper_release",
+              "display_category": "equipment",
+              "display_priority": 150
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

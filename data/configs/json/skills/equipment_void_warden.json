@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_void_warden",
+  "templates": {},
+  "entries": [
+    {
+      "skill_id": "equipment_void_warden_fault",
+      "icon_id": "mage_magic_shield",
+      "display_name": "虚空斥力",
+      "description": "1 AP，每战2次：4格单敌力量DC16失败击退2格，至多大型。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "void_warden_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每战2次：4格单敌力量DC16失败击退2格，至多大型。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_void_warden_fault",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "void_warden_set"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "forced_move_mode": "knockback",
+            "forced_move_distance": 2,
+            "forced_move_max_target_body_size": 3,
+            "save_dc": 16,
+            "save_ability": "strength",
+            "save_tag": "forced_move"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "gear_set_void_warden_step",
+      "icon_id": "mage_blink",
+      "display_name": "虚空折跃",
+      "description": "1 AP，每世界日1次：传送至3格内可见且合法的可站立空格。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "void_warden_set",
+        "mobility"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每世界日1次：传送至3格内可见且合法的可站立空格。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "gear_set_void_warden_step",
+        "target_mode": "ground",
+        "target_team_filter": "ally",
+        "target_selection_mode": "single_coord",
+        "range_value": 3,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "void_warden_set",
+          "mobility"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "effect_target_team_filter": "self",
+            "forced_move_mode": "blink",
+            "forced_move_distance": 3
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    }
+  ]
+}

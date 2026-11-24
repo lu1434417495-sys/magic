@@ -16,7 +16,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         if (unit == null || unit.EquipmentChargeState.BattleStartProcessed) return;
         unit.EquipmentChargeState.BattleStartProcessed = true;
         foreach (var active in CollectActiveBindings(unit))
-            foreach (var profile in active.Binding.ChargeProfiles)
+            foreach (var profile in active.Binding.GetProfiles<EquipmentChargeProfileDefinition>())
                 for (int i = 0; i < profile.InitialTokens; i++)
                     unit.EquipmentChargeState.Add(profile.PoolId,profile.Capacity,ChargeSourceKey(active),false);
     }
@@ -35,6 +35,12 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             unit.EquipmentChargeState.GrantChargeOpportunity(ChargeSourceKey(active));
         }
     }
+    void IBattleEquipmentCombatReactionSink.ConsumeChargeOpportunityForAttack(
+        BattleUnitState unit,
+        BattleUnitState targetUnit,
+        BattleAttackActionContext actionContext
+    ) => ConsumeChargeOpportunityForAttack(unit, targetUnit, actionContext);
+
     internal void ConsumeChargeOpportunityForAttack(
         BattleUnitState unit,
         BattleUnitState targetUnit,
@@ -63,7 +69,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         if (unit?.IsAlive() != true || !ordinaryUnlockedMove) return;
         int distance = Math.Abs(end.X-start.X) + Math.Abs(end.Y-start.Y);
         foreach (var active in CollectActiveBindings(unit))
-            foreach (var profile in active.Binding.ChargeProfiles)
+            foreach (var profile in active.Binding.GetProfiles<EquipmentChargeProfileDefinition>())
             {
                 if ((startSourceKeys != null && !startSourceKeys.Contains(ChargeSourceKey(active)))
                     || profile.MoveMinDistance <= 0 || distance < profile.MoveMinDistance
@@ -76,7 +82,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
     {
         if (unit?.IsAlive() != true) return;
         foreach (var active in CollectActiveBindings(unit))
-            foreach (var profile in active.Binding.ChargeProfiles)
+            foreach (var profile in active.Binding.GetProfiles<EquipmentChargeProfileDefinition>())
                 if (profile.PoolId == poolId)
                 {
                     unit.EquipmentChargeState.Fill(poolId,profile.Capacity,sourceKey);
@@ -89,7 +95,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         if (!unit.IsAlive()) { unit.EquipmentChargeState.ClearTransient(); return; }
         var active = CollectActiveBindings(unit).ToList();
         var keys = active.Select(ChargeSourceKey).ToHashSet(StringComparer.Ordinal);
-        var dischargePools = active.SelectMany(a => a.Binding.ChargeProfiles).Where(p => p.AllowsDischarge)
+        var dischargePools = active.SelectMany(a => a.Binding.GetProfiles<EquipmentChargeProfileDefinition>()).Where(p => p.AllowsDischarge)
             .Select(p => p.PoolId).ToHashSet();
         foreach (var pool in unit.EquipmentChargeState.Pools)
         {
@@ -109,7 +115,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         out StringName disabledReason)
     {
         var skill = _runtime?.GetSkillDefinitionTyped(command?.skill_id ?? "");
-        var rules = _runtime?._skill_resolution_rules;
+        var rules = _runtime?.GetSkillResolutionRules();
         var variant = rules?.ResolveUnitCastVariantDefinition(skill,unit,command?.skill_variant_id ?? "");
         var effects = rules?.CollectUnitSkillEffectDefinitions(skill,variant,unit);
         return BattleEquipmentMeleeCommandRules.BeginMeleeCommandCore(unit, command, state,
@@ -121,7 +127,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         unit?.EquipmentChargeState.End(commandId);
     }
     internal bool HasChargeAbsorptionSource(BattleUnitState target) => target != null
-        && CollectActiveBindings(target).Any(a => a.Binding.ChargeProfiles.Any(p => p.AbsorbChanceBasisPoints > 0));
+        && CollectActiveBindings(target).Any(a => a.Binding.GetProfiles<EquipmentChargeProfileDefinition>().Any(p => p.AbsorbChanceBasisPoints > 0));
     private static bool IsChargeEligibleIncoming(BattleUnitState source, BattleUnitState target,
         DamageResolutionContext context) => source != null && target?.IsAlive() == true
         && source != target && source.faction_id != "" && target.faction_id != "" && source.faction_id != target.faction_id
@@ -131,7 +137,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
     {
         if (hpDamage <= 0 || !IsChargeEligibleIncoming(source,target,context)) return false;
         foreach (var active in CollectActiveBindings(target))
-            foreach (var profile in active.Binding.ChargeProfiles)
+            foreach (var profile in active.Binding.GetProfiles<EquipmentChargeProfileDefinition>())
             {
                 if (profile.IncomingDamageTag != tag || profile.AbsorbChanceBasisPoints <= 0) continue;
                 string key = "charge_absorb::" + ChargeSourceKey(active) + "::" + profile.ProfileId;
@@ -157,7 +163,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         if (hpDamage <= 0 || !IsChargeEligibleIncoming(source,target,context)) return;
         var pools = new HashSet<StringName>();
         foreach (var active in CollectActiveBindings(target))
-            foreach (var p in active.Binding.ChargeProfiles)
+            foreach (var p in active.Binding.GetProfiles<EquipmentChargeProfileDefinition>())
                 if (p.GainOnHpDamage && p.IncomingDamageTag == tag && pools.Add(p.PoolId))
                     target.EquipmentChargeState.Add(p.PoolId,p.Capacity,ChargeSourceKey(active),false);
     }
@@ -169,7 +175,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         foreach (var active in CollectActiveBindings(source))
         {
             if (ChargeSourceKey(active) != command.DischargeSourceKey) continue;
-            foreach (var p in active.Binding.ChargeProfiles)
+            foreach (var p in active.Binding.GetProfiles<EquipmentChargeProfileDefinition>())
             {
                 if (!p.AllowsDischarge || p.PoolId != command.PoolId) continue;
                 if (!command.Discharging)
@@ -190,7 +196,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         foreach (var active in CollectActiveBindings(source))
         {
             if (ChargeSourceKey(active) != command.BurstSourceKey) continue;
-            foreach (var p in active.Binding.MeleeBursts)
+            foreach (var p in active.Binding.GetProfiles<EquipmentMeleeBurstDefinition>())
                 if (p.ModifierId == command.BurstModifierId
                     && EquipmentAbilityUsageRuntime.TryCommitPeriodUse(source,active.Source.SourceEquipmentInstanceId,
                         p.UsageKey,p.UsagePeriod,p.MaxUses,context?.BattleState?.GetEnvironmentSnapshot()?.WorldStep ?? -1))
@@ -207,28 +213,9 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         var result = new List<BattleEquipmentDamagePacket>();
         if (source?.IsAlive() != true) return result;
         foreach (var active in CollectActiveBindings(source))
-            foreach (var p in active.Binding.DamageResonances)
+            foreach (var p in active.Binding.GetProfiles<EquipmentDamageResonanceDefinition>())
                 if (state?.GetEnvironmentSnapshot()?.HasGlobalTag(p.EnvironmentTag) == true && submittedTags.Contains(p.ParentDamageTag))
                     result.Add(new(ChargeSourceKey(active),p.ModifierId,p.DamageTag,p.DiceCount,p.DiceSides));
         return result;
     }
-}
-internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEquipmentChargeDamagePort
-{
-    public bool HasSequentialDamageSource(BattleUnitState source) => _owner?.CollectActiveBindings(source).Any(a =>
-        a.Binding.ChargeProfiles.Count > 0 || a.Binding.MeleeBursts.Count > 0 || a.Binding.DamageResonances.Count > 0
-        || a.Binding.NormalWeaponHitBonuses.Count > 0) == true;
-    public bool HasAbsorptionSource(BattleUnitState target) => _owner?.HasChargeAbsorptionSource(target) == true;
-    public bool TryAbsorb(BattleUnitState source,BattleUnitState target,DamageResolutionContext context,StringName tag,int hpDamage)
-        => _owner?.TryAbsorbChargeDamage(source,target,context,tag,hpDamage) == true;
-    public void OnPrimaryHpDamage(BattleUnitState source,BattleUnitState target,DamageResolutionContext context,StringName tag,int hpDamage)
-        => _owner?.ChargePrimaryHpDamage(source,target,context,tag,hpDamage);
-    public BattleEquipmentDamagePacket TryDischarge(BattleUnitState source,BattleUnitState target,DamageResolutionContext context,int hpDamage)
-        => _owner?.TryChargeDischarge(source,target,context,hpDamage);
-    public BattleEquipmentDamagePacket TryMeleeBurst(BattleUnitState source,BattleUnitState target,DamageResolutionContext context)
-        => _owner?.TryChargeMeleeBurst(source,target,context);
-    public IReadOnlyList<BattleEquipmentDamagePacket> CollectResonances(BattleUnitState source,BattleState state,IReadOnlySet<StringName> tags)
-        => _owner?.ChargeResonances(source,state,tags) ?? Array.Empty<BattleEquipmentDamagePacket>();
-    public bool IsPacketSourceActive(BattleUnitState source,string key)
-        => _owner?.CollectActiveBindings(source).Any(a => BattleEquipmentAbilityRuntimeService.ChargeSourceKey(a) == key) == true;
 }

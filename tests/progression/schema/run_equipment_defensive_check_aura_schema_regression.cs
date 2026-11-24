@@ -34,7 +34,7 @@ public partial class run_equipment_defensive_check_aura_schema_regression : Life
         var result = registry.RebuildFromJson("memory://aura", new SourceReader(json), Context());
         _test.True(result.Success, $"New defensive fields survive strict JSON import: {string.Join(" | ", result.Errors)}");
         if (!result.Success) return;
-        EquipmentCheckAuraDefinition aura = registry.GetBindingDefinitionsTyped()["binding.test.defense"].CheckAuras.Single();
+        EquipmentCheckAuraDefinition aura = registry.GetBindingDefinitionsTyped()["binding.test.defense"].GetProfiles<EquipmentCheckAuraDefinition>().Single();
         _test.Eq(aura.ArmorClassBonus, 1, "Friendly AC survives immutable projection.");
         _test.True(aura.ExcludeSourceUnit, "Source exclusion survives strict JSON and immutable projection.");
         _test.Eq(aura.DamageReduction, 5, "Fixed DR survives immutable projection.");
@@ -43,7 +43,7 @@ public partial class run_equipment_defensive_check_aura_schema_regression : Life
 
         result = registry.Rebuild(new[] { pack }, Context());
         _test.True(result.Success, "Plain import uses the same validation/projection path.");
-        EquipmentCheckAuraDefinition detached = registry.GetBindingDefinitionsTyped()["binding.test.defense"].CheckAuras.Single();
+        EquipmentCheckAuraDefinition detached = registry.GetBindingDefinitionsTyped()["binding.test.defense"].GetProfiles<EquipmentCheckAuraDefinition>().Single();
         damageTags.Clear(); hostileTags.Clear();
         _test.Eq(detached.DamageTags.Count, 1, "Definitions detach damage tags from mutable authoring collections.");
         _test.Eq(detached.HostileCreatureTags.Count, 2, "Definitions detach hostile tags from mutable authoring collections.");

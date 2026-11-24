@@ -6,6 +6,11 @@ using Godot.Collections;
 internal sealed class WorldMapRuntimeProxy
 {
     private static readonly string RuntimeUnavailableMessage = "运行时尚未初始化。";
+    private static readonly IReadOnlyDictionary<StringName, SettlementQuestBadgeKind>
+        EmptySettlementQuestBadges = new System.Collections.Generic.Dictionary<
+            StringName,
+            SettlementQuestBadgeKind
+        >();
 
     private GameRuntimeFacade _runtime;
     private WorldMapSystem _renderTarget;
@@ -254,6 +259,116 @@ internal sealed class WorldMapRuntimeProxy
             _runtime?.GetPredeterminedRollAssignments(targetUnitId)
             ?? System.Array.Empty<BattlePredeterminedRollAssignmentView>();
 
+    internal void SetPredeterminedRollOptions(IReadOnlyList<BattlePredeterminedRollOption> options) =>
+        _runtime?.SetPredeterminedRollOptions(options);
+
+    internal IReadOnlyList<BattlePredeterminedRollOption> GetCachedPredeterminedRollOptions() =>
+        _runtime?.GetCachedPredeterminedRollOptions()
+        ?? System.Array.Empty<BattlePredeterminedRollOption>();
+
+    internal void SetPredeterminedRollDialogOverrides(
+        IReadOnlyList<BattlePredeterminedRollOption> options,
+        BattleState stateOverride,
+        Func<BattleCommand, BattlePreview> previewOverride = null
+    ) => _runtime?.SetPredeterminedRollDialogOverrides(options, stateOverride, previewOverride);
+
+    internal void ClearPredeterminedRollDialogOverrides() =>
+        _runtime?.ClearPredeterminedRollDialogOverrides();
+
+    internal IReadOnlyList<BattlePredeterminedRollOptionItemView> BuildPredeterminedRollOptionItems(
+        out int firstAvailableItemIndex
+    )
+    {
+        if (_runtime == null)
+        {
+            firstAvailableItemIndex = -1;
+            return System.Array.Empty<BattlePredeterminedRollOptionItemView>();
+        }
+        return _runtime.BuildPredeterminedRollOptionItems(out firstAvailableItemIndex);
+    }
+
+    internal IReadOnlyList<BattlePredeterminedRollTargetItemView> BuildPredeterminedRollTargetItems(
+        int optionIndex,
+        PredeterminedCheckKind kind,
+        StringName previousTarget,
+        BattleState fallbackState,
+        out int selectedIndex
+    )
+    {
+        if (_runtime == null)
+        {
+            selectedIndex = -1;
+            return System.Array.Empty<BattlePredeterminedRollTargetItemView>();
+        }
+        return _runtime.BuildPredeterminedRollTargetItems(
+            optionIndex,
+            kind,
+            previousTarget,
+            fallbackState,
+            out selectedIndex
+        );
+    }
+
+    internal BattlePredeterminedRollOption GetPredeterminedRollOptionAt(int optionIndex) =>
+        _runtime?.GetPredeterminedRollOptionAt(optionIndex);
+
+    internal StringName GetPredeterminedRollTargetIdAt(int targetItemIndex) =>
+        _runtime?.GetPredeterminedRollTargetIdAt(targetItemIndex) ?? new StringName("");
+
+    internal int FindPredeterminedRollTargetIndex(StringName targetUnitId) =>
+        _runtime?.FindPredeterminedRollTargetIndex(targetUnitId) ?? -1;
+
+    internal BattleCommand BuildPredeterminedRollCommand(
+        int optionIndex,
+        PredeterminedCheckKind checkKind,
+        int targetItemIndex,
+        BattleState fallbackState = null
+    ) => _runtime?.BuildPredeterminedRollCommand(
+        optionIndex,
+        checkKind,
+        targetItemIndex,
+        fallbackState
+    );
+
+    internal BattlePreview PreviewPredeterminedRoll(
+        int optionIndex,
+        PredeterminedCheckKind checkKind,
+        int targetItemIndex,
+        BattleState fallbackState = null,
+        Func<BattleCommand, BattlePreview> fallbackPreview = null
+    ) => _runtime?.PreviewPredeterminedRoll(
+        optionIndex,
+        checkKind,
+        targetItemIndex,
+        fallbackState,
+        fallbackPreview
+    );
+
+    internal bool IsChoosingPreparedMovement() =>
+        _runtime?.IsChoosingPreparedMovement() ?? false;
+
+    internal void SyncPreparedMovementDock(
+        StringName actorId,
+        bool dockEnabled,
+        bool presentationBusy
+    ) => _runtime?.SyncPreparedMovementDock(actorId, dockEnabled, presentationBusy);
+
+    internal bool TogglePreparedMovementSelection(
+        StringName actorId,
+        bool dockEnabled,
+        bool presentationBusy
+    ) => _runtime?.TogglePreparedMovementSelection(actorId, dockEnabled, presentationBusy) ?? false;
+
+    internal bool CancelPreparedMovementSelection() =>
+        _runtime?.CancelPreparedMovementSelection() ?? false;
+
+    internal BattlePreparedMovementHoverPreview PreviewPreparedMovementHover(
+        StringName actorId,
+        Vector2I coord,
+        int distance,
+        Func<BattleCommand, BattlePreview> fallbackPreview = null
+    ) => _runtime?.PreviewPreparedMovementHover(actorId, coord, distance, fallbackPreview);
+
     internal BattleEquipmentMeleeSelectionSnapshot GetSelectedEquipmentMeleeSelection() =>
         _runtime?.GetSelectedEquipmentMeleeSelection()
         ?? BattleEquipmentMeleeSelectionSnapshot.Empty;
@@ -315,6 +430,9 @@ internal sealed class WorldMapRuntimeProxy
     internal SettlementServiceWindowData GetContractBoardWindowDataTyped() =>
         _runtime?.GetContractBoardWindowDataTyped();
 
+    internal QuestBoardWindowData GetQuestBoardWindowDataTyped() =>
+        _runtime?.GetActiveQuestBoardWindowDataTyped() ?? QuestBoardWindowData.Empty;
+
     internal NpcQuestOfferWindowData GetNpcQuestOfferWindowDataTyped()
     {
         return _runtime?.GetActiveNpcQuestOfferData();
@@ -324,6 +442,10 @@ internal sealed class WorldMapRuntimeProxy
     {
         return _runtime?.GetActiveBountyBoardData();
     }
+
+    internal IReadOnlyDictionary<StringName, SettlementQuestBadgeKind>
+        GetSettlementQuestBadgesTyped() =>
+        _runtime?.GetSettlementQuestBadgesTyped() ?? EmptySettlementQuestBadges;
 
     internal SettlementServiceWindowData GetForgeWindowDataTyped() =>
         _runtime?.GetForgeWindowDataTyped();
@@ -435,6 +557,15 @@ internal sealed class WorldMapRuntimeProxy
     internal QuestJournalWindowData GetQuestJournalWindowDataTyped() =>
         _runtime?.GetQuestJournalWindowDataTyped() ?? QuestJournalWindowData.Empty;
 
+    internal QuestJournalEntryData GetTrackedQuestEntryTyped() =>
+        _runtime?.GetTrackedQuestEntryTyped();
+
+    internal void SetTrackedQuestId(StringName questId) =>
+        _runtime?.SetTrackedQuestIdTyped(questId);
+
+    internal int GetClaimableQuestCount() =>
+        _runtime?.GetClaimableQuestCountTyped() ?? 0;
+
     internal RuntimeCommandResult CommandAcceptQuest(StringName questId, bool allowReaccept = false)
     {
         return RunRuntimeCommand(() => _runtime.CommandAcceptQuestTyped(questId, allowReaccept));
@@ -476,9 +607,17 @@ internal sealed class WorldMapRuntimeProxy
         return RunRuntimeCommand(() => _runtime.CommandCompleteQuestTyped(questId));
     }
 
+    internal RuntimeCommandResult CommandAbandonQuest(StringName questId)
+    {
+        return RunRuntimeCommand(() => _runtime.CommandAbandonQuestTyped(questId));
+    }
+
     internal RuntimeCommandResult CommandSelectPartyMember(StringName memberId)
     {
-        return RunRuntimeCommand(() => _runtime.CommandSelectPartyMemberTyped(memberId));
+        return RunRuntimeCommand(
+            () => _runtime.CommandSelectPartyMemberTyped(memberId),
+            partySelectionOnly: true
+        );
     }
 
     internal RuntimeCommandResult CommandSetPartyLeader(StringName memberId)
@@ -494,6 +633,28 @@ internal sealed class WorldMapRuntimeProxy
     internal RuntimeCommandResult CommandMoveMemberToReserve(StringName memberId)
     {
         return RunRuntimeCommand(() => _runtime.CommandMoveMemberToReserveTyped(memberId));
+    }
+
+    internal RuntimeCommandResult CommandPartyEquipItem(
+        StringName memberId,
+        StringName itemId,
+        StringName slotId = default,
+        StringName instanceId = default
+    )
+    {
+        return RunRuntimeCommand(
+            () => _runtime.CommandPartyEquipItemTyped(memberId, itemId, slotId, instanceId)
+        );
+    }
+
+    internal RuntimeCommandResult CommandPartyUnequipItem(
+        StringName memberId,
+        StringName slotId
+    )
+    {
+        return RunRuntimeCommand(
+            () => _runtime.CommandPartyUnequipItemTyped(memberId, slotId)
+        );
     }
 
     internal RuntimeCommandResult CommandOpenPartyWarehouse()
@@ -558,6 +719,18 @@ internal sealed class WorldMapRuntimeProxy
         return RunRuntimeCommand(
             () => _runtime.CommandExecuteContractBoardActionTyped(request)
         );
+    }
+
+    internal RuntimeCommandResult CommandExecuteQuestBoardAction(
+        SettlementQuestBoardActionRequest request
+    )
+    {
+        return RunRuntimeCommand(() => _runtime.CommandExecuteQuestBoardActionTyped(request));
+    }
+
+    internal RuntimeCommandResult CancelNpcQuestOfferConfirmation()
+    {
+        return RunRuntimeCommand(() => _runtime.CancelNpcQuestOfferConfirmationTyped());
     }
 
     internal RuntimeCommandResult CommandExecuteShopAction(
@@ -647,10 +820,33 @@ internal sealed class WorldMapRuntimeProxy
             () => _runtime.CommandBattleConfirmEquipmentRangedScatterTyped()
         );
 
+    internal RuntimeCommandResult CommandBattleConfirmMultiTarget() =>
+        RunRuntimeCommand(
+            () =>
+                _runtime._battle_session_facade?.CommandBattleConfirmMultiTargetTyped()
+                ?? RuntimeUnavailableError()
+        );
+
     internal RuntimeCommandResult CommandBattleMoveTo(Vector2I targetCoord)
     {
         return RunRuntimeCommand(() => _runtime.CommandBattleMoveToTyped(targetCoord));
     }
+
+    internal RuntimeCommandResult CommandBattlePreparedMoveTo(Vector2I destination) =>
+        RunRuntimeCommand(() => _runtime.CommandBattlePreparedMoveToTyped(destination));
+
+    internal RuntimeCommandResult CommandBattlePrepareRoll(
+        string optionId,
+        PredeterminedCheckKind checkKind,
+        StringName targetUnitId
+    ) =>
+        RunRuntimeCommand(() => _runtime.CommandBattlePrepareRollTyped(optionId, checkKind, targetUnitId));
+
+    internal RuntimeCommandResult CommandBattleBonusStepTo(Vector2I destination) =>
+        RunRuntimeCommand(() => _runtime.CommandBattleBonusStepToTyped(destination));
+
+    internal RuntimeCommandResult CommandBattleSkipBonusStep() =>
+        RunRuntimeCommand(() => _runtime.CommandBattleSkipBonusStepTyped());
 
     internal RuntimeCommandResult CommandBattleMoveDirection(Vector2I direction)
     {
@@ -661,6 +857,29 @@ internal sealed class WorldMapRuntimeProxy
     {
         return RunRuntimeCommand(() => _runtime.CommandBattleWaitOrResolveTyped());
     }
+
+    internal RuntimeCommandResult CommandBattleCancelCast(StringName unitId = default)
+    {
+        return RunRuntimeCommand(() => _runtime.CommandBattleCancelCastTyped(unitId));
+    }
+
+    internal RuntimeCommandResult CommandBattleRetreat()
+    {
+        return RunRuntimeCommand(() => _runtime.CommandBattleRetreatTyped());
+    }
+
+    internal BattleReportSummary GetLastBattleReportSummary() =>
+        _runtime?.GetLastBattleReportSummary() ?? BattleReportSummary.Empty;
+
+    internal bool HasLatestSaveToLoad() => _runtime?.HasLatestSaveToLoad() == true;
+
+    internal bool TryGetLatestSaveId(out string saveId)
+    {
+        saveId = "";
+        return _runtime != null && _runtime.TryGetLatestSaveId(out saveId);
+    }
+
+    internal void AbandonActiveBattleForMenuExit() => _runtime?.AbandonActiveBattleForMenuExit();
 
     internal RuntimeCommandResult CommandBattleInspect(Vector2I coord)
     {
@@ -812,15 +1031,35 @@ internal sealed class WorldMapRuntimeProxy
         return RunRuntimeCommand(() => _runtime.InspectBattleCellTyped(coord));
     }
 
-    private RuntimeCommandResult RunRuntimeCommand(Func<RuntimeCommandResult> command)
+    internal bool SwitchBattleCharacterInfoToCoord(Vector2I coord)
+    {
+        if (_runtime == null || !_runtime.IsBattleActive() || IsPresentationBusy)
+            return false;
+        if (!_runtime.TryOpenCharacterInfoAtBattleCoord(coord))
+            return false;
+        _renderTarget?.RenderFromRuntime(false);
+        return true;
+    }
+
+    private RuntimeCommandResult RunRuntimeCommand(
+        Func<RuntimeCommandResult> command,
+        bool partySelectionOnly = false
+    )
     {
         if (_runtime == null)
             return RuntimeUnavailableError();
         if (IsPresentationBusy)
             return PresentationBusyError();
+        // Only selection inside an already published party modal is presentation-only.
+        // All other commands, including failures and state replacement, publish fresh facts.
+        PartyState selectionParty = partySelectionOnly && _runtime.GetActiveModalId() == "party"
+            ? _runtime.GetPartyState() : null;
         _runtime.ResetLastCommandBattlePresentationDelta();
         RuntimeCommandResult result = command?.Invoke() ?? RuntimeCommandResult.Failure("");
-        RenderRuntimeCommandResult(result);
+        RenderRuntimeCommandResult(result,
+            result.Ok && selectionParty != null
+            && ReferenceEquals(selectionParty, _runtime.GetPartyState())
+            && _runtime.GetActiveModalId() == "party");
         return result;
     }
 
@@ -836,12 +1075,15 @@ internal sealed class WorldMapRuntimeProxy
         return result;
     }
 
-    private void RenderRuntimeCommandResult(RuntimeCommandResult result)
+    private void RenderRuntimeCommandResult(RuntimeCommandResult result, bool partySelectionOnly = false)
     {
         if (TryRenderLastCommandPresentationDelta())
             return;
         using Dictionary payload = RuntimeCommandResultProjection.Project(result);
-        _renderTarget?.RenderFromRuntime(true, payload);
+        if (partySelectionOnly)
+            _renderTarget?.RenderPartySelectionFromRuntime(payload);
+        else
+            _renderTarget?.RenderFromRuntime(true, payload);
     }
 
     private void RenderCommandPayload(Dictionary commandResult)
@@ -876,7 +1118,12 @@ internal sealed class WorldMapRuntimeProxy
         );
     }
     internal PartyManagementViewData GetPartyManagementViewDataTyped() =>
-        PartyManagementViewBuilder.Capture(GetPartyState(), GetCharacterManagement());
+        PartyManagementViewBuilder.Capture(
+            GetPartyState(),
+            GetCharacterManagement(),
+            _runtime?.GetWorldStep() ?? 0,
+            _runtime?.GetContentCatalogTyped()?.GetEquipmentAbilityBindingDefinitionsTyped()
+        );
 
     internal ContingencySetupViewData GetContingencySetupViewDataTyped(
         StringName memberId,

@@ -25,39 +25,13 @@ public partial class run_skill_attribute_modifiers_typed_regression : LifecycleT
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions =
             registry.GetSkillDefinitionsTyped();
 
-        _test.True(
-            skillDefinitions.TryGetValue("warrior_toughness", out SkillDefinition warriorToughness)
-                && warriorToughness != null,
-            "ProgressionContentRegistry 应暴露正式强健 DTO。"
-        );
-        if (warriorToughness == null)
-            return;
-
-        _test.Eq(
-            warriorToughness.AttributeModifiers.Count,
-            2,
-            "强健应通过 DTO modifier list 暴露两条属性修正。"
-        );
-        _test.Eq(
-            warriorToughness.AttributeModifiers[0].AttributeId,
-            AttributeService.ToStringName(AttributeIdKind.CharacterHpMaxPercentBonus),
-            "强健第一条修正应写入人物生命百分比通道。"
-        );
-        _test.Eq(
-            warriorToughness.AttributeModifiers[0].Value,
-            20,
-            "强健人物生命百分比加成应保留 20。"
-        );
-        _test.Eq(
-            warriorToughness.AttributeModifiers[1].AttributeId,
-            AttributeService.ToStringName(AttributeIdKind.StaminaRecoveryPercentBonus),
-            "强健第二条修正应写入体力恢复百分比通道。"
-        );
-        _test.Eq(
-            warriorToughness.AttributeModifiers[1].Value,
-            50,
-            "强健体力恢复百分比加成应保留 50。"
-        );
+        _test.False(skillDefinitions.ContainsKey("warrior_toughness"),
+            "Removed profession skill must not remain an attribute source in production content.");
+        _test.True(skillDefinitions.TryGetValue("basic_attack", out SkillDefinition basicAttack),
+            "Production basic attack exposes a typed definition.");
+        if (basicAttack != null)
+            _test.Eq(basicAttack.AttributeModifiers.Count, 0,
+                "An authored skill without modifiers exposes an empty typed list.");
     }
 
     private void TestAttributeServiceAppliesTypedSkillModifiers()

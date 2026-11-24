@@ -214,18 +214,20 @@ public partial class BattleDamageResolver
                 damageContext?.DamageApplicationHookOrigin ?? BattleEffectOrigin.PlayerCommand(), delivery,
                 workingSet.RootDamageState);
         }
-        BattleEquipmentHuntRules.PreparePreviewRoot(workingSet.BattleState, sourcePreview, previewAction.RootDamageState);
-        if (previewAction.RootDamageState.HuntPlans.Values.All(p => p.FirstWeaponActionId == 0))
-            BattleEquipmentHuntRules.BeginWeaponStage(sourcePreview, targetPreview, previewAction,
-                BattleAttackDeliveryRules.IncludesWeaponDamage(new[] { effectDefinition }));
-        previewContextFlags = ResolveCanonicalDamageSourceFacts(
+        _equipmentDamageHooks.OnPreparePreviewRoot(
+            this,
+            workingSet,
+            sourcePreview,
+            targetPreview,
+            effectDefinition,
+            previewAction
+        );
+        previewContextFlags = _equipmentDamageHooks.OnPrepareDamageContext(
+            this,
+            sourcePreview,
+            targetPreview,
             previewContextFlags.WithAttackAction(previewAction)
         );
-        previewContextFlags = previewContextFlags.WithDamageSourceFacts(previewContextFlags.SourceFacts with
-        {
-            HuntPlan = BattleEquipmentHuntRules.CaptureSegment(previewContextFlags.BattleState, sourcePreview, targetPreview, previewAction, previewContextFlags.DamageOriginKind),
-            WeaponMaterial = sourcePreview.GetWeaponProjectionReadViewTyped().Values.Material,
-        });
         IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> equipmentBaseRolls = Array.Empty<EquipmentAbilityTaggedBonusDamageRoll>();
         DamageOutcomeResult damageOutcome;
         if (conditionalBonusOnly)
@@ -285,6 +287,7 @@ public partial class BattleDamageResolver
         );
         if (!resourceSiphonMp && ((damageOutcome.IncomingConversions?.Count ?? 0) > 0
             || (saveEstimate.HasSave && (HasIncomingDamageConversionSource(targetPreview) || HasSequentialEquipmentSource(sourcePreview) || equipmentBaseRolls.Count > 0
+                || BattleProfessionDefenseRules.HasRelevantFeature(targetPreview)
                 || (damageOutcome.Event.ImmunityRecoveryTiers?.Count ?? 0) > 0))))
             return ResolveIncomingConversionPreview(workingSet, effectDefinition,
                 previewContextFlags, damageOutcome, saveEstimate, resolvedRollMode, resolvedSaveMode,equipmentBaseRolls,conditionalBonusOnly);

@@ -15,11 +15,11 @@ caption 117 OrganicBurstResultpreview_target_3 "−30" Details="闪电 · 感电
 stage 127 Recovery
 stage 267 None
 end 267 finished=True
-hash tokens 4350adba 12c318d2 12c318d2 606ba36e 7df8f557 81471e62 88b36ef6 88b36ef6 d98fbb90
+hash tokens 5758391d 88151f93 88151f93 9b21793c 0b5a8083 942afcb7 29239595 29239595 b120e4ac
 hash effects bd355cad 9b45e0fd 41da01ef 27cc8772 b30e19cf f673119c 6bf8e352 de56b5dc 68161c31
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a539cc96 e06ad491 67e4a434 84d62552 9e85ebbb 679f3623
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1ae03f9e 7a519c66 2ed810ff 91591b87 e3791e2d 6a9405a2
 hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
-final 47568d13
+final 51ecfa39
 case save
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 117 OrganicBurstResultpreview_target_3 "−15" Details="闪电 · 豁免
 stage 127 Recovery
 stage 267 None
 end 267 finished=True
-hash tokens 4350adba 12c318d2 12c318d2 4a277bc5 354468c5 1c57d3a7 771b70cd 771b70cd 5e1d10ce
+hash tokens 5758391d 88151f93 88151f93 4b5cc5dc 7c3c1bac d8cb53ab 63497bc5 63497bc5 e2a2d31b
 hash effects bd355cad 9b45e0fd 41da01ef 27cc8772 b30e19cf f673119c 6bf8e352 de56b5dc 68161c31
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 26147501 9583f6e2 0f24ce70 0a1d71f9 4c79a680 64da71ae
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 f779d141 0d8af0b2 d988fe9c 9e791746 45b03534 76b098b2
 hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
-final 085dd146
+final 95738239
 case shield
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 117 OrganicBurstResultpreview_target_3 "护盾 −30" Details="闪电 ·
 stage 127 Recovery
 stage 267 None
 end 267 finished=True
-hash tokens 4350adba 12c318d2 12c318d2 1c5c13c6 ed411c78 2a11c30f 982ef428 982ef428 272c05e2
+hash tokens e6ea9ea1 7300182b 7300182b bad4092b 681495d6 d26bc0d3 4dfeeeba 4dfeeeba 46c17770
 hash effects bd355cad 9b45e0fd 41da01ef 27cc8772 b30e19cf f673119c 6bf8e352 de56b5dc 68161c31
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 190ff3d2 df26590f b1beed0e ab3e0bca 51d700f3 9290f93f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 6e35602c fa0eb708 a6c53889 eb2bf8dd ea41691b 90a32d4a
 hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
-final e9bfc009
+final d74e1c87
 case kill
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 117 OrganicBurstResultpreview_target_3 "−18" Details="闪电"
 stage 127 Recovery
 stage 267 None
 end 267 finished=True
-hash tokens 39e6d50b e6720b05 e6720b05 ee791e2c a26790be 19b40a8f 240e5a9d 8a1f7ca9 7e0ac4d6
+hash tokens 25194a2f 8a36dd88 8a36dd88 3e8b46d5 deb3beed 255b8b46 88eaca41 57512b76 c4f8473e
 hash effects bd355cad 9b45e0fd 41da01ef 27cc8772 b30e19cf f673119c 6bf8e352 de56b5dc 68161c31
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 5275755a 8625d2c9 0724eda2 a8ed30dd 058bc08b f4985e5c
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 047b8cb3 1b52ed88 a4150b15 834a3639 bf029067 6945e70c
 hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 117 OrganicBurstBarrierpreview_barrier "阻断"
 stage 127 Recovery
 stage 267 None
 end 267 finished=True
-hash tokens 4350adba 12c318d2 12c318d2 12c318d2 3511481c 25f7218b 982ef428 982ef428 272c05e2
+hash tokens 5758391d 88151f93 88151f93 88151f93 ef0da077 5ed36946 bfe46bf6 bfe46bf6 075915ff
 hash effects 0edda5c3 0e716689 b12e5545 6794c50b 00e43432 e7940d5f 01547ed4 b9dcd3eb 2f08d04e
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8c80df97 65655064 3b995bfd c44ed51c d71b8e06 c73640a0
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9e278779 32413ef2 23412df1 492b4b47 8236a22b d458d26f
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=0.7200
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 58 OrganicBurst Fizzle -7.000 0.834
 stage 58 Strike
 stage 87 None
 end 87 finished=True
-hash tokens 4350adba 12c318d2 625fd176
+hash tokens 5758391d 88151f93 74689ba9
 hash effects 70e761e3 be69c3cb ed81c2a1
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986
-final e9bfc009
+final 036051f8
 case north_height
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 117 OrganicBurstResultpreview_target_1 "−30" Details="闪电 · 感电
 stage 127 Recovery
 stage 267 None
 end 267 finished=True
-hash tokens ebd44d60 0aadd64f 0aadd64f 1e08b65d cbf2bb41 333ca546 86c5a08f 86c5a08f 8b028ec5
+hash tokens ca98310e e14824f2 e14824f2 34810ffa b13a10e9 caa1a7ea f1495e3d f1495e3d caa289ce
 hash effects 426a5acd 8230d64a c1f5217b a8c27481 792c2531 21cb02c0 7b4ecae2 9b46520d 205c3370
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 b8ec3b2d 820caa22 c016aec3 c9e9191a ddedc322 4a43ec7e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9d1b6bfd 8ef98e8a fbbbb117 5be3d459 5354de2b fa95c126
 hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleOrganicBurstPresentationPlayer ContactTime=0.9640 DurationSeconds=2.2240
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 117 OrganicBurstResultpreview_target_3 "−30" Details="闪电 · 感电
 stage 127 Recovery
 stage 267 None
 end 267 finished=True
-hash tokens 2ecabc32 f521ebf3 5e35783a 3e8dd31a d96926b0 ede04f58 1c74b8f5 1529aff8 0e778b34
+hash tokens fe759494 09b24c2b 3539a5e8 74f540d9 b499d4f8 852fb1b7 07d4b5d8 90cca60f 6ba709e6
 hash effects efa3de39 ca15dbe0 f1d3808a d95ffa36 554c5a29 591859c9 908d9d1f 3a2752ca 9a1ddff0
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a539cc96 e06ad491 67e4a434 84d62552 9e85ebbb 679f3623
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 1ae03f9e 7a519c66 2ed810ff 91591b87 e3791e2d 6a9405a2
 hash camera bfefe986 bfefe986 bfefe986 f53b53f5 e64be122 bfefe986 bfefe986 bfefe986 bfefe986
-final 868f243f
+final 1bd97cc4

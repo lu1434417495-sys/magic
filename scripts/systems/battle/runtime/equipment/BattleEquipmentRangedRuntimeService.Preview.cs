@@ -23,7 +23,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService
             source == null
             || command?.Qualified != true
             || _damageResolver == null
-            || _runtime?._state == null
+            || _runtime?.GetState() == null
         )
         {
             return new BattleEquipmentRangedDamagePreview();
@@ -68,7 +68,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService
         foreach (StringName targetId in targetIds)
         {
             if (
-                !_runtime._state.TryGetUnitTyped(targetId, out BattleUnitState target)
+                !_runtime.GetState().TryGetUnitTyped(targetId, out BattleUnitState target)
                 || !IsLegalEnemy(source, target)
             )
             {
@@ -176,7 +176,7 @@ internal sealed partial class BattleEquipmentRangedRuntimeService
     )
     {
         BattleDamagePreviewWorkingSet workingSet =
-            BattleDamagePreviewWorkingSet.CreateDetached(source, target, _runtime?._state);
+            BattleDamagePreviewWorkingSet.CreateDetached(source, target, _runtime?.GetState());
         BattleUnitState workingSource = workingSet?.SourcePreview;
         BattleUnitState workingTarget = workingSet?.TargetPreview;
         if (workingSource == null || workingTarget == null)

@@ -1,0 +1,341 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "jungle_panther_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_jungle_panther_head",
+      "display_name": "丛林猎豹头冠",
+      "description": "护甲AC+2，感知检定+2；忽略昏暗造成的远程攻击惩罚。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 17000,
+      "buy_price": 17000,
+      "sell_price": 8500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "light_armor",
+        "jungle_panther_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.jungle_panther.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "source_type": "equipment",
+          "source_id": "armor_jungle_panther_head"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 5
+    },
+    {
+      "item_id": "armor_jungle_panther_body",
+      "display_name": "丛林猎豹皮甲",
+      "description": "护甲AC+4，闪避AC+1；森林中伪装AC+3。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 30000,
+      "buy_price": 30000,
+      "sell_price": 15000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "light_armor",
+        "jungle_panther_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.jungle_panther.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 4,
+          "source_type": "equipment",
+          "source_id": "armor_jungle_panther_body"
+        },
+        {
+          "attribute_id": "dodge_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_jungle_panther_body"
+        }
+      ],
+      "equipment_type_id": "armor",
+      "max_dex_bonus": 5
+    },
+    {
+      "item_id": "armor_jungle_panther_hands",
+      "display_name": "丛林猎豹手套",
+      "description": "护甲AC+1，杂技检定+3；空手基础攻击为1D8斩击。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "light_armor",
+        "jungle_panther_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.jungle_panther.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_jungle_panther_hands"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "armor_jungle_panther_feet",
+      "display_name": "丛林猎豹软靴",
+      "description": "护甲AC+1，移动容量+1（本套取最高）。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 13000,
+      "buy_price": 13000,
+      "sell_price": 6500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "light_armor",
+        "jungle_panther_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.jungle_panther.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_jungle_panther_feet"
+        }
+      ],
+      "equipment_type_id": "armor"
+    },
+    {
+      "item_id": "acc_jungle_panther_cloak",
+      "display_name": "丛林猎豹斗篷",
+      "description": "隐匿检定+3，杂技检定+2；森林中伪装AC+3；豹吼每日一次。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 11000,
+      "buy_price": 11000,
+      "sell_price": 5500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "jungle_panther_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.jungle_panther.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_jungle_panther_necklace",
+      "display_name": "丛林猎豹项链",
+      "description": "感知检定+2，生命上限+5；忽略昏暗造成的远程攻击惩罚。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "jungle_panther_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.jungle_panther.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "acc_jungle_panther_necklace"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_jungle_panther_ring_1",
+      "display_name": "丛林猎豹戒指·爪痕",
+      "description": "攻击+1、法力上限+5，森林中攻击再+1；爪击每日三次。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "jungle_panther_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.jungle_panther.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "attack_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "acc_jungle_panther_ring_1"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "acc_jungle_panther_ring_1"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_jungle_panther_ring_2",
+      "display_name": "丛林猎豹戒指·斑纹",
+      "description": "生存检定+3、法力上限+5；伪装AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 7000,
+      "buy_price": 7000,
+      "sell_price": 3500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "jungle_panther_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.jungle_panther.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "attribute_modifiers": [
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 5,
+          "source_type": "equipment",
+          "source_id": "acc_jungle_panther_ring_2"
+        }
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_jungle_panther_trinket",
+      "display_name": "丛林猎豹尾鞭",
+      "description": "运动检定+2，杂技检定+2。尾击每日三次。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "jungle_panther_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.jungle_panther.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_jungle_panther_badge",
+      "display_name": "丛林猎豹徽章",
+      "description": "威吓检定+2，驯兽检定+2。召唤豹灵每日一次。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 6000,
+      "buy_price": 6000,
+      "sell_price": 3000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "jungle_panther_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.jungle_panther.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

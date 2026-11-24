@@ -2,8 +2,17 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-internal sealed class BattleEquipmentInsightState
+internal sealed class BattleEquipmentInsightState : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "equipment_insight_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.EquipmentInsightState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset() => Marks.Clear();
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     internal Dictionary<StringName, int> Marks { get; } = new();
     internal BattleEquipmentInsightState Clone()
     {

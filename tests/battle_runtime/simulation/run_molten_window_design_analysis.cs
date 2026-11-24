@@ -177,7 +177,7 @@ public partial class run_molten_window_design_analysis : LifecycleTestSceneTree
     private static void Advance(BattleTestFixture fixture, BattleUnitState target, int until)
     {
         var turn = new BattleRuntimeSkillTurnResolver();
-        turn.Setup(fixture.Runtime);
+        turn.Setup(fixture.Runtime._moduleBorrowers.SkillTurnBridge);
         using var batch = new BattleEventBatch();
         while (fixture.State.timeline.current_tu < until)
         {

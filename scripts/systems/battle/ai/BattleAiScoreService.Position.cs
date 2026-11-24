@@ -6,46 +6,6 @@ public partial class BattleAiScoreService
 {
     private const int DelayedResolutionScoreTuStep = 5;
 
-    private sealed class HitRatePreviewEstimate
-    {
-        public readonly List<int> StageSuccessRates = new();
-        public bool HasSuccessRatePercent;
-        public int SuccessRatePercent = 100;
-
-        public int ResolveEstimatedPercent()
-        {
-            if (StageSuccessRates.Count > 0)
-            {
-                int total = 0;
-                foreach (int stageRate in StageSuccessRates)
-                {
-                    total += stageRate;
-                }
-                return Math.Max(RoundToInt((double)total / StageSuccessRates.Count), 0);
-            }
-            return HasSuccessRatePercent ? Math.Max(SuccessRatePercent, 0) : 100;
-        }
-
-        public static HitRatePreviewEstimate FromPreviewData(AttackPreviewData hitPreview)
-        {
-            var result = new HitRatePreviewEstimate();
-            if (hitPreview == null || hitPreview.IsEmpty)
-            {
-                return result;
-            }
-            foreach (int rate in hitPreview.StageSuccessRates)
-            {
-                result.StageSuccessRates.Add(rate);
-            }
-            if (hitPreview.SuccessRatePercent > 0)
-            {
-                result.HasSuccessRatePercent = true;
-                result.SuccessRatePercent = hitPreview.SuccessRatePercent;
-            }
-            return result;
-        }
-    }
-
     private int ResolveTargetRoleThreatMultiplierBasisPoints(
         IBattleAiScoreContext context,
         BattleUnitState targetUnit
@@ -298,78 +258,6 @@ public partial class BattleAiScoreService
                 : 0;
     }
 
-    private static double GetPreResistanceDamageMultiplier(
-        CombatEffectDefinition effectDefinition
-    )
-    {
-        return effectDefinition == null
-            ? 1.0
-            : Math.Max(effectDefinition.PreResistanceDamageMultiplier, 0.0);
-    }
-
-    private static bool HasBonusCondition(
-        CombatEffectDefinition effectDefinition,
-        BattleUnitState sourceUnit,
-        BattleUnitState targetUnit
-    ) => BattleDamageBonusConditionRules.IsMet(effectDefinition, sourceUnit, targetUnit);
-
-    private static double GetDamageRatioMultiplier(CombatEffectDefinition effectDefinition)
-    {
-        if (effectDefinition == null)
-        {
-            return 1.0;
-        }
-        return Math.Max(effectDefinition.DamageRatioPercent / 100.0, 0.0);
-    }
-
-    private static int EstimateConditionalBonusDamage(
-        CombatEffectDefinition effectDefinition,
-        BattleUnitState sourceUnit,
-        BattleUnitState targetUnit
-    )
-    {
-        if (
-            effectDefinition == null
-            || !HasBonusCondition(effectDefinition, sourceUnit, targetUnit)
-        )
-        {
-            return 0;
-        }
-        int bonusWeaponDamage = 0;
-        if (
-            effectDefinition.BonusWeaponDiceMultiplier > 0
-            && effectDefinition.AddWeaponDice
-            && sourceUnit != null
-        )
-        {
-            BattleWeaponDiceValues weaponDice =
-                sourceUnit.GetWeaponProjectionReadViewTyped().Values.ActiveDice;
-            if (weaponDice.HasUsableDice)
-            {
-                bonusWeaponDamage = EstimateAverageDiceDamage(
-                    weaponDice.DiceCount
-                        * effectDefinition.BonusWeaponDiceMultiplier,
-                    weaponDice.DiceSides,
-                    0
-                );
-            }
-        }
-        int diceCount = Math.Max(effectDefinition.BonusDamageDiceCount, 0);
-        int diceSides = Math.Max(effectDefinition.BonusDamageDiceSides, 0);
-        if (diceCount <= 0 || diceSides <= 0)
-        {
-            return bonusWeaponDamage;
-        }
-        int diceBonus = effectDefinition.BonusDamageDiceBonus;
-        int numerator = diceCount * (diceSides + 1);
-        int average = numerator / 2;
-        if (numerator % 2 != 0)
-        {
-            average += 1;
-        }
-        return bonusWeaponDamage + average + diceBonus;
-    }
-
     private int EstimateGroundControlScorePerCell(
         IEnumerable<CombatEffectDefinition> effectDefinitions
     )
@@ -432,10 +320,8 @@ public partial class BattleAiScoreService
         return ResolveEstimatedHitRatePercent(preview?.hit_preview);
     }
 
-    private static int ResolveEstimatedHitRatePercent(AttackPreviewData hitPreview)
-    {
-        return HitRatePreviewEstimate.FromPreviewData(hitPreview).ResolveEstimatedPercent();
-    }
+    private static int ResolveEstimatedHitRatePercent(AttackPreviewData hitPreview) =>
+        BattleSkillExpectedOutcomeCalculator.ResolveEstimatedHitRatePercent(hitPreview);
 
     private void PopulateResourceCostMetrics(
         BattleAiScoreInput scoreInput,

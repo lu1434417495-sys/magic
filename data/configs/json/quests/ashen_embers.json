@@ -7,7 +7,7 @@
     {
       "quest_id": "ashen_embers",
       "display_name": "收集余烬",
-      "description": "祭所的锻火需要燃料。在废墟中搜集 forge_coal，灰烬铁匠会帮你打造能在迷雾中保持锋利的武器。",
+      "description": "祭所的锻火需要燃料。在废墟中搜集锻炉焦煤，灰烬铁匠会帮你打造能在迷雾中保持锋利的武器。",
       "provider_kind": "service_contract_board",
       "provider_interaction_id": "service_contract_board",
       "listing_channels": [

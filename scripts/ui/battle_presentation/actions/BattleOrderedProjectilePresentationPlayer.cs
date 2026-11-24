@@ -34,7 +34,7 @@ internal sealed class BattleOrderedProjectilePresentationPlayer : IBattleActionP
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied => AppliedSlotCount > 0;
     internal int AppliedSlotCount { get; private set; }
-    internal double DurationSeconds { get; }
+    public double DurationSeconds { get; }
 
     internal BattleOrderedProjectilePresentationPlayer(IBattlePresentationStage stage,
         BattleOrderedProjectilePresentation fact, BattleSpellVisualProfile profile, BattlePresentationPlaybackOptions options)

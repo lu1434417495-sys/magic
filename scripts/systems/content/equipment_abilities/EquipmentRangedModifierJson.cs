@@ -33,8 +33,12 @@ internal sealed class EquipmentRangedModifierJsonDto
     public DiceExpressionJsonDto MarkBonusDice { get; init; } = null!;
     [JsonPropertyName("mark_damage_tag")]
     public string MarkDamageTag { get; init; } = "";
+    [JsonPropertyName("mark_display_label")]
+    public string MarkDisplayLabel { get; init; } = "";
     [JsonPropertyName("volley_usage_key")]
     public string VolleyUsageKey { get; init; } = "";
+    [JsonPropertyName("volley_display_label")]
+    public string VolleyDisplayLabel { get; init; } = "";
     [JsonPropertyName("volley_uses_per_battle")]
     public int VolleyUsesPerBattle { get; init; } = 0;
     [JsonPropertyName("focus_dice")]
@@ -86,7 +90,9 @@ internal sealed class EquipmentRangedModifierImportModel
     internal int mark_damage_flat_bonus { get; init; } = 0;
     internal DiceExpressionImportModel mark_bonus_dice { get; init; } = null!;
     internal string mark_damage_tag { get; init; } = "";
+    internal string mark_display_label { get; init; } = "";
     internal string volley_usage_key { get; init; } = "";
+    internal string volley_display_label { get; init; } = "";
     internal int volley_uses_per_battle { get; init; } = 0;
     internal DiceExpressionImportModel focus_dice { get; init; } = null!;
     internal DiceExpressionImportModel enhanced_focus_dice { get; init; } = null!;
@@ -129,7 +135,9 @@ internal static partial class EquipmentAbilityImportGraphMapper
         mark_damage_flat_bonus = v.MarkDamageFlatBonus,
         mark_bonus_dice = v.MarkBonusDice == null ? null! : FromDto(v.MarkBonusDice, context, $"{pointer}/mark_bonus_dice", diagnostics),
         mark_damage_tag = v.MarkDamageTag ?? "",
+        mark_display_label = v.MarkDisplayLabel ?? "",
         volley_usage_key = v.VolleyUsageKey ?? "",
+        volley_display_label = v.VolleyDisplayLabel ?? "",
         volley_uses_per_battle = v.VolleyUsesPerBattle,
         focus_dice = v.FocusDice == null ? null! : FromDto(v.FocusDice, context, $"{pointer}/focus_dice", diagnostics),
         enhanced_focus_dice = v.EnhancedFocusDice == null ? null! : FromDto(v.EnhancedFocusDice, context, $"{pointer}/enhanced_focus_dice", diagnostics),
@@ -161,7 +169,9 @@ internal static partial class EquipmentAbilityImportGraphMapper
         MarkDamageFlatBonus = v.mark_damage_flat_bonus,
         MarkBonusDice = v.mark_bonus_dice == null ? null! : ToDto(v.mark_bonus_dice),
         MarkDamageTag = v.mark_damage_tag,
+        MarkDisplayLabel = v.mark_display_label,
         VolleyUsageKey = v.volley_usage_key,
+        VolleyDisplayLabel = v.volley_display_label,
         VolleyUsesPerBattle = v.volley_uses_per_battle,
         FocusDice = v.focus_dice == null ? null! : ToDto(v.focus_dice),
         EnhancedFocusDice = v.enhanced_focus_dice == null ? null! : ToDto(v.enhanced_focus_dice),

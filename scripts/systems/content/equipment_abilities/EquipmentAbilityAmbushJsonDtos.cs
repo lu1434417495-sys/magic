@@ -7,26 +7,26 @@ using System.Text.Json.Serialization;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class EquipmentAbilityAmbushJsonDto
 {
-    [JsonPropertyName("allow_rear"), JsonRequired] public bool AllowRear { get; init; }
-    [JsonPropertyName("once_per_accepted_action"), JsonRequired] public bool OncePerAcceptedAction { get; init; }
+    [JsonPropertyName("allow_rear")] public bool AllowRear { get; init; }
+    [JsonPropertyName("once_per_accepted_action")] public bool OncePerAcceptedAction { get; init; }
     [JsonPropertyName("ignore_accepted_action_group_consumption")] public bool IgnoreAcceptedActionGroupConsumption { get; init; }
-    [JsonPropertyName("agility_modifier_multiplier"), JsonRequired] public int AgilityModifierMultiplier { get; init; }
-    [JsonPropertyName("level_dice_steps"), JsonRequired] public IReadOnlyList<EquipmentAbilityAmbushLevelStepJsonDto> LevelDiceSteps { get; init; } = Array.Empty<EquipmentAbilityAmbushLevelStepJsonDto>();
-    [JsonPropertyName("completion_invisibility_duration_tu"), JsonRequired] public int CompletionInvisibilityDurationTu { get; init; }
-    [JsonPropertyName("completion_effect_group_id"), JsonRequired] public string CompletionEffectGroupId { get; init; } = "";
-    [JsonPropertyName("require_unseen")] public bool RequireUnseen { get; init; } = true;
+    [JsonPropertyName("agility_modifier_multiplier")] public int AgilityModifierMultiplier { get; init; }
+    [JsonPropertyName("level_dice_steps")] public IReadOnlyList<EquipmentAbilityAmbushLevelStepJsonDto> LevelDiceSteps { get; set; } = Array.Empty<EquipmentAbilityAmbushLevelStepJsonDto>();
+    [JsonPropertyName("completion_invisibility_duration_tu")] public int CompletionInvisibilityDurationTu { get; init; }
+    [JsonPropertyName("completion_effect_group_id")] public string CompletionEffectGroupId { get; set; } = "";
+    [JsonPropertyName("require_unseen")] public bool RequireUnseen { get; set; } = true;
     [JsonPropertyName("require_ordinary_command")] public bool RequireOrdinaryCommand { get; init; }
-    [JsonPropertyName("consume_source_status_id")] public string ConsumeSourceStatusId { get; init; } = "";
-    [JsonPropertyName("completion_damage_tag")] public string CompletionDamageTag { get; init; } = "";
-    [JsonPropertyName("completion_status_id")] public string CompletionStatusId { get; init; } = "";
+    [JsonPropertyName("consume_source_status_id")] public string ConsumeSourceStatusId { get; set; } = "";
+    [JsonPropertyName("completion_damage_tag")] public string CompletionDamageTag { get; set; } = "";
+    [JsonPropertyName("completion_status_id")] public string CompletionStatusId { get; set; } = "";
     [JsonPropertyName("completion_duration_tu")] public int CompletionDurationTu { get; init; }
-    [JsonPropertyName("completion_save_ability")] public string CompletionSaveAbility { get; init; } = "";
-    [JsonPropertyName("completion_save_tag")] public string CompletionSaveTag { get; init; } = "";
-    [JsonPropertyName("completion_save_dc_source_ability")] public string CompletionSaveDcSourceAbility { get; init; } = "";
+    [JsonPropertyName("completion_save_ability")] public string CompletionSaveAbility { get; set; } = "";
+    [JsonPropertyName("completion_save_tag")] public string CompletionSaveTag { get; set; } = "";
+    [JsonPropertyName("completion_save_dc_source_ability")] public string CompletionSaveDcSourceAbility { get; set; } = "";
     [JsonPropertyName("completion_save_dc_bonus")] public int CompletionSaveDcBonus { get; init; }
-    [JsonPropertyName("completion_additional_status_id")] public string CompletionAdditionalStatusId { get; init; } = "";
+    [JsonPropertyName("completion_additional_status_id")] public string CompletionAdditionalStatusId { get; set; } = "";
     [JsonPropertyName("completion_additional_duration_tu")] public int CompletionAdditionalDurationTu { get; init; }
-    [JsonPropertyName("mitigation_bypass_required_trait_id")] public string MitigationBypassRequiredTraitId { get; init; } = "";
+    [JsonPropertyName("mitigation_bypass_required_trait_id")] public string MitigationBypassRequiredTraitId { get; set; } = "";
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

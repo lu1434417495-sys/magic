@@ -127,6 +127,16 @@ internal sealed class BattleAiDecisionEngine
         }
 
         BattleAiDecision bestScoredDecision = BattleAiPreparedMovementPolicy.Evaluate(context);
+        var movementFollowup = BattleAiMovementFollowupPolicy.Evaluate(context);
+        if (movementFollowup != null)
+        {
+            if (IsBetterScoreInputTyped(movementFollowup.score_input, bestScoredDecision?.score_input))
+            {
+                bestScoredDecision?.ClearOwnedRuntimeReferences();
+                bestScoredDecision = movementFollowup;
+            }
+            else movementFollowup.ClearOwnedRuntimeReferences();
+        }
         if (bestScoredDecision != null)
             PrepareDecision(bestScoredDecision, brainId, nextStateId, transitionResult, null);
         int bestScoredActionIndex = int.MaxValue;

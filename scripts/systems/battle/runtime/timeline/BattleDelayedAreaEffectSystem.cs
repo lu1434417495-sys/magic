@@ -9,11 +9,11 @@ internal sealed class BattleDelayedAreaEffectSystem : IDisposable
     private static readonly StringName StackBehaviorIgnoreExisting = "ignore_existing";
 
     private readonly List<PendingAreaEffect> _pendingEffects = new();
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleDelayedAreaEffectRuntimePort> _runtimeRef;
 
-    internal void Setup(BattleRuntimeModule runtime)
+    internal void Setup(IBattleDelayedAreaEffectRuntimePort runtime)
     {
-        _runtimeRef = runtime != null ? new WeakReference<BattleRuntimeModule>(runtime) : null;
+        _runtimeRef = runtime != null ? new WeakReference<IBattleDelayedAreaEffectRuntimePort>(runtime) : null;
     }
 
     public void Dispose()
@@ -36,7 +36,7 @@ internal sealed class BattleDelayedAreaEffectSystem : IDisposable
         ScheduleAreaEffectActionPayloadDefinition payload
     )
     {
-        BattleRuntimeModule runtime = ResolveRuntime();
+        IBattleDelayedAreaEffectRuntimePort runtime = ResolveRuntime();
         BattleState state = runtime?.GetState();
         if (
             runtime == null
@@ -68,7 +68,7 @@ internal sealed class BattleDelayedAreaEffectSystem : IDisposable
 
     internal void ProcessDueEffects(BattleEventBatch batch)
     {
-        BattleRuntimeModule runtime = ResolveRuntime();
+        IBattleDelayedAreaEffectRuntimePort runtime = ResolveRuntime();
         BattleState state = runtime?.GetState();
         BattleTimelineState timeline = state?.timeline;
         if (runtime == null || state == null || timeline == null || _pendingEffects.Count == 0)
@@ -85,7 +85,7 @@ internal sealed class BattleDelayedAreaEffectSystem : IDisposable
     }
 
     private static void MaterializeAreaEffect(
-        BattleRuntimeModule runtime,
+        IBattleDelayedAreaEffectRuntimePort runtime,
         BattleState state,
         PendingAreaEffect pending,
         BattleEventBatch batch
@@ -126,7 +126,7 @@ internal sealed class BattleDelayedAreaEffectSystem : IDisposable
             BattleUnitState unit = state.GetUnit(unitId);
             if (unit != null)
             {
-                runtime._terrain_effect_system?.ApplyContactEffectsForUnit(
+                runtime.GetTerrainEffectSystem()?.ApplyContactEffectsForUnit(
                     unit,
                     BattleSaveContext.Empty,
                     batch
@@ -221,11 +221,11 @@ internal sealed class BattleDelayedAreaEffectSystem : IDisposable
         return true;
     }
 
-    private BattleRuntimeModule ResolveRuntime()
+    private IBattleDelayedAreaEffectRuntimePort ResolveRuntime()
     {
         if (_runtimeRef == null)
             return null;
-        _runtimeRef.TryGetTarget(out BattleRuntimeModule runtime);
+        _runtimeRef.TryGetTarget(out IBattleDelayedAreaEffectRuntimePort runtime);
         return runtime;
     }
 

@@ -45,15 +45,16 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 ? actor.EquipmentTemporalState.NormalActionSerial : null);
 
     internal bool CanExecutePreparedMovementGrantedSkill(BattleUnitState issuer, BattleUnitState target,
-        StringName bindingId, StringName actionId, StringName skillId)
+        StringName bindingId, StringName actionId, StringName skillId, BattleState state = null)
     {
+        BattleState resolvedState = state ?? _runtime?.GetState();
         foreach (var active in CollectActiveBindings(issuer))
         {
             if (active.Binding.BindingId != bindingId || !BindingHasGrantedAction(active.Binding, actionId, skillId)) continue;
             foreach (var reaction in active.Binding.Reactions)
                 foreach (var action in reaction.Actions)
                     if (action.PayloadDefinition is PrepareTargetedMovementActionPayloadDefinition payload && payload.RequireRecipient
-                        && CollectPreparedMovementRecipients(_runtime.GetState(), issuer, target, active, payload).Count == 0) return false;
+                        && CollectPreparedMovementRecipients(resolvedState, issuer, target, active, payload).Count == 0) return false;
         }
         return true;
     }
@@ -62,8 +63,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         EquipmentAbilityBindingDefinition binding, EquipmentAbilityActionDefinition action,
         PrepareTargetedMovementActionPayloadDefinition payload, BattleEquipmentAbilityGrantedSkillUsedContext context)
     {
-        BattleState state = context.BattleState ?? _runtime.GetState();
-        _runtime.BindGrantedEquipmentStatusLifetimes(context);
+        BattleState state = context.BattleState ?? _runtime?.GetState();
+        _runtime?.BindGrantedEquipmentStatusLifetimes(context);
         var issuer = context.SourceUnit;
         var target = context.TargetUnit;
         var recipients = CollectPreparedMovementRecipients(state, issuer, target, source, payload);
@@ -85,7 +86,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             {
                 actor.EquipmentTemporalState.PreparedMovements[payload.ReplacementGroupId.ToString()] = preparation;
                 context.Batch?.AddChangedUnitId(actor.unit_id);
-                context.Batch?.AddLogLine($"{actor.display_name} 获得登船准备，最多 {maxDistance} 格，至 {preparation.ExpiresAtTu} TU。");
+                context.Batch?.AddLogLine($"{actor.display_name} 获得移动准备，最多 {maxDistance} 格，至 {preparation.ExpiresAtTu} TU。");
             }
         }
         if (!context.IsPreview && previews.Count > 0) issuer.EquipmentTemporalState.PreparedMovementGrantSequence = grantId;
@@ -95,7 +96,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             ActionKind = EquipmentAbilityKindWire.ToWireId(action.Kind), TriggerProbabilityBasisPoints = 10000,
             Guaranteed = true, Applied = previews.Count > 0, Supported = true, PreparedMovements = previews.AsReadOnly(),
             BlocksCommand = payload.RequireRecipient && recipients.Count == 0,
-            LegalityReason = payload.RequireRecipient && recipients.Count == 0 ? "没有可领取登船准备的友军。" : "",
+            LegalityReason = payload.RequireRecipient && recipients.Count == 0 ? "没有可领取移动准备的友军。" : "",
         });
         return previews.Count > 0;
     }

@@ -11,7 +11,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
         BattleStatusEffectState status = defender?.GetStatusEffect(contributingStatusId);
         BattleUnitState owner = status == null ? null : RtState()?.GetUnit(status.source_unit_id);
-        BattleSkillMasteryGrant grant = Runtime?._skill_mastery_service
+        BattleSkillMasteryGrant grant = Runtime?.GetSkillMasteryService()
             .BuildIncomingAttackDisadvantageGrant(owner, attacker, status,
                 Runtime.GetSkillDefinitionIndexTyped());
         return new BattleIncomingAttackMasteryReward(owner, grant);

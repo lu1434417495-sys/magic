@@ -234,7 +234,7 @@ public partial class run_predetermined_roll_panel_regression : LifecycleTestScen
             );
             _test.Eq(attack.CommandKind, BattleCommandKind.PrepareRoll, "attack selection should create the typed command");
             _test.Eq(attack.target_unit_id, ally.unit_id, "attack selection should accept an ally target");
-            _test.Eq(attack.PredeterminedRollSelection.CheckKind, PredeterminedCheckKind.Attack, "attack category should be preserved");
+            _test.Eq(attack.GetPredeterminedRollSelection().CheckKind, PredeterminedCheckKind.Attack, "attack category should be preserved");
             _test.True(
                 !confirm.Disabled
                     && previewLabel.Text.Contains("自然骰 20")
@@ -252,7 +252,7 @@ public partial class run_predetermined_roll_panel_regression : LifecycleTestScen
             );
             _test.Eq(savingThrow.target_unit_id, enemy.unit_id, "save selection should expose an allowed enemy target");
             _test.Eq(
-                savingThrow.PredeterminedRollSelection.CheckKind,
+                savingThrow.GetPredeterminedRollSelection().CheckKind,
                 PredeterminedCheckKind.SavingThrow,
                 "save category should be preserved in the typed selection"
             );
@@ -366,7 +366,7 @@ public partial class run_predetermined_roll_panel_regression : LifecycleTestScen
         BattleUnitState enemy
     )
     {
-        bool isSave = command?.PredeterminedRollSelection?.CheckKind
+        bool isSave = command?.GetPredeterminedRollSelection()?.CheckKind
             == PredeterminedCheckKind.SavingThrow;
         bool allowed = command?.CommandKind == BattleCommandKind.PrepareRoll
             && command.unit_id == caster.unit_id

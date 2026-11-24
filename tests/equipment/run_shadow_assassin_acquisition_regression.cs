@@ -56,7 +56,7 @@ public partial class run_shadow_assassin_acquisition_regression : LifecycleTestS
         GameSession session = null;
         try
         {
-            IReadOnlyList<StringName> registered = GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
+            IReadOnlyList<StringName> registered = GameSessionTestFactory.GetProcessSnapshot().WorldUniqueGearSetIds;
             _test.True(registered.Contains(ShadowSetId), "暗影刺客套装应显式注册到新世界唯一装备池。");
 
             session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
@@ -194,21 +194,21 @@ public partial class run_shadow_assassin_acquisition_regression : LifecycleTestS
                 && grant.MaxUsesPerPeriod == 1
                 && grant.UsageGroupId == "shadow_assassin_toolbox_daily") == true,
             "暗影之匣三入口应按同一装备实例共享每日一次账本。");
-        EquipmentStealthProfileDefinition garrote = trinket?.StealthProfiles.SingleOrDefault(profile =>
+        EquipmentStealthProfileDefinition garrote = trinket?.GetProfiles<EquipmentStealthProfileDefinition>().SingleOrDefault(profile =>
             profile.SkillId == "equipment_shadow_garrote");
         _test.True(garrote != null && garrote.RequireUnawareTarget
             && garrote.TargetHpPercentExclusive == 20 && garrote.OrdinaryExecution,
             "钢丝应在提交阶段要求未察觉目标与严格低于20%生命，并走普通致死链。");
 
         EquipmentAbilityBindingDefinition set10 = RequireBinding(bindings, "shadow_assassin_10_twenty_seventh_silence");
-        _test.True(set10?.StealthProfiles.Any(profile => profile.SkillId == "gear_set_shadow_step"
+        _test.True(set10?.GetProfiles<EquipmentStealthProfileDefinition>().Any(profile => profile.SkillId == "gear_set_shadow_step"
             && profile.RequiredStatusId == "shadow_assassin_form" && profile.ApCostOverride == 0) == true,
             "十件形态应将掠影步覆盖为0 AP。");
-        _test.True(set10?.StealthProfiles.Any(profile => profile.RequiredStatusId == "shadow_assassin_form"
+        _test.True(set10?.GetProfiles<EquipmentStealthProfileDefinition>().Any(profile => profile.RequiredStatusId == "shadow_assassin_form"
             && profile.IgnoreUnitObstacles) == true, "十件形态应允许移动路径穿过单位。");
 
         EquipmentAbilityBindingDefinition head = RequireBinding(bindings, "shadow_assassin_head_stealth");
-        _test.True(head?.ExplorationModifiers.Any(modifier => modifier.CheckKind == "stealth"
+        _test.True(head?.GetProfiles<EquipmentExplorationModifierDefinition>().Any(modifier => modifier.CheckKind == "stealth"
             && modifier.Bonus == 5 && modifier.EnvironmentTag == "local_dim_or_dark"
             && modifier.ReplacementGroupId == "shadow_stealth_bonus") == true,
             "面罩暗光/黑暗隐匿+5应使用局部光照标签和单件替换组。");

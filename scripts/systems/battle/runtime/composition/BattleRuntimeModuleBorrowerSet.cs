@@ -42,10 +42,25 @@ internal sealed class BattleRuntimeModuleBorrowerSet
     private readonly BattleRuntimeModuleBorrower[] _borrowers;
     private readonly string _topologySignature;
 
-    internal BattleSpawnPlacementService SpawnPlacement { get; } = new();
-    internal BattleSpecialSkillGateService SpecialSkillGate { get; } = new();
-    internal BattleMovementCommandService MovementCommand { get; } = new();
-    internal BattleMetricsReportService MetricsReport { get; } = new();
+    internal BattleSpawnPlacementBridgeService SpawnPlacementBridge { get; } = new();
+    internal BattleUnitFactoryBridgeService UnitFactoryBridge { get; } = new();
+    internal BattleShieldBridgeService ShieldBridge { get; } = new();
+    internal BattleBarrierBridgeService BarrierBridge { get; } = new();
+    internal BattleSettlementBridgeService SettlementBridge { get; } = new();
+    internal BattleLootBridgeService LootBridge { get; } = new();
+    internal BattleSkillTargetValidationBridgeService SkillTargetValidationBridge { get; } = new();
+    internal BattleSkillOutcomeCommitBridgeService SkillOutcomeCommitBridge { get; } = new();
+    internal BattleSpecialSkillBridgeService SpecialSkillBridge { get; } = new();
+    internal BattleRepeatAttackBridgeService RepeatAttackBridge { get; } = new();
+    internal BattleMeteorSwarmBridgeService MeteorSwarmBridge { get; } = new();
+    internal BattleChangeEquipmentBridgeService ChangeEquipmentBridge { get; } = new();
+    internal BattleEquipmentAbilityBridgeService EquipmentAbilityBridge { get; } = new();
+    internal BattleEquipmentRangedBridgeService EquipmentRangedBridge { get; } = new();
+    internal BattleSkillExecutionBridgeService SkillExecutionBridge { get; } = new();
+    internal BattleMovementBridgeService MovementBridge { get; } = new();
+    internal BattleDelayedAreaEffectBridgeService DelayedAreaEffectBridge { get; } = new();
+    internal BattleCastingTimeBridgeService CastingTimeBridge { get; } = new();
+    internal BattleSkillTurnBridgeService SkillTurnBridge { get; } = new();
     internal BattleContingencyBridgeService ContingencyBridge { get; } = new();
     internal BattleTimelineBridgeService TimelineBridge { get; } = new();
     internal BattleChargeBridgeService ChargeBridge { get; } = new();
@@ -53,45 +68,44 @@ internal sealed class BattleRuntimeModuleBorrowerSet
     internal BattleGroundEffectBridgeService GroundEffectBridge { get; } = new();
     internal BattleCommandPreviewBridgeService CommandPreviewBridge { get; } = new();
     internal BattleAiDecisionBindingBridgeService AiDecisionBindingBridge { get; } = new();
-    internal BattleEquipmentDurabilityResultProjector
-        EquipmentDurabilityResultProjector { get; } = new();
-    internal BattleWeaponAttackOutcomeCommitter
-        WeaponAttackOutcomeCommitter { get; }
+    internal BattleWeaponAttackOutcomeCommitBridgeService
+        WeaponAttackOutcomeCommitBridge { get; } = new();
     internal BattleRuntimeCounterattackWeaponAttackDefinitionProvider
         CounterattackWeaponAttackDefinitionProvider { get; } = new();
-    internal BattleImmediateWeaponAttackService
-        ImmediateWeaponAttack { get; }
-    internal BattleCounterattackQueryService
-        CounterattackQuery { get; }
+    internal BattleImmediateWeaponAttackBridgeService
+        ImmediateWeaponAttackBridge { get; } = new();
+    internal BattleCounterattackBridgeService
+        CounterattackBridge { get; } = new();
 
     internal BattleRuntimeModuleBorrowerSet()
     {
-        WeaponAttackOutcomeCommitter =
-            new BattleWeaponAttackOutcomeCommitter(
-                EquipmentDurabilityResultProjector
-            );
-        ImmediateWeaponAttack =
-            new BattleImmediateWeaponAttackService(
-                WeaponAttackOutcomeCommitter,
-                CounterattackWeaponAttackDefinitionProvider
-            );
-        CounterattackQuery =
-            new BattleCounterattackQueryService(
-                ImmediateWeaponAttack
-            );
         // Forward order is dependency-first. Teardown runs this list in reverse,
         // so the AI borrower releases its preview/movement dependencies first.
         _borrowers =
         [
-            SpawnPlacement,
-            SpecialSkillGate,
-            MovementCommand,
-            MetricsReport,
-            EquipmentDurabilityResultProjector,
-            WeaponAttackOutcomeCommitter,
+            SpawnPlacementBridge,
+            UnitFactoryBridge,
+            ShieldBridge,
+            BarrierBridge,
+            SettlementBridge,
+            LootBridge,
+            SkillTargetValidationBridge,
+            SkillOutcomeCommitBridge,
+            SpecialSkillBridge,
+            RepeatAttackBridge,
+            MeteorSwarmBridge,
+            ChangeEquipmentBridge,
+            EquipmentAbilityBridge,
+            EquipmentRangedBridge,
+            SkillExecutionBridge,
+            MovementBridge,
+            DelayedAreaEffectBridge,
+            CastingTimeBridge,
+            SkillTurnBridge,
+            WeaponAttackOutcomeCommitBridge,
             CounterattackWeaponAttackDefinitionProvider,
-            ImmediateWeaponAttack,
-            CounterattackQuery,
+            ImmediateWeaponAttackBridge,
+            CounterattackBridge,
             ContingencyBridge,
             TimelineBridge,
             ChargeBridge,

@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "amethyst_psychic_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.amethyst_psychic.head",
+      "display_name": "紫晶心灵师紫晶冠",
+      "description": "护甲AC+1；意志豁免+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.amethyst_psychic.body",
+      "display_name": "紫晶心灵师心灵袍",
+      "description": "护甲AC+2；生命上限+10；法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.amethyst_psychic.hands",
+      "display_name": "紫晶心灵师心灵手套",
+      "description": "护甲AC+1；奥秘检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.amethyst_psychic.feet",
+      "display_name": "紫晶心灵师静步靴",
+      "description": "护甲AC+1；移动容量+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.amethyst_psychic.cloak",
+      "display_name": "紫晶心灵师斗篷",
+      "description": "生命上限+10；潜行检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.amethyst_psychic.necklace",
+      "display_name": "紫晶心灵师项链",
+      "description": "法力上限+15。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.amethyst_psychic.ring_1",
+      "display_name": "紫晶心灵师戒指·思维",
+      "description": "法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.amethyst_psychic.ring_2",
+      "display_name": "紫晶心灵师戒指·精神",
+      "description": "意志豁免+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.amethyst_psychic.trinket",
+      "display_name": "紫晶心灵师水晶球",
+      "description": "法力上限+10。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.amethyst_psychic.badge",
+      "display_name": "紫晶心灵师徽章",
+      "description": "洞察检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.amethyst_psychic.3.bonus",
+      "display_name": "心灵共鸣",
+      "description": "法力上限+10；含心灵伤害的普通非装备法术动态豁免DC+1。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.amethyst_psychic.6.bonus",
+      "display_name": "思维尖刺",
+      "description": "1 AP，每战1次。4格内一名可见敌人承受2D8心灵伤害，智力施术的意志豁免成功减半。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.amethyst_psychic.9.bonus",
+      "display_name": "精神壁垒",
+      "description": "意志豁免+2。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "save_bonus_entries": [
+        {
+          "save_ability": "willpower",
+          "bonus": 2
+        }
+      ]
+    },
+    {
+      "trait_id": "gear_set.amethyst_psychic.10.bonus",
+      "display_name": "心灵破壁",
+      "description": "2 AP，每世界日1次。6格内一名可见敌人承受4D10心灵伤害；智力施术的意志豁免成功减半且不恐惧，失败恐惧120 TU。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

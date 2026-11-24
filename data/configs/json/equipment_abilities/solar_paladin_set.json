@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "solar_paladin_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.solar_paladin",
+      "schema_version": 1,
+      "load_order": 100,
+      "bindings": [
+        {
+          "binding_id": "binding.gear_set.solar_paladin.2",
+          "trait_id": "gear_set.solar_paladin.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.gear_set.solar_paladin.2.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            },
+            {
+              "modifier_id": "binding.gear_set.solar_paladin.2.investigation",
+              "kind": "ability_check_bonus",
+              "check_kind": "investigation",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.solar_paladin.4",
+          "trait_id": "gear_set.solar_paladin.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.solar_paladin.hands",
+              "trigger": "on_damage_roll",
+              "timing": "before_damage",
+              "priority": 100,
+              "condition_group": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "condition.solar_paladin.opposing",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "is_opposing_faction",
+                        "subject": "target",
+                        "value_kind": "bool"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "bool",
+                        "bool_literal": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "action_id": "action.solar_paladin.hands",
+                  "kind": "add_damage_dice",
+                  "payload": {
+                    "target_selector": "attack_target",
+                    "dice": {
+                      "terms": [
+                        {
+                          "dice_count": 1,
+                          "dice_sides": 4
+                        }
+                      ]
+                    },
+                    "damage_type": "radiant",
+                    "require_weapon_damage": true,
+                    "once_per_command_target": true,
+                    "replacement_group_id": "solar_paladin_radiant_die",
+                    "replacement_priority": 10,
+                    "damage_tags": [
+                      "radiant"
+                    ],
+                    "melee_only": true,
+                    "require_active_command": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.solar_paladin.7",
+          "trait_id": "gear_set.solar_paladin.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.solar_paladin.quake",
+              "granted_kind": "skill",
+              "skill_id": "equipment_solar_paladin_ray",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "solar_paladin_quake",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.solar_paladin.10",
+          "trait_id": "gear_set.solar_paladin.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.solar_paladin.guard",
+              "granted_kind": "skill",
+              "skill_id": "equipment_solar_paladin_guard",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "solar_paladin_guard",
+              "display_category": "equipment",
+              "display_priority": 136
+            }
+          ],
+          "temporary_hit_points": [
+            {
+              "profile_id": "solar_paladin_guard_hp",
+              "trigger": "granted_action",
+              "radius": 4,
+              "max_targets": 1,
+              "target_max_hp_percent": 15,
+              "minimum": 1,
+              "maximum": 1000000,
+              "duration_tu": 120,
+              "replacement_group_id": "global_temporary_hit_points",
+              "priority": 100,
+              "granted_action_id": "grant.solar_paladin.guard",
+              "granted_selected_target": true,
+              "source_bound": true
+            }
+          ],
+          "reactions": [
+            {
+              "reaction_id": "reaction.solar_paladin.guard",
+              "trigger": "on_granted_skill_used",
+              "timing": "after_skill",
+              "priority": 100,
+              "condition_group": {
+                "mode": "all",
+                "conditions": [
+                  {
+                    "condition_id": "solar_paladin_guard_skill",
+                    "kind": "compare_fact",
+                    "payload": {
+                      "left": {
+                        "query_kind": "fact",
+                        "fact_id": "skill_id",
+                        "subject": "source",
+                        "value_kind": "string_name"
+                      },
+                      "compare": "eq",
+                      "right": {
+                        "query_kind": "literal",
+                        "value_kind": "string_name",
+                        "string_name_literal": "equipment_solar_paladin_guard"
+                      }
+                    }
+                  }
+                ]
+              },
+              "actions": [
+                {
+                  "action_id": "action.solar_paladin.guard",
+                  "kind": "apply_status",
+                  "payload": {
+                    "target_selector": "skill_target",
+                    "status_id": "solar_paladin_guard",
+                    "duration_tu": 120,
+                    "stack_delta": 1,
+                    "stack_behavior": "refresh",
+                    "stack_limit": 1,
+                    "display_label": "日冕庇护",
+                    "armor_class_bonus_per_stack": 2,
+                    "source_bound_attack_roll_penalty_min_stacks": 1,
+                    "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
+                    "heal_multiplier_percent": 100,
+                    "counts_as_debuff_override": true,
+                    "remove_on_source_deactivated": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -4,9 +4,9 @@ using Godot;
 
 internal sealed partial class BattleEquipmentAbilityRuntimeService
 {
-    internal IBattleEquipmentSaveModifierQuery SaveModifierQuery => _attackModifierResolver;
+    internal IBattleEquipmentSaveModifierQuery SaveModifierQuery => _queryPorts;
 
-    internal IBattleEquipmentSaveModifierSink SaveModifierSink => _attackModifierResolver;
+    internal IBattleEquipmentSaveModifierSink SaveModifierSink => _queryPorts;
 
     internal IReadOnlyList<BattleEquipmentSaveModifierCandidate> CollectSaveModifiers(
         BattleEquipmentSaveModifierContext context
@@ -26,7 +26,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         {
             foreach (
                 EquipmentSaveModifierDefinition definition in
-                    active.Binding?.SaveModifiers ?? Array.Empty<EquipmentSaveModifierDefinition>()
+                    active.Binding?.GetProfiles<EquipmentSaveModifierDefinition>() ?? Array.Empty<EquipmentSaveModifierDefinition>()
             )
             {
                 if (
@@ -150,20 +150,4 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             sourceTeamFilter
         );
     }
-}
-
-internal sealed partial class BattleEquipmentAttackModifierResolver
-    : IBattleEquipmentSaveModifierQuery,
-      IBattleEquipmentSaveModifierSink
-{
-    IReadOnlyList<BattleEquipmentSaveModifierCandidate>
-        IBattleEquipmentSaveModifierQuery.CollectSaveModifiers(
-            BattleEquipmentSaveModifierContext context
-        ) => _owner?.CollectSaveModifiers(context)
-            ?? Array.Empty<BattleEquipmentSaveModifierCandidate>();
-
-    bool IBattleEquipmentSaveModifierSink.TryCommitSaveModifier(
-        BattleEquipmentSaveModifierContext context,
-        BattleEquipmentSaveModifierCandidate candidate
-    ) => _owner?.TryCommitSaveModifier(context, candidate) ?? false;
 }

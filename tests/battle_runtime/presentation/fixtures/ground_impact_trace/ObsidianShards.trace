@@ -15,11 +15,11 @@ caption 111 ObsidianShardsResultpreview_target_3 "−30" Details="穿刺"
 stage 115 Recovery
 stage 235 None
 end 235 finished=True
-hash tokens e21fee9d 1c5c2349 c668c2fd a2857233 db71cef7 88b36ef6 88b36ef6 5f5e3f10
+hash tokens 69d779be f3344454 10c3f21a 3ba0aead 69b40d77 29239595 29239595 3ac5ca5c
 hash effects 3955aefb 5c77080a 738e1542 3af24264 8996450f 1d59673b 0a3a3f0e 3014e71b
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 178fbd57 7c51594c 2f06d2d2 5a1cd9ec 52efc6b6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 0601f600 1d4bea2c d743d57b fffe2218 159a0232
 hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
-final 47568d13
+final 51ecfa39
 case save
 player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 111 ObsidianShardsResultpreview_target_3 "−15" Details="穿刺 · 豁�
 stage 115 Recovery
 stage 235 None
 end 235 finished=True
-hash tokens e21fee9d 1c5c2349 c668c2fd fd574bbe 02d0453d 771b70cd 771b70cd 365d7667
+hash tokens 69d779be f3344454 10c3f21a 36d9c8ba 612d8af8 63497bc5 63497bc5 d0b24f01
 hash effects 3955aefb 5c77080a 738e1542 3af24264 8996450f 1d59673b 0a3a3f0e 3014e71b
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 2715e7d5 7fcf2896 46e62a5e 6a0ca00d e6fac962
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 36d40a16 68ebd2d4 52410777 08293f07 5d52e011
 hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
-final 085dd146
+final 95738239
 case shield
 player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 111 ObsidianShardsResultpreview_target_3 "护盾 −30" Details="穿刺"
 stage 115 Recovery
 stage 235 None
 end 235 finished=True
-hash tokens e21fee9d 1c5c2349 c668c2fd 07c1e3d2 5d1b01ab 982ef428 982ef428 749afffb
+hash tokens cfd03e53 5684fe74 f029a78a 1f7c464c ec5cfd52 4dfeeeba 4dfeeeba 1fcc77b4
 hash effects 3955aefb 5c77080a 738e1542 3af24264 8996450f 1d59673b 0a3a3f0e 3014e71b
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 8c07d70d 45090aee 9141327f 100dcb95 9ccdfe14
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 d288381d 171ff2eb d67b2852 8398e29b 9afebcbf
 hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
-final e9bfc009
+final d74e1c87
 case kill
 player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 111 ObsidianShardsResultpreview_target_3 "−18" Details="穿刺"
 stage 115 Recovery
 stage 235 None
 end 235 finished=True
-hash tokens 57ef576e d78125fb 84f9fcea ccf6cdab 7b4eca35 dd7aa4a3 a199848c 043205f0
+hash tokens 1db8fa66 0d90860f 9f535026 f93e005b d0026c89 a36c722d f98aefa0 beeddd86
 hash effects 3955aefb 5c77080a 738e1542 3af24264 8996450f 1d59673b 0a3a3f0e 3014e71b
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 7a77b8a9 e038607a c4fb152d 534012b0 72597e3e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 2386dcd6 8241133b 433113ae e53a6163 a450e80a
 hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
-final d2ce8d84
+final cd1974fb
 case blocked
 player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 111 ObsidianShardsBarrierpreview_barrier "阻断"
 stage 115 Recovery
 stage 235 None
 end 235 finished=True
-hash tokens e21fee9d 1c5c2349 c668c2fd e545432a 80aff24a 982ef428 982ef428 749afffb
+hash tokens 69d779be f3344454 10c3f21a 10f67655 3cef2f04 bfe46bf6 bfe46bf6 96a8093c
 hash effects b7a1aee5 690b3530 5daabfee 27fd979a ac9ec6d2 1dc54bcb 29d8cef5 6533862c
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 326f423a c94a6c7b 7fb17ef6 57233815 38b45436
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 43edfc7e 1f41e745 9b48e291 7d0f40a8 b954b46f
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 8e874a4d
-final e9bfc009
+final 036051f8
 case fizzle
 player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=0.7200
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 58 ObsidianShards Fizzle -6.000 0.900
 stage 58 Strike
 stage 87 None
 end 87 finished=True
-hash tokens e21fee9d 1c5c2349 aefdc2ab
+hash tokens 69d779be f3344454 7aba589c
 hash effects fc2827f1 d738e53e a3718d5a
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986
-final e9bfc009
+final 036051f8
 case north_height
 player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 111 ObsidianShardsResultpreview_target_1 "−30" Details="穿刺"
 stage 115 Recovery
 stage 235 None
 end 235 finished=True
-hash tokens dd878f14 ea93314a a371b72b 00ec24a0 cd38a239 86c5a08f 86c5a08f 86f6c720
+hash tokens 297e2d9f 2a3044d9 b4271a22 5aa3512c 93ae21f7 f1495e3d f1495e3d 703d5d91
 hash effects 17b993dc c44fbf65 4025aea7 21e0da71 40a71d88 6684f8b2 822eff6c 3cf2fd37
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 db7c33f9 51a4fcd6 22c3a664 55aa122d 312ca519
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a08bb5ab e2f4a720 368aebb6 35376f71 9a1e47cf
 hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
-final d92cfcbd
+final b21b7561
 case artless_caster
 player BattleObsidianShardsPresentationPlayer ContactTime=0.9000 DurationSeconds=1.9550
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 111 ObsidianShardsResultpreview_target_3 "−30" Details="穿刺"
 stage 115 Recovery
 stage 235 None
 end 235 finished=True
-hash tokens 63d32b2f 7661d2dc 947e6d85 244d0137 ba018441 6492179e bc9f14af a3679d0f
+hash tokens 1225532a f9de14bd 8a2c7951 75cd92f6 6d720b29 b2bb6563 9411f8cd 1e3cff08
 hash effects a37a6fea 9dd155ca 6fca96d2 2bfba435 8baf651b b19ce114 5a33731a 1d073fc8
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 178fbd57 7c51594c 2f06d2d2 5a1cd9ec 52efc6b6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 0601f600 1d4bea2c d743d57b fffe2218 159a0232
 hash camera bfefe986 bfefe986 bfefe986 a5e47799 9cb0f8d9 bfefe986 bfefe986 8e874a4d
-final 868f243f
+final 1bd97cc4

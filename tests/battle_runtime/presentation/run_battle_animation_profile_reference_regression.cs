@@ -20,6 +20,9 @@ public partial class run_battle_animation_profile_reference_regression : Lifecyc
             BattleAnimationProfiles profiles = BattleAnimationProfiles.Load(BattleAnimationProfiles.DefaultPath);
             IReadOnlyDictionary<StringName, SkillDefinition> skills = snapshot.Skills;
 
+            CheckAssetReferenceValidation(profiles, skills, Root
+                .GetNode<ApplicationLifetimeCoordinator>("ApplicationLifetimeCoordinator")
+                .ContentHost.EngineAssets);
             CheckProductionGroundMappings(profiles, skills);
             CheckFallbackBranches(profiles, skills);
             CheckPriorityAndUnknownStyles(profiles, skills);
@@ -33,6 +36,46 @@ public partial class run_battle_animation_profile_reference_regression : Lifecyc
         {
             RequestTestExit(_test.Finish("Battle animation profile reference regression"));
         }
+    }
+
+    private void CheckAssetReferenceValidation(
+        BattleAnimationProfiles profiles,
+        IReadOnlyDictionary<StringName, SkillDefinition> skills,
+        EngineAssetResolver assets
+    )
+    {
+        _test.Eq(assets.LoadedContentAssetCount, 0, "Process startup does not resolve content assets.");
+        profiles.ValidateReferences(skills, assets);
+        _test.Eq(assets.LoadedContentAssetCount, 0, "Animation reference validation does not load media.");
+
+        BattleAnimationProfiles WithAtlas(string atlasId) => profiles with
+        {
+            Fireball = profiles.Fireball with
+            {
+                Assets = profiles.Fireball.Assets with { Atlas = atlasId },
+            },
+        };
+        void RejectReference(BattleAnimationProfiles candidate, string label)
+        {
+            try
+            {
+                candidate.ValidateReferences(skills, assets);
+                _test.Fail(label + " | no exception");
+            }
+            catch (Exception exception) when (exception is KeyNotFoundException or InvalidOperationException)
+            {
+                _test.True(true, label);
+            }
+        }
+
+        RejectReference(WithAtlas("missing.animation.atlas"), "Missing atlas ID is rejected.");
+        RejectReference(WithAtlas(profiles.Fireball.Assets.Sounds.Values.First()), "Audio ID in atlas slot is rejected.");
+        _test.Eq(assets.LoadedContentAssetCount, 0, "Rejected references do not load media.");
+
+        // The default icon is square and its height is not divisible into five atlas rows.
+        Reject(() => WithAtlas("ui.item.icon.default").ValidateAssets(assets), "4 列 5 行", "Full validation rejects malformed atlas dimensions.");
+        _test.True(assets.LoadedContentAssetCount > 0, "Full media validation resolves content assets.");
+        Accept(() => profiles.ValidateAssets(assets), "Full media validation accepts production media.");
     }
 
     private void CheckProductionGroundMappings(

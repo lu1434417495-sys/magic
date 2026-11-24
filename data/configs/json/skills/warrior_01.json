@@ -139,7 +139,8 @@
       "tags": [
         "warrior",
         "melee",
-        "debuff"
+        "debuff",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_armor_break_hammer",
@@ -254,7 +255,8 @@
         "warrior",
         "melee",
         "output",
-        "debuff"
+        "debuff",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_armor_crush",
@@ -1298,7 +1300,8 @@
       "tags": [
         "warrior",
         "melee",
-        "mobility"
+        "mobility",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_backstep",
@@ -1374,7 +1377,8 @@
         "warrior",
         "melee",
         "defense",
-        "mobility"
+        "mobility",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_backstep_v2",
@@ -1597,7 +1601,8 @@
       "tags": [
         "warrior",
         "melee",
-        "heal"
+        "heal",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_battle_recovery_v2",
@@ -1767,7 +1772,8 @@
         "warrior",
         "melee",
         "debuff",
-        "aoe"
+        "aoe",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_beast_roar",

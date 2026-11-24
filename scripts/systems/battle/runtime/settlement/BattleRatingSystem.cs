@@ -12,17 +12,17 @@ internal sealed class BattleRatingSystem
     private static readonly StringName BattleWonAchievement = "battle_won";
     private static readonly StringName BattleRatingSourceType = "battle_rating";
 
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleSettlementRuntimePort> _runtimeRef;
     private BattleSkillMasteryService _mastery_service;
     private readonly BattleContributionLedger _contributionLedger = new();
 
-    private BattleRuntimeModule _runtime
+    private IBattleSettlementRuntimePort _runtime
     {
         get => ResolveWeakRef(_runtimeRef);
-        set => _runtimeRef = value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+        set => _runtimeRef = value != null ? new WeakReference<IBattleSettlementRuntimePort>(value) : null;
     }
 
-    internal void Setup(BattleRuntimeModule runtime, BattleSkillMasteryService masteryService = null)
+    internal void Setup(IBattleSettlementRuntimePort runtime, BattleSkillMasteryService masteryService = null)
     {
         _runtime = runtime;
         _mastery_service = masteryService ?? new BattleSkillMasteryService();
@@ -409,7 +409,7 @@ internal sealed class BattleRatingSystem
 
     private Dictionary<StringName, BattleRatingMemberStats> GetBattleRatingStatsTyped()
     {
-        BattleRuntimeModule runtime = _runtime;
+        IBattleSettlementRuntimePort runtime = _runtime;
         if (runtime == null)
         {
             return new Dictionary<StringName, BattleRatingMemberStats>();
@@ -419,7 +419,7 @@ internal sealed class BattleRatingSystem
 
     private List<PendingCharacterReward> GetPendingPostBattleCharacterRewards()
     {
-        BattleRuntimeModule runtime = _runtime;
+        IBattleSettlementRuntimePort runtime = _runtime;
         if (runtime == null)
         {
             return new List<PendingCharacterReward>();
@@ -430,7 +430,7 @@ internal sealed class BattleRatingSystem
 
     private BattleState GetState()
     {
-        BattleRuntimeModule runtime = _runtime;
+        IBattleSettlementRuntimePort runtime = _runtime;
         if (runtime == null)
         {
             return null;
@@ -440,7 +440,7 @@ internal sealed class BattleRatingSystem
 
     private IBattleRatingCharacterGateway GetCharacterGateway()
     {
-        if (_runtime is not BattleRuntimeModule runtime)
+        if (_runtime is not IBattleSettlementRuntimePort runtime)
         {
             return null;
         }

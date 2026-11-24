@@ -26,6 +26,7 @@ internal sealed class BattleHeavyBlowPresentationPlayer : IBattleActionPresentat
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied { get; private set; }
+    public double DurationSeconds => _endAt;
 
     internal BattleHeavyBlowPresentationPlayer(IBattlePresentationStage stage, BattleWindupPresentation fact)
     {

@@ -21,6 +21,7 @@ internal sealed class BattleBarrierPresentationPlayer : IBattleActionPresentatio
     public bool IsPlaying { get; private set; } = true;
     public bool ImpactApplied { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; } = BattleActionPresentationStage.Anticipation;
+    public double DurationSeconds => Duration;
 
     internal BattleBarrierPresentationPlayer(BattleBoardController stage, BattleBarrierPresentation fact)
     {

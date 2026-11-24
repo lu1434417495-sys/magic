@@ -15,11 +15,11 @@ caption 60 PhaseBeamResultpreview_target_3 "−30" Details="力场 · 标记"
 stage 62 Recovery
 stage 132 None
 end 132 finished=True
-hash tokens 78087e21 00ac99ac bfb33181 8fec62d4 dfb7a5d1
+hash tokens 24e0088c 4b7a2a88 863574e8 48dd82a4 4859baf3
 hash effects dbdd4b5a 53cba214 f0cf3191 0eb93ad6 605a4b08
-hash captions 4fd0bfc1 4fd0bfc1 5d786de9 573c32b6 42edeb7e
+hash captions 4fd0bfc1 4fd0bfc1 e0d1ea21 a08462b4 5a151651
 hash camera bfefe986 bfefe986 27161f83 bfefe986 aecc4643
-final 275b7410
+final 52bebd01
 case save
 player BattlePhaseBeamPresentationPlayer ContactTime=0.4905 DurationSeconds=1.0955
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 60 PhaseBeamResultpreview_target_3 "−15" Details="力场 · 豁免成�
 stage 62 Recovery
 stage 132 None
 end 132 finished=True
-hash tokens 78087e21 00ac99ac b8996ea4 c48dee5d 51f10dbe
+hash tokens 24e0088c 4b7a2a88 6488d176 5a77d0b1 720ec8c7
 hash effects dbdd4b5a 53cba214 f0cf3191 0eb93ad6 605a4b08
-hash captions 4fd0bfc1 4fd0bfc1 4d428b8c ac1a0b7a 469470d8
+hash captions 4fd0bfc1 4fd0bfc1 0c084014 a3ce2cfe 17dcdea2
 hash camera bfefe986 bfefe986 27161f83 bfefe986 aecc4643
-final 50021496
+final 52da75f9
 case shield
 player BattlePhaseBeamPresentationPlayer ContactTime=0.4905 DurationSeconds=1.0955
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 60 PhaseBeamResultpreview_target_3 "护盾 −30" Details="力场 · 标
 stage 62 Recovery
 stage 132 None
 end 132 finished=True
-hash tokens 78087e21 00ac99ac 26723f3f e10a9619 bf987434
+hash tokens 740e6d10 ac0d7b58 9176c42e 13e925a8 bb31ce3a
 hash effects dbdd4b5a 53cba214 f0cf3191 0eb93ad6 605a4b08
-hash captions 4fd0bfc1 4fd0bfc1 bd0cf007 2bfd81e8 4c6b438f
+hash captions 4fd0bfc1 4fd0bfc1 6c0730ff 7f0c2f3d 04302ca8
 hash camera bfefe986 bfefe986 27161f83 bfefe986 aecc4643
-final f81419ff
+final bfd3e0f1
 case kill
 player BattlePhaseBeamPresentationPlayer ContactTime=0.4905 DurationSeconds=1.0955
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 60 PhaseBeamResultpreview_target_3 "−18" Details="力场"
 stage 62 Recovery
 stage 132 None
 end 132 finished=True
-hash tokens 82cee4bb 67fe8a2c e9a49012 b86554b4 46fc563c
+hash tokens 35657a3c fc4e3b9b 885c5524 ff8c756b a20885f5
 hash effects dbdd4b5a 53cba214 f0cf3191 0eb93ad6 605a4b08
-hash captions 4fd0bfc1 4fd0bfc1 6e0fd37a 6333c05d adcb4ed1
+hash captions 4fd0bfc1 4fd0bfc1 3b4f23f3 d2eb98f3 68642980
 hash camera bfefe986 bfefe986 27161f83 bfefe986 aecc4643
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattlePhaseBeamPresentationPlayer ContactTime=0.4905 DurationSeconds=1.0955
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 60 PhaseBeamBarrierpreview_barrier "阻断"
 stage 62 Recovery
 stage 132 None
 end 132 finished=True
-hash tokens 78087e21 00ac99ac d8815139 e10a9619 bf987434
+hash tokens 24e0088c 4b7a2a88 6f4b0478 4a9c9bd5 47dea2ca
 hash effects 59af0c7a 173eb623 24cc7394 077ecac7 70270748
-hash captions 4fd0bfc1 4fd0bfc1 4000ee8e 481e3222 eb873773
+hash captions 4fd0bfc1 4fd0bfc1 d6184d19 30fb522c bf2eab14
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 aecc4643
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattlePhaseBeamPresentationPlayer ContactTime=0.4905 DurationSeconds=0.5900
 stage 0 Anticipation
@@ -111,11 +111,11 @@ stage 59 Impact
 stage 62 Recovery
 stage 71 None
 end 71 finished=True
-hash tokens 78087e21 00ac99ac 27fecce7
+hash tokens 24e0088c 4b7a2a88 675c24f1
 hash effects c1b4a170 6a529c9b 00dadcb7
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 6f6e354e
-final f81419ff
+final 6eb7047a
 case north_height
 player BattlePhaseBeamPresentationPlayer ContactTime=0.4905 DurationSeconds=1.0955
 stage 0 Anticipation
@@ -130,11 +130,11 @@ caption 60 PhaseBeamResultpreview_target_1 "−30" Details="力场 · 标记"
 stage 62 Recovery
 stage 132 None
 end 132 finished=True
-hash tokens d5409cb3 2cef1d3a 5c13e2df df49451f 3e559421
+hash tokens be4ee77b 86d8fa8f b5274616 78888a83 39d00127
 hash effects d5abf6bb 183e79ce b6036840 d8d86b49 75165e9f
-hash captions 4fd0bfc1 4fd0bfc1 d88d230b 06fbd069 262cca73
+hash captions 4fd0bfc1 4fd0bfc1 19a39269 bb86ddd8 19f6a6f6
 hash camera bfefe986 bfefe986 27161f83 bfefe986 aecc4643
-final b0ee9a7e
+final 9de68695
 case artless_caster
 player BattlePhaseBeamPresentationPlayer ContactTime=0.4905 DurationSeconds=1.0955
 stage 0 Anticipation
@@ -151,8 +151,8 @@ caption 60 PhaseBeamResultpreview_target_3 "−30" Details="力场 · 标记"
 stage 62 Recovery
 stage 132 None
 end 132 finished=True
-hash tokens 34cd0c02 47f36b0f 60fdfca5 64623c0f 002c0cd7
+hash tokens 9c4df2ec a60708df 2a5abfb5 e023973a 47795bcc
 hash effects e2447b37 d24a76b6 9e7ac940 138dc22e 1ccc8c68
-hash captions 4fd0bfc1 4fd0bfc1 5d786de9 573c32b6 42edeb7e
+hash captions 4fd0bfc1 4fd0bfc1 e0d1ea21 a08462b4 5a151651
 hash camera bfefe986 bfefe986 27161f83 bfefe986 aecc4643
-final 83755539
+final a922ed3f

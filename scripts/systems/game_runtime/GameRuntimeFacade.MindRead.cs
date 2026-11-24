@@ -37,7 +37,7 @@ public sealed partial class GameRuntimeFacade
                 foreach (var bindingId in sourceState.AbilityIds)
                 {
                     if (!bindings.TryGetValue(bindingId, out var binding)) continue;
-                    foreach (var profile in binding.MindReadProfiles)
+                    foreach (var profile in binding.GetProfiles<EquipmentMindReadProfileDefinition>())
                     {
                         var grant = binding.GrantedActions.FirstOrDefault(value => value.SkillId == profile.ActivationSkillId);
                         if (grant == null || !EquipmentAbilityUsageRuntime.IsAvailableForGrant(reader, source, binding,

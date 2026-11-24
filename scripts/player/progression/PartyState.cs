@@ -160,6 +160,9 @@ public partial class PartyState
 
     public List<QuestState> GetActiveQuestsTyped() => quest_journal.GetActiveQuests();
 
+    internal IEnumerable<QuestState> EnumerateActiveQuestsReadOnly() =>
+        quest_journal.EnumerateActiveQuestsReadOnly();
+
     public List<QuestState> GetClaimableQuestsTyped() => quest_journal.GetClaimableQuests();
 
     public List<QuestState> GetFailedQuestsTyped() => quest_journal.GetFailedQuests();
@@ -421,6 +424,11 @@ public partial class PartyState
     public bool MarkQuestRewardClaimed(StringName qid, int ws = -1)
     {
         return quest_journal.TryMarkRewarded(qid, ws);
+    }
+
+    public bool AbandonQuest(StringName questId)
+    {
+        return quest_journal.AbandonQuest(questId);
     }
 
     internal bool MarkQuestFailed(

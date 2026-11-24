@@ -173,7 +173,7 @@ public partial class run_eternal_apprentice_actions_regression : LifecycleTestSc
             ReplacementGroupId = "global_temporary_hit_points", Priority = 100,
         };
         _test.False(profile.SourceBound, "Equipment profile source binding defaults to false.");
-        f.Runtime._equipmentAbilityBindingIndex[original.BindingId] = original with { TemporaryHitPoints = new[] { profile } };
+        f.Runtime._equipmentAbilityBindingIndex[original.BindingId] = original with { Profiles = original.Profiles.With(profile) };
         var ally = BattleTestFixture.BuildUnit("unbound_equipment_survivor", "player", new(1, 2), currentHp: 100);
         f.State.SetUnit(ally); f.State.ally_unit_ids.Add(ally.unit_id);
         Cast(f, "shared_reading");

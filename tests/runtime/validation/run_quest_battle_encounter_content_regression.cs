@@ -54,9 +54,10 @@ public partial class run_quest_battle_encounter_content_regression : LifecycleTe
         QuestDefinition alpha = snapshot.Quests["tutorial_wolf_alpha"];
         _test.Eq(alpha.ProviderInteractionId.ToString(), "npc_old_hunter", "技能奖励仍由老猎人任务提供。");
         _test.True(System.Linq.Enumerable.Any(alpha.Rewards,
-            reward => System.Linq.Enumerable.Any(reward.PendingRewardEntries,
-                entry => entry.EntryKind == PendingCharacterRewardEntryKind.SkillUnlock && entry.TargetId == "warrior_guard")),
-            "狼群首领奖励必须保留格挡技能。");
+            reward => reward.RewardKind == QuestRewardKind.Item
+                && reward.ItemId == new StringName("skill_book_warrior_guard")
+                && reward.ItemQuantity == 1),
+            "狼群首领奖励必须保留格挡技能书。");
     }
 
     private void AssertRescueEncounter(

@@ -27,8 +27,6 @@
           "required_piece_count": 2,
           "display_name": "不灭之焰",
           "description": "免疫新施加的恐惧，光耀伤害减半，正常主动法术法力费用减少15%。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.lightbringer.2.heart_light"
           ]
@@ -38,8 +36,6 @@
           "required_piece_count": 5,
           "display_name": "持灯救护",
           "description": "对亡灵或邪魔攻击+2，正常主动法术直接治疗+25%，持灯救护每战两次。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.lightbringer.5.rescue_hand"
           ]
@@ -52,7 +48,6 @@
           "mandatory_member_item_ids": [
             "acc_lightbringer_trinket"
           ],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.lightbringer.8.light_burst"
           ]
@@ -65,7 +60,6 @@
           "mandatory_member_item_ids": [
             "acc_lightbringer_trinket"
           ],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.lightbringer.10.eternal_lantern"
           ]

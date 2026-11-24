@@ -53,7 +53,9 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
         };
         string serviceType = npc?.ServiceType ?? "";
         if (!string.IsNullOrEmpty(serviceType))
-            entries.Add(GameRuntimeCharacterInfoEntry.Pair("服务", serviceType));
+            entries.Add(
+                GameRuntimeCharacterInfoEntry.Pair("服务", FormatServiceTypeLabel(serviceType))
+            );
         string facilityName = npc?.FacilityName ?? "";
         if (!string.IsNullOrEmpty(facilityName))
             entries.Add(GameRuntimeCharacterInfoEntry.Pair("所属设施", facilityName));
@@ -81,10 +83,20 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
             "基础属性", BuildBaseAttributeEntries(unit.attribute_snapshot),
             GameRuntimeCharacterInfoSectionLayout.AttributeGrid));
         sections.Add(new GameRuntimeCharacterInfoSection(
-            "战斗属性", BuildCombatAttributeEntries(unit.attribute_snapshot),
+            "战斗属性", BuildCombatAttributeEntries(unit),
             GameRuntimeCharacterInfoSectionLayout.AttributeGrid));
+        IReadOnlyList<GameRuntimeCharacterInfoEntry> saveEntries =
+            BuildBattleSaveEntries(unit);
+        if (saveEntries.Count > 0)
+            sections.Add(new GameRuntimeCharacterInfoSection(
+                "豁免加值", saveEntries,
+                GameRuntimeCharacterInfoSectionLayout.AttributeGrid));
         sections.Add(new GameRuntimeCharacterInfoSection(
             "生效特性", BuildBattleCharacterTraitEntries(unit)));
+        IReadOnlyList<GameRuntimeCharacterInfoEntry> resistanceEntries =
+            BuildBattleCharacterResistanceEntries(unit);
+        if (resistanceEntries.Count > 0)
+            sections.Add(new GameRuntimeCharacterInfoSection("抗性与免疫", resistanceEntries));
         IReadOnlyList<GameRuntimeCharacterInfoEntry> identityEntries =
             BuildBattleCharacterIdentityEntries(unit);
         if (identityEntries.Count > 0)
@@ -144,7 +156,7 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
                 "体型",
                 string.Format(
                     "{0}（{1}）",
-                    DictionaryString(summary, "body_size_category"),
+                    FormatBodySizeCategoryLabel(DictionaryString(summary, "body_size_category")),
                     DictionaryInt(summary, "body_size")
                 )
             ),
@@ -272,18 +284,42 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
             ),
             GameRuntimeCharacterInfoEntry.Pair(
                 "AP",
-                string.Format("{0}", combatResources.Ap)
+                string.Format(
+                    "{0} / {1}",
+                    combatResources.Ap,
+                    Mathf.Max(GetBattleUnitAttributeValue(unit, "action_points"), Mathf.Max(combatResources.Ap, 1))
+                )
             ),
             GameRuntimeCharacterInfoEntry.Pair(
-                "行动",
-                string.Format("{0}", combatResources.MovePoints)
+                "移动",
+                string.Format(
+                    "{0} / {1}",
+                    combatResources.MovePoints,
+                    Mathf.Max(unit.GetMovePointCapacity(), 0)
+                )
             ),
         };
+        (int shieldCurrent, int shieldMax, int shieldRemainingTu) =
+            ReadBattleUnitActiveShield(unit);
+        if (shieldCurrent > 0)
+        {
+            entries.Add(
+                GameRuntimeCharacterInfoEntry.Pair(
+                    "护盾",
+                    string.Format(
+                        "{0} / {1}（剩 {2} TU）",
+                        shieldCurrent,
+                        Mathf.Max(shieldMax, shieldCurrent),
+                        shieldRemainingTu
+                    )
+                )
+            );
+        }
         var staminaMax = GetBattleUnitAttributeValue(unit, "stamina_max");
         if (staminaMax > 0 || combatResources.Stamina > 0)
             entries.Add(
                 GameRuntimeCharacterInfoEntry.Pair(
-                    "ST",
+                    "体力",
                     string.Format(
                         "{0} / {1}",
                         combatResources.Stamina,
@@ -295,7 +331,7 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
         if (auraMax > 0 || combatResources.Aura > 0)
             entries.Add(
                 GameRuntimeCharacterInfoEntry.Pair(
-                    "Aura",
+                    "斗气",
                     string.Format(
                         "{0} / {1}",
                         combatResources.Aura,
@@ -352,6 +388,24 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
                     : threshold.DisplayName;
                 string stateLabel = threshold.IsActive ? "已激活" : "未激活";
                 string line = $"[{stateLabel}] {threshold.RequiredPieceCount}件 · {thresholdName}";
+                if (threshold.IsActive)
+                {
+                    if (threshold.MandatoryMemberDisplayNames.Count > 0)
+                    {
+                        line +=
+                            $"（必需：{string.Join("、", threshold.MandatoryMemberDisplayNames)}）";
+                    }
+                }
+                else if (threshold.MissingMandatoryMemberDisplayNames.Count > 0)
+                {
+                    line +=
+                        $"（缺少必需件：{string.Join("、", threshold.MissingMandatoryMemberDisplayNames)}）";
+                }
+                else if (threshold.MandatoryMemberDisplayNames.Count > 0)
+                {
+                    line +=
+                        $"（必需：{string.Join("、", threshold.MandatoryMemberDisplayNames)}）";
+                }
                 if (!string.IsNullOrEmpty(threshold.Description))
                     line += $"\n{threshold.Description}";
                 thresholdLines.Add(line);
@@ -414,12 +468,35 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
 
     private static string FormatDisabledReasonText(StringName disabledReason)
     {
-        if (disabledReason == GearSetGrantedActionProjection.UsageExhaustedReason)
-            return "次数已用完";
-        if (disabledReason == GearSetGrantedActionProjection.UsageUnavailableReason)
-            return "当前不可用";
-        string raw = disabledReason?.ToString() ?? "";
-        return string.IsNullOrEmpty(raw) ? "当前不可用" : raw;
+        return GearSetGrantedActionProjection.FormatDisabledReasonLabel(disabledReason);
+    }
+
+    private static string FormatBodySizeCategoryLabel(string value)
+    {
+        return (value ?? "").StripEdges().ToLowerInvariant() switch
+        {
+            "tiny" => "微型",
+            "small" => "小型",
+            "medium" => "中型",
+            "large" => "大型",
+            "huge" => "巨型",
+            "gargantuan" => "超巨型",
+            _ => value ?? "",
+        };
+    }
+
+    private static string FormatServiceTypeLabel(string value)
+    {
+        return (value ?? "").StripEdges() switch
+        {
+            "rest" => "休息恢复",
+            "shop" => "物品交易",
+            "forge" or "blacksmith" => "装备锻造",
+            "contract_board" => "任务委托",
+            "bounty_board" => "悬赏任务",
+            "npc_quest_offer" => "领取任务",
+            _ => value ?? "",
+        };
     }
 
     internal IReadOnlyList<GameRuntimeCharacterInfoEntry> BuildBattleCharacterEquipmentEntries(
@@ -523,9 +600,9 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
             var effectState = unit.GetStatusEffect(statusId);
             if (effectState == null)
                 continue;
-            var line = statusId.ToString();
+            var line = BattleStatusSemanticTable.GetDisplayLabel(effectState);
             if ((int)(effectState.stacks) > 1)
-                line += string.Format(" x{0}", (int)(effectState.stacks));
+                line += string.Format(" ×{0}", (int)(effectState.stacks));
             if (effectState.HasDuration())
                 line += string.Format(" · {0} TU", (int)(effectState.duration));
             entries.Add(GameRuntimeCharacterInfoEntry.TextEntry(line));
@@ -538,6 +615,8 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
     )
     {
         var entries = new List<GameRuntimeCharacterInfoEntry>();
+        if (unit == null)
+            return entries.AsReadOnly();
         foreach (var skillId in unit.GetKnownActiveSkillsViewTyped())
         {
             var resolvedSkillId = ProgressionDataUtils.to_string_name(skillId);
@@ -546,8 +625,6 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
             entries.Add(
                 GameRuntimeCharacterInfoEntry.TextEntry(GetSkillDisplayName(resolvedSkillId))
             );
-            if (entries.Count >= 6)
-                break;
         }
         return entries.AsReadOnly();
     }
@@ -600,7 +677,11 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
                 continue;
             if (string.IsNullOrEmpty(keyText) || string.IsNullOrEmpty(valueText))
                 continue;
-            parts.Add(string.Format("{0}={1}", keyText, valueText));
+            string localizedKey = FormatBattleDamageTagLabel(new StringName(keyText));
+            string localizedValue = FormatBattleDamageMitigationTierLabel(
+                new StringName(valueText)
+            );
+            parts.Add(string.Format("{0}：{1}", localizedKey, localizedValue));
         }
         parts.Sort();
         return string.Join("，", parts);
@@ -608,7 +689,10 @@ internal sealed partial class GameRuntimeCharacterInfoBuilder
 
     private string FormatIdentityArray(Godot.Collections.Array value)
     {
-        return string.Join("，", IdentityTextArray(value));
+        var localized = new Godot.Collections.Array<string>();
+        foreach (string entry in IdentityTextArray(value))
+            localized.Add(FormatBattleSaveTagLabel(new StringName(entry)));
+        return string.Join("，", localized);
     }
 
     private Godot.Collections.Array<string> IdentityTextArray(Godot.Collections.Array value)

@@ -9,8 +9,29 @@ using GStringArray = Godot.Collections.Array<string>;
 using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
 using GVector2IArray = Godot.Collections.Array<Godot.Vector2I>;
 
-internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
+internal sealed class BattleSpawnPlacementService
 {
+    private WeakReference<IBattleSpawnPlacementRuntimePort> _runtimeRef;
+
+    private IBattleSpawnPlacementRuntimePort _runtime =>
+        _runtimeRef != null
+        && _runtimeRef.TryGetTarget(out IBattleSpawnPlacementRuntimePort runtime)
+            ? runtime
+            : null;
+
+    internal void Setup(IBattleSpawnPlacementRuntimePort runtime)
+    {
+        _runtimeRef =
+            runtime != null ? new WeakReference<IBattleSpawnPlacementRuntimePort>(runtime) : null;
+    }
+
+    internal void DisposeRuntime()
+    {
+        _runtimeRef = null;
+    }
+
+    private BattleState State => _runtime?.GetState();
+    private BattleGridService GridService => _runtime?.GetGridService();
 
     internal bool _place_units(
         GArray units,
@@ -18,11 +39,38 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
         bool is_ally,
         StringName spawn_side = default
     ) => PlaceUnitsTyped(
-        BattleRuntimeModule.ToBattleUnitArray(units),
-        BattleRuntimeModule.ToVector2IList(spawn_coords),
+        ToBattleUnitArray(units),
+        ToVector2IList(spawn_coords),
         is_ally,
         spawn_side
     );
+
+    private static GBattleUnitArray ToBattleUnitArray(GArray values)
+    {
+        var result = new GBattleUnitArray();
+        if (values == null)
+            return result;
+        foreach (Variant value in values)
+        {
+            if (BattleUnitState.TryReadUnitPayload(value, out BattleUnitState unitState)
+                && unitState != null)
+                result.Add(unitState);
+        }
+        return result;
+    }
+
+    private static List<Vector2I> ToVector2IList(GArray values)
+    {
+        var result = new List<Vector2I>();
+        if (values == null)
+            return result;
+        foreach (Variant value in values)
+            result.Add(value.AsVector2I());
+        return result;
+    }
+
+    private static bool IsEmpty(StringName value) =>
+        value == null || string.IsNullOrEmpty(value.ToString());
 
     internal bool PlaceUnitsForTestsTyped(
         IReadOnlyList<BattleUnitState> units,
@@ -65,10 +113,11 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
                 _clear_spawn_placed_units(placedUnits, is_ally);
                 return false;
             }
+            BattleState state = State;
             if (is_ally)
-                _runtime._state.ally_unit_ids.Add(unitState.unit_id);
+                state.ally_unit_ids.Add(unitState.unit_id);
             else
-                _runtime._state.enemy_unit_ids.Add(unitState.unit_id);
+                state.enemy_unit_ids.Add(unitState.unit_id);
             placedUnits.Add(unitState);
         }
         return true;
@@ -79,35 +128,39 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
 
     internal void _clear_spawn_placed_units(GBattleUnitArray placed_units, bool is_ally)
     {
-        if (_runtime._state == null)
+        BattleState state = State;
+        BattleGridService gridService = GridService;
+        if (state == null)
             return;
         foreach (BattleUnitState unitState in placed_units)
         {
             if (unitState == null)
                 continue;
-            _runtime._grid_service.ClearUnitOccupancy(_runtime._state, unitState);
-            _runtime._state.RemoveUnit(unitState.unit_id);
+            gridService.ClearUnitOccupancy(state, unitState);
+            state.RemoveUnit(unitState.unit_id);
             if (is_ally)
-                _runtime._state.ally_unit_ids.Remove(unitState.unit_id);
+                state.ally_unit_ids.Remove(unitState.unit_id);
             else
-                _runtime._state.enemy_unit_ids.Remove(unitState.unit_id);
+                state.enemy_unit_ids.Remove(unitState.unit_id);
         }
     }
 
     internal bool _place_spawn_unit_at_anchor(BattleUnitState unit_state, Vector2I coord)
     {
-        if (_runtime._state == null || unit_state == null)
+        BattleState state = State;
+        BattleGridService gridService = GridService;
+        if (state == null || unit_state == null)
             return false;
         if (!_can_place_spawn_anchor(unit_state, coord))
             return false;
         unit_state.SetAnchorCoord(coord);
         BattleReactionBudgetRules.InitializeUnitForAdmission(
-            _runtime.GetState(),
+            state,
             unit_state
         );
-        _runtime._state.SetUnit(unit_state);
-        _runtime._grid_service.SetOccupantsTyped(
-            _runtime._state,
+        state.SetUnit(unit_state);
+        gridService.SetOccupantsTyped(
+            state,
             unit_state.GetOccupiedCoordsReadViewTyped(),
             unit_state.unit_id
         );
@@ -120,7 +173,8 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
         StringName spawn_side = default
     )
     {
-        if (_runtime._state == null || unit_state == null)
+        BattleState state = State;
+        if (state == null || unit_state == null)
             return new Vector2I(-1, -1);
         preferred_coords ??= Array.Empty<Vector2I>();
         Vector2I bestCoord = new(-1, -1);
@@ -144,9 +198,9 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
             if (_can_place_spawn_anchor(unit_state, coord, spawn_side))
                 return coord;
         }
-        for (int y = 0; y < _runtime._state.map_size.Y; y++)
+        for (int y = 0; y < state.map_size.Y; y++)
         {
-            for (int x = 0; x < _runtime._state.map_size.X; x++)
+            for (int x = 0; x < state.map_size.X; x++)
             {
                 var coord = new Vector2I(x, y);
                 if (_can_place_spawn_anchor(unit_state, coord, spawn_side))
@@ -167,11 +221,13 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
         StringName spawn_side = default
     )
     {
-        if (_runtime._state == null || unit_state == null)
+        BattleState state = State;
+        BattleGridService gridService = GridService;
+        if (state == null || unit_state == null)
             return false;
         if (
-            !_runtime._grid_service.CanPlaceFootprint(
-                _runtime._state,
+            !gridService.CanPlaceFootprint(
+                state,
                 coord,
                 unit_state.GetFootprintSize(),
                 unit_state.unit_id,
@@ -179,11 +235,11 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
             )
         )
             return false;
-        if (!BattleRuntimeModule.IsEmpty(spawn_side) && !_footprint_matches_spawn_side(unit_state, coord, spawn_side))
+        if (!IsEmpty(spawn_side) && !_footprint_matches_spawn_side(unit_state, coord, spawn_side))
             return false;
-        foreach (Vector2I footprintCoord in _runtime._grid_service.GetUnitTargetCoords(unit_state, coord))
+        foreach (Vector2I footprintCoord in gridService.GetUnitTargetCoords(unit_state, coord))
         {
-            BattleCellState cell = _runtime._grid_service.GetCellState(_runtime._state, footprintCoord);
+            BattleCellState cell = gridService.GetCellState(state, footprintCoord);
             if (cell == null || BattleTerrainRules.IsWaterTerrain(cell.base_terrain))
                 return false;
         }
@@ -194,30 +250,30 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
         IReadOnlyList<Vector2I> spawn_coords
     )
     {
-        if (_runtime._state == null || _get_long_edge_side_extent() <= 1)
+        if (State == null || _get_long_edge_side_extent() <= 1)
             return "";
         int nearCount = 0;
         int farCount = 0;
         foreach (Vector2I coord in spawn_coords ?? Array.Empty<Vector2I>())
         {
-            if (_coord_matches_spawn_side(coord, BattleRuntimeModule.SPAWN_SIDE_NEAR_LONG_EDGE_VALUE))
+            if (_coord_matches_spawn_side(coord, BattleSpawnSides.NearLongEdge))
                 nearCount++;
-            else if (_coord_matches_spawn_side(coord, BattleRuntimeModule.SPAWN_SIDE_FAR_LONG_EDGE_VALUE))
+            else if (_coord_matches_spawn_side(coord, BattleSpawnSides.FarLongEdge))
                 farCount++;
         }
         if (nearCount == 0 && farCount == 0)
             return "";
         return nearCount >= farCount
-            ? BattleRuntimeModule.SPAWN_SIDE_NEAR_LONG_EDGE_VALUE
-            : BattleRuntimeModule.SPAWN_SIDE_FAR_LONG_EDGE_VALUE;
+            ? BattleSpawnSides.NearLongEdge
+            : BattleSpawnSides.FarLongEdge;
     }
 
     internal StringName _get_opposite_spawn_side(StringName spawn_side)
     {
-        if (spawn_side == BattleRuntimeModule.SPAWN_SIDE_NEAR_LONG_EDGE_VALUE)
-            return BattleRuntimeModule.SPAWN_SIDE_FAR_LONG_EDGE_VALUE;
-        if (spawn_side == BattleRuntimeModule.SPAWN_SIDE_FAR_LONG_EDGE_VALUE)
-            return BattleRuntimeModule.SPAWN_SIDE_NEAR_LONG_EDGE_VALUE;
+        if (spawn_side == BattleSpawnSides.NearLongEdge)
+            return BattleSpawnSides.FarLongEdge;
+        if (spawn_side == BattleSpawnSides.FarLongEdge)
+            return BattleSpawnSides.NearLongEdge;
         return "";
     }
 
@@ -227,9 +283,9 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
         StringName spawn_side
     )
     {
-        if (_runtime._state == null || unit_state == null)
+        if (State == null || unit_state == null)
             return false;
-        foreach (Vector2I footprintCoord in _runtime._grid_service.GetUnitTargetCoords(unit_state, coord))
+        foreach (Vector2I footprintCoord in GridService.GetUnitTargetCoords(unit_state, coord))
         {
             if (!_coord_matches_spawn_side(footprintCoord, spawn_side))
                 return false;
@@ -239,24 +295,30 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
 
     internal bool _coord_matches_spawn_side(Vector2I coord, StringName spawn_side)
     {
-        if (_runtime._state == null || _get_long_edge_side_extent() <= 1)
+        if (State == null || _get_long_edge_side_extent() <= 1)
             return true;
         int sideValue = _get_long_edge_side_axis_value(coord);
         int splitValue = Mathf.FloorToInt(_get_long_edge_side_extent() * 0.5f);
-        if (spawn_side == BattleRuntimeModule.SPAWN_SIDE_NEAR_LONG_EDGE_VALUE)
+        if (spawn_side == BattleSpawnSides.NearLongEdge)
             return sideValue < splitValue;
-        if (spawn_side == BattleRuntimeModule.SPAWN_SIDE_FAR_LONG_EDGE_VALUE)
+        if (spawn_side == BattleSpawnSides.FarLongEdge)
             return sideValue >= splitValue;
         return true;
     }
 
-    internal int _get_long_edge_side_axis_value(Vector2I coord) =>
-        _runtime._state == null ? 0 : (_runtime._state.map_size.X >= _runtime._state.map_size.Y ? coord.Y : coord.X);
+    internal int _get_long_edge_side_axis_value(Vector2I coord)
+    {
+        BattleState state = State;
+        return state == null ? 0 : (state.map_size.X >= state.map_size.Y ? coord.Y : coord.X);
+    }
 
-    internal int _get_long_edge_side_extent() =>
-        _runtime._state == null
+    internal int _get_long_edge_side_extent()
+    {
+        BattleState state = State;
+        return state == null
             ? 0
-            : (_runtime._state.map_size.X >= _runtime._state.map_size.Y ? _runtime._state.map_size.Y : _runtime._state.map_size.X);
+            : (state.map_size.X >= state.map_size.Y ? state.map_size.Y : state.map_size.X);
+    }
 
     internal int _score_spawn_anchor(BattleUnitState unit_state, Vector2I coord, int preferred_index)
     {
@@ -271,7 +333,9 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
         Vector2I start_coord
     )
     {
-        if (_runtime._state == null || unit_state == null)
+        BattleState state = State;
+        BattleGridService gridService = GridService;
+        if (state == null || unit_state == null)
             return 0;
         int moveBudget = Math.Min(Math.Max(unit_state.GetCurrentMovePoints(), 0), 4);
         if (moveBudget <= 0)
@@ -283,11 +347,11 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
         {
             Vector2I currentCoord = frontier[frontierIndex++];
             int spentCost = bestCosts[currentCoord];
-            foreach (Vector2I neighborCoord in _runtime._grid_service.GetNeighbors4(_runtime._state, currentCoord))
+            foreach (Vector2I neighborCoord in gridService.GetNeighbors4(state, currentCoord))
             {
                 if (
-                    !_runtime._grid_service.CanUnitStepBetweenAnchors(
-                        _runtime._state,
+                    !gridService.CanUnitStepBetweenAnchors(
+                        state,
                         unit_state,
                         currentCoord,
                         neighborCoord
@@ -295,7 +359,7 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
                 )
                     continue;
                 int nextCost =
-                    spentCost + _runtime._grid_service.GetUnitMoveCost(_runtime._state, unit_state, neighborCoord);
+                    spentCost + gridService.GetUnitMoveCost(state, unit_state, neighborCoord);
                 if (nextCost > moveBudget)
                     continue;
                 if (
@@ -312,23 +376,25 @@ internal sealed class BattleSpawnPlacementService : BattleRuntimeModuleBorrower
 
     internal int _get_spawn_anchor_edge_clearance(BattleUnitState unit_state, Vector2I coord)
     {
-        if (_runtime._state == null || unit_state == null)
+        BattleState state = State;
+        if (state == null || unit_state == null)
             return 0;
         Vector2I footprint = unit_state.GetFootprintSize();
         int left = coord.X;
         int top = coord.Y;
-        int right = _runtime._state.map_size.X - (coord.X + footprint.X);
-        int bottom = _runtime._state.map_size.Y - (coord.Y + footprint.Y);
+        int right = state.map_size.X - (coord.X + footprint.X);
+        int bottom = state.map_size.Y - (coord.Y + footprint.Y);
         return Math.Min(Math.Min(left, right), Math.Min(top, bottom));
     }
 
     internal int _get_spawn_anchor_center_bias(BattleUnitState unit_state, Vector2I coord)
     {
-        if (_runtime._state == null || unit_state == null)
+        BattleState state = State;
+        if (state == null || unit_state == null)
             return 0;
         Vector2I footprint = unit_state.GetFootprintSize();
-        float centerX = (_runtime._state.map_size.X - footprint.X) * 0.5f;
-        float centerY = (_runtime._state.map_size.Y - footprint.Y) * 0.5f;
+        float centerX = (state.map_size.X - footprint.X) * 0.5f;
+        float centerY = (state.map_size.Y - footprint.Y) * 0.5f;
         float distance = Mathf.Abs(coord.X - centerX) + Mathf.Abs(coord.Y - centerY);
         return -Mathf.RoundToInt(distance * 10.0f);
     }

@@ -49,6 +49,23 @@ internal sealed record SettlementContractEntryFactsData(
     bool IsRepeatable
 );
 
+// Shop-only presentation metadata for BG3 item grid tiles and hover tooltips. It is never
+// projected into BuildSnapshotPlain() so headless text snapshots stay stable.
+internal sealed record SettlementShopItemPresentationData(
+    StringName ItemCategory,
+    bool IsEquipment,
+    bool IsSkillBook,
+    StringName GrantedSkillId,
+    string GrantedSkillName,
+    bool IsStackable,
+    int StackLimit,
+    int UnitPrice,
+    int Rarity,
+    int CurrentDurability,
+    bool HasEquipmentInstance,
+    bool IsWorldUnique
+);
+
 internal sealed record SettlementServiceWindowEntryData(
     StringName EntryId,
     string DisplayName,
@@ -60,7 +77,8 @@ internal sealed record SettlementServiceWindowEntryData(
     string DisabledReason,
     SettlementServiceSelectionData Selection,
     SettlementContractEntryFactsData ContractFacts = null,
-    string IconAssetId = ""
+    string IconAssetId = "",
+    SettlementShopItemPresentationData ShopItemFacts = null
 )
 {
     internal IReadOnlyDictionary<string, object> BuildSnapshotPlain()

@@ -20,6 +20,9 @@ public enum AbilityCheckKind
     Insight,
     Deception,
     Performance,
+    Acrobatics,
+    AnimalHandling,
+    Investigation,
 }
 
 public interface IAbilityCheckD20Roller
@@ -86,6 +89,9 @@ public static class AbilityCheckService
     private static readonly StringName Insight = "insight";
     private static readonly StringName Deception = "deception";
     private static readonly StringName Performance = "performance";
+    private static readonly StringName Acrobatics = "acrobatics";
+    private static readonly StringName AnimalHandling = "animal_handling";
+    private static readonly StringName Investigation = "investigation";
 
     public static AbilityCheckResult Resolve(
         AbilityCheckKind kind,
@@ -241,6 +247,12 @@ public static class AbilityCheckService
             return AbilityCheckKind.Deception;
         if (normalized == Performance)
             return AbilityCheckKind.Performance;
+        if (normalized == Acrobatics)
+            return AbilityCheckKind.Acrobatics;
+        if (normalized == AnimalHandling)
+            return AbilityCheckKind.AnimalHandling;
+        if (normalized == Investigation)
+            return AbilityCheckKind.Investigation;
         return AbilityCheckKind.Unknown;
     }
 
@@ -262,6 +274,9 @@ public static class AbilityCheckService
             AbilityCheckKind.Insight => Insight,
             AbilityCheckKind.Deception => Deception,
             AbilityCheckKind.Performance => Performance,
+            AbilityCheckKind.Acrobatics => Acrobatics,
+            AbilityCheckKind.AnimalHandling => AnimalHandling,
+            AbilityCheckKind.Investigation => Investigation,
             _ => "",
         };
 
@@ -283,6 +298,9 @@ public static class AbilityCheckService
             AbilityCheckKind.Insight => "洞悉检定",
             AbilityCheckKind.Deception => "欺瞒检定",
             AbilityCheckKind.Performance => "\u8868\u6f14\u68c0\u5b9a",
+            AbilityCheckKind.Acrobatics => "杂技检定",
+            AbilityCheckKind.AnimalHandling => "驯兽检定",
+            AbilityCheckKind.Investigation => "调查检定",
             _ => "未知检定",
         };
 
@@ -304,6 +322,9 @@ public static class AbilityCheckService
             AbilityCheckKind.Insight => AttributeService.PERCEPTION_MODIFIER,
             AbilityCheckKind.Deception => AttributeService.WILLPOWER_MODIFIER,
             AbilityCheckKind.Performance => AttributeService.WILLPOWER_MODIFIER,
+            AbilityCheckKind.Acrobatics => AttributeService.AGILITY_MODIFIER,
+            AbilityCheckKind.AnimalHandling => AttributeService.WILLPOWER_MODIFIER,
+            AbilityCheckKind.Investigation => AttributeService.INTELLIGENCE_MODIFIER,
             _ => "",
         };
 

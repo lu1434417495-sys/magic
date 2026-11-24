@@ -538,6 +538,19 @@ class NonMutatingFailureTests(unittest.TestCase):
             self.assertNotIn("Traceback", err)
             self.assertEqual(tree(self.repo.parent), snapshot, f"{mode} leaves the whole tree unchanged")
 
+    def test_godot_uid_sidecar_only_allowed_for_expected_generated_cs(self):
+        owned = self.repo.path(f"{CONTENT_DIR}/EquipmentAbilityNullabilityPaths.Generated.cs.uid")
+        owned.write_text("uid://owned\n", encoding="utf-8")
+        snapshot = tree(self.repo.parent)
+        for mode in ("--check", "--write"):
+            code, _, err = run_tool(self.repo.root, mode)
+            self.assertEqual(code, 0, f"{mode}: {err}")
+            self.assertEqual(tree(self.repo.parent), snapshot)
+
+        orphan = self.repo.path(f"{CONTENT_DIR}/Retired.Generated.cs.uid")
+        orphan.write_text("uid://orphan\n", encoding="utf-8")
+        self.assert_both_modes(1, "EACG013")
+
     def test_unmanaged_files_block_check_and_write(self):
         # A pending drift proves write did not fix anything before refusing.
         self.repo.path(f"{CONTENT_DIR}/EquipmentAbilityNullabilityPaths.Generated.cs").unlink()

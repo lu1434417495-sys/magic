@@ -21,13 +21,13 @@ public partial class run_highland_eagle_opening_regression : LifecycleTestSceneT
                 ["six"] = Binding("six", Bonus("six", 2, 4)),
                 ["nine"] = Binding("nine", Bonus("nine", 2, 4, marked: true)),
                 ["ten"] = Binding("ten", Bonus("ten", 3, 6, marked: true)),
-                ["attack_low"] = new EquipmentAbilityBindingDefinition { BindingId = "attack_low", RangedModifiers = new[]
-                { new EquipmentRangedModifierDefinition { ModifierId = "attack_low", AttackRollBonus = 1, MinimumHeightAdvantage = 2 } } },
-                ["attack_high"] = new EquipmentAbilityBindingDefinition { BindingId = "attack_high", RangedModifiers = new[]
-                { new EquipmentRangedModifierDefinition { ModifierId = "attack_high", AttackRollBonus = 3, MinimumHeightAdvantage = 2 } } },
-                ["mark"] = new EquipmentAbilityBindingDefinition { BindingId = "mark", HuntProfiles = new[]
+                ["attack_low"] = new EquipmentAbilityBindingDefinition { BindingId = "attack_low", Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
+                { new EquipmentRangedModifierDefinition { ModifierId = "attack_low", AttackRollBonus = 1, MinimumHeightAdvantage = 2 } })},
+                ["attack_high"] = new EquipmentAbilityBindingDefinition { BindingId = "attack_high", Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
+                { new EquipmentRangedModifierDefinition { ModifierId = "attack_high", AttackRollBonus = 3, MinimumHeightAdvantage = 2 } })},
+                ["mark"] = new EquipmentAbilityBindingDefinition { BindingId = "mark", Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
                 { new EquipmentHuntProfileDefinition { ProfileId = "mark", LogicalGroupId = "opening_mark",
-                    MarkBindingId = "mark", MarkStateKey = "prey" } } },
+                    MarkBindingId = "mark", MarkStateKey = "prey" } })},
             };
             runtime = new BattleRuntimeModule();
             runtime.setup(equipment_ability_bindings: bindings);
@@ -156,7 +156,7 @@ public partial class run_highland_eagle_opening_regression : LifecycleTestSceneT
     }
 
     private static EquipmentAbilityBindingDefinition Binding(string id, EquipmentNormalWeaponHitBonusDefinition bonus) =>
-        new() { BindingId = id, NormalWeaponHitBonuses = new[] { bonus } };
+        new() { BindingId = id, Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { bonus })};
     private static EquipmentNormalWeaponHitBonusDefinition Bonus(string id, int flat, int high, int sides = 8, bool marked = false) =>
         new() { ProfileId = id, DiceCount = flat, HighGroundDiceCount = high, DiceSides = sides, DamageTag = "physical_pierce",
             RangedOnly = true, RequireWeaponDice = false, ReplacementGroupId = "opening_group", MinimumHeightAdvantage = 2,

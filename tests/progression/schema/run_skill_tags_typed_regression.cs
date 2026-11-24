@@ -33,20 +33,11 @@ public partial class run_skill_tags_typed_regression : LifecycleTestSceneTree
             skillDefinitions.TryGetValue("charge", out SkillDefinition charge) && charge != null,
             "ProgressionContentRegistry 应暴露正式冲锋 DTO。"
         );
-        _test.True(
-            skillDefinitions.TryGetValue("warrior_toughness", out SkillDefinition warriorToughness)
-                && warriorToughness != null,
-            "ProgressionContentRegistry 应暴露正式强健 DTO。"
-        );
-        if (basicAttack == null || charge == null || warriorToughness == null)
+        if (basicAttack == null || charge == null)
             return;
 
         _test.True(HasTag(basicAttack, "basic"), "基础攻击应通过 DTO tags 暴露 basic 标签。");
         _test.True(HasTag(charge, "melee"), "冲锋应通过 DTO tags 暴露 melee 标签。");
-        _test.True(
-            HasTag(warriorToughness, "warrior"),
-            "强健应通过 DTO tags 暴露 warrior 标签。"
-        );
     }
 
     private static bool HasTag(SkillDefinition skillDefinition, StringName tag)

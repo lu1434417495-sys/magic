@@ -40,8 +40,10 @@ public partial class run_silvermoon_ranged_preview_fatal_branch_regression
             target
         );
         BattleCommand command = fixture.Command("basic_attack", target);
-        command.equipment_ranged_augment_modifier_id = options[0].ModifierId;
-        command.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+        command.SetEquipmentRangedAugment(
+            options[0].ModifierId,
+            BattleEquipmentRangedAugmentMode.Focus
+        );
 
         BattlePreview preview = fixture.Runtime.PreviewCommand(command);
         BattleEquipmentRangedTargetDamagePreview damage =

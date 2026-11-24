@@ -15,7 +15,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         if (unit.GetAnchorCoord() != origin) return false;
         foreach (var active in CollectActiveBindings(unit))
         {
-            foreach (var relocation in active.Binding.RescueRelocations)
+            foreach (var relocation in active.Binding.GetProfiles<EquipmentRescueRelocationDefinition>())
             {
                 if (relocation.DamageTag != "" && relocation.DamageTag != context.DamageTag) continue;
                 if (!EquipmentAbilityUsageRuntime.IsPeriodUseAvailable(unit, active.Source.SourceEquipmentInstanceId,
@@ -64,7 +64,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         var skill = _runtime?.GetSkillDefinitionTyped(candidate.Intercept.OriginBurstSkillId);
         if (skill?.CombatProfile == null || context.BattleState == null || _damageResolver == null) return null;
         var grid = _runtime.GetGridService();
-        var collection = _runtime._target_collection_service.CollectCombatProfileTargetCoords(
+        var collection = _runtime.GetTargetCollectionService().CollectCombatProfileTargetCoords(
             context.BattleState, grid, origin, skill.CombatProfile, new[] { origin }, context.TargetUnit,
             targetUnits: null, skillLevel: 1);
         if (collection?.Handled != true) return null;

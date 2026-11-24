@@ -15,11 +15,11 @@ caption 105 EmberWispResultpreview_target_3 "−30" Details="火焰 · 灼烧"
 stage 110 Recovery
 stage 200 None
 end 200 finished=True
-hash tokens 1a1a1467 838e7cc1 56ff1fb3 c7590dda 5017273a cc0bbbef 207979af
+hash tokens 8e5edf57 309e31bb 1c10051c 1ccc7ee1 96fdca13 1e1c3959 7d0aaad2
 hash effects b10182bb 2a5d5ee6 6aa92147 c365f1e4 6731a315 a79440d8 2d08e4bf
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a9ea67b2 118e7881 f64a9fad 2da56394
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 d329da79 836d8c2c 64b0b03d fcd13672
 hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
-final 2fba47f4
+final 8a9367f8
 case save
 player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 105 EmberWispResultpreview_target_3 "−15" Details="火焰 · 豁免成
 stage 110 Recovery
 stage 200 None
 end 200 finished=True
-hash tokens 1a1a1467 838e7cc1 56ff1fb3 e84c5da6 a1e83ebf d1ac5c3b 089dd8e4
+hash tokens 8e5edf57 309e31bb 1c10051c 73c87129 542f318d b4f345e9 090aa3b5
 hash effects b10182bb 2a5d5ee6 6aa92147 c365f1e4 6731a315 a79440d8 2d08e4bf
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 78e04c14 88d300b8 2d75b5f1 7b0289d6
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 9de81ced b5c4f164 2fe58c09 419ad6e9
 hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
-final b8c94a61
+final 1f968056
 case shield
 player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 105 EmberWispResultpreview_target_3 "护盾 −30" Details="火焰 · �
 stage 110 Recovery
 stage 200 None
 end 200 finished=True
-hash tokens 1a1a1467 838e7cc1 56ff1fb3 1777dd17 3789a820 74f11a66 4792f3a4
+hash tokens 49912232 f5e5db91 1f58131a abec0531 f3f76106 51dfa9c7 fe267c09
 hash effects b10182bb 2a5d5ee6 6aa92147 c365f1e4 6731a315 a79440d8 2d08e4bf
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 e8267055 63fcf96e b5770c7d 0e0f38dc
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 28168aae 3f43b70d 3a161aa2 bc5290fc
 hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
-final 18645015
+final 636c2af8
 case kill
 player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 105 EmberWispResultpreview_target_3 "−18" Details="火焰"
 stage 110 Recovery
 stage 200 None
 end 200 finished=True
-hash tokens 9e1db7e3 4b8e82e5 3c1d945e 8096eafb 3829d0c6 4a246ca7 3138c752
+hash tokens 77c56683 a14baf06 5ac7aafd 72782c40 241c2739 384bab03 33c50b84
 hash effects b10182bb 2a5d5ee6 6aa92147 c365f1e4 6731a315 a79440d8 2d08e4bf
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ff8e5214 f818823f 981f1e18 0b878c3e
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 656ddb02 20c2d6f6 e6bd0f1a 3dd5f4b0
 hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
-final a96321a0
+final 9a39dcf9
 case blocked
 player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 105 EmberWispBarrierpreview_barrier "阻断"
 stage 110 Recovery
 stage 200 None
 end 200 finished=True
-hash tokens 1a1a1467 838e7cc1 56ff1fb3 30f6d8a2 cce815df 74f11a66 4792f3a4
+hash tokens 8e5edf57 309e31bb 1c10051c 73ee271a 8c6bf80f 60da52f8 a4916767
 hash effects 304accb1 08168065 828d3ff0 b3820447 52680fbc 74e335bd af365106
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 ecf1eb47 c652a936 80c0c821 f0a6f33f
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 60565178 008654b0 79a1b6bb b6e7b015
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 fcc4e920
-final 18645015
+final acab7ff8
 case fizzle
 player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=0.5400
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 39 EmberWisp Fizzle -6.000 1.220
 stage 39 Strike
 stage 65 None
 end 65 finished=True
-hash tokens 1a1a1467 838e7cc1 f74b6c80
+hash tokens 8e5edf57 309e31bb 34f04bb3
 hash effects 1b50f043 43a2294a 2289e760
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 69bf386d
-final 18645015
+final acab7ff8
 case north_height
 player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 105 EmberWispResultpreview_target_1 "−30" Details="火焰 · 灼烧"
 stage 110 Recovery
 stage 200 None
 end 200 finished=True
-hash tokens 396d9063 3025557c e1214452 106b7f6d 3c34730e 59bdd365 264b1805
+hash tokens 1e440d53 0e1a3509 ea1f1696 b9029258 1ad18c16 ceca9537 e7fcb686
 hash effects 352456d2 c1225773 36e0078c 9aaf959b 91bf026d ddff2ebd 2091720d
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 629de369 08c474c0 ec1d2c2e 5a453b23
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a0f93653 913838b5 c839a4be 713d0537
 hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
-final 4ea96e40
+final 95996073
 case artless_caster
 player BattleEmberWispPresentationPlayer ContactTime=0.8600 DurationSeconds=1.6600
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 105 EmberWispResultpreview_target_3 "−30" Details="火焰 · 灼烧"
 stage 110 Recovery
 stage 200 None
 end 200 finished=True
-hash tokens 9280f703 c4410576 dad9dd19 43906488 eb947137 27c71490 905725e3
+hash tokens a416b394 eab3ebc3 3f3d32d1 86d0dca9 08dd81e5 75ce8c01 cecb8942
 hash effects b92e0359 4d280289 9995d082 dd20d2a2 7392b8c6 a567d0c1 75602a0e
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 a9ea67b2 118e7881 f64a9fad 2da56394
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 d329da79 836d8c2c 64b0b03d fcd13672
 hash camera bfefe986 bfefe986 bfefe986 aaa64313 bfefe986 bfefe986 fcc4e920
-final 5a732c05
+final 1525a36f

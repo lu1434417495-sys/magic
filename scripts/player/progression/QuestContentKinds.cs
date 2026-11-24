@@ -10,6 +10,11 @@ internal enum QuestRewardKind
 
 internal static class QuestContentKinds
 {
+    private static readonly StringName EmptyStringName = "";
+    private static readonly StringName RewardGold = "gold";
+    private static readonly StringName RewardItem = "item";
+    private static readonly StringName RewardPendingCharacterReward = "pending_character_reward";
+
     internal static StringName ToStringName(QuestObjectiveKind kind) =>
         QuestObjectiveContentRules.ToToken(kind);
 
@@ -18,17 +23,20 @@ internal static class QuestContentKinds
 
     internal static StringName ToStringName(QuestRewardKind kind) => kind switch
     {
-        QuestRewardKind.Gold => "gold",
-        QuestRewardKind.Item => "item",
-        QuestRewardKind.PendingCharacterReward => "pending_character_reward",
-        _ => "",
+        QuestRewardKind.Gold => RewardGold,
+        QuestRewardKind.Item => RewardItem,
+        QuestRewardKind.PendingCharacterReward => RewardPendingCharacterReward,
+        _ => EmptyStringName,
     };
 
     internal static QuestRewardKind ToRewardKind(StringName value)
     {
-        if (value == new StringName("gold")) return QuestRewardKind.Gold;
-        if (value == new StringName("item")) return QuestRewardKind.Item;
-        if (value == new StringName("pending_character_reward")) return QuestRewardKind.PendingCharacterReward;
+        if (value == RewardGold)
+            return QuestRewardKind.Gold;
+        if (value == RewardItem)
+            return QuestRewardKind.Item;
+        if (value == RewardPendingCharacterReward)
+            return QuestRewardKind.PendingCharacterReward;
         return QuestRewardKind.Unknown;
     }
 }

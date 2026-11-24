@@ -23,7 +23,7 @@ public partial class run_battle_skill_tooltip_regression : LifecycleTestSceneTre
             var displaySettings = new DisplaySettingsService();
             Root.ContentScaleMode = Window.ContentScaleModeEnum.CanvasItems;
             displaySettings.ApplySettings(new(new Vector2I(1280, 720) * captureScale, fullscreen), Root);
-            Vector2 expectedFrameSize = Vector2.Zero;
+            Vector2 shortTooltipSize = Vector2.Zero;
             Root.GuiEmbedSubwindows = true;
             var catalog = Root.GetNode<GameSession>("GameSession").GetContentCatalogTyped();
             SkillDefinition skill = catalog.GetSkillDefinitionsTyped()["mage_frost_bolt"];
@@ -84,12 +84,12 @@ public partial class run_battle_skill_tooltip_regression : LifecycleTestSceneTre
                     "熟练度应同时展示当前值和升级门槛。");
                 ProgressBar bar = tooltip.FindChildren("*", "ProgressBar", true, false).OfType<ProgressBar>().Single();
                 _test.Eq((int)bar.Value, 18, "熟练度进度条应反映真实进度。");
-                expectedFrameSize = tooltip.Size;
-                AssertViewportQuarter(tooltip);
+                shortTooltipSize = tooltip.Size;
+                AssertAdaptiveTooltipFrame(tooltip);
                 var effectLabel = tooltip.FindChildren("LevelEffectText", "Label", true, false).OfType<Label>().Single();
-                _test.Eq(effectLabel.GetThemeFontSize("font_size"), 18, "改变图框尺寸不改变正文字号。");
+                _test.Eq(effectLabel.GetThemeFontSize("font_size"), 18, "自适应图框尺寸不改变正文字号。");
                 _test.True(new Rect2(Vector2.Zero, Root.GetVisibleRect().Size).Encloses(tooltip.GetGlobalRect()),
-                    "放大的悬停框应完整留在视口内。");
+                    "自适应悬停框应完整留在视口内。");
                 await Capture(tooltip, "frost-bolt-level-3.png");
                 await Capture(panel, "battle-hover.png");
             }
@@ -169,7 +169,8 @@ public partial class run_battle_skill_tooltip_regression : LifecycleTestSceneTre
             _test.True(tooltip != null, "长等级说明也应支持悬停。");
             if (tooltip != null)
             {
-                _test.Eq(tooltip.Size, expectedFrameSize, "长说明不能撑大固定图框。");
+                AssertAdaptiveTooltipFrame(tooltip);
+                _test.Eq(tooltip.Size.X, shortTooltipSize.X, "同一视口宽度下自适应悬停框应保持一致宽度。");
                 var scroll = tooltip.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().Single();
                 await Capture(tooltip, "phantasmal-kill.png");
                 await Capture(panel, "long-skill-battle-hover.png");
@@ -187,8 +188,12 @@ public partial class run_battle_skill_tooltip_regression : LifecycleTestSceneTre
                 Button().SetSnapshot(stressSlot);
                 await Hover(Button());
                 tooltip = FindTooltip(Root);
-                _test.True(tooltip != null, "超长说明应继续显示固定详情框。");
+                _test.True(tooltip != null, "超长说明应继续显示自适应详情框。");
                 if (tooltip == null) return;
+                Vector2 stressTooltipSize = tooltip.Size;
+                AssertAdaptiveTooltipFrame(tooltip);
+                _test.True(stressTooltipSize.Y >= shortTooltipSize.Y,
+                    $"超长说明高度不应小于短说明：stress={stressTooltipSize.Y}, short={shortTooltipSize.Y}。");
                 scroll = tooltip.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().Single();
                 _test.True(scroll.GetVScrollBar().MaxValue > scroll.GetVScrollBar().Page,
                     "超长等级说明应在独立区域内滚动。");
@@ -209,7 +214,7 @@ public partial class run_battle_skill_tooltip_regression : LifecycleTestSceneTre
                 await Frames(8);
                 _test.True(scroll.ScrollVertical > 0, "鼠标滚轮应能读取长等级说明。");
                 _test.Eq(masteryBar.GetGlobalRect(), masteryRect, "滚动等级说明时熟练度位置保持固定。");
-                _test.Eq(tooltip.Size, expectedFrameSize, "滚动不能改变图框尺寸。");
+                _test.Eq(tooltip.Size, stressTooltipSize, "滚动不能改变图框尺寸。");
                 _test.True(scroll.ScrollVertical >= scroll.GetVScrollBar().MaxValue - scroll.GetVScrollBar().Page - 1,
                     "滚轮应能读到超长说明末尾。");
                 await Capture(tooltip, "long-text-scroll-proof.png");
@@ -224,7 +229,7 @@ public partial class run_battle_skill_tooltip_regression : LifecycleTestSceneTre
             _test.True(tooltip != null, "调整显示尺寸后可重新悬停。");
             if (tooltip != null)
             {
-                AssertViewportQuarter(tooltip);
+                AssertAdaptiveTooltipFrame(tooltip);
                 var effectLabel = tooltip.FindChildren("LevelEffectText", "Label", true, false).OfType<Label>().Single();
                 _test.Eq(effectLabel.GetThemeFontSize("font_size"), 18, "全屏或大窗口使用相同正文字号。");
             }
@@ -244,11 +249,24 @@ public partial class run_battle_skill_tooltip_regression : LifecycleTestSceneTre
         }
     }
 
-    private void AssertViewportQuarter(Control tooltip)
+    private void AssertAdaptiveTooltipFrame(Control tooltip)
     {
         Vector2 viewportSize = Root.GetVisibleRect().Size;
-        float ratio = tooltip.Size.X * tooltip.Size.Y / (viewportSize.X * viewportSize.Y);
-        _test.True(Mathf.Abs(ratio - 0.25f) < 0.005f, "图框应占当前视口约四分之一面积。");
+        float maxHeight = Mathf.Min(viewportSize.Y - 40.0f, 520.0f);
+        float expectedWidth = Mathf.Min(
+            Mathf.Clamp(Mathf.Round(viewportSize.X * 0.28f), 340.0f, 440.0f),
+            Mathf.Max(viewportSize.X - 32.0f, 240.0f)
+        );
+        _test.True(
+            tooltip.Size.X >= 340.0f
+                && tooltip.Size.X <= 440.0f
+                && Mathf.Abs(tooltip.Size.X - expectedWidth) <= 1.0f,
+            $"自适应悬停框宽度应在 [340, 440] 且匹配视口比例，actual={tooltip.Size.X}, expected={expectedWidth}。"
+        );
+        _test.True(
+            tooltip.Size.Y >= 220.0f && tooltip.Size.Y <= maxHeight + 0.5f,
+            $"自适应悬停框高度应在 [220, {maxHeight}] 内，actual={tooltip.Size.Y}。"
+        );
         _test.True(new Rect2(Vector2.Zero, viewportSize).Encloses(tooltip.GetGlobalRect()),
             "图框应保持完整可见。");
     }

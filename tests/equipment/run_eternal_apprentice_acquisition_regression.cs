@@ -19,7 +19,7 @@ public partial class run_eternal_apprentice_acquisition_regression : LifecycleTe
             if (!session.HasActiveWorld()) return;
             var sets = session.GetContentCatalogTyped().GetGearSetDefinitionsTyped();
             var set = sets["eternal_apprentice_set"];
-            _test.True(GameSession.GetRegisteredWorldUniqueEquipmentSetIds().Contains((StringName)"eternal_apprentice_set"), "Set is registered in the new-world unique pool.");
+            _test.True(session.GetContentCatalogTyped().GetWorldUniqueGearSetIdsTyped().Contains((StringName)"eternal_apprentice_set"), "Set is registered in the new-world unique pool.");
             using var lease = session.GetWorldDataLease();
             var pool = WorldRuntimeData.FromDictionary(lease.Value).UniqueEquipmentPool;
             var ids = set.MemberItemIds.ToHashSet();
@@ -35,14 +35,14 @@ public partial class run_eternal_apprentice_acquisition_regression : LifecycleTe
             main.progression.SetProfessionProgress(new UnitProfessionProgress { profession_id = "warrior", rank = 11 });
             foreach (var id in set.MemberItemIds)
             {
-                var below = WorldUniqueEquipmentAcquisitionRules.Evaluate(id, party, sets, GameSession.GetRegisteredWorldUniqueEquipmentSetIds());
+                var below = WorldUniqueEquipmentAcquisitionRules.Evaluate(id, party, sets);
                 _test.False(below.Satisfied, "Multiple rank-eleven professions do not sum to qualify.");
                 _test.Eq(below.RequiredHighestProfessionRank, 12, "Member requires rank twelve.");
             }
             profession.rank = 12;
             main.progression.SetProfessionProgress(profession);
             foreach (var id in set.MemberItemIds)
-                _test.True(WorldUniqueEquipmentAcquisitionRules.Evaluate(id, party, sets, GameSession.GetRegisteredWorldUniqueEquipmentSetIds()).Satisfied, "Rank twelve qualifies.");
+                _test.True(WorldUniqueEquipmentAcquisitionRules.Evaluate(id, party, sets).Satisfied, "Rank twelve qualifies.");
         }
         catch (Exception exception) { _test.Fail(exception.ToString()); }
         finally

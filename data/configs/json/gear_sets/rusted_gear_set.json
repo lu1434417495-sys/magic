@@ -27,8 +27,6 @@
           "required_piece_count": 3,
           "display_name": "旧城引擎",
           "description": "三件：压力池容量 6，战斗开始时初始压力 2；解锁装填与基础护板。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.rusted_gear.3.old_city_engine"
           ]
@@ -38,8 +36,6 @@
           "required_piece_count": 5,
           "display_name": "分流阀组",
           "description": "五件：护板升级为 24 临时生命并可保护 3 格内友方；解锁蒸汽推进。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.rusted_gear.5.diverter_valves"
           ]
@@ -49,8 +45,6 @@
           "required_piece_count": 7,
           "display_name": "铆合外壳",
           "description": "七件：体质豁免 +2，毒性伤害减半；解锁破城排汽。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.rusted_gear.7.riveted_shell"
           ]
@@ -60,8 +54,6 @@
           "required_piece_count": 10,
           "display_name": "不息机心",
           "description": "十件：每战一次以 1 AP、4 压力进入 180 TU 过载；获得 40 临时生命、AC +2、攻击 +2 与 2D8 钝击命中附伤，并免疫 poisoned；压力动作折扣 1，最低 1。结束后散热 60 TU。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.rusted_gear.10.heart"
           ]

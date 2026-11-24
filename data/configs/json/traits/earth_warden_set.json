@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "earth_warden_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.earth_warden.head",
+      "display_name": "大地守护者头冠",
+      "description": "体质豁免+2。地下震动感知尚待世界侧接入。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "constitution",
+          "bonus": 2
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.earth_warden.body",
+      "display_name": "大地守护者板甲",
+      "description": "完成未移动的正常行动后，驻足AC候选+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.earth_warden.hands",
+      "display_name": "大地守护者拳套",
+      "description": "空手基础骰替换为1D8钝击。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.earth_warden.feet",
+      "display_name": "大地守护者重靴",
+      "description": "力量豁免+2；免疫强制位移与倒地。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "save_bonus_entries": [
+        {
+          "save_ability": "strength",
+          "bonus": 2
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.earth_warden.cloak",
+      "display_name": "大地守护者斗篷",
+      "description": "自然检定+3。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.earth_warden.necklace",
+      "display_name": "大地守护者项链",
+      "description": "地下震动与自然灾害预警是后续世界内容。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.earth_warden.ring_1",
+      "display_name": "大地守护者戒指·磐石",
+      "description": "力量检定+2；每日一次以1 AP获得12临时生命，持续120 TU。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.earth_warden.ring_2",
+      "display_name": "大地守护者戒指·扎根",
+      "description": "驻足AC候选+1，免疫强制位移与倒地。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.earth_warden.trinket",
+      "display_name": "大地守护者种子袋",
+      "description": "自然检定+3、驯兽检定+2；每日一次以2 AP为自身1格内友方恢复2D8生命。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.earth_warden.badge",
+      "display_name": "大地守护者徽章",
+      "description": "说服检定+2、自然检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.earth_warden.4.bonus",
+      "display_name": "磐石之躯",
+      "description": "HP上限+10；驻足时自身受到物理主直接伤害的固定减伤1，至少留1点。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.earth_warden.6.bonus",
+      "display_name": "盘根成阵",
+      "description": "力量豁免+2；驻足时1格内其他友方获得同组物理主直接伤害固定减伤1。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "save_bonus_entries": [
+        {
+          "save_ability": "strength",
+          "bonus": 2
+        }
+      ]
+    },
+    {
+      "trait_id": "gear_set.earth_warden.8.bonus",
+      "display_name": "山岳威压",
+      "description": "1格内敌方攻击检定-1；同组每来源取最高，至多两名来源。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.earth_warden.10.bonus",
+      "display_name": "山岳堡垒",
+      "description": "每战一次以2 AP进入240 TU形态：自身额外AC+1，2格内友方同组物理主直接伤害减伤3并免疫强制位移与倒地。形态中可使用每日一次的大地束缚。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

@@ -44,7 +44,7 @@ public partial class run_equipment_spell_selection_regression : LifecycleTestSce
             new Vector2I(4, 1)
         );
         _test.Eq(
-            command?.equipment_spell_modifier_id ?? new StringName(""),
+            command?.GetEquipmentSpellModifierId() ?? new StringName(""),
             new StringName("burning_ring_optional"),
             "preview and eventual execution command should carry the selected modifier id"
         );
@@ -98,7 +98,7 @@ public partial class run_equipment_spell_selection_regression : LifecycleTestSce
                 selection.AttemptBattleMoveTo(new Vector2I(7, 3)); // Confirm the selected legal one-target group.
             _test.True(port.LastIssuedCommand != null, "Target selection must dispatch a real command.");
             _test.Eq(port.IssuedCommandCount, 1, $"{skillId}: target selection must submit exactly one command.");
-            _test.Eq(port.LastIssuedCommand?.equipment_spell_modifier_id ?? new StringName(""),
+            _test.Eq(port.LastIssuedCommand?.GetEquipmentSpellModifierId() ?? new StringName(""),
                 enabled ? fixture.Option(skillId).ModifierId : new StringName(""),
                 "Executed player command must retain the selected modifier, independently of preview construction.");
             _test.Eq(fixture.Option(skillId).RemainingUses, enabled ? 2 : 3, "Only selected execution consumes one daily use.");
@@ -237,7 +237,7 @@ public partial class run_equipment_spell_selection_regression : LifecycleTestSce
             DirectTags = new HashSet<StringName> { "fire" },
             HostilePrimaryEffects = new[] { effect },
             Sources = new[] { source },
-            OptionalModifierId = candidateCommand?.equipment_spell_modifier_id ?? "",
+            OptionalModifierId = candidateCommand?.GetEquipmentSpellModifierId() ?? "",
         };
         var preview = new BattlePreview { allowed = true };
         preview.AddTargetUnitId(target.unit_id);
@@ -255,7 +255,7 @@ public partial class run_equipment_spell_selection_regression : LifecycleTestSce
             preview,
             new[] { effect }
         );
-        command.equipment_spell_modifier_id = modifier.ModifierId;
+        command.SetEquipmentSpellModifierId(modifier.ModifierId);
         BattleAiScoreInput boosted = context.BuildSkillScoreInputTyped(
             skill,
             command,

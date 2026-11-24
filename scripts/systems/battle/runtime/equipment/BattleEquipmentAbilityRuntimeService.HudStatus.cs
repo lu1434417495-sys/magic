@@ -34,7 +34,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         bool hasInsightRefund = false;
         foreach (ActiveEquipmentAbilityBinding active in CollectActiveBindings(unit))
         {
-            foreach (EquipmentSpellModifierDefinition modifier in active.Binding.SpellModifiers)
+            foreach (EquipmentSpellModifierDefinition modifier in active.Binding.GetProfiles<EquipmentSpellModifierDefinition>())
             {
                 if (modifier == null)
                     continue;

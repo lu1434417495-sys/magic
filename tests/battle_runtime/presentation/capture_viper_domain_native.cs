@@ -34,7 +34,7 @@ public partial class capture_viper_domain_native : LifecycleTestSceneTree
             const string binding = "native_moving_domain";
             _runtime.setup(equipment_ability_bindings: new Dictionary<StringName, EquipmentAbilityBindingDefinition>
             {
-                [binding] = new() { BindingId = binding, MovingAreas = new[]
+                [binding] = new() { BindingId = binding, Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
                 {
                     new EquipmentMovingAreaDefinition { AreaId = "domain_eight", ActivationSkillId = "native_domain",
                         ReplacementGroupId = "domain", Priority = 100, Radius = 2, DurationTu = 240,
@@ -45,7 +45,7 @@ public partial class capture_viper_domain_native : LifecycleTestSceneTree
                         Radius = 3, DurationTu = 240, ContactIntervalTu = 60, TargetTeamFilter = "enemy",
                         DamageDiceCount = 2, DamageDiceSides = 1, DamageTag = "poison", MovementCapacityDelta = -1,
                         SourceArmorClassBonus = 2 },
-                } },
+                })},
             });
             _state = BattleTestFixture.BuildFlatState("viper_domain_native", new(11, 9));
             _holder = BattleTestFixture.BuildUnit("viper_holder", "player", new(4, 4), currentHp: 100);

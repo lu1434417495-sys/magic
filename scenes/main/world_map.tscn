@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=29 format=3]
 ; Scene purpose: World map root scene that hosts exploration, battle overlays, and related windows.
 ; Review focus: verify external resources, root-node ownership, and major subtrees stay aligned.
 
@@ -24,26 +24,45 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/runtime_log_dock.tscn" id="15_runtime_log"]
 [ext_resource type="PackedScene" path="res://scenes/ui/npc_quest_offer_dialog.tscn" id="16_npcoffer"]
 [ext_resource type="PackedScene" path="res://scenes/ui/quest_journal_window.tscn" id="18_journal"]
-[ext_resource type="PackedScene" path="res://scenes/ui/bounty_board_window.tscn" id="17_bounty"]
+[ext_resource type="PackedScene" path="res://scenes/ui/quest_board_window.tscn" id="17_quest_board"]
 [ext_resource type="PackedScene" path="res://scenes/ui/battle_loot_settlement_window.tscn" id="19_battle_loot"]
+[ext_resource type="Theme" path="res://scenes/ui/styles/chronicle_theme.tres" id="20_chronicle_theme"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/styles/chronicle_panel.tres" id="21_chronicle_panel"]
 
 ; Local sub-resources defined inline for this scene only.
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.0784314, 0.101961, 0.180392, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.266667, 0.392157, 0.631373, 0.85)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
+bg_color = Color(0.037, 0.044, 0.052, 0.94)
+border_width_bottom = 1
+border_color = Color(0.57, 0.46, 0.29, 0.72)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_action_bar"]
-bg_color = Color(0.0784314, 0.101961, 0.180392, 0.96)
-border_width_top = 2
-border_color = Color(0.266667, 0.392157, 0.631373, 0.85)
+bg_color = Color(0.037, 0.044, 0.052, 0.95)
+border_width_top = 1
+border_color = Color(0.57, 0.46, 0.29, 0.72)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quest_tracker"]
+bg_color = Color(0.037, 0.044, 0.052, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.52, 0.31, 0.78)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quest_toast"]
+bg_color = Color(0.055, 0.052, 0.044, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.69, 0.4, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 ; Root node and primary scene tree.
 [node name="WorldMap" type="Control"]
@@ -152,12 +171,14 @@ autowrap_mode = 3
 text = "点击任意地点返回原位置。"
 
 [node name="StatusPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 48.0
 grow_horizontal = 2
 mouse_filter = 2
+theme = ExtResource("20_chronicle_theme")
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="StatusMargin" type="MarginContainer" parent="StatusPanel"]
@@ -174,6 +195,116 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
+[node name="QuestTrackerPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 1
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 60.0
+offset_right = 340.0
+offset_bottom = 112.0
+mouse_filter = 1
+theme = ExtResource("20_chronicle_theme")
+theme_override_styles/panel = SubResource("StyleBoxFlat_quest_tracker")
+
+[node name="TrackerMargin" type="MarginContainer" parent="QuestTrackerPanel"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="TrackerLayout" type="VBoxContainer" parent="QuestTrackerPanel/TrackerMargin"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 6
+
+[node name="HeaderRow" type="HBoxContainer" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="QuestTrackerTitle" type="Label" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.85, 0.58, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+
+[node name="QuestTrackerToggleButton" type="Button" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ChronicleQuiet"
+theme_override_font_sizes/font_size = 13
+text = "收起"
+
+[node name="QuestTrackerBody" type="VBoxContainer" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 6
+
+[node name="QuestTrackerObjectives" type="Label" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.88, 0.81, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="QuestTrackerHint" type="Label" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.67, 0.48, 0.95)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="QuestTrackerOpenButton" type="Button" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+theme_type_variation = &"ChronicleQuiet"
+theme_override_font_sizes/font_size = 13
+text = "查看日志 · J"
+
+[node name="QuestToastPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 56.0
+offset_right = 260.0
+offset_bottom = 98.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = ExtResource("20_chronicle_theme")
+theme_override_styles/panel = SubResource("StyleBoxFlat_quest_toast")
+
+[node name="ToastMargin" type="MarginContainer" parent="QuestToastPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="QuestToastLabel" type="Label" parent="QuestToastPanel/ToastMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.87, 0.62, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
 ; Fixed bottom action bar for world-map level commands.
 [node name="BottomActionBar" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -185,6 +316,7 @@ anchor_bottom = 1.0
 offset_top = -56.0
 grow_horizontal = 2
 grow_vertical = 0
+theme = ExtResource("20_chronicle_theme")
 theme_override_styles/panel = SubResource("StyleBoxFlat_action_bar")
 
 [node name="ActionMargin" type="MarginContainer" parent="BottomActionBar"]
@@ -195,6 +327,7 @@ theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 8
 
 [node name="Actions" type="HBoxContainer" parent="BottomActionBar/ActionMargin"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
@@ -212,27 +345,23 @@ layout_mode = 2
 focus_mode = 0
 text = "任务 · J"
 
-; Scene-owned modal windows used during exploration.
-[node name="PromotionReminderButton" type="Button" parent="."]
+[node name="PromotionReminderButton" type="Button" parent="BottomActionBar/ActionMargin/Actions"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 0
-offset_left = 16.0
-offset_top = 60.0
-offset_right = 260.0
-offset_bottom = 102.0
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
 focus_mode = 0
-theme_override_colors/font_color = Color(1, 0.86, 0.49, 1)
-theme_override_font_sizes/font_size = 18
+theme = ExtResource("20_chronicle_theme")
+theme_type_variation = &"ChroniclePrimary"
+theme_override_colors/font_color = Color(0.95, 0.84, 0.56, 1)
+theme_override_font_sizes/font_size = 16
 text = "可晋升 · G"
 
+; Scene-owned modal windows used during exploration.
 [node name="SettlementWindow" parent="." instance=ExtResource("3_9o3k0")]
 unique_name_in_owner = true
 
 [node name="ShopServiceModal" parent="." instance=ExtResource("14_shop")]
-unique_name_in_owner = true
-
-[node name="ContractBoardServiceModal" parent="." instance=ExtResource("14_shop")]
 unique_name_in_owner = true
 
 [node name="ForgeServiceModal" parent="." instance=ExtResource("14_shop")]
@@ -241,13 +370,13 @@ unique_name_in_owner = true
 [node name="StagecoachServiceModal" parent="." instance=ExtResource("14_shop")]
 unique_name_in_owner = true
 
+[node name="QuestBoardWindow" parent="." instance=ExtResource("17_quest_board")]
+unique_name_in_owner = true
+
 [node name="NpcQuestOfferDialog" parent="." instance=ExtResource("16_npcoffer")]
 unique_name_in_owner = true
 
 [node name="QuestJournalWindow" parent="." instance=ExtResource("18_journal")]
-unique_name_in_owner = true
-
-[node name="BountyBoardWindow" parent="." instance=ExtResource("17_bounty")]
 unique_name_in_owner = true
 
 [node name="CharacterInfoWindow" parent="." instance=ExtResource("6_l1m8n")]
@@ -274,6 +403,7 @@ unique_name_in_owner = true
 [node name="BattleLoadingOverlay" type="Control" parent="."]
 unique_name_in_owner = true
 visible = false
+theme = ExtResource("20_chronicle_theme")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -290,7 +420,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0, 0, 0, 1)
+color = Color(0.018, 0.023, 0.032, 0.96)
 
 [node name="Center" type="CenterContainer" parent="BattleLoadingOverlay"]
 layout_mode = 1
@@ -301,25 +431,54 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Layout" type="VBoxContainer" parent="BattleLoadingOverlay/Center"]
+[node name="CardPanel" type="PanelContainer" parent="BattleLoadingOverlay/Center"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("21_chronicle_panel")
+
+[node name="CardMargin" type="MarginContainer" parent="BattleLoadingOverlay/Center/CardPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 28
+
+[node name="Layout" type="VBoxContainer" parent="BattleLoadingOverlay/Center/CardPanel/CardMargin"]
 layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="BattleLoadingLabel" type="Label" parent="BattleLoadingOverlay/Center/Layout"]
+[node name="BattleLoadingLabel" type="Label" parent="BattleLoadingOverlay/Center/CardPanel/CardMargin/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "LOADING..."
+theme_type_variation = &"ChronicleTitle"
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+text = "正在进入战场…"
 
-[node name="BattleLoadingProgressBar" type="ProgressBar" parent="BattleLoadingOverlay/Center/Layout"]
+[node name="BattleLoadingDivider" type="HSeparator" parent="BattleLoadingOverlay/Center/CardPanel/CardMargin/Layout"]
+layout_mode = 2
+
+[node name="BattleLoadingStatusLabel" type="Label" parent="BattleLoadingOverlay/Center/CardPanel/CardMargin/Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.71, 0.63, 0.95)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+text = "正在构筑战场地形与部署单位…"
+
+[node name="BattleLoadingProgressBar" type="ProgressBar" parent="BattleLoadingOverlay/Center/CardPanel/CardMargin/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 14)
 layout_mode = 2
 show_percentage = false
 max_value = 100.0
 value = 0.0
 
-[node name="BattleLoadingPercentLabel" type="Label" parent="BattleLoadingOverlay/Center/Layout"]
+[node name="BattleLoadingPercentLabel" type="Label" parent="BattleLoadingOverlay/Center/CardPanel/CardMargin/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.72, 0.48, 0.96)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
 text = "0%"

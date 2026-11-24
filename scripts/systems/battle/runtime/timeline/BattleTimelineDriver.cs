@@ -246,6 +246,9 @@ internal sealed class BattleTimelineDriver
         if (tuDelta > 0)
         {
             state.timeline.current_tu += tuDelta;
+            // Timed immunity ends at its absolute boundary, before this TU's status phase.
+            // Do not reconcile unrelated bound statuses here: their final ticks are still due.
+            runtime?.ExpireEquipmentDefenseEffects(batch);
             runtime?.AdvanceControlObjectiveProgress(tuDelta, batch);
         }
         // 召唤期限属于战场绝对 TU；先计入刚过去的占领区间，再清理到期单位，

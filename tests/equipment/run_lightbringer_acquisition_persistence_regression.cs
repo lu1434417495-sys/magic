@@ -26,7 +26,7 @@ public partial class run_lightbringer_acquisition_persistence_regression : Lifec
             if (!session.HasActiveWorld()) return;
             var sets = session.GetContentCatalogTyped().GetGearSetDefinitionsTyped();
             GearSetDefinition set = sets[SetId];
-            _test.Eq(GameSession.GetRegisteredWorldUniqueEquipmentSetIds().Count(id => id == SetId), 1, "Set is registered once.");
+            _test.Eq(session.GetContentCatalogTyped().GetWorldUniqueGearSetIdsTyped().Count(id => id == SetId), 1, "Set is registered once.");
             WorldRuntimeData world = ReadWorld(session);
             var originals = world.UniqueEquipmentPool.SnapshotInstances().Where(x => set.MemberItemIds.Contains(x.item_id)).ToArray();
             _test.Eq(originals.Length, 10, "New world creates ten unique members.");
@@ -38,14 +38,13 @@ public partial class run_lightbringer_acquisition_persistence_regression : Lifec
             UnitProgress originalProgress = main.progression.DuplicateState();
             var profession = new UnitProfessionProgress { profession_id = "warrior", rank = 11 };
             main.progression.SetProfessionProgress(profession);
-            var registered = GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
-            _test.False(WorldUniqueEquipmentAcquisitionRules.Evaluate(CandleId, party, sets, registered).Satisfied, "Rank eleven is rejected.");
+            _test.False(WorldUniqueEquipmentAcquisitionRules.Evaluate(CandleId, party, sets).Satisfied, "Rank eleven is rejected.");
             runtime = new GameRuntimeFacade(); runtime.Setup(session);
             IGameRuntimeBattleLootCommitPort loot = runtime;
             _test.True(loot.TryRollBattleLootEquipment(CandleId, 1, 0, out var rejected), "Rank eleven loot request resolves.");
             _test.Eq(rejected.Count, 0, "Rank eleven receives no candle.");
             profession.rank = 12;
-            _test.True(WorldUniqueEquipmentAcquisitionRules.Evaluate(CandleId, party, sets, registered).Satisfied, "Rank twelve is eligible.");
+            _test.True(WorldUniqueEquipmentAcquisitionRules.Evaluate(CandleId, party, sets).Satisfied, "Rank twelve is eligible.");
             _test.True(loot.TryRollBattleLootEquipment(CandleId, 1, 0, out var awarded), "Rank twelve loot request resolves.");
             _test.Eq(awarded.Count, 1, "Rank twelve receives one candle.");
             if (awarded.Count != 1) return;

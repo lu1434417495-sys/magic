@@ -102,8 +102,8 @@ internal sealed class FlameMageSpellCommandFixture : IDisposable
             skill_id = skillId, skill_entry_id = BattleSkillEntryIds.KnownSkill(skillId),
             target_unit_id = skillId == GroundId ? new StringName("") : Target.unit_id,
             target_coord = Target.GetAnchorCoord(),
-            equipment_spell_modifier_id = boosted ? Option(skillId).ModifierId : new StringName(""),
         };
+        command.SetEquipmentSpellModifierId(boosted ? Option(skillId).ModifierId : new StringName(""));
         if (skillId == GroundId) command.AddTargetCoord(Target.GetAnchorCoord());
         else command.AddTargetUnitId(Target.unit_id);
         return command;

@@ -375,7 +375,7 @@ public partial class run_viper_moving_domain_regression : LifecycleTestSceneTree
                     [BindingId] = new()
                     {
                         BindingId = BindingId,
-                        MovingAreas = definitions,
+                        Profiles = EquipmentAbilityBindingProfileSet.Of(definitions),
                     },
                 }
             );

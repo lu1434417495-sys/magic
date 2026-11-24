@@ -26,7 +26,8 @@ internal static class ProfessionIdentityDefinitionProjector
             value.AttributeModifiers.Select(Project).ToArray(),
             value.ActiveConditions.Select(Project).ToArray(),
             Name(value.ReactivationMode),
-            Name(value.DependencyVisibilityMode)
+            Name(value.DependencyVisibilityMode),
+            value.RankFeatures.Select(ProfessionRankFeatureProjection.Project).ToArray()
         );
     }
 
@@ -197,7 +198,8 @@ internal static class ProfessionIdentityDefinitionProjector
         );
 
     private static TagRequirementDefinition Project(TagRequirementJsonDto value) =>
-        new(Name(value.Tag), value.Count, Name(value.SkillState), Name(value.OriginFilter), Name(value.SelectionRole));
+        new(Name(value.Tag), value.Count, Name(value.SkillState), Name(value.OriginFilter), Name(value.SelectionRole),
+            Name(value.LearnSourceFilter), value.RequirePreviousProfessionPromotion, value.MinSkillLevel);
     private static ProfessionRankGateDefinition Project(ProfessionRankGateJsonDto value) =>
         new(Name(value.ProfessionId), value.MinRank, Name(value.CheckMode));
     private static AttributeRequirementDefinition Project(AttributeRequirementJsonDto value) =>

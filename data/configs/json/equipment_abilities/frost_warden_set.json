@@ -8,33 +8,17 @@
       "pack_id": "equipment_ability.gear_set.frost_warden",
       "schema_version": 1,
       "load_order": 260,
-      "dependencies": [],
       "bindings": [
         {
           "binding_id": "binding.equipment.frost_warden.body",
           "trait_id": "equipment.frost_warden.body",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "incoming_damage_conversions": [
             {
               "conversion_id": "conversion.frost_warden.100",
@@ -42,11 +26,7 @@
               "to_damage_tag": "freeze",
               "converted_percent_basis_points": 5000,
               "priority": 100,
-              "main_direct_only": false,
-              "chance_basis_points": 5000,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
-              "usage_key": ""
+              "chance_basis_points": 5000
             }
           ]
         },
@@ -54,29 +34,20 @@
           "binding_id": "binding.equipment.frost_warden.hands",
           "trait_id": "equipment.frost_warden.hands",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.frost_warden.200",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "any",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.frost_warden.unarmed",
@@ -86,33 +57,12 @@
                         "query_kind": "fact",
                         "fact_id": "weapon_profile_kind",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "unarmed"
                       }
                     }
@@ -125,43 +75,18 @@
                         "query_kind": "fact",
                         "fact_id": "weapon_item_tags",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name_set",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name_set"
                       },
                       "compare": "contains",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "metal"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.frost_warden.200.freeze",
@@ -172,66 +97,33 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 4,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 4
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "freeze",
                     "require_weapon_damage": true,
-                    "subtract": false,
                     "replacement_group_id": "frost_melee_die",
                     "replacement_priority": 200,
                     "damage_tags": [
                       "freeze"
-                    ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": []
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.equipment.frost_warden.feet",
           "trait_id": "equipment.frost_warden.feet",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "ignored_terrain_move_cost_surcharges": [
             "ice",
             "snow"
@@ -241,29 +133,20 @@
           "binding_id": "binding.equipment.frost_warden.ring_1",
           "trait_id": "equipment.frost_warden.ring_1",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.frost_warden.100",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.frost_warden.unarmed",
@@ -273,33 +156,12 @@
                         "query_kind": "fact",
                         "fact_id": "weapon_profile_kind",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "unarmed"
                       }
                     }
@@ -312,43 +174,18 @@
                         "query_kind": "fact",
                         "fact_id": "battle_environment_tag",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name_set",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name_set"
                       },
                       "compare": "contains",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "cold_environment"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.frost_warden.100.freeze",
@@ -359,40 +196,22 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 4,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 4
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "freeze",
                     "require_weapon_damage": true,
-                    "subtract": false,
                     "replacement_group_id": "frost_melee_die",
                     "replacement_priority": 100,
                     "damage_tags": [
                       "freeze"
-                    ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": []
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "incoming_damage_conversions": [
             {
               "conversion_id": "conversion.frost_warden.200",
@@ -400,7 +219,6 @@
               "to_damage_tag": "freeze",
               "converted_percent_basis_points": 5000,
               "priority": 200,
-              "main_direct_only": false,
               "chance_basis_points": 10000,
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 1,
@@ -412,19 +230,12 @@
           "binding_id": "binding.equipment.frost_warden.heart",
           "trait_id": "equipment.frost_warden.heart",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
           "fatal_intercepts": [
             {
               "intercept_id": "fatal.frost_warden.shelter",
@@ -432,23 +243,15 @@
               "protection_priority": 100,
               "usage_period_kind": "per_world_day",
               "max_attempts_per_period": 1,
-              "consume_on_attempt": false,
-              "roll_gate": null,
               "recovery_kind": "hp_dice",
               "recovery_dice": {
                 "terms": [
                   {
                     "dice_count": 1,
-                    "dice_sides": 1,
-                    "count_bonus_fact": null,
-                    "count_bonus_multiplier": 0,
-                    "max_dice_count": 0
+                    "dice_sides": 1
                   }
-                ],
-                "flat_bonus": 0,
-                "preview_policy": ""
+                ]
               },
-              "recovery_percent_basis_points": 0,
               "success_actions": [
                 {
                   "action_id": "action.frost_warden.shelter",
@@ -457,50 +260,24 @@
                     "skill_id": "equipment_frost_warden_shelter",
                     "skill_level": 1,
                     "target_selector": "source",
-                    "merge_into_parent_result": false,
                     "handle_target_defeat": true,
-                    "activation_log": "冰封之心将守望者护在坚冰之中。",
-                    "save_log_label": ""
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "activation_log": "冰封之心将守望者护在坚冰之中。"
+                  }
                 }
               ]
             }
-          ],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.frost_warden.3.cold_guard",
           "trait_id": "gear_set.frost_warden.3.cold_guard",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "ignored_terrain_move_cost_surcharges": [
             "ice",
             "snow"
@@ -510,29 +287,20 @@
           "binding_id": "binding.gear_set.frost_warden.5.frost_strike",
           "trait_id": "gear_set.frost_warden.5.frost_strike",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.frost_warden.300",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.frost_warden.melee",
@@ -542,43 +310,18 @@
                         "query_kind": "fact",
                         "fact_id": "weapon_range_type",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "melee"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.frost_warden.300.freeze",
@@ -589,66 +332,33 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "freeze",
                     "require_weapon_damage": true,
-                    "subtract": false,
                     "replacement_group_id": "frost_melee_die",
                     "replacement_priority": 300,
                     "damage_tags": [
                       "freeze"
-                    ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": []
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": []
+          ]
         },
         {
           "binding_id": "binding.gear_set.frost_warden.7.frozen_blood",
           "trait_id": "gear_set.frost_warden.7.frozen_blood",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "incoming_damage_conversions": [
             {
               "conversion_id": "conversion.frost_warden.300",
@@ -657,10 +367,7 @@
               "converted_percent_basis_points": 5000,
               "priority": 300,
               "main_direct_only": true,
-              "chance_basis_points": 10000,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
-              "usage_key": ""
+              "chance_basis_points": 10000
             }
           ]
         },
@@ -668,29 +375,20 @@
           "binding_id": "binding.gear_set.frost_warden.10.frost_dragon",
           "trait_id": "gear_set.frost_warden.10.frost_dragon",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.frost_warden.form",
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.frost_warden.form_skill",
@@ -700,43 +398,18 @@
                         "query_kind": "fact",
                         "fact_id": "skill_id",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "gear_set_frost_warden_dragon_form"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.frost_warden.form",
@@ -744,46 +417,19 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "frost_warden_dragon_form",
-                    "duration_turns": 0,
                     "duration_tu": 240,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "霜龙披覆",
-                    "attack_roll_penalty": 0,
                     "armor_class_bonus_per_stack": 2,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
                     "undispellable": true,
-                    "dispellable_magic": false,
-                    "dispellable_harmful_magic": false,
-                    "dispellable_beneficial_magic": false,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             },
@@ -792,11 +438,8 @@
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.frost_warden.melee",
@@ -806,33 +449,12 @@
                         "query_kind": "fact",
                         "fact_id": "weapon_range_type",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "melee"
                       }
                     }
@@ -845,12 +467,8 @@
                       "status_id": "frost_warden_dragon_form"
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.frost_warden.400.freeze",
@@ -861,35 +479,22 @@
                       "terms": [
                         {
                           "dice_count": 2,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "freeze",
                     "require_weapon_damage": true,
-                    "subtract": false,
                     "replacement_group_id": "frost_melee_die",
                     "replacement_priority": 400,
                     "damage_tags": [
                       "freeze"
-                    ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": []
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    ]
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.frost_warden.form",
@@ -899,8 +504,7 @@
               "usage_period_kind": "per_battle",
               "max_uses_per_period": 1,
               "display_category": "equipment",
-              "display_priority": 200,
-              "availability_conditions": null
+              "display_priority": 200
             },
             {
               "granted_action_id": "grant.frost_warden.breath",
@@ -913,7 +517,6 @@
               "display_priority": 200,
               "availability_conditions": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.frost_warden.form_active",
@@ -923,15 +526,10 @@
                       "status_id": "frost_warden_dragon_form"
                     }
                   }
-                ],
-                "groups": []
+                ]
               }
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "movement_cost_auras": [
             {
               "aura_id": "aura.frost_warden.permafrost",

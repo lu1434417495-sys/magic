@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "red_fox_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "gear_set.red_fox.2.bonus",
+      "display_name": "狐步",
+      "description": "隐匿检定+2。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.red_fox.3.bonus",
+      "display_name": "狐影步",
+      "description": "1 AP，每战2次，传送至3格内可见合法空位。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.red_fox.6.bonus",
+      "display_name": "狐袭",
+      "description": "每正常行动一次，隐匿、隐形或背面近战命中附加1D6穿刺伤害。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.red_fox.9.bonus",
+      "display_name": "敏捷狐影",
+      "description": "敏捷豁免+1。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "save_bonus_entries": [
+        {
+          "save_ability": "agility",
+          "bonus": 1
+        }
+      ]
+    },
+    {
+      "trait_id": "gear_set.red_fox.10.bonus",
+      "display_name": "狐隐",
+      "description": "1 AP，每战一次获得隐形60 TU。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

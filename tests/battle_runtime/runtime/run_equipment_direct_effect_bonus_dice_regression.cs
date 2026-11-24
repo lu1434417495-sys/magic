@@ -46,6 +46,7 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
             TestCriticalDoesNotDuplicateEquipmentDice();
             TestWeaponHitAndPerEffectStacking();
             TestOncePerCommandTargetReservation();
+            TestChargeOpportunityAttackPortWiring();
             TestChargeOpportunityConsumptionAndTargetOwnership();
             TestExecutePreviewAiParity();
             TestCanonicalWeaponDamageCountsEquipmentDiceOnce();
@@ -852,6 +853,52 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
         _test.Eq(secondPreview.Damage, 4, "save continuation branches must retain the command-target reservation.");
     }
 
+    private void TestChargeOpportunityAttackPortWiring()
+    {
+        using DiceFixture fixture = DiceFixture.Create();
+        using var resolver = new FixedRollDamageResolver();
+        BattleEquipmentAbilityRuntimeService service =
+            fixture.Runtime.GetEquipmentAbilityRuntimeService();
+        fixture.Attach(fixture.Wielder, "charge_port", ChargeOpportunityBindingId);
+        fixture.EquipWielderWeapon();
+        service.GrantChargeOpportunities(fixture.Wielder);
+
+        var queryOnlyAction = BuildAction(20, new BattleRootDamageCommandState(), BattleAttackDeliveryKind.MeleeWeapon);
+        resolver.SetEquipmentAbilityPorts(service.DamageQuery, reactionSink: null);
+        AttackEffectResolutionResult queryOnly = resolver.ResolveAttackEffects(
+            fixture.Wielder, fixture.Target, new[] { BuildWeaponEffect(4) }, default,
+            new AttackContext
+            {
+                Action = queryOnlyAction,
+                BattleState = fixture.State,
+                ForceHitNoCrit = true,
+                DamageOriginKind = BattleDamageOriginKind.MainDirectEffect,
+            }
+        );
+        _test.True(queryOnly.AttackSuccess, "the query-only attack should hit.");
+        _test.Eq(queryOnlyAction.ReservedChargeOpportunitySourceKey, "", "a query-only attack must not consume the opportunity.");
+
+        fixture.ResetTarget();
+        var committedAction = BuildAction(21, new BattleRootDamageCommandState(), BattleAttackDeliveryKind.MeleeWeapon);
+        resolver.SetEquipmentAbilityPorts(service.DamageQuery, service.ReactionSink);
+        AttackEffectResolutionResult committed = resolver.ResolveAttackEffects(
+            fixture.Wielder, fixture.Target, new[] { BuildWeaponEffect(4) }, default,
+            new AttackContext
+            {
+                Action = committedAction,
+                BattleState = fixture.State,
+                ForceHitNoCrit = true,
+                DamageOriginKind = BattleDamageOriginKind.MainDirectEffect,
+            }
+        );
+        _test.True(committed.AttackSuccess, "the committed attack should hit.");
+        _test.True(committedAction.ReservedChargeOpportunitySourceKey.Length > 0,
+            "the reaction sink should consume and reserve the opportunity on the attack.");
+        var laterAction = BuildAction(22, new BattleRootDamageCommandState(), BattleAttackDeliveryKind.MeleeWeapon);
+        service.ConsumeChargeOpportunityForAttack(fixture.Wielder, fixture.Target, laterAction);
+        _test.Eq(laterAction.ReservedChargeOpportunitySourceKey, "", "the committed attack should consume the opportunity only once.");
+    }
+
     private void TestChargeOpportunityConsumptionAndTargetOwnership()
     {
         using DiceFixture fixture = DiceFixture.Create();
@@ -934,6 +981,7 @@ public partial class run_equipment_direct_effect_bonus_dice_regression : Lifecyc
 
         service.GrantChargeOpportunities(fixture.Wielder);
         fixture.EquipWielderWeapon();
+        resolver.SetEquipmentAbilityPorts(service.DamageQuery, service.ReactionSink);
         using (var batch = new BattleEventBatch())
         {
             AttackEffectResolutionResult missedAttack =

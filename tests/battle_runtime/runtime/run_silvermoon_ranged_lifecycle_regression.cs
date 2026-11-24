@@ -180,13 +180,15 @@ public partial class run_silvermoon_ranged_lifecycle_regression : LifecycleTestS
             return;
 
         BattleCommand scatter = fixture.Command("basic_attack", anchor);
-        scatter.equipment_ranged_augment_modifier_id = option.ModifierId;
-        scatter.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Scatter;
-        scatter.SetEquipmentRangedAugmentTargetUnitIds(new[]
-        {
-            selectedA.unit_id,
-            selectedB.unit_id,
-        });
+        scatter.SetEquipmentRangedAugment(
+            option.ModifierId,
+            BattleEquipmentRangedAugmentMode.Scatter,
+            new[]
+            {
+                selectedA.unit_id,
+                selectedB.unit_id,
+            }
+        );
         BattlePreview preview = fixture.Runtime.PreviewCommand(scatter);
         IReadOnlyList<BattleEquipmentRangedTargetDamagePreview> targets =
             preview.EquipmentRangedDamagePreviewTyped?.Targets
@@ -330,8 +332,7 @@ public partial class run_silvermoon_ranged_lifecycle_regression : LifecycleTestS
     )
     {
         BattleCommand command = fixture.Command("basic_attack", target);
-        command.equipment_ranged_augment_modifier_id = modifierId;
-        command.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+        command.SetEquipmentRangedAugment(modifierId, BattleEquipmentRangedAugmentMode.Focus);
         return command;
     }
 
@@ -581,8 +582,7 @@ public partial class run_silvermoon_ranged_lifecycle_regression : LifecycleTestS
         internal void IssueFocus(BattleUnitState target, StringName modifierId)
         {
             BattleCommand command = Command("basic_attack", target);
-            command.equipment_ranged_augment_modifier_id = modifierId;
-            command.equipment_ranged_augment_mode = BattleEquipmentRangedAugmentMode.Focus;
+            command.SetEquipmentRangedAugment(modifierId, BattleEquipmentRangedAugmentMode.Focus);
             using BattleEventBatch batch = Runtime.IssueCommand(command);
         }
 

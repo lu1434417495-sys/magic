@@ -336,9 +336,7 @@ public static class BattleSaveResolver
         int abilityValue = GetTargetAbilityValue(target_unit, saveAbility);
         int abilityModifier = GetTargetAbilityModifier(target_unit, saveAbility);
         int saveBonus =
-            GetStatusSaveBonus(target_unit, saveTag)
-            + GetUnitAbilitySaveBonus(target_unit, saveAbility)
-            + GetUnitTagSaveBonus(target_unit, saveTag)
+            GetStatusAndTraitSaveBonus(target_unit, saveTag, saveAbility)
             + BattleEquipmentDefenseRules.SaveBonus(target_unit, context.BattleState?.timeline?.current_tu ?? 0,
                 context.IncludesForcedMoveRider || effect_definition.EffectKind == BattleEffectKind.ForcedMove || effect_definition.ForcedMoveModeKind != BattleForcedMoveMode.Unknown,
                 effect_definition.StatusId == "prone" || effect_definition.SaveFailureStatusId == "prone")
@@ -519,9 +517,7 @@ public static class BattleSaveResolver
 
         StringName advantageState = ResolveAdvantageState(tagState);
         int saveBonus =
-            GetStatusSaveBonus(target_unit, saveTag)
-            + GetUnitAbilitySaveBonus(target_unit, saveAbility)
-            + GetUnitTagSaveBonus(target_unit, saveTag)
+            GetStatusAndTraitSaveBonus(target_unit, saveTag, saveAbility)
             + BattleEquipmentDefenseRules.SaveBonus(target_unit, context.BattleState?.timeline?.current_tu ?? 0,
                 context.IncludesForcedMoveRider || effect_definition.EffectKind == BattleEffectKind.ForcedMove || effect_definition.ForcedMoveModeKind != BattleForcedMoveMode.Unknown,
                 effect_definition.StatusId == "prone" || effect_definition.SaveFailureStatusId == "prone")
@@ -1146,6 +1142,15 @@ public static class BattleSaveResolver
             return 0;
         }
         return targetUnit.GetSaveBonusByAbilityTyped(saveAbility);
+    }
+
+    private static int GetStatusAndTraitSaveBonus(BattleUnitState unit, StringName saveTag, StringName saveAbility)
+    {
+        int status = GetStatusSaveBonus(unit, saveTag);
+        int ability = GetUnitAbilitySaveBonus(unit, saveAbility);
+        int tag = GetUnitTagSaveBonus(unit, saveTag);
+        int positive = Math.Max(status, 0) + Math.Max(ability, 0) + Math.Max(tag, 0);
+        return status + ability + tag + BattleProfessionSkillRules.SaveBonusDelta(unit, saveTag, positive);
     }
 
     private static int GetUnitTagSaveBonus(BattleUnitState targetUnit, StringName saveTag)

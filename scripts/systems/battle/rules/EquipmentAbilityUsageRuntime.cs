@@ -23,10 +23,10 @@ internal static partial class EquipmentAbilityUsageRuntime
         if (grant != null && binding != null)
         {
             int now = battleState?.timeline?.current_tu ?? 0;
-            foreach (var profile in binding.SpatialProfiles)
+            foreach (var profile in binding.GetProfiles<EquipmentSpatialProfileDefinition>())
                 if (profile.EndSkillId == grant.SkillId && !BattleEquipmentSpatialRules.CanEndForm(unit, grant.SkillId, now))
                 { disabledReason = "equipment_form_inactive"; return false; }
-            foreach (var profile in binding.SpellAbsorptionProfiles)
+            foreach (var profile in binding.GetProfiles<EquipmentSpellAbsorptionProfileDefinition>())
             {
                 if (profile.ReleaseSkillId != grant.SkillId) continue;
                 var energy = unit?.EquipmentSpellAbsorptionState.Energy;
@@ -62,7 +62,8 @@ internal static partial class EquipmentAbilityUsageRuntime
             disabledReason = "equipment_move_preparation_pending";
             return false;
         }
-        if (HasPerActionTurnUse(unit, source, grant))
+        if (!BattleEquipmentMovementFollowupRules.IsFollowupSkill(unit, grant.SkillId)
+            && HasPerActionTurnUse(unit, source, grant))
         {
             disabledReason = PerActionTurnUseExhaustedReason;
             return false;
@@ -502,7 +503,8 @@ internal static partial class EquipmentAbilityUsageRuntime
             return false;
         }
 
-        if (HasPerActionTurnUse(unit, entry))
+        bool opportunityOwned = BattleEquipmentMovementFollowupRules.IsFollowupSkill(unit, entry.EntryRef.SkillId);
+        if (!opportunityOwned && HasPerActionTurnUse(unit, entry))
             return false;
 
         bool committedPeriodUsage = false;
@@ -520,7 +522,8 @@ internal static partial class EquipmentAbilityUsageRuntime
             committedPeriodUsage = true;
         }
 
-        bool committedTurnUsage = TryCommitPerActionTurnUse(unit, entry);
+        // Movement followups have their own atomic action/form opportunity ledger.
+        bool committedTurnUsage = opportunityOwned || TryCommitPerActionTurnUse(unit, entry);
         return committedPeriodUsage || committedTurnUsage;
     }
 

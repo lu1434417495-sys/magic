@@ -269,17 +269,19 @@ internal static class BattleAiPredeterminedRollPolicy
         StringName targetId,
         string optionId,
         PredeterminedCheckKind checkKind
-    ) =>
-        new()
+    )
+    {
+        var command = new BattleCommand
         {
             CommandKind = BattleCommandKind.PrepareRoll,
             unit_id = actorId,
             target_unit_id = targetId,
-            PredeterminedRollSelection = new BattlePredeterminedRollSelection(
-                optionId,
-                checkKind
-            ),
         };
+        command.SetPredeterminedRollSelection(
+            new BattlePredeterminedRollSelection(optionId, checkKind)
+        );
+        return command;
+    }
 
     private static BattleAiDecision BuildPreparationDecision(
         BattleAiDecision spellDecision,
@@ -289,7 +291,7 @@ internal static class BattleAiPredeterminedRollPolicy
         BattleUnitState target
     )
     {
-        string checkLabel = command.PredeterminedRollSelection.CheckKind
+        string checkLabel = command.GetPredeterminedRollSelection().CheckKind
             == PredeterminedCheckKind.Attack
             ? "攻击"
             : "豁免";

@@ -4,24 +4,24 @@ using Godot;
 
 internal sealed class BattleEquipmentAbilityConditionEvaluator
 {
-    private BattleRuntimeModule _runtime;
+    private Func<IReadOnlyDictionary<StringName, ItemDefinition>> _getItemDefinitions;
     private BattleEquipmentTargetMarkResolver _targetMarkResolver;
     private BattleEquipmentAbilityStateResolver _abilityStateResolver;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
+        Func<IReadOnlyDictionary<StringName, ItemDefinition>> getItemDefinitions,
         BattleEquipmentTargetMarkResolver targetMarkResolver,
         BattleEquipmentAbilityStateResolver abilityStateResolver
     )
     {
-        _runtime = runtime;
+        _getItemDefinitions = getItemDefinitions;
         _targetMarkResolver = targetMarkResolver;
         _abilityStateResolver = abilityStateResolver;
     }
 
     internal void DisposeRuntime()
     {
-        _runtime = null;
+        _getItemDefinitions = null;
         _targetMarkResolver = null;
         _abilityStateResolver = null;
     }
@@ -42,13 +42,22 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         EquipmentAbilityFactContext factContext = default,
-        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding = default
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding = default,
+        BattleState fallbackBattleState = null
     ) =>
-        EvaluateConditionGroup(group, sourceUnit, targetUnit, factContext, activeBinding).Passed;
+        EvaluateConditionGroup(
+            group,
+            sourceUnit,
+            targetUnit,
+            factContext,
+            activeBinding,
+            fallbackBattleState: fallbackBattleState
+        ).Passed;
 
     /// <summary>
     /// Typed reaction-domain result. Live facts read the context's injected battle state
     /// and are re-read on every call; event facts come from the captured event values.
+    /// Target-mark and nearby-count facts alone may use the caller's explicit fallback state.
     /// </summary>
     internal EquipmentConditionResult EvaluateConditionGroup(
         EquipmentConditionGroupDefinition group,
@@ -56,10 +65,18 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         BattleUnitState targetUnit,
         EquipmentAbilityFactContext factContext = default,
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding = default,
-        List<EquipmentConditionDiagnostic> diagnostics = null
+        List<EquipmentConditionDiagnostic> diagnostics = null,
+        BattleState fallbackBattleState = null
     )
     {
-        ReactionLeafEvaluator leaf = new(this, sourceUnit, targetUnit, factContext, activeBinding);
+        ReactionLeafEvaluator leaf = new(
+            this,
+            sourceUnit,
+            targetUnit,
+            factContext,
+            activeBinding,
+            fallbackBattleState
+        );
         return EquipmentAbilityConditionRules.Evaluate(group, ref leaf, diagnostics);
     }
 
@@ -71,13 +88,15 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         private readonly BattleUnitState _targetUnit;
         private readonly EquipmentAbilityFactContext _factContext;
         private readonly BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding _activeBinding;
+        private readonly BattleState _fallbackBattleState;
 
         internal ReactionLeafEvaluator(
             BattleEquipmentAbilityConditionEvaluator evaluator,
             BattleUnitState sourceUnit,
             BattleUnitState targetUnit,
             EquipmentAbilityFactContext factContext,
-            BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding
+            BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
+            BattleState fallbackBattleState
         )
         {
             _evaluator = evaluator;
@@ -85,6 +104,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
             _targetUnit = targetUnit;
             _factContext = factContext;
             _activeBinding = activeBinding;
+            _fallbackBattleState = fallbackBattleState;
         }
 
         public EquipmentConditionResult CompareFact(CompareFactConditionPayloadDefinition payload) =>
@@ -93,7 +113,8 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
                 _sourceUnit,
                 _targetUnit,
                 _factContext,
-                _activeBinding
+                _activeBinding,
+                _fallbackBattleState
             );
 
         public EquipmentConditionResult HasStatus(HasStatusConditionPayloadDefinition payload) =>
@@ -109,7 +130,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
             EquipmentAbilitySharedFacts.EquipmentTag(
                 BattleEquipmentAbilityRuntimeService.ResolveSubject(payload.Subject, _sourceUnit, _targetUnit),
                 payload,
-                _evaluator._runtime?.GetItemDefIndexTyped()
+                _evaluator._getItemDefinitions?.Invoke()
             );
     }
 
@@ -164,7 +185,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         bool requiresTemporalLifetime = false;
         foreach (
             EquipmentTemporalProfileDefinition profile
-            in activeBinding.Binding.TemporalProfiles
+            in activeBinding.Binding.GetProfiles<EquipmentTemporalProfileDefinition>()
                 ?? Array.Empty<EquipmentTemporalProfileDefinition>()
         )
         {
@@ -208,7 +229,8 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         EquipmentAbilityFactContext factContext,
-        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
+        BattleState fallbackBattleState
     )
     {
         if (payload.Compare == "contains")
@@ -225,8 +247,8 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
                 EquipmentAbilityConditionRules.SetContains(set.Value, value.Value)
             );
         }
-        IntRead left = ReadFactInt(payload.Left, sourceUnit, targetUnit, factContext, activeBinding);
-        IntRead right = ReadFactInt(payload.Right, sourceUnit, targetUnit, factContext, activeBinding);
+        IntRead left = ReadFactInt(payload.Left, sourceUnit, targetUnit, factContext, activeBinding, fallbackBattleState);
+        IntRead right = ReadFactInt(payload.Right, sourceUnit, targetUnit, factContext, activeBinding, fallbackBattleState);
         if (left.Status == IntReadStatus.Value && right.Status == IntReadStatus.Value)
         {
             return EquipmentConditionResult.Of(
@@ -299,10 +321,11 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         BattleUnitState targetUnit,
         EquipmentAbilityFactContext factContext,
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
-        out int value
+        out int value,
+        BattleState fallbackBattleState = null
     )
     {
-        IntRead read = ReadFactInt(query, sourceUnit, targetUnit, factContext, activeBinding);
+        IntRead read = ReadFactInt(query, sourceUnit, targetUnit, factContext, activeBinding, fallbackBattleState);
         value = read.Value;
         return read.Status == IntReadStatus.Value;
     }
@@ -312,7 +335,8 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         EquipmentAbilityFactContext factContext,
-        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding
+        BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
+        BattleState fallbackBattleState
     )
     {
         if (query == null)
@@ -397,8 +421,6 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
             return IntRead.Of(Math.Max(events.SkillKilledTargetCount, 0));
         if (query.FactId == EquipmentAbilityFactKind.SkillHpDamageDealt)
             return IntRead.Of(Math.Max(events.SkillHpDamageDealt, 0));
-        if (query.FactId == EquipmentAbilityFactKind.SkillMovedTargetCount)
-            return IntRead.Of(Math.Max(events.SkillMovedTargetCount, 0));
         if (query.FactId == EquipmentAbilityFactKind.SkillUnmovedTargetCount)
             return IntRead.Of(Math.Max(events.SkillUnmovedTargetCount, 0));
         if (query.FactId == EquipmentAbilityFactKind.BodySize)
@@ -445,7 +467,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
                     query,
                     sourceUnit,
                     targetUnit,
-                    factContext,
+                    factContext.BattleState ?? fallbackBattleState,
                     activeBinding,
                     out BattleEquipmentTargetMarkState mark
                 )
@@ -497,10 +519,10 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
             BattleUnitState nearbySubject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);
             if (nearbySubject == null)
                 return IntRead.Missing(EquipmentAbilitySharedFacts.ReasonSubjectMissing);
-            // Not one of the shared facts yet: it still falls back to the runtime's state.
+            // These facts retain the caller's explicit fallback; shared facts remain context-only.
             BattleState state =
                 factContext.BattleState
-                ?? _runtime?.GetState();
+                ?? fallbackBattleState;
             if (state == null)
                 return IntRead.Missing(EquipmentAbilitySharedFacts.ReasonBattleStateMissing);
             int radius = Math.Max(query.IntLiteral, 0);
@@ -683,7 +705,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
             BattleWeaponProjectionValues weapon = subject.GetWeaponProjectionReadViewTyped().Values;
             if (weapon.ProfileKind != "equipped" || weapon.ItemId == "")
                 return EquipmentFactRead<IReadOnlyList<StringName>>.Of(Array.Empty<StringName>());
-            IReadOnlyDictionary<StringName, ItemDefinition> items = _runtime?.GetItemDefIndexTyped();
+            IReadOnlyDictionary<StringName, ItemDefinition> items = _getItemDefinitions?.Invoke();
             if (items == null)
                 return EquipmentFactRead<IReadOnlyList<StringName>>.Unavailable(EquipmentAbilitySharedFacts.ReasonItemCatalogMissing);
             return items.TryGetValue(weapon.ItemId, out ItemDefinition item) && item != null
@@ -723,8 +745,6 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
             return EquipmentFactRead<StringName>.Of(events.SaveTag);
         if (query.FactId == EquipmentAbilityFactKind.DamageOriginKind)
             return EquipmentFactRead<StringName>.Of(BattleDamageOriginContentRules.ToStringName(events.DamageOriginKind));
-        if (query.FactId == EquipmentAbilityFactKind.EnteredUnitId)
-            return EquipmentFactRead<StringName>.Of(events.EnteredUnitId);
         if (query.FactId == EquipmentAbilityFactKind.WeaponRangeType || query.FactId == EquipmentAbilityFactKind.WeaponProfileKind)
         {
             BattleUnitState subject = BattleEquipmentAbilityRuntimeService.ResolveSubject(query.Subject, sourceUnit, targetUnit);

@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "white_raven_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.white_raven.head",
+      "display_name": "白鸦信使白鸦冠",
+      "description": "装备AC+1；感知检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.white_raven.body",
+      "display_name": "白鸦信使变色甲",
+      "description": "装备AC+3；HP上限+20；适于穿越战线的信使轻袍。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.white_raven.hands",
+      "display_name": "白鸦信使信使之手套",
+      "description": "装备AC+1；巧手检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.white_raven.feet",
+      "display_name": "白鸦信使飞翔靴",
+      "description": "装备AC+1；移动容量+1；1 AP鸦步传送至3格内可见合法空格，每战2次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.white_raven.cloak",
+      "display_name": "白鸦信使斗篷",
+      "description": "对远程武器攻击AC+1，同组取最高。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.white_raven.necklace",
+      "display_name": "白鸦信使项链",
+      "description": "HP上限+10；MP上限+10；调查检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.white_raven.ring_1",
+      "display_name": "白鸦信使戒指·密文",
+      "description": "MP上限+10；感知检定+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.white_raven.ring_2",
+      "display_name": "白鸦信使戒指·速度",
+      "description": "MP上限+5；隐匿检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.white_raven.trinket",
+      "display_name": "白鸦信使哨笛",
+      "description": "1 AP识隐：4格内识破隐形120 TU，每世界日1次，仍遵守个人观察和作用线；生效时不可重复。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.white_raven.badge",
+      "display_name": "白鸦信使徽章",
+      "description": "交涉检定+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.white_raven.2.bonus",
+      "display_name": "鸦之眼",
+      "description": "感知与调查检定各+2。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.white_raven.4.bonus",
+      "display_name": "轻羽遮护",
+      "description": "对远程武器攻击AC同组提升至+2，不影响法术。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.white_raven.7.bonus",
+      "display_name": "安全传信",
+      "description": "1 AP，每战2次：自己获得120 TU移动容量+1及借机免疫，不补当前移动点；来源失效撤销。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.white_raven.10.bonus",
+      "display_name": "群鸦护送",
+      "description": "2 AP，每战1次：施放时2格内可见友方含自己获得120 TU移动容量+1及借机免疫，与安全传信同组取最高，不补当前移动点；来源失效撤销。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

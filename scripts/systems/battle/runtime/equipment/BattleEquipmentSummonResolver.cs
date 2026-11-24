@@ -4,40 +4,75 @@ using Godot;
 
 internal sealed class BattleEquipmentSummonResolver
 {
-    private BattleRuntimeModule _runtime;
-    private BattleEquipmentAbilityRuntimeService _owner;
+    internal delegate bool BeginLiveRitual(
+        BattleState state,
+        BattleUnitState sourceUnit,
+        BattleUnitState summonedUnit,
+        BattleEquipmentAbilitySourceReadView source,
+        EquipmentAbilityBindingDefinition binding,
+        EquipmentRitualProfileDefinition profile,
+        int expiresAtTu,
+        int frozenDc
+    );
+
+    private BattleGridService _gridService;
+    private BattleDamageResolver _damageResolver;
     private BattleEquipmentAbilityConditionEvaluator _conditionEvaluator;
     private BattleEquipmentAbilityStateResolver _abilityStateResolver;
+    private Func<BattleUnitState, IEnumerable<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>> _collectActiveBindings;
+    private Func<IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>> _getBindingIndex;
+    private Func<StringName> _getBasicAttackSkillId;
+    private Func<BattleState, BattleUnitState, BattleEventBatch, string, bool> _tryRemoveLiveSummon;
+    private BeginLiveRitual _beginLiveRitual;
+    private Action<BattleState, BattleEventBatch> _refreshLiveRitual;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
-        BattleEquipmentAbilityRuntimeService owner,
+        BattleGridService gridService,
+        BattleDamageResolver damageResolver,
         BattleEquipmentAbilityConditionEvaluator conditionEvaluator,
-        BattleEquipmentAbilityStateResolver abilityStateResolver
+        BattleEquipmentAbilityStateResolver abilityStateResolver,
+        Func<BattleUnitState, IEnumerable<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>> collectActiveBindings,
+        Func<IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>> getBindingIndex,
+        Func<StringName> getBasicAttackSkillId,
+        Func<BattleState, BattleUnitState, BattleEventBatch, string, bool> tryRemoveLiveSummon,
+        BeginLiveRitual beginLiveRitual,
+        Action<BattleState, BattleEventBatch> refreshLiveRitual
     )
     {
-        _runtime = runtime;
-        _owner = owner;
+        _gridService = gridService;
+        _damageResolver = damageResolver;
         _conditionEvaluator = conditionEvaluator;
         _abilityStateResolver = abilityStateResolver;
+        _collectActiveBindings = collectActiveBindings;
+        _getBindingIndex = getBindingIndex;
+        _getBasicAttackSkillId = getBasicAttackSkillId;
+        _tryRemoveLiveSummon = tryRemoveLiveSummon;
+        _beginLiveRitual = beginLiveRitual;
+        _refreshLiveRitual = refreshLiveRitual;
     }
 
     internal void DisposeRuntime()
     {
-        _runtime = null;
-        _owner = null;
+        _gridService = null;
+        _damageResolver = null;
         _conditionEvaluator = null;
         _abilityStateResolver = null;
+        _collectActiveBindings = null;
+        _getBindingIndex = null;
+        _getBasicAttackSkillId = null;
+        _tryRemoveLiveSummon = null;
+        _beginLiveRitual = null;
+        _refreshLiveRitual = null;
     }
 
     internal void CollectSummonedUnitAttackRollModifierActions(
+        BattleState state,
         BattleAttackCheckPolicyContext context,
         BattleUnitState attacker,
         BattleUnitState target,
         List<BattleAttackRollModifierSpec> result
     )
     {
-        BattleState state = context?.battle_state ?? _runtime?.GetState();
         if (state == null || attacker == null || result == null)
             return;
 
@@ -45,7 +80,7 @@ internal sealed class BattleEquipmentSummonResolver
         {
             if (owner == null || !owner.IsAlive() || owner.faction_id == attacker.faction_id)
                 continue;
-            foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _owner.CollectActiveBindings(owner))
+            foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(owner))
             {
                 EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
                 if (binding?.Reactions == null)
@@ -147,6 +182,7 @@ internal sealed class BattleEquipmentSummonResolver
     }
 
     internal void ResolveSummonUnitsAction(
+        BattleState state,
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityBindingDefinition binding,
         EquipmentAbilityActionDefinition action,
@@ -155,7 +191,6 @@ internal sealed class BattleEquipmentSummonResolver
         BattleEquipmentAbilityOnKillResult result
     )
     {
-        BattleState state = context?.BattleState ?? _runtime?.GetState();
         if (
             state == null
             || context?.SourceUnit == null
@@ -173,33 +208,16 @@ internal sealed class BattleEquipmentSummonResolver
             context.DefeatedUnit
         ) ?? context.SourceUnit;
 
-        int currentCount = CountLivingSummonedUnits(
-            state,
-            context.SourceUnit,
-            activeBinding.Source,
-            binding.BindingId,
-            payload.StateKey
-        );
-        int capacity = Math.Max(payload.MaxLivingUnits, 0) - currentCount;
-        if (capacity <= 0)
-            return;
-
-        int requested = Math.Max(
-            BattleEquipmentAbilityRuntimeService.RollDiceExpression(payload.CountDice),
-            0
-        );
-        int toCreate = Math.Min(requested, capacity);
-        if (toCreate <= 0)
-            return;
-
-        IReadOnlyList<BattleUnitState> createdUnits = TryCreateSummonedUnitsAtomically(
+        IReadOnlyList<BattleUnitState> createdUnits = CreateSummonedUnitsWithinCapacity(
             state,
             context.SourceUnit,
             activeBinding.Source,
             binding,
             payload,
             anchorUnit,
-            toCreate
+            false,
+            null,
+            out int requested
         );
         int created = createdUnits.Count;
 
@@ -219,6 +237,7 @@ internal sealed class BattleEquipmentSummonResolver
     }
 
     internal bool ResolveSummonUnitsAction(
+        BattleState state,
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityBindingDefinition binding,
         EquipmentAbilityActionDefinition action,
@@ -226,7 +245,6 @@ internal sealed class BattleEquipmentSummonResolver
         BattleEquipmentAbilityGrantedSkillUsedContext context
     )
     {
-        BattleState state = context?.BattleState ?? _runtime?.GetState();
         if (
             state == null
             || context?.SourceUnit == null
@@ -249,36 +267,16 @@ internal sealed class BattleEquipmentSummonResolver
                 || context.TargetCoord == null))
             return false;
 
-        int currentCount = CountLivingSummonedUnits(
-            state,
-            context.SourceUnit,
-            activeBinding.Source,
-            binding.BindingId,
-            payload.StateKey
-        );
-        int capacity = Math.Max(payload.MaxLivingUnits, 0) - currentCount;
-        if (capacity <= 0)
-            return false;
-
-        int requested = context.IsPreview
-            ? EstimateDiceExpression(payload.CountDice)
-            : Math.Max(
-                BattleEquipmentAbilityRuntimeService.RollDiceExpression(payload.CountDice),
-                0
-            );
-        int toCreate = Math.Min(requested, capacity);
-        if (toCreate <= 0)
-            return false;
-
-        IReadOnlyList<BattleUnitState> createdUnits = TryCreateSummonedUnitsAtomically(
+        IReadOnlyList<BattleUnitState> createdUnits = CreateSummonedUnitsWithinCapacity(
             state,
             context.SourceUnit,
             activeBinding.Source,
             binding,
             payload,
             anchorUnit,
-            toCreate,
-            payload.RitualProfile != null ? context.TargetCoord : null
+            context.IsPreview,
+            payload.RitualProfile != null ? context.TargetCoord : null,
+            out _
         );
         int created = createdUnits.Count;
 
@@ -290,24 +288,40 @@ internal sealed class BattleEquipmentSummonResolver
             int frozenDc = BattleSaveResolver.ResolveSaveDc(context.SourceUnit,
                 BattleRuntimeEffectDefinitions.Create("status", saveDcMode: "caster_spell",
                     saveDcSourceAbility: "intelligence", saveDcBonus: payload.RitualProfile.OnHitSaveDcBonus));
-            using BattleGridService previewGrid = context.IsPreview ? new BattleGridService() : null;
-            BattleEquipmentRitualRuntime ritualRuntime = context.IsPreview
-                ? new BattleEquipmentRitualRuntime(state,
+            bool ritualBegun;
+            if (context.IsPreview)
+            {
+                using BattleGridService previewGrid = new();
+                var ritualRuntime = new BattleEquipmentRitualRuntime(state,
                     new BattleConcealmentService(state, previewGrid, () => throw new InvalidOperationException("Preview cannot roll.")),
-                    null, null)
-                : _runtime?.GetEquipmentRitualRuntime();
-            if (ritualRuntime?.Begin(context.SourceUnit, createdUnits[0],
-                activeBinding.Source, binding, payload.RitualProfile,
-                createdUnits[0].SummonState.ExpiresAtTu, frozenDc,
-                _runtime.GetDamageResolver()?.AttachEquipmentSaveModifierPorts(
-                    BattleSaveContext.Empty, state, true, BattleDamageOriginKind.EquipmentDirectReaction)
-                    ?? BattleSaveContext.Empty) != true)
+                    null, null);
+                ritualBegun = ritualRuntime.Begin(context.SourceUnit, createdUnits[0],
+                    activeBinding.Source, binding, payload.RitualProfile,
+                    createdUnits[0].SummonState.ExpiresAtTu, frozenDc,
+                    _damageResolver?.AttachEquipmentSaveModifierPorts(
+                        BattleSaveContext.Empty, state, true, BattleDamageOriginKind.EquipmentDirectReaction)
+                        ?? BattleSaveContext.Empty);
+            }
+            else
+            {
+                ritualBegun = _beginLiveRitual?.Invoke(state, context.SourceUnit, createdUnits[0],
+                    activeBinding.Source, binding, payload.RitualProfile,
+                    createdUnits[0].SummonState.ExpiresAtTu, frozenDc) == true;
+            }
+            if (!ritualBegun)
             {
                 RollBackCreatedSummons(state, createdUnits);
                 return false;
             }
         }
 
+        if (context.IsPreview)
+            context.PreviewActionSink?.Invoke(new BattleEquipmentAbilityActionPreviewResult
+            {
+                BindingId = binding.BindingId, ActionId = action?.ActionId ?? "", ActionKind = "summon_units",
+                TriggerSkillId = context.SkillId, TriggerProbabilityBasisPoints = 10000,
+                Guaranteed = true, Applied = true,
+            });
         AppendSummonChanges(context.Batch, createdUnits);
         context.Batch?.AddLogLine(
             $"{context.SourceUnit.display_name} 触发 {BattleEquipmentAbilityRuntimeService.ResolveActionLabel(binding, action?.ActionId.ToString() ?? "")}。"
@@ -339,13 +353,13 @@ internal sealed class BattleEquipmentSummonResolver
     }
 
     internal bool ResolveCommandSummonedUnitsAction(
+        BattleState state,
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityBindingDefinition binding,
         CommandSummonedUnitsActionPayloadDefinition payload,
         BattleEquipmentAbilityGrantedSkillUsedContext context
     )
     {
-        BattleState state = context?.BattleState ?? _runtime?.GetState();
         BattleUnitState sourceUnit = context?.SourceUnit;
         BattleUnitState targetUnit = context?.TargetUnit;
         if (
@@ -365,7 +379,7 @@ internal sealed class BattleEquipmentSummonResolver
                 > Math.Max(payload.MaximumTargetRange, 0)
             || !BattleObservationRules.CanTarget(
                 state,
-                _runtime?._grid_service,
+                _gridService,
                 sourceUnit,
                 targetUnit
             )
@@ -373,7 +387,7 @@ internal sealed class BattleEquipmentSummonResolver
                 payload.RequiresSourceLos
                 && !BattleSkillLineOfSightRules.HasClearTargetLine(
                     state,
-                    _runtime?._grid_service,
+                    _gridService,
                     sourceUnit,
                     targetUnit
                 )
@@ -404,13 +418,13 @@ internal sealed class BattleEquipmentSummonResolver
     }
 
     internal bool ResolveConsumeSummonedUnitsAction(
+        BattleState state,
         BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding,
         EquipmentAbilityBindingDefinition binding,
         ConsumeSummonedUnitsActionPayloadDefinition payload,
         BattleEquipmentAbilityGrantedSkillUsedContext context
     )
     {
-        BattleState state = context?.BattleState ?? _runtime?.GetState();
         if (
             state == null
             || context?.SourceUnit == null
@@ -450,7 +464,7 @@ internal sealed class BattleEquipmentSummonResolver
         int currentTu = Math.Max(state?.timeline?.current_tu ?? -1, -1);
         if (state == null || currentTu < 0)
             return false;
-        _runtime?.GetEquipmentRitualRuntime()?.Refresh(batch);
+        _refreshLiveRitual?.Invoke(state, batch);
         bool changed = false;
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
@@ -487,8 +501,7 @@ internal sealed class BattleEquipmentSummonResolver
             || sourceUnit?.IsAlive() != true)
             return false;
         foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active
-            in _runtime?.GetEquipmentAbilityRuntimeService()?.CollectActiveBindings(sourceUnit)
-                ?? Array.Empty<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>())
+            in CollectActiveBindings(sourceUnit))
         {
             if (active.Binding.BindingId == summonState.BindingId
                 && active.Source.SourceEquipmentInstanceId
@@ -497,6 +510,11 @@ internal sealed class BattleEquipmentSummonResolver
         }
         return false;
     }
+
+    private IEnumerable<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding> CollectActiveBindings(
+        BattleUnitState sourceUnit
+    ) => _collectActiveBindings?.Invoke(sourceUnit)
+        ?? Array.Empty<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>();
 
     private void RemoveSummonedUnit(
         BattleState state,
@@ -507,19 +525,51 @@ internal sealed class BattleEquipmentSummonResolver
     {
         if (state == null || unit == null)
             return;
-        if (_runtime?.GetState() == state)
-        {
-            _runtime.RemoveSummonedUnitFromBattle(unit, batch, logLine);
+        // The composition root handles live battle cleanup; detached states keep their local lane.
+        if (_tryRemoveLiveSummon?.Invoke(state, unit, batch, logLine) == true)
             return;
-        }
         List<Vector2I> previousCoords = new(unit.GetOccupiedCoordsTyped());
         unit.MarkDead();
-        _runtime?._grid_service.ClearUnitOccupancy(state, unit);
+        BattleEquipmentDefenseRules.RevokeSourceBoundGrants(state, unit.unit_id, batch);
+        BattleEquipmentDefenseRules.RefreshAuraImmunities(state, _gridService, batch);
+        _gridService?.ClearUnitOccupancy(state, unit);
         batch?.AddChangedUnitId(unit.unit_id);
         foreach (Vector2I coord in previousCoords)
             batch?.AddChangedCoord(coord);
         if (!string.IsNullOrEmpty(logLine))
             batch?.AddLogLine(logLine);
+    }
+
+    private IReadOnlyList<BattleUnitState> CreateSummonedUnitsWithinCapacity(
+        BattleState state,
+        BattleUnitState sourceUnit,
+        BattleEquipmentAbilitySourceReadView source,
+        EquipmentAbilityBindingDefinition binding,
+        SummonUnitsActionPayloadDefinition payload,
+        BattleUnitState anchorUnit,
+        bool isPreview,
+        Vector2I? requestedCoord,
+        out int requested
+    )
+    {
+        requested = 0;
+        int currentCount = CountLivingSummonedUnits(
+            state, sourceUnit, source, binding.BindingId, payload.StateKey
+        );
+        int capacity = Math.Max(payload.MaxLivingUnits, 0) - currentCount;
+        if (capacity <= 0)
+            return Array.Empty<BattleUnitState>();
+
+        requested = isPreview
+            ? EstimateDiceExpression(payload.CountDice)
+            : Math.Max(BattleEquipmentAbilityRuntimeService.RollDiceExpression(payload.CountDice), 0);
+        int toCreate = Math.Min(requested, capacity);
+        if (toCreate <= 0)
+            return Array.Empty<BattleUnitState>();
+
+        return TryCreateSummonedUnitsAtomically(
+            state, sourceUnit, source, binding, payload, anchorUnit, toCreate, requestedCoord
+        );
     }
 
     private IReadOnlyList<BattleUnitState> TryCreateSummonedUnitsAtomically(
@@ -551,21 +601,10 @@ internal sealed class BattleEquipmentSummonResolver
             : CollectSummonSpawnCoords(state, anchorUnit, payload.SpawnRadius);
         foreach (Vector2I coord in candidates)
         {
-            if (requestedCoord.HasValue && (_runtime._grid_service.GetDistance(sourceUnit.GetAnchorCoord(), coord) > payload.SpawnRadius
-                || BattleSkillLineOfSightRules.EnumerateClearTargetLines(state, _runtime._grid_service, sourceUnit, coord).Count == 0))
+            if (requestedCoord.HasValue && (_gridService.GetDistance(sourceUnit.GetAnchorCoord(), coord) > payload.SpawnRadius
+                || BattleSkillLineOfSightRules.EnumerateClearTargetLines(state, _gridService, sourceUnit, coord).Count == 0))
                 continue;
-            BattleUnitState probe = BuildSummonedUnit(
-                state,
-                sourceUnit,
-                source,
-                binding,
-                payload,
-                coord
-            );
-            if (
-                probe != null
-                && _runtime._grid_service.CanPlaceUnit(state, probe, coord, true)
-            )
+            if (BattleEquipmentSummonAvailabilityRules.CanPlaceSummon(state, _gridService, payload, coord))
             {
                 spawnCoords.Add(coord);
                 if (spawnCoords.Count >= count)
@@ -592,10 +631,10 @@ internal sealed class BattleEquipmentSummonResolver
                 return Array.Empty<BattleUnitState>();
             }
             BattleReactionBudgetRules.InitializeUnitForAdmission(state, summoned);
-            BattleEquipmentIlluminationRules.ProjectBindings(summoned, _runtime.GetEquipmentAbilityBindingIndexTyped());
-            BattleEquipmentHuntRules.ProjectBindings(summoned, _runtime.GetEquipmentAbilityBindingIndexTyped());
+            BattleEquipmentIlluminationRules.ProjectBindings(summoned, _getBindingIndex?.Invoke());
+            BattleEquipmentHuntRules.ProjectBindings(summoned, _getBindingIndex?.Invoke());
             state.SetUnit(summoned);
-            if (!_runtime._grid_service.PlaceUnit(state, summoned, coord, true))
+            if (!_gridService.PlaceUnit(state, summoned, coord, true))
             {
                 state.RemoveUnit(summoned.unit_id);
                 RollBackCreatedSummons(state, created);
@@ -616,7 +655,7 @@ internal sealed class BattleEquipmentSummonResolver
         {
             if (summon == null)
                 continue;
-            _runtime?._grid_service.ClearUnitOccupancy(state, summon);
+            _gridService?.ClearUnitOccupancy(state, summon);
             state?.ally_unit_ids.Remove(summon.unit_id);
             state?.enemy_unit_ids.Remove(summon.unit_id);
             state?.RemoveUnit(summon.unit_id);
@@ -675,9 +714,7 @@ internal sealed class BattleEquipmentSummonResolver
             ai_state_id = payload.AiStateId,
         };
         unit.SetAnchorCoord(coord);
-        unit.SetBodySizeCategory(
-            payload.BodySizeCategory == "" ? new StringName("tiny") : payload.BodySizeCategory
-        );
+        BattleEquipmentSummonAvailabilityRules.ApplyPlacementProfile(unit, payload);
         unit.SetBaseCognitionKindTyped(payload.CognitionKind);
         unit.attribute_snapshot.SetValue(AttributeService.HP_MAX, hpMax);
         unit.attribute_snapshot.SetValue(AttributeService.ARMOR_CLASS, Math.Max(payload.ArmorClass + BattleEquipmentRitualRules.RankQuotient(rank, scaling?.ArmorClassRankDivisor ?? 0), 1));
@@ -707,8 +744,6 @@ internal sealed class BattleEquipmentSummonResolver
         }
         foreach (StringName tag in payload.CreatureTypeTags ?? Array.Empty<StringName>())
             unit.AddCreatureTypeTagTyped(tag);
-        foreach (StringName tag in payload.MovementTags ?? Array.Empty<StringName>())
-            unit.AddMovementTagTyped(tag);
         foreach (StringName skillId in payload.KnownActiveSkillIds ?? Array.Empty<StringName>())
         {
             StringName normalizedSkillId = ProgressionDataUtils.to_string_name(skillId);
@@ -717,7 +752,7 @@ internal sealed class BattleEquipmentSummonResolver
             unit.AddKnownActiveSkill(normalizedSkillId);
             unit.SetKnownSkillLevelTyped(
                 normalizedSkillId,
-                normalizedSkillId == _runtime?.GetBasicAttackSkillId() ? 0 : 1,
+                normalizedSkillId == _getBasicAttackSkillId?.Invoke() ? 0 : 1,
                 preserveZero: true
             );
         }
@@ -784,15 +819,15 @@ internal sealed class BattleEquipmentSummonResolver
             for (int x = anchor.X - resolvedRadius; x <= anchor.X + resolvedRadius; x++)
             {
                 Vector2I coord = new(x, y);
-                if (_runtime._grid_service.GetDistance(anchor, coord) <= resolvedRadius)
+                if (_gridService.GetDistance(anchor, coord) <= resolvedRadius)
                     coords.Add(coord);
             }
         }
         coords.Sort(
             (left, right) =>
             {
-                int leftDistance = _runtime._grid_service.GetDistance(anchor, left);
-                int rightDistance = _runtime._grid_service.GetDistance(anchor, right);
+                int leftDistance = _gridService.GetDistance(anchor, left);
+                int rightDistance = _gridService.GetDistance(anchor, right);
                 if (leftDistance != rightDistance)
                     return leftDistance.CompareTo(rightDistance);
                 if (left.Y != right.Y)
@@ -935,7 +970,7 @@ internal sealed class BattleEquipmentSummonResolver
         foreach (Vector2I firstCoord in first.GetOccupiedCoordsTyped())
         {
             foreach (Vector2I secondCoord in second.GetOccupiedCoordsTyped())
-                best = Math.Min(best, _runtime._grid_service.GetDistance(firstCoord, secondCoord));
+                best = Math.Min(best, _gridService.GetDistance(firstCoord, secondCoord));
         }
         return best;
     }

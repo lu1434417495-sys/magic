@@ -294,7 +294,7 @@ public partial class run_flame_mage_set_regression : LifecycleTestSceneTree
         BattleState state = fixture.SetupBattle("flame_burning_ring", caster, first, second);
         SkillDefinition fireball = fixture.Skills[FireballId];
         BattleCommand firstCommand = FireballCommand(caster, first.GetAnchorCoord());
-        firstCommand.equipment_spell_modifier_id = BurningRingModifierId;
+        firstCommand.SetEquipmentSpellModifierId(BurningRingModifierId);
 
         BattlePreview previewOne = fixture.Runtime.PreviewCommand(firstCommand);
         BattlePreview previewTwo = fixture.Runtime.PreviewCommand(firstCommand);
@@ -321,7 +321,7 @@ public partial class run_flame_mage_set_regression : LifecycleTestSceneTree
             FlameFixture.FifteenTuProbeId,
             first.GetAnchorCoord()
         );
-        pendingCommand.equipment_spell_modifier_id = BurningRingModifierId;
+        pendingCommand.SetEquipmentSpellModifierId(BurningRingModifierId);
         fixture.Runtime.IssueCommand(pendingCommand);
         _test.True(caster.HasPendingCast(),
             "the selected option must commit with a positive casting-time spell.");
@@ -334,14 +334,14 @@ public partial class run_flame_mage_set_regression : LifecycleTestSceneTree
 
         ResetActivation(caster, state);
         BattleCommand thirdCommand = FireballCommand(caster, first.GetAnchorCoord());
-        thirdCommand.equipment_spell_modifier_id = BurningRingModifierId;
+        thirdCommand.SetEquipmentSpellModifierId(BurningRingModifierId);
         fixture.Runtime.IssueCommand(thirdCommand);
         _test.Eq(RemainingBurningRingUses(fixture, caster, fireball), 0,
             "the third committed command must exhaust the daily budget.");
 
         ResetActivation(caster, state);
         BattleCommand exhausted = FireballCommand(caster, first.GetAnchorCoord());
-        exhausted.equipment_spell_modifier_id = BurningRingModifierId;
+        exhausted.SetEquipmentSpellModifierId(BurningRingModifierId);
         int apBefore = caster.GetCurrentAp();
         int mpBefore = caster.GetCurrentMp();
         BattlePreview exhaustedPreview = fixture.Runtime.PreviewCommand(exhausted);

@@ -12,11 +12,11 @@ caption 123 ArcaneTurretResultpreview_target_0 "−48" Details="力场 · 标记
 stage 129 Recovery
 stage 225 None
 end 225 finished=True
-hash tokens 11b7122c 79cb381d 2700f723 d863851d d580a7a9 be5ab486 f072633d 1faabdd3
+hash tokens 54a7f31c 68529653 980ea8de 86a98d9b 1055c790 bc04bb51 b1975a85 87c81807
 hash effects 16afa3fe fa5f71e3 72cd8d38 6be5fde3 46c17b1a 7b546218 3310fe67 9da6e497
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 c647a9a5 fac5d9c1 d75cb9e1 5079a0fe
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 c77fd789 0b7bd59b 1f983ee2 0533a1cb
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 237542c3 bfefe986 bfefe986 c9b5f179
-final 2cc52708
+final 689e807a
 case save
 player BattleArcaneTurretPresentationPlayer ContactTime=1.0000 DurationSeconds=1.8700
 stage 0 Anticipation
@@ -30,11 +30,11 @@ caption 123 ArcaneTurretResultpreview_target_0 "−24" Details="力场 · 豁免
 stage 129 Recovery
 stage 225 None
 end 225 finished=True
-hash tokens 11b7122c 79cb381d 2700f723 d863851d 8156fd98 b8f3b8f0 87b84c7a 2d5210e0
+hash tokens 54a7f31c 68529653 980ea8de 86a98d9b 7738bc10 66fd584c f0e6ace4 fdc184f9
 hash effects 16afa3fe fa5f71e3 72cd8d38 6be5fde3 46c17b1a 7b546218 3310fe67 9da6e497
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 74610f87 a613981c aae7cbb1 dc0baf8d
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 3686ef58 2e7da953 ab9a3129 16629849
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 237542c3 bfefe986 bfefe986 c9b5f179
-final b4edbdf5
+final 8d6a961a
 case shield
 player BattleArcaneTurretPresentationPlayer ContactTime=1.0000 DurationSeconds=1.8700
 stage 0 Anticipation
@@ -48,11 +48,11 @@ caption 123 ArcaneTurretResultpreview_target_0 "−8" Details="力场 · 护盾 
 stage 129 Recovery
 stage 225 None
 end 225 finished=True
-hash tokens 11b7122c 79cb381d 2700f723 d863851d 1d7a362e 0bb5d073 a796fc64 ee31458d
+hash tokens 4c239acd 431bc612 5c30293c 545cd2df 8e25a621 6c0f0449 fe3a37a2 2544da3b
 hash effects 16afa3fe fa5f71e3 72cd8d38 6be5fde3 46c17b1a 7b546218 3310fe67 9da6e497
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 64f8b67b ac67de62 b3b85e0d 0cf54b92
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 c665bb86 08815814 5b7eac9e 1c0592d9
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 237542c3 bfefe986 bfefe986 c9b5f179
-final a96b9631
+final 4859bf6a
 case kill
 player BattleArcaneTurretPresentationPlayer ContactTime=1.0000 DurationSeconds=1.8700
 stage 0 Anticipation
@@ -66,11 +66,11 @@ caption 123 ArcaneTurretResultpreview_target_0 "−18" Details="力场"
 stage 129 Recovery
 stage 225 None
 end 225 finished=True
-hash tokens 6a4e98a6 e50e161f 0142f337 7b08ead9 4b816b6a bfb25391 0f918a82 deab6d1d
+hash tokens cc4c2fd9 95a7ac33 cdabebbb 652a10df 94f5c103 2c0e8228 a9cf7891 e8301fdd
 hash effects 16afa3fe fa5f71e3 72cd8d38 6be5fde3 46c17b1a 7b546218 3310fe67 9da6e497
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 2f89170f dfb3a210 5943cd8e 6b5a243b
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 9d2ba8f7 8b901922 c671f828 9a6c2baf
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 237542c3 bfefe986 bfefe986 c9b5f179
-final f0f35206
+final fde61216
 case blocked
 player BattleArcaneTurretPresentationPlayer ContactTime=1.0000 DurationSeconds=1.8700
 stage 0 Anticipation
@@ -84,11 +84,11 @@ caption 123 ArcaneTurretBarrierpreview_barrier "阻断"
 stage 129 Recovery
 stage 225 None
 end 225 finished=True
-hash tokens 11b7122c 79cb381d 2700f723 d863851d c5ff2854 45632152 17340afe 6b7442f7
+hash tokens 54a7f31c 68529653 980ea8de 86a98d9b d3d9f40d 3ac16693 155b7702 938a391c
 hash effects 09b7380f e72c4354 2bf9f47a 84267348 6de4d24e d8bcb234 1acbcbb5 13afbdd0
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a0a9c4e6 48ccc223 d46abf94 715af858
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 931b158d 937f6b72 45e5b0bc b9f1653c
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 c9b5f179
-final 8b2f83d5
+final 98d7410d
 case fizzle
 player BattleArcaneTurretPresentationPlayer ContactTime=1.0000 DurationSeconds=0.7200
 stage 0 Anticipation
@@ -97,11 +97,11 @@ sound 58 ArcaneTurret Fizzle -6.000 1.120
 stage 58 Strike
 stage 87 None
 end 87 finished=True
-hash tokens 11b7122c 79cb381d 06be8d83
+hash tokens 54a7f31c 68529653 4cdc2eac
 hash effects 1a7fc0bc 9e6f29d8 789ba615
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 bfefe986
-final 8b2f83d5
+final 98d7410d
 case north_height
 player BattleArcaneTurretPresentationPlayer ContactTime=1.0000 DurationSeconds=1.8700
 stage 0 Anticipation
@@ -115,11 +115,11 @@ caption 123 ArcaneTurretResultpreview_target_0 "−48" Details="力场 · 标记
 stage 129 Recovery
 stage 225 None
 end 225 finished=True
-hash tokens e540062f 470e6518 f418aff7 43b61821 0d03e106 395b94ac 95f73a38 930aecd4
+hash tokens db437b6e 9205e9b0 b585e106 bc6ed0b1 e830c64b ed6add67 0023f711 f02cc688
 hash effects bf72e810 9c1fb917 f8a32338 dfac1b72 414cafa0 5828898c de9db714 4277c4ee
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 a518804c 5e61c86d 1a8fc6db 422f2c97
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 cc0dd7bf a1c829d6 4d11bc92 2e41e540
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 237542c3 bfefe986 bfefe986 c9b5f179
-final 73c0882e
+final 9957998c
 case artless_caster
 player BattleArcaneTurretPresentationPlayer ContactTime=1.0000 DurationSeconds=1.8700
 stage 0 Anticipation
@@ -133,8 +133,8 @@ caption 123 ArcaneTurretResultpreview_target_0 "−48" Details="力场 · 标记
 stage 129 Recovery
 stage 225 None
 end 225 finished=True
-hash tokens 2c194ea5 f1d85982 dbf08bd3 dbf08bd3 1202c77a 1cb80d19 1173300d 850e50fb
+hash tokens fd80ab66 0aefe034 97e31ad0 97e31ad0 046dea68 576a6b23 656bcdfe bdb38307
 hash effects ace27bf3 c143f774 7fe8e984 3c4a4c79 1c533d5c ab4033c0 0897a3d5 eae0f4c0
-hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 c647a9a5 fac5d9c1 d75cb9e1 5079a0fe
+hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1 4fd0bfc1 c77fd789 0b7bd59b 1f983ee2 0533a1cb
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 237542c3 bfefe986 bfefe986 c9b5f179
-final 56fbd454
+final 426711fb

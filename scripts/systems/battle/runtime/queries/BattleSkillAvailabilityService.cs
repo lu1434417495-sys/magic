@@ -113,31 +113,46 @@ internal sealed class BattleSkillAvailabilityService
 {
     internal const string SkillEntryDisabledMessage = "技能入口当前不可用。";
 
-    internal static string GetSkillEntryDisabledMessage(StringName reason) => reason?.ToString() switch
+    internal static string GetSkillEntryDisabledMessage(
+        StringName reason,
+        BattleAvailableSkillEntry entry = null
+    )
     {
-        "stored_spell_energy_unavailable" => "尚未储存法术能量，或能量已消散。",
-        "equipment_form_inactive" => "当前未处于可结束的形态。",
-        "temporary_skill_not_observed" => "本场尚未亲眼观察到这个法术。",
-        "temporary_skill_already_learned" => "已经掌握该书目等级，无需研习。",
-        "temporary_skill_review_requires_mastery" => "全部书目达到研习等级后才能温故。",
-        "temporary_skill_grant_already_active" => "已有一页，请先使用、弃置或等待到期。",
-        "temporary_skill_requires_full_set_mode" => "预置工具仅供开战满套模式使用。",
-        "temporary_skill_instance_occupied" => "该戒指本战已被满套模式占用，不能调用日额度。",
-        "temporary_skill_allowance_exhausted" => "本模式的页额度已经用完。",
-        "temporary_skill_expired" => "临时法术已经到期。",
-        "temporary_skill_source_lost" => "临时法术的装备来源已失效。",
-        "equipment_mp_recovery_unavailable" => "法力未解锁或当前法力已满。",
-        "equipment_resource_recovery_unavailable" => "当前没有可恢复的已解锁资源。",
-        "equipment_resource_tier_missing" => "尚未达到该动作所需的套装件数。",
-        "equipment_resource_uninitialized" => "战斗资源尚未初始化。",
-        "equipment_resource_insufficient" => "压力不足。",
-        "equipment_resource_full" => "压力已满。",
-        "equipment_resource_cooldown" => "压力动作仍在冷却。",
-        "equipment_resource_form_active" => "过载已经生效。",
-        "equipment_resource_move_prepared" => "已有推进准备或推进正在生效。",
-        "equipment_resource_guard_no_improvement" => "护板无法改善当前临时生命。",
-        _ => SkillEntryDisabledMessage,
-    };
+        string resourceName = !string.IsNullOrWhiteSpace(entry?.BattleResourceAction?.Profile?.DisplayName)
+            ? entry.BattleResourceAction.Profile.DisplayName.Trim()
+            : "战斗资源";
+        string actionName = !string.IsNullOrWhiteSpace(entry?.SkillDefinition?.DisplayName)
+            ? entry.SkillDefinition.DisplayName.Trim()
+            : $"{resourceName}动作";
+        return reason?.ToString() switch
+        {
+            "stored_spell_energy_unavailable" => "尚未储存法术能量，或能量已消散。",
+            "equipment_form_inactive" => "当前未处于可结束的形态。",
+            "temporary_skill_not_observed" => "本场尚未亲眼观察到这个法术。",
+            "temporary_skill_already_learned" => "已经掌握该书目等级，无需研习。",
+            "temporary_skill_review_requires_mastery" => "全部书目达到研习等级后才能温故。",
+            "temporary_skill_grant_already_active" => "已有一页，请先使用、弃置或等待到期。",
+            "temporary_skill_requires_full_set_mode" => "预置工具仅供开战满套模式使用。",
+            "temporary_skill_instance_occupied" => "该戒指本战已被满套模式占用，不能调用日额度。",
+            "temporary_skill_allowance_exhausted" => "本模式的页额度已经用完。",
+            "temporary_skill_expired" => "临时法术已经到期。",
+            "temporary_skill_source_lost" => "临时法术的装备来源已失效。",
+            "equipment_mp_recovery_unavailable" => "法力未解锁或当前法力已满。",
+            "equipment_resource_recovery_unavailable" => "当前没有可恢复的已解锁资源。",
+            "equipment_resource_tier_missing" => "尚未达到该动作所需的套装件数。",
+            "equipment_resource_uninitialized" => "战斗资源尚未初始化。",
+            "equipment_resource_insufficient" => $"{resourceName}不足。",
+            "equipment_resource_full" => $"{resourceName}已满。",
+            "equipment_resource_cooldown" => $"{actionName}仍在冷却。",
+            "equipment_resource_form_active" => "强化形态已经生效。",
+            "equipment_resource_move_prepared" => "已有移动准备或正在生效。",
+            "equipment_resource_guard_no_improvement" => $"{actionName}无法改善当前临时生命。",
+            "equipment_resource_stale" => $"{resourceName}费用或档位已改变，请重新选择动作。",
+            "equipment_resource_auto_cast" => $"{actionName}不支持自动或延迟施放。",
+            "equipment_movement_followup_unavailable" => "当前没有可用的侧步或连猎机会。",
+            _ => SkillEntryDisabledMessage,
+        };
+    }
 
     private static readonly IReadOnlyDictionary<StringName, SkillDefinition> EmptySkillDefinitions =
         new ReadOnlyDictionary<StringName, SkillDefinition>(
@@ -199,7 +214,7 @@ internal sealed class BattleSkillAvailabilityService
             AddTemporarySkillEntries(user, entries, query?.BattleState?.timeline?.current_tu ?? 0);
         if (query?.Consumer is BattleSkillAvailabilityConsumer.AiPlanning or BattleSkillAvailabilityConsumer.AiScoring)
             entries.RemoveAll(entry => _equipmentAbilityBindings.TryGetValue(entry.EquipmentBindingId, out var binding)
-                && System.Linq.Enumerable.Any(binding.SpatialProfiles, profile =>
+                && System.Linq.Enumerable.Any(binding.GetProfiles<EquipmentSpatialProfileDefinition>(), profile =>
                     profile.Kind == EquipmentSpatialProfileKind.ReactionBlink
                     && profile.ActivationSkillId == entry.SkillDefinition.SkillId));
 
@@ -280,10 +295,16 @@ internal sealed class BattleSkillAvailabilityService
         );
         if (result.Allowed && result.Entry?.BattleResourceAction is { } resource)
         {
-            if (command.BattleResourceStamp != null && command.BattleResourceStamp != resource.Stamp)
-                return BattleSkillAccessResult.Deny("equipment_resource_stale", "压力费用或护板档位已改变，请重新选择动作。");
+            if (command.GetBattleResourceStamp() is { } commandStamp && commandStamp != resource.Stamp)
+                return BattleSkillAccessResult.Deny(
+                    "equipment_resource_stale",
+                    GetSkillEntryDisabledMessage("equipment_resource_stale", result.Entry)
+                );
             if (consumer == BattleSkillAvailabilityConsumer.ScopedAutoCast)
-                return BattleSkillAccessResult.Deny("equipment_resource_auto_cast", "压力动作不支持自动或延迟施放。");
+                return BattleSkillAccessResult.Deny(
+                    "equipment_resource_auto_cast",
+                    GetSkillEntryDisabledMessage("equipment_resource_auto_cast", result.Entry)
+                );
         }
         return result;
     }
@@ -344,7 +365,7 @@ internal sealed class BattleSkillAvailabilityService
         {
             return BattleSkillAccessResult.Deny(
                 IsEmpty(entry.DisabledReason) ? "skill_entry_disabled" : entry.DisabledReason,
-                GetSkillEntryDisabledMessage(entry.DisabledReason)
+                GetSkillEntryDisabledMessage(entry.DisabledReason, entry)
             );
         }
         return BattleSkillAccessResult.Allow(entry);
@@ -483,8 +504,8 @@ internal sealed class BattleSkillAvailabilityService
                         battleState?.timeline?.current_tu ?? 0, out disabledReason);
                     if (isSelectable) isSelectable = BattleTemporarySkillRules.CanPrepare(user, source, binding, grant,
                         battleState?.timeline?.current_tu ?? 0, out disabledReason, battleState, worldStep);
-                    if (isSelectable && System.Linq.Enumerable.Any(binding.GrantedResourceRecoveries, p => p.GrantedActionId == grant.GrantedActionId)
-                        && !System.Linq.Enumerable.Any(binding.GrantedResourceRecoveries, p => p.GrantedActionId == grant.GrantedActionId
+                    if (isSelectable && System.Linq.Enumerable.Any(binding.GetProfiles<EquipmentGrantedResourceRecoveryDefinition>(), p => p.GrantedActionId == grant.GrantedActionId)
+                        && !System.Linq.Enumerable.Any(binding.GetProfiles<EquipmentGrantedResourceRecoveryDefinition>(), p => p.GrantedActionId == grant.GrantedActionId
                             && (p.ResolveHpAmount(user.attribute_snapshot?.GetValue("hp_max") ?? 0, user.GetCurrentHp()) > 0
                                 || p.ResolveMpAmount(user.attribute_snapshot?.GetValue("mp_max") ?? 0, user.GetCurrentMp(), user.HasCombatResourceUnlocked("mp")) > 0)))
                     { isSelectable = false; disabledReason = "equipment_resource_recovery_unavailable"; }
@@ -513,6 +534,8 @@ internal sealed class BattleSkillAvailabilityService
                     var resourceAction = BattleEquipmentResourceRules.ResolveAction(battleState, user, binding, grant.GrantedActionId);
                     if (isSelectable && resourceAction != null && !resourceAction.IsSelectable)
                     { isSelectable = false; disabledReason = resourceAction.DisabledReason; }
+                    if (isSelectable) isSelectable = BattleEquipmentMovementFollowupRules.CanUse(battleState, user, skillId, out disabledReason);
+                    entryId = BattleEquipmentMovementFollowupRules.StampEntryId(battleState, user, skillId, entryId);
                     entries.Add(
                         new BattleAvailableSkillEntry
                         {

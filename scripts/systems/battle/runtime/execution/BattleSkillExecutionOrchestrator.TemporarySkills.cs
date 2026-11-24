@@ -36,7 +36,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         return scope?.Grant == null || scope.Unit != unit || scope.Grant.SkillId != skill.SkillId
             || scope.Committed || unit.TemporarySkills.FindGrant(scope.Grant.GrantId) is { } live
                 && BattleTemporarySkillRules.CanUseGrant(unit, live,
-                    Runtime._equipmentAbilityBindingIndex, RtState()?.timeline?.current_tu ?? 0, out _);
+                    Runtime.GetEquipmentAbilityBindingIndexTyped(), RtState()?.timeline?.current_tu ?? 0, out _);
     }
 
     internal BattleTemporarySkillCastOrigin CaptureTemporarySkillOrigin(BattleUnitState unit, SkillDefinition skill) =>

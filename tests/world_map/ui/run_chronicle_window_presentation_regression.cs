@@ -10,7 +10,7 @@ public partial class run_chronicle_window_presentation_regression : LifecycleTes
     {
         "party_management_window", "party_warehouse_window", "settlement_window", "shop_window",
         "character_info_window", "contingency_setup_window", "promotion_choice_window", "mastery_reward_window",
-        "bounty_board_window", "npc_quest_offer_dialog", "submap_entry_window", "save_list_window",
+        "quest_board_window", "npc_quest_offer_dialog", "submap_entry_window", "save_list_window",
         "world_preset_picker_window", "display_settings_window",
     };
 

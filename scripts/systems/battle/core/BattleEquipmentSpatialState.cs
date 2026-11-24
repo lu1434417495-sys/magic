@@ -13,8 +13,27 @@ internal readonly record struct BattleSuccessfulTeleportFact(long DisplacementId
     BattleTeleportReason Reason, Vector2I Origin, Vector2I CommittedLanding, Vector2I FinalPosition,
     bool PositionCommitted, bool AliveAfterReactions, bool SourceQualified);
 
-internal sealed class BattleEquipmentSpatialState
+internal sealed class BattleEquipmentSpatialState : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "equipment_spatial_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.EquipmentSpatialState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset()
+    {
+        ClearSources();
+        Uses.Clear();
+        Cooldowns.Clear();
+        ReactionEnabled.Clear();
+        AttemptedRootActions.Clear();
+        PublishedTeleports.Clear();
+        EvaluatedAtTu = 0;
+        NextDisplacementId = 0;
+    }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     internal IReadOnlyList<BattleEquipmentSpatialSource> Sources { get; set; } = Array.Empty<BattleEquipmentSpatialSource>();
     internal Dictionary<string, int> Uses { get; } = new(StringComparer.Ordinal);
     internal Dictionary<string, int> Cooldowns { get; } = new(StringComparer.Ordinal);

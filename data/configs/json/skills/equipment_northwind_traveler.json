@@ -1,0 +1,387 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_northwind_traveler",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_northwind_wind_blade",
+      "icon_id": "mage_magic_shield",
+      "display_name": "风刃",
+      "description": "1 AP，每世界日3次。6格内一名可见敌人承受3D6挥砍伤害，敏捷DC16成功减半。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "northwind_traveler_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每世界日3次。6格内一名可见敌人承受3D6挥砍伤害，敏捷DC16成功减半。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_northwind_wind_blade",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 6,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "northwind_traveler_set"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_slash",
+            "damage_tags": [
+              "physical_slash"
+            ],
+            "dice_count": 3,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_northwind_tailwind",
+      "icon_id": "mage_blink",
+      "display_name": "顺风而行",
+      "description": "1 AP，每战1次。准备下一次正常行动，届时额外获得1点移动容量；不补当前移动点，不解除移动锁。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "northwind_traveler_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每战1次。准备下一次正常行动，届时额外获得1点移动容量；不补当前移动点，不解除移动锁。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_northwind_tailwind",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "northwind_traveler_set"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_northwind_ice_guard",
+      "icon_id": "mage_magic_shield",
+      "display_name": "冰晶庇护",
+      "description": "1 AP，每世界日2次。4格内自己或一名可见友方获得其最大生命15%的临时生命与AC+2，持续120 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "northwind_traveler_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每世界日2次。4格内自己或一名可见友方获得其最大生命15%的临时生命与AC+2，持续120 TU。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_northwind_ice_guard",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "northwind_traveler_set"
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_northwind_wolf_escort",
+      "icon_id": "mage_magic_shield",
+      "display_name": "冰狼引路",
+      "description": "2 AP，每战1次。4格内一名其他可见友方解除束缚、钉固和缓慢的可净化贡献，并获得120 TU额外移动容量+3；不补当前点，不解除移动锁。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "northwind_traveler_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每战1次。4格内一名其他可见友方解除束缚、钉固和缓慢的可净化贡献，并获得120 TU额外移动容量+3；不补当前点，不解除移动锁。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_northwind_wolf_escort",
+        "target_mode": "unit",
+        "target_team_filter": "ally",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "northwind_traveler_set"
+        ],
+        "requires_los": true
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_northwind_departure",
+      "icon_id": "mage_magic_shield",
+      "display_name": "出发信号",
+      "description": "1 AP，每战1次。自身及2格内可见友方攻击与豁免+1，持续120 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "northwind_traveler_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每战1次。自身及2格内可见友方攻击与豁免+1，持续120 TU。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_northwind_departure",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "northwind_traveler_set"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_northwind_break_free",
+      "icon_id": "mage_magic_shield",
+      "display_name": "行者脱缚",
+      "description": "1 AP，每战2次。主动解除自身束缚、钉固和缓慢的可净化贡献。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "northwind_traveler_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每战2次。主动解除自身束缚、钉固和缓慢的可净化贡献。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "gear_set_northwind_break_free",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "northwind_traveler_set"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_northwind_following_step",
+      "icon_id": "mage_blink",
+      "display_name": "余风续步",
+      "description": "1 AP，每战2次。选择6格内一名敌人及远离它的正交方向，自身沿直线撤步至多3格；不消耗普通移动点，受阻停止，正常触发地形。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "northwind_traveler_set",
+        "mobility"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每战2次。选择6格内一名敌人及远离它的正交方向，自身沿直线撤步至多3格；不消耗普通移动点，受阻停止，正常触发地形。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "gear_set_northwind_following_step",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 6,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "northwind_traveler_set",
+          "mobility"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "source_retreat",
+            "payload": {},
+            "source_retreat_distance": 3
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_northwind_step",
+      "icon_id": "mage_blink",
+      "display_name": "北风闪步",
+      "description": "1 AP，每战2次。主动传送至3格内可见、可站立的合法空格；不进行攻击前自动改位。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "northwind_traveler_set",
+        "mobility"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP，每战2次。主动传送至3格内可见、可站立的合法空格；不进行攻击前自动改位。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "gear_set_northwind_step",
+        "target_mode": "ground",
+        "target_team_filter": "ally",
+        "target_selection_mode": "single_coord",
+        "range_value": 3,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "northwind_traveler_set",
+          "mobility"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "effect_target_team_filter": "self",
+            "forced_move_mode": "blink",
+            "forced_move_distance": 3
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "gear_set_northwind_freedom",
+      "icon_id": "mage_blink",
+      "display_name": "自由之风",
+      "description": "2 AP，每世界日1次。自己及2格内可见友方解除束缚、钉固和缓慢的可净化贡献，并获得240 TU自由之风：额外移动容量+1，免疫这三种状态与借机攻击；不补当前点，不解除移动锁。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "northwind_traveler_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每世界日1次。自己及2格内可见友方解除束缚、钉固和缓慢的可净化贡献，并获得240 TU自由之风：额外移动容量+1，免疫这三种状态与借机攻击；不补当前点，不解除移动锁。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "gear_set_northwind_freedom",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "northwind_traveler_set"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

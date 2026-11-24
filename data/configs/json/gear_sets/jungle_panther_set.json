@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "jungle_panther_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "jungle_panther_set",
+      "display_name": "豹影传承·丛林猎豹",
+      "description": "世界唯一十件轻甲套装，阈值为2/3/6/9/10件。",
+      "member_item_ids": [
+        "armor_jungle_panther_head",
+        "armor_jungle_panther_body",
+        "armor_jungle_panther_hands",
+        "armor_jungle_panther_feet",
+        "acc_jungle_panther_cloak",
+        "acc_jungle_panther_necklace",
+        "acc_jungle_panther_ring_1",
+        "acc_jungle_panther_ring_2",
+        "acc_jungle_panther_trinket",
+        "acc_jungle_panther_badge"
+      ],
+      "usage_anchor_item_id": "acc_jungle_panther_badge",
+      "thresholds": [
+        {
+          "threshold_id": "panther_2",
+          "required_piece_count": 2,
+          "display_name": "林间疾行",
+          "description": "森林隐匿与机动。",
+          "granted_trait_ids": [
+            "gear_set.jungle_panther.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "panther_3",
+          "required_piece_count": 3,
+          "display_name": "蓄势扑击",
+          "description": "移动至少2格后，近战命中追加1/2/2/3D6斩击，每次正常行动至多一次。",
+          "granted_trait_ids": [
+            "gear_set.jungle_panther.3.bonus"
+          ]
+        },
+        {
+          "threshold_id": "panther_6",
+          "required_piece_count": 6,
+          "display_name": "掠影回身",
+          "description": "近战命中后可侧步至多2格，每次正常行动一次。",
+          "granted_trait_ids": [
+            "gear_set.jungle_panther.6.bonus"
+          ]
+        },
+        {
+          "threshold_id": "panther_9",
+          "required_piece_count": 9,
+          "display_name": "黑豹扑袭",
+          "description": "扑击升级为2/3/3/4D6加非负敏捷；直线移动3格可造成流血。",
+          "granted_trait_ids": [
+            "gear_set.jungle_panther.9.bonus"
+          ]
+        },
+        {
+          "threshold_id": "panther_10",
+          "required_piece_count": 10,
+          "display_name": "猎豹连猎",
+          "description": "每战一次消耗1 AP进入240 TU形态，扑击升级为3/4/4/5D6加非负敏捷；可追击至多两个不同目标。",
+          "granted_trait_ids": [
+            "gear_set.jungle_panther.10.bonus"
+          ]
+        }
+      ],
+      "minimum_main_character_highest_profession_rank": 12
+    }
+  ]
+}

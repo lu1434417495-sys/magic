@@ -17,7 +17,7 @@ internal sealed class BattleOrbitFormationPresentationPlayer : IBattleActionPres
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied { get; private set; }
-    internal double DurationSeconds => _profile.ChargeSeconds + 0.25 + _profile.RecoverySeconds;
+    public double DurationSeconds => _profile.ChargeSeconds + 0.25 + _profile.RecoverySeconds;
 
     internal BattleOrbitFormationPresentationPlayer(IBattlePresentationStage stage, BattleOrbitFormationPresentation fact,
         BattleSpellVisualProfile profile, BattlePresentationPlaybackOptions options)

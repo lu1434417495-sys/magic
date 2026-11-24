@@ -16,12 +16,11 @@ internal sealed partial class BattleSkillExecutionOrchestrator
 
     internal bool ValidateHuntCost(BattleUnitState actor, SkillDefinition skill, BattleEventBatch batch)
     {
-        if (_huntCommand == null || _huntCommand.HuntCaptureMode == EquipmentHuntCaptureMode.None
-            && _huntCommand.HuntCaptureQuote == null) return true;
-        var policy = Runtime._skill_resolution_rules.BuildSkillResolutionPolicy(skill, actor,
+        if (_huntCommand == null || _huntCommand.GetHuntCaptureAugment()?.IsActive != true) return true;
+        var policy = Runtime.GetSkillResolutionRules().BuildSkillResolutionPolicy(skill, actor,
             _huntCommand.skill_variant_id, _normalize_target_unit_ids(_huntCommand, skill.CombatProfile.AllowRepeatTarget));
         bool valid = BattleEquipmentHuntRules.IsCaptureCommand(_huntCommand, skill, policy.EffectDefinitions)
-            && BattleEquipmentHuntRules.TryQuoteCapture(Runtime._state, Runtime.GetGridService(), actor, _huntCommand, out _);
+            && BattleEquipmentHuntRules.TryQuoteCapture(Runtime.GetState(), Runtime.GetGridService(), actor, _huntCommand, out _);
         if (!valid) batch?.AddLogLine("收网选择不可用或报价已过期；未消费进度与次数。");
         return valid;
     }
@@ -29,15 +28,15 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     internal void CommitHuntCost(BattleUnitState actor)
     {
         BattleHuntCaptureQuote quote = null;
-        if (_huntCommand?.HuntCaptureMode != null && _huntCommand.HuntCaptureMode != EquipmentHuntCaptureMode.None)
-            if (!BattleEquipmentHuntRules.TryQuoteCapture(Runtime._state, Runtime.GetGridService(), actor, _huntCommand, out quote))
+        if (_huntCommand != null && _huntCommand.GetHuntCaptureMode() != EquipmentHuntCaptureMode.None)
+            if (!BattleEquipmentHuntRules.TryQuoteCapture(Runtime.GetState(), Runtime.GetGridService(), actor, _huntCommand, out quote))
                 throw new InvalidOperationException("validated hunt capture quote changed during synchronous cost commit");
-        BattleEquipmentHuntRules.AcceptRoot(Runtime._state, actor, Runtime._attackActionCoordinator.CurrentRootDamageState, quote);
+        BattleEquipmentHuntRules.AcceptRoot(Runtime.GetState(), actor, Runtime.GetAttackActionCoordinator().CurrentRootDamageState, quote);
     }
 
     private void RestoreHuntRoot(SkillCostTransaction transaction)
     {
-        var root = Runtime._attackActionCoordinator.CurrentRootDamageState;
+        var root = Runtime.GetAttackActionCoordinator().CurrentRootDamageState;
         if (root == null || transaction == null) return;
         foreach (var plan in transaction.HuntPlans)
         {

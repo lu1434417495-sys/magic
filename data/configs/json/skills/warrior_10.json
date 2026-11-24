@@ -519,7 +519,8 @@
         "warrior",
         "melee",
         "defense",
-        "team"
+        "team",
+        "paladin"
       ],
       "combat_profile": {
         "skill_id": "warrior_rearguard_iron_law",
@@ -646,7 +647,8 @@
         "warrior",
         "melee",
         "mobility",
-        "output"
+        "output",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_refract_light_retreat",
@@ -794,7 +796,8 @@
       "tags": [
         "warrior",
         "melee",
-        "defense"
+        "defense",
+        "paladin"
       ],
       "combat_profile": {
         "skill_id": "warrior_rescue_dodge",

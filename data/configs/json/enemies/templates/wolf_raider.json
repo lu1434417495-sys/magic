@@ -30,6 +30,12 @@
           "drop_type": "item",
           "item_id": "beast_hide",
           "quantity": 1
+        },
+        {
+          "drop_entry_id": "raider_sealed_dispatch",
+          "drop_type": "item",
+          "item_id": "sealed_dispatch",
+          "quantity": 1
         }
       ],
       "enemy_count": 1,

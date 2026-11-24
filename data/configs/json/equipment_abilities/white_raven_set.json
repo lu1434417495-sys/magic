@@ -1,0 +1,395 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "white_raven_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.white_raven",
+      "schema_version": 1,
+      "load_order": 100,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.white_raven.head",
+          "trait_id": "equipment.white_raven.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "white_raven_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.white_raven.head.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.white_raven.body",
+          "trait_id": "equipment.white_raven.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "white_raven_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.white_raven.hands",
+          "trait_id": "equipment.white_raven.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "white_raven_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.white_raven.hands.sleight_of_hand",
+              "kind": "ability_check_bonus",
+              "check_kind": "sleight_of_hand",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.white_raven.feet",
+          "trait_id": "equipment.white_raven.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "white_raven_set"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "binding.equipment.white_raven.feet.movement",
+              "replacement_group_id": "white_raven_mobility",
+              "movement_capacity_bonus": 1
+            }
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.white_raven.step",
+              "granted_kind": "skill",
+              "skill_id": "equipment_white_raven_step",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "white_raven_step",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.white_raven.cloak",
+          "trait_id": "equipment.white_raven.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "white_raven_set"
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "binding.equipment.white_raven.cloak.ranged_weapon_armor_class",
+              "replacement_group_id": "white_raven_ranged_ac",
+              "kind": "ranged_weapon_armor_class",
+              "payload": {
+                "armor_class_bonus": 1
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.white_raven.necklace",
+          "trait_id": "equipment.white_raven.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "white_raven_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.white_raven.necklace.investigation",
+              "kind": "ability_check_bonus",
+              "check_kind": "investigation",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.white_raven.ring_1",
+          "trait_id": "equipment.white_raven.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "white_raven_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.white_raven.ring_1.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.white_raven.ring_2",
+          "trait_id": "equipment.white_raven.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "white_raven_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.white_raven.ring_2.stealth",
+              "kind": "ability_check_bonus",
+              "check_kind": "stealth",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.white_raven.trinket",
+          "trait_id": "equipment.white_raven.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "white_raven_set"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.white_raven.sight",
+              "granted_kind": "skill",
+              "skill_id": "equipment_white_raven_sight",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "white_raven_sight",
+              "display_category": "equipment",
+              "display_priority": 200
+            }
+          ],
+          "stealth_profiles": [
+            {
+              "profile_id": "white_raven.sight",
+              "skill_id": "equipment_white_raven_sight",
+              "operation": "see_invisible",
+              "duration_tu": 120,
+              "radius": 4,
+              "effect_group_id": "white_raven_sight",
+              "block_while_effect_active": true
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.white_raven.badge",
+          "trait_id": "equipment.white_raven.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "white_raven_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.equipment.white_raven.badge.persuasion",
+              "kind": "ability_check_bonus",
+              "check_kind": "persuasion",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.white_raven.2",
+          "trait_id": "gear_set.white_raven.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "binding.gear_set.white_raven.2.perception",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            },
+            {
+              "modifier_id": "binding.gear_set.white_raven.2.investigation",
+              "kind": "ability_check_bonus",
+              "check_kind": "investigation",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.white_raven.4",
+          "trait_id": "gear_set.white_raven.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "binding.gear_set.white_raven.4.ranged_weapon_armor_class",
+              "replacement_group_id": "white_raven_ranged_ac",
+              "kind": "ranged_weapon_armor_class",
+              "payload": {
+                "armor_class_bonus": 2
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.white_raven.7",
+          "trait_id": "gear_set.white_raven.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.white_raven.safe_passage",
+              "granted_kind": "skill",
+              "skill_id": "equipment_white_raven_safe_passage",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "white_raven_safe_passage",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "binding.gear_set.white_raven.7.temporary_ally_defense",
+              "replacement_group_id": "white_raven_safe_passage",
+              "kind": "temporary_ally_defense",
+              "payload": {
+                "activation_skill_id": "equipment_white_raven_safe_passage",
+                "status_id": "white_raven_safe_passage",
+                "radius": 0,
+                "duration_tu": 120,
+                "armor_class_bonus": 0,
+                "forced_move_immune": false,
+                "prone_immune": false,
+                "shove_only": false,
+                "include_source": true,
+                "movement_capacity_bonus": 1,
+                "opportunity_attack_immunity": true,
+                "source_bound": true
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.white_raven.10",
+          "trait_id": "gear_set.white_raven.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.white_raven.flock",
+              "granted_kind": "skill",
+              "skill_id": "equipment_white_raven_flock",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "white_raven_flock",
+              "display_category": "equipment",
+              "display_priority": 200,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "binding.gear_set.white_raven.10.temporary_ally_defense",
+              "replacement_group_id": "white_raven_safe_passage",
+              "kind": "temporary_ally_defense",
+              "payload": {
+                "activation_skill_id": "equipment_white_raven_flock",
+                "status_id": "white_raven_flock",
+                "radius": 2,
+                "duration_tu": 120,
+                "armor_class_bonus": 0,
+                "forced_move_immune": false,
+                "prone_immune": false,
+                "shove_only": false,
+                "include_source": true,
+                "movement_capacity_bonus": 1,
+                "opportunity_attack_immunity": true,
+                "source_bound": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -31,7 +31,7 @@ public partial class run_desert_scorpion_acquisition_regression : LifecycleTestS
             var sets = session.GetContentCatalogTyped().GetGearSetDefinitionsTyped();
             _test.True(sets.TryGetValue(SetId, out var set), "Production content publishes the desert-scorpion set.");
             if (set == null) return;
-            _test.Eq(GameSession.GetRegisteredWorldUniqueEquipmentSetIds().Count(id => id == SetId), 1, "The unique set is registered exactly once.");
+            _test.Eq(session.GetContentCatalogTyped().GetWorldUniqueGearSetIdsTyped().Count(id => id == SetId), 1, "The unique set is registered exactly once.");
             EquipmentInstanceState[] originals = ReadWorld(session).UniqueEquipmentPool.SnapshotInstances()
                 .Where(instance => set.MemberItemIds.Contains(instance.item_id)).ToArray();
             _test.Eq(originals.Length, 10, "New worlds mint exactly ten set members.");
@@ -45,8 +45,7 @@ public partial class run_desert_scorpion_acquisition_regression : LifecycleTestS
             UnitProgress originalProgress = main.progression.DuplicateState();
             var profession = new UnitProfessionProgress { profession_id = "warrior", rank = 11 };
             main.progression.SetProfessionProgress(profession);
-            var registered = GameSession.GetRegisteredWorldUniqueEquipmentSetIds();
-            var rank11 = WorldUniqueEquipmentAcquisitionRules.Evaluate(BodyId, party, sets, registered);
+            var rank11 = WorldUniqueEquipmentAcquisitionRules.Evaluate(BodyId, party, sets);
             _test.False(rank11.Satisfied, "Highest profession rank eleven fails the acquisition gate.");
             _test.Eq(rank11.RequiredHighestProfessionRank, 12, "The set requires profession rank twelve.");
             runtime = new GameRuntimeFacade(); runtime.Setup(session);
@@ -54,7 +53,7 @@ public partial class run_desert_scorpion_acquisition_regression : LifecycleTestS
             _test.True(loot.TryRollBattleLootEquipment(BodyId, 1, 0, out var rejected), "The formal rank-eleven loot request resolves.");
             _test.Eq(rejected.Count, 0, "The formal rank-eleven loot path transfers no member.");
             profession.rank = 12;
-            var rank12 = WorldUniqueEquipmentAcquisitionRules.Evaluate(BodyId, party, sets, registered);
+            var rank12 = WorldUniqueEquipmentAcquisitionRules.Evaluate(BodyId, party, sets);
             _test.True(rank12.Satisfied, "Highest profession rank twelve qualifies.");
             _test.Eq(rank12.ActualHighestProfessionRank, 12, "The gate reads the main character's highest single profession rank.");
             foreach (StringName itemId in new[] { BodyId, NecklaceId, RavenId })

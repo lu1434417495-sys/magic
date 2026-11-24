@@ -15,8 +15,8 @@ internal sealed class EquipmentSummonLevelScalingJsonDto
     [JsonPropertyName("intelligence")] public int Intelligence { get; init; }
     [JsonPropertyName("willpower")] public int Willpower { get; init; }
     [JsonPropertyName("perception")] public int Perception { get; init; }
-    [JsonPropertyName("resistance_damage_tag")] public string ResistanceDamageTag { get; init; } = "";
-    [JsonPropertyName("resistance_kind")] public string ResistanceKind { get; init; } = "";
+    [JsonPropertyName("resistance_damage_tag")] public string ResistanceDamageTag { get; set; } = "";
+    [JsonPropertyName("resistance_kind")] public string ResistanceKind { get; set; } = "";
 }
 internal sealed class EquipmentSummonLevelScalingImportModel
 {

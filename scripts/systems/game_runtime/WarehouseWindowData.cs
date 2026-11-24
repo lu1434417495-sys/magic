@@ -73,6 +73,7 @@ internal sealed record WarehouseWindowData(
             ["granted_skill_id"] = entry.GrantedSkillId.ToString(),
             ["granted_skill_name"] = entry.GrantedSkillName,
             ["storage_mode"] = entry.StorageMode.ToString(),
+            ["is_world_unique"] = entry.IsWorldUnique,
         };
         if (entry.HasEquipmentInstance)
         {

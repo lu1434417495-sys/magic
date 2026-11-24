@@ -8,7 +8,7 @@ internal static class BattleTemporarySkillRules
     internal static bool TryGetPreparation(EquipmentAbilityBindingDefinition binding, StringName grantedActionId,
         out EquipmentTemporarySkillProfileDefinition profile, out EquipmentTemporarySkillActionDefinition action)
     {
-        foreach (var candidate in binding?.TemporarySkillProfiles ?? Array.Empty<EquipmentTemporarySkillProfileDefinition>())
+        foreach (var candidate in binding?.GetProfiles<EquipmentTemporarySkillProfileDefinition>() ?? Array.Empty<EquipmentTemporarySkillProfileDefinition>())
             foreach (var option in candidate.Actions)
                 if (option.GrantedActionId == grantedActionId) { profile = candidate; action = option; return true; }
         profile = null; action = null; return false;
@@ -94,7 +94,7 @@ internal static class BattleTemporarySkillRules
         else if (!SourceIsPresent(unit, grant.SourceBindingId, grant.SourceEquipmentInstanceId, grant.SourceEffectiveInstanceKey)
             || grant.RequiredTraitId != "" && !unit.HasEffectiveTrait(grant.RequiredTraitId)) reason = "temporary_skill_source_lost";
         else if (bindings == null || !bindings.TryGetValue(grant.SourceBindingId, out var binding)
-            || !binding.TemporarySkillProfiles.Any(p => p.AllowedSkillIds.Contains(grant.SkillId)
+            || !binding.GetProfiles<EquipmentTemporarySkillProfileDefinition>().Any(p => p.AllowedSkillIds.Contains(grant.SkillId)
                 && p.Actions.Any(a => MatchesGrantContract(p, a, grant, now)))) reason = "temporary_skill_catalog_invalid";
         return reason == "";
     }
@@ -127,7 +127,7 @@ internal static class BattleTemporarySkillRules
                 if (bindings.TryGetValue(id, out var binding)
                     && binding.RequiredEffectiveTraitIds.All(unit.HasEffectiveTrait)
                     && !binding.ExcludedEffectiveTraitIds.Any(unit.HasEffectiveTrait))
-                    foreach (var profile in binding.TemporarySkillProfiles) yield return profile;
+                    foreach (var profile in binding.GetProfiles<EquipmentTemporarySkillProfileDefinition>()) yield return profile;
     }
 
     internal static void Reconcile(BattleUnitState unit, IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings, int now)

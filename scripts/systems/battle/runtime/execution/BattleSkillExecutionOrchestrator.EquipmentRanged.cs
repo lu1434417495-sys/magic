@@ -63,7 +63,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         BattleEventBatch batch,
         bool preview = false
     ) => new(
-        Runtime?._equipmentRangedRuntimeService,
+        Runtime?.GetEquipmentRangedRuntimeService(),
         source,
         command,
         skill,
@@ -77,7 +77,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         SkillCostTransaction transaction,
         BattleEventBatch batch
     ) => new(
-        Runtime?._equipmentRangedRuntimeService,
+        Runtime?.GetEquipmentRangedRuntimeService(),
         source,
         transaction?.EquipmentRangedCommandState,
         batch

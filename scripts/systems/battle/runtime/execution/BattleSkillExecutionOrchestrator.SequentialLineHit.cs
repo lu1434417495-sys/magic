@@ -17,7 +17,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
         BattleUnitState primaryTarget = ResolveSingleCommandTarget(command);
         BattleSequentialLineHitPlan plan = BattleSequentialLineHitRules.BuildPlan(
-            Runtime?._state,
+            Runtime?.GetState(),
             Runtime?.GetGridService(),
             activeUnit,
             primaryTarget,
@@ -32,7 +32,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             return false;
         Runtime?.FaceCommittedSkill(activeUnit, command, batch, skillDefinition, castVariantDefinition);
         using var presentation = BattleSequentialLancePresentationCapture.TryCreate(
-            Runtime._state, activeUnit, plan, skillDefinition, batch);
+            Runtime.GetState(), activeUnit, plan, skillDefinition, batch);
 
         CombatSkillResourceCosts costs = _get_effective_skill_resource_costs(
             activeUnit,

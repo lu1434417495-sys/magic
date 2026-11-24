@@ -21,11 +21,20 @@ internal sealed record BattleTemporarySkillGrant
 }
 
 // Battle-only, bounded facts. Definitions remain borrowed from the process snapshot.
-internal sealed class BattleTemporarySkillState
+internal sealed class BattleTemporarySkillState : IBattleUnitStateComponent
 {
     private readonly List<BattleObservedSkill> _observations = new();
     private readonly List<BattleTemporarySkillGrant> _grants = new();
     private int _nextGrantId;
+    string IBattleUnitStateComponent.ComponentKey => "temporary_skill_state";
+    bool IBattleUnitStateComponent.ClearOnDeath => true;
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.TemporarySkills = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset() => Clear();
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
     internal IReadOnlyList<BattleObservedSkill> Observations => _observations.AsReadOnly();
     internal IReadOnlyList<BattleTemporarySkillGrant> Grants => _grants.AsReadOnly();
     internal BattleObservedSkill FindObservation(StringName skillId) => _observations.Find(x => x.SkillId == skillId);

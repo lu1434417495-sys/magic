@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_wave_walker",
+  "templates": {},
+  "entries": [
+    {
+      "skill_id": "equipment_wave_walker_blade",
+      "icon_id": "mage_magic_shield",
+      "display_name": "水刃",
+      "description": "1 AP水刃：5格单敌2D6寒冷，敏捷DC16成功减半，每世界日2次。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "wave_walker_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP水刃：5格单敌2D6寒冷，敏捷DC16成功减半，每世界日2次。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_wave_walker_blade",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 5,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "wave_walker_set"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "freeze",
+            "damage_tags": [
+              "freeze"
+            ],
+            "dice_count": 2,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_wave_walker_recede",
+      "icon_id": "mage_magic_shield",
+      "display_name": "回潮",
+      "description": "1 AP回潮：4格单敌力量DC16失败拉近2格，每世界日1次，至多大型。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "wave_walker_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "1 AP回潮：4格单敌力量DC16失败拉近2格，每世界日1次，至多大型。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_wave_walker_recede",
+        "target_mode": "unit",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_unit",
+        "range_value": 4,
+        "ap_cost": 1,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "wave_walker_set"
+        ],
+        "requires_los": true,
+        "effect_defs": [
+          {
+            "effect_type": "forced_move",
+            "payload": {},
+            "effect_target_team_filter": "enemy",
+            "forced_move_mode": "pull_toward_source",
+            "forced_move_distance": 2,
+            "forced_move_max_target_body_size": 3,
+            "save_dc": 16,
+            "save_ability": "strength",
+            "save_tag": "forced_move"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_wave_walker_surge",
+      "icon_id": "mage_magic_shield",
+      "display_name": "翻浪",
+      "description": "2 AP，每战1次：4格目标半径1敌方3D6钝击，敏捷DC16成功减半；另独立力量DC16失败倒地60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "wave_walker_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每战1次：4格目标半径1敌方3D6钝击，敏捷DC16成功减半；另独立力量DC16失败倒地60 TU。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_wave_walker_surge",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 4,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "wave_walker_set"
+        ],
+        "requires_los": true,
+        "area_pattern": "radius",
+        "area_value": 1,
+        "area_origin_mode": "target",
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_blunt",
+            "damage_tags": [
+              "physical_blunt"
+            ],
+            "dice_count": 3,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "agility",
+            "save_tag": "magic",
+            "save_partial_on_success": true
+          },
+          {
+            "effect_type": "status",
+            "payload": {},
+            "status_id": "prone",
+            "duration_tu": 60,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "strength",
+            "save_tag": "strength",
+            "stack_behavior": "refresh",
+            "stack_limit": 1,
+            "counts_as_debuff_override": true,
+            "counts_as_debuff": true
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    },
+    {
+      "skill_id": "equipment_wave_walker_tidal_wave",
+      "icon_id": "mage_magic_shield",
+      "display_name": "海潮冲击",
+      "description": "2 AP，每世界日1次：3格锥形敌方4D6钝击，力量DC16成功减半，同次失败倒地60 TU。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "wave_walker_set"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP，每世界日1次：3格锥形敌方4D6钝击，力量DC16成功减半，同次失败倒地60 TU。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_wave_walker_tidal_wave",
+        "target_mode": "ground",
+        "target_team_filter": "enemy",
+        "target_selection_mode": "single_coord",
+        "range_value": 3,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "wave_walker_set"
+        ],
+        "requires_los": true,
+        "area_pattern": "cone",
+        "area_value": 3,
+        "area_origin_mode": "caster",
+        "area_direction_mode": "target_vector",
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "physical_blunt",
+            "damage_tags": [
+              "physical_blunt"
+            ],
+            "dice_count": 4,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy",
+            "save_dc": 16,
+            "save_ability": "strength",
+            "save_tag": "magic",
+            "save_partial_on_success": true,
+            "duration_tu": 60,
+            "save_failure_status_id": "prone"
+          }
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ]
+    }
+  ]
+}

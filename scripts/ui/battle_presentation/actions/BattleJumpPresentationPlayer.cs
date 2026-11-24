@@ -36,6 +36,8 @@ internal sealed class BattleJumpPresentationPlayer : IBattleActionPresentationPl
     public bool IsPlaying { get; private set; }
     public BattleActionPresentationStage Stage { get; private set; }
     public bool ImpactApplied { get; private set; }
+    public double DurationSeconds => _source != null
+        ? (_fact.Relocated ? RecoveryEnd : FailedDuration) + _barrierPassages.DurationSeconds : 0;
 
     internal float CurrentAirProgress => Progress(TakeoffAt, LandingAt);
     internal float CurrentArcLiftLayers => ArcLiftLayers(CurrentAirProgress);

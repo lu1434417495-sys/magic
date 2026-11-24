@@ -5,13 +5,13 @@ using Godot;
 
 internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
 {
-    private BattleRuntimeModule _runtime;
+    private IBattleEquipmentAbilityRuntimePort _runtime;
     private BattleEquipmentAbilityRuntimeService _equipment;
     private BattleEquipmentMovingAreaRuntimeService _movingAreas;
     private bool _processingAuras;
     private bool _pendingAuraScan;
 
-    internal BattleEquipmentTemporalRuntimeService(BattleRuntimeModule runtime, BattleEquipmentAbilityRuntimeService equipment)
+    internal BattleEquipmentTemporalRuntimeService(IBattleEquipmentAbilityRuntimePort runtime, BattleEquipmentAbilityRuntimeService equipment)
     {
         _runtime = runtime;
         _equipment = equipment;
@@ -90,7 +90,8 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
             foreach (int value in groups.Values) capacity += value;
             foreach (PreparedEquipmentMove move in temporal.Moves.Values)
                 if (move.Active) capacity += move.Bonus;
-            temporal.CapacityBonus = checked(capacity + temporal.MovingAreaCapacityDelta);
+            temporal.SetCapacityBonuses(checked(capacity + temporal.MovingAreaCapacityDelta),
+                BattleEquipmentDefenseRules.MovementCapacityBonus(unit, state.timeline?.current_tu ?? 0));
             bool hasGrantedOverCapacityMovement =
                 unit.GetCurrentMovePoints() > unit.GetMovePointCapacity()
                 && unit.CanUseLockedMovePointsThisTurnTyped();
@@ -279,7 +280,7 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
     {
         if (unit == null || _equipment == null || state == null) yield break;
         foreach (var active in _equipment.CollectActiveBindings(unit))
-        foreach (var profile in active.Binding.TemporalProfiles)
+        foreach (var profile in active.Binding.GetProfiles<EquipmentTemporalProfileDefinition>())
         {
             if (profile.EnvironmentTag != "" && !state.GetEnvironmentSnapshot().HasGlobalTag(profile.EnvironmentTag)) continue;
             var entry = new TemporalEntry($"{active.Source.EffectiveInstanceKey}\u001f{active.Binding.BindingId}\u001f{profile.ProfileId}", active.Binding, profile, BattleEquipmentAbilityRuntimeService.ChargeSourceKey(active), active.Source.EffectiveInstanceKey, active.Source.SourceKind);

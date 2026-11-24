@@ -8,17 +8,22 @@ internal static class BattleAmbushPreparationPreviewRules
     // A preparation is useful only when an affordable known melee can currently reach
     // a known enemy with a greater canonical damage expectation. No hypothetical target
     // knowledge, movement, unseen qualification or future action is invented here.
-    internal static BattleAmbushPreparationPreview Build(BattleRuntimeModule runtime,
-        BattleUnitState actor, SkillDefinition preparationSkill)
+    internal static BattleAmbushPreparationPreview Build(
+        BattleState state,
+        BattleGridService grid,
+        BattleDamageResolver resolver,
+        BattleEquipmentAbilityRuntimeService service,
+        Func<StringName, SkillDefinition> getSkillDefinition,
+        BattleUnitState actor,
+        SkillDefinition preparationSkill)
     {
-        if (runtime == null || actor?.IsAlive() != true || preparationSkill?.CombatProfile == null) return default;
-        var service = runtime.GetEquipmentAbilityRuntimeService();
+        if (state == null || grid == null || resolver == null || service == null
+            || getSkillDefinition == null || actor?.IsAlive() != true
+            || preparationSkill?.CombatProfile == null) return default;
         var active = service.CollectActiveBindings(actor)
             .Select(a => (Active: a, Payload: BattleAmbushPreparationRules.FindPreparation(a.Binding, preparationSkill.SkillId)))
             .FirstOrDefault(a => a.Payload != null);
         if (active.Payload == null || actor.HasStatusEffect(active.Payload.StatusId)) return default;
-        var state = runtime.GetState();
-        var grid = runtime.GetGridService();
         int preparationAp = BattleEquipmentStealthRules.ApCost(actor, preparationSkill.SkillId,
             preparationSkill.CombatProfile.GetEffectiveResourceCostValues(Math.Max(actor.GetKnownSkillLevelTyped(preparationSkill.SkillId), 1)).ApCost);
         var detached = BattleObservationRules.CreateObservedPreviewState(state, grid, actor);
@@ -32,10 +37,9 @@ internal static class BattleAmbushPreparationPreviewRules
         });
         int best = 0;
         var reachable = new HashSet<StringName>();
-        var resolver = runtime.GetDamageResolver();
         foreach (var skillId in actor.GetKnownActiveSkillIdsTyped())
         {
-            var skill = runtime.GetSkillDefinitionTyped(skillId);
+            var skill = getSkillDefinition(skillId);
             var combat = skill?.CombatProfile;
             if (combat == null || actor.GetCooldownTyped(skillId) > 0
                 || skill.LearnSourceKind == SkillLearnSourceKind.Internal || BattleEquipmentSpellRules.IsNormalSpell(skill)) continue;

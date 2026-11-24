@@ -5,114 +5,64 @@ using Godot;
 
 // One committed ground settlement drives one decorative comet and the residual
 // fire patches for committed allowed cells. No targeting, save or status is recomputed here.
-internal sealed class BattleMeteorFallPresentationPlayer : IBattleActionPresentationPlayer
+internal sealed class BattleMeteorFallPresentationPlayer : BattleGroundImpactPresentationPlayerBase
 {
-    private sealed class UnitVisual
+    private static readonly BattleGroundImpactTiming Timing = new()
     {
-        internal Node2D Token;
-        internal BattlePresentationBodyPose Pose;
-        internal Color Color;
-        internal BattleActionUnitSnapshot Before, Impact, After;
-        internal BattleGroundImpactTarget Result;
-        internal BattleDamageCaption Caption;
-    }
+        ContactDelay = .76,
+        FizzleRecoverySeconds = .25,
+        AttackFrameMode = BattleGroundImpactAttackFrameMode.CastPoint,
+        IncludeStatusOnlyResultLabel = false,
+        ShakeWhenBlocked = true,
+        CasterPose = new(.38, 1, 0, .10, .28, .45),
+        CasterLean = new(-.07f, .025f),
+        Recoil = new(3.5f, 0, .048f, .024f, new Color(1.62f, .77f, .30f), .72f, 1.35f),
+        ChargeSound = new(-3),
+        ReleaseSound = new(-3),
+        ImpactSound = new(-2),
+        BlockedSound = new(-2),
+        Shake = new(.025f, new(.24, 162, 127, .3f, 1.2f, .55f)),
+    };
 
-    private readonly IBattlePresentationStage _stage;
-    private readonly BattleGroundImpactPresentation _fact;
-    private readonly BattleSpellVisualProfile _profile;
-    private readonly BattlePresentationResources _resources;
-    private readonly BattlePresentationShake _shake;
-    private readonly Dictionary<StringName, UnitVisual> _units = new();
     private readonly List<BattleMeteorFallEffect> _ground = new();
     private readonly List<BattleMeteorFallEffect> _barrierEffects = new();
-    private readonly List<BattleDamageCaption> _barrierCaptions = new();
-    private readonly List<Vector2I> _visualCells = new();
-    private readonly UnitVisual _source;
-    private readonly BattleUnitAttackFrames _frames;
     private readonly BattleMeteorFallEffect _focus;
     private readonly BattleMeteorFallEffect _meteor;
-    private readonly Vector2 _castDirection, _fallDirection, _impactPosition;
-    private readonly double _releaseAt, _contactAt, _endAt;
-    private double _elapsed;
-    private bool _released, _disposed;
+    private readonly Vector2 _meteorDirection, _fallDirection, _impactPosition;
 
-    public bool IsPlaying { get; private set; }
-    public bool ImpactApplied { get; private set; }
-    public BattleActionPresentationStage Stage { get; private set; }
-    internal double DurationSeconds => _endAt;
-    internal double ContactTime => _contactAt;
-    internal bool UsesCastPoses => _frames != null;
-    internal BattleFacing CastFacing { get; }
-    internal int AppliedUnitCount { get; private set; }
+    internal bool UsesCastPoses => UsesAttackPoses;
     internal int MeteorCount => _meteor == null ? 0 : 1;
     internal int GroundEffectCount => _ground.Count;
     internal Vector2 MeteorImpactPosition => _impactPosition;
-    internal IReadOnlyList<Vector2I> VisualCellCoords => _visualCells.AsReadOnly();
 
     internal BattleMeteorFallPresentationPlayer(IBattlePresentationStage stage,
         BattleGroundImpactPresentation fact, BattleSpellVisualProfile profile,
         BattlePresentationPlaybackOptions options)
+        : base(stage, fact, profile, options,
+            BattleGroundPresentationStyle.MeteorFall,
+            BattleAnimationTemplateKind.MeteorFall, Timing)
     {
-        _stage = stage;
-        _fact = fact;
-        _profile = profile;
-        profile.Validate();
-        if (fact.Style != BattleGroundPresentationStyle.MeteorFall
-            || profile.Template != BattleAnimationTemplateKind.MeteorFall)
-            throw new ArgumentException("Meteor fall requires matching typed facts and profile.");
-        _resources = new(stage, profile, options, "MeteorFall");
-        _shake = new(stage);
-        Register(fact.SourceBefore);
-        foreach (var before in fact.UnitsBefore) Register(before);
-        if (!_units.TryGetValue(fact.SourceBefore.UnitId, out _source))
-            throw new InvalidOperationException("Meteor fall caster has no presentation token.");
-        foreach (var after in fact.UnitsAfter)
-            if (_units.TryGetValue(after.UnitId, out var unit)) unit.After = after;
-        foreach (var impact in fact.UnitsAtImpact ?? fact.UnitsAfter)
-            if (_units.TryGetValue(impact.UnitId, out var unit)) unit.Impact = impact;
-        foreach (var result in fact.Targets)
-            if (_units.TryGetValue(result.TargetBefore.UnitId, out var unit)) unit.Result = result;
-        _source.After = fact.SourceAfter;
-
-        Vector2I castVector = fact.TargetCoord * 2 - (fact.SourceBefore.Anchor * 2
-            + fact.SourceBefore.Footprint - Vector2I.One);
-        CastFacing = BattleFacingRules.FaceVector(castVector, fact.SourceBefore.Facing);
-        stage.SetPresentationAttackFacing(_source.Token, fact.SourceBefore, CastFacing);
-        _source.Pose.Capture();
-        BattleUnitAttackFrames frames = stage.ResolvePresentationAttackFrames(fact.SourceBefore, CastFacing);
-        if (frames?.Textures[(int)BattleUnitAttackPose.Contact]?.HasCastPoint == true) _frames = frames;
-
-        Vector2 sourceCellCenter = new(fact.SourceBefore.Anchor.X + (fact.SourceBefore.Footprint.X - 1) * .5f,
-            fact.SourceBefore.Anchor.Y + (fact.SourceBefore.Footprint.Y - 1) * .5f);
-        Vector2 sourceGround = stage.PresentationGroundPosition(sourceCellCenter, fact.SourceBefore.Height);
-        _impactPosition = ResolveImpactPosition(stage, fact, sourceCellCenter);
-        _castDirection = (_impactPosition - sourceGround).Normalized();
-        if (_castDirection == Vector2.Zero) _castDirection = Vector2.Right;
-        float slant = Math.Abs(_castDirection.X) > .12f ? Math.Sign(_castDirection.X)
+        _impactPosition = ResolveImpactPosition(stage, fact, SourceCoord);
+        _meteorDirection = (_impactPosition - SourceGround).Normalized();
+        if (_meteorDirection == Vector2.Zero) _meteorDirection = Vector2.Right;
+        float slant = Math.Abs(_meteorDirection.X) > .12f ? Math.Sign(_meteorDirection.X)
             : Math.Sign(BattleFacingRules.Direction(CastFacing).X);
         if (slant == 0) slant = CastFacing is BattleFacing.North or BattleFacing.West ? -1 : 1;
         _fallDirection = new Vector2(slant * .31f, 1).Normalized();
 
-        _releaseAt = profile.ChargeSeconds;
-        _contactAt = _releaseAt + .76 * profile.FlightTimeScale;
-        _endAt = fact.Released ? _contactAt + profile.ImpactHoldSeconds + profile.RecoverySeconds
-            : _releaseAt + .25;
-
         float width = stage.PresentationTileWidth * Math.Min(profile.EffectScale, 1.35f);
         if (fact.Released)
         {
-            foreach (var cell in fact.AllowedCells)
+            foreach (BattleGroundImpactCell cell in fact.AllowedCells)
             {
                 _ground.Add(AddEffect(BattleMeteorFallEffectKind.Cell,
                     stage.PresentationGroundPosition(cell.Coord, cell.Height),
                     stage.PresentationDepth(cell.Coord) + 2,
                     cell.Coord.X * 73 + cell.Coord.Y * 131, width));
-                _visualCells.Add(cell.Coord);
+                TrackVisualCell(cell.Coord);
             }
-            var seen = new HashSet<(StringName BarrierId, Vector2 ContactCoord)>();
-            foreach (var contact in fact.BarrierContacts)
+            foreach (BattleGroundBarrierContact contact in DistinctBarrierContacts())
             {
-                if (!seen.Add((contact.BarrierId, contact.ContactCoord))) continue;
                 _barrierEffects.Add(AddEffect(BattleMeteorFallEffectKind.Barrier,
                     stage.PresentationGroundPosition(contact.ContactCoord, contact.Height),
                     stage.PresentationDepth(contact.ContactCoord) + 5,
@@ -123,11 +73,8 @@ internal sealed class BattleMeteorFallPresentationPlayer : IBattleActionPresenta
                 stage.PresentationTileWidth * (5.0f + Math.Max(0, fact.TargetHeight - fact.SourceBefore.Height) * .35f));
         }
         _focus = AddEffect(BattleMeteorFallEffectKind.Focus, CastPoint(),
-            _source.Token.ZIndex + 5, 917, stage.PresentationTileWidth * profile.EffectScale);
-        IsPlaying = true;
-        Stage = BattleActionPresentationStage.Anticipation;
-        _resources.Play(BattleAnimationSound.Charge, -3);
-        UpdateVisuals();
+            SourceToken.ZIndex + 5, 917, stage.PresentationTileWidth * profile.EffectScale);
+        BeginPlayback();
     }
 
     private static Vector2 ResolveImpactPosition(IBattlePresentationStage stage,
@@ -144,175 +91,92 @@ internal sealed class BattleMeteorFallPresentationPlayer : IBattleActionPresenta
             : stage.PresentationGroundPosition(fact.TargetCoord, fact.TargetHeight);
     }
 
-    private void Register(BattleActionUnitSnapshot snapshot)
-    {
-        if (_units.ContainsKey(snapshot.UnitId)) return;
-        Node2D token = _stage.PreparePresentationToken(snapshot);
-        if (token != null)
-            _units.Add(snapshot.UnitId, new UnitVisual { Token = token, Before = snapshot,
-                Impact = snapshot, After = snapshot,
-                Pose = new(token, _stage.PresentationGroundBias), Color = token.Modulate });
-    }
-
     private BattleMeteorFallEffect AddEffect(BattleMeteorFallEffectKind kind, Vector2 position,
         int depth, int seed, float width, float startHeight = 0)
     {
-        var effect = _resources.Add(new BattleMeteorFallEffect
+        var effect = Resources.Add(new BattleMeteorFallEffect
         {
             Name = $"MeteorFall{kind}{seed}", Position = position, ZIndex = depth,
-            Material = _resources.AdditiveMaterial,
+            Material = Resources.AdditiveMaterial,
         });
-        effect.Configure(kind, width, _profile.EffectTint, seed, _fallDirection, startHeight);
+        effect.Configure(kind, width, Profile.EffectTint, seed, _fallDirection, startHeight);
         return effect;
     }
 
-    public void Advance(double delta)
+    protected override void UpdateCasterPose()
     {
-        if (!IsPlaying || !double.IsFinite(delta)) return;
-        _elapsed += Math.Clamp(delta, 0, .04);
-        if (!_released && _elapsed >= _releaseAt)
-        {
-            _released = true;
-            _resources.Play(_fact.Released ? BattleAnimationSound.Flight : BattleAnimationSound.Fizzle, -3);
-        }
-        if (_fact.Released && !ImpactApplied && _elapsed >= _contactAt) ApplyImpact();
-        UpdateVisuals();
-        float p = Progress(_contactAt, _endAt);
-        foreach (var unit in _units.Values)
-        {
-            if (!ImpactApplied || !GodotObject.IsInstanceValid(unit.Token)) continue;
-            unit.Caption?.Seek(p);
-            if (unit == _source) continue;
-            unit.Pose.Restore();
-            if (unit.Result?.Damage > 0 || unit.Result?.ShieldAbsorbed > 0)
-            {
-                float recoil = MathF.Sin(Math.Min(1, p * 3.5f) * MathF.PI);
-                unit.Pose.LeanAroundFeet(_fallDirection, recoil * .048f, recoil * .024f,
-                    _stage.PresentationTileWidth, _stage.PresentationBodyCenter(unit.Token));
-                BattlePresentationHitFeedback.Flash(unit.Pose, new Color(1.62f, .77f, .30f),
-                    MathF.Exp(-p * 9) * .72f);
-            }
-            if (!unit.Impact.IsAlive)
-            {
-                unit.Token.Visible = true;
-                BattlePresentationHitFeedback.Fade(unit.Token, unit.Color, Math.Clamp(p * 1.35f, 0, 1));
-            }
-        }
-        foreach (var caption in _barrierCaptions) caption.Seek(p);
-        _shake.Update(_elapsed);
-        _resources.ReapAudio();
-        Stage = _elapsed < _releaseAt ? BattleActionPresentationStage.Anticipation
-            : _elapsed < _contactAt ? BattleActionPresentationStage.Strike
-            : _elapsed < _contactAt + _profile.ImpactHoldSeconds ? BattleActionPresentationStage.Impact
-            : BattleActionPresentationStage.Recovery;
-        if (_elapsed >= _endAt) Dispose();
-    }
-
-    private void UpdateVisuals()
-    {
-        _source.Pose.Restore();
-        double contactOffset = _elapsed - _contactAt;
-        BattleUnitAttackPose pose = _elapsed < _releaseAt * .38 ? BattleUnitAttackPose.Raise
-            : _elapsed < _releaseAt ? BattleUnitAttackPose.Backswing
+        double contactOffset = Elapsed - ContactTime;
+        BattleUnitAttackPose pose = Elapsed < ReleaseTime * .38 ? BattleUnitAttackPose.Raise
+            : Elapsed < ReleaseTime ? BattleUnitAttackPose.Backswing
             : contactOffset < -.28 ? BattleUnitAttackPose.Swing
             : contactOffset < .10 ? BattleUnitAttackPose.Contact
             : contactOffset < .28 ? BattleUnitAttackPose.FollowThrough
             : contactOffset < .45 ? BattleUnitAttackPose.Retract
             : contactOffset < .62 ? BattleUnitAttackPose.Recover
             : BattleUnitAttackPose.ReturnGuard;
-        if (_frames != null)
-            _stage.SetPresentationAttackFrame(_source.Token, _frames, pose, _source.Pose.Scale);
+        if (AttackFrames != null)
+            PresentationStage.SetPresentationAttackFrame(SourceToken, AttackFrames, pose, SourcePose.Scale);
         else
         {
-            float invoke = Progress(0, _releaseAt) * (1 - Progress(_contactAt + .12, _endAt));
-            _source.Pose.LeanAroundFeet(new Vector2(_castDirection.X, -1).Normalized(),
-                -.07f * invoke, .025f * invoke, _stage.PresentationTileWidth,
-                _stage.PresentationBodyCenter(_source.Token));
+            float invoke = Progress(0, ReleaseTime) * (1 - Progress(ContactTime + .12, EndTime));
+            SourcePose.LeanAroundFeet(new Vector2(_meteorDirection.X, -1).Normalized(),
+                -.07f * invoke, .025f * invoke, PresentationStage.PresentationTileWidth,
+                PresentationStage.PresentationBodyCenter(SourceToken));
         }
-        BattlePresentationHitFeedback.Flash(_source.Pose, new Color(1.45f, .70f, .27f),
-            _elapsed < _releaseAt ? Progress(0, _releaseAt) * .30f
-            : Math.Max(0, 1 - (float)(_elapsed - _releaseAt) / .32f) * .34f);
+        BattlePresentationHitFeedback.Flash(SourcePose, new Color(1.45f, .70f, .27f),
+            Elapsed < ReleaseTime ? Progress(0, ReleaseTime) * .30f
+            : Math.Max(0, 1 - (float)(Elapsed - ReleaseTime) / .32f) * .34f);
+    }
+
+    protected override void UpdateTargetHitFeedback(BattleActionUnitSnapshot impact,
+        BattleGroundImpactTarget result, Node2D token, BattlePresentationBodyPose pose, float recovery)
+    {
+        if (result?.Damage > 0 || result?.ShieldAbsorbed > 0)
+        {
+            float recoil = MathF.Sin(Math.Min(1, recovery * 3.5f) * MathF.PI);
+            pose.LeanAroundFeet(_fallDirection, recoil * .048f, recoil * .024f,
+                PresentationStage.PresentationTileWidth, PresentationStage.PresentationBodyCenter(token));
+            BattlePresentationHitFeedback.Flash(pose, new Color(1.62f, .77f, .30f),
+                MathF.Exp(-recovery * 9) * .72f);
+        }
+    }
+
+    protected override (string Label, string Details) DescribeTargetResult(BattleGroundImpactTarget hit,
+        BattleActionUnitSnapshot impact)
+    {
+        string label = hit.Damage > 0 ? $"−{hit.Damage}"
+            : hit.ShieldAbsorbed > 0 ? $"护盾 −{hit.ShieldAbsorbed}"
+            : hit.Immune ? "免疫" : "抵消";
+        var details = new List<string>();
+        if (hit.Damage > 0 && hit.ShieldAbsorbed > 0) details.Add($"护盾 −{hit.ShieldAbsorbed}");
+        if (hit.DamageSaveSucceeded) details.Add("豁免成功·半伤");
+        if (HasVisibleStatus(hit, impact, "marked")) details.Add("标记");
+        return (label, string.Join(" · ", details));
+    }
+
+    protected override Vector2 BarrierCaptionPosition(BattleGroundBarrierContact barrier) =>
+        PresentationStage.PresentationGroundPosition(barrier.ContactCoord, barrier.Height)
+            - new Vector2(0, PresentationStage.PresentationTileWidth * .18f);
+
+    protected override BattleGroundImpactShake? ResolveImpactShake(bool blocked) =>
+        new BattleGroundImpactShake(blocked ? .010f : .025f, Timing.Shake.Wave);
+
+    protected override void SeekEffects(BattleGroundImpactFrame f)
+    {
         _focus.Position = CastPoint();
-        float gather = Progress(0, _releaseAt);
-        float flight = Progress(_releaseAt, _contactAt);
-        float fade = _fact.Released ? Progress(_contactAt + _profile.ImpactHoldSeconds, _endAt)
-            : Progress(_releaseAt, _endAt);
-        _focus.Seek((float)_elapsed, gather, _released, flight, ImpactApplied, fade);
-        _meteor?.Seek((float)_elapsed, gather, _released, flight, ImpactApplied, fade);
-        foreach (var effect in _ground)
-            effect.Seek((float)_elapsed, gather, _released, flight, ImpactApplied, fade);
-        foreach (var effect in _barrierEffects)
-            effect.Seek((float)_elapsed, gather, _released, flight, ImpactApplied, fade);
+        _focus.Seek(f.Time, f.Gather, f.Released, f.Travel, f.Contact, f.Fade);
+        _meteor?.Seek(f.Time, f.Gather, f.Released, f.Travel, f.Contact, f.Fade);
+        foreach (BattleMeteorFallEffect effect in _ground)
+            effect.Seek(f.Time, f.Gather, f.Released, f.Travel, f.Contact, f.Fade);
+        foreach (BattleMeteorFallEffect effect in _barrierEffects)
+            effect.Seek(f.Time, f.Gather, f.Released, f.Travel, f.Contact, f.Fade);
     }
 
     private Vector2 CastPoint()
     {
-        Vector2? authored = _stage.PresentationCastPoint(_source.Token);
+        Vector2? authored = PresentationStage.PresentationCastPoint(SourceToken);
         if (authored is Vector2 cast) return cast;
-        Vector2 center = _source.Token.Position + _stage.PresentationBodyCenter(_source.Token);
-        return center + new Vector2(_castDirection.X * .08f, -.23f) * _stage.PresentationTileWidth;
-    }
-
-    private void ApplyImpact()
-    {
-        foreach (var contact in _fact.BarrierInteractions) _stage.PresentBarrierContact(contact);
-        ImpactApplied = true;
-        foreach (var unit in _units.Values)
-        {
-            unit.Pose.Restore();
-            _stage.SetPresentationPose(unit.Token, unit.Impact);
-            _stage.SetPresentationHealth(unit.Token, unit.Impact);
-            unit.Token.Visible = unit.Impact.IsAlive || unit.Before.IsAlive;
-            unit.Pose.Capture();
-        }
-        foreach (var hit in _fact.Targets)
-        {
-            if (!_units.TryGetValue(hit.TargetBefore.UnitId, out var unit)) continue;
-            AppliedUnitCount++;
-            string label = hit.Damage > 0 ? $"−{hit.Damage}"
-                : hit.ShieldAbsorbed > 0 ? $"护盾 −{hit.ShieldAbsorbed}"
-                : hit.Immune ? "免疫" : "抵消";
-            var details = new List<string>();
-            if (hit.Damage > 0 && hit.ShieldAbsorbed > 0) details.Add($"护盾 −{hit.ShieldAbsorbed}");
-            if (hit.DamageSaveSucceeded) details.Add("豁免成功·半伤");
-            bool marked = hit.AppliedStatusIds.Contains((StringName)"marked") && unit.Impact.IsAlive
-                && unit.Impact.StatusVisuals?.Any(status => status.StatusId == "marked") == true;
-            if (marked) details.Add("标记");
-            unit.Caption = _resources.Add(BattleDamageCaption.Create($"MeteorFallResult{unit.Before.UnitId}",
-                label, _stage.PresentationCaptionAnchor(unit.Token), string.Join(" · ", details),
-                hit.DamagePresentation));
-        }
-        _stage.SetPresentationAttackFacing(_source.Token, _source.Impact, CastFacing);
-        _source.Pose.Capture();
-        foreach (var barrier in _fact.BarrierContacts.DistinctBy(contact => contact.BarrierId))
-            _barrierCaptions.Add(_resources.Add(BattleDamageCaption.Create($"MeteorFallBarrier{barrier.BarrierId}",
-                "阻断", _stage.PresentationGroundPosition(barrier.ContactCoord, barrier.Height)
-                - new Vector2(0, _stage.PresentationTileWidth * .18f))));
-        bool fullyBlocked = _fact.AllowedCells.Count == 0;
-        _resources.Play(fullyBlocked ? BattleAnimationSound.Blocked : BattleAnimationSound.Impact, -2);
-        _shake.Start(_elapsed, _stage.PresentationTileWidth * (fullyBlocked ? .010f : .025f) * _profile.ShakeScale,
-            new BattlePresentationShake.Wave(.24, 162, 127, .3f, 1.2f, .55f));
-    }
-
-    private float Progress(double start, double end) =>
-        (float)Math.Clamp((_elapsed - start) / Math.Max(.001, end - start), 0, 1);
-
-    public void Dispose()
-    {
-        if (_disposed) return;
-        _disposed = true;
-        IsPlaying = false;
-        Stage = BattleActionPresentationStage.None;
-        _shake.Dispose();
-        _resources.Dispose();
-        foreach (var unit in _units.Values)
-        {
-            if (!GodotObject.IsInstanceValid(unit.Token)) continue;
-            unit.Pose.Restore();
-            unit.Token.Modulate = unit.Color;
-            _stage.SetPresentationPose(unit.Token, unit.After);
-            _stage.SetPresentationHealth(unit.Token, unit.After);
-            unit.Token.Visible = unit.After.IsAlive;
-        }
+        Vector2 center = SourceToken.Position + PresentationStage.PresentationBodyCenter(SourceToken);
+        return center + new Vector2(_meteorDirection.X * .08f, -.23f) * PresentationStage.PresentationTileWidth;
     }
 }

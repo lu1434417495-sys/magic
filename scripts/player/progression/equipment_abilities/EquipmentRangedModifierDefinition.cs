@@ -15,7 +15,9 @@ public sealed class EquipmentRangedModifierDefinition
     public int MarkDamageFlatBonus { get; init; } = 0;
     public DiceExpressionDefinition MarkBonusDice { get; init; } = null;
     public StringName MarkDamageTag { get; init; } = "";
+    public string MarkDisplayLabel { get; init; } = "";
     public StringName VolleyUsageKey { get; init; } = "";
+    public string VolleyDisplayLabel { get; init; } = "";
     public int VolleyUsesPerBattle { get; init; } = 0;
     public DiceExpressionDefinition FocusDice { get; init; } = null;
     public DiceExpressionDefinition EnhancedFocusDice { get; init; } = null;

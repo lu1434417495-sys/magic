@@ -411,29 +411,43 @@ public partial class run_encounter_roster_builder_typed_boundary_regression : Li
             gameSession.GetItemDefsTyped()
         );
 
-        _test.Eq(plainLoot.Count, 1, "wolf_den stage 0 应聚合为一条战利品预览。");
-        if (plainLoot.Count == 1)
+        _test.Eq(plainLoot.Count, 2, "wolf_den stage 0 应聚合为两条战利品预览（荒狼皮与封缄急件）。");
+        IReadOnlyDictionary<string, object> hideEntry = null;
+        IReadOnlyDictionary<string, object> dispatchEntry = null;
+        foreach (IReadOnlyDictionary<string, object> entry in plainLoot)
         {
-            IReadOnlyDictionary<string, object> entry = plainLoot[0];
+            string itemId = PlainString(entry, "item_id");
+            if (itemId == "beast_hide")
+                hideEntry = entry;
+            else if (itemId == "sealed_dispatch")
+                dispatchEntry = entry;
+        }
+        _test.True(hideEntry != null, "wolf_den stage 0 应预览荒狼皮掉落。");
+        if (hideEntry != null)
+        {
             _test.Eq(
-                PlainString(entry, "drop_source_kind"),
+                PlainString(hideEntry, "drop_source_kind"),
                 "encounter_roster",
                 "wolf_den 战利品应标记 encounter_roster 来源。"
             );
             _test.Eq(
-                PlainString(entry, "drop_source_id"),
+                PlainString(hideEntry, "drop_source_id"),
                 "wolf_den",
                 "wolf_den 战利品应保留 roster id。"
             );
             _test.Eq(
-                PlainString(entry, "item_id"),
-                "beast_hide",
-                "wolf_den stage 0 应预览荒狼皮掉落。"
-            );
-            _test.Eq(
-                PlainInt(entry, "quantity", 0),
+                PlainInt(hideEntry, "quantity", 0),
                 2,
                 "wolf_den stage 0 的两只 wolf_raider 应聚合为 2 个 beast_hide。"
+            );
+        }
+        _test.True(dispatchEntry != null, "wolf_den stage 0 应预览封缄急件掉落。");
+        if (dispatchEntry != null)
+        {
+            _test.Eq(
+                PlainInt(dispatchEntry, "quantity", 0),
+                2,
+                "wolf_den stage 0 的两只 wolf_raider 应聚合为 2 个 sealed_dispatch。"
             );
         }
         _test.Eq(plainLoot.Count, explicitPlainLoot.Count, "plain loot preview 数量应一致。");

@@ -77,7 +77,7 @@ public partial class run_equipment_attack_attempt_retaliation_regression : Lifec
         );
         _test.Eq(diagnostics.Count, 0, "attack-attempt retaliation DTO mapping should be diagnostic-free.");
         EquipmentAbilityBindingDefinition projected = EquipmentAbilityDefinitionProjection.ProjectBinding(import);
-        EquipmentAttackAttemptRetaliationDefinition profile = projected.AttackAttemptRetaliations.Single();
+        EquipmentAttackAttemptRetaliationDefinition profile = projected.GetProfiles<EquipmentAttackAttemptRetaliationDefinition>().Single();
         _test.Eq(profile.ChanceBasisPoints, 2500, "projection should retain the authored 25% chance.");
         _test.Eq(profile.TargetCooldownTu, 60, "projection should retain the per-attacker cooldown.");
         _test.True(profile.HalfDamageOnSaveSuccess, "projection should retain successful-save half damage.");
@@ -275,7 +275,7 @@ public partial class run_equipment_attack_attempt_retaliation_regression : Lifec
                     [BindingId] = new EquipmentAbilityBindingDefinition
                     {
                         BindingId = BindingId,
-                        AttackAttemptRetaliations = new[] { Definition() },
+                        Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { Definition() }),
                     },
                 });
             Service = Runtime.GetEquipmentAbilityRuntimeService();

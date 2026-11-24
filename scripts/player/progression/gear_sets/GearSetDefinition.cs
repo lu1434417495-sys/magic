@@ -70,7 +70,8 @@ public sealed class GearSetDefinition
         StringName usageAnchorItemId,
         int minimumMainCharacterHighestProfessionRank,
         IReadOnlyList<GearSetThresholdDefinition> thresholds,
-        IReadOnlyList<GearSetMemberAcquisitionGateDefinition> memberAcquisitionGates = null
+        IReadOnlyList<GearSetMemberAcquisitionGateDefinition> memberAcquisitionGates = null,
+        bool allowRandomAcquisition = true
     )
     {
         GearSetId = ProgressionDataUtils.to_string_name(gearSetId);
@@ -82,6 +83,7 @@ public sealed class GearSetDefinition
             minimumMainCharacterHighestProfessionRank;
         Thresholds = Freeze(thresholds);
         MemberAcquisitionGates = Freeze(memberAcquisitionGates);
+        AllowRandomAcquisition = allowRandomAcquisition;
     }
 
     public StringName GearSetId { get; }
@@ -92,6 +94,7 @@ public sealed class GearSetDefinition
     public int MinimumMainCharacterHighestProfessionRank { get; }
     public IReadOnlyList<GearSetThresholdDefinition> Thresholds { get; }
     public IReadOnlyList<GearSetMemberAcquisitionGateDefinition> MemberAcquisitionGates { get; }
+    public bool AllowRandomAcquisition { get; }
 
     public int GetMinimumMainCharacterHighestProfessionRankForMember(StringName itemId)
     {

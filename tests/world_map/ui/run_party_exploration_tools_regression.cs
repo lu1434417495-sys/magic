@@ -147,6 +147,38 @@ public partial class run_party_exploration_tools_regression : LifecycleTestScene
             _test.True(checkKind != null, "探索页应提供程序创建的正式检定类型控件。");
             if (checkKind == null)
                 throw new InvalidOperationException("ExplorationCheckKindOption was not created under PartyManagementWindow.");
+            foreach (AbilityCheckKind kind in Enum.GetValues<AbilityCheckKind>())
+            {
+                if (kind == AbilityCheckKind.Unknown)
+                    continue;
+                int kindIndex = FindCheckKindIndex(checkKind, kind);
+                _test.True(
+                    kindIndex >= 0,
+                    $"探索页 ExplorationCheckKindOption 必须包含所有 AbilityCheckKind：{kind}。"
+                );
+                string displayName = AbilityCheckService.GetDisplayName(kind);
+                _test.True(
+                    !string.IsNullOrWhiteSpace(displayName)
+                        && displayName != kind.ToString()
+                        && displayName != "未知检定",
+                    $"AbilityCheckService.GetDisplayName({kind}) 应返回中文展示名，实际={displayName}。"
+                );
+                StringName modifierId = AbilityCheckService.GetAttributeModifierId(kind);
+                _test.True(
+                    modifierId != (StringName)"",
+                    $"AbilityCheckService.GetAttributeModifierId({kind}) 不得为空。"
+                );
+                _test.Eq(
+                    AbilityCheckService.Parse(AbilityCheckService.ToStringName(kind)),
+                    kind,
+                    $"AbilityCheckService.Parse(ToStringName({kind})) 应可往返解析。"
+                );
+            }
+            _test.True(
+                FindCheckKindIndex(checkKind, AbilityCheckKind.Insight) >= 0
+                    && FindCheckKindIndex(checkKind, AbilityCheckKind.Deception) >= 0,
+                "探索页必须显式包含洞悉（Insight）与欺瞒（Deception）检定选项。"
+            );
             int athleticsIndex = FindCheckKindIndex(checkKind, AbilityCheckKind.Athletics);
             _test.True(athleticsIndex >= 0, "探索页应提供正式运动检定选项。");
             checkKind.Selected = athleticsIndex;
@@ -190,7 +222,8 @@ public partial class run_party_exploration_tools_regression : LifecycleTestScene
             ).ToArray();
             _test.Eq(persuasionApplied.Sum(entry => entry.Bonus), 2,
                 "production AbilityCheckService应与面板一致，对同组说服来源只应用最高+2。");
-            foreach (var newKind in new[] { AbilityCheckKind.Stealth, AbilityCheckKind.SleightOfHand })
+            foreach (var newKind in new[] { AbilityCheckKind.Stealth, AbilityCheckKind.SleightOfHand,
+                AbilityCheckKind.Acrobatics, AbilityCheckKind.AnimalHandling, AbilityCheckKind.Investigation })
             {
                 int newIndex = FindCheckKindIndex(checkKind, newKind);
                 _test.True(newIndex >= 0, $"探索页应提供{newKind}正式选项。");
@@ -201,6 +234,22 @@ public partial class run_party_exploration_tools_regression : LifecycleTestScene
                 roll.EmitSignal(Button.SignalName.Pressed);
                 await NextFrame();
                 _test.Eq(submittedKind, newKind, "新增检定选择应通过既有正式提交入口发送typed kind。");
+                if (newKind is AbilityCheckKind.Stealth or AbilityCheckKind.SleightOfHand or AbilityCheckKind.Acrobatics)
+                    _test.True(detail.Text.Contains("属性调整来源：敏捷"), "敏捷类检定应展示正确的属性调整来源。");
+                if (newKind == AbilityCheckKind.AnimalHandling)
+                    _test.True(detail.Text.Contains("属性调整来源：意志"), "驯兽检定应展示意志调整来源。");
+                if (newKind == AbilityCheckKind.Investigation)
+                    _test.True(detail.Text.Contains("属性调整来源：智力"), "调查检定应展示智力调整来源。");
+                if (newKind is AbilityCheckKind.Acrobatics or AbilityCheckKind.AnimalHandling or AbilityCheckKind.Investigation)
+                {
+                    var checkScroll = window.GetNode<ScrollContainer>(
+                        "CenterContainer/Panel/MarginContainer/Content/Body/DetailsTabs/探索");
+                    checkScroll.EnsureControlVisible(result);
+                    await Frames(3);
+                    await CaptureIfRequested($"party_{AbilityCheckService.ToStringName(newKind)}.png");
+                    checkScroll.ScrollVertical = 0;
+                    await NextFrame();
+                }
             }
             var agilityAttributes = new AttributeSnapshot();
             agilityAttributes.SetValue("agility_modifier", 3);

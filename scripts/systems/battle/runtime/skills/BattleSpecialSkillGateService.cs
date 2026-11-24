@@ -9,8 +9,26 @@ using GStringArray = Godot.Collections.Array<string>;
 using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
 using GVector2IArray = Godot.Collections.Array<Godot.Vector2I>;
 
-internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrower
+internal sealed class BattleSpecialSkillGateService
 {
+    private WeakReference<IBattleSpecialSkillRuntimePort> _runtimeRef;
+
+    private IBattleSpecialSkillRuntimePort _runtime =>
+        _runtimeRef != null
+        && _runtimeRef.TryGetTarget(out IBattleSpecialSkillRuntimePort runtime)
+            ? runtime
+            : null;
+
+    internal void Setup(IBattleSpecialSkillRuntimePort runtime)
+    {
+        ArgumentNullException.ThrowIfNull(runtime);
+        _runtimeRef = new WeakReference<IBattleSpecialSkillRuntimePort>(runtime);
+    }
+
+    internal void DisposeRuntime()
+    {
+        _runtimeRef = null;
+    }
 
     internal void _apply_on_kill_gain_resources_effects(
         BattleUnitState source_unit,
@@ -21,7 +39,7 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._special_skill_resolver.ApplyOnKillGainResourcesEffects(
+        _runtime.GetSpecialSkillResolver().ApplyOnKillGainResourcesEffects(
             source_unit,
             defeated_unit,
             skillDefinition,
@@ -43,7 +61,7 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.ApplyUnitSkillSpecialEffectsResult(
+        return _runtime.GetSpecialSkillResolver().ApplyUnitSkillSpecialEffectsResult(
             active_unit,
             target_unit,
             skill_definition,
@@ -109,7 +127,7 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._special_skill_resolver.SetRuntimeStatusEffect(
+        _runtime.GetSpecialSkillResolver().SetRuntimeStatusEffect(
             unit_state,
             status_id,
             duration_tu,
@@ -172,7 +190,7 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._special_skill_resolver.SetRuntimeDebuffStatusEffect(
+        _runtime.GetSpecialSkillResolver().SetRuntimeDebuffStatusEffect(
             unit_state,
             status_id,
             duration_tu,
@@ -194,7 +212,7 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._special_skill_resolver.SetRuntimeBodySizeOverrideStatusEffect(
+        _runtime.GetSpecialSkillResolver().SetRuntimeBodySizeOverrideStatusEffect(
             unit_state,
             status_id,
             duration_tu,
@@ -216,7 +234,7 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._special_skill_resolver.SetRuntimeSourceStatusEffect(
+        _runtime.GetSpecialSkillResolver().SetRuntimeSourceStatusEffect(
             unit_state,
             status_id,
             duration_tu,
@@ -240,7 +258,7 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._special_skill_resolver.SetRuntimeBarrierStatusEffect(
+        _runtime.GetSpecialSkillResolver().SetRuntimeBarrierStatusEffect(
             unit_state,
             status_id,
             source_unit_id,
@@ -257,55 +275,55 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     internal void _clear_black_star_brand_statuses(BattleUnitState unit_state)
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._special_skill_resolver.ClearBlackStarBrandStatuses(unit_state);
+        _runtime.GetSpecialSkillResolver().ClearBlackStarBrandStatuses(unit_state);
     }
 
     internal bool _is_black_star_brand_elite_target(BattleUnitState unit_state)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsBlackStarBrandEliteTarget(unit_state);
+        return _runtime.GetSpecialSkillResolver().IsBlackStarBrandEliteTarget(unit_state);
     }
 
     internal bool _is_elite_or_boss_target(BattleUnitState unit_state)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsEliteOrBossTarget(unit_state);
+        return _runtime.GetSpecialSkillResolver().IsEliteOrBossTarget(unit_state);
     }
 
     internal bool _is_boss_target(BattleUnitState unit_state)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsBossTarget(unit_state);
+        return _runtime.GetSpecialSkillResolver().IsBossTarget(unit_state);
     }
 
     internal bool _is_black_star_brand_skill(StringName skill_id)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsBlackStarBrandSkill(skill_id);
+        return _runtime.GetSpecialSkillResolver().IsBlackStarBrandSkill(skill_id);
     }
 
     internal bool _is_black_contract_push_skill(StringName skill_id)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsBlackContractPushSkill(skill_id);
+        return _runtime.GetSpecialSkillResolver().IsBlackContractPushSkill(skill_id);
     }
 
     internal bool _is_doom_shift_skill(StringName skill_id)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsDoomShiftSkill(skill_id);
+        return _runtime.GetSpecialSkillResolver().IsDoomShiftSkill(skill_id);
     }
 
     internal bool _is_black_crown_seal_skill(StringName skill_id)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsBlackCrownSealSkill(skill_id);
+        return _runtime.GetSpecialSkillResolver().IsBlackCrownSealSkill(skill_id);
     }
 
     internal void _clear_crown_break_seal_statuses(BattleUnitState unit_state)
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._special_skill_resolver.ClearCrownBreakSealStatuses(unit_state);
+        _runtime.GetSpecialSkillResolver().ClearCrownBreakSealStatuses(unit_state);
     }
 
     internal bool _is_crown_break_target_eligible(
@@ -314,13 +332,13 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsCrownBreakTargetEligible(active_unit, target_unit);
+        return _runtime.GetSpecialSkillResolver().IsCrownBreakTargetEligible(active_unit, target_unit);
     }
 
     internal bool _is_crown_break_skill(StringName skill_id)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsCrownBreakSkill(skill_id);
+        return _runtime.GetSpecialSkillResolver().IsCrownBreakSkill(skill_id);
     }
 
     internal bool _is_doom_sentence_target_eligible(
@@ -329,7 +347,7 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsDoomSentenceTargetEligible(active_unit, target_unit);
+        return _runtime.GetSpecialSkillResolver().IsDoomSentenceTargetEligible(active_unit, target_unit);
     }
 
     internal bool _is_black_crown_seal_target_eligible(
@@ -338,7 +356,7 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsBlackCrownSealTargetEligible(
+        return _runtime.GetSpecialSkillResolver().IsBlackCrownSealTargetEligible(
             active_unit,
             target_unit
         );
@@ -347,13 +365,13 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     internal bool _is_doom_sentence_skill(StringName skill_id)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.IsDoomSentenceSkill(skill_id);
+        return _runtime.GetSpecialSkillResolver().IsDoomSentenceSkill(skill_id);
     }
 
     internal bool _blocks_enemy_forced_move(BattleUnitState source_unit, BattleUnitState target_unit)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.BlocksEnemyForcedMove(source_unit, target_unit);
+        return _runtime.GetSpecialSkillResolver().BlocksEnemyForcedMove(source_unit, target_unit);
     }
 
     internal void RecordVajraBodyMasteryFromIncomingDamageTyped(
@@ -365,7 +383,7 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._special_skill_resolver.RecordVajraBodyMasteryFromIncomingDamageTyped(
+        _runtime.GetSpecialSkillResolver().RecordVajraBodyMasteryFromIncomingDamageTyped(
             sourceUnit,
             targetUnit,
             skillDefinition,
@@ -380,11 +398,11 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
     )
     {
         BattleSkillCastBlockReasonKind blockReason =
-            _runtime._skill_turn_resolver.GetBlackContractPushVariantBlockReason(
+            _runtime.GetSkillTurnResolver().GetBlackContractPushVariantBlockReason(
             active_unit,
             castVariant
         );
-        return _runtime._skill_turn_resolver.FormatSkillCastBlockReason(
+        return _runtime.GetSkillTurnResolver().FormatSkillCastBlockReason(
             active_unit,
             null,
             blockReason,
@@ -396,5 +414,5 @@ internal sealed class BattleSpecialSkillGateService : BattleRuntimeModuleBorrowe
         BattleUnitState active_unit,
         CombatCastVariantDefinition castVariant,
         BattleEventBatch batch = null
-    ) => _runtime._skill_turn_resolver.ConsumeBlackContractPushCast(active_unit, castVariant, batch);
+    ) => _runtime.GetSkillTurnResolver().ConsumeBlackContractPushCast(active_unit, castVariant, batch);
 }

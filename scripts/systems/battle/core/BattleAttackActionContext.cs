@@ -106,8 +106,13 @@ internal sealed class BattleAttackActionContext
 
 internal readonly record struct BattleEquipmentSpellCompletion(StringName OwnerId, BattleEquipmentSpellCast Cast);
 
-internal sealed class BattleRootDamageCommandState
+internal sealed partial class BattleRootDamageCommandState
 {
+    private readonly Dictionary<StringName, BattleMovementAttackCommandPlan> _movementAttackPlans = new();
+    internal BattleMovementAttackCommandPlan GetMovementAttackPlan(StringName actor) => _movementAttackPlans.GetValueOrDefault(actor);
+    internal void RegisterMovementAttackPlan(StringName actor, BattleMovementAttackCommandPlan plan) { if (plan != null) _movementAttackPlans[actor] = plan; }
+    internal IEnumerable<(StringName ActorId, BattleMovementAttackCommandPlan Plan)> EnumerateMovementAttackPlans()
+    { foreach (var pair in _movementAttackPlans) yield return (pair.Key, pair.Value); }
     internal Dictionary<StringName, int> AcceptedCharacterLevels { get; } = new();
     internal Dictionary<(StringName, string), BattleHuntRootPlan> HuntPlans { get; } = new();
     internal bool HuntCaptureRoot { get; set; }
@@ -202,6 +207,7 @@ internal sealed class BattleRootDamageCommandState
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
             if (unit == null) continue;
+            CaptureProfessionInitialDeathSequence(unit);
             var statuses = new HashSet<StringName>();
             foreach (BattleStatusEffectState status in unit.GetStatusEffectsTyped())
                 if (status != null && status.status_id != "" && status.stacks > 0)
@@ -235,6 +241,9 @@ internal sealed class BattleRootDamageCommandState
     internal BattleRootDamageCommandState Clone()
     {
         var clone = new BattleRootDamageCommandState { OrdinaryMeleeCommand = OrdinaryMeleeCommand, HuntCaptureRoot = HuntCaptureRoot };
+        CopyMovementFollowupKillsTo(clone);
+        CopyProfessionFactsTo(clone);
+        foreach (var entry in _movementAttackPlans) clone._movementAttackPlans.Add(entry.Key, entry.Value.Clone());
         foreach (var entry in AcceptedCharacterLevels) clone.AcceptedCharacterLevels.Add(entry.Key, entry.Value);
         foreach (var entry in HuntPlans) clone.HuntPlans.Add(entry.Key, entry.Value.Clone());
         foreach (var entry in _ambushPlans) clone._ambushPlans.Add(entry.Key, entry.Value.Clone());
@@ -255,6 +264,10 @@ internal sealed class BattleRootDamageCommandState
     internal IReadOnlyList<string> CaptureReservations()
     {
         var result = new List<string>(_reservedTargetGroups);
+        AppendProfessionReservations(result);
+        result.AddRange(CaptureMovementFollowupKills());
+        foreach (var pair in _movementAttackPlans)
+            foreach (var line in pair.Value.CaptureReservations()) result.Add($"{pair.Key}:{line}");
         foreach (var pair in AcceptedCharacterLevels) result.Add($"accepted_level::{pair.Key}:{pair.Value}");
         result.Add($"hunt_capture_root::{HuntCaptureRoot}");
         foreach (var plan in HuntPlans.Values) result.Add("hunt_root::" + plan.Signature());

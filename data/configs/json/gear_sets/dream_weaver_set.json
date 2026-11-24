@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "dream_weaver_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "dream_weaver_set",
+      "display_name": "梦境织者",
+      "description": "十件世界唯一传奇套装；平衡实现见当前设计文档。",
+      "member_item_ids": [
+        "armor_dream_weaver_head",
+        "armor_dream_weaver_body",
+        "armor_dream_weaver_hands",
+        "armor_dream_weaver_feet",
+        "acc_dream_weaver_cloak",
+        "acc_dream_weaver_necklace",
+        "acc_dream_weaver_ring_1",
+        "acc_dream_weaver_ring_2",
+        "acc_dream_weaver_trinket",
+        "acc_dream_weaver_badge"
+      ],
+      "usage_anchor_item_id": "acc_dream_weaver_badge",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "dream_weaver_2",
+          "required_piece_count": 2,
+          "display_name": "清醒梦识",
+          "description": "意志豁免+1；奥秘检定+2。",
+          "granted_trait_ids": [
+            "gear_set.dream_weaver.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "dream_weaver_4",
+          "required_piece_count": 4,
+          "display_name": "织梦入眠",
+          "description": "1 AP每战2次，4格单敌意志睡眠豁免；失败睡眠120 TU，正伤害醒来；醒后清醒至正常行动结束。",
+          "granted_trait_ids": [
+            "gear_set.dream_weaver.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "dream_weaver_7",
+          "required_piece_count": 7,
+          "display_name": "梦魇咒印",
+          "description": "含心灵伤害的普通非装备法术动态豁免DC+1。",
+          "granted_trait_ids": [
+            "gear_set.dream_weaver.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "dream_weaver_10",
+          "required_piece_count": 10,
+          "display_name": "梦境入侵",
+          "description": "2 AP每日一次，只可选择4格内睡眠敌人，3D8心灵伤害；智力动态DC意志豁免成功减半，正伤害唤醒。",
+          "granted_trait_ids": [
+            "gear_set.dream_weaver.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_dream_weaver_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

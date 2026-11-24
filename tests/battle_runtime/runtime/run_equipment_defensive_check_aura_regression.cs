@@ -29,10 +29,10 @@ public partial class run_equipment_defensive_check_aura_regression : LifecycleTe
             var binding = new EquipmentAbilityBindingDefinition
             {
                 BindingId = bindingId,
-                CheckAuras = new[] { new EquipmentCheckAuraDefinition {
+                Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { new EquipmentCheckAuraDefinition {
                     AuraId = "other_ally", ReplacementGroupId = "other_ally", Radius = 2,
                     ArmorClassBonus = 1, ExcludeSourceUnit = true,
-                } },
+                } }),
             };
             BattleUnitState holder = Unit("holder", "player", new(1, 1));
             BattleUnitState ally = Unit("ally", "player", new(2, 1));
@@ -59,19 +59,15 @@ public partial class run_equipment_defensive_check_aura_regression : LifecycleTe
             var binding = new EquipmentAbilityBindingDefinition
             {
                 BindingId = bindingId,
-                CheckAuras = new[]
-                {
-                    new EquipmentCheckAuraDefinition
+                Profiles = new EquipmentAbilityBindingProfileSet.Builder()
+                    .Add(new EquipmentCheckAuraDefinition
                     {
                         AuraId = "defensive_form", ReplacementGroupId = "form", Radius = 3,
                         ArmorClassBonus = 1, DamageReduction = 5, DamageTags = new StringName[] { "fire" },
                         RequiredStatusId = statusId, RequireLineOfSight = true,
-                    },
-                },
-                TemporalProfiles = new[]
-                {
-                    new EquipmentTemporalProfileDefinition { ProfileId = "form", RequiredStatusId = statusId },
-                },
+                    })
+                    .Add(new EquipmentTemporalProfileDefinition { ProfileId = "form", RequiredStatusId = statusId })
+                    .Build(),
                 GrantedActions = new[]
                 {
                     new EquipmentGrantedActionDefinition
@@ -174,7 +170,7 @@ public partial class run_equipment_defensive_check_aura_regression : LifecycleTe
             var binding = new EquipmentAbilityBindingDefinition
             {
                 BindingId = bindingId,
-                CheckAuras = new[]
+                Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
                 {
                     new EquipmentCheckAuraDefinition
                     {
@@ -192,7 +188,7 @@ public partial class run_equipment_defensive_check_aura_regression : LifecycleTe
                         HostileAttackPenalty = 2,
                         HostileCreatureTags = new StringName[] { "undead", "fiend" },
                     },
-                },
+                }),
             };
             BattleUnitState holder = Unit("holder", "player", new(1, 1));
             BattleUnitState ally = Unit("ally", "player", new(2, 1));

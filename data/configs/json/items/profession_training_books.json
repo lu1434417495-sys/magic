@@ -1,0 +1,2611 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "profession_training_books",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "skill_book_archer_aimed_shot",
+      "display_name": "精准射击 技能书",
+      "description": "阅读后使一名队员学会技能：精准射击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_aimed_shot"
+    },
+    {
+      "item_id": "skill_book_archer_armor_piercer",
+      "display_name": "破甲箭 技能书",
+      "description": "阅读后使一名队员学会技能：破甲箭。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_armor_piercer"
+    },
+    {
+      "item_id": "skill_book_archer_backstep_shot",
+      "display_name": "后跃射 技能书",
+      "description": "阅读后使一名队员学会技能：后跃射。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_backstep_shot"
+    },
+    {
+      "item_id": "skill_book_archer_evasive_roll",
+      "display_name": "翻滚卸力 技能书",
+      "description": "阅读后使一名队员学会技能：翻滚卸力。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_evasive_roll"
+    },
+    {
+      "item_id": "skill_book_archer_execution_arrow",
+      "display_name": "猎手终结 技能书",
+      "description": "阅读后使一名队员学会技能：猎手终结。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_execution_arrow"
+    },
+    {
+      "item_id": "skill_book_archer_fan_volley",
+      "display_name": "扇幕齐射 技能书",
+      "description": "阅读后使一名队员学会技能：扇幕齐射。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_fan_volley"
+    },
+    {
+      "item_id": "skill_book_archer_far_horizon",
+      "display_name": "天际远射 技能书",
+      "description": "阅读后使一名队员学会技能：天际远射。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_far_horizon"
+    },
+    {
+      "item_id": "skill_book_archer_fearsignal_shot",
+      "display_name": "惊禽哨箭 技能书",
+      "description": "阅读后使一名队员学会技能：惊禽哨箭。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_fearsignal_shot"
+    },
+    {
+      "item_id": "skill_book_archer_heartseeker",
+      "display_name": "追心箭 技能书",
+      "description": "阅读后使一名队员学会技能：追心箭。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_heartseeker"
+    },
+    {
+      "item_id": "skill_book_archer_highground_claim",
+      "display_name": "抢高位 技能书",
+      "description": "阅读后使一名队员学会技能：抢高位。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_highground_claim"
+    },
+    {
+      "item_id": "skill_book_archer_hunter_feint",
+      "display_name": "猎步佯退 技能书",
+      "description": "阅读后使一名队员学会技能：猎步佯退。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_hunter_feint"
+    },
+    {
+      "item_id": "skill_book_archer_hunter_mark",
+      "display_name": "猎人标记 技能书",
+      "description": "阅读后使一名队员学会技能：猎人标记。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_hunter_mark"
+    },
+    {
+      "item_id": "skill_book_archer_hunting_grid",
+      "display_name": "狩猎网阵 技能书",
+      "description": "阅读后使一名队员学会技能：狩猎网阵。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_hunting_grid"
+    },
+    {
+      "item_id": "skill_book_archer_killing_field",
+      "display_name": "猎场封锁 技能书",
+      "description": "阅读后使一名队员学会技能：猎场封锁。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_killing_field"
+    },
+    {
+      "item_id": "skill_book_archer_running_shot",
+      "display_name": "奔袭射击 技能书",
+      "description": "阅读后使一名队员学会技能：奔袭射击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_running_shot"
+    },
+    {
+      "item_id": "skill_book_archer_shield_breaker",
+      "display_name": "破盾箭 技能书",
+      "description": "阅读后使一名队员学会技能：破盾箭。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_shield_breaker"
+    },
+    {
+      "item_id": "skill_book_archer_sidewind_slide",
+      "display_name": "侧滑换位 技能书",
+      "description": "阅读后使一名队员学会技能：侧滑换位。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_sidewind_slide"
+    },
+    {
+      "item_id": "skill_book_archer_skirmish_step",
+      "display_name": "游击步 技能书",
+      "description": "阅读后使一名队员学会技能：游击步。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_skirmish_step"
+    },
+    {
+      "item_id": "skill_book_archer_split_bolt",
+      "display_name": "裂风重矢 技能书",
+      "description": "阅读后使一名队员学会技能：裂风重矢。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_split_bolt"
+    },
+    {
+      "item_id": "skill_book_archer_tendon_splitter",
+      "display_name": "断筋箭 技能书",
+      "description": "阅读后使一名队员学会技能：断筋箭。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "introductory"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "archer_tendon_splitter"
+    },
+    {
+      "item_id": "skill_book_mage_absolute_zero",
+      "display_name": "绝零坍缩 技能书",
+      "description": "阅读后使一名队员学会技能：绝零坍缩。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_absolute_zero"
+    },
+    {
+      "item_id": "skill_book_mage_apocalypse_word",
+      "display_name": "终焉言灵 技能书",
+      "description": "阅读后使一名队员学会技能：终焉言灵。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_apocalypse_word"
+    },
+    {
+      "item_id": "skill_book_mage_arcane_cataclysm",
+      "display_name": "奥能崩解 技能书",
+      "description": "阅读后使一名队员学会技能：奥能崩解。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_arcane_cataclysm"
+    },
+    {
+      "item_id": "skill_book_mage_ball_lightning",
+      "display_name": "球形闪电 技能书",
+      "description": "阅读后使一名队员学会技能：球形闪电。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_ball_lightning"
+    },
+    {
+      "item_id": "skill_book_mage_banshee_wail",
+      "display_name": "女妖哀嚎 技能书",
+      "description": "阅读后使一名队员学会技能：女妖哀嚎。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_banshee_wail"
+    },
+    {
+      "item_id": "skill_book_mage_black_flame",
+      "display_name": "冥火术 技能书",
+      "description": "阅读后使一名队员学会技能：冥火术。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_black_flame"
+    },
+    {
+      "item_id": "skill_book_mage_blur",
+      "display_name": "幻身术 技能书",
+      "description": "阅读后使一名队员学会技能：幻身术。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_blur"
+    },
+    {
+      "item_id": "skill_book_mage_cold_snap",
+      "display_name": "霜爆回响 技能书",
+      "description": "阅读后使一名队员学会技能：霜爆回响。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_cold_snap"
+    },
+    {
+      "item_id": "skill_book_mage_continual_light",
+      "display_name": "恒光术 技能书",
+      "description": "阅读后使一名队员学会技能：恒光术。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_continual_light"
+    },
+    {
+      "item_id": "skill_book_mage_dispel_magic",
+      "display_name": "解除魔法 技能书",
+      "description": "阅读后使一名队员学会技能：解除魔法。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_dispel_magic"
+    },
+    {
+      "item_id": "skill_book_mage_glitter_dust",
+      "display_name": "炫尘术 技能书",
+      "description": "阅读后使一名队员学会技能：炫尘术。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_glitter_dust"
+    },
+    {
+      "item_id": "skill_book_mage_grave_mist",
+      "display_name": "墓雾 技能书",
+      "description": "阅读后使一名队员学会技能：墓雾。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_grave_mist"
+    },
+    {
+      "item_id": "skill_book_mage_hallucinatory_field",
+      "display_name": "蜃景场 技能书",
+      "description": "阅读后使一名队员学会技能：蜃景场。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_hallucinatory_field"
+    },
+    {
+      "item_id": "skill_book_mage_living_meteor",
+      "display_name": "活化陨核 技能书",
+      "description": "阅读后使一名队员学会技能：活化陨核。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_living_meteor"
+    },
+    {
+      "item_id": "skill_book_mage_magic_shield",
+      "display_name": "魔力护盾 技能书",
+      "description": "阅读后使一名队员学会技能：魔力护盾。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_magic_shield"
+    },
+    {
+      "item_id": "skill_book_mage_molten_burst",
+      "display_name": "熔爆术 技能书",
+      "description": "阅读后使一名队员学会技能：熔爆术。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_molten_burst"
+    },
+    {
+      "item_id": "skill_book_mage_obsidian_shards",
+      "display_name": "黑曜石碎群 技能书",
+      "description": "阅读后使一名队员学会技能：黑曜石碎群。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_obsidian_shards"
+    },
+    {
+      "item_id": "skill_book_mage_prismatic_blue_ward",
+      "display_name": "虹光·湛蓝屏障 技能书",
+      "description": "阅读后使一名队员学会技能：虹光·湛蓝屏障。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_prismatic_blue_ward"
+    },
+    {
+      "item_id": "skill_book_mage_prismatic_green_ward",
+      "display_name": "虹光·翠绿屏障 技能书",
+      "description": "阅读后使一名队员学会技能：虹光·翠绿屏障。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_prismatic_green_ward"
+    },
+    {
+      "item_id": "skill_book_mage_prismatic_indigo_ward",
+      "display_name": "虹光·靛青屏障 技能书",
+      "description": "阅读后使一名队员学会技能：虹光·靛青屏障。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_prismatic_indigo_ward"
+    },
+    {
+      "item_id": "skill_book_mage_prismatic_orange_ward",
+      "display_name": "虹光·橙耀屏障 技能书",
+      "description": "阅读后使一名队员学会技能：虹光·橙耀屏障。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_prismatic_orange_ward"
+    },
+    {
+      "item_id": "skill_book_mage_prismatic_red_ward",
+      "display_name": "虹光·赤红屏障 技能书",
+      "description": "阅读后使一名队员学会技能：虹光·赤红屏障。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_prismatic_red_ward"
+    },
+    {
+      "item_id": "skill_book_mage_prismatic_violet_ward",
+      "display_name": "虹光·紫晶屏障 技能书",
+      "description": "阅读后使一名队员学会技能：虹光·紫晶屏障。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_prismatic_violet_ward"
+    },
+    {
+      "item_id": "skill_book_mage_prismatic_yellow_ward",
+      "display_name": "虹光·金黄屏障 技能书",
+      "description": "阅读后使一名队员学会技能：虹光·金黄屏障。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_prismatic_yellow_ward"
+    },
+    {
+      "item_id": "skill_book_mage_quicksand",
+      "display_name": "流沙陷区 技能书",
+      "description": "阅读后使一名队员学会技能：流沙陷区。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_quicksand"
+    },
+    {
+      "item_id": "skill_book_mage_rime_burst",
+      "display_name": "冻雾爆 技能书",
+      "description": "阅读后使一名队员学会技能：冻雾爆。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_rime_burst"
+    },
+    {
+      "item_id": "skill_book_mage_sandstorm",
+      "display_name": "沙暴术 技能书",
+      "description": "阅读后使一名队员学会技能：沙暴术。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_sandstorm"
+    },
+    {
+      "item_id": "skill_book_mage_silence_orb",
+      "display_name": "寂声法球 技能书",
+      "description": "阅读后使一名队员学会技能：寂声法球。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_silence_orb"
+    },
+    {
+      "item_id": "skill_book_mage_skybreaker",
+      "display_name": "天穹裂雷 技能书",
+      "description": "阅读后使一名队员学会技能：天穹裂雷。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_skybreaker"
+    },
+    {
+      "item_id": "skill_book_mage_spellward",
+      "display_name": "法术结界 技能书",
+      "description": "阅读后使一名队员学会技能：法术结界。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_spellward"
+    },
+    {
+      "item_id": "skill_book_mage_starfall_gate",
+      "display_name": "星门陨落 技能书",
+      "description": "阅读后使一名队员学会技能：星门陨落。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_starfall_gate"
+    },
+    {
+      "item_id": "skill_book_mage_static_field",
+      "display_name": "静电场 技能书",
+      "description": "阅读后使一名队员学会技能：静电场。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "mage_static_field"
+    },
+    {
+      "item_id": "skill_book_priest_aid",
+      "display_name": "援助术 技能书",
+      "description": "阅读后使一名队员学会技能：援助术。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "priest_aid"
+    },
+    {
+      "item_id": "skill_book_warrior_anvil_pincer",
+      "display_name": "铁砧夹击 技能书",
+      "description": "阅读后使一名队员学会技能：铁砧夹击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_anvil_pincer"
+    },
+    {
+      "item_id": "skill_book_warrior_anvil_shock_step",
+      "display_name": "砧面震步 技能书",
+      "description": "阅读后使一名队员学会技能：砧面震步。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_anvil_shock_step"
+    },
+    {
+      "item_id": "skill_book_warrior_armor_break_hammer",
+      "display_name": "破甲锤击 技能书",
+      "description": "阅读后使一名队员学会技能：破甲锤击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_armor_break_hammer"
+    },
+    {
+      "item_id": "skill_book_warrior_armor_break_slash",
+      "display_name": "裂甲斩 技能书",
+      "description": "阅读后使一名队员学会技能：裂甲斩。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_armor_break_slash"
+    },
+    {
+      "item_id": "skill_book_warrior_armor_crush",
+      "display_name": "破甲锤击 技能书",
+      "description": "阅读后使一名队员学会技能：破甲锤击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_armor_crush"
+    },
+    {
+      "item_id": "skill_book_warrior_armor_gap_cut",
+      "display_name": "甲缝切割 技能书",
+      "description": "阅读后使一名队员学会技能：甲缝切割。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_armor_gap_cut"
+    },
+    {
+      "item_id": "skill_book_warrior_avalanche_push",
+      "display_name": "山崩推击 技能书",
+      "description": "阅读后使一名队员学会技能：山崩推击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_avalanche_push"
+    },
+    {
+      "item_id": "skill_book_warrior_avalanche_shove",
+      "display_name": "山崩推击 技能书",
+      "description": "阅读后使一名队员学会技能：山崩推击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_avalanche_shove"
+    },
+    {
+      "item_id": "skill_book_warrior_azure_flame_finger",
+      "display_name": "苍焰指刃 技能书",
+      "description": "阅读后使一名队员学会技能：苍焰指刃。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_azure_flame_finger"
+    },
+    {
+      "item_id": "skill_book_warrior_backstep",
+      "display_name": "后撤步 技能书",
+      "description": "阅读后使一名队员学会技能：后撤步。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_backstep"
+    },
+    {
+      "item_id": "skill_book_warrior_backstep_v2",
+      "display_name": "后撤步 技能书",
+      "description": "阅读后使一名队员学会技能：后撤步。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_backstep_v2"
+    },
+    {
+      "item_id": "skill_book_warrior_battle_recovery_v2",
+      "display_name": "战斗回复 技能书",
+      "description": "阅读后使一名队员学会技能：战斗回复。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_battle_recovery_v2"
+    },
+    {
+      "item_id": "skill_book_warrior_beam_waist_block",
+      "display_name": "横梁拦腰 技能书",
+      "description": "阅读后使一名队员学会技能：横梁拦腰。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_beam_waist_block"
+    },
+    {
+      "item_id": "skill_book_warrior_beast_roar",
+      "display_name": "猛兽怒吼 技能书",
+      "description": "阅读后使一名队员学会技能：猛兽怒吼。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_beast_roar"
+    },
+    {
+      "item_id": "skill_book_warrior_beastly_snarl",
+      "display_name": "猛兽怒吼 技能书",
+      "description": "阅读后使一名队员学会技能：猛兽怒吼。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_beastly_snarl"
+    },
+    {
+      "item_id": "skill_book_warrior_berserk",
+      "display_name": "狂暴 技能书",
+      "description": "阅读后使一名队员学会技能：狂暴。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_berserk"
+    },
+    {
+      "item_id": "skill_book_warrior_blade_pick_gap",
+      "display_name": "刃下拾隙 技能书",
+      "description": "阅读后使一名队员学会技能：刃下拾隙。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_blade_pick_gap"
+    },
+    {
+      "item_id": "skill_book_warrior_blade_wall_stance",
+      "display_name": "刃墙架势 技能书",
+      "description": "阅读后使一名队员学会技能：刃墙架势。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_blade_wall_stance"
+    },
+    {
+      "item_id": "skill_book_warrior_blade_wall_stroll",
+      "display_name": "刃墙步 技能书",
+      "description": "阅读后使一名队员学会技能：刃墙步。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_blade_wall_stroll"
+    },
+    {
+      "item_id": "skill_book_warrior_blood_oath_mark",
+      "display_name": "血纹誓杀 技能书",
+      "description": "阅读后使一名队员学会技能：血纹誓杀。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_blood_oath_mark"
+    },
+    {
+      "item_id": "skill_book_warrior_blood_rain_chain",
+      "display_name": "血雨连环 技能书",
+      "description": "阅读后使一名队员学会技能：血雨连环。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_blood_rain_chain"
+    },
+    {
+      "item_id": "skill_book_warrior_bone_crush",
+      "display_name": "碎骨震击 技能书",
+      "description": "阅读后使一名队员学会技能：碎骨震击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_bone_crush"
+    },
+    {
+      "item_id": "skill_book_warrior_courage_resonance",
+      "display_name": "勇气共鸣 技能书",
+      "description": "阅读后使一名队员学会技能：勇气共鸣。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_courage_resonance"
+    },
+    {
+      "item_id": "skill_book_warrior_double_strike",
+      "display_name": "双重打击 技能书",
+      "description": "阅读后使一名队员学会技能：双重打击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_double_strike"
+    },
+    {
+      "item_id": "skill_book_warrior_dragon_shake_heaven",
+      "display_name": "龙震九天 技能书",
+      "description": "阅读后使一名队员学会技能：龙震九天。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 1000,
+      "buy_price": 1000,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "ultimate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_dragon_shake_heaven"
+    },
+    {
+      "item_id": "skill_book_warrior_earthquake",
+      "display_name": "震地 技能书",
+      "description": "阅读后使一名队员学会技能：震地。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_earthquake"
+    },
+    {
+      "item_id": "skill_book_warrior_execution_cleave",
+      "display_name": "断头斩 技能书",
+      "description": "阅读后使一名队员学会技能：断头斩。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_execution_cleave"
+    },
+    {
+      "item_id": "skill_book_warrior_expose_weakness",
+      "display_name": "破绽读取 技能书",
+      "description": "阅读后使一名队员学会技能：破绽读取。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_expose_weakness"
+    },
+    {
+      "item_id": "skill_book_warrior_flaw_read",
+      "display_name": "破绽读取 技能书",
+      "description": "阅读后使一名队员学会技能：破绽读取。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_flaw_read"
+    },
+    {
+      "item_id": "skill_book_warrior_formation_eye",
+      "display_name": "阵眼加固 技能书",
+      "description": "阅读后使一名队员学会技能：阵眼加固。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_formation_eye"
+    },
+    {
+      "item_id": "skill_book_warrior_frenzy_claw_dance",
+      "display_name": "狂爪旋舞 技能书",
+      "description": "阅读后使一名队员学会技能：狂爪旋舞。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_frenzy_claw_dance"
+    },
+    {
+      "item_id": "skill_book_warrior_frenzy_mode",
+      "display_name": "狂暴 技能书",
+      "description": "阅读后使一名队员学会技能：狂暴。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_frenzy_mode"
+    },
+    {
+      "item_id": "skill_book_warrior_ground_roar_combo",
+      "display_name": "地鸣连击 技能书",
+      "description": "阅读后使一名队员学会技能：地鸣连击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_ground_roar_combo"
+    },
+    {
+      "item_id": "skill_book_warrior_guard",
+      "display_name": "格挡 技能书",
+      "description": "阅读后使一名队员学会技能：格挡。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_guard"
+    },
+    {
+      "item_id": "skill_book_warrior_guard_rotation",
+      "display_name": "守备轮换 技能书",
+      "description": "阅读后使一名队员学会技能：守备轮换。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_guard_rotation"
+    },
+    {
+      "item_id": "skill_book_warrior_guardian_judgment",
+      "display_name": "守护审判 技能书",
+      "description": "阅读后使一名队员学会技能：守护审判。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_guardian_judgment"
+    },
+    {
+      "item_id": "skill_book_warrior_hamstring",
+      "display_name": "断筋斩 技能书",
+      "description": "阅读后使一名队员学会技能：断筋斩。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_hamstring"
+    },
+    {
+      "item_id": "skill_book_warrior_heavy_blow",
+      "display_name": "重压斩 技能书",
+      "description": "阅读后使一名队员学会技能：重压斩。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_heavy_blow"
+    },
+    {
+      "item_id": "skill_book_warrior_heavy_strike",
+      "display_name": "重击 技能书",
+      "description": "阅读后使一名队员学会技能：重击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_heavy_strike"
+    },
+    {
+      "item_id": "skill_book_warrior_hold_line_order",
+      "display_name": "守线命令 技能书",
+      "description": "阅读后使一名队员学会技能：守线命令。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_hold_line_order"
+    },
+    {
+      "item_id": "skill_book_warrior_holy_oath_strike",
+      "display_name": "圣誓打击 技能书",
+      "description": "阅读后使一名队员学会技能：圣誓打击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_holy_oath_strike"
+    },
+    {
+      "item_id": "skill_book_warrior_holy_shield_impact",
+      "display_name": "圣盾冲击 技能书",
+      "description": "阅读后使一名队员学会技能：圣盾冲击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_holy_shield_impact"
+    },
+    {
+      "item_id": "skill_book_warrior_iron_wall_oath",
+      "display_name": "铁壁誓言 技能书",
+      "description": "阅读后使一名队员学会技能：铁壁誓言。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_iron_wall_oath"
+    },
+    {
+      "item_id": "skill_book_warrior_iron_will",
+      "display_name": "坚定意志 技能书",
+      "description": "阅读后使一名队员学会技能：坚定意志。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_iron_will"
+    },
+    {
+      "item_id": "skill_book_warrior_light_retreat_cut",
+      "display_name": "折光退切 技能书",
+      "description": "阅读后使一名队员学会技能：折光退切。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_light_retreat_cut"
+    },
+    {
+      "item_id": "skill_book_warrior_mirror_stab",
+      "display_name": "明镜刺 技能书",
+      "description": "阅读后使一名队员学会技能：明镜刺。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_mirror_stab"
+    },
+    {
+      "item_id": "skill_book_warrior_mountain_roar",
+      "display_name": "坠山威吓 技能书",
+      "description": "阅读后使一名队员学会技能：坠山威吓。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_mountain_roar"
+    },
+    {
+      "item_id": "skill_book_warrior_oath_body_guard",
+      "display_name": "誓魂护体 技能书",
+      "description": "阅读后使一名队员学会技能：誓魂护体。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_oath_body_guard"
+    },
+    {
+      "item_id": "skill_book_warrior_oath_domain",
+      "display_name": "誓魂领域 技能书",
+      "description": "阅读后使一名队员学会技能：誓魂领域。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_oath_domain"
+    },
+    {
+      "item_id": "skill_book_warrior_overhead_chop",
+      "display_name": "重剑斩 技能书",
+      "description": "阅读后使一名队员学会技能：重剑斩。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_overhead_chop"
+    },
+    {
+      "item_id": "skill_book_warrior_purify_roar",
+      "display_name": "净化怒吼 技能书",
+      "description": "阅读后使一名队员学会技能：净化怒吼。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_purify_roar"
+    },
+    {
+      "item_id": "skill_book_warrior_rearguard_iron_law",
+      "display_name": "后卫铁律 技能书",
+      "description": "阅读后使一名队员学会技能：后卫铁律。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_rearguard_iron_law"
+    },
+    {
+      "item_id": "skill_book_warrior_refract_light_retreat",
+      "display_name": "折光退切 技能书",
+      "description": "阅读后使一名队员学会技能：折光退切。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_refract_light_retreat"
+    },
+    {
+      "item_id": "skill_book_warrior_rescue_dodge",
+      "display_name": "救援侧身 技能书",
+      "description": "阅读后使一名队员学会技能：救援侧身。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_rescue_dodge"
+    },
+    {
+      "item_id": "skill_book_warrior_rip_and_tear",
+      "display_name": "撕裂斩 技能书",
+      "description": "阅读后使一名队员学会技能：撕裂斩。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_rip_and_tear"
+    },
+    {
+      "item_id": "skill_book_warrior_rip_slash",
+      "display_name": "撕裂斩 技能书",
+      "description": "阅读后使一名队员学会技能：撕裂斩。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_rip_slash"
+    },
+    {
+      "item_id": "skill_book_warrior_shadow_rope_step",
+      "display_name": "影绳牵步 技能书",
+      "description": "阅读后使一名队员学会技能：影绳牵步。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_shadow_rope_step"
+    },
+    {
+      "item_id": "skill_book_warrior_shadow_sever",
+      "display_name": "断影斩 技能书",
+      "description": "阅读后使一名队员学会技能：断影斩。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 500,
+      "buy_price": 500,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "advanced"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_shadow_sever"
+    },
+    {
+      "item_id": "skill_book_warrior_shadow_stitch",
+      "display_name": "影缝 技能书",
+      "description": "阅读后使一名队员学会技能：影缝。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_shadow_stitch"
+    },
+    {
+      "item_id": "skill_book_warrior_shadow_strike",
+      "display_name": "影袭 技能书",
+      "description": "阅读后使一名队员学会技能：影袭。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_shadow_strike"
+    },
+    {
+      "item_id": "skill_book_warrior_shelter_afterglow",
+      "display_name": "庇护余辉 技能书",
+      "description": "阅读后使一名队员学会技能：庇护余辉。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_shelter_afterglow"
+    },
+    {
+      "item_id": "skill_book_warrior_shelter_light",
+      "display_name": "庇护余辉 技能书",
+      "description": "阅读后使一名队员学会技能：庇护余辉。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_shelter_light"
+    },
+    {
+      "item_id": "skill_book_warrior_shield_bash",
+      "display_name": "盾击 技能书",
+      "description": "阅读后使一名队员学会技能：盾击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_shield_bash"
+    },
+    {
+      "item_id": "skill_book_warrior_shield_dash_save",
+      "display_name": "环盾移防 技能书",
+      "description": "阅读后使一名队员学会技能：环盾移防。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_shield_dash_save"
+    },
+    {
+      "item_id": "skill_book_warrior_shield_push_ally",
+      "display_name": "盾背推送 技能书",
+      "description": "阅读后使一名队员学会技能：盾背推送。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_shield_push_ally"
+    },
+    {
+      "item_id": "skill_book_warrior_shield_wall",
+      "display_name": "护盾墙 技能书",
+      "description": "阅读后使一名队员学会技能：护盾墙。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_shield_wall"
+    },
+    {
+      "item_id": "skill_book_warrior_shield_wall_aoe",
+      "display_name": "护盾墙 技能书",
+      "description": "阅读后使一名队员学会技能：护盾墙。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_shield_wall_aoe"
+    },
+    {
+      "item_id": "skill_book_warrior_short_blade_stitch",
+      "display_name": "短刃缝针 技能书",
+      "description": "阅读后使一名队员学会技能：短刃缝针。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_short_blade_stitch"
+    },
+    {
+      "item_id": "skill_book_warrior_short_hop_tendon_cut",
+      "display_name": "短跳割筋 技能书",
+      "description": "阅读后使一名队员学会技能：短跳割筋。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_short_hop_tendon_cut"
+    },
+    {
+      "item_id": "skill_book_warrior_short_jump_tendon",
+      "display_name": "短跳割筋 技能书",
+      "description": "阅读后使一名队员学会技能：短跳割筋。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_short_jump_tendon"
+    },
+    {
+      "item_id": "skill_book_warrior_skull_reverb_shock",
+      "display_name": "震颅余波 技能书",
+      "description": "阅读后使一名队员学会技能：震颅余波。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_skull_reverb_shock"
+    },
+    {
+      "item_id": "skill_book_warrior_slide_step",
+      "display_name": "滑步 技能书",
+      "description": "阅读后使一名队员学会技能：滑步。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_slide_step"
+    },
+    {
+      "item_id": "skill_book_warrior_spin_slash",
+      "display_name": "旋斩 技能书",
+      "description": "阅读后使一名队员学会技能：旋斩。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_spin_slash"
+    },
+    {
+      "item_id": "skill_book_warrior_sweeping_slash",
+      "display_name": "横扫 技能书",
+      "description": "阅读后使一名队员学会技能：横扫。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_sweeping_slash"
+    },
+    {
+      "item_id": "skill_book_warrior_tactical_command",
+      "display_name": "战术指令 技能书",
+      "description": "阅读后使一名队员学会技能：战术指令。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_tactical_command"
+    },
+    {
+      "item_id": "skill_book_warrior_taunt",
+      "display_name": "挑衅 技能书",
+      "description": "阅读后使一名队员学会技能：挑衅。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_taunt"
+    },
+    {
+      "item_id": "skill_book_warrior_thin_blade_strip_armor",
+      "display_name": "薄刃拆甲 技能书",
+      "description": "阅读后使一名队员学会技能：薄刃拆甲。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_thin_blade_strip_armor"
+    },
+    {
+      "item_id": "skill_book_warrior_throat_seal_step",
+      "display_name": "封喉定步 技能书",
+      "description": "阅读后使一名队员学会技能：封喉定步。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_throat_seal_step"
+    },
+    {
+      "item_id": "skill_book_warrior_throat_slit",
+      "display_name": "裂喉打击 技能书",
+      "description": "阅读后使一名队员学会技能：裂喉打击。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_throat_slit"
+    },
+    {
+      "item_id": "skill_book_warrior_twin_claw_rip",
+      "display_name": "双爪开膛 技能书",
+      "description": "阅读后使一名队员学会技能：双爪开膛。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_twin_claw_rip"
+    },
+    {
+      "item_id": "skill_book_warrior_twin_shadow_shift",
+      "display_name": "双影错身 技能书",
+      "description": "阅读后使一名队员学会技能：双影错身。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_twin_shadow_shift"
+    },
+    {
+      "item_id": "skill_book_warrior_unbreakable_fortress",
+      "display_name": "不灭堡垒 技能书",
+      "description": "阅读后使一名队员学会技能：不灭堡垒。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 1000,
+      "buy_price": 1000,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "ultimate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_unbreakable_fortress"
+    },
+    {
+      "item_id": "skill_book_warrior_war_banner",
+      "display_name": "战旗 技能书",
+      "description": "阅读后使一名队员学会技能：战旗。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 150,
+      "buy_price": 150,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "intermediate"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_war_banner"
+    },
+    {
+      "item_id": "skill_book_warrior_war_cry_v2",
+      "display_name": "战吼 技能书",
+      "description": "阅读后使一名队员学会技能：战吼。不附赠技能熟练度或职业成长。",
+      "is_stackable": true,
+      "base_price": 50,
+      "buy_price": 50,
+      "sell_price": 0,
+      "sellable": false,
+      "max_stack": 20,
+      "item_category": "skill_book",
+      "tags": [
+        "profession_training",
+        "basic"
+      ],
+      "equipment_slot_ids": [],
+      "equipment_type_id": "",
+      "granted_skill_id": "warrior_war_cry_v2"
+    }
+  ]
+}

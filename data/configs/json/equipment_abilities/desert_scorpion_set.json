@@ -8,41 +8,23 @@
       "pack_id": "equipment.desert_scorpion_set",
       "schema_version": 1,
       "load_order": 110,
-      "dependencies": [],
       "bindings": [
         {
           "binding_id": "desert_scorpion_hands_check",
           "trait_id": "equipment.desert_scorpion.hands",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "scorpion.hands.sleight_of_hand",
               "kind": "ability_check_bonus",
               "check_kind": "sleight_of_hand",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ]
         },
@@ -50,22 +32,12 @@
           "binding_id": "desert_scorpion_cloak_check",
           "trait_id": "equipment.desert_scorpion.cloak",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.scorpion.sand_hide",
@@ -75,22 +47,15 @@
               "usage_period_kind": "per_battle",
               "max_uses_per_period": 2,
               "display_category": "equipment",
-              "display_priority": 110,
-              "availability_conditions": null
+              "display_priority": 110
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "scorpion.cloak.stealth",
               "kind": "ability_check_bonus",
               "check_kind": "stealth",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ],
           "stealth_profiles": [
@@ -118,35 +83,18 @@
           "binding_id": "desert_scorpion_trinket_check",
           "trait_id": "equipment.desert_scorpion.trinket",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "scorpion.trinket.sleight_of_hand",
               "kind": "ability_check_bonus",
               "check_kind": "sleight_of_hand",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ]
         },
@@ -154,47 +102,28 @@
           "binding_id": "desert_scorpion_badge_check",
           "trait_id": "equipment.desert_scorpion.badge",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.scorpion.hide",
               "granted_kind": "skill",
               "skill_id": "equipment_scorpion_hide",
               "skill_level": 1,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
               "display_category": "equipment",
-              "display_priority": 110,
-              "availability_conditions": null
+              "display_priority": 110
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "scorpion.badge.intimidation",
               "kind": "ability_check_bonus",
               "check_kind": "intimidation",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ],
           "stealth_profiles": [
@@ -213,35 +142,18 @@
           "binding_id": "desert_scorpion_set2_check",
           "trait_id": "gear_set.desert_scorpion.2.sand_shell",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
           "exploration_modifiers": [
             {
               "modifier_id": "scorpion.set2.stealth",
               "kind": "ability_check_bonus",
               "check_kind": "stealth",
-              "bonus": 2,
-              "environment_tag": "",
-              "replacement_group_id": ""
+              "bonus": 2
             }
           ]
         },
@@ -249,28 +161,12 @@
           "binding_id": "scorpion_set10_stealth",
           "trait_id": "gear_set.desert_scorpion.10.queen_sting",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": [],
           "stealth_profiles": [
             {
               "profile_id": "scorpion.set10.hide",
@@ -297,33 +193,18 @@
           "binding_id": "scorpion_set9_stealth",
           "trait_id": "gear_set.desert_scorpion.9.retreat",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.scorpion.set9.poisoned_attack",
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "radius": 0,
-              "target_team_filter": "",
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.scorpion.set9.poisoned_attack",
@@ -331,29 +212,16 @@
                   "payload": {
                     "target_selector": "attack_target",
                     "bonus": 1,
-                    "attribute_modifier_id": "",
                     "stack_mode": "max",
                     "label": "刺后退沙",
-                    "require_weapon_damage": false,
                     "required_target_status_at_command_start": "poisoned",
                     "require_active_command": true,
                     "melee_only": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": [],
           "stealth_profiles": [
             {
               "profile_id": "scorpion.set9.retreat",
@@ -363,7 +231,6 @@
                 "max_distance": 2,
                 "cooldown_tu": 60,
                 "smoke_radius": 1,
-                "smoke_duration_tu": 0,
                 "smoke_group_id": "scorpion_sand",
                 "smoke_subgroup_id": "scorpion_sand_retreat"
               }
@@ -374,22 +241,12 @@
           "binding_id": "scorpion_ring2_heal",
           "trait_id": "equipment.desert_scorpion.ring_2",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.scorpion.heat_recovery",
@@ -402,7 +259,6 @@
               "display_priority": 200,
               "availability_conditions": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.blood_knight.source_hp_lte_50",
@@ -412,68 +268,31 @@
                         "query_kind": "fact",
                         "fact_id": "hp_percent_bp",
                         "subject": "source",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "int"
                       },
                       "compare": "lte",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "int",
-                        "bool_literal": false,
-                        "int_literal": 5000,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "int_literal": 5000
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               }
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": []
+          ]
         },
         {
           "binding_id": "scorpion_necklace_antidote",
           "trait_id": "equipment.desert_scorpion.necklace",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.scorpion.antidote",
@@ -482,44 +301,21 @@
               "skill_level": 1,
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 1,
-              "usage_group_id": "",
               "display_category": "equipment",
-              "display_priority": 113,
-              "availability_conditions": null
+              "display_priority": 113
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": []
+          ]
         },
         {
           "binding_id": "scorpion_body_retaliation",
           "trait_id": "equipment.desert_scorpion.body",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
-          "reactions": [],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": [],
           "retaliations": [
             {
               "reaction_id": "scorpion_body_retaliation",
@@ -531,11 +327,7 @@
               "damage_dice_count": 1,
               "damage_dice_sides": 6,
               "damage_tag": "poison",
-              "usage_key": "",
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
               "target_cooldown_tu": 120,
-              "mitigation_bypass_required_trait_id": "",
               "require_actual_hp_loss": true
             }
           ]
@@ -544,29 +336,20 @@
           "binding_id": "scorpion_claw_attack",
           "trait_id": "equipment.desert_scorpion.hands",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.scorpion.claw.agility",
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.scorpion.claw.skill",
@@ -575,73 +358,38 @@
                       "left": {
                         "query_kind": "fact",
                         "fact_id": "skill_id",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "equipment_scorpion_claw"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.scorpion.claw.agility",
                   "kind": "attack_roll_bonus",
                   "payload": {
                     "target_selector": "attack_target",
-                    "bonus": 0,
                     "attribute_modifier_id": "agility_modifier",
                     "stack_mode": "add",
-                    "label": "敏捷攻击",
-                    "require_weapon_damage": false
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "label": "敏捷攻击"
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.scorpion.claw",
               "granted_kind": "skill",
               "skill_id": "equipment_scorpion_claw",
               "skill_level": 1,
-              "usage_period_kind": "",
-              "max_uses_per_period": 0,
               "display_category": "equipment",
               "display_priority": 120,
               "availability_conditions": {
@@ -653,49 +401,32 @@
                     "kind": "has_equipment_tag",
                     "payload": {
                       "subject": "source",
-                      "equipment_selector": "main_hand",
-                      "all_tags": [],
-                      "any_tags": []
+                      "equipment_selector": "main_hand"
                     }
                   }
-                ],
-                "groups": []
+                ]
               }
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": []
+          ]
         },
         {
           "binding_id": "scorpion_fang_attack",
           "trait_id": "equipment.desert_scorpion.ring_1",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.scorpion.fang.agility",
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.scorpion.fang.skill",
@@ -704,65 +435,32 @@
                       "left": {
                         "query_kind": "fact",
                         "fact_id": "skill_id",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
-                        "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
-                        "string_name_literal": ""
+                        "value_kind": "string_name"
                       },
                       "compare": "eq",
                       "right": {
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "state_key": "",
-                        "status_id": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "aggregation": "",
                         "value_kind": "string_name",
-                        "bool_literal": false,
-                        "int_literal": 0,
-                        "float_literal": 0,
                         "string_name_literal": "equipment_scorpion_fang"
                       }
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.scorpion.fang.agility",
                   "kind": "attack_roll_bonus",
                   "payload": {
                     "target_selector": "attack_target",
-                    "bonus": 0,
                     "attribute_modifier_id": "agility_modifier",
                     "stack_mode": "add",
-                    "label": "敏捷攻击",
-                    "require_weapon_damage": false
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "label": "敏捷攻击"
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.scorpion.fang",
@@ -772,44 +470,28 @@
               "usage_period_kind": "per_world_day",
               "max_uses_per_period": 1,
               "display_category": "equipment",
-              "display_priority": 150,
-              "availability_conditions": null,
-              "usage_group_id": ""
+              "display_priority": 150
             }
-          ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": []
+          ]
         },
         {
           "binding_id": "scorpion_coating_ambush",
           "trait_id": "equipment.desert_scorpion.trinket",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.scorpion.coating.ambush",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 50,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.scorpion.coating.active",
@@ -820,12 +502,8 @@
                       "require_source_binding_match": true
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.scorpion.coating.ambush",
@@ -836,54 +514,25 @@
                       "terms": [
                         {
                           "dice_count": 1,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "poison",
                     "damage_type_mode": "explicit",
-                    "require_weapon_damage": false,
-                    "allow_equipment_triggered_skill": false,
-                    "once_per_command_target": false,
                     "melee_only": true,
-                    "subtract": false,
                     "replacement_group_id": "scorpion_sting",
                     "replacement_priority": 50,
                     "damage_tags": [
                       "poison"
                     ],
-                    "mitigation_bypass_damage_tags": [],
-                    "mitigation_bypass_tiers": [],
                     "ambush": {
-                      "allow_rear": false,
-                      "once_per_accepted_action": false,
-                      "agility_modifier_multiplier": 0,
-                      "level_dice_steps": [],
-                      "completion_invisibility_duration_tu": 0,
-                      "completion_effect_group_id": "",
                       "require_unseen": false,
                       "require_ordinary_command": true,
                       "consume_source_status_id": "scorpion_coating",
-                      "ignore_accepted_action_group_consumption": true,
-                      "completion_damage_tag": "",
-                      "completion_status_id": "",
-                      "completion_duration_tu": 0,
-                      "completion_save_ability": "",
-                      "completion_save_tag": "",
-                      "completion_save_dc_source_ability": "",
-                      "completion_save_dc_bonus": 0,
-                      "completion_additional_status_id": "",
-                      "completion_additional_duration_tu": 0,
-                      "mitigation_bypass_required_trait_id": ""
+                      "ignore_accepted_action_group_consumption": true
                     }
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             },
@@ -892,11 +541,7 @@
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
-                "groups": [],
-                "negate": false,
                 "mode": "all",
                 "conditions": [
                   {
@@ -906,43 +551,19 @@
                       "compare": "eq",
                       "left": {
                         "value_kind": "string_name",
-                        "float_literal": 0,
                         "query_kind": "fact",
                         "fact_id": "skill_id",
-                        "int_literal": 0,
-                        "string_name_literal": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "state_key": "",
-                        "bool_literal": false,
-                        "aggregation": "",
-                        "subject": "source",
-                        "binding_id": "",
-                        "status_id": ""
+                        "subject": "source"
                       },
                       "right": {
                         "value_kind": "string_name",
-                        "float_literal": 0,
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "int_literal": 0,
-                        "string_name_literal": "equipment_scorpion_coating",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "state_key": "",
-                        "bool_literal": false,
-                        "aggregation": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "status_id": ""
+                        "string_name_literal": "equipment_scorpion_coating"
                       }
                     }
                   }
                 ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.scorpion.coating.activate",
@@ -950,53 +571,22 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "scorpion_coating",
-                    "duration_turns": 0,
                     "duration_tu": 120,
                     "stack_delta": 3,
                     "stack_behavior": "add",
                     "stack_limit": 3,
                     "display_label": "蝎毒淬刃",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
                     "undispellable": true,
-                    "dispellable_magic": false,
-                    "dispellable_harmful_magic": false,
-                    "dispellable_beneficial_magic": false,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.scorpion.coating",
@@ -1019,16 +609,10 @@
                       "status_id": "scorpion_coating"
                     }
                   }
-                ],
-                "groups": []
+                ]
               }
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": [],
           "stealth_profiles": [
             {
               "profile_id": "scorpion.coating.concealment",
@@ -1042,30 +626,18 @@
           "binding_id": "scorpion_set3_ambush",
           "trait_id": "gear_set.desert_scorpion.3.venom_sting",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.scorpion.set3.ambush",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.scorpion.set3.ambush",
@@ -1076,22 +648,13 @@
                       "terms": [
                         {
                           "dice_count": 2,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "poison",
                     "damage_type_mode": "explicit",
-                    "require_weapon_damage": false,
-                    "allow_equipment_triggered_skill": false,
-                    "once_per_command_target": false,
                     "melee_only": true,
-                    "subtract": false,
                     "replacement_group_id": "scorpion_sting",
                     "replacement_priority": 100,
                     "damage_tags": [
@@ -1104,15 +667,9 @@
                       "half"
                     ],
                     "ambush": {
-                      "allow_rear": false,
                       "once_per_accepted_action": true,
-                      "agility_modifier_multiplier": 0,
-                      "level_dice_steps": [],
-                      "completion_invisibility_duration_tu": 0,
-                      "completion_effect_group_id": "",
                       "require_unseen": true,
                       "require_ordinary_command": true,
-                      "consume_source_status_id": "",
                       "completion_damage_tag": "poison",
                       "completion_status_id": "poisoned",
                       "completion_duration_tu": 60,
@@ -1120,55 +677,30 @@
                       "completion_save_tag": "poison",
                       "completion_save_dc_source_ability": "agility",
                       "completion_save_dc_bonus": 2,
-                      "completion_additional_status_id": "",
-                      "completion_additional_duration_tu": 0,
                       "mitigation_bypass_required_trait_id": "gear_set.desert_scorpion.10.queen_sting"
                     }
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": []
+          ]
         },
         {
           "binding_id": "scorpion_set6_ambush",
           "trait_id": "gear_set.desert_scorpion.6.piercing_tail",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.scorpion.set6.ambush",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 200,
-              "once_scope": "",
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.scorpion.set6.ambush",
@@ -1179,22 +711,13 @@
                       "terms": [
                         {
                           "dice_count": 4,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "poison",
                     "damage_type_mode": "explicit",
-                    "require_weapon_damage": false,
-                    "allow_equipment_triggered_skill": false,
-                    "once_per_command_target": false,
                     "melee_only": true,
-                    "subtract": false,
                     "replacement_group_id": "scorpion_sting",
                     "replacement_priority": 200,
                     "damage_tags": [
@@ -1207,7 +730,6 @@
                       "half"
                     ],
                     "ambush": {
-                      "allow_rear": false,
                       "once_per_accepted_action": true,
                       "agility_modifier_multiplier": 1,
                       "level_dice_steps": [
@@ -1220,11 +742,8 @@
                           "dice_count": 5
                         }
                       ],
-                      "completion_invisibility_duration_tu": 0,
-                      "completion_effect_group_id": "",
                       "require_unseen": true,
                       "require_ordinary_command": true,
-                      "consume_source_status_id": "",
                       "completion_damage_tag": "poison",
                       "completion_status_id": "poisoned",
                       "completion_duration_tu": 60,
@@ -1232,54 +751,32 @@
                       "completion_save_tag": "poison",
                       "completion_save_dc_source_ability": "agility",
                       "completion_save_dc_bonus": 2,
-                      "completion_additional_status_id": "",
-                      "completion_additional_duration_tu": 0,
                       "mitigation_bypass_required_trait_id": "gear_set.desert_scorpion.10.queen_sting"
                     }
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": []
+          ]
         },
         {
           "binding_id": "scorpion_prepare_ambush",
           "trait_id": "gear_set.desert_scorpion.10.queen_sting",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.scorpion.prepare.ambush",
               "trigger": "on_damage_roll",
               "timing": "before_damage",
               "priority": 300,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
                 "mode": "all",
-                "negate": false,
                 "conditions": [
                   {
                     "condition_id": "condition.scorpion.prepare.active",
@@ -1290,12 +787,8 @@
                       "require_source_binding_match": true
                     }
                   }
-                ],
-                "groups": []
+                ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.scorpion.prepare.ambush",
@@ -1306,22 +799,13 @@
                       "terms": [
                         {
                           "dice_count": 8,
-                          "dice_sides": 6,
-                          "count_bonus_fact": null,
-                          "count_bonus_multiplier": 0,
-                          "max_dice_count": 0
+                          "dice_sides": 6
                         }
-                      ],
-                      "flat_bonus": 0,
-                      "preview_policy": ""
+                      ]
                     },
                     "damage_type": "poison",
                     "damage_type_mode": "explicit",
-                    "require_weapon_damage": false,
-                    "allow_equipment_triggered_skill": false,
-                    "once_per_command_target": false,
                     "melee_only": true,
-                    "subtract": false,
                     "replacement_group_id": "scorpion_sting",
                     "replacement_priority": 300,
                     "damage_tags": [
@@ -1334,12 +818,8 @@
                       "half"
                     ],
                     "ambush": {
-                      "allow_rear": false,
                       "once_per_accepted_action": true,
                       "agility_modifier_multiplier": 1,
-                      "level_dice_steps": [],
-                      "completion_invisibility_duration_tu": 0,
-                      "completion_effect_group_id": "",
                       "require_unseen": true,
                       "require_ordinary_command": true,
                       "consume_source_status_id": "scorpion_prepared",
@@ -1354,9 +834,7 @@
                       "completion_additional_duration_tu": 30,
                       "mitigation_bypass_required_trait_id": "gear_set.desert_scorpion.10.queen_sting"
                     }
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             },
@@ -1365,11 +843,7 @@
               "trigger": "on_granted_skill_used",
               "timing": "after_skill",
               "priority": 100,
-              "once_scope": "",
-              "requires_player_confirmation": false,
               "condition_group": {
-                "groups": [],
-                "negate": false,
                 "mode": "all",
                 "conditions": [
                   {
@@ -1379,43 +853,19 @@
                       "compare": "eq",
                       "left": {
                         "value_kind": "string_name",
-                        "float_literal": 0,
                         "query_kind": "fact",
                         "fact_id": "skill_id",
-                        "int_literal": 0,
-                        "string_name_literal": "",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "state_key": "",
-                        "bool_literal": false,
-                        "aggregation": "",
-                        "subject": "source",
-                        "binding_id": "",
-                        "status_id": ""
+                        "subject": "source"
                       },
                       "right": {
                         "value_kind": "string_name",
-                        "float_literal": 0,
                         "query_kind": "literal",
-                        "fact_id": "",
-                        "int_literal": 0,
-                        "string_name_literal": "equipment_scorpion_prepare",
-                        "require_source_unit_match": false,
-                        "attribute_id": "",
-                        "state_key": "",
-                        "bool_literal": false,
-                        "aggregation": "",
-                        "subject": "",
-                        "binding_id": "",
-                        "status_id": ""
+                        "string_name_literal": "equipment_scorpion_prepare"
                       }
                     }
                   }
                 ]
               },
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.scorpion.prepare.activate",
@@ -1423,53 +873,22 @@
                   "payload": {
                     "target_selector": "source",
                     "status_id": "scorpion_prepared",
-                    "duration_turns": 0,
                     "duration_tu": 120,
                     "stack_delta": 1,
                     "stack_behavior": "refresh",
                     "stack_limit": 1,
                     "display_label": "蝎王蓄刺",
-                    "attack_roll_penalty": 0,
-                    "armor_class_bonus_per_stack": 0,
-                    "source_bound_attack_roll_penalty": 0,
                     "source_bound_attack_roll_penalty_min_stacks": 1,
-                    "source_bound_incoming_attack_roll_bonus_per_stack": 0,
                     "source_bound_incoming_attack_roll_bonus_min_stacks": 1,
-                    "override_heal_multiplier_percent": false,
                     "heal_multiplier_percent": 100,
-                    "move_point_capacity_delta": 0,
-                    "forced_move_immune": false,
-                    "damage_tag": "",
-                    "damage_tags": [],
-                    "mitigation_tier": "",
                     "counts_as_debuff_override": true,
-                    "counts_as_debuff": false,
                     "undispellable": true,
-                    "dispellable_magic": false,
-                    "dispellable_harmful_magic": false,
-                    "dispellable_beneficial_magic": false,
-                    "lock_counterattack": false,
-                    "lock_guard": false,
-                    "lock_dodge_bonus": false,
-                    "tick_interval_tu": 0,
-                    "timeline_damage_dice_count": 0,
-                    "timeline_damage_dice_sides": 0,
-                    "timeline_damage_flat_bonus": 0,
-                    "save_dc": 0,
-                    "save_ability": "",
-                    "save_tag": "",
-                    "apply_on_save_failure": false,
                     "remove_on_source_deactivated": true
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                  }
                 }
               ]
             }
           ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
           "granted_actions": [
             {
               "granted_action_id": "grant.scorpion.prepare",
@@ -1492,16 +911,10 @@
                       "status_id": "scorpion_prepared"
                     }
                   }
-                ],
-                "groups": []
+                ]
               }
             }
           ],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": [],
           "stealth_profiles": [
             {
               "profile_id": "scorpion.prepare.concealment",
@@ -1515,33 +928,18 @@
           "binding_id": "scorpion_ring1_attack_bonus",
           "trait_id": "equipment.desert_scorpion.ring_1",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "equipment_fixed"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.scorpion_ring1_attack_bonus",
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "radius": 0,
-              "target_team_filter": "",
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.scorpion_ring1_attack_bonus",
@@ -1549,61 +947,30 @@
                   "payload": {
                     "target_selector": "attack_target",
                     "bonus": 1,
-                    "attribute_modifier_id": "",
                     "stack_mode": "add",
-                    "label": "毒牙戒指",
-                    "require_weapon_damage": false,
-                    "required_target_status_at_command_start": "",
-                    "require_active_command": false,
-                    "melee_only": false
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "label": "毒牙戒指"
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": []
+          ]
         },
         {
           "binding_id": "scorpion_set6_attack_bonus",
           "trait_id": "gear_set.desert_scorpion.6.piercing_tail",
           "override_mode": "add",
-          "replaces_binding_id": "",
           "allowed_source_kinds": [
             "gear_set_threshold"
           ],
           "required_trait_categories": [
             "equipment_ability"
           ],
-          "required_effective_trait_ids": [],
-          "required_item_tags": [],
-          "supported_equipment_type_ids": [],
-          "activation_status_id": "",
-          "state_schemas": [],
           "reactions": [
             {
               "reaction_id": "reaction.scorpion_set6_attack_bonus",
               "trigger": "on_hit",
               "timing": "before_hit",
               "priority": 100,
-              "once_scope": "",
-              "cooldown_tu": 0,
-              "radius": 0,
-              "target_team_filter": "",
-              "requires_player_confirmation": false,
-              "condition_group": null,
-              "roll_gate": null,
-              "outcome_table": null,
-              "projected_effect_categories": [],
               "actions": [
                 {
                   "action_id": "action.scorpion_set6_attack_bonus",
@@ -1611,29 +978,13 @@
                   "payload": {
                     "target_selector": "attack_target",
                     "bonus": 1,
-                    "attribute_modifier_id": "",
                     "stack_mode": "add",
-                    "label": "蝎尾贯甲",
-                    "require_weapon_damage": false,
-                    "required_target_status_at_command_start": "",
-                    "require_active_command": false,
-                    "melee_only": false
-                  },
-                  "condition_group": null,
-                  "roll_gate": null
+                    "label": "蝎尾贯甲"
+                  }
                 }
               ]
             }
-          ],
-          "fatal_intercepts": [],
-          "mitigation_auras": [],
-          "movement_trails": [],
-          "granted_actions": [],
-          "temporal_progress_modifiers": [],
-          "cognition_ceiling_modifiers": [],
-          "weapon_profile_overlays": [],
-          "world_effects": [],
-          "exploration_modifiers": []
+          ]
         }
       ]
     }

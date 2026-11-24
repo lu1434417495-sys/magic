@@ -114,21 +114,11 @@ public class QuestState
         return nextValue;
     }
 
-    public int RecordObjectiveProgress(StringName objectiveId, int delta)
-    {
-        return RecordObjectiveProgress(objectiveId, delta, 0, null);
-    }
-
     public bool IsObjectiveComplete(StringName objectiveId, int targetValue = 0)
     {
         return objectiveId != ""
             && targetValue > 0
             && GetObjectiveProgress(objectiveId) >= targetValue;
-    }
-
-    public bool IsObjectiveComplete(StringName objectiveId)
-    {
-        return IsObjectiveComplete(objectiveId, 0);
     }
 
     public bool HasCompletedAllObjectives(QuestDefinition questDef)

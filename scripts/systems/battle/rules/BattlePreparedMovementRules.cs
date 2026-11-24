@@ -68,26 +68,26 @@ internal static class BattlePreparedMovementRules
     {
         if (state == null || actor == null || grid == null || state.active_unit_id != actor.unit_id
             || state.PhaseKind != BattlePhaseKind.UnitActing || !TryGetPreparation(state, actor, out var preparation))
-            return BattlePreparedMovementPlan.Denied("当前没有可用的登船准备。");
-        if (!HasAvailableQuota(actor, preparation)) return BattlePreparedMovementPlan.Denied("本次正常行动已经使用过登船步。");
+            return BattlePreparedMovementPlan.Denied("当前没有可用的移动准备。");
+        if (!HasAvailableQuota(actor, preparation)) return BattlePreparedMovementPlan.Denied("本次正常行动已经使用过预备移动。");
         return BuildPath(state, grid, actor, preparation, destination, observed);
     }
 
     internal static BattlePreparedMovementPlan BuildPath(BattleState state, BattleGridService grid,
         BattleUnitState actor, BattlePreparedMovementPreparation preparation, Vector2I destination, bool observed)
     {
-        if (actor.HasPendingCast()) return BattlePreparedMovementPlan.Denied("读条或蓄力期间无法使用登船步。");
+        if (actor.HasPendingCast()) return BattlePreparedMovementPlan.Denied("读条或蓄力期间无法使用预备移动。");
         if (BattleMovementLegalityRules.IsMovementBlocked(actor) || BattleStatusSemanticTable.HasSkipTurnControl(actor))
-            return BattlePreparedMovementPlan.Denied("当前状态无法登船移动。");
+            return BattlePreparedMovementPlan.Denied("当前状态无法执行预备移动。");
         var target = state.GetUnit(preparation.TargetUnitId);
         if (target?.IsAlive() != true || !BattleObservationRules.CanTarget(state, grid, actor, target))
-            return BattlePreparedMovementPlan.Denied("无法观察到接舷目标。");
+            return BattlePreparedMovementPlan.Denied("无法观察到目标。");
         Vector2I start = actor.GetAnchorCoord();
         if (!BattleSourceRetreatRules.TryResolveSelectionDirection(start, destination, out var direction))
-            return BattlePreparedMovementPlan.Denied("登船步必须沿同一正交方向。");
+            return BattlePreparedMovementPlan.Denied("预备移动必须沿同一正交方向。");
         int distance = Math.Abs(destination.X - start.X) + Math.Abs(destination.Y - start.Y);
         if (distance < 1 || distance > ResolveMaxDistance(state, preparation))
-            return BattlePreparedMovementPlan.Denied("登船距离超出准备上限。");
+            return BattlePreparedMovementPlan.Denied("移动距离超出准备上限。");
         BattleState planning = state;
         if (observed)
         {
@@ -102,10 +102,10 @@ internal static class BattlePreparedMovementRules
             var to = start + direction * i;
             int oldDistance = BattleGridDistanceService.GetDistanceFromUnitToFootprintAtAnchor(target, from, actor.GetFootprintSize());
             int newDistance = BattleGridDistanceService.GetDistanceFromUnitToFootprintAtAnchor(target, to, actor.GetFootprintSize());
-            if (newDistance >= oldDistance) return BattlePreparedMovementPlan.Denied("每一步必须接近当前可观察的接舷目标。");
+            if (newDistance >= oldDistance) return BattlePreparedMovementPlan.Denied("每一步必须接近当前可观察的目标。");
             if (!grid.CanUnitStepBetweenAnchors(planning, actor, from, to)
                 || BattleBarrierBoundaryRules.HasUnitBoundaryBarrier(planning, grid, actor, from, to))
-                return BattlePreparedMovementPlan.Denied("登船路径被阻挡。");
+                return BattlePreparedMovementPlan.Denied("预备移动路径被阻挡。");
             path.Add(to);
         }
         return new(true, path.AsReadOnly(), "");

@@ -4,30 +4,34 @@ using Godot;
 
 internal sealed class BattleEquipmentStatusActionResolver
 {
-    private BattleRuntimeModule _runtime;
-    private BattleEquipmentAbilityRuntimeService _owner;
+    private BattleDamageResolver _damageResolver;
+    private BattleReportFormatter _reportFormatter;
+    private Func<BattleUnitState, IEnumerable<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>> _collectActiveBindings;
+    private Action<BattleUnitState, StringName> _markAppliedStatusTiming;
     private BattleEquipmentTargetMarkResolver _targetMarkResolver;
-    private BattleEquipmentAbilityStateResolver _abilityStateResolver;
 
     internal void Setup(
-        BattleRuntimeModule runtime,
-        BattleEquipmentAbilityRuntimeService owner,
+        BattleDamageResolver damageResolver,
+        BattleReportFormatter reportFormatter,
         BattleEquipmentTargetMarkResolver targetMarkResolver,
-        BattleEquipmentAbilityStateResolver abilityStateResolver
+        Func<BattleUnitState, IEnumerable<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>> collectActiveBindings,
+        Action<BattleUnitState, StringName> markAppliedStatusTiming
     )
     {
-        _runtime = runtime;
-        _owner = owner;
+        _damageResolver = damageResolver;
+        _reportFormatter = reportFormatter;
         _targetMarkResolver = targetMarkResolver;
-        _abilityStateResolver = abilityStateResolver;
+        _collectActiveBindings = collectActiveBindings;
+        _markAppliedStatusTiming = markAppliedStatusTiming;
     }
 
     internal void DisposeRuntime()
     {
-        _runtime = null;
-        _owner = null;
+        _damageResolver = null;
+        _reportFormatter = null;
         _targetMarkResolver = null;
-        _abilityStateResolver = null;
+        _collectActiveBindings = null;
+        _markAppliedStatusTiming = null;
     }
 
     internal void ResolveApplyStatusAction(
@@ -36,7 +40,10 @@ internal sealed class BattleEquipmentStatusActionResolver
         EquipmentAbilityActionDefinition action,
         ApplyStatusActionPayloadDefinition payload,
         BattleEquipmentAbilityOnKillContext context,
-        BattleEquipmentAbilityOnKillResult result
+        BattleEquipmentAbilityOnKillResult result,
+        BattleState enumerationState,
+        BattleState saveState,
+        BattleEventBatch rerollBatch
     )
     {
         foreach (
@@ -44,7 +51,7 @@ internal sealed class BattleEquipmentStatusActionResolver
                 payload?.TargetSelector ?? "",
                 context.SourceUnit,
                 context.DefeatedUnit,
-                context.BattleState ?? _runtime?.GetState()
+                enumerationState
             )
         )
         {
@@ -56,7 +63,9 @@ internal sealed class BattleEquipmentStatusActionResolver
                 context.SourceUnit,
                 targetUnit,
                 context.SaveContext,
-                result != null ? result.AddStatusResult : null
+                result != null ? result.AddStatusResult : null,
+                saveState,
+                rerollBatch
             );
         }
     }
@@ -67,7 +76,9 @@ internal sealed class BattleEquipmentStatusActionResolver
         EquipmentAbilityActionDefinition action,
         ApplyStatusActionPayloadDefinition payload,
         BattleEquipmentAbilityAfterHitContext context,
-        BattleEquipmentAbilityAfterHitResult result
+        BattleEquipmentAbilityAfterHitResult result,
+        BattleState saveState,
+        BattleEventBatch rerollBatch
     )
     {
         foreach (
@@ -87,7 +98,9 @@ internal sealed class BattleEquipmentStatusActionResolver
                 context.SourceUnit,
                 targetUnit,
                 context.SaveContext,
-                result != null ? result.AddStatusResult : null
+                result != null ? result.AddStatusResult : null,
+                saveState,
+                rerollBatch
             );
         }
     }
@@ -103,7 +116,7 @@ internal sealed class BattleEquipmentStatusActionResolver
     {
         if (payload == null || sourceUnit == null || payload.StatusId == "")
             return false;
-        BattleUnitState resolvedTarget = _owner.ResolveEquipmentActionTarget(
+        BattleUnitState resolvedTarget = _targetMarkResolver.ResolveActionTarget(
             payload.TargetSelector,
             sourceUnit,
             targetUnit,
@@ -120,48 +133,10 @@ internal sealed class BattleEquipmentStatusActionResolver
             && (!payload.RequireSourceUnitMatch
                 || ProgressionDataUtils.to_string_name(existing.source_unit_id)
                     == sourceUnit.unit_id);
-        bool mirrorHandledByMarkRemoval = false;
-        if (payload.ClearTargetMark)
-        {
-            BattleState state = battleState ?? _runtime?.GetState();
-            EquipmentAbilityBindingDefinition markBinding = _abilityStateResolver.ResolveStateBinding(
-                activeBinding,
-                binding,
-                payload.MarkBindingId
-            );
-            if (
-                state != null
-                && markBinding != null
-                && payload.MarkStateKey != ""
-                && state.TryGetEquipmentTargetMark(
-                    sourceUnit.unit_id,
-                    activeBinding.Source?.SourceEquipmentInstanceId ?? "",
-                    markBinding.BindingId,
-                    payload.MarkStateKey,
-                    out BattleEquipmentTargetMarkState removedMark
-                )
-                && state.RemoveEquipmentTargetMark(
-                    sourceUnit.unit_id,
-                    activeBinding.Source?.SourceEquipmentInstanceId ?? "",
-                    markBinding.BindingId,
-                    payload.MarkStateKey
-                )
-            )
-            {
-                changed = true;
-                mirrorHandledByMarkRemoval = BattleEquipmentTargetMarkResolver.TargetMarkMirrorsStatus(
-                    markBinding,
-                    removedMark.StateKey,
-                    payload.StatusId
-                );
-                _targetMarkResolver.ReconcileTargetMarkStatusesAfterRemoval(
-                    state,
-                    resolvedTarget,
-                    removedMark,
-                    markBinding
-                );
-            }
-        }
+        bool mirrorHandledByMarkRemoval;
+        changed = _targetMarkResolver.RemoveTargetMarkForClearStatus(
+            activeBinding, binding, payload, sourceUnit, resolvedTarget, battleState,
+            out mirrorHandledByMarkRemoval);
         if (canClearStatus && !mirrorHandledByMarkRemoval)
         {
             resolvedTarget.EraseStatusEffect(payload.StatusId);
@@ -179,7 +154,7 @@ internal sealed class BattleEquipmentStatusActionResolver
     {
         if (payload == null || sourceUnit == null || payload.StatusId == "" || payload.Count <= 0)
             return null;
-        BattleState state = battleState ?? _runtime?.GetState();
+        BattleState state = battleState;
         StringName selector = ProgressionDataUtils.to_string_name(payload.TargetSelector);
         var candidates = new List<BattleUnitState>();
         if (selector == "all_units")
@@ -254,7 +229,8 @@ internal sealed class BattleEquipmentStatusActionResolver
         BattleUnitState targetUnit,
         BattleSaveContext saveContext,
         Action<BattleEquipmentAbilityStatusActionResult> addResult,
-        BattleState battleState = null,
+        BattleState battleState,
+        BattleEventBatch rerollBatch,
         bool isPreview = false,
         bool skipSave = false
     )
@@ -271,11 +247,9 @@ internal sealed class BattleEquipmentStatusActionResolver
                 payload.SaveAbility,
                 payload.SaveTag
             );
-            saveContext = _runtime
-                ?.GetDamageResolver()
-                ?.AttachEquipmentSaveModifierPorts(
+            saveContext = _damageResolver?.AttachEquipmentSaveModifierPorts(
                     saveContext,
-                    battleState ?? _runtime.GetState(),
+                    battleState,
                     isPreview: isPreview,
                     origin: BattleDamageOriginKind.EquipmentTriggeredSkill
                 ) ?? saveContext;
@@ -285,8 +259,8 @@ internal sealed class BattleEquipmentStatusActionResolver
                 saveEffect,
                 saveContext
             );
-            _runtime?._report_formatter?.AppendSaveRerollLogLine(
-                _runtime?._attackActionCoordinator?.CurrentRootBatch,
+            _reportFormatter?.AppendSaveRerollLogLine(
+                rerollBatch,
                 targetUnit.display_name,
                 saveResult
             );
@@ -383,10 +357,7 @@ internal sealed class BattleEquipmentStatusActionResolver
         if (payload.MovePointCapacityDelta != 0)
             targetUnit.ClampCurrentMovePointsToCapacity();
         if (!isPreview)
-            _runtime?.MarkAppliedStatusesForTurnTiming(
-                targetUnit,
-                new Godot.Collections.Array<StringName> { payload.StatusId }
-            );
+            _markAppliedStatusTiming?.Invoke(targetUnit, payload.StatusId);
         addResult?.Invoke(
             new BattleEquipmentAbilityStatusActionResult
             {
@@ -414,7 +385,7 @@ internal sealed class BattleEquipmentStatusActionResolver
             CombatEffectDefinition saveEffect = BattleRuntimeEffectDefinitions.ScalingSave(
                 payload.SaveDc, payload.SaveDcMode, payload.SaveDcSourceAbility,
                 payload.SaveDcBonus, payload.SaveAbility, payload.SaveTag);
-            saveContext = _runtime?.GetDamageResolver()?.AttachEquipmentSaveModifierPorts(
+            saveContext = _damageResolver?.AttachEquipmentSaveModifierPorts(
                 saveContext, battleState, isPreview: true,
                 origin: BattleDamageOriginKind.EquipmentTriggeredSkill) ?? saveContext;
             var estimate = BattleSaveResolver.EstimateSaveSuccessProbabilityResult(
@@ -425,7 +396,7 @@ internal sealed class BattleEquipmentStatusActionResolver
         bool applied = false;
         if (probability == 10000)
             ResolveApplyStatusAction(source, binding, action, payload, sourceUnit, targetUnit,
-                saveContext, result => applied |= result.Applied, battleState,
+                saveContext, result => applied |= result.Applied, battleState, null,
                 isPreview: true, skipSave: true);
         return new BattleEquipmentAbilityActionPreviewResult
         {
@@ -615,7 +586,8 @@ internal sealed class BattleEquipmentStatusActionResolver
         // bindings, including activation-status and required/excluded trait gates.
         if (provenanceKind == EquipmentAbilitySourceKind.BattleStatusDerived)
         {
-            foreach (var active in _owner.CollectActiveBindings(sourceUnit))
+            foreach (var active in _collectActiveBindings?.Invoke(sourceUnit)
+                ?? Array.Empty<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>())
                 if (active.Source.SourceKind == provenanceKind
                     && active.Source.EffectiveInstanceKey == effectiveKey
                     && active.Binding.BindingId == bindingId)

@@ -29,7 +29,15 @@ internal sealed record BattleHoverTargetUnitSnapshot(
     BattleHudResourceInfoSnapshot Resources = null,
     string AttributesText = "",
     int TemporaryHpCurrent = 0,
-    int TemporaryHpRemainingTu = -1
+    int TemporaryHpRemainingTu = -1,
+    int ShieldCurrent = 0,
+    int ShieldMax = 0,
+    int ShieldRemainingTu = -1,
+    int ArmorClass = 0,
+    string CombatStatsText = "",
+    string ResistancesText = "",
+    IReadOnlyList<Vector2I> ThreatRangeCoords = null,
+    StringName SpriteAssetId = null
 ) : IBattlePresentationSnapshotValue
 {
     public IReadOnlyDictionary<string, object> CanonicalFacts =>
@@ -44,6 +52,13 @@ internal sealed record BattleHoverTargetUnitSnapshot(
             ("hp_max", HpMax),
             ("temporary_hp_current", TemporaryHpCurrent),
             ("temporary_hp_remaining_tu", TemporaryHpRemainingTu),
+            ("shield_current", ShieldCurrent),
+            ("shield_max", ShieldMax),
+            ("shield_remaining_tu", ShieldRemainingTu),
+            ("armor_class", ArmorClass),
+            ("combat_stats_text", CombatStatsText ?? ""),
+            ("resistances_text", ResistancesText ?? ""),
+            ("threat_range_coords", (object)ThreatRangeCoords ?? Array.Empty<Vector2I>()),
             ("mp_current", MpCurrent),
             ("mp_max", MpMax),
             ("mp_visible", MpVisible),
@@ -61,7 +76,8 @@ internal sealed record BattleHoverTargetUnitSnapshot(
                 (object)StatusEffects ?? Array.Empty<BattleHudStatusEffectSnapshot>()
             ),
             ("resources", (object)Resources ?? BattlePresentationPayload.Empty),
-            ("attributes_text", AttributesText ?? "")
+            ("attributes_text", AttributesText ?? ""),
+            ("sprite_asset_id", SpriteAssetId ?? new StringName(""))
         );
 }
 
@@ -69,6 +85,7 @@ internal sealed class BattleHoverSnapshot : IBattlePresentationSnapshotValue
 {
     private readonly ReadOnlyCollection<int> _hitStageRates;
     private readonly ReadOnlyCollection<BattleHudFateBadgeSnapshot> _fateBadges;
+    private readonly ReadOnlyCollection<Vector2I> _movementPathCoords;
 
     internal BattleHoverSnapshot(
         Vector2I hoverCoord,
@@ -89,7 +106,13 @@ internal sealed class BattleHoverSnapshot : IBattlePresentationSnapshotValue
         int healingMin = 0,
         int healingMax = 0,
         bool revives = false,
-        int reviveRecoveryDelayTu = 0
+        int reviveRecoveryDelayTu = 0,
+        string hitBreakdownText = "",
+        string tileDetailText = "",
+        IEnumerable<Vector2I> movementPathCoords = null,
+        int movementPathCost = -1,
+        int activeUnitMoveRemaining = -1,
+        string invalidTargetReason = ""
     )
     {
         HoverCoord = hoverCoord;
@@ -113,6 +136,14 @@ internal sealed class BattleHoverSnapshot : IBattlePresentationSnapshotValue
         HealingMax = healingMax;
         Revives = revives;
         ReviveRecoveryDelayTu = reviveRecoveryDelayTu;
+        HitBreakdownText = hitBreakdownText ?? "";
+        TileDetailText = tileDetailText ?? "";
+        _movementPathCoords = new List<Vector2I>(
+            movementPathCoords ?? Array.Empty<Vector2I>()
+        ).AsReadOnly();
+        MovementPathCost = movementPathCost;
+        ActiveUnitMoveRemaining = activeUnitMoveRemaining;
+        InvalidTargetReason = invalidTargetReason ?? "";
     }
 
     internal Vector2I HoverCoord { get; }
@@ -134,6 +165,12 @@ internal sealed class BattleHoverSnapshot : IBattlePresentationSnapshotValue
     internal int HealingMax { get; }
     internal bool Revives { get; }
     internal int ReviveRecoveryDelayTu { get; }
+    internal string HitBreakdownText { get; }
+    internal string TileDetailText { get; }
+    internal IReadOnlyList<Vector2I> MovementPathCoords => _movementPathCoords;
+    internal int MovementPathCost { get; }
+    internal int ActiveUnitMoveRemaining { get; }
+    internal string InvalidTargetReason { get; }
 
     public IReadOnlyDictionary<string, object> CanonicalFacts =>
         BattlePresentationSnapshotFacts.Map(
@@ -143,6 +180,7 @@ internal sealed class BattleHoverSnapshot : IBattlePresentationSnapshotValue
             ("hit_preview", HitPreview),
             ("hit_stage_rates", _hitStageRates),
             ("hit_badge_text", HitBadgeText),
+            ("hit_breakdown_text", HitBreakdownText),
             ("fate_badges", _fateBadges),
             ("save_branch_preview", SaveBranchPreview),
             ("save_branch_preview_text", SaveBranchPreviewText),
@@ -155,7 +193,12 @@ internal sealed class BattleHoverSnapshot : IBattlePresentationSnapshotValue
             ("revives", Revives),
             ("revive_recovery_delay_tu", ReviveRecoveryDelayTu),
             ("target_unit", (object)TargetUnit ?? BattlePresentationPayload.Empty),
-            ("terrain_text", TerrainText)
+            ("terrain_text", TerrainText),
+            ("tile_detail_text", TileDetailText),
+            ("movement_path_coords", _movementPathCoords),
+            ("movement_path_cost", MovementPathCost),
+            ("active_unit_move_remaining", ActiveUnitMoveRemaining),
+            ("invalid_target_reason", InvalidTargetReason)
         );
 
     internal GodotProjectionLease<GDictionary> BuildLease() =>

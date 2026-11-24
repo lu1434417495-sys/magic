@@ -12,7 +12,7 @@ internal static class BattleEquipmentIlluminationRules
         var bindings = new List<EquipmentAbilityBindingDefinition>();
         if (index != null)
             foreach (var binding in index.Values)
-                if (binding?.IlluminationAuras.Count > 0) bindings.Add(binding);
+                if (binding?.GetProfiles<EquipmentIlluminationAuraDefinition>().Count > 0) bindings.Add(binding);
         unit.ConcealmentState.IlluminationBindings = bindings.AsReadOnly();
     }
 
@@ -44,7 +44,7 @@ internal static class BattleEquipmentIlluminationRules
         foreach (var binding in owner.ConcealmentState.IlluminationBindings)
         {
             if (!IsBindingActive(state, owner, binding, out int expiresAt)) continue;
-            foreach (var aura in binding.IlluminationAuras)
+            foreach (var aura in binding.GetProfiles<EquipmentIlluminationAuraDefinition>())
                 foreach (var origin in owner.GetOccupiedCoordsTyped())
                 {
                     if (BattleGridDistanceService.GetDistance(origin, cell) > aura.Radius

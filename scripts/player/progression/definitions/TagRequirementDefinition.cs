@@ -1,6 +1,13 @@
 using System;
 using Godot;
 
+internal enum TagRequirementLearnSourceFilter
+{
+    Unknown = 0,
+    Any,
+    Book,
+}
+
 public sealed class TagRequirementDefinition
 {
     private static readonly StringName OriginFilterAny = "any";
@@ -14,7 +21,10 @@ public sealed class TagRequirementDefinition
         int count,
         StringName skillState,
         StringName originFilter,
-        StringName selectionRole
+        StringName selectionRole,
+        StringName learnSourceFilter = default,
+        bool requirePreviousProfessionPromotion = false,
+        int minSkillLevel = 0
     )
     {
         Tag = tag;
@@ -22,6 +32,9 @@ public sealed class TagRequirementDefinition
         SkillState = skillState;
         OriginFilter = originFilter;
         SelectionRole = selectionRole;
+        LearnSourceFilter = learnSourceFilter ?? new StringName("any");
+        RequirePreviousProfessionPromotion = requirePreviousProfessionPromotion;
+        MinSkillLevel = minSkillLevel;
     }
 
     public StringName Tag { get; }
@@ -29,6 +42,11 @@ public sealed class TagRequirementDefinition
     public StringName SkillState { get; }
     public StringName OriginFilter { get; }
     public StringName SelectionRole { get; }
+    public StringName LearnSourceFilter { get; }
+    public bool RequirePreviousProfessionPromotion { get; }
+    public int MinSkillLevel { get; }
+
+    internal TagRequirementLearnSourceFilter LearnSourceFilterKind => TagRequirement.ToLearnSourceFilter(LearnSourceFilter);
 
     internal TagRequirementSkillState SkillStateKind => ToSkillState(SkillState);
     internal TagRequirementOriginFilter OriginFilterKind => ToOriginFilter(OriginFilter);
@@ -52,12 +70,20 @@ public sealed class TagRequirementDefinition
             $"{path}.selection_role",
             source.selection_role
         );
+        ProgressionDefinitionProjection.RequireKnown(
+            source.LearnSourceFilterKind != TagRequirementLearnSourceFilter.Unknown,
+            $"{path}.learn_source_filter",
+            source.learn_source_filter
+        );
         return new TagRequirementDefinition(
             source.tag,
             source.count,
             source.skill_state,
             source.origin_filter,
-            source.selection_role
+            source.selection_role,
+            source.learn_source_filter,
+            source.require_previous_profession_promotion,
+            source.min_skill_level
         );
     }
 

@@ -29,18 +29,23 @@ internal static class BattleHealingRules
     // Selection is shared by execution and preview. Removing a selected status removes all
     // its source contributions atomically; protected aggregate entries remain untouched.
     internal static IReadOnlyList<StringName> SelectCleanseStatuses(BattleUnitState target, CombatEffectDefinition effect)
+        => effect == null ? Array.Empty<StringName>() : SelectCleanseStatuses(target,
+            effect.CleanseAllowedStatusIds, effect.CleanseExactStatusIds, effect.CleanseMaxStatusKinds);
+
+    internal static IReadOnlyList<StringName> SelectCleanseStatuses(BattleUnitState target,
+        IReadOnlyList<StringName> allowedStatusIds, bool exactStatusIds = false, int maxStatusKinds = 0)
     {
         var result = new List<StringName>();
-        if (target == null || effect == null) return result;
-        IEnumerable<StringName> candidates = effect.CleanseAllowedStatusIds.Count > 0
-            ? effect.CleanseAllowedStatusIds : target.GetSortedStatusEffectIdsTyped();
+        if (target == null) return result;
+        IEnumerable<StringName> candidates = allowedStatusIds?.Count > 0
+            ? allowedStatusIds : target.GetSortedStatusEffectIdsTyped();
         foreach (StringName id in candidates)
         {
-            if (result.Contains(id) || (effect.CleanseExactStatusIds
+            if (result.Contains(id) || (exactStatusIds
                 ? !target.HasStatusEffect(id)
                 : !BattleStatusSemanticTable.IsCleansableHarmfulStatusEntry(target.GetStatusEffect(id)))) continue;
             result.Add(id);
-            if (effect.CleanseMaxStatusKinds > 0 && result.Count >= effect.CleanseMaxStatusKinds) break;
+            if (maxStatusKinds > 0 && result.Count >= maxStatusKinds) break;
         }
         return result.AsReadOnly();
     }

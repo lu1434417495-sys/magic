@@ -7,81 +7,72 @@
     {
       "item_id": "armor_vipers_kiss_head", "display_name": "毒蛇之吻头巾",
       "description": "蛇母遗赠·万毒归一传奇头巾。护甲AC+1，毒伤减半，毒素豁免+2；每日一次，近战受击后反噬1D6毒伤。",
-      "icon_asset_id": "", "is_stackable": false, "base_price": 14000, "buy_price": 14000, "sell_price": 7000, "sellable": true, "max_stack": 1,
-      "item_category": "equipment", "tags": ["armor","head","light_armor","vipers_kiss_set","world_unique_equipment"], "crafting_groups": [], "quest_groups": [],
-      "trait_ids": ["equipment.vipers_kiss.head"], "trait_roll_groups": [], "equipment_slot_ids": ["head"],
-      "attribute_modifiers": [{"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_vipers_kiss_head"}],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": -1
+      "base_price": 14000, "buy_price": 14000, "sell_price": 7000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["armor","head","light_armor","vipers_kiss_set","world_unique_equipment"], "trait_ids": ["equipment.vipers_kiss.head"], "equipment_slot_ids": ["head"],
+      "attribute_modifiers": [{"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_vipers_kiss_head"}],
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "armor_vipers_kiss_body", "display_name": "毒蛇之吻鳞甲",
       "description": "蛇母遗赠·万毒归一传奇鳞甲。护甲AC+4，纯人物最大生命值+15%，毒伤减半；合格近战攻击附加1D4毒伤，同组只取最高。",
-      "icon_asset_id": "", "is_stackable": false, "base_price": 25000, "buy_price": 25000, "sell_price": 12500, "sellable": true, "max_stack": 1,
-      "item_category": "equipment", "tags": ["armor","body","light_armor","vipers_kiss_set","world_unique_equipment"], "crafting_groups": [], "quest_groups": [],
-      "trait_ids": ["equipment.vipers_kiss.body"], "trait_roll_groups": [], "equipment_slot_ids": ["body"],
-      "attribute_modifiers": [{"attribute_id":"armor_ac_bonus","mode":"flat","value":4,"value_per_rank":0,"source_type":"equipment","source_id":"armor_vipers_kiss_body"},{"attribute_id":"character_hp_max_percent_bonus","mode":"flat","value":15,"value_per_rank":0,"source_type":"equipment","source_id":"armor_vipers_kiss_body"}],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": -1
+      "base_price": 25000, "buy_price": 25000, "sell_price": 12500, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["armor","body","light_armor","vipers_kiss_set","world_unique_equipment"], "trait_ids": ["equipment.vipers_kiss.body"], "equipment_slot_ids": ["body"],
+      "attribute_modifiers": [{"attribute_id":"armor_ac_bonus","mode":"flat","value":4,"source_type":"equipment","source_id":"armor_vipers_kiss_body"},{"attribute_id":"character_hp_max_percent_bonus","mode":"flat","value":15,"source_type":"equipment","source_id":"armor_vipers_kiss_body"}],
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "armor_vipers_kiss_hands", "display_name": "毒蛇之吻毒爪手套",
       "description": "蛇母遗赠·万毒归一传奇手套。护甲AC+1，巧手检定+3；徒手合格近战附毒提高为1D6。每日共三次，可选择麻痹毒、睡眠毒、致命毒或解毒。",
-      "icon_asset_id": "", "is_stackable": false, "base_price": 11000, "buy_price": 11000, "sell_price": 5500, "sellable": true, "max_stack": 1,
-      "item_category": "equipment", "tags": ["armor","hands","light_armor","vipers_kiss_set","world_unique_equipment"], "crafting_groups": [], "quest_groups": [],
-      "trait_ids": ["equipment.vipers_kiss.hands"], "trait_roll_groups": [], "equipment_slot_ids": ["hands"],
-      "attribute_modifiers": [{"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_vipers_kiss_hands"}],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": -1
+      "base_price": 11000, "buy_price": 11000, "sell_price": 5500, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["armor","hands","light_armor","vipers_kiss_set","world_unique_equipment"], "trait_ids": ["equipment.vipers_kiss.hands"], "equipment_slot_ids": ["hands"],
+      "attribute_modifiers": [{"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_vipers_kiss_hands"}],
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "armor_vipers_kiss_feet", "display_name": "毒蛇之吻潜行靴",
       "description": "蛇母遗赠·万毒归一传奇长靴。护甲AC+1，移动点上限+1；每日一次以2 AP释放麻痹毒雾，使1格内除自身外的生物进行成长体质豁免，失败麻痹30 TU。",
-      "icon_asset_id": "", "is_stackable": false, "base_price": 11000, "buy_price": 11000, "sell_price": 5500, "sellable": true, "max_stack": 1,
-      "item_category": "equipment", "tags": ["armor","feet","light_armor","vipers_kiss_set","world_unique_equipment"], "crafting_groups": [], "quest_groups": [],
-      "trait_ids": ["equipment.vipers_kiss.feet"], "trait_roll_groups": [], "equipment_slot_ids": ["feet"],
-      "attribute_modifiers": [{"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_vipers_kiss_feet"},{"attribute_id":"move_point_capacity_bonus","mode":"flat","value":1,"value_per_rank":0,"source_type":"equipment","source_id":"armor_vipers_kiss_feet"}],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "armor", "weapon_profile": null, "max_dex_bonus": -1
+      "base_price": 11000, "buy_price": 11000, "sell_price": 5500, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["armor","feet","light_armor","vipers_kiss_set","world_unique_equipment"], "trait_ids": ["equipment.vipers_kiss.feet"], "equipment_slot_ids": ["feet"],
+      "attribute_modifiers": [{"attribute_id":"armor_ac_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_vipers_kiss_feet"},{"attribute_id":"move_point_capacity_bonus","mode":"flat","value":1,"source_type":"equipment","source_id":"armor_vipers_kiss_feet"}],
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "acc_vipers_kiss_cloak", "display_name": "毒蛇之吻蛇鳞披风",
       "description": "蛇母遗赠·万毒归一传奇披风。毒伤减半；普通近战受击后对攻击者反噬1D4毒伤，每名攻击者60 TU内至多一次。",
-      "icon_asset_id": "", "is_stackable": false, "base_price": 12000, "buy_price": 12000, "sell_price": 6000, "sellable": true, "max_stack": 1,
-      "item_category": "equipment", "tags": ["accessory","cloak","vipers_kiss_set","world_unique_equipment"], "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.vipers_kiss.cloak"], "trait_roll_groups": [], "equipment_slot_ids": ["cloak"], "attribute_modifiers": [],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "base_price": 12000, "buy_price": 12000, "sell_price": 6000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory","cloak","vipers_kiss_set","world_unique_equipment"], "trait_ids": ["equipment.vipers_kiss.cloak"], "equipment_slot_ids": ["cloak"], "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_vipers_kiss_necklace", "display_name": "毒蛇之吻毒牙项链",
       "description": "蛇母遗赠·万毒归一传奇项链。自然检定+3；每日一次以2 AP撕咬相邻敌人，命中造成2D8穿刺与3D8毒伤；实际毒伤入血后，成长体质豁免失败会中毒120 TU并麻痹30 TU。",
-      "icon_asset_id": "", "is_stackable": false, "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
-      "item_category": "equipment", "tags": ["accessory","necklace","vipers_kiss_set","world_unique_equipment"], "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.vipers_kiss.necklace"], "trait_roll_groups": [], "equipment_slot_ids": ["necklace"], "attribute_modifiers": [],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory","necklace","vipers_kiss_set","world_unique_equipment"], "trait_ids": ["equipment.vipers_kiss.necklace"], "equipment_slot_ids": ["necklace"], "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_vipers_kiss_ring_1", "display_name": "毒蛇之吻蛇信之戒",
       "description": "蛇母遗赠·万毒归一传奇戒指。感知检定+2。",
-      "icon_asset_id": "", "is_stackable": false, "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
-      "item_category": "equipment", "tags": ["accessory","ring_1","vipers_kiss_set","world_unique_equipment"], "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.vipers_kiss.ring_1"], "trait_roll_groups": [], "equipment_slot_ids": ["ring_1"], "attribute_modifiers": [],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory","ring_1","vipers_kiss_set","world_unique_equipment"], "trait_ids": ["equipment.vipers_kiss.ring_1"], "equipment_slot_ids": ["ring_1"], "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_vipers_kiss_ring_2", "display_name": "毒蛇之吻蜕皮之戒",
       "description": "蛇母遗赠·万毒归一传奇戒指。体质豁免+1；每日一次以1 AP移除自身所有可驱散有害状态，并恢复最大生命值20%的生命。",
-      "icon_asset_id": "", "is_stackable": false, "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
-      "item_category": "equipment", "tags": ["accessory","ring_2","vipers_kiss_set","world_unique_equipment"], "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.vipers_kiss.ring_2"], "trait_roll_groups": [], "equipment_slot_ids": ["ring_2"], "attribute_modifiers": [],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "base_price": 8000, "buy_price": 8000, "sell_price": 4000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory","ring_2","vipers_kiss_set","world_unique_equipment"], "trait_ids": ["equipment.vipers_kiss.ring_2"], "equipment_slot_ids": ["ring_2"], "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_vipers_kiss_trinket", "display_name": "毒蛇之吻蛇笛",
       "description": "蛇母遗赠·万毒归一传奇蛇笛。最大MP+10；每日共一次，可用2 AP召唤2D4条魔法蛇180 TU，或以成长力量豁免束缚3格内敌人120 TU。可另花1 AP指挥本次蛇群优先攻击6格内可见敌人。",
-      "icon_asset_id": "", "is_stackable": false, "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
-      "item_category": "equipment", "tags": ["accessory","special_trinket","vipers_kiss_set","world_unique_equipment"], "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.vipers_kiss.trinket"], "trait_roll_groups": [], "equipment_slot_ids": ["special_trinket"],
-      "attribute_modifiers": [{"attribute_id":"mp_max","mode":"flat","value":10,"value_per_rank":0,"source_type":"equipment","source_id":"acc_vipers_kiss_trinket"}],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "base_price": 10000, "buy_price": 10000, "sell_price": 5000, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory","special_trinket","vipers_kiss_set","world_unique_equipment"], "trait_ids": ["equipment.vipers_kiss.trinket"], "equipment_slot_ids": ["special_trinket"],
+      "attribute_modifiers": [{"attribute_id":"mp_max","mode":"flat","value":10,"source_type":"equipment","source_id":"acc_vipers_kiss_trinket"}],
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_vipers_kiss_badge", "display_name": "毒蛇之吻徽章",
       "description": "蛇母遗赠·万毒归一传奇徽章。自然检定+1；自身及2格内友方受到的毒伤减半。每场战斗一次，可用2 AP展开随身毒域，套装件数越高效果越强。",
-      "icon_asset_id": "", "is_stackable": false, "base_price": 9000, "buy_price": 9000, "sell_price": 4500, "sellable": true, "max_stack": 1,
-      "item_category": "equipment", "tags": ["accessory","badge","vipers_kiss_set","world_unique_equipment"], "crafting_groups": [], "quest_groups": [], "trait_ids": ["equipment.vipers_kiss.badge"], "trait_roll_groups": [], "equipment_slot_ids": ["badge"], "attribute_modifiers": [],
-      "granted_skill_id": "", "occupied_slot_ids": [], "equip_requirement": null, "equipment_type_id": "accessory", "weapon_profile": null, "max_dex_bonus": -1
+      "base_price": 9000, "buy_price": 9000, "sell_price": 4500, "sellable": true, "max_stack": 1,
+      "item_category": "equipment", "tags": ["accessory","badge","vipers_kiss_set","world_unique_equipment"], "trait_ids": ["equipment.vipers_kiss.badge"], "equipment_slot_ids": ["badge"], "equipment_type_id": "accessory"
     }
   ]
 }

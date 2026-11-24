@@ -41,7 +41,7 @@ public partial class run_retaliation_actual_hp_loss_regression : LifecycleTestSc
             "/bindings/0", diagnostics);
         _test.Eq(diagnostics.Count, 0, "Typed authoring maps without diagnostics.");
         var definition = EquipmentAbilityDefinitionProjection.ProjectBinding(import);
-        _test.True(definition.Retaliations.Single().RequireActualHpLoss,
+        _test.True(definition.GetProfiles<EquipmentRetaliationDefinition>().Single().RequireActualHpLoss,
             "Actual HP gate survives DTO/import/immutable definition projection.");
         _test.False(new EquipmentRetaliationJsonDto().RequireActualHpLoss,
             "Existing retaliations retain their default hit-only behavior.");
@@ -126,7 +126,7 @@ public partial class run_retaliation_actual_hp_loss_regression : LifecycleTestSc
         {
             Runtime.setup(equipment_ability_bindings: new Dictionary<StringName, EquipmentAbilityBindingDefinition>
             {
-                [BindingId] = new() { BindingId = BindingId, Retaliations = new[]
+                [BindingId] = new() { BindingId = BindingId, Profiles = EquipmentAbilityBindingProfileSet.Of(new[]
                 {
                     new EquipmentRetaliationDefinition
                     {
@@ -134,7 +134,7 @@ public partial class run_retaliation_actual_hp_loss_regression : LifecycleTestSc
                         RequireActualHpLoss = requireHpLoss, Radius = 1, TargetTeamFilter = "enemy",
                         DamageDiceCount = 1, DamageDiceSides = 6, DamageTag = "poison", TargetCooldownTu = 120,
                     },
-                } },
+                })},
             });
             Wearer = BattleTestFixture.BuildUnit("wearer", "ally", new(2, 2), currentHp: 100);
             Attacker = BattleTestFixture.BuildUnit("attacker", "enemy", new(3, 2), currentHp: 100);

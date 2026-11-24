@@ -11,13 +11,13 @@ internal sealed class BattleRepeatAttackResolver
     private static readonly StringName STATUS_CROWN_BREAK_BROKEN_HAND = "crown_break_broken_hand";
 
     private static readonly StringName DamageEffect = "damage";
-    private WeakReference<BattleRuntimeModule> _runtimeRef;
+    private WeakReference<IBattleRepeatAttackRuntimePort> _runtimeRef;
     private WeakReference<BattleSkillMasteryService> _masteryRecorderRef;
 
-    private BattleRuntimeModule _runtime
+    private IBattleRepeatAttackRuntimePort _runtime
     {
         get => ResolveWeakRef(_runtimeRef);
-        set => _runtimeRef = value != null ? new WeakReference<BattleRuntimeModule>(value) : null;
+        set => _runtimeRef = value != null ? new WeakReference<IBattleRepeatAttackRuntimePort>(value) : null;
     }
 
     private BattleSkillMasteryService _masteryRecorder
@@ -28,7 +28,7 @@ internal sealed class BattleRepeatAttackResolver
                 value != null ? new WeakReference<BattleSkillMasteryService>(value) : null;
     }
 
-    internal void Setup(BattleRuntimeModule runtime, BattleSkillMasteryService masteryRecorder = null)
+    internal void Setup(IBattleRepeatAttackRuntimePort runtime, BattleSkillMasteryService masteryRecorder = null)
     {
         _runtime = runtime;
         _masteryRecorder = masteryRecorder;
@@ -68,7 +68,7 @@ internal sealed class BattleRepeatAttackResolver
                 active_unit, target_unit, batch, stagedEffects, repeat_attack_effect,
                 skill_definition.CombatProfile?.AnimationProfileId.ToString() ?? "");
         BattleBarrierInteractionResult barrierResult =
-            _runtime?._layered_barrier_service?.ResolveSkillBarrierInteractionResult(
+            _runtime?.GetLayeredBarrierService()?.ResolveSkillBarrierInteractionResult(
                 active_unit,
                 target_unit,
                 skill_definition,
@@ -134,7 +134,7 @@ internal sealed class BattleRepeatAttackResolver
                     break;
                 }
                 _consume_repeat_attack_stage_cost(active_unit, stageSpec);
-                (_runtime as BattleRuntimeModule)?.AppendChangedUnitId(batch, active_unit.unit_id);
+                _runtime?.AppendChangedUnitId(batch, active_unit.unit_id);
             }
 
             using BattleRepeatAttackPresentationCapture.StageCapture stagePresentation =
@@ -196,7 +196,7 @@ internal sealed class BattleRepeatAttackResolver
                     skill_definition,
                     stageResult
                 );
-                _runtime?._apply_source_bound_weapon_bonus_mastery_grants(
+                _runtime?.ApplySourceBoundWeaponBonusMasteryGrants(
                     active_unit,
                     target_unit,
                     stageResult,
@@ -214,7 +214,7 @@ internal sealed class BattleRepeatAttackResolver
                 }
             }
 
-            (_runtime as BattleRuntimeModule)?.MarkAppliedStatusesForTurnTiming(
+            _runtime?.MarkAppliedStatusesForTurnTiming(
                 target_unit,
                 stageResult.StatusEffectIds
             );
@@ -223,8 +223,8 @@ internal sealed class BattleRepeatAttackResolver
                 active_unit,
                 stageResult
             );
-            (_runtime as BattleRuntimeModule)?.AppendChangedUnitId(batch, target_unit.unit_id);
-            (_runtime as BattleRuntimeModule)?._append_changed_unit_coords(batch, target_unit);
+            _runtime?.AppendChangedUnitId(batch, target_unit.unit_id);
+            _runtime?.AppendChangedUnitCoords(batch, target_unit);
 
             int damage = stageResult.Damage;
             int healing = stageResult.Healing;
@@ -348,7 +348,7 @@ internal sealed class BattleRepeatAttackResolver
     {
         int skillLevel =
             _runtime != null
-                ? _runtime._get_unit_skill_level(
+                ? _runtime.GetUnitSkillLevel(
                     active_unit,
                     skill_definition?.SkillId ?? new StringName("")
                 )
@@ -735,7 +735,7 @@ internal sealed class BattleRepeatAttackResolver
         BattleAttackActionContext actionContext
     )
     {
-        BattleRuntimeModule runtime = _runtime as BattleRuntimeModule;
+        IBattleRepeatAttackRuntimePort runtime = _runtime;
         BattleState battleState = runtime?.GetState();
         BattleAttackCheckPolicyService attackPolicy = runtime?.GetAttackCheckPolicyService();
         if (attackPolicy == null)
@@ -870,7 +870,7 @@ internal sealed class BattleRepeatAttackResolver
         int skillLevel;
         if (_runtime != null)
         {
-            skillLevel = _runtime._get_unit_skill_level(
+            skillLevel = _runtime.GetUnitSkillLevel(
                 active_unit,
                 skill_definition.SkillId
             );

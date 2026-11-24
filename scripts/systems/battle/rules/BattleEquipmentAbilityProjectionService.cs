@@ -96,17 +96,33 @@ internal static class BattleEquipmentAbilityProjectionService
                 continue;
             }
 
-            EquipmentEntryState equipmentEntry = FindEquipmentEntryByInstanceId(
-                equipmentView,
-                traitInstance.SourceId
-            );
-            if (equipmentEntry == null || equipmentEntry.IsEmpty())
+            if (
+                !TryFindEquipmentEntryByInstanceId(
+                    equipmentView,
+                    traitInstance.SourceId,
+                    out StringName entrySlotId,
+                    out EquipmentEntryState equipmentEntry
+                )
+            )
+            {
                 continue;
+            }
 
             ItemDefinition sourceItem = ResolveItemDefinition(
                 equipmentEntry.item_id,
                 itemDefinitions
             );
+            if (
+                !EquipmentRules.IsActiveEquipmentEntry(
+                    entrySlotId,
+                    equipmentView,
+                    equipmentEntry,
+                    sourceItem
+                )
+            )
+            {
+                continue;
+            }
             IReadOnlyList<EquipmentAbilityBindingDefinition> matchedBindings =
                 FilterByRequiredEffectiveTraits(
                     EquipmentAbilityBindingMatcher.FindBindings(
@@ -184,13 +200,26 @@ internal static class BattleEquipmentAbilityProjectionService
         }
 
         var equipmentSources = new List<(ItemDefinition Item, StringName InstanceId)>();
+        var equippedItemIds = new HashSet<StringName>();
         EquipmentState equipmentView = unit.GetEquipmentView();
         foreach (StringName entrySlotId in equipmentView?.GetEntrySlotIdsTyped() ?? Array.Empty<StringName>())
         {
             EquipmentEntryState entry = equipmentView.GetEntry(entrySlotId);
-            ItemDefinition itemDefinition = ResolveItemDefinition(entry?.item_id ?? "", itemDefinitions);
-            if (entry != null && !entry.IsEmpty() && itemDefinition != null)
+            if (entry == null || entry.IsEmpty())
+                continue;
+            equippedItemIds.Add(entry.item_id);
+            ItemDefinition itemDefinition = ResolveItemDefinition(entry.item_id, itemDefinitions);
+            if (
+                EquipmentRules.IsActiveEquipmentEntry(
+                    entrySlotId,
+                    equipmentView,
+                    entry,
+                    itemDefinition
+                )
+            )
+            {
                 equipmentSources.Add((itemDefinition, entry.instance_id));
+            }
         }
         StringName attackEquipmentItemId = ProgressionDataUtils.to_string_name(template.AttackEquipmentItemId);
         ItemDefinition attackEquipmentItem = ResolveItemDefinition(
@@ -199,6 +228,7 @@ internal static class BattleEquipmentAbilityProjectionService
         );
         if (
             attackEquipmentItem != null
+            && !equippedItemIds.Contains(attackEquipmentItem.ItemId)
             && !equipmentSources.Exists(source => source.Item.ItemId == attackEquipmentItem.ItemId)
         )
             equipmentSources.Add((attackEquipmentItem, ""));
@@ -343,22 +373,30 @@ internal static class BattleEquipmentAbilityProjectionService
             && unit.HasCreatureTypeTag(normalized);
     }
 
-    private static EquipmentEntryState FindEquipmentEntryByInstanceId(
+    private static bool TryFindEquipmentEntryByInstanceId(
         EquipmentState equipmentView,
-        StringName instanceId
+        StringName instanceId,
+        out StringName entrySlotId,
+        out EquipmentEntryState entry
     )
     {
+        entrySlotId = "";
+        entry = null;
         StringName normalizedInstanceId = ProgressionDataUtils.to_string_name(instanceId);
         if (equipmentView == null || normalizedInstanceId == "")
-            return null;
+            return false;
 
-        foreach (StringName entrySlotId in equipmentView.GetEntrySlotIdsTyped())
+        foreach (StringName slotId in equipmentView.GetEntrySlotIdsTyped())
         {
-            EquipmentEntryState entry = equipmentView.GetEntry(entrySlotId);
-            if (entry != null && entry.instance_id == normalizedInstanceId)
-                return entry;
+            EquipmentEntryState candidate = equipmentView.GetEntry(slotId);
+            if (candidate != null && !candidate.IsEmpty() && candidate.instance_id == normalizedInstanceId)
+            {
+                entrySlotId = slotId;
+                entry = candidate;
+                return true;
+            }
         }
-        return null;
+        return false;
     }
 
     private static ItemDefinition ResolveItemDefinition(
@@ -482,7 +520,7 @@ internal static class BattleEquipmentAbilityProjectionService
             return;
         foreach (EquipmentAbilityBindingDefinition binding in bindings)
         {
-            foreach (EquipmentTemporalProgressModifierDefinition modifier in binding?.TemporalProgressModifiers ?? Array.Empty<EquipmentTemporalProgressModifierDefinition>())
+            foreach (EquipmentTemporalProgressModifierDefinition modifier in binding?.GetProfiles<EquipmentTemporalProgressModifierDefinition>() ?? Array.Empty<EquipmentTemporalProgressModifierDefinition>())
             {
                 if (modifier == null || modifier.ModifierId == "")
                     continue;
@@ -517,7 +555,7 @@ internal static class BattleEquipmentAbilityProjectionService
         {
             foreach (
                 EquipmentCognitionCeilingModifierDefinition modifier
-                in binding?.CognitionCeilingModifiers
+                in binding?.GetProfiles<EquipmentCognitionCeilingModifierDefinition>()
                     ?? Array.Empty<
                         EquipmentCognitionCeilingModifierDefinition
                     >()

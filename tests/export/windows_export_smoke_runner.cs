@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Godot;
 
@@ -49,11 +50,12 @@ public partial class windows_export_smoke_runner : Node
             }
 
             AssertTestOnlyStartupOverrides();
-            RunCase(smokeCase);
-            ConsoleProcessOutput.WriteStandard(
-                $"WINDOWS_EXPORT_SMOKE_PASS case={smokeCase}"
-            );
-            GetTree().Quit(0);
+            int exitCode = RunCase(smokeCase);
+            string marker = exitCode == 0
+                ? "WINDOWS_EXPORT_SMOKE_PASS"
+                : "WINDOWS_EXPORT_SMOKE_EXPECTED_REJECTION";
+            ConsoleProcessOutput.WriteStandard($"{marker} case={smokeCase}");
+            GetTree().Quit(exitCode);
         }
         catch (Exception exception)
         {
@@ -83,7 +85,7 @@ public partial class windows_export_smoke_runner : Node
         }
     }
 
-    private static void RunCase(string smokeCase)
+    private static int RunCase(string smokeCase)
     {
         switch (smokeCase)
         {
@@ -94,33 +96,54 @@ public partial class windows_export_smoke_runner : Node
                 AssertProductionCatalogPackaged();
                 AssertStageFourJsonPackaged();
                 AssertWorldJsonCatalogPackaged();
-                return;
+                return 0;
             case "missing_file":
-                AssertJsonPackaged(MissingProbePath);
-                throw new InvalidOperationException(
-                    "Missing-file smoke case unexpectedly found its probe."
-                );
+                if (Godot.FileAccess.FileExists(MissingProbePath))
+                    throw new InvalidOperationException("Missing-file probe unexpectedly exists in the pack.");
+                return ExpectRejection<InvalidOperationException>(() => AssertJsonPackaged(MissingProbePath));
             case "missing_entry":
-                WithProductionCatalog(resolver =>
-                    resolver.ResolveContentAssetBorrowed<PackedScene>(
-                        "export_smoke.missing"
-                    )
-                );
-                throw new InvalidOperationException(
-                    "Missing-entry smoke case unexpectedly resolved an asset."
+                return ExpectCatalogRejection<KeyNotFoundException>(resolver =>
+                    resolver.ResolveContentAssetBorrowed<PackedScene>("export_smoke.missing")
                 );
             case "type_mismatch":
+            {
+                int exitCode = 0;
                 WithProductionCatalog(resolver =>
-                    resolver.ResolveContentAssetBorrowed<Texture2D>(SceneAssetId)
-                );
-                throw new InvalidOperationException(
-                    "Type-mismatch smoke case unexpectedly resolved an asset."
-                );
+                {
+                    resolver.ValidateContentAssetReference<PackedScene>(SceneAssetId);
+                    exitCode = ExpectRejection<InvalidOperationException>(() =>
+                        resolver.ResolveContentAssetBorrowed<Texture2D>(SceneAssetId));
+                });
+                return exitCode;
+            }
             default:
                 throw new ArgumentException(
                     $"Unknown Windows export smoke case: {smokeCase}."
                 );
         }
+    }
+
+    private static int ExpectCatalogRejection<TException>(Action<EngineAssetResolver> action)
+        where TException : Exception
+    {
+        int exitCode = 0;
+        // Loading the catalog must succeed outside the expected-error boundary.
+        WithProductionCatalog(resolver => exitCode = ExpectRejection<TException>(() => action(resolver)));
+        return exitCode;
+    }
+
+    private static int ExpectRejection<TException>(Action action) where TException : Exception
+    {
+        try
+        {
+            action();
+        }
+        catch (TException)
+        {
+            return 1;
+        }
+        // This failure must not produce the expected-rejection marker.
+        throw new InvalidOperationException("The export smoke operation unexpectedly accepted invalid input.");
     }
 
     private static void AssertJsonPackaged(string path)
@@ -303,10 +326,13 @@ public partial class windows_export_smoke_runner : Node
 
     private static void AssertStageFourJsonPackaged()
     {
+        using JsonDocument expectation = ReadExpectedContentManifest();
+        JsonElement counts = expectation.RootElement.GetProperty("entry_counts");
+        AssertExpectedContentFiles(expectation.RootElement.GetProperty("file_sha256"));
         var reader = new GodotContentJsonSourceReader();
         AssertImportBatch(
             "items",
-            170,
+            counts.GetProperty("items").GetInt32(),
             ItemContentJsonAuthoringDomain.CreateImportDescriptor(
                 ItemContentJsonAuthoringDomain.ProductionDirectory,
                 reader
@@ -314,7 +340,7 @@ public partial class windows_export_smoke_runner : Node
         );
         AssertImportBatch(
             "traits",
-            324,
+            counts.GetProperty("traits").GetInt32(),
             TraitContentJsonAuthoringDomain.CreateImportDescriptor(
                 TraitContentJsonAuthoringDomain.ProductionDirectory,
                 reader
@@ -322,7 +348,7 @@ public partial class windows_export_smoke_runner : Node
         );
         AssertImportBatch(
             "equipment_abilities",
-            60,
+            counts.GetProperty("equipment_abilities").GetInt32(),
             EquipmentAbilityContentJsonAuthoringDomain.CreateImportDescriptor(
                 EquipmentAbilityContentJsonAuthoringDomain.ProductionDirectory,
                 reader
@@ -330,7 +356,7 @@ public partial class windows_export_smoke_runner : Node
         );
         AssertImportBatch(
             "gear_sets",
-            6,
+            counts.GetProperty("gear_sets").GetInt32(),
             GearSetContentJsonAuthoringDomain.CreateImportDescriptor(
                 GearSetContentJsonAuthoringDomain.ProductionDirectory,
                 reader
@@ -338,12 +364,47 @@ public partial class windows_export_smoke_runner : Node
         );
         AssertImportBatch(
             "recipes",
-            4,
+            counts.GetProperty("recipes").GetInt32(),
             RecipeContentJsonAuthoringDomain.CreateImportDescriptor(
                 RecipeContentJsonAuthoringDomain.ProductionDirectory,
                 reader
             ).Import()
         );
+    }
+
+    private static JsonDocument ReadExpectedContentManifest()
+    {
+        string manifest = OS.GetEnvironment("MAGIC_EXPORT_SMOKE_EXPECTED_CONTENT");
+        if (string.IsNullOrWhiteSpace(manifest))
+            throw new InvalidOperationException("The pre-export authored-content manifest is required.");
+        return JsonDocument.Parse(manifest);
+    }
+
+    private static void AssertExpectedContentFiles(JsonElement expectedFiles)
+    {
+        int checkedFiles = 0;
+        foreach (JsonProperty expectedFile in expectedFiles.EnumerateObject())
+        {
+            string path = expectedFile.Name;
+            if (!path.StartsWith("res://data/configs/json/", StringComparison.Ordinal))
+                throw new InvalidOperationException($"Unexpected authored-content manifest path: {path}.");
+            if (!Godot.FileAccess.FileExists(path))
+                throw new InvalidOperationException($"Expected authored JSON file is missing from the export: {path}.");
+            using Godot.FileAccess file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
+            if (file == null)
+                throw new InvalidOperationException($"Unable to read expected packaged JSON file: {path}.");
+            long length = checked((long)file.GetLength());
+            byte[] bytes = file.GetBuffer(length);
+            if (bytes.LongLength != length)
+                throw new InvalidOperationException($"Incomplete packaged JSON file: {path}.");
+            string actualHash = Convert.ToHexString(SHA256.HashData(bytes));
+            if (!string.Equals(actualHash, expectedFile.Value.GetString(), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"Packaged JSON differs from the pre-export source: {path}.");
+            checkedFiles++;
+        }
+        if (checkedFiles == 0)
+            throw new InvalidOperationException("The pre-export authored-content file manifest is empty.");
+        ConsoleProcessOutput.WriteStandard($"WINDOWS_EXPORT_CONTENT_FILES_MATCH count={checkedFiles}");
     }
 
     private static void AssertImportBatch<TImport>(
@@ -355,7 +416,7 @@ public partial class windows_export_smoke_runner : Node
         if (batch.HasErrors || batch.Entries.Count != expectedEntryCount)
         {
             throw new InvalidOperationException(
-                $"Packaged {domain} JSON import failed: entries={batch.Entries.Count}, diagnostics={batch.Diagnostics.Count}."
+                $"Packaged {domain} JSON import failed: expected={expectedEntryCount}, entries={batch.Entries.Count}, diagnostics={batch.Diagnostics.Count}."
             );
         }
     }

@@ -60,7 +60,8 @@
         "warrior",
         "melee",
         "aoe",
-        "control"
+        "control",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_earthquake",
@@ -186,7 +187,8 @@
       "tags": [
         "warrior",
         "melee",
-        "finisher"
+        "finisher",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_execution_cleave",
@@ -271,7 +273,8 @@
       "tags": [
         "warrior",
         "melee",
-        "debuff"
+        "debuff",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_expose_weakness",
@@ -1279,7 +1282,8 @@
       "tags": [
         "warrior",
         "melee",
-        "debuff"
+        "debuff",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_flaw_read",

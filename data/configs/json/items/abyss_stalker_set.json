@@ -1,0 +1,352 @@
+{
+  "schema": 1,
+  "domain": "items",
+  "family": "abyss_stalker_set",
+  "templates": {},
+  "entries": [
+    {
+      "item_id": "armor_abyss_stalker_head",
+      "display_name": "深渊潜行者头冠",
+      "description": "护甲AC+1；意志豁免+1。",
+      "icon_asset_id": "ui.item.flame_mage.head",
+      "base_price": 18000,
+      "buy_price": 18000,
+      "sell_price": 9000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "head",
+        "leather",
+        "light_armor",
+        "abyss_stalker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.abyss_stalker.head"
+      ],
+      "equipment_slot_ids": [
+        "head"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_abyss_stalker_head"
+        }
+      ],
+      "max_dex_bonus": 5
+    },
+    {
+      "item_id": "armor_abyss_stalker_body",
+      "display_name": "深渊潜行者皮甲",
+      "description": "护甲AC+2；生命上限+10；法力上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.body",
+      "base_price": 32000,
+      "buy_price": 32000,
+      "sell_price": 16000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "body",
+        "leather",
+        "light_armor",
+        "abyss_stalker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.abyss_stalker.body"
+      ],
+      "equipment_slot_ids": [
+        "body"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 2,
+          "source_type": "equipment",
+          "source_id": "armor_abyss_stalker_body"
+        },
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "armor_abyss_stalker_body"
+        },
+        {
+          "attribute_id": "mp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "armor_abyss_stalker_body"
+        }
+      ],
+      "max_dex_bonus": 5
+    },
+    {
+      "item_id": "armor_abyss_stalker_hands",
+      "display_name": "深渊潜行者手套",
+      "description": "护甲AC+1。",
+      "icon_asset_id": "ui.item.flame_mage.hands",
+      "base_price": 14000,
+      "buy_price": 14000,
+      "sell_price": 7000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "hands",
+        "leather",
+        "light_armor",
+        "abyss_stalker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.abyss_stalker.hands"
+      ],
+      "equipment_slot_ids": [
+        "hands"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_abyss_stalker_hands"
+        }
+      ]
+    },
+    {
+      "item_id": "armor_abyss_stalker_feet",
+      "display_name": "深渊潜行者软靴",
+      "description": "护甲AC+1；移动容量+1。",
+      "icon_asset_id": "ui.item.flame_mage.feet",
+      "base_price": 14000,
+      "buy_price": 14000,
+      "sell_price": 7000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "armor",
+        "feet",
+        "leather",
+        "light_armor",
+        "abyss_stalker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.abyss_stalker.feet"
+      ],
+      "equipment_slot_ids": [
+        "feet"
+      ],
+      "equipment_type_id": "armor",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "armor_ac_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_abyss_stalker_feet"
+        },
+        {
+          "attribute_id": "move_point_capacity_bonus",
+          "mode": "flat",
+          "value": 1,
+          "source_type": "equipment",
+          "source_id": "armor_abyss_stalker_feet"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_abyss_stalker_cloak",
+      "display_name": "深渊潜行者深渊斗篷",
+      "description": "生命上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.cloak",
+      "base_price": 12000,
+      "buy_price": 12000,
+      "sell_price": 6000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "cloak",
+        "abyss_stalker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.abyss_stalker.cloak"
+      ],
+      "equipment_slot_ids": [
+        "cloak"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_abyss_stalker_cloak"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_abyss_stalker_necklace",
+      "display_name": "深渊潜行者深渊之眼项链",
+      "description": "生命上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.necklace",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "necklace",
+        "abyss_stalker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.abyss_stalker.necklace"
+      ],
+      "equipment_slot_ids": [
+        "necklace"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_abyss_stalker_necklace"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_abyss_stalker_ring_1",
+      "display_name": "深渊潜行者疯狂之戒",
+      "description": "生命上限+10。",
+      "icon_asset_id": "ui.item.flame_mage.ring_burning",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_1",
+        "abyss_stalker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.abyss_stalker.ring_1"
+      ],
+      "equipment_slot_ids": [
+        "ring_1"
+      ],
+      "equipment_type_id": "accessory",
+      "attribute_modifiers": [
+        {
+          "attribute_id": "hp_max",
+          "mode": "flat",
+          "value": 10,
+          "source_type": "equipment",
+          "source_id": "acc_abyss_stalker_ring_1"
+        }
+      ]
+    },
+    {
+      "item_id": "acc_abyss_stalker_ring_2",
+      "display_name": "深渊潜行者触手之戒",
+      "description": "意志豁免+1。",
+      "icon_asset_id": "ui.item.flame_mage.ring_conversion",
+      "base_price": 8000,
+      "buy_price": 8000,
+      "sell_price": 4000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "ring_2",
+        "abyss_stalker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.abyss_stalker.ring_2"
+      ],
+      "equipment_slot_ids": [
+        "ring_2"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_abyss_stalker_trinket",
+      "display_name": "深渊潜行者深渊珍珠",
+      "description": "套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.ash_bottle",
+      "base_price": 10000,
+      "buy_price": 10000,
+      "sell_price": 5000,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "special_trinket",
+        "abyss_stalker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.abyss_stalker.trinket"
+      ],
+      "equipment_slot_ids": [
+        "special_trinket"
+      ],
+      "equipment_type_id": "accessory"
+    },
+    {
+      "item_id": "acc_abyss_stalker_badge",
+      "display_name": "深渊潜行者徽章",
+      "description": "套装部件。",
+      "icon_asset_id": "ui.item.flame_mage.badge",
+      "base_price": 9000,
+      "buy_price": 9000,
+      "sell_price": 4500,
+      "sellable": true,
+      "max_stack": 1,
+      "item_category": "equipment",
+      "tags": [
+        "accessory",
+        "badge",
+        "abyss_stalker_set",
+        "world_unique_equipment"
+      ],
+      "trait_ids": [
+        "equipment.abyss_stalker.badge"
+      ],
+      "equipment_slot_ids": [
+        "badge"
+      ],
+      "equipment_type_id": "accessory"
+    }
+  ]
+}

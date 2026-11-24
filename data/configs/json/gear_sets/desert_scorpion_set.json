@@ -27,8 +27,6 @@
           "required_piece_count": 2,
           "display_name": "沙壳潜行",
           "description": "火伤减半；隐匿检定+2。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.desert_scorpion.2.sand_shell"
           ]
@@ -38,8 +36,6 @@
           "required_piece_count": 3,
           "display_name": "藏锋毒刺",
           "description": "每正常行动首次未察觉的合格近战命中附加2D6毒伤；毒伤入血后体质豁免失败中毒60 TU。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.desert_scorpion.3.venom_sting"
           ]
@@ -49,8 +45,6 @@
           "required_piece_count": 6,
           "display_name": "蝎尾贯甲",
           "description": "攻击检定+1；伏击改为4D6毒伤加非负敏捷调整值，人物17级起为5D6。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.desert_scorpion.6.piercing_tail"
           ]
@@ -63,7 +57,6 @@
           "mandatory_member_item_ids": [
             "acc_desert_scorpion_badge"
           ],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.desert_scorpion.9.retreat"
           ]
@@ -73,8 +66,6 @@
           "required_piece_count": 10,
           "display_name": "蝎后之刺",
           "description": "徽章藏刺降为0 AP；撤步落点留120 TU沙幕；伏击包穿透毒半抗。每战两次以0 AP蓄刺，使下次伏击改为8D6加敏捷，豁免失败中毒120 TU并麻痹30 TU。",
-          "mandatory_member_item_ids": [],
-          "attribute_modifiers": [],
           "granted_trait_ids": [
             "gear_set.desert_scorpion.10.queen_sting"
           ]

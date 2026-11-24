@@ -22,7 +22,7 @@ internal static class BattleEquipmentDefenseActivationRules
         BattleEquipmentAbilitySourceReadView equipmentSource, StringName skillId, int now, out StringName reason)
     {
         reason = "";
-        foreach (var profile in binding.DefenseProfiles)
+        foreach (var profile in binding.GetProfiles<EquipmentDefenseProfileDefinition>())
         {
             if (ActivationSkill(profile) != skillId) continue;
             string key = SourceKey(equipmentSource, binding.BindingId, profile.ProfileId);

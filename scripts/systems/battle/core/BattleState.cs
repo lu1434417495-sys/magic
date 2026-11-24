@@ -219,6 +219,46 @@ public partial class BattleState
         _finalDecision = finalDecision?.DuplicateState();
     }
 
+    public IEnumerable<IBattleStateComponent> EnumerateStateComponents()
+    {
+        yield return new TerrainMasteryStateComponent(this);
+        yield return new EquipmentPeriodUsageStateComponent(this);
+        yield return new EquipmentResourceStateComponent(this);
+        yield return new BonusStepStateComponent(this);
+        yield return new TemporarySkillModeStateComponent(this);
+        yield return PredeterminedRolls;
+        yield return EquipmentMovingAreaState;
+        yield return EquipmentRetaliationState;
+    }
+
+    public void CloneComponentsForPreviewFrom(BattleState sourceState)
+    {
+        if (sourceState == null)
+        {
+            ClearComponentsForBattleReset();
+            return;
+        }
+        foreach (IBattleStateComponent component in sourceState.EnumerateStateComponents())
+            component?.CloneForPreview(this);
+    }
+
+    public void ClearComponentsForBattleReset()
+    {
+        foreach (IBattleStateComponent component in EnumerateStateComponents())
+            component?.ClearForBattleReset();
+    }
+
+    public IReadOnlyDictionary<string, object> CaptureComponentMutationSnapshots()
+    {
+        var snapshots = new Dictionary<string, object>(StringComparer.Ordinal);
+        foreach (IBattleStateComponent component in EnumerateStateComponents())
+        {
+            if (component != null)
+                snapshots[component.ComponentKey] = component.CaptureMutationStableValue();
+        }
+        return snapshots;
+    }
+
     internal void MarkMovementGeometryChanged()
     {
         unchecked

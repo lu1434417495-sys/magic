@@ -48,7 +48,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         }
         Runtime?.FaceCommittedSkill(activeUnit, command, batch, skillDefinition, castVariantDefinition);
         using var presentation = BattleOrderedProjectilePresentationCapture.TryCreate(
-            Runtime._state, activeUnit, validation.TargetUnits, skillDefinition, batch);
+            Runtime.GetState(), activeUnit, validation.TargetUnits, skillDefinition, batch);
         CombatSkillResourceCosts costs = _get_effective_skill_resource_costs(
             activeUnit,
             skillDefinition,
@@ -118,10 +118,10 @@ internal sealed partial class BattleSkillExecutionOrchestrator
     {
         bool applied = false;
         using var ownedPresentation = presentation == null
-            ? BattleOrderedProjectilePresentationCapture.TryCreate(Runtime._state, activeUnit,
+            ? BattleOrderedProjectilePresentationCapture.TryCreate(Runtime.GetState(), activeUnit,
                 orderedTargetSlots, skillDefinition, batch) : null;
         presentation ??= ownedPresentation;
-        BattleRepeatAttackResolver repeatAttackResolver = Runtime?._repeat_attack_resolver;
+        BattleRepeatAttackResolver repeatAttackResolver = Runtime?.GetRepeatAttackResolver();
         foreach (
             BattleUnitState targetUnit in orderedTargetSlots
                 ?? Array.Empty<BattleUnitState>()
@@ -192,7 +192,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             }
         }
         if (collapseActiveSkillMastery)
-            Runtime?._skill_mastery_service.CollapseTargetResultsToSingleGrant();
+            Runtime?.GetSkillMasteryService().CollapseTargetResultsToSingleGrant();
         return applied;
     }
 }

@@ -3,7 +3,7 @@ using Godot;
 internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEquipmentSpellQuery
 {
     public BattleEquipmentSpellCast CaptureSpell(BattleUnitState source, SkillDefinition skill) =>
-        BattleEquipmentSpellRules.Capture(_owner, source, skill, now: _owner?.GetBattleState()?.timeline?.current_tu ?? 0);
+        _captureSpell?.Invoke(source, skill);
 
     private void CollectSpellAttackBonus(BattleAttackCheckPolicyContext context,
         BattleUnitState attacker, System.Collections.Generic.List<BattleAttackRollModifierSpec> result)

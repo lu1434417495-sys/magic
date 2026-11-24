@@ -559,11 +559,11 @@ public partial class run_battle_runtime_borrower_teardown_regression : Lifecycle
         );
         int queryIndex = Array.IndexOf(
             borrowerTypes,
-            nameof(BattleCounterattackQueryService)
+            nameof(BattleCounterattackBridgeService)
         );
         int immediateAttackIndex = Array.IndexOf(
             borrowerTypes,
-            nameof(BattleImmediateWeaponAttackService)
+            nameof(BattleImmediateWeaponAttackBridgeService)
         );
         _test.True(
             queryIndex >= 0

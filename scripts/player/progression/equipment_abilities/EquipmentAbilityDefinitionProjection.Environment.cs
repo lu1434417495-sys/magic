@@ -22,6 +22,7 @@ internal static partial class EquipmentAbilityDefinitionProjection
                     ConditionKind = value.condition_kind,
                     ConditionValue = value.condition_value,
                     ArmorClassBonus = value.armor_class_bonus,
+                    AttackRollBonus = value.attack_roll_bonus,
                     IgnoreDimLightRangedPenalty = value.ignore_dim_light_ranged_penalty,
                 }
             );

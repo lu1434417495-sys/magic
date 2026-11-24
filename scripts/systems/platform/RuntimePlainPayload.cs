@@ -5,6 +5,71 @@ using GDictionary = Godot.Collections.Dictionary;
 
 internal static class RuntimePlainPayload
 {
+    // A child path is materialized only for a container owner or an error diagnostic.
+    private readonly struct ProjectionPath
+    {
+        private readonly string _parent;
+        private readonly string _key;
+        private readonly StringName _nameKey;
+        private readonly int _index;
+        private readonly byte _kind;
+
+        private ProjectionPath(string parent, string key, StringName nameKey, int index, byte kind)
+        {
+            _parent = parent;
+            _key = key;
+            _nameKey = nameKey;
+            _index = index;
+            _kind = kind;
+        }
+
+        internal static ProjectionPath Child(string parent, string key) => new(parent, key, null, 0, 1);
+        internal static ProjectionPath Child(string parent, StringName key) => new(parent, null, key, 0, 2);
+        internal static ProjectionPath Child(string parent, int index) => new(parent, null, null, index, 3);
+        public static implicit operator ProjectionPath(string path) => new(path, null, null, 0, 0);
+
+        public override string ToString() => _kind switch
+        {
+            1 => $"{_parent}.{_key}",
+            2 => $"{_parent}.{_nameKey}",
+            3 => $"{_parent}[{_index}]",
+            _ => _parent,
+        };
+    }
+
+    // Only immutable text Variants are shared, and only during one projection call.
+    // Native containers copy the Variant value on insertion, so this cache can close
+    // before the returned container lease is consumed.
+    private sealed class ProjectionCache : System.IDisposable
+    {
+        private readonly Dictionary<string, Variant> _values = new(System.StringComparer.Ordinal);
+
+        internal Variant Get(string text)
+        {
+            if (_values.TryGetValue(text, out Variant cached))
+                return cached;
+            using var name = new StringName(text);
+            Variant value = Variant.From(name);
+            try
+            {
+                _values.Add(text, value);
+                return value;
+            }
+            catch
+            {
+                value.Dispose();
+                throw;
+            }
+        }
+
+        public void Dispose()
+        {
+            foreach (Variant value in _values.Values)
+                value.Dispose();
+            _values.Clear();
+        }
+    }
+
     internal static GodotProjectionLease<GDictionary> ProjectDictionaryLease(
         IReadOnlyDictionary<string, object> source,
         string ownerId,
@@ -13,6 +78,7 @@ internal static class RuntimePlainPayload
         bool minimizeStrings = false
     )
     {
+        using ProjectionCache strings = minimizeStrings ? new ProjectionCache() : null;
         GDictionary root = new();
         GodotProjectionLease<GDictionary> lease =
             GodotProjectionLease<GDictionary>.CreateOwnedRoot(
@@ -23,7 +89,7 @@ internal static class RuntimePlainPayload
             );
         try
         {
-            PopulateOwnedDictionary(lease, root, source, reason, minimizeStrings);
+            PopulateOwnedDictionary(lease, root, source, reason, minimizeStrings, strings);
             return lease;
         }
         catch
@@ -41,6 +107,7 @@ internal static class RuntimePlainPayload
         bool minimizeStrings = false
     )
     {
+        using ProjectionCache strings = minimizeStrings ? new ProjectionCache() : null;
         GArray root = new();
         GodotProjectionLease<GArray> lease =
             GodotProjectionLease<GArray>.CreateOwnedRoot(
@@ -59,8 +126,9 @@ internal static class RuntimePlainPayload
                         ProjectOwnedValue(
                             lease,
                             source[index],
-                            $"{reason}[{index}]",
-                            minimizeStrings
+                            ProjectionPath.Child(reason, index),
+                            minimizeStrings,
+                            strings
                         )
                     );
                 }
@@ -82,6 +150,7 @@ internal static class RuntimePlainPayload
         bool minimizeStrings = false
     )
     {
+        using ProjectionCache strings = minimizeStrings ? new ProjectionCache() : null;
         GArray root = new();
         GodotProjectionLease<GArray> lease =
             GodotProjectionLease<GArray>.CreateOwnedRoot(root, ownerId, domain, reason);
@@ -92,16 +161,15 @@ internal static class RuntimePlainPayload
                 int index = 0;
                 foreach (IReadOnlyDictionary<string, object> entry in source)
                 {
-                    GDictionary dictionary = lease.Own(
-                        new GDictionary(),
-                        $"{reason}[{index}]"
-                    );
+                    string childReason = ProjectionPath.Child(reason, index).ToString();
+                    GDictionary dictionary = lease.Own(new GDictionary(), childReason);
                     PopulateOwnedDictionary(
                         lease,
                         dictionary,
                         entry,
-                        $"{reason}[{index}]",
-                        minimizeStrings
+                        childReason,
+                        minimizeStrings,
+                        strings
                     );
                     root.Add(dictionary);
                     index++;
@@ -125,8 +193,9 @@ internal static class RuntimePlainPayload
         where TLeaseRoot : class, System.IDisposable
     {
         System.ArgumentNullException.ThrowIfNull(lease);
+        using ProjectionCache strings = minimizeStrings ? new ProjectionCache() : null;
         GDictionary dictionary = lease.Own(new GDictionary(), reason);
-        PopulateOwnedDictionary(lease, dictionary, source, reason, minimizeStrings);
+        PopulateOwnedDictionary(lease, dictionary, source, reason, minimizeStrings, strings);
         return dictionary;
     }
 
@@ -139,6 +208,7 @@ internal static class RuntimePlainPayload
         where TLeaseRoot : class, System.IDisposable
     {
         System.ArgumentNullException.ThrowIfNull(lease);
+        using ProjectionCache strings = minimizeStrings ? new ProjectionCache() : null;
         GArray array = lease.Own(new GArray(), reason);
         if (source == null)
             return array;
@@ -148,8 +218,9 @@ internal static class RuntimePlainPayload
                 ProjectOwnedValue(
                     lease,
                     source[index],
-                    $"{reason}[{index}]",
-                    minimizeStrings
+                    ProjectionPath.Child(reason, index),
+                    minimizeStrings,
+                    strings
                 )
             );
         }
@@ -619,7 +690,8 @@ internal static class RuntimePlainPayload
         GDictionary target,
         IReadOnlyDictionary<string, object> source,
         string reason,
-        bool minimizeStrings
+        bool minimizeStrings,
+        ProjectionCache strings
     )
         where TLeaseRoot : class, System.IDisposable
     {
@@ -635,13 +707,14 @@ internal static class RuntimePlainPayload
                 );
             }
             Variant key = minimizeStrings
-                ? Variant.From(new StringName(entry.Key))
+                ? strings.Get(entry.Key)
                 : Variant.From(entry.Key);
             target[key] = ProjectOwnedValue(
                 lease,
                 entry.Value,
-                $"{reason}.{entry.Key}",
-                minimizeStrings
+                ProjectionPath.Child(reason, entry.Key),
+                minimizeStrings,
+                strings
             );
         }
     }
@@ -649,8 +722,9 @@ internal static class RuntimePlainPayload
     private static Variant ProjectOwnedValue<TLeaseRoot>(
         GodotProjectionLease<TLeaseRoot> lease,
         object value,
-        string reason,
-        bool minimizeStrings
+        ProjectionPath reason,
+        bool minimizeStrings,
+        ProjectionCache strings
     )
         where TLeaseRoot : class, System.IDisposable
     {
@@ -659,7 +733,7 @@ internal static class RuntimePlainPayload
             case null:
                 return default;
             case Variant variant:
-                return ProjectOwnedVariant(lease, variant, reason, minimizeStrings);
+                return ProjectOwnedVariant(lease, variant, reason, minimizeStrings, strings);
             case bool boolValue:
                 return boolValue;
             case byte byteValue:
@@ -676,7 +750,7 @@ internal static class RuntimePlainPayload
                 return doubleValue;
             case string stringValue:
                 return minimizeStrings
-                    ? Variant.From(new StringName(stringValue))
+                    ? strings.Get(stringValue)
                     : Variant.From(stringValue);
             case StringName stringNameValue:
                 return minimizeStrings
@@ -716,7 +790,8 @@ internal static class RuntimePlainPayload
                 return colorValue;
             case IReadOnlyDictionary<StringName, int> stringNameIntMap:
             {
-                GDictionary dictionary = lease.Own(new GDictionary(), reason);
+                string containerReason = reason.ToString();
+                GDictionary dictionary = lease.Own(new GDictionary(), containerReason);
                 foreach (KeyValuePair<StringName, int> entry in stringNameIntMap)
                 {
                     if (entry.Key == "")
@@ -731,7 +806,8 @@ internal static class RuntimePlainPayload
             }
             case IReadOnlyDictionary<StringName, object> stringNameObjectMap:
             {
-                GDictionary dictionary = lease.Own(new GDictionary(), reason);
+                string containerReason = reason.ToString();
+                GDictionary dictionary = lease.Own(new GDictionary(), containerReason);
                 foreach (KeyValuePair<StringName, object> entry in stringNameObjectMap)
                 {
                     if (entry.Key == "")
@@ -743,35 +819,40 @@ internal static class RuntimePlainPayload
                     dictionary[entry.Key] = ProjectOwnedValue(
                         lease,
                         entry.Value,
-                        $"{reason}.{entry.Key}",
-                        minimizeStrings
+                        ProjectionPath.Child(containerReason, entry.Key),
+                        minimizeStrings,
+                        strings
                     );
                 }
                 return Variant.From(dictionary);
             }
             case IReadOnlyDictionary<string, object> dictionaryValue:
             {
-                GDictionary dictionary = lease.Own(new GDictionary(), reason);
+                string containerReason = reason.ToString();
+                GDictionary dictionary = lease.Own(new GDictionary(), containerReason);
                 PopulateOwnedDictionary(
                     lease,
                     dictionary,
                     dictionaryValue,
-                    reason,
-                    minimizeStrings
+                    containerReason,
+                    minimizeStrings,
+                    strings
                 );
                 return Variant.From(dictionary);
             }
             case IReadOnlyList<object> listValue:
             {
-                GArray array = lease.Own(new GArray(), reason);
+                string containerReason = reason.ToString();
+                GArray array = lease.Own(new GArray(), containerReason);
                 for (int index = 0; index < listValue.Count; index++)
                 {
                     array.Add(
                         ProjectOwnedValue(
                             lease,
                             listValue[index],
-                            $"{reason}[{index}]",
-                            minimizeStrings
+                            ProjectionPath.Child(containerReason, index),
+                            minimizeStrings,
+                            strings
                         )
                     );
                 }
@@ -787,13 +868,14 @@ internal static class RuntimePlainPayload
     private static Variant ProjectOwnedVariant<TLeaseRoot>(
         GodotProjectionLease<TLeaseRoot> lease,
         Variant value,
-        string reason,
-        bool minimizeStrings
+        ProjectionPath reason,
+        bool minimizeStrings,
+        ProjectionCache strings
     )
         where TLeaseRoot : class, System.IDisposable
     {
         object plain = RestoreSaveVariant(value, reason);
-        return ProjectOwnedValue(lease, plain, reason, minimizeStrings);
+        return ProjectOwnedValue(lease, plain, reason, minimizeStrings, strings);
     }
 
     private static object RestoreSaveValue(object rawValue, string path)
@@ -813,7 +895,7 @@ internal static class RuntimePlainPayload
         return rawValue is StringName stringName ? stringName.ToString() : rawValue;
     }
 
-    private static object RestoreSaveVariant(Variant value, string path)
+    private static object RestoreSaveVariant(Variant value, ProjectionPath path)
     {
         switch (value.VariantType)
         {
@@ -864,12 +946,12 @@ internal static class RuntimePlainPayload
             case Variant.Type.Dictionary:
             {
                 using GDictionary dictionary = value.AsGodotDictionary();
-                return RestoreSaveDictionary(dictionary, path);
+                return RestoreSaveDictionary(dictionary, path.ToString());
             }
             case Variant.Type.Array:
             {
                 using GArray array = value.AsGodotArray();
-                return RestoreSaveArray(array, path);
+                return RestoreSaveArray(array, path.ToString());
             }
             case Variant.Type.Object:
                 throw new System.InvalidOperationException(

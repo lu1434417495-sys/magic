@@ -8,102 +8,87 @@
       "pack_id": "equipment.iron_bulwark_set",
       "schema_version": 1,
       "load_order": 90,
-      "dependencies": [],
       "bindings": [
         {
-          "binding_id":"iron_bulwark_head_critical_downgrade","trait_id":"equipment.iron_bulwark.head","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "defense_profiles":[
-            {"profile_id":"bulwark.head.critical_downgrade","replacement_group_id":"bulwark_crit_downgrade_bp","replacement_priority":0,"kind":"critical_downgrade","payload":{"chance_basis_points":5000}}
+          "binding_id":"iron_bulwark_head_critical_downgrade","trait_id":"equipment.iron_bulwark.head","override_mode":"add","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"defense_profiles":[
+            {"profile_id":"bulwark.head.critical_downgrade","replacement_group_id":"bulwark_crit_downgrade_bp","kind":"critical_downgrade","payload":{"chance_basis_points":5000}}
           ]
         },
         {
-          "binding_id":"iron_bulwark_body_formation","trait_id":"equipment.iron_bulwark.body","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "defense_profiles":[
-            {"profile_id":"bulwark.body.formation_ac","replacement_group_id":"bulwark_ally_formation_ac","replacement_priority":0,"kind":"adjacent_armor_class","payload":{"team_filter":"ally","radius":1,"min_unit_count":1,"max_unit_count":2,"bonus_per_unit":1,"maximum_bonus":2}}
+          "binding_id":"iron_bulwark_body_formation","trait_id":"equipment.iron_bulwark.body","override_mode":"add","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"defense_profiles":[
+            {"profile_id":"bulwark.body.formation_ac","replacement_group_id":"bulwark_ally_formation_ac","kind":"adjacent_armor_class","payload":{"team_filter":"ally","radius":1,"min_unit_count":1,"max_unit_count":2,"bonus_per_unit":1,"maximum_bonus":2}}
           ]
         },
         {
-          "binding_id":"iron_bulwark_hands_raise_guard","trait_id":"equipment.iron_bulwark.hands","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "granted_actions":[{"granted_action_id":"grant.iron_bulwark.raise_guard","granted_kind":"skill","skill_id":"equipment_iron_bulwark_raise_guard","skill_level":1,"usage_period_kind":"","max_uses_per_period":0,"display_category":"equipment","display_priority":120,"availability_conditions":null}],
+          "binding_id":"iron_bulwark_hands_raise_guard","trait_id":"equipment.iron_bulwark.hands","override_mode":"add","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"granted_actions":[{"granted_action_id":"grant.iron_bulwark.raise_guard","granted_kind":"skill","skill_id":"equipment_iron_bulwark_raise_guard","skill_level":1,"display_category":"equipment","display_priority":120}],
           "defense_profiles":[
-            {"profile_id":"bulwark.hands.raise_guard","replacement_group_id":"bulwark_incoming_guard","replacement_priority":100,"kind":"prepared_guard","payload":{"activation_skill_id":"equipment_iron_bulwark_raise_guard","self_reduction_basis_points":5000,"ally_reduction_basis_points":0,"ally_radius":0,"max_allies":0,"front_only":false,"melee_only":true,"opportunity_group_id":"bulwark_defense_opportunity","cooldown_tu":0}}
+            {"profile_id":"bulwark.hands.raise_guard","replacement_group_id":"bulwark_incoming_guard","replacement_priority":100,"kind":"prepared_guard","payload":{"activation_skill_id":"equipment_iron_bulwark_raise_guard","self_reduction_basis_points":5000,"melee_only":true,"opportunity_group_id":"bulwark_defense_opportunity"}}
           ]
         },
         {
-          "binding_id":"iron_bulwark_feet_control_immunity","trait_id":"equipment.iron_bulwark.feet","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "defense_profiles":[
-            {"profile_id":"bulwark.feet.control_immunity","replacement_group_id":"bulwark_control_immunity","replacement_priority":0,"kind":"control_immunity","payload":{"forced_move_immune":true,"prone_immune":true,"shove_only":false}}
+          "binding_id":"iron_bulwark_feet_control_immunity","trait_id":"equipment.iron_bulwark.feet","override_mode":"add","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"defense_profiles":[
+            {"profile_id":"bulwark.feet.control_immunity","replacement_group_id":"bulwark_control_immunity","kind":"control_immunity","payload":{"forced_move_immune":true,"prone_immune":true}}
           ]
         },
         {
-          "binding_id":"iron_bulwark_cloak_defense","trait_id":"equipment.iron_bulwark.cloak","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "granted_actions":[{"granted_action_id":"grant.iron_bulwark.cover","granted_kind":"skill","skill_id":"equipment_iron_bulwark_cover","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":1,"display_category":"equipment","display_priority":130,"availability_conditions":null}],
+          "binding_id":"iron_bulwark_cloak_defense","trait_id":"equipment.iron_bulwark.cloak","override_mode":"add","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"granted_actions":[{"granted_action_id":"grant.iron_bulwark.cover","granted_kind":"skill","skill_id":"equipment_iron_bulwark_cover","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":1,"display_category":"equipment","display_priority":130}],
           "defense_profiles":[
-            {"profile_id":"bulwark.cloak.encirclement_ac","replacement_group_id":"bulwark_encirclement_ac","replacement_priority":0,"kind":"adjacent_armor_class","payload":{"team_filter":"enemy","radius":1,"min_unit_count":2,"max_unit_count":3,"bonus_per_unit":1,"maximum_bonus":3}},
-            {"profile_id":"bulwark.cloak.cover","replacement_group_id":"bulwark_cover_interception","replacement_priority":0,"kind":"cover_interception","payload":{"activation_skill_id":"equipment_iron_bulwark_cover","target_radius":1,"cancel_direct_hit":true}}
+            {"profile_id":"bulwark.cloak.encirclement_ac","replacement_group_id":"bulwark_encirclement_ac","kind":"adjacent_armor_class","payload":{"team_filter":"enemy","radius":1,"min_unit_count":2,"max_unit_count":3,"bonus_per_unit":1,"maximum_bonus":3}},
+            {"profile_id":"bulwark.cloak.cover","replacement_group_id":"bulwark_cover_interception","kind":"cover_interception","payload":{"activation_skill_id":"equipment_iron_bulwark_cover","target_radius":1,"cancel_direct_hit":true}}
           ]
         },
         {
-          "binding_id":"iron_bulwark_necklace_unyielding_soul","trait_id":"equipment.iron_bulwark.necklace","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "defense_profiles":[
-            {"profile_id":"bulwark.necklace.unyielding_soul","replacement_group_id":"bulwark_low_hp_recovery","replacement_priority":0,"kind":"low_hp_recovery","payload":{"threshold_percent":20,"recovery_dice":{"terms":[{"dice_count":2,"dice_sides":10,"count_bonus_fact":null,"count_bonus_multiplier":0,"max_dice_count":0}],"flat_bonus":0,"preview_policy":""},"usage_period_kind":"per_world_day","max_uses_per_period":1,"usage_key":"bulwark.necklace.unyielding_soul","external_positive_damage_only":true,"require_surviving":true}}
+          "binding_id":"iron_bulwark_necklace_unyielding_soul","trait_id":"equipment.iron_bulwark.necklace","override_mode":"add","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"defense_profiles":[
+            {"profile_id":"bulwark.necklace.unyielding_soul","replacement_group_id":"bulwark_low_hp_recovery","kind":"low_hp_recovery","payload":{"threshold_percent":20,"recovery_dice":{"terms":[{"dice_count":2,"dice_sides":10}]},"usage_period_kind":"per_world_day","max_uses_per_period":1,"usage_key":"bulwark.necklace.unyielding_soul","external_positive_damage_only":true,"require_surviving":true}}
           ]
         },
         {
-          "binding_id":"iron_bulwark_ring_1_stand_and_wall","trait_id":"equipment.iron_bulwark.ring_1","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "granted_actions":[{"granted_action_id":"grant.iron_bulwark.shield_wall","granted_kind":"skill","skill_id":"equipment_iron_bulwark_shield_wall","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":1,"display_category":"equipment","display_priority":140,"availability_conditions":null}],
+          "binding_id":"iron_bulwark_ring_1_stand_and_wall","trait_id":"equipment.iron_bulwark.ring_1","override_mode":"add","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"granted_actions":[{"granted_action_id":"grant.iron_bulwark.shield_wall","granted_kind":"skill","skill_id":"equipment_iron_bulwark_shield_wall","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":1,"display_category":"equipment","display_priority":140}],
           "defense_profiles":[
-            {"profile_id":"bulwark.ring_1.stationary","replacement_group_id":"bulwark_stationary_ac","replacement_priority":0,"kind":"stationary_defense","payload":{"armor_class_bonus":1,"forced_move_immune":false,"prone_immune":false}},
-            {"profile_id":"bulwark.ring_1.shield_wall","replacement_group_id":"bulwark_aura_ac","replacement_priority":0,"kind":"temporary_ally_defense","payload":{"activation_skill_id":"equipment_iron_bulwark_shield_wall","status_id":"iron_bulwark_shield_wall","radius":3,"duration_tu":300,"armor_class_bonus":1,"forced_move_immune":true,"prone_immune":false,"shove_only":true}}
+            {"profile_id":"bulwark.ring_1.stationary","replacement_group_id":"bulwark_stationary_ac","kind":"stationary_defense","payload":{"armor_class_bonus":1}},
+            {"profile_id":"bulwark.ring_1.shield_wall","replacement_group_id":"bulwark_aura_ac","kind":"temporary_ally_defense","payload":{"activation_skill_id":"equipment_iron_bulwark_shield_wall","status_id":"iron_bulwark_shield_wall","radius":3,"duration_tu":300,"armor_class_bonus":1,"forced_move_immune":true,"shove_only":true}}
           ]
         },
         {
-          "binding_id":"iron_bulwark_ring_2_sacrifice","trait_id":"equipment.iron_bulwark.ring_2","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "granted_actions":[{"granted_action_id":"grant.iron_bulwark.sacrifice","granted_kind":"skill","skill_id":"equipment_iron_bulwark_sacrifice","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":1,"display_category":"equipment","display_priority":150,"availability_conditions":null}],
+          "binding_id":"iron_bulwark_ring_2_sacrifice","trait_id":"equipment.iron_bulwark.ring_2","override_mode":"add","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"granted_actions":[{"granted_action_id":"grant.iron_bulwark.sacrifice","granted_kind":"skill","skill_id":"equipment_iron_bulwark_sacrifice","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":1,"display_category":"equipment","display_priority":150}],
           "defense_profiles":[
-            {"profile_id":"bulwark.ring_2.sacrifice","replacement_group_id":"bulwark_damage_redirect","replacement_priority":0,"kind":"damage_redirect","payload":{"activation_skill_id":"equipment_iron_bulwark_sacrifice","target_radius":1,"attack_bonus_on_hp_loss":2}}
+            {"profile_id":"bulwark.ring_2.sacrifice","replacement_group_id":"bulwark_damage_redirect","kind":"damage_redirect","payload":{"activation_skill_id":"equipment_iron_bulwark_sacrifice","target_radius":1,"attack_bonus_on_hp_loss":2}}
           ]
         },
         {
-          "binding_id":"iron_bulwark_trinket_rally","trait_id":"equipment.iron_bulwark.trinket","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "granted_actions":[{"granted_action_id":"grant.iron_bulwark.rally","granted_kind":"skill","skill_id":"equipment_iron_bulwark_rally","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":1,"display_category":"equipment","display_priority":160,"availability_conditions":null}],
+          "binding_id":"iron_bulwark_trinket_rally","trait_id":"equipment.iron_bulwark.trinket","override_mode":"add","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"granted_actions":[{"granted_action_id":"grant.iron_bulwark.rally","granted_kind":"skill","skill_id":"equipment_iron_bulwark_rally","skill_level":1,"usage_period_kind":"per_world_day","max_uses_per_period":1,"display_category":"equipment","display_priority":160}],
           "defense_profiles":[
-            {"profile_id":"bulwark.trinket.rally","replacement_group_id":"bulwark_rally_attack_save","replacement_priority":0,"kind":"temporary_ally_rally","payload":{"activation_skill_id":"equipment_iron_bulwark_rally","status_id":"iron_bulwark_rally","radius":3,"duration_tu":300,"attack_bonus":2,"save_bonus":2}}
+            {"profile_id":"bulwark.trinket.rally","replacement_group_id":"bulwark_rally_attack_save","kind":"temporary_ally_rally","payload":{"activation_skill_id":"equipment_iron_bulwark_rally","status_id":"iron_bulwark_rally","radius":3,"duration_tu":300,"attack_bonus":2,"save_bonus":2}}
           ],
           "exploration_modifiers":[
-            {"modifier_id":"bulwark.trinket.persuasion","kind":"ability_check_bonus","check_kind":"persuasion","bonus":2,"environment_tag":"","replacement_group_id":"bulwark_persuasion"},
-            {"modifier_id":"bulwark.trinket.athletics","kind":"ability_check_bonus","check_kind":"athletics","bonus":2,"environment_tag":"","replacement_group_id":"bulwark_athletics"}
+            {"modifier_id":"bulwark.trinket.persuasion","kind":"ability_check_bonus","check_kind":"persuasion","bonus":2,"replacement_group_id":"bulwark_persuasion"},
+            {"modifier_id":"bulwark.trinket.athletics","kind":"ability_check_bonus","check_kind":"athletics","bonus":2,"replacement_group_id":"bulwark_athletics"}
           ]
         },
         {
-          "binding_id":"iron_bulwark_badge_checks","trait_id":"equipment.iron_bulwark.badge","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],"defense_profiles":[],
-          "exploration_modifiers":[
-            {"modifier_id":"bulwark.badge.intimidation","kind":"ability_check_bonus","check_kind":"intimidation","bonus":2,"environment_tag":"","replacement_group_id":"bulwark_intimidation"},
-            {"modifier_id":"bulwark.badge.persuasion","kind":"ability_check_bonus","check_kind":"persuasion","bonus":2,"environment_tag":"","replacement_group_id":"bulwark_persuasion"}
+          "binding_id":"iron_bulwark_badge_checks","trait_id":"equipment.iron_bulwark.badge","override_mode":"add","allowed_source_kinds":["equipment_fixed"],"required_trait_categories":["equipment_ability"],"exploration_modifiers":[
+            {"modifier_id":"bulwark.badge.intimidation","kind":"ability_check_bonus","check_kind":"intimidation","bonus":2,"replacement_group_id":"bulwark_intimidation"},
+            {"modifier_id":"bulwark.badge.persuasion","kind":"ability_check_bonus","check_kind":"persuasion","bonus":2,"replacement_group_id":"bulwark_persuasion"}
           ]
         },
         {
-          "binding_id":"iron_bulwark_4_iron_bone_oath","trait_id":"gear_set.iron_bulwark.4.iron_bone_oath","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
+          "binding_id":"iron_bulwark_4_iron_bone_oath","trait_id":"gear_set.iron_bulwark.4.iron_bone_oath","override_mode":"add","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"defense_profiles":[
+            {"profile_id":"bulwark.set4.control_save","replacement_group_id":"bulwark_control_save_bonus","kind":"control_save_bonus","payload":{"bonus":2,"forced_move":true,"prone":true}}
+          ]
+        },
+        {
+          "binding_id":"iron_bulwark_6_unretreating_formation","trait_id":"gear_set.iron_bulwark.6.unretreating_formation","override_mode":"add","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"defense_profiles":[
+            {"profile_id":"bulwark.set6.stationary","replacement_group_id":"bulwark_stationary_ac","kind":"stationary_defense","payload":{"armor_class_bonus":1,"forced_move_immune":true,"prone_immune":true}}
+          ]
+        },
+        {
+          "binding_id":"iron_bulwark_8_hold_the_line","trait_id":"gear_set.iron_bulwark.8.hold_the_line","override_mode":"add","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"granted_actions":[{"granted_action_id":"grant.iron_bulwark.hold_ground","granted_kind":"skill","skill_id":"equipment_iron_bulwark_hold_ground","skill_level":1,"display_category":"equipment","display_priority":190}],
           "defense_profiles":[
-            {"profile_id":"bulwark.set4.control_save","replacement_group_id":"bulwark_control_save_bonus","replacement_priority":0,"kind":"control_save_bonus","payload":{"bonus":2,"forced_move":true,"prone":true}}
+            {"profile_id":"bulwark.set8.hold_the_line","replacement_group_id":"bulwark_incoming_guard","replacement_priority":200,"kind":"prepared_guard","payload":{"activation_skill_id":"equipment_iron_bulwark_hold_ground","self_reduction_basis_points":5000,"ally_reduction_basis_points":2500,"ally_radius":2,"max_allies":3,"front_only":true,"opportunity_group_id":"bulwark_defense_opportunity","cooldown_tu":120}}
           ]
         },
         {
-          "binding_id":"iron_bulwark_6_unretreating_formation","trait_id":"gear_set.iron_bulwark.6.unretreating_formation","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"granted_actions":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "defense_profiles":[
-            {"profile_id":"bulwark.set6.stationary","replacement_group_id":"bulwark_stationary_ac","replacement_priority":0,"kind":"stationary_defense","payload":{"armor_class_bonus":1,"forced_move_immune":true,"prone_immune":true}}
-          ]
-        },
-        {
-          "binding_id":"iron_bulwark_8_hold_the_line","trait_id":"gear_set.iron_bulwark.8.hold_the_line","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "granted_actions":[{"granted_action_id":"grant.iron_bulwark.hold_ground","granted_kind":"skill","skill_id":"equipment_iron_bulwark_hold_ground","skill_level":1,"usage_period_kind":"","max_uses_per_period":0,"display_category":"equipment","display_priority":190,"availability_conditions":null}],
-          "defense_profiles":[
-            {"profile_id":"bulwark.set8.hold_the_line","replacement_group_id":"bulwark_incoming_guard","replacement_priority":200,"kind":"prepared_guard","payload":{"activation_skill_id":"equipment_iron_bulwark_hold_ground","self_reduction_basis_points":5000,"ally_reduction_basis_points":2500,"ally_radius":2,"max_allies":3,"front_only":true,"melee_only":false,"opportunity_group_id":"bulwark_defense_opportunity","cooldown_tu":120}}
-          ]
-        },
-        {
-          "binding_id":"iron_bulwark_10_last_wall","trait_id":"gear_set.iron_bulwark.10.last_wall","override_mode":"add","replaces_binding_id":"","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"required_effective_trait_ids":[],"required_item_tags":[],"supported_equipment_type_ids":[],"activation_status_id":"","state_schemas":[],"reactions":[],"fatal_intercepts":[],"mitigation_auras":[],"movement_trails":[],"temporal_progress_modifiers":[],"cognition_ceiling_modifiers":[],"weapon_profile_overlays":[],"world_effects":[],
-          "granted_actions":[{"granted_action_id":"grant.iron_bulwark.fortress_form","granted_kind":"skill","skill_id":"equipment_iron_bulwark_fortress_form","skill_level":1,"usage_period_kind":"per_battle","max_uses_per_period":1,"display_category":"equipment","display_priority":200,"availability_conditions":null}],
+          "binding_id":"iron_bulwark_10_last_wall","trait_id":"gear_set.iron_bulwark.10.last_wall","override_mode":"add","allowed_source_kinds":["gear_set_threshold"],"required_trait_categories":["equipment_ability"],"granted_actions":[{"granted_action_id":"grant.iron_bulwark.fortress_form","granted_kind":"skill","skill_id":"equipment_iron_bulwark_fortress_form","skill_level":1,"usage_period_kind":"per_battle","max_uses_per_period":1,"display_category":"equipment","display_priority":200}],
           "defense_profiles":[
             {"profile_id":"bulwark.set10.fortress_form","replacement_group_id":"bulwark_fortress_form","replacement_priority":300,"kind":"fortress_form","payload":{"activation_skill_id":"equipment_iron_bulwark_fortress_form","duration_tu":300,"aura_radius":2,"aura_replacement_group_id":"bulwark_aura_ac","ally_armor_class_bonus":1,"forced_move_immune":true,"prone_immune":true,"auto_guard_interval_tu":60,"self_reduction_basis_points":5000,"ally_reduction_basis_points":2500,"max_allies":3,"front_only":true,"critical_downgrade_chance_basis_points":5000}}
           ]

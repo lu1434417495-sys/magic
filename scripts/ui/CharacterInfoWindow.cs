@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -8,6 +9,8 @@ public partial class CharacterInfoWindow : ModalWindowShell
     public delegate void closedEventHandler();
 
     private const string FateSectionTitle = "命运";
+    private static readonly Color AllySwitcherBadgeColor = new(0.76f, 0.88f, 0.96f, 1.0f);
+    private static readonly Color EnemySwitcherBadgeColor = new(0.95f, 0.56f, 0.52f, 1.0f);
 
     public ColorRect shade;
     public Label title_label;
@@ -17,10 +20,17 @@ public partial class CharacterInfoWindow : ModalWindowShell
     public VBoxContainer status_block;
     public Label status_label;
     public Button close_button;
+    private HBoxContainer _unit_switcher_bar;
+    private Button _prev_unit_button;
+    private Label _unit_switcher_badge;
+    private Button _next_unit_button;
     private HBoxContainer _section_navigation;
     private Button _attributes_button;
     private Button _traits_button;
     private readonly Dictionary<string, Control> _section_panels = new();
+    private readonly List<(StringName UnitId, string Label, bool IsEnemy)> _switchable_units = new();
+    private int _current_unit_index = -1;
+    private Action<StringName> _on_select_unit;
 
     public override void _Ready()
     {
@@ -47,6 +57,15 @@ public partial class CharacterInfoWindow : ModalWindowShell
             "CenterContainer/Panel/MarginContainer/Content/Header/CloseButton"
         );
 
+        _unit_switcher_bar = GetNodeOrNull<HBoxContainer>("%UnitSwitcherBar");
+        _prev_unit_button = GetNodeOrNull<Button>("%PrevUnitButton");
+        _unit_switcher_badge = GetNodeOrNull<Label>("%UnitSwitcherBadge");
+        _next_unit_button = GetNodeOrNull<Button>("%NextUnitButton");
+        if (_prev_unit_button != null)
+            _prev_unit_button.Pressed += _select_previous_unit;
+        if (_next_unit_button != null)
+            _next_unit_button.Pressed += _select_next_unit;
+
         _section_navigation = GetNode<HBoxContainer>("%SectionNavigation");
         _attributes_button = GetNode<Button>("%AttributesButton");
         _traits_button = GetNode<Button>("%TraitsButton");
@@ -64,12 +83,118 @@ public partial class CharacterInfoWindow : ModalWindowShell
         Resized -= _resize_details_panel;
         if (close_button != null)
             close_button.Pressed -= _close_window;
+        if (_prev_unit_button != null)
+            _prev_unit_button.Pressed -= _select_previous_unit;
+        if (_next_unit_button != null)
+            _next_unit_button.Pressed -= _select_next_unit;
         if (_attributes_button != null)
             _attributes_button.Pressed -= _show_attributes;
         if (_traits_button != null)
             _traits_button.Pressed -= _show_traits;
         _section_panels.Clear();
+        _switchable_units.Clear();
+        _current_unit_index = -1;
+        _on_select_unit = null;
         base._ExitTree();
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (
+            Visible
+            && _switchable_units.Count > 1
+            && _on_select_unit != null
+            && @event is InputEventKey { Pressed: true, Echo: false } keyEvent
+        )
+        {
+            if (keyEvent.Keycode is Key.Bracketleft or Key.Left)
+            {
+                _select_adjacent_unit(-1);
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (keyEvent.Keycode is Key.Bracketright or Key.Right)
+            {
+                _select_adjacent_unit(1);
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+        }
+        base._UnhandledInput(@event);
+    }
+
+    internal void ConfigureUnitSwitcher(
+        IReadOnlyList<(StringName UnitId, string Label, bool IsEnemy)> units,
+        int currentIndex,
+        Action<StringName> onSelectUnit
+    )
+    {
+        _switchable_units.Clear();
+        _on_select_unit = onSelectUnit;
+        _current_unit_index = -1;
+        if (units != null)
+        {
+            foreach (var entry in units)
+            {
+                if (entry.UnitId != null && entry.UnitId != "")
+                    _switchable_units.Add(entry);
+            }
+        }
+
+        bool canSwitch = _switchable_units.Count > 1 && _on_select_unit != null;
+        if (!canSwitch)
+        {
+            if (_unit_switcher_bar != null)
+                _unit_switcher_bar.Visible = false;
+            return;
+        }
+
+        _current_unit_index = Math.Clamp(currentIndex, 0, _switchable_units.Count - 1);
+        var current = _switchable_units[_current_unit_index];
+        int factionCount = 0;
+        int factionPosition = 0;
+        for (int index = 0; index < _switchable_units.Count; index++)
+        {
+            if (_switchable_units[index].IsEnemy != current.IsEnemy)
+                continue;
+            factionCount++;
+            if (index <= _current_unit_index)
+                factionPosition++;
+        }
+
+        string factionLabel = current.IsEnemy ? "敌方" : "我方";
+        string badgeText = factionCount == _switchable_units.Count
+            ? $"{factionLabel} {factionPosition}/{factionCount} · 切换 [ / ]"
+            : $"{factionLabel} {factionPosition}/{factionCount}（共 {_switchable_units.Count} 单位）· 切换 [ / ]";
+        if (_unit_switcher_badge != null)
+        {
+            _unit_switcher_badge.Text = badgeText;
+            _unit_switcher_badge.AddThemeColorOverride(
+                "font_color",
+                current.IsEnemy ? EnemySwitcherBadgeColor : AllySwitcherBadgeColor
+            );
+        }
+        if (_prev_unit_button != null)
+            _prev_unit_button.Disabled = false;
+        if (_next_unit_button != null)
+            _next_unit_button.Disabled = false;
+        if (_unit_switcher_bar != null)
+            _unit_switcher_bar.Visible = true;
+    }
+
+    private void _select_previous_unit() => _select_adjacent_unit(-1);
+
+    private void _select_next_unit() => _select_adjacent_unit(1);
+
+    private void _select_adjacent_unit(int delta)
+    {
+        if (_switchable_units.Count <= 1 || _on_select_unit == null)
+            return;
+        int baseIndex = _current_unit_index < 0 ? 0 : _current_unit_index;
+        int nextIndex = (baseIndex + delta + _switchable_units.Count) % _switchable_units.Count;
+        StringName nextUnitId = _switchable_units[nextIndex].UnitId;
+        if (nextUnitId != null && nextUnitId != "")
+            _on_select_unit.Invoke(nextUnitId);
     }
 
     private void _resize_details_panel()
@@ -114,6 +239,11 @@ public partial class CharacterInfoWindow : ModalWindowShell
         status_label.Text = "";
         status_block.Visible = false;
         _section_navigation.Visible = false;
+        _switchable_units.Clear();
+        _current_unit_index = -1;
+        _on_select_unit = null;
+        if (_unit_switcher_bar != null)
+            _unit_switcher_bar.Visible = false;
     }
 
     private void _show_attributes() => _scroll_to_section("基础属性");

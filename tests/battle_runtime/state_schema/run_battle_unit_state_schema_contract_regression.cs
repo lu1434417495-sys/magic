@@ -371,8 +371,9 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         Dictionary<string, object> detached =
             BattleUnitStatePlainSnapshot.Build(unit);
 
-        _test.Eq(canonical.Count, 82, "canonical unit payload 应包含 82 个 Shared 字段。");
-        _test.Eq(detached.Count, 99, "detached unit snapshot 应包含 82 个 Shared 与十七个扩展字段。");
+        _test.Eq(canonical.Count, 83, "canonical unit payload 应包含职业特性状态在内的83个Shared字段。");
+        _test.Eq(detached.Count, 101, "detached unit snapshot 应包含83个Shared与十八个扩展字段。");
+        _test.True(canonical.ContainsKey("profession_features"), "职业特性及战斗次数进入严格共享状态契约。");
 
         var extensionKeys = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -380,6 +381,7 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
             "mind_read_facts", "equipment_charge_state", "equipment_temporal_state", "equipment_defense_state",
             "equipment_spatial_state", "equipment_spell_absorption_state", "equipment_ritual_state", "equipment_insight_state",
             "concealment_state", "equipment_stealth_state", "ambush_usage", "pending_ambush_plan",
+            "pending_movement_attack_plan",
             "pending_temporary_skill_origin",
             "pending_hunt_plans", "pending_hunt_accepted_character_levels",
         };

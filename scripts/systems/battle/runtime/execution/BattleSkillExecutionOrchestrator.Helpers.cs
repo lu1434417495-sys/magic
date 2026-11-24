@@ -68,7 +68,7 @@ internal sealed partial class BattleSkillExecutionOrchestrator
 
     internal BattleState RtState()
     {
-        return Runtime?._state;
+        return Runtime?.GetState();
     }
 
     private static GArray DictArray(GDictionary source, object key)

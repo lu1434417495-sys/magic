@@ -1,0 +1,327 @@
+{
+  "schema": 1,
+  "domain": "equipment_abilities",
+  "family": "chrono_walker_set",
+  "templates": {},
+  "entries": [
+    {
+      "pack_id": "equipment_ability.gear_set.chrono_walker",
+      "schema_version": 1,
+      "load_order": 346,
+      "bindings": [
+        {
+          "binding_id": "binding.equipment.chrono_walker.head",
+          "trait_id": "equipment.chrono_walker.head",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "chrono_walker_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "chrono_walker_head_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "insight",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.chrono_walker.body",
+          "trait_id": "equipment.chrono_walker.body",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "chrono_walker_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.chrono_walker.hands",
+          "trait_id": "equipment.chrono_walker.hands",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "chrono_walker_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "chrono_walker_hands_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "arcana",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.chrono_walker.feet",
+          "trait_id": "equipment.chrono_walker.feet",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "chrono_walker_set"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "chrono_walker_feet_capacity",
+              "replacement_group_id": "chrono_walker_mobility",
+              "movement_capacity_bonus": 1
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.chrono_walker.cloak",
+          "trait_id": "equipment.chrono_walker.cloak",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "chrono_walker_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.chrono_walker.necklace",
+          "trait_id": "equipment.chrono_walker.necklace",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "chrono_walker_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "chrono_walker_necklace_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "investigation",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.chrono_walker.ring_1",
+          "trait_id": "equipment.chrono_walker.ring_1",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "chrono_walker_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.chrono_walker.ring_2",
+          "trait_id": "equipment.chrono_walker.ring_2",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "chrono_walker_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.chrono_walker.trinket",
+          "trait_id": "equipment.chrono_walker.trinket",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "chrono_walker_set"
+          ]
+        },
+        {
+          "binding_id": "binding.equipment.chrono_walker.badge",
+          "trait_id": "equipment.chrono_walker.badge",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "equipment_fixed"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "required_item_tags": [
+            "chrono_walker_set"
+          ],
+          "exploration_modifiers": [
+            {
+              "modifier_id": "chrono_walker_badge_check",
+              "kind": "ability_check_bonus",
+              "check_kind": "perception",
+              "bonus": 2
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.chrono_walker.2.bonus",
+          "trait_id": "gear_set.chrono_walker.2.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "temporal_profiles": [
+            {
+              "profile_id": "chrono_walker_opening_tempo",
+              "initial_action_progress": 5
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.chrono_walker.4.bonus",
+          "trait_id": "gear_set.chrono_walker.4.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.equipment_chrono_walker_slow",
+              "granted_kind": "skill",
+              "skill_id": "equipment_chrono_walker_slow",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 2,
+              "usage_group_id": "chrono_walker_slow",
+              "display_category": "equipment",
+              "display_priority": 150,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.chrono_walker.7.bonus",
+          "trait_id": "gear_set.chrono_walker.7.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.equipment_chrono_walker_glide",
+              "granted_kind": "skill",
+              "skill_id": "equipment_chrono_walker_glide",
+              "skill_level": 1,
+              "usage_period_kind": "per_battle",
+              "max_uses_per_period": 1,
+              "usage_group_id": "chrono_walker_glide",
+              "display_category": "equipment",
+              "display_priority": 150,
+              "usage_owner_kind": "gear_set_battle"
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "chrono_walker_glide_defense",
+              "replacement_group_id": "chrono_walker_glide",
+              "kind": "temporary_ally_defense",
+              "payload": {
+                "activation_skill_id": "equipment_chrono_walker_glide",
+                "status_id": "chrono_walker_glide",
+                "radius": 0,
+                "duration_tu": 120,
+                "armor_class_bonus": 0,
+                "forced_move_immune": false,
+                "prone_immune": false,
+                "shove_only": false,
+                "include_source": true,
+                "movement_capacity_bonus": 1,
+                "opportunity_attack_immunity": true,
+                "source_bound": true
+              }
+            }
+          ]
+        },
+        {
+          "binding_id": "binding.gear_set.chrono_walker.10.bonus",
+          "trait_id": "gear_set.chrono_walker.10.bonus",
+          "override_mode": "add",
+          "allowed_source_kinds": [
+            "gear_set_threshold"
+          ],
+          "required_trait_categories": [
+            "equipment_ability"
+          ],
+          "granted_actions": [
+            {
+              "granted_action_id": "grant.equipment_chrono_walker_repair",
+              "granted_kind": "skill",
+              "skill_id": "equipment_chrono_walker_repair",
+              "skill_level": 1,
+              "usage_period_kind": "per_world_day",
+              "max_uses_per_period": 1,
+              "usage_group_id": "chrono_walker_repair",
+              "display_category": "equipment",
+              "display_priority": 150
+            }
+          ],
+          "defense_profiles": [
+            {
+              "profile_id": "chrono_walker_repair_defense",
+              "replacement_group_id": "chrono_walker_repair",
+              "kind": "temporary_ally_defense",
+              "payload": {
+                "activation_skill_id": "equipment_chrono_walker_repair",
+                "status_id": "chrono_walker_repair",
+                "radius": 0,
+                "duration_tu": 60,
+                "armor_class_bonus": 2,
+                "forced_move_immune": false,
+                "prone_immune": false,
+                "shove_only": false,
+                "include_source": true,
+                "movement_capacity_bonus": 0,
+                "opportunity_attack_immunity": false,
+                "source_bound": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -5,8 +5,13 @@ using Godot;
 
 // Battle-only owner. Activations follow a live source; cadence belongs to the battle so
 // leaving, source replacement, or equipment transfer cannot grant an early contact.
-internal sealed class BattleEquipmentMovingAreaState
+internal sealed class BattleEquipmentMovingAreaState : IBattleStateComponent
 {
+    string IBattleStateComponent.ComponentKey => "equipment_moving_areas";
+    void IBattleStateComponent.CloneForPreview(BattleState targetState) => targetState?.CopyEquipmentMovingAreaStateFrom(this);
+    void IBattleStateComponent.ClearForBattleReset() => Clear();
+    object IBattleStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     internal Dictionary<string, BattleEquipmentMovingAreaActivationState> Activations { get; } =
         new(StringComparer.Ordinal);
 
@@ -116,6 +121,11 @@ public partial class BattleState
     internal void CopyEquipmentMovingAreaStateFrom(BattleState source)
     {
         EquipmentMovingAreaState = source?.EquipmentMovingAreaState?.Clone() ?? new();
+    }
+
+    internal void CopyEquipmentMovingAreaStateFrom(BattleEquipmentMovingAreaState source)
+    {
+        EquipmentMovingAreaState = source?.Clone() ?? new();
     }
 
     internal void ClearEquipmentMovingAreaState() => EquipmentMovingAreaState.Clear();

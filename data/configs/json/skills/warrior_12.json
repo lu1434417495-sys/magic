@@ -84,7 +84,8 @@
         "warrior",
         "melee",
         "control",
-        "shield"
+        "shield",
+        "paladin"
       ],
       "level_description_template": "攻击检定{attack}，造成{dice_desc}伤害，命中后目标体质豁免（DC = {dc}）失败则晕眩（{stagger_duration}TU）。体力消耗{stamina}，冷却{cooldown}TU。",
       "level_description_configs": {
@@ -259,7 +260,8 @@
         "melee",
         "defense",
         "team",
-        "mobility"
+        "mobility",
+        "paladin"
       ],
       "combat_profile": {
         "skill_id": "warrior_shield_dash_save",
@@ -429,7 +431,8 @@
         "warrior",
         "melee",
         "team",
-        "mobility"
+        "mobility",
+        "paladin"
       ],
       "combat_profile": {
         "skill_id": "warrior_shield_push_ally",
@@ -581,7 +584,9 @@
         "warrior",
         "melee",
         "defense",
-        "team"
+        "team",
+        "paladin",
+        "priest"
       ],
       "combat_profile": {
         "skill_id": "warrior_shield_wall",
@@ -625,7 +630,8 @@
         "warrior",
         "melee",
         "defense",
-        "team"
+        "team",
+        "paladin"
       ],
       "combat_profile": {
         "skill_id": "warrior_shield_wall_aoe",
@@ -757,7 +763,8 @@
         "warrior",
         "melee",
         "output",
-        "combo"
+        "combo",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_short_blade_stitch",
@@ -805,7 +812,8 @@
         "warrior",
         "melee",
         "mobility",
-        "control"
+        "control",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_short_hop_tendon_cut",
@@ -873,7 +881,8 @@
         "warrior",
         "melee",
         "mobility",
-        "control"
+        "control",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_short_jump_tendon",
@@ -1194,7 +1203,8 @@
         "warrior",
         "melee",
         "aoe",
-        "control"
+        "control",
+        "berserker"
       ],
       "combat_profile": {
         "skill_id": "warrior_skull_reverb_shock",
@@ -1263,7 +1273,8 @@
       "tags": [
         "warrior",
         "melee",
-        "mobility"
+        "mobility",
+        "rogue"
       ],
       "combat_profile": {
         "skill_id": "warrior_slide_step",

@@ -311,30 +311,43 @@ internal sealed record BattleAnimationProfiles
 
     internal void ValidateReferences(IReadOnlyDictionary<StringName, SkillDefinition> skills, EngineAssetResolver assets)
     {
-        ValidateAssets(assets);
+        ArgumentNullException.ThrowIfNull(assets);
+        Validate();
+        foreach (var (_, profile) in All)
+        {
+            if (!string.IsNullOrEmpty(profile.Assets.Atlas))
+                assets.ValidateContentAssetReference<Texture2D>(profile.Assets.Atlas);
+            foreach (string sound in profile.Assets.Sounds.Values)
+                assets.ValidateContentAssetReference<AudioStream>(sound);
+        }
         ValidateSkillReferences(skills);
     }
 
+    // Explicit diagnostic validation loads all media and verifies atlas dimensions.
     internal void ValidateAssets(EngineAssetResolver assets = null)
     {
         Validate();
         foreach (var (id, profile) in All)
         {
-            if (profile.Template is BattleAnimationTemplateKind.ProjectileBurst or BattleAnimationTemplateKind.DirectionalBeam
-                or BattleAnimationTemplateKind.RadialWave or BattleAnimationTemplateKind.FlameCone)
-            {
-                var atlas = assets != null ? assets.ResolveContentAssetBorrowed<Texture2D>(profile.Assets.Atlas)
-                    : EngineAssetAccess.ResolveContentAssetBorrowed<Texture2D>(profile.Assets.Atlas);
-                if (profile.Template is BattleAnimationTemplateKind.ProjectileBurst or BattleAnimationTemplateKind.FlameCone
-                    && (atlas.GetWidth() % 4 != 0 || atlas.GetHeight() % 5 != 0))
-                    throw new InvalidDataException($"动画预设 {id} 需要 4 列 5 行图集。");
-                if (profile.Template == BattleAnimationTemplateKind.DirectionalBeam && atlas.GetWidth() <= atlas.GetHeight())
-                    throw new InvalidDataException($"动画预设 {id} 需要朝右的横向贯穿纹理。");
-            }
+            if (!string.IsNullOrEmpty(profile.Assets.Atlas))
+                _ = ResolveValidatedAtlas(id, profile, assets);
             foreach (string sound in profile.Assets.Sounds.Values)
                 _ = assets != null ? assets.ResolveContentAssetBorrowed<AudioStream>(sound)
                     : EngineAssetAccess.ResolveContentAssetBorrowed<AudioStream>(sound);
         }
+    }
+
+    // Presentation players call this when the atlas is first needed, preserving dimension checks.
+    internal static Texture2D ResolveValidatedAtlas(string id, BattleSpellVisualProfile profile, EngineAssetResolver assets = null)
+    {
+        var atlas = assets != null ? assets.ResolveContentAssetBorrowed<Texture2D>(profile.Assets.Atlas)
+            : EngineAssetAccess.ResolveContentAssetBorrowed<Texture2D>(profile.Assets.Atlas);
+        if (profile.Template is BattleAnimationTemplateKind.ProjectileBurst or BattleAnimationTemplateKind.FlameCone
+            && (atlas.GetWidth() % 4 != 0 || atlas.GetHeight() % 5 != 0))
+            throw new InvalidDataException($"动画预设 {id} 需要 4 列 5 行图集。");
+        if (profile.Template == BattleAnimationTemplateKind.DirectionalBeam && atlas.GetWidth() <= atlas.GetHeight())
+            throw new InvalidDataException($"动画预设 {id} 需要朝右的横向贯穿纹理。");
+        return atlas;
     }
 
     // Only ground-style mappings live here; unrecognized styles retain the ordered inference below.

@@ -28,20 +28,23 @@ internal static class BattleEquipmentMeleeCommandRules
     {
         disabledReason = "";
         if (unit == null || command == null) { disabledReason = "equipment_melee_invalid_command"; return 0; }
-        if (command.equipment_melee_burst_segments < 0
-            || (command.equipment_melee_burst_modifier_id == "") != (command.equipment_melee_burst_segments == 0))
+        StringName dischargePoolId = command.GetEquipmentDischargePoolId();
+        StringName burstModifierId = command.GetEquipmentMeleeBurstModifierId();
+        int burstSegments = command.GetEquipmentMeleeBurstSegments();
+        if (burstSegments < 0
+            || (burstModifierId == "") != (burstSegments == 0))
         { disabledReason = "equipment_melee_invalid_options"; return 0; }
-        bool hasOptions = command.equipment_discharge_pool_id != "" || command.equipment_melee_burst_segments > 0;
+        bool hasOptions = dischargePoolId != "" || burstSegments > 0;
         if (hasOptions && (!command.IsSkill() || !unit.IsAlive()
             || unit.GetWeaponProjectionReadViewTyped().Values.RangeType == "ranged"
             || effects?.Any(e => e?.EffectKind == BattleEffectKind.Damage && e.AddWeaponDice) != true))
         { disabledReason = "equipment_melee_requires_melee_attack"; return 0; }
         var local = new BattleEquipmentMeleeCommandState();
-        if (command.equipment_discharge_pool_id != "")
+        if (dischargePoolId != "")
         {
             foreach (var source in active)
-                foreach (var profile in source.Binding.ChargeProfiles)
-                    if (profile.AllowsDischarge && profile.PoolId == command.equipment_discharge_pool_id
+                foreach (var profile in source.Binding.GetProfiles<EquipmentChargeProfileDefinition>())
+                    if (profile.AllowsDischarge && profile.PoolId == dischargePoolId
                         && unit.EquipmentChargeState.Available(profile.PoolId) > 0)
                     {
                         local.PoolId = profile.PoolId; local.DischargeSourceKey = ChargeSourceKey(source);
@@ -51,20 +54,20 @@ internal static class BattleEquipmentMeleeCommandRules
                     }
             if (local.PoolId == "") { disabledReason = "equipment_charge_unavailable"; return 0; }
         }
-        if (command.equipment_melee_burst_segments > 0)
+        if (burstSegments > 0)
         {
             foreach (var source in active)
-                foreach (var burst in source.Binding.MeleeBursts)
-                    if (burst.ModifierId == command.equipment_melee_burst_modifier_id)
+                foreach (var burst in source.Binding.GetProfiles<EquipmentMeleeBurstDefinition>())
+                    if (burst.ModifierId == burstModifierId)
                     {
                         string key = ChargeSourceKey(source);
                         int reserved = unit.EquipmentChargeState.Commands.Where(c => c.BurstSourceKey == key
                             && c.BurstModifierId == burst.ModifierId).Sum(c => c.BurstRemaining);
                         int available = GetMeleeBurstRemaining(unit,source.Source,burst,state) - reserved;
-                        if (command.equipment_melee_burst_segments <= available)
+                        if (burstSegments <= available)
                         {
                             local.BurstSourceKey = key; local.BurstModifierId = burst.ModifierId;
-                            local.BurstRemaining = command.equipment_melee_burst_segments;
+                            local.BurstRemaining = burstSegments;
                         }
                     }
             if (local.BurstRemaining <= 0) { disabledReason = "equipment_melee_burst_unavailable"; return 0; }

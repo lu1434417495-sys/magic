@@ -38,8 +38,7 @@ public partial class run_bounty_hunter_ai_regression : LifecycleTestSceneTree
         _test.Eq(quotes.Count, 2, "At half HP and P3 the production profile offers both capture modes.");
         BattleHuntCaptureQuote complete = quotes.Single(q => q.Mode == EquipmentHuntCaptureMode.Complete);
         BattleCommand boosted = ordinary.Clone();
-        boosted.HuntCaptureMode = complete.Mode;
-        boosted.HuntCaptureQuote = complete;
+        boosted.SetHuntCaptureAugment(complete.Mode, complete);
         BattlePreview preview = fixture.Runtime.PreviewCommand(boosted);
         _test.True(preview.allowed, "Complete capture remains legal through the canonical command preview.");
         _test.True(preview.HuntCaptureExpectedAdditionalDamage > 0,
@@ -52,7 +51,7 @@ public partial class run_bounty_hunter_ai_regression : LifecycleTestSceneTree
         BattleAiHuntCaptureChoice choice = BattleAiHuntCapturePolicy.SelectBest(
             context, ordinary, ordinaryPreview, ordinaryScore,
             (command, candidatePreview) => Score(fixture, service, scoreContext, command, candidatePreview));
-        _test.True(choice != null && choice.Command.HuntCaptureMode != EquipmentHuntCaptureMode.None,
+        _test.True(choice != null && choice.Command.GetHuntCaptureMode() != EquipmentHuntCaptureMode.None,
             "A high-HP target with a useful legal gain can receive a finite capture.");
         _test.Eq(BattleEquipmentHuntRules.GetProgress(fixture.State, fixture.Source, fixture.Group).Points, 3,
             "Scoring and candidate preview do not consume personal progress.");

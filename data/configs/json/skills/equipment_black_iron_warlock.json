@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "domain": "skills",
+  "family": "equipment_black_iron_warlock",
+  "templates": {
+    "non_core_max_level_1": {
+      "non_core_max_level": 1
+    }
+  },
+  "entries": [
+    {
+      "skill_id": "equipment_black_iron_warlock_siphon",
+      "icon_id": "mage_life_drain",
+      "display_name": "代价汲取",
+      "description": "1 AP每战2次，对相邻敌人造成2D6负能伤害并按实际伤害治疗；不死、构装、元素、软泥无治疗且反噬1D6心灵。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "black_iron_warlock_set",
+        "damage",
+        "heal",
+        "magic"
+      ],
+      "combat_profile": {
+        "skill_id": "equipment_black_iron_warlock_siphon",
+        "target_team_filter": "enemy",
+        "range_value": 1,
+        "ap_cost": 1,
+        "effect_defs": [
+          {
+            "effect_type": "damage",
+            "payload": {},
+            "damage_tag": "negative_energy",
+            "damage_tags": [
+              "negative_energy"
+            ],
+            "dice_count": 2,
+            "dice_sides": 6,
+            "effect_target_team_filter": "enemy"
+          }
+        ],
+        "requires_los": true,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "black_iron_warlock_set",
+          "damage",
+          "heal"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    },
+    {
+      "skill_id": "equipment_black_iron_warlock_domain",
+      "icon_id": "mage_grave_mist",
+      "display_name": "黑铁领域",
+      "description": "2 AP每日一次，2格随身负能领域120 TU，t0/t60各1D6负能伤害，域内敌人攻击-1。",
+      "learn_source": "innate",
+      "tags": [
+        "equipment",
+        "black_iron_warlock_set",
+        "damage",
+        "control",
+        "negative_energy",
+        "area",
+        "self",
+        "magic"
+      ],
+      "level_description_template": "{effect}",
+      "level_description_configs": {
+        "1": {
+          "effect": "2 AP每日一次，2格随身负能领域120 TU，t0/t60各1D6负能伤害，域内敌人攻击-1。"
+        }
+      },
+      "combat_profile": {
+        "skill_id": "equipment_black_iron_warlock_domain",
+        "target_mode": "unit",
+        "target_team_filter": "self",
+        "target_selection_mode": "self",
+        "range_value": 0,
+        "ap_cost": 2,
+        "mp_cost": 0,
+        "stamina_cost": 0,
+        "attack_resolution_mode": "direct_effect",
+        "delivery_categories": [
+          "equipment",
+          "black_iron_warlock_set",
+          "damage",
+          "control",
+          "negative_energy",
+          "area",
+          "self"
+        ]
+      },
+      "non_core_max_level": 1,
+      "mastery_curve": [
+        20
+      ],
+      "template": "non_core_max_level_1"
+    }
+  ]
+}

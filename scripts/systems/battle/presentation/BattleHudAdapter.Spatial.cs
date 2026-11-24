@@ -21,7 +21,7 @@ public sealed partial class BattleHudAdapter
         return fallback;
     }
 
-    private static IReadOnlyList<BattleHudStatusEffectSnapshot> BuildSpatialStatusSnapshots(BattleUnitState unit, BattleState state)
+    internal static IReadOnlyList<BattleHudStatusEffectSnapshot> BuildSpatialStatusSnapshots(BattleUnitState unit, BattleState state)
     {
         var result = new List<BattleHudStatusEffectSnapshot>();
         int now = state.timeline?.current_tu ?? 0;

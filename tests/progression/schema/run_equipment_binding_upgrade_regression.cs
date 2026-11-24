@@ -86,7 +86,7 @@ public partial class run_equipment_binding_upgrade_regression : LifecycleTestSce
             hp: Hp("granted_action", 1, true))));
         _test.True(good.Success, $"One selected target for granted action imports: {string.Join(" | ", good.Errors)}");
         if (!good.Success) return;
-        _test.True(registry.GetBindingDefinitionsTyped()["binding.test.one"].TemporaryHitPoints.Single().GrantedSelectedTarget,
+        _test.True(registry.GetBindingDefinitionsTyped()["binding.test.one"].GetProfiles<EquipmentTemporaryHitPointDefinition>().Single().GrantedSelectedTarget,
             "Selected-target flag survives JSON and immutable projection.");
         foreach (var hp in new[] { Hp("granted_action", 2, true), Hp("damage_threshold", 1, true) })
         {

@@ -3,6 +3,31 @@ using Godot;
 
 internal static partial class EquipmentAbilityUsageRuntime
 {
+    internal static int GetRemainingPeriodUses(BattleUnitState unit, StringName instanceId,
+        StringName usageKey, EquipmentAbilityUsagePeriodKind period, int maximum, int worldStep,
+        BattleState battleState = null)
+    {
+        if (period == EquipmentAbilityUsagePeriodKind.None)
+            return 0;
+        if (unit == null || usageKey == "" || maximum <= 0)
+            return 0;
+        if (period == EquipmentAbilityUsagePeriodKind.PerBattle)
+        {
+            if (battleState != null)
+            {
+                if (instanceId == "")
+                    return 0;
+                return Math.Max(maximum - battleState.GetEquipmentPeriodUses(instanceId, usageKey), 0);
+            }
+            return Math.Max(unit.GetPerBattleChargeTyped(BuildPeriodChargeKey(instanceId, usageKey), maximum), 0);
+        }
+        int index = ResolvePeriodIndex(period, worldStep);
+        EquipmentInstanceState instance = FindEquipmentInstance(unit, instanceId);
+        if (index < 0 || instance == null)
+            return 0;
+        return Math.Max(maximum - GetUsedCount(instance, usageKey, period, index), 0);
+    }
+
     internal static bool IsPeriodUseAvailable(BattleUnitState unit, StringName instanceId,
         StringName usageKey, EquipmentAbilityUsagePeriodKind period, int maximum, int worldStep,
         BattleState battleState = null)

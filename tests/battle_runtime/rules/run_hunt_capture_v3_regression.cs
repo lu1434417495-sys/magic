@@ -16,6 +16,7 @@ public partial class run_hunt_capture_v3_regression : LifecycleTestSceneTree
             var imported = EquipmentAbilityImportGraphMapper.FromDto(omitted);
             _test.Eq(imported.control_progress_status_id, "", "An omitted control-progress status is the current empty optional field.");
             _test.Eq(imported.progress_capacity, 0, "Omitting progress fields does not activate the mechanism.");
+            CommandScopedPreviewRequiresActiveHuntSource();
             IncomeAndContinuity();
             NativeDamageAndStatusFacts();
             CaptureAndPreview();
@@ -29,13 +30,39 @@ public partial class run_hunt_capture_v3_regression : LifecycleTestSceneTree
         finally { RequestTestExit(_test.Finish("Hunt capture v3 regression")); }
     }
 
+    private void CommandScopedPreviewRequiresActiveHuntSource()
+    {
+        using var f = new BountyHunterRuntimeFixture();
+        var resolver = f.Runtime.GetDamageResolver();
+        _test.True(BattleEquipmentHuntRules.GetActiveProfiles(f.State, f.Source)
+                .Any(source => source.Profile.CaptureBattleLimit > 0),
+            "The production bounty hunter has an active capture profile.");
+        _test.True(resolver.RequiresCommandScopedPreview(f.Source, f.State),
+            "An active capture profile requires command-scoped damage preview.");
+
+        var detached = BattleDetachedPreviewState.Create(f.State, f.Source);
+        try
+        {
+            var actor = detached.GetUnit(f.Source.unit_id);
+            actor.ClearEquipmentAbilityProjectionTyped();
+            _test.True(actor.EquipmentTemporalState.HuntBindings.Count > 0,
+                "The inactive control retains the projected hunt catalog.");
+            _test.False(BattleEquipmentHuntRules.GetActiveProfiles(detached.State, actor).Any(),
+                "A hunt catalog without an equipped source has no active profile.");
+            _test.False(resolver.RequiresCommandScopedPreview(actor, detached.State),
+                "An inactive hunt catalog does not require command-scoped damage preview.");
+        }
+        finally { BattleTestFixture.DisposeBattleState(detached.State); }
+    }
+
     private BattleCommand CompleteCapture(BountyHunterRuntimeFixture f, BattleCommand command = null)
     {
         f.SetPoints(3);
         command ??= WeaponAbilityCommandTestSupport.BuildBasicAttackCommand(f.Source, f.Prey);
-        command.HuntCaptureMode = EquipmentHuntCaptureMode.Complete;
-        command.HuntCaptureQuote = BattleEquipmentHuntRules.GetCaptureOptions(f.State, f.Runtime.GetGridService(), f.Source, f.Prey)
-            .Single(q => q.Mode == EquipmentHuntCaptureMode.Complete);
+        command.SetHuntCaptureAugment(
+            EquipmentHuntCaptureMode.Complete,
+            BattleEquipmentHuntRules.GetCaptureOptions(f.State, f.Runtime.GetGridService(), f.Source, f.Prey)
+                .Single(q => q.Mode == EquipmentHuntCaptureMode.Complete));
         return command;
     }
 
@@ -160,6 +187,8 @@ public partial class run_hunt_capture_v3_regression : LifecycleTestSceneTree
         for (int branch = 0; branch < 3; branch++)
         {
             using var f = new BountyHunterRuntimeFixture();
+            // The damage delta isolates the frozen capture dice, so both attacks must use the same hit outcome.
+            BattleTestFixture.ConfigureHitResolverForTests(f.Runtime, new FixedHitResolver(10));
             bool capture = branch != 0;
             bool expires = branch == 2;
             string group = f.Group;
@@ -342,8 +371,9 @@ public partial class run_hunt_capture_v3_regression : LifecycleTestSceneTree
         f.SetPoints(3);
         var quotes = BattleEquipmentHuntRules.GetCaptureOptions(f.State, grid, f.Source, f.Prey);
         _test.Eq(quotes.Count, 2, "P3 at half HP preserves both explicit choices.");
-        command.HuntCaptureMode = EquipmentHuntCaptureMode.Complete;
-        command.HuntCaptureQuote = quotes.Single(q => q.Mode == EquipmentHuntCaptureMode.Complete);
+        command.SetHuntCaptureAugment(
+            EquipmentHuntCaptureMode.Complete,
+            quotes.Single(q => q.Mode == EquipmentHuntCaptureMode.Complete));
         string before = System.Text.Json.JsonSerializer.Serialize(f.Source.EquipmentTemporalState.ToPlainSnapshot());
         var preview = f.Runtime.PreviewCommand(command);
         _test.True(preview.allowed, "Canonical preview accepts the quoted single-target weapon command.");

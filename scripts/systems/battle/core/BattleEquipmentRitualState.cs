@@ -3,8 +3,36 @@ using System.Collections.Generic;
 
 internal enum BattleEquipmentRitualPhase { Inactive, Active, Ending, Settled }
 
-internal sealed class BattleEquipmentRitualState
+internal sealed class BattleEquipmentRitualState : IBattleUnitStateComponent
 {
+    string IBattleUnitStateComponent.ComponentKey => "equipment_ritual_state";
+    void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
+    {
+        if (targetUnit != null)
+            targetUnit.EquipmentRitualState = Clone();
+    }
+    void IBattleUnitStateComponent.ClearForBattleReset()
+    {
+        Phase = BattleEquipmentRitualPhase.Inactive;
+        Token = "";
+        Sequence = 0;
+        SourceEquipmentInstanceId = "";
+        BindingId = "";
+        SummonUnitId = "";
+        ExpiresAtTu = 0;
+        Profile = null;
+        FrozenSaveAbilityValue = 0;
+        FrozenSaveAbilityModifier = 0;
+        FrozenSaveBonus = 0;
+        FrozenSaveAdvantage = "normal";
+        FrozenOnHitSaveDc = 0;
+        PreparationsGranted = 0;
+        PreparationExpiresAtTu = -1;
+        NextPreparationAtTu = 0;
+        NextOnHitSaveAtTu = 0;
+    }
+    object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
+
     internal BattleEquipmentRitualPhase Phase;
     internal string Token = "";
     internal int Sequence;

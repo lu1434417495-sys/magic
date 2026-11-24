@@ -9,10 +9,12 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         BattleUnitState targetUnit,
         StringName bindingId,
         StringName grantedActionId,
-        StringName skillId
+        StringName skillId,
+        BattleState state = null
     )
     {
-        if (sourceUnit == null || !CanExecutePreparedMovementGrantedSkill(sourceUnit, targetUnit, bindingId, grantedActionId, skillId))
+        BattleState resolvedState = state ?? _runtime?.GetState();
+        if (sourceUnit == null || !CanExecutePreparedMovementGrantedSkill(sourceUnit, targetUnit, bindingId, grantedActionId, skillId, resolvedState))
             return false;
         foreach (ActiveEquipmentAbilityBinding active in CollectActiveBindings(sourceUnit))
         {
@@ -59,7 +61,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                             active,
                             action,
                             payload,
-                            _runtime?.GetState()
+                            resolvedState
                         ).Count < payload.MinActors
                     )
                     {
@@ -183,7 +185,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
 
             using (_runtime.EffectExecutionContext.Push(BattleEffectOrigin.EquipmentAbility()))
             {
-                _runtime._moduleBorrowers.ImmediateWeaponAttack.Execute(
+                _runtime.GetImmediateWeaponAttackService().Execute(
                     plan,
                     context.Batch
                 );
@@ -276,7 +278,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         EquipmentAbilityBindingDefinition binding,
         EquipmentAbilityActionDefinition action,
         BattleState state
-    ) => _runtime._moduleBorrowers.ImmediateWeaponAttack
+    ) => _runtime.GetImmediateWeaponAttackService()
         .PrepareCoordinatedWeaponAttack(
             state,
             actor,
@@ -324,7 +326,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             return false;
         }
         if (
-            _runtime._layered_barrier_service
+            _runtime.GetLayeredBarrierService()
                 .PreviewSkillBarrierInteractionResult(
                     plan.SourceUnit,
                     plan.TargetUnit,
@@ -337,7 +339,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             return false;
         }
         return !formal
-            || _runtime._moduleBorrowers.ImmediateWeaponAttack.Query(plan).IsAllowed;
+            || _runtime.GetImmediateWeaponAttackService().Query(plan).IsAllowed;
     }
 
     private bool TryResolveCurrentCoordinatedSource(

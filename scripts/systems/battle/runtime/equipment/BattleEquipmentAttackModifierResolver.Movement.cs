@@ -11,7 +11,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     {
         var result = new List<BattleEquipmentMovementCostAuraResult>();
         if (
-            _owner == null
+            _collectActiveBindings == null
             || context?.BattleState == null
             || context.TargetUnit == null
             || !context.TargetUnit.IsAlive()
@@ -29,12 +29,12 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
 
             foreach (
                 BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active
-                in _owner.CollectActiveBindings(sourceUnit)
+                in _collectActiveBindings(sourceUnit)
             )
             {
                 foreach (
                     EquipmentMovementCostAuraDefinition aura
-                    in active.Binding?.MovementCostAuras
+                    in active.Binding?.GetProfiles<EquipmentMovementCostAuraDefinition>()
                         ?? Array.Empty<EquipmentMovementCostAuraDefinition>()
                 )
                 {
@@ -85,7 +85,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     {
         var result = new List<BattleEquipmentTerrainMoveCostSurchargeExemptionResult>();
         if (
-            _owner == null
+            _collectActiveBindings == null
             || context?.BattleState == null
             || context.TargetUnit == null
             || !context.TargetUnit.IsAlive()
@@ -97,7 +97,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (
             BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active
-            in _owner.CollectActiveBindings(context.TargetUnit)
+            in _collectActiveBindings(context.TargetUnit)
         )
         {
             IReadOnlySet<StringName> terrainIds = active.Binding?.IgnoredTerrainMoveCostSurcharges;

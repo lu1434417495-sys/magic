@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "domain": "traits",
+  "family": "plague_doctor_set",
+  "templates": {},
+  "entries": [
+    {
+      "trait_id": "equipment.plague_doctor.head",
+      "display_name": "瘟疫医生面具",
+      "description": "医学检定+2，毒素豁免+2。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.plague_doctor.body",
+      "display_name": "瘟疫医生长袍",
+      "description": "毒伤减半，同类抗性不叠乘。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance",
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "poison",
+          "mitigation_tier": "half"
+        }
+      ]
+    },
+    {
+      "trait_id": "equipment.plague_doctor.hands",
+      "display_name": "瘟疫医生手套",
+      "description": "巧手检定+2；每日两次缝合，1 AP使相邻存活友方恢复2D6。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.plague_doctor.feet",
+      "display_name": "瘟疫医生软靴",
+      "description": "移动容量+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.plague_doctor.cloak",
+      "display_name": "瘟疫医生斗篷",
+      "description": "每日一次消毒雾，2 AP使2格内至多3友方恢复2D8并净化中毒与本套感染。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.plague_doctor.necklace",
+      "display_name": "瘟疫医生项链",
+      "description": "HP上限+10，医学检定+1。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.plague_doctor.ring_1",
+      "display_name": "瘟疫医生戒指·解剖",
+      "description": "巧手检定+2，MP上限+5；每日三次解剖，1 AP对相邻敌方造成1D6斩击。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.plague_doctor.ring_2",
+      "display_name": "瘟疫医生戒指·药剂",
+      "description": "MP上限+5；每日治疗2D8或麻醉60 TU共享一次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.plague_doctor.trinket",
+      "display_name": "瘟疫医生烧瓶",
+      "description": "奥秘与调查检定各+2；培养感染与8/10件感染共用每日一次。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "equipment.plague_doctor.badge",
+      "display_name": "瘟疫医生徽章",
+      "description": "每日一次安抚，2 AP使2格内至多3友方恢复1D10并净化恐惧。",
+      "categories": [
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "equipment_fixed"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "stack_by_instance"
+    },
+    {
+      "trait_id": "gear_set.plague_doctor.2.bonus",
+      "display_name": "防疫学识",
+      "description": "毒伤减半，医学检定+3。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait",
+      "damage_resistance_entries": [
+        {
+          "damage_tag": "poison",
+          "mitigation_tier": "half"
+        }
+      ]
+    },
+    {
+      "trait_id": "gear_set.plague_doctor.5.bonus",
+      "display_name": "医者之触",
+      "description": "烧瓶在位时，每日共享3次：1 AP使相邻存活友方恢复2D6并净化中毒与本套感染。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.plague_doctor.8.bonus",
+      "display_name": "定向感染",
+      "description": "烧瓶在位时，3 AP对4格可见地格半径1敌方施加感染：体质豁免失败后120 TU内每60 TU受1D6毒伤。与单件培养感染共享每日一次。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    },
+    {
+      "trait_id": "gear_set.plague_doctor.10.bonus",
+      "display_name": "瘟疫专精",
+      "description": "替换8件感染为半径2、每60 TU受2D6毒伤，持续120 TU；共用烧瓶每日一次，不传播。",
+      "categories": [
+        "gear_set_bonus",
+        "equipment_ability"
+      ],
+      "allowed_source_kinds": [
+        "gear_set_threshold"
+      ],
+      "effect_type": "equipment_ability",
+      "trigger_type": "passive",
+      "stack_policy": "unique_by_trait"
+    }
+  ]
+}

@@ -331,15 +331,19 @@ internal sealed class BattleRuntimeServices : IDisposable
     internal void SetupRuntimeSidecars(
         BattleRuntimeModule runtime,
         IBattleContingencyRuntimePort contingencyRuntimePort,
-        IBattleGroundEffectRuntimePort groundEffectRuntimePort
+        IBattleGroundEffectRuntimePort groundEffectRuntimePort,
+        IBattleMovementRuntimePort movementRuntimePort,
+        IBattleSpecialSkillRuntimePort specialSkillRuntimePort
     )
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(runtime);
         ArgumentNullException.ThrowIfNull(groundEffectRuntimePort);
+        ArgumentNullException.ThrowIfNull(movementRuntimePort);
+        ArgumentNullException.ThrowIfNull(specialSkillRuntimePort);
         GroundEffects.Setup(groundEffectRuntimePort);
-        SpecialSkills.Setup(runtime);
-        Movement.Setup(runtime);
+        SpecialSkills.Setup(specialSkillRuntimePort);
+        Movement.Setup(movementRuntimePort);
         Movement.VoluntaryStepPaymentSink = runtime.OnVoluntaryTerrainStepPaid;
         Contingencies.Setup(contingencyRuntimePort);
         _runtimeSidecarsBound = runtime != null;

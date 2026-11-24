@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 
 public enum BattleEquipmentRangedAugmentMode
@@ -11,27 +12,13 @@ public enum BattleEquipmentRangedAugmentMode
 
 public class BattleCommand
 {
-    public EquipmentHuntCaptureMode HuntCaptureMode { get; set; }
-    public BattleHuntCaptureQuote HuntCaptureQuote { get; set; }
-    internal BattleEquipmentResourceActionStamp BattleResourceStamp { get; set; }
     public StringName command_type = "";
     public StringName unit_id = "";
     public StringName skill_entry_id = "";
     public StringName skill_id = "";
     public StringName skill_variant_id = "";
-    public StringName equipment_spell_modifier_id = "";
-    public StringName equipment_prepared_spell_modifier_id = "";
-    public StringName equipment_insight_target_id = "";
-    public StringName equipment_ranged_augment_modifier_id = "";
-    public BattleEquipmentRangedAugmentMode equipment_ranged_augment_mode =
-        BattleEquipmentRangedAugmentMode.None;
-    private readonly List<StringName> _equipmentRangedAugmentTargetUnitIds = new();
-    public StringName equipment_discharge_pool_id = "";
-    public StringName equipment_melee_burst_modifier_id = "";
-    public int equipment_melee_burst_segments;
     public int windup_tier;
     public StringName target_unit_id = "";
-    public BattlePredeterminedRollSelection PredeterminedRollSelection { get; set; }
     public Vector2I source_retreat_direction = Vector2I.Zero;
     public Vector2I forced_move_destination_coord = new(-1, -1);
     private readonly List<StringName> _targetUnitIds = new();
@@ -44,6 +31,9 @@ public class BattleCommand
     public StringName equipment_instance_id = "";
     public EquipmentInstanceState equipment_instance;
     private readonly List<StringName> _equipmentOccupiedSlotIds = new();
+    private readonly List<IBattleCommandAugment> _augments = new();
+
+    public IReadOnlyList<IBattleCommandAugment> Augments => _augments;
 
     public Vector2IList target_coords
     {
@@ -57,12 +47,6 @@ public class BattleCommand
         set => SetTargetUnitIds(value);
     }
 
-    public StringNameList equipment_ranged_augment_target_unit_ids
-    {
-        get => new(_equipmentRangedAugmentTargetUnitIds);
-        set => SetEquipmentRangedAugmentTargetUnitIds(value);
-    }
-
     public StringNameList equipment_occupied_slot_ids
     {
         get => new(_equipmentOccupiedSlotIds);
@@ -70,8 +54,6 @@ public class BattleCommand
     }
 
     internal IReadOnlyList<StringName> EquipmentOccupiedSlotIdsTyped => _equipmentOccupiedSlotIds;
-    internal IReadOnlyList<StringName> EquipmentRangedAugmentTargetUnitIdsTyped =>
-        _equipmentRangedAugmentTargetUnitIds;
     internal IReadOnlyList<StringName> TargetUnitIdsTyped => _targetUnitIds;
     internal IReadOnlyList<Vector2I> TargetCoordsTyped => _targetCoords;
     internal BattleCommandKind CommandKind
@@ -97,29 +79,79 @@ public class BattleCommand
 
     public bool IsCancelCast() => CommandKind == BattleCommandKind.CancelCast;
 
+    public TAugment GetAugment<TAugment>()
+        where TAugment : class, IBattleCommandAugment
+    {
+        for (int index = 0; index < _augments.Count; index++)
+        {
+            if (_augments[index] is TAugment matched)
+            {
+                return matched;
+            }
+        }
+        return null;
+    }
+
+    public bool TryGetAugment<TAugment>(out TAugment augment)
+        where TAugment : class, IBattleCommandAugment
+    {
+        augment = GetAugment<TAugment>();
+        return augment != null;
+    }
+
+    public bool HasAugment<TAugment>()
+        where TAugment : class, IBattleCommandAugment => GetAugment<TAugment>() != null;
+
+    public void SetAugment<TAugment>(TAugment augment)
+        where TAugment : class, IBattleCommandAugment
+    {
+        if (augment == null)
+        {
+            RemoveAugment<TAugment>();
+            return;
+        }
+        Type augmentType = augment.GetType();
+        for (int index = 0; index < _augments.Count; index++)
+        {
+            if (_augments[index]?.GetType() == augmentType)
+            {
+                _augments[index] = augment;
+                return;
+            }
+        }
+        _augments.Add(augment);
+    }
+
+    public bool RemoveAugment<TAugment>()
+        where TAugment : class, IBattleCommandAugment
+    {
+        for (int index = _augments.Count - 1; index >= 0; index--)
+        {
+            if (_augments[index] is TAugment)
+            {
+                _augments.RemoveAt(index);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void ClearAugments()
+    {
+        _augments.Clear();
+    }
+
     internal BattleCommand Clone()
     {
         var result = new BattleCommand
         {
             command_type = command_type,
-            HuntCaptureMode = HuntCaptureMode,
-            HuntCaptureQuote = HuntCaptureQuote,
-            BattleResourceStamp = BattleResourceStamp,
             unit_id = unit_id,
             skill_entry_id = skill_entry_id,
             skill_id = skill_id,
             skill_variant_id = skill_variant_id,
-            equipment_spell_modifier_id = equipment_spell_modifier_id,
-            equipment_prepared_spell_modifier_id = equipment_prepared_spell_modifier_id,
-            equipment_insight_target_id = equipment_insight_target_id,
-            equipment_ranged_augment_modifier_id = equipment_ranged_augment_modifier_id,
-            equipment_ranged_augment_mode = equipment_ranged_augment_mode,
-            equipment_discharge_pool_id = equipment_discharge_pool_id,
-            equipment_melee_burst_modifier_id = equipment_melee_burst_modifier_id,
-            equipment_melee_burst_segments = equipment_melee_burst_segments,
             windup_tier = windup_tier,
             target_unit_id = target_unit_id,
-            PredeterminedRollSelection = PredeterminedRollSelection,
             source_retreat_direction = source_retreat_direction,
             forced_move_destination_coord = forced_move_destination_coord,
             target_coord = target_coord,
@@ -131,11 +163,16 @@ public class BattleCommand
             equipment_instance = equipment_instance?.DuplicateState(),
         };
         result.SetTargetUnitIds(_targetUnitIds);
-        result.SetEquipmentRangedAugmentTargetUnitIds(
-            _equipmentRangedAugmentTargetUnitIds
-        );
         result.SetTargetCoords(_targetCoords);
         result.SetEquipmentOccupiedSlotIds(_equipmentOccupiedSlotIds);
+        for (int index = 0; index < _augments.Count; index++)
+        {
+            IBattleCommandAugment clonedAugment = _augments[index]?.CloneAugment();
+            if (clonedAugment != null)
+            {
+                result._augments.Add(clonedAugment);
+            }
+        }
         return result;
     }
 
@@ -163,33 +200,6 @@ public class BattleCommand
         {
             _targetUnitIds.Add(ProgressionDataUtils.to_string_name(value));
         }
-    }
-
-    internal void SetEquipmentRangedAugmentTargetUnitIds(IEnumerable<StringName> values)
-    {
-        _equipmentRangedAugmentTargetUnitIds.Clear();
-        if (values == null)
-        {
-            return;
-        }
-        foreach (StringName value in values)
-        {
-            _equipmentRangedAugmentTargetUnitIds.Add(
-                ProgressionDataUtils.to_string_name(value)
-            );
-        }
-    }
-
-    internal void ClearEquipmentRangedAugmentTargetUnitIds()
-    {
-        _equipmentRangedAugmentTargetUnitIds.Clear();
-    }
-
-    internal void AddEquipmentRangedAugmentTargetUnitId(StringName value)
-    {
-        _equipmentRangedAugmentTargetUnitIds.Add(
-            ProgressionDataUtils.to_string_name(value)
-        );
     }
 
     internal void ClearTargetUnitIds()

@@ -5,6 +5,61 @@ using Godot;
 
 internal sealed partial class EquipmentAbilityBindingValidator
 {
+    private delegate void BindingSectionValidator(
+        EquipmentAbilityBindingImportModel binding,
+        EquipmentAbilityContentValidationContext context,
+        List<string> errors
+    );
+
+    private static readonly BindingSectionValidator[] PreStateSectionValidators =
+    {
+        static (b, _, e) => ValidateSourceKinds(b, e),
+        ValidateMovementAttackProfiles,
+        static (b, _, e) => ValidateHuntProfiles(b, e),
+        static (b, _, e) => ValidateIlluminationAuras(b, e),
+        static (b, _, e) => ValidatePredeterminedRollProfiles(b, e),
+        ValidateSpatialProfiles,
+        ValidateGrantedResourceRecoveries,
+        ValidateTemporarySkillProfiles,
+        ValidateMindReadProfiles,
+        static (b, _, e) => EquipmentSpellAbsorptionProfileRules.ValidateSpellAbsorptionProfiles(
+            b.spell_absorption_profiles,
+            $"{EquipmentAbilityContentRegistry.BindingPath(b)}.spell_absorption_profiles",
+            e
+        ),
+    };
+
+    private static readonly BindingSectionValidator[] PostReactionSectionValidators =
+    {
+        static (b, _, e) => ValidateMitigationAuras(b, e),
+        ValidateCheckAuras,
+        static (b, _, e) => ValidateTemporaryHitPoints(b, e),
+        ValidateDefenseProfiles,
+        static (b, _, e) => ValidateRescueRelocations(b, e),
+        ValidateFatalRescueExtensions,
+        static (b, _, e) => ValidateSpellModifiers(b, e),
+        static (b, _, e) => ValidateRangedModifiers(b, e),
+        static (b, _, e) => ValidateEnvironmentalModifiers(b, e),
+        static (b, _, e) => ValidateIncomingDamageConversions(b, e),
+        ValidateHealingProfiles,
+        ValidateMovingAreas,
+        ValidateImmunityRecoveries,
+        ValidateRetaliations,
+        static (b, _, e) => ValidateAttackAttemptRetaliations(b, e),
+        static (b, _, e) => ValidateChargeProfiles(b, e),
+        ValidateBattleResourceProfiles,
+        ValidateStealthProfiles,
+        ValidateMovementCostAuras,
+        static (b, _, e) => ValidateIgnoredTerrainMoveCostSurcharges(b, e),
+        ValidateMovementTrails,
+    };
+
+    private static readonly BindingSectionValidator[] TrailingSectionValidators =
+    {
+        static (b, _, e) => ValidateTemporalProgressModifiers(b, e),
+        static (b, _, e) => ValidateCognitionCeilingModifiers(b, e),
+    };
+
     private readonly IReadOnlyDictionary<StringName, EquipmentAbilityHandlerSpec> _conditionSpecs;
     private readonly IReadOnlyDictionary<StringName, EquipmentAbilityHandlerSpec> _actionSpecs;
     private readonly IReadOnlyDictionary<EquipmentAbilityTriggerKind, EquipmentAbilityTriggerTimingSpec>
@@ -99,15 +154,7 @@ internal sealed partial class EquipmentAbilityBindingValidator
             );
         }
 
-        ValidateSourceKinds(binding, errors);
-        ValidateHuntProfiles(binding, errors);
-        ValidateIlluminationAuras(binding, errors);
-        ValidatePredeterminedRollProfiles(binding, errors);
-        ValidateSpatialProfiles(binding, context, errors);
-        ValidateGrantedResourceRecoveries(binding, context, errors);
-        ValidateTemporarySkillProfiles(binding, context, errors);
-        ValidateMindReadProfiles(binding, context, errors);
-        EquipmentSpellAbsorptionProfileRules.ValidateSpellAbsorptionProfiles(binding.spell_absorption_profiles, $"{path}.spell_absorption_profiles", errors);
+        RunSectionValidators(PreStateSectionValidators, binding, context, errors);
         if (binding.charge_range_bonus < 0 || binding.charge_range_bonus > 20)
         {
             EquipmentAbilityContentRegistry.AddError(
@@ -123,31 +170,22 @@ internal sealed partial class EquipmentAbilityBindingValidator
         HashSet<StringName> declaredStateKeys = ValidateStateSchemas(binding, errors);
         ValidateReactions(binding, context, declaredStateKeys, errors);
         ValidateFatalIntercepts(binding, context, declaredStateKeys, errors);
-        ValidateMitigationAuras(binding, errors);
-        ValidateCheckAuras(binding, context, errors);
-        ValidateTemporaryHitPoints(binding, errors);
-        ValidateDefenseProfiles(binding, context, errors);
-        ValidateRescueRelocations(binding, errors);
-        ValidateFatalRescueExtensions(binding, context, errors);
-        ValidateSpellModifiers(binding, errors);
-        ValidateRangedModifiers(binding, errors);
-        ValidateEnvironmentalModifiers(binding, errors);
-        ValidateIncomingDamageConversions(binding, errors);
-        ValidateMovingAreas(binding, context, errors);
-        ValidateImmunityRecoveries(binding, context, errors);
-        ValidateRetaliations(binding, context, errors);
-        ValidateAttackAttemptRetaliations(binding, errors);
-        ValidateChargeProfiles(binding, errors);
-        ValidateBattleResourceProfiles(binding, context, errors);
-        ValidateStealthProfiles(binding, context, errors);
-        ValidateMovementCostAuras(binding, context, errors);
-        ValidateIgnoredTerrainMoveCostSurcharges(binding, errors);
-        ValidateMovementTrails(binding, context, errors);
+        RunSectionValidators(PostReactionSectionValidators, binding, context, errors);
         ValidateGrantedActions(binding, context, errors);
-        ValidateTemporalProgressModifiers(binding, errors);
-        ValidateCognitionCeilingModifiers(binding, errors);
+        RunSectionValidators(TrailingSectionValidators, binding, context, errors);
         ValidateWeaponProfileOverlays(binding, context, errors);
         ValidateWorldEffects(binding, context, declaredStateKeys, errors);
+    }
+
+    private static void RunSectionValidators(
+        BindingSectionValidator[] validators,
+        EquipmentAbilityBindingImportModel binding,
+        EquipmentAbilityContentValidationContext context,
+        List<string> errors
+    )
+    {
+        for (int i = 0; i < validators.Length; i++)
+            validators[i](binding, context, errors);
     }
 
     private static void ValidateRequiredEffectiveTraits(
@@ -1401,7 +1439,8 @@ internal sealed partial class EquipmentAbilityBindingValidator
             StringName terrainId = ProgressionDataUtils.to_string_name(terrainIdText);
             string terrainPath = $"{path}.ignored_terrain_move_cost_surcharges[{terrainIdText}]";
             if (
-                (terrainId != new StringName("ice") && terrainId != new StringName("snow"))
+                (terrainId != new StringName("ice") && terrainId != new StringName("snow")
+                    && terrainId != new StringName("mud") && terrainId != new StringName("shallow_water"))
                 || !seenTerrainIds.Add(terrainId)
             )
             {
@@ -1409,7 +1448,7 @@ internal sealed partial class EquipmentAbilityBindingValidator
                     errors,
                     "EQA_IGNORED_TERRAIN_MOVE_COST_SURCHARGE_INVALID",
                     terrainPath,
-                    "ignored terrain move cost surcharges must contain unique ice or snow ids"
+                    "ignored terrain move cost surcharges must contain unique ice, snow, mud or shallow_water ids"
                 );
             }
         }
@@ -1761,6 +1800,10 @@ internal sealed partial class EquipmentAbilityBindingValidator
             if (overlay == null)
                 continue;
             string overlayPath = $"{path}.weapon_profile_overlays[{overlay.overlay_id}]";
+            if (overlay.required_profile_kind is not ("" or "equipped" or "unarmed")
+                || (overlay.require_equipped_weapon && overlay.required_profile_kind == "unarmed"))
+                EquipmentAbilityContentRegistry.AddError(errors, "EQA_WEAPON_PROFILE_KIND_INVALID", overlayPath + ".required_profile_kind",
+                    "required_profile_kind must be empty, equipped or unarmed and agree with require_equipped_weapon");
             if (!WeaponMaterialContentRules.TryParse(overlay.material_override, out _))
                 EquipmentAbilityContentRegistry.AddError(errors, "EQA_WEAPON_MATERIAL_UNKNOWN", overlayPath + ".material_override",
                     "Weapon material override must be empty, ordinary, or silver.");

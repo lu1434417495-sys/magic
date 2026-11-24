@@ -135,11 +135,11 @@ public partial class run_rusted_gear_content_regression : LifecycleTestSceneTree
     private void AssertBindings(IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings)
     {
         EquipmentAbilityBindingDefinition source = bindings.Values.SingleOrDefault(binding =>
-            binding.BattleResourceProfiles.Count > 0);
+            binding.GetProfiles<EquipmentBattleResourceProfileDefinition>().Count > 0);
         _test.True(source != null, "三件阈值应声明共享压力池profile。");
         if (source == null)
             return;
-        EquipmentBattleResourceProfileDefinition profile = source.BattleResourceProfiles.Single();
+        EquipmentBattleResourceProfileDefinition profile = source.GetProfiles<EquipmentBattleResourceProfileDefinition>().Single();
         _test.True(profile.GearSetId == SetId && profile.PoolId == "rusted_gear_pressure"
             && profile.Capacity == 6 && profile.InitialAmount == 2 && profile.GainCooldownTu == 30
             && profile.FormDurationTu == 180 && profile.CoolingDurationTu == 60
@@ -156,15 +156,15 @@ public partial class run_rusted_gear_content_regression : LifecycleTestSceneTree
             EquipmentBattleResourceActionKind.Overdrive,
         }), "压力profile应声明装填、护板、推进、排汽与过载动作。");
         EquipmentAbilityBindingDefinition ring = bindings.Values.SingleOrDefault(binding =>
-            binding.NormalWeaponHitBonuses.Any(value => value.ProfileId == "rusted_gear_ring_acid"));
+            binding.GetProfiles<EquipmentNormalWeaponHitBonusDefinition>().Any(value => value.ProfileId == "rusted_gear_ring_acid"));
         _test.True(ring != null, "锈蚀之戒应声明正常行动首命中酸蚀附伤。");
-        _test.True(ring?.NormalWeaponHitBonuses.Single().Priority == 10
-            && ring.NormalWeaponHitBonuses.Single().DiceCount == 1
-            && ring.NormalWeaponHitBonuses.Single().DiceSides == 4,
+        _test.True(ring?.GetProfiles<EquipmentNormalWeaponHitBonusDefinition>().Single().Priority == 10
+            && ring.GetProfiles<EquipmentNormalWeaponHitBonusDefinition>().Single().DiceCount == 1
+            && ring.GetProfiles<EquipmentNormalWeaponHitBonusDefinition>().Single().DiceSides == 4,
             "戒指附伤应为优先级10的1D4。");
         EquipmentAbilityBindingDefinition badge = bindings.Values.SingleOrDefault(binding =>
-            binding.CheckAuras.Any(aura => aura.AuraId == "rusted_gear_badge_constitution_save"));
-        _test.True(badge?.CheckAuras.Single().ExcludeSourceUnit == true,
+            binding.GetProfiles<EquipmentCheckAuraDefinition>().Any(aura => aura.AuraId == "rusted_gear_badge_constitution_save"));
+        _test.True(badge?.GetProfiles<EquipmentCheckAuraDefinition>().Single().ExcludeSourceUnit == true,
             "徽章光环应排除佩戴者，只保护其他友方。");
         EquipmentGrantedActionDefinition overdrive = source.GrantedActions.SingleOrDefault(action =>
             action.GrantedActionId == "grant.rusted_gear.overdrive");

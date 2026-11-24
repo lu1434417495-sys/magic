@@ -115,7 +115,7 @@ public partial class run_flame_mage_content_regression : LifecycleTestSceneTree
         _test.Eq(pack?.Bindings.Count ?? 0, 14, "能力包应有十单件加四阈值绑定。");
         EquipmentAbilityBindingDefinition[] own = bindings.Values.Where(binding => binding.BindingId.ToString().Contains("flame_mage", StringComparison.Ordinal)).ToArray();
         _test.Eq(own.Length, 14, "正式 binding registry 应发布14条灰烬绑定。");
-        _test.True(own.All(binding => binding.IncomingDamageConversions.Count == 0), "灰烬绑定不得残留冰转伤模板。");
+        _test.True(own.All(binding => binding.GetProfiles<EquipmentIncomingDamageConversionDefinition>().Count == 0), "灰烬绑定不得残留冰转伤模板。");
         _test.True(own.Count(binding => binding.AllowedSourceKinds.Contains(new StringName("equipment_fixed"))) == 10 && own.Count(binding => binding.AllowedSourceKinds.Contains(new StringName("gear_set_threshold"))) == 4, "十单件与四阈值 binding 应使用各自正式来源。");
 
         AssertModifier(bindings, "binding.equipment.flame_mage.head", "flame_head_attack", modifier => modifier.AttackBonus == 1 && modifier.DamageTag == "");
@@ -137,7 +137,7 @@ public partial class run_flame_mage_content_regression : LifecycleTestSceneTree
 
         EquipmentFatalInterceptDefinition fatal = bindings["binding.equipment.flame_mage.body"].FatalIntercepts.Single();
         _test.True(fatal.RecoveryPercentBasisPoints == 2000 && fatal.RecoveryMinimumHp == 1 && fatal.UpgradedRecoveryMinimumHp == 10 && fatal.UpgradedSafeTeleportRadius == 3 && fatal.OriginBurstSkillId == "equipment_flame_mage_origin_burst", "法袍复生数值与满套升级应完整且只有一个逻辑拦截。");
-        EquipmentRescueRelocationDefinition rescue = bindings["binding.equipment.flame_mage.feet"].RescueRelocations.Single();
+        EquipmentRescueRelocationDefinition rescue = bindings["binding.equipment.flame_mage.feet"].GetProfiles<EquipmentRescueRelocationDefinition>().Single();
         _test.True(rescue.DamageTag == "fire" && rescue.Radius == 6 && rescue.UsagePeriodKind == EquipmentAbilityUsagePeriodKind.PerWorldDay && rescue.MaxUsesPerPeriod == 1, "便鞋应为火焰致死后每日一次半径6安全转移。");
 
         EquipmentAbilityBindingDefinition ring = bindings["binding.equipment.flame_mage.ring_2"];
@@ -177,7 +177,7 @@ public partial class run_flame_mage_content_regression : LifecycleTestSceneTree
 
     private void AssertModifier(IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings, StringName bindingId, StringName modifierId, Func<EquipmentSpellModifierDefinition, bool> predicate)
     {
-        EquipmentSpellModifierDefinition modifier = bindings[bindingId].SpellModifiers.SingleOrDefault(candidate => candidate.ModifierId == modifierId);
+        EquipmentSpellModifierDefinition modifier = bindings[bindingId].GetProfiles<EquipmentSpellModifierDefinition>().SingleOrDefault(candidate => candidate.ModifierId == modifierId);
         _test.True(modifier != null && predicate(modifier), $"{bindingId}/{modifierId} 数值不符。");
     }
 

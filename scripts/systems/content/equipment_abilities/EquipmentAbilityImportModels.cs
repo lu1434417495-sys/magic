@@ -20,11 +20,14 @@ internal sealed class EquipmentAbilityBindingImportModel
 {
     internal IReadOnlyList<EquipmentBattleResourceProfileImportModel> battle_resource_profiles { get; init; } = Array.Empty<EquipmentBattleResourceProfileImportModel>();
     internal IReadOnlyList<EquipmentNormalWeaponHitBonusImportModel> normal_weapon_hit_bonuses { get; init; } = Array.Empty<EquipmentNormalWeaponHitBonusImportModel>();
+    internal IReadOnlyList<EquipmentMovementAttackProfileImportModel> movement_attack_profiles { get; init; } = Array.Empty<EquipmentMovementAttackProfileImportModel>();
     internal IReadOnlyList<EquipmentHuntProfileImportModel> hunt_profiles { get; init; } = Array.Empty<EquipmentHuntProfileImportModel>();
     internal IReadOnlyList<EquipmentIlluminationAuraImportModel> illumination_auras { get; init; } = Array.Empty<EquipmentIlluminationAuraImportModel>();
     internal IReadOnlyList<EquipmentRetaliationImportModel> retaliations { get; init; } = Array.Empty<EquipmentRetaliationImportModel>();
     internal IReadOnlyList<EquipmentAttackAttemptRetaliationImportModel> attack_attempt_retaliations { get; init; } = Array.Empty<EquipmentAttackAttemptRetaliationImportModel>();
     internal IReadOnlyList<EquipmentImmunityRecoveryImportModel> immunity_recoveries { get; init; } = Array.Empty<EquipmentImmunityRecoveryImportModel>();
+    internal IReadOnlyList<EquipmentHealingAreaImportModel> healing_areas { get; init; } = Array.Empty<EquipmentHealingAreaImportModel>();
+    internal IReadOnlyList<EquipmentStationaryHealingImportModel> stationary_healing { get; init; } = Array.Empty<EquipmentStationaryHealingImportModel>();
     internal IReadOnlyList<EquipmentMovingAreaImportModel> moving_areas { get; init; } = Array.Empty<EquipmentMovingAreaImportModel>();
     internal IReadOnlyList<EquipmentSpatialProfileImportModel> spatial_profiles { get; init; } = Array.Empty<EquipmentSpatialProfileImportModel>();
     internal IReadOnlyList<EquipmentGrantedResourceRecoveryImportModel> granted_resource_recoveries { get; init; } = Array.Empty<EquipmentGrantedResourceRecoveryImportModel>();
@@ -536,6 +539,7 @@ internal sealed class EquipmentWeaponProfileOverlayImportModel
     internal int priority { get; init; }
     internal EquipmentAbilityConditionGroupImportModel condition_group { get; init; } = null!;
     internal bool require_equipped_weapon { get; init; }
+    internal string required_profile_kind { get; init; } = "";
     internal IReadOnlyList<string> required_weapon_families { get; init; } = Array.Empty<string>();
     internal IReadOnlyList<string> required_weapon_type_ids { get; init; } = Array.Empty<string>();
     internal int attack_range_delta { get; init; }

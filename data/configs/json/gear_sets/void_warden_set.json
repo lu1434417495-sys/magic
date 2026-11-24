@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "domain": "gear_sets",
+  "family": "void_warden_set",
+  "templates": {},
+  "entries": [
+    {
+      "gear_set_id": "void_warden_set",
+      "display_name": "虚空守望者",
+      "description": "十件世界唯一套装；主角最高单职业12级后获取。",
+      "member_item_ids": [
+        "armor_void_warden_head",
+        "armor_void_warden_body",
+        "armor_void_warden_hands",
+        "armor_void_warden_feet",
+        "acc_void_warden_cloak",
+        "acc_void_warden_necklace",
+        "acc_void_warden_ring_1",
+        "acc_void_warden_ring_2",
+        "acc_void_warden_trinket",
+        "acc_void_warden_badge"
+      ],
+      "usage_anchor_item_id": "acc_void_warden_badge",
+      "minimum_main_character_highest_profession_rank": 12,
+      "thresholds": [
+        {
+          "threshold_id": "void_warden_2",
+          "required_piece_count": 2,
+          "display_name": "虚空守望者·洞察",
+          "description": "感知与调查检定各+2。",
+          "granted_trait_ids": [
+            "gear_set.void_warden.2.bonus"
+          ]
+        },
+        {
+          "threshold_id": "void_warden_4",
+          "required_piece_count": 4,
+          "display_name": "虚空守望者·立足",
+          "description": "心灵伤害减半；恐惧豁免+2。",
+          "granted_trait_ids": [
+            "gear_set.void_warden.4.bonus"
+          ]
+        },
+        {
+          "threshold_id": "void_warden_7",
+          "required_piece_count": 7,
+          "display_name": "虚空斥力",
+          "description": "1 AP，每战2次：4格单敌力量DC16失败击退2格，至多大型。",
+          "granted_trait_ids": [
+            "gear_set.void_warden.7.bonus"
+          ]
+        },
+        {
+          "threshold_id": "void_warden_10",
+          "required_piece_count": 10,
+          "display_name": "虚空折跃",
+          "description": "1 AP，每世界日1次：传送至3格内可见且合法的可站立空格。",
+          "granted_trait_ids": [
+            "gear_set.void_warden.10.bonus"
+          ],
+          "mandatory_member_item_ids": [
+            "acc_void_warden_badge"
+          ]
+        }
+      ]
+    }
+  ]
+}

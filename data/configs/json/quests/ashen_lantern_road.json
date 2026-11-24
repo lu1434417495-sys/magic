@@ -39,8 +39,8 @@
           "objective_id": "gather_lanterns",
           "kind": "submit_item",
           "payload": {
-            "target_id": "dead_road_lantern",
-            "target_value": 2
+            "target_id": "torch_bundle",
+            "target_value": 3
           }
         }
       ],

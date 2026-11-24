@@ -39,7 +39,7 @@
           "objective_id": "report_to_board",
           "kind": "settlement_action",
           "payload": {
-            "target_id": "service_contract_board",
+            "target_id": "service:contract_board",
             "target_value": 1
           }
         }
@@ -52,18 +52,10 @@
           }
         },
         {
-          "kind": "pending_character_reward",
+          "kind": "item",
           "payload": {
-            "member_id": "player_sword_01",
-            "entries": [
-              {
-                "kind": "skill_unlock",
-                "payload": {
-                  "target_id": "warrior_backstep",
-                  "amount": 1
-                }
-              }
-            ]
+            "item_id": "skill_book_warrior_backstep",
+            "quantity": 1
           }
         }
       ]

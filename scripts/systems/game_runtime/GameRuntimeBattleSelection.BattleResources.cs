@@ -11,7 +11,7 @@ public sealed partial class GameRuntimeBattleSelection
 
     private void RememberDisplayedBattleResourceQuote(BattleCommand command, BattlePreview preview)
     {
-        _displayedBattleResourceQuote = command?.BattleResourceStamp is { } stamp && preview?.allowed == true
+        _displayedBattleResourceQuote = command?.GetBattleResourceStamp() is { } stamp && preview?.allowed == true
             ? new(command.unit_id, command.skill_entry_id, command.skill_variant_id,
                 command.target_unit_id, command.target_coord, stamp) : null;
     }
@@ -27,8 +27,8 @@ public sealed partial class GameRuntimeBattleSelection
         // A freshly rebuilt click command may already have undergone a legality
         // probe. Retain the displayed quote so the final transaction can reject a
         // cost/tier change between that preview and this click.
-        command.BattleResourceStamp = quote.Stamp;
+        command.SetBattleResourceStamp(quote.Stamp);
     }
 
-    private void ClearDisplayedBattleResourceQuote() => _displayedBattleResourceQuote = null;
+    internal void ClearDisplayedBattleResourceQuote() => _displayedBattleResourceQuote = null;
 }

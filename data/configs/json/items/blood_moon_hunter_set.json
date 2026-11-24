@@ -9,7 +9,6 @@
       "display_name": "血月猎人猎人头盔",
       "description": "护甲AC+2，感知检定+3；黑暗视觉12格。 银牙公会伊岚·维洛与同伴留下的银痕封印遗器。",
       "icon_asset_id": "ui.item.flame_mage.head",
-      "is_stackable": false,
       "base_price": 15000,
       "buy_price": 15000,
       "sell_price": 7500,
@@ -24,13 +23,10 @@
         "blood_moon_hunter_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_moon_hunter.head",
         "equipment.blood_moon_hunter.darkvision"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "head"
       ],
@@ -39,16 +35,11 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 2,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_moon_hunter_head"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 3
     },
     {
@@ -56,7 +47,6 @@
       "display_name": "血月猎人猎装",
       "description": "护甲AC+5，生命上限+5，斩击伤害减半；对变形敌攻击+2，合格主动武器主段命中变形敌时追加1D6光耀，与套装银焰取最高档。银牙公会伊岚·维洛与同伴留下的银痕封印遗器。",
       "icon_asset_id": "ui.item.flame_mage.body",
-      "is_stackable": false,
       "base_price": 27000,
       "buy_price": 27000,
       "sell_price": 13500,
@@ -71,12 +61,9 @@
         "blood_moon_hunter_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_moon_hunter.body"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "body"
       ],
@@ -85,7 +72,6 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 5,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_moon_hunter_body"
         },
@@ -93,16 +79,11 @@
           "attribute_id": "hp_max",
           "mode": "flat",
           "value": 5,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_moon_hunter_body"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
       "equipment_type_id": "armor",
-      "weapon_profile": null,
       "max_dex_bonus": 3
     },
     {
@@ -110,7 +91,6 @@
       "display_name": "血月猎人银牙手套",
       "description": "护甲AC+1，生存检定+3；银牙攻击每日3次。 银牙公会伊岚·维洛与同伴留下的银痕封印遗器。",
       "icon_asset_id": "ui.item.flame_mage.hands",
-      "is_stackable": false,
       "base_price": 12000,
       "buy_price": 12000,
       "sell_price": 6000,
@@ -125,12 +105,9 @@
         "blood_moon_hunter_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_moon_hunter.hands"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "hands"
       ],
@@ -139,24 +116,17 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_moon_hunter_hands"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "armor_blood_moon_hunter_feet",
       "display_name": "血月猎人追踪靴",
       "description": "护甲AC+1，移动容量+2；月光冲刺每日一次。 银牙公会伊岚·维洛与同伴留下的银痕封印遗器。",
       "icon_asset_id": "ui.item.flame_mage.feet",
-      "is_stackable": false,
       "base_price": 12000,
       "buy_price": 12000,
       "sell_price": 6000,
@@ -171,12 +141,9 @@
         "blood_moon_hunter_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_moon_hunter.feet"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "feet"
       ],
@@ -185,7 +152,6 @@
           "attribute_id": "armor_ac_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_moon_hunter_feet"
         },
@@ -193,24 +159,17 @@
           "attribute_id": "move_point_capacity_bonus",
           "mode": "flat",
           "value": 2,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "armor_blood_moon_hunter_feet"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "armor",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "armor"
     },
     {
       "item_id": "acc_blood_moon_hunter_cloak",
       "display_name": "血月猎人血月披风",
       "description": "隐匿检定+3，感知检定+2；夜晚攻击+2；借形与满套猎形共享每日一次。 银牙公会伊岚·维洛与同伴留下的银痕封印遗器。",
       "icon_asset_id": "ui.item.flame_mage.cloak",
-      "is_stackable": false,
       "base_price": 12000,
       "buy_price": 12000,
       "sell_price": 6000,
@@ -223,29 +182,19 @@
         "blood_moon_hunter_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_moon_hunter.cloak"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "cloak"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_blood_moon_hunter_necklace",
       "display_name": "血月猎人狼牙项链",
       "description": "自然检定+3，生存检定+2；每日一次召唤1D4+1只术式猎狼120 TU。 银牙公会伊岚·维洛与同伴留下的银痕封印遗器。",
       "icon_asset_id": "ui.item.flame_mage.necklace",
-      "is_stackable": false,
       "base_price": 10000,
       "buy_price": 10000,
       "sell_price": 5000,
@@ -258,29 +207,19 @@
         "blood_moon_hunter_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_moon_hunter.necklace"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "necklace"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_blood_moon_hunter_ring_1",
       "display_name": "血月猎人猎杀之戒",
       "description": "攻击+1，追踪生存检定+3；6格内可观察最低生命敌人取得猎杀焦点。 银牙公会伊岚·维洛与同伴留下的银痕封印遗器。",
       "icon_asset_id": "ui.item.flame_mage.ring_burning",
-      "is_stackable": false,
       "base_price": 8000,
       "buy_price": 8000,
       "sell_price": 4000,
@@ -293,12 +232,9 @@
         "blood_moon_hunter_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_moon_hunter.ring_1"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "ring_1"
       ],
@@ -307,24 +243,17 @@
           "attribute_id": "attack_bonus",
           "mode": "flat",
           "value": 1,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_blood_moon_hunter_ring_1"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_blood_moon_hunter_ring_2",
       "display_name": "血月猎人血月之戒",
       "description": "体质豁免+1，主动武器攻击追加1D4负能量；血月诅咒每日一次。 银牙公会伊岚·维洛与同伴留下的银痕封印遗器。",
       "icon_asset_id": "ui.item.flame_mage.ring_conversion",
-      "is_stackable": false,
       "base_price": 8000,
       "buy_price": 8000,
       "sell_price": 4000,
@@ -337,29 +266,19 @@
         "blood_moon_hunter_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_moon_hunter.ring_2"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "ring_2"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_blood_moon_hunter_trinket",
       "display_name": "血月猎人猎人之笛",
       "description": "法力上限+10；召唤、追踪、恐吓、治疗共享每日一次。 银牙公会伊岚·维洛与同伴留下的银痕封印遗器。",
       "icon_asset_id": "ui.item.flame_mage.ash_bottle",
-      "is_stackable": false,
       "base_price": 10000,
       "buy_price": 10000,
       "sell_price": 5000,
@@ -372,12 +291,9 @@
         "blood_moon_hunter_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_moon_hunter.trinket"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "special_trinket"
       ],
@@ -386,24 +302,17 @@
           "attribute_id": "mp_max",
           "mode": "flat",
           "value": 10,
-          "value_per_rank": 0,
           "source_type": "equipment",
           "source_id": "acc_blood_moon_hunter_trinket"
         }
       ],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     },
     {
       "item_id": "acc_blood_moon_hunter_badge",
       "display_name": "血月猎人猎人徽章",
       "description": "自然与感知检定+1；2格内友方夜晚攻击+1；狩猎领域每日一次。 银牙公会伊岚·维洛与同伴留下的银痕封印遗器。",
       "icon_asset_id": "ui.item.flame_mage.badge",
-      "is_stackable": false,
       "base_price": 9000,
       "buy_price": 9000,
       "sell_price": 4500,
@@ -416,22 +325,13 @@
         "blood_moon_hunter_set",
         "world_unique_equipment"
       ],
-      "crafting_groups": [],
-      "quest_groups": [],
       "trait_ids": [
         "equipment.blood_moon_hunter.badge"
       ],
-      "trait_roll_groups": [],
       "equipment_slot_ids": [
         "badge"
       ],
-      "attribute_modifiers": [],
-      "granted_skill_id": "",
-      "occupied_slot_ids": [],
-      "equip_requirement": null,
-      "equipment_type_id": "accessory",
-      "weapon_profile": null,
-      "max_dex_bonus": -1
+      "equipment_type_id": "accessory"
     }
   ]
 }

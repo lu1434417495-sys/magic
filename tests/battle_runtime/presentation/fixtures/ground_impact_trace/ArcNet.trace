@@ -15,11 +15,11 @@ caption 72 ArcNetResultpreview_target_3 "−30" Details="闪电 · 感电"
 stage 76 Recovery
 stage 155 None
 end 155 finished=True
-hash tokens c4fdfe5d 8d823045 e52d903f 6b4b53c4 aef72ce0 4d0776c9
+hash tokens 0b60d85c b4a6bafc 660c5011 dcee05fd 6dec4a3a 954dbbd8
 hash effects 5bfbd52c f86022dc 3bd4f4ad e3202a4f 21a64bb6 9dd5940a
-hash captions 4fd0bfc1 4fd0bfc1 5b429040 565d1be7 ed632323 87320268
+hash captions 4fd0bfc1 4fd0bfc1 d656931f 1cbacefb 09cf4e78 d4743772
 hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
-final 275b7410
+final 52bebd01
 case save
 player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
 stage 0 Anticipation
@@ -36,11 +36,11 @@ caption 72 ArcNetResultpreview_target_3 "−15" Details="闪电 · 豁免成功�
 stage 76 Recovery
 stage 155 None
 end 155 finished=True
-hash tokens c4fdfe5d 8d823045 4b874e28 888b02e6 917b7311 7320d625
+hash tokens 0b60d85c b4a6bafc 891241df ba1b1879 30edd127 597391f0
 hash effects 5bfbd52c f86022dc 3bd4f4ad e3202a4f 21a64bb6 9dd5940a
-hash captions 4fd0bfc1 4fd0bfc1 29a1b14a 62000c23 0c26c8e8 8c45f060
+hash captions 4fd0bfc1 4fd0bfc1 b9ea6bce 07e85cbd 0583f05a 434f5a7b
 hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
-final 50021496
+final 52da75f9
 case shield
 player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
 stage 0 Anticipation
@@ -57,11 +57,11 @@ caption 72 ArcNetResultpreview_target_3 "护盾 −30" Details="闪电 · 感电
 stage 76 Recovery
 stage 155 None
 end 155 finished=True
-hash tokens c4fdfe5d 8d823045 a6483b18 4e2c2262 b7da84b2 60d6d44d
+hash tokens 557f54e0 b9f6030d 244d9d15 e8fce8c3 5b6514b6 3c0aec69
 hash effects 5bfbd52c f86022dc 3bd4f4ad e3202a4f 21a64bb6 9dd5940a
-hash captions 4fd0bfc1 4fd0bfc1 c16cc48e 557d7357 12fcfa8c 4c73f887
+hash captions 4fd0bfc1 4fd0bfc1 22f1c70b 9fe4be90 6eb1cdb1 7ba6ad33
 hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
-final f81419ff
+final bfd3e0f1
 case kill
 player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
 stage 0 Anticipation
@@ -78,11 +78,11 @@ caption 72 ArcNetResultpreview_target_3 "−18" Details="闪电"
 stage 76 Recovery
 stage 155 None
 end 155 finished=True
-hash tokens ac0acb67 d08dca6a 134188bc 1afd08ed ec8fb2d8 d0503449
+hash tokens 8c4dd80e f8267062 65159302 54bfb975 15322f5e a47cb735
 hash effects 5bfbd52c f86022dc 3bd4f4ad e3202a4f 21a64bb6 9dd5940a
-hash captions 4fd0bfc1 4fd0bfc1 01232857 511daaa2 6c4c0fec e3c35a20
+hash captions 4fd0bfc1 4fd0bfc1 d96a33ec aea81d8a ed0534a6 e701259b
 hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
-final 71b241dc
+final 7bd0e813
 case blocked
 player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
 stage 0 Anticipation
@@ -96,11 +96,11 @@ caption 72 ArcNetBarrierpreview_barrier "阻断"
 stage 76 Recovery
 stage 155 None
 end 155 finished=True
-hash tokens c4fdfe5d 8d823045 9c6613fb 10fd09dd b7da84b2 60d6d44d
+hash tokens 0b60d85c b4a6bafc 69c37054 487753f6 7928aebe c4c3a2a1
 hash effects 7bf88513 55829032 d946745e 1628e895 98ab7a4b 23822277
-hash captions 4fd0bfc1 4fd0bfc1 dd8051fb 9f2b4325 6552b110 f5ac6916
+hash captions 4fd0bfc1 4fd0bfc1 b7ed803b 8fa61a85 019c4597 d7adeef6
 hash camera bfefe986 bfefe986 bfefe986 bfefe986 bfefe986 69bf386d
-final f81419ff
+final 6eb7047a
 case fizzle
 player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=0.5600
 stage 0 Anticipation
@@ -109,11 +109,11 @@ sound 41 ArcNet Fizzle -5.000 1.150
 stage 41 Strike
 stage 68 None
 end 68 finished=True
-hash tokens c4fdfe5d 8d823045 fadcc37c
+hash tokens 0b60d85c b4a6bafc cf9ab3b4
 hash effects 2a719a9b 1a4c410c 9f143fb9
 hash captions 4fd0bfc1 4fd0bfc1 4fd0bfc1
 hash camera bfefe986 bfefe986 aa6dd7fa
-final f81419ff
+final 6eb7047a
 case north_height
 player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
 stage 0 Anticipation
@@ -128,11 +128,11 @@ caption 72 ArcNetResultpreview_target_1 "−30" Details="闪电 · 感电"
 stage 76 Recovery
 stage 155 None
 end 155 finished=True
-hash tokens e3e80917 1878f7f3 72aabea4 9b9f8ea1 969e209e 913e0489
+hash tokens 3300f21c 9a17fe6b 58511b14 02cc7d12 2ed1f17c 7dd9fcc1
 hash effects 978c31ae 8a3ff6b5 20c9701d 09ef1c15 b2fd62de ece277c9
-hash captions 4fd0bfc1 4fd0bfc1 744d2281 9d2fbb38 a0885e37 c595d17a
+hash captions 4fd0bfc1 4fd0bfc1 3342246a 8b5c1e77 035aa2eb 4d50b23f
 hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
-final b0ee9a7e
+final 9de68695
 case artless_caster
 player BattleArcNetPresentationPlayer ContactTime=0.5800 DurationSeconds=1.2900
 stage 0 Anticipation
@@ -149,8 +149,8 @@ caption 72 ArcNetResultpreview_target_3 "−30" Details="闪电 · 感电"
 stage 76 Recovery
 stage 155 None
 end 155 finished=True
-hash tokens c7e28697 8c82dcf6 028f2e90 6b4ba1b9 a868148d d836c4fc
+hash tokens 2bc6b6e0 d43f8342 e9b9de7b a6e06f67 a227ca36 1d209716
 hash effects 3bbba27e a7ff1c1f a47e58b0 7a961578 78d0ecca 8355df38
-hash captions 4fd0bfc1 4fd0bfc1 5b429040 565d1be7 ed632323 87320268
+hash captions 4fd0bfc1 4fd0bfc1 d656931f 1cbacefb 09cf4e78 d4743772
 hash camera bfefe986 bfefe986 43ee88de bfefe986 bfefe986 69bf386d
-final 83755539
+final a922ed3f

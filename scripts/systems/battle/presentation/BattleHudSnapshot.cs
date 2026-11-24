@@ -229,15 +229,24 @@ internal sealed record BattleHudGearSetThresholdSnapshot(
     string ThresholdId,
     string DisplayName,
     int RequiredPieceCount,
-    bool IsActive
+    bool IsActive,
+    IReadOnlyList<string> MandatoryMemberDisplayNames = null,
+    IReadOnlyList<string> MissingMandatoryMemberDisplayNames = null
 ) : IBattlePresentationSnapshotValue
 {
+    internal IReadOnlyList<string> MandatoryMembers =>
+        MandatoryMemberDisplayNames ?? Array.Empty<string>();
+    internal IReadOnlyList<string> MissingMandatoryMembers =>
+        MissingMandatoryMemberDisplayNames ?? Array.Empty<string>();
+
     public IReadOnlyDictionary<string, object> CanonicalFacts =>
         BattlePresentationSnapshotFacts.Map(
             ("threshold_id", ThresholdId ?? ""),
             ("display_name", DisplayName ?? ""),
             ("required_piece_count", RequiredPieceCount),
-            ("is_active", IsActive)
+            ("is_active", IsActive),
+            ("mandatory_member_display_names", MandatoryMembers),
+            ("missing_mandatory_member_display_names", MissingMandatoryMembers)
         );
 }
 
@@ -249,7 +258,8 @@ internal sealed record BattleHudGearSetGrantedActionSnapshot(
     int MaxUsesPerPeriod,
     bool IsAvailable,
     int RemainingUses,
-    string DisabledReason
+    string DisabledReason,
+    string DisabledReasonLabel = ""
 ) : IBattlePresentationSnapshotValue
 {
     public IReadOnlyDictionary<string, object> CanonicalFacts =>
@@ -261,7 +271,8 @@ internal sealed record BattleHudGearSetGrantedActionSnapshot(
             ("max_uses_per_period", MaxUsesPerPeriod),
             ("is_available", IsAvailable),
             ("remaining_uses", RemainingUses),
-            ("disabled_reason", DisabledReason ?? "")
+            ("disabled_reason", DisabledReason ?? ""),
+            ("disabled_reason_label", DisabledReasonLabel ?? "")
         );
 }
 
@@ -347,7 +358,18 @@ internal sealed record BattleHudFocusUnitSnapshot(
     int MoveCurrent,
     int MoveMax,
     BattleHudReactionBudgetSnapshot ReactionBudget,
-    IReadOnlyList<BattleHudStatusEffectSnapshot> StatusEffects = null
+    IReadOnlyList<BattleHudStatusEffectSnapshot> StatusEffects = null,
+    int ShieldCurrent = 0,
+    int ShieldMax = 0,
+    int ShieldRemainingTu = -1,
+    string ShieldSummaryText = "",
+    bool HasPendingCast = false,
+    string PendingCastName = "",
+    int PendingCastRemainingTu = 0,
+    bool CanCancelPendingCast = false,
+    StringName UnitId = null,
+    Vector2I Coord = default,
+    StringName SpriteAssetId = null
 ) : IBattlePresentationSnapshotValue
 {
     public IReadOnlyDictionary<string, object> CanonicalFacts =>
@@ -362,6 +384,10 @@ internal sealed record BattleHudFocusUnitSnapshot(
             ("edge_color", EdgeColor),
             ("hp_current", HpCurrent),
             ("hp_max", HpMax),
+            ("shield_current", ShieldCurrent),
+            ("shield_max", ShieldMax),
+            ("shield_remaining_tu", ShieldRemainingTu),
+            ("shield_summary_text", ShieldSummaryText ?? ""),
             ("mp_current", MpCurrent),
             ("mp_max", MpMax),
             ("stamina_current", StaminaCurrent),
@@ -373,10 +399,65 @@ internal sealed record BattleHudFocusUnitSnapshot(
             ("move_current", MoveCurrent),
             ("move_max", MoveMax),
             ("reaction_budget", ReactionBudget),
+            ("has_pending_cast", HasPendingCast),
+            ("pending_cast_name", PendingCastName ?? ""),
+            ("pending_cast_remaining_tu", PendingCastRemainingTu),
+            ("can_cancel_pending_cast", CanCancelPendingCast),
+            ("unit_id", UnitId ?? new StringName("")),
+            ("coord", Coord),
             (
                 "status_effects",
                 (object)StatusEffects ?? Array.Empty<BattleHudStatusEffectSnapshot>()
-            )
+            ),
+            ("sprite_asset_id", SpriteAssetId ?? new StringName(""))
+        );
+}
+
+internal sealed record BattleHudAllyOverviewEntrySnapshot(
+    StringName UnitId,
+    string Name,
+    string Glyph,
+    string PortraitKey,
+    Vector2I Coord,
+    int HpCurrent,
+    int HpMax,
+    int ShieldCurrent,
+    int ShieldMax,
+    int ApCurrent,
+    int ApMax,
+    int MoveCurrent,
+    int MoveMax,
+    bool IsAlive,
+    bool IsActive,
+    bool IsReady,
+    string StatusSummary,
+    Color PrimaryColor,
+    Color EdgeColor,
+    StringName SpriteAssetId = null
+) : IBattlePresentationSnapshotValue
+{
+    public IReadOnlyDictionary<string, object> CanonicalFacts =>
+        BattlePresentationSnapshotFacts.Map(
+            ("unit_id", UnitId ?? new StringName("")),
+            ("name", Name ?? ""),
+            ("glyph", Glyph ?? ""),
+            ("portrait_key", PortraitKey ?? ""),
+            ("coord", Coord),
+            ("hp_current", HpCurrent),
+            ("hp_max", HpMax),
+            ("shield_current", ShieldCurrent),
+            ("shield_max", ShieldMax),
+            ("ap_current", ApCurrent),
+            ("ap_max", ApMax),
+            ("move_current", MoveCurrent),
+            ("move_max", MoveMax),
+            ("is_alive", IsAlive),
+            ("is_active", IsActive),
+            ("is_ready", IsReady),
+            ("status_summary", StatusSummary ?? ""),
+            ("primary_color", PrimaryColor),
+            ("edge_color", EdgeColor),
+            ("sprite_asset_id", SpriteAssetId ?? new StringName(""))
         );
 }
 
@@ -386,15 +467,25 @@ internal sealed class BattleHudQueueEntrySnapshot : IBattlePresentationSnapshotV
         new() { IsOverflow = true, OverflowText = text ?? "" };
 
     internal int SlotIndex { get; init; }
+    internal StringName UnitId { get; init; } = "";
+    internal Vector2I Coord { get; init; } = new Vector2I(-1, -1);
     internal string Name { get; init; } = "";
     internal string Glyph { get; init; } = "";
     internal string PortraitKey { get; init; } = "";
+    internal StringName SpriteAssetId { get; init; } = "";
     internal Color PrimaryColor { get; init; }
     internal Color SecondaryColor { get; init; }
     internal Color EdgeColor { get; init; }
     internal float HpRatio { get; init; }
     internal string HpText { get; init; } = "";
+    internal int ShieldCurrent { get; init; }
+    internal int ShieldMax { get; init; }
+    internal int ApCurrent { get; init; }
+    internal int ApMax { get; init; }
+    internal int MoveCurrent { get; init; }
+    internal int MoveMax { get; init; }
     internal string ApText { get; init; } = "";
+    internal string MoveText { get; init; } = "";
     internal bool IsActive { get; init; }
     internal bool IsReady { get; init; }
     internal bool IsEnemy { get; init; }
@@ -409,6 +500,8 @@ internal sealed class BattleHudQueueEntrySnapshot : IBattlePresentationSnapshotV
             )
             : BattlePresentationSnapshotFacts.Map(
                 ("slot_index", SlotIndex),
+                ("unit_id", UnitId ?? new StringName("")),
+                ("coord", Coord),
                 ("name", Name ?? ""),
                 ("glyph", Glyph ?? ""),
                 ("portrait_key", PortraitKey ?? ""),
@@ -417,10 +510,18 @@ internal sealed class BattleHudQueueEntrySnapshot : IBattlePresentationSnapshotV
                 ("edge_color", EdgeColor),
                 ("hp_ratio", HpRatio),
                 ("hp_text", HpText ?? ""),
+                ("shield_current", ShieldCurrent),
+                ("shield_max", ShieldMax),
+                ("ap_current", ApCurrent),
+                ("ap_max", ApMax),
+                ("move_current", MoveCurrent),
+                ("move_max", MoveMax),
                 ("ap_text", ApText ?? ""),
+                ("move_text", MoveText ?? ""),
                 ("is_active", IsActive),
                 ("is_ready", IsReady),
-                ("is_enemy", IsEnemy)
+                ("is_enemy", IsEnemy),
+                ("sprite_asset_id", SpriteAssetId ?? new StringName(""))
             );
 }
 
@@ -447,6 +548,23 @@ internal sealed record BattleHudEquipmentSkillUsageSnapshot(
         ("remaining", Remaining), ("maximum", Maximum), ("is_shared", IsShared));
 }
 
+public enum BattleHudSkillCategory
+{
+    Weapon = 0,
+    Profession = 1,
+    Equipment = 2,
+    Temporary = 3,
+}
+
+internal enum BattleHudSkillDisabledCategory
+{
+    None = 0,
+    Cooldown = 1,
+    InsufficientResource = 2,
+    UsesExhausted = 3,
+    ConditionNotMet = 4,
+}
+
 internal sealed record BattleHudSkillTooltipSnapshot(
     CombatSkillResourceCosts Costs,
     int Range,
@@ -456,7 +574,10 @@ internal sealed record BattleHudSkillTooltipSnapshot(
     BattleHudSkillMasterySnapshot Mastery,
     BattleHudEquipmentSkillUsageSnapshot Usage = null,
     BattleHudTemporarySkillSnapshot TemporarySkill = null,
-    BattleHudTemporarySkillPreparationSnapshot TemporaryPreparation = null
+    BattleHudTemporarySkillPreparationSnapshot TemporaryPreparation = null,
+    string FallbackDescription = "",
+    string StructuredEffectSummary = "",
+    string CastTimingLabel = ""
 ) : IBattlePresentationSnapshotValue
 {
     public IReadOnlyDictionary<string, object> CanonicalFacts => BattlePresentationSnapshotFacts.Map(
@@ -464,7 +585,10 @@ internal sealed record BattleHudSkillTooltipSnapshot(
         ("aura_cost", Costs.AuraCost), ("cooldown_tu", Costs.CooldownTu), ("range", Range),
         ("casting_time_tu", CastingTimeTu), ("level_effect", LevelEffect),
         ("uses_target_slot_costs", UsesTargetSlotCosts), ("mastery", Mastery), ("usage", Usage),
-        ("temporary_skill", TemporarySkill), ("temporary_preparation", TemporaryPreparation));
+        ("temporary_skill", TemporarySkill), ("temporary_preparation", TemporaryPreparation),
+        ("fallback_description", FallbackDescription ?? ""),
+        ("structured_effect_summary", StructuredEffectSummary ?? ""),
+        ("cast_timing_label", CastTimingLabel ?? ""));
 }
 
 internal sealed record BattleHudTemporarySkillSnapshot(
@@ -512,7 +636,6 @@ internal sealed class BattleHudSkillSlotSnapshot : IBattlePresentationSnapshotVa
         string shortName = "",
         string description = "",
         string iconKey = "",
-        string hotkey = "",
         string footerText = "",
         bool isSelected = false,
         bool isDisabled = false,
@@ -521,7 +644,11 @@ internal sealed class BattleHudSkillSlotSnapshot : IBattlePresentationSnapshotVa
         Color edgeColor = default,
         int cooldown = 0,
         string disabledReason = "",
-        BattleHudSkillTooltipSnapshot tooltip = null
+        BattleHudSkillTooltipSnapshot tooltip = null,
+        string compactCostText = "",
+        string remainingUsesText = "",
+        BattleHudSkillDisabledCategory disabledCategory = BattleHudSkillDisabledCategory.None,
+        BattleHudSkillCategory skillCategory = BattleHudSkillCategory.Profession
     )
     {
         Index = index;
@@ -539,7 +666,6 @@ internal sealed class BattleHudSkillSlotSnapshot : IBattlePresentationSnapshotVa
         ShortName = shortName ?? "";
         Description = description ?? "";
         IconKey = iconKey ?? "";
-        Hotkey = hotkey ?? "";
         FooterText = footerText ?? "";
         IsSelected = isSelected;
         IsDisabled = isDisabled;
@@ -549,6 +675,10 @@ internal sealed class BattleHudSkillSlotSnapshot : IBattlePresentationSnapshotVa
         Cooldown = cooldown;
         DisabledReason = disabledReason ?? "";
         Tooltip = tooltip;
+        CompactCostText = compactCostText ?? "";
+        RemainingUsesText = remainingUsesText ?? "";
+        DisabledCategory = disabledCategory;
+        SkillCategory = skillCategory;
     }
 
     internal int Index { get; }
@@ -564,7 +694,6 @@ internal sealed class BattleHudSkillSlotSnapshot : IBattlePresentationSnapshotVa
     internal string ShortName { get; }
     internal string Description { get; }
     internal string IconKey { get; }
-    internal string Hotkey { get; }
     internal string FooterText { get; }
     internal bool IsSelected { get; }
     internal bool IsDisabled { get; }
@@ -573,6 +702,10 @@ internal sealed class BattleHudSkillSlotSnapshot : IBattlePresentationSnapshotVa
     internal Color EdgeColor { get; }
     internal int Cooldown { get; }
     internal string DisabledReason { get; }
+    internal string CompactCostText { get; }
+    internal string RemainingUsesText { get; }
+    internal BattleHudSkillDisabledCategory DisabledCategory { get; }
+    internal BattleHudSkillCategory SkillCategory { get; }
 
     internal BattleHudSkillTooltipSnapshot Tooltip { get; }
 
@@ -593,7 +726,6 @@ internal sealed class BattleHudSkillSlotSnapshot : IBattlePresentationSnapshotVa
                 ("short_name", ShortName),
                 ("description", Description),
                 ("icon_key", IconKey),
-                ("hotkey", Hotkey),
                 ("footer_text", FooterText),
                 ("is_selected", IsSelected),
                 ("is_disabled", IsDisabled),
@@ -602,6 +734,10 @@ internal sealed class BattleHudSkillSlotSnapshot : IBattlePresentationSnapshotVa
                 ("edge_color", EdgeColor),
                 ("cooldown", Cooldown),
                 ("disabled_reason", DisabledReason),
+                ("compact_cost_text", CompactCostText),
+                ("remaining_uses_text", RemainingUsesText),
+                ("disabled_category", DisabledCategory.ToString()),
+                ("skill_category", SkillCategory.ToString()),
                 ("tooltip", Tooltip)
             );
 }
@@ -630,7 +766,9 @@ internal sealed record BattleHudCommandDockSnapshot(
     StringName FacingUnitId = null,
     Vector2I FacingCoord = default,
     BattleHudBonusStepSnapshot BonusStep = null,
-    BattlePreparedMovementView PreparedMovement = null
+    BattlePreparedMovementView PreparedMovement = null,
+    bool CanCancelCast = false,
+    string CancelCastLabel = ""
 ) : IBattlePresentationSnapshotValue
 {
     internal static BattleHudCommandDockSnapshot Empty { get; } = new(false, false, false, false);
@@ -646,7 +784,9 @@ internal sealed record BattleHudCommandDockSnapshot(
             ("facing_unit_id", FacingUnitId ?? new StringName("")),
             ("facing_coord", FacingCoord),
             ("bonus_step", BonusStep ?? BattleHudBonusStepSnapshot.Empty),
-            ("prepared_movement", PreparedMovement ?? BattlePreparedMovementView.Empty)
+            ("prepared_movement", PreparedMovement ?? BattlePreparedMovementView.Empty),
+            ("can_cancel_cast", CanCancelCast),
+            ("cancel_cast_label", CancelCastLabel ?? "")
         );
 }
 
@@ -667,7 +807,9 @@ internal sealed class BattleHudEquipmentSlotSnapshot : IBattlePresentationSnapsh
         IEnumerable<string> occupiedSlotIds,
         IEnumerable<string> occupiedSlotLabels,
         bool canUnequip,
-        string disabledReason
+        string disabledReason,
+        string icon = "",
+        string itemSummary = ""
     )
     {
         SlotId = slotId ?? "";
@@ -684,6 +826,8 @@ internal sealed class BattleHudEquipmentSlotSnapshot : IBattlePresentationSnapsh
         ).AsReadOnly();
         CanUnequip = canUnequip;
         DisabledReason = disabledReason ?? "";
+        Icon = icon ?? "";
+        ItemSummary = itemSummary ?? "";
     }
 
     internal string SlotId { get; }
@@ -698,6 +842,8 @@ internal sealed class BattleHudEquipmentSlotSnapshot : IBattlePresentationSnapsh
     internal IReadOnlyList<string> OccupiedSlotLabels => _occupiedSlotLabels;
     internal bool CanUnequip { get; }
     internal string DisabledReason { get; }
+    internal string Icon { get; }
+    internal string ItemSummary { get; }
 
     public IReadOnlyDictionary<string, object> CanonicalFacts =>
         BattlePresentationSnapshotFacts.Map(
@@ -712,7 +858,42 @@ internal sealed class BattleHudEquipmentSlotSnapshot : IBattlePresentationSnapsh
             ("occupied_slot_ids", _occupiedSlotIds),
             ("occupied_slot_labels", _occupiedSlotLabels),
             ("can_unequip", CanUnequip),
-            ("disabled_reason", DisabledReason)
+            ("disabled_reason", DisabledReason),
+            ("icon", Icon),
+            ("item_summary", ItemSummary)
+        );
+}
+
+internal sealed class BattleHudBackpackSlotLegalitySnapshot : IBattlePresentationSnapshotValue
+{
+    private readonly ReadOnlyCollection<string> _occupiedSlotIds;
+
+    internal BattleHudBackpackSlotLegalitySnapshot(
+        string slotId,
+        bool canEquip,
+        string disabledReason,
+        IEnumerable<string> occupiedSlotIds = null
+    )
+    {
+        SlotId = slotId ?? "";
+        CanEquip = canEquip;
+        DisabledReason = disabledReason ?? "";
+        _occupiedSlotIds = new List<string>(
+            occupiedSlotIds ?? Array.Empty<string>()
+        ).AsReadOnly();
+    }
+
+    internal string SlotId { get; }
+    internal bool CanEquip { get; }
+    internal string DisabledReason { get; }
+    internal IReadOnlyList<string> OccupiedSlotIds => _occupiedSlotIds;
+
+    public IReadOnlyDictionary<string, object> CanonicalFacts =>
+        BattlePresentationSnapshotFacts.Map(
+            ("slot_id", SlotId),
+            ("can_equip", CanEquip),
+            ("disabled_reason", DisabledReason),
+            ("occupied_slot_ids", _occupiedSlotIds)
         );
 }
 
@@ -721,6 +902,8 @@ internal sealed class BattleHudBackpackEntrySnapshot : IBattlePresentationSnapsh
     private readonly ReadOnlyCollection<string> _allowedSlotIds;
     private readonly ReadOnlyCollection<string> _allowedSlotLabels;
     private readonly ReadOnlyCollection<string> _occupiedSlotIdsByDefault;
+    private readonly ReadOnlyCollection<BattleHudBackpackSlotLegalitySnapshot> _slotLegalities;
+    private readonly ReadOnlyDictionary<string, string> _slotDisabledReasons;
 
     internal BattleHudBackpackEntrySnapshot(
         string instanceId,
@@ -733,7 +916,9 @@ internal sealed class BattleHudBackpackEntrySnapshot : IBattlePresentationSnapsh
         string defaultSlotId,
         IEnumerable<string> occupiedSlotIdsByDefault,
         bool canEquip,
-        string disabledReason
+        string disabledReason,
+        IEnumerable<BattleHudBackpackSlotLegalitySnapshot> slotLegalities = null,
+        string itemSummary = ""
     )
     {
         InstanceId = instanceId ?? "";
@@ -751,6 +936,21 @@ internal sealed class BattleHudBackpackEntrySnapshot : IBattlePresentationSnapsh
         ).AsReadOnly();
         CanEquip = canEquip;
         DisabledReason = disabledReason ?? "";
+        var legalities = new List<BattleHudBackpackSlotLegalitySnapshot>();
+        var disabledReasons = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (slotLegalities != null)
+        {
+            foreach (BattleHudBackpackSlotLegalitySnapshot legality in slotLegalities)
+            {
+                if (legality == null || string.IsNullOrEmpty(legality.SlotId))
+                    continue;
+                legalities.Add(legality);
+                disabledReasons[legality.SlotId] = legality.CanEquip ? "" : legality.DisabledReason;
+            }
+        }
+        _slotLegalities = legalities.AsReadOnly();
+        _slotDisabledReasons = new ReadOnlyDictionary<string, string>(disabledReasons);
+        ItemSummary = itemSummary ?? "";
     }
 
     internal string InstanceId { get; }
@@ -764,6 +964,51 @@ internal sealed class BattleHudBackpackEntrySnapshot : IBattlePresentationSnapsh
     internal IReadOnlyList<string> OccupiedSlotIdsByDefault => _occupiedSlotIdsByDefault;
     internal bool CanEquip { get; }
     internal string DisabledReason { get; }
+    internal IReadOnlyList<BattleHudBackpackSlotLegalitySnapshot> SlotLegalities => _slotLegalities;
+    internal IReadOnlyDictionary<string, string> SlotDisabledReasons => _slotDisabledReasons;
+    internal string ItemSummary { get; }
+
+    internal bool TryGetSlotLegality(
+        string slotId,
+        out BattleHudBackpackSlotLegalitySnapshot legality
+    )
+    {
+        if (!string.IsNullOrEmpty(slotId))
+        {
+            foreach (BattleHudBackpackSlotLegalitySnapshot candidate in _slotLegalities)
+            {
+                if (string.Equals(candidate.SlotId, slotId, StringComparison.Ordinal))
+                {
+                    legality = candidate;
+                    return true;
+                }
+            }
+        }
+        legality = null;
+        return false;
+    }
+
+    internal bool CanEquipInSlot(string slotId)
+    {
+        if (TryGetSlotLegality(slotId, out BattleHudBackpackSlotLegalitySnapshot legality))
+            return legality.CanEquip;
+        return CanEquip;
+    }
+
+    internal string GetDisabledReasonForSlot(string slotId)
+    {
+        if (TryGetSlotLegality(slotId, out BattleHudBackpackSlotLegalitySnapshot legality))
+        {
+            if (legality.CanEquip)
+                return "";
+            return !string.IsNullOrEmpty(legality.DisabledReason)
+                ? legality.DisabledReason
+                : BattleHudEquipmentPanelProjector.DefaultFailureMessage;
+        }
+        if (!string.IsNullOrEmpty(DisabledReason))
+            return DisabledReason;
+        return CanEquip ? "" : BattleHudEquipmentPanelProjector.DefaultFailureMessage;
+    }
 
     public IReadOnlyDictionary<string, object> CanonicalFacts =>
         BattlePresentationSnapshotFacts.Map(
@@ -777,7 +1022,9 @@ internal sealed class BattleHudBackpackEntrySnapshot : IBattlePresentationSnapsh
             ("default_slot_id", DefaultSlotId),
             ("occupied_slot_ids_by_default", _occupiedSlotIdsByDefault),
             ("can_equip", CanEquip),
-            ("disabled_reason", DisabledReason)
+            ("disabled_reason", DisabledReason),
+            ("slot_legalities", _slotLegalities),
+            ("item_summary", ItemSummary)
         );
 }
 
@@ -1301,6 +1548,81 @@ internal sealed class BattleHudControlZoneSnapshot
         );
 }
 
+internal sealed record BattleHudGearSetStatusChipSnapshot(
+    string SourceSetId,
+    string Category,
+    string ShortText,
+    string DetailText,
+    string TooltipText
+) : IBattlePresentationSnapshotValue
+{
+    public IReadOnlyDictionary<string, object> CanonicalFacts =>
+        BattlePresentationSnapshotFacts.Map(
+            ("source_set_id", SourceSetId ?? ""),
+            ("category", Category ?? ""),
+            ("short_text", ShortText ?? ""),
+            ("detail_text", DetailText ?? ""),
+            ("tooltip_text", TooltipText ?? "")
+        );
+}
+
+internal sealed record BattleHudGearSetCastModifiersSnapshot(
+    BattleEquipmentSpellOptionSnapshot SpellOption,
+    BattleEquipmentMeleeSelectionSnapshot MeleeSelection,
+    BattleEquipmentRangedAugmentSelectionSnapshot RangedAugment,
+    BattleHuntCaptureSelectionSnapshot HuntCapture,
+    BattleEquipmentInsightSelection Insight
+)
+{
+    internal static BattleHudGearSetCastModifiersSnapshot Empty { get; } = new(
+        BattleEquipmentSpellOptionSnapshot.None,
+        BattleEquipmentMeleeSelectionSnapshot.Empty,
+        BattleEquipmentRangedAugmentSelectionSnapshot.Empty,
+        BattleHuntCaptureSelectionSnapshot.Empty,
+        BattleEquipmentInsightSelection.Empty
+    );
+}
+
+internal sealed record BattleHudGearSetTacticalActionsSnapshot(
+    BattleHudBonusStepSnapshot BonusStep,
+    BattlePreparedMovementView PreparedMovement,
+    IReadOnlyList<BattlePredeterminedRollOption> PredeterminedRolls,
+    string PredeterminedRollButtonLabel,
+    string PredeterminedRollTitle,
+    string PredeterminedRollSubtitle,
+    string PredeterminedRollSummaryTooltip
+)
+{
+    internal static BattleHudGearSetTacticalActionsSnapshot Empty { get; } = new(
+        BattleHudBonusStepSnapshot.Empty,
+        BattlePreparedMovementView.Empty,
+        Array.Empty<BattlePredeterminedRollOption>(),
+        "预置检定 · 0 AP",
+        "预置检定",
+        "选择独立检定槽、检定类别和目标 · 0 AP / 0 MP",
+        "当前没有可用检定槽。"
+    );
+}
+
+internal sealed record BattleHudGearSetHudSnapshot(
+    IReadOnlyList<BattleHudGearSetSummarySnapshot> FocusUnitGearSets,
+    IReadOnlyList<BattleHudGearSetStatusChipSnapshot> ActiveUnitStatusChips,
+    BattleHudEquipmentMeleeStatusSnapshot ActiveUnitMeleeStatus,
+    BattleHudGearSetCastModifiersSnapshot CastModifiers,
+    BattleHudGearSetTacticalActionsSnapshot TacticalActions,
+    bool HasSelectionProjection
+)
+{
+    internal static BattleHudGearSetHudSnapshot Empty { get; } = new(
+        Array.Empty<BattleHudGearSetSummarySnapshot>(),
+        Array.Empty<BattleHudGearSetStatusChipSnapshot>(),
+        BattleHudEquipmentMeleeStatusSnapshot.Hidden,
+        BattleHudGearSetCastModifiersSnapshot.Empty,
+        BattleHudGearSetTacticalActionsSnapshot.Empty,
+        false
+    );
+}
+
 internal sealed record BattleHudEquipmentMeleeStatusSnapshot(
     bool Visible,
     int AvailableCharges,
@@ -1349,7 +1671,7 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
         _recentBattleLogLines = new List<string>().AsReadOnly();
         _barriers = new List<BattleHudBarrierSnapshot>().AsReadOnly();
         _gearSetSummaries = new List<BattleHudGearSetSummarySnapshot>().AsReadOnly();
-        RoundBadge = new BattleHudRoundBadgeSnapshot("TU --", "READY 0");
+        RoundBadge = new BattleHudRoundBadgeSnapshot("TU --", "就绪 0");
         HitPreviewPayload = BattlePresentationPayload.Empty;
         SaveBranchPreviewPayload = BattlePresentationPayload.Empty;
         CommandDock = BattleHudCommandDockSnapshot.Empty;
@@ -1403,7 +1725,7 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
     {
         HeaderTitle = headerTitle ?? "";
         HeaderSubtitle = headerSubtitle ?? "";
-        RoundBadge = roundBadge ?? new BattleHudRoundBadgeSnapshot("TU --", "READY 0");
+        RoundBadge = roundBadge ?? new BattleHudRoundBadgeSnapshot("TU --", "就绪 0");
         ModeText = modeText ?? "";
         _queueEntries = new List<BattleHudQueueEntrySnapshot>(
             queueEntries ?? Array.Empty<BattleHudQueueEntrySnapshot>()
@@ -1506,6 +1828,9 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
         BattleHudObjectiveProgressSnapshot.Empty;
     internal IReadOnlyList<BattleHudGearSetSummarySnapshot> GearSetSummaries =>
         _gearSetSummaries;
+    internal BattleHudGearSetHudSnapshot GearSetHud { get; init; }
+    internal IReadOnlyList<BattleHudAllyOverviewEntrySnapshot> AllyOverviewEntries { get; init; } =
+        Array.Empty<BattleHudAllyOverviewEntrySnapshot>();
 
     public IReadOnlyDictionary<string, object> CanonicalFacts =>
         _isEmpty
@@ -1517,6 +1842,7 @@ internal sealed class BattleHudSnapshot : IBattlePresentationSnapshotValue
                 ("round_badge", RoundBadge),
                 ("mode_text", ModeText),
                 ("queue_entries", _queueEntries),
+                ("ally_overview_entries", AllyOverviewEntries ?? Array.Empty<BattleHudAllyOverviewEntrySnapshot>()),
                 ("focus_unit", FocusUnit),
                 ("skill_title", SkillTitle),
                 ("selected_skill_variant_name", SelectedSkillVariantName),

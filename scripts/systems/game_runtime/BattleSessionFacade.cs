@@ -87,6 +87,132 @@ public sealed class BattleSessionFacade : IDisposable
                 ? Port.GetPredeterminedRollAssignments(targetUnitId)
                 : System.Array.Empty<BattlePredeterminedRollAssignmentView>();
 
+    internal void SetPredeterminedRollOptions(IReadOnlyList<BattlePredeterminedRollOption> options) =>
+        GetBattleSelection()?.SetPredeterminedRollOptions(options);
+
+    internal IReadOnlyList<BattlePredeterminedRollOption> GetCachedPredeterminedRollOptions() =>
+        GetBattleSelection()?.GetCachedPredeterminedRollOptions()
+        ?? System.Array.Empty<BattlePredeterminedRollOption>();
+
+    internal void SetPredeterminedRollDialogOverrides(
+        IReadOnlyList<BattlePredeterminedRollOption> options,
+        BattleState stateOverride,
+        Func<BattleCommand, BattlePreview> previewOverride = null
+    ) => GetBattleSelection()?.SetPredeterminedRollDialogOverrides(
+        options,
+        stateOverride,
+        previewOverride
+    );
+
+    internal void ClearPredeterminedRollDialogOverrides() =>
+        GetBattleSelection()?.ClearPredeterminedRollDialogOverrides();
+
+    internal IReadOnlyList<BattlePredeterminedRollOptionItemView> BuildPredeterminedRollOptionItems(
+        out int firstAvailableItemIndex
+    )
+    {
+        IBattleSelectionSessionSurface selection = GetBattleSelection();
+        if (selection == null)
+        {
+            firstAvailableItemIndex = -1;
+            return System.Array.Empty<BattlePredeterminedRollOptionItemView>();
+        }
+        return selection.BuildPredeterminedRollOptionItems(out firstAvailableItemIndex);
+    }
+
+    internal IReadOnlyList<BattlePredeterminedRollTargetItemView> BuildPredeterminedRollTargetItems(
+        int optionIndex,
+        PredeterminedCheckKind kind,
+        StringName previousTarget,
+        BattleState fallbackState,
+        out int selectedIndex
+    )
+    {
+        IBattleSelectionSessionSurface selection = GetBattleSelection();
+        if (selection == null)
+        {
+            selectedIndex = -1;
+            return System.Array.Empty<BattlePredeterminedRollTargetItemView>();
+        }
+        return selection.BuildPredeterminedRollTargetItems(
+            optionIndex,
+            kind,
+            previousTarget,
+            fallbackState,
+            out selectedIndex
+        );
+    }
+
+    internal BattlePredeterminedRollOption GetPredeterminedRollOptionAt(int optionIndex) =>
+        GetBattleSelection()?.GetPredeterminedRollOptionAt(optionIndex);
+
+    internal StringName GetPredeterminedRollTargetIdAt(int targetItemIndex) =>
+        GetBattleSelection()?.GetPredeterminedRollTargetIdAt(targetItemIndex)
+        ?? new StringName("");
+
+    internal int FindPredeterminedRollTargetIndex(StringName targetUnitId) =>
+        GetBattleSelection()?.FindPredeterminedRollTargetIndex(targetUnitId) ?? -1;
+
+    internal BattleCommand BuildPredeterminedRollCommand(
+        int optionIndex,
+        PredeterminedCheckKind checkKind,
+        int targetItemIndex,
+        BattleState fallbackState = null
+    ) => GetBattleSelection()?.BuildPredeterminedRollCommand(
+        optionIndex,
+        checkKind,
+        targetItemIndex,
+        fallbackState
+    );
+
+    internal BattlePreview PreviewPredeterminedRoll(
+        int optionIndex,
+        PredeterminedCheckKind checkKind,
+        int targetItemIndex,
+        BattleState fallbackState = null,
+        Func<BattleCommand, BattlePreview> fallbackPreview = null
+    ) => GetBattleSelection()?.PreviewPredeterminedRoll(
+        optionIndex,
+        checkKind,
+        targetItemIndex,
+        fallbackState,
+        fallbackPreview
+    );
+
+    internal bool IsChoosingPreparedMovement() =>
+        GetBattleSelection()?.IsChoosingPreparedMovement ?? false;
+
+    internal void SyncPreparedMovementDock(
+        StringName actorId,
+        bool dockEnabled,
+        bool presentationBusy
+    ) => GetBattleSelection()?.SyncPreparedMovementDock(actorId, dockEnabled, presentationBusy);
+
+    internal bool TogglePreparedMovementSelection(
+        StringName actorId,
+        bool dockEnabled,
+        bool presentationBusy
+    ) => GetBattleSelection()?.TogglePreparedMovementSelection(
+        actorId,
+        dockEnabled,
+        presentationBusy
+    ) ?? false;
+
+    internal bool CancelPreparedMovementSelection() =>
+        GetBattleSelection()?.CancelPreparedMovementSelection() ?? false;
+
+    internal BattlePreparedMovementHoverPreview PreviewPreparedMovementHover(
+        StringName actorId,
+        Vector2I coord,
+        int distance,
+        Func<BattleCommand, BattlePreview> fallbackPreview = null
+    ) => GetBattleSelection()?.PreviewPreparedMovementHover(
+        actorId,
+        coord,
+        distance,
+        fallbackPreview
+    );
+
     internal RuntimeCommandResult CommandBattleSetEquipmentSpellOptionTyped(bool enabled)
     {
         if (!IsBattleReady() || !IsBattleActive())
@@ -251,12 +377,53 @@ public sealed class BattleSessionFacade : IDisposable
         return DuplicateVector2IArray(Port.GetBattleMovementReachableCoords(activeUnit));
     }
 
+    public IReadOnlyList<Vector2I> GetBattleBonusStepTargetCoords()
+    {
+        if (!IsBattleReady() || !IsBattleActive() || IsBattleInteractionBlocked())
+            return EmptyVector2IArray();
+        BattleState runtimeState = GetRuntimeBattleState();
+        if (
+            runtimeState == null
+            || runtimeState.PhaseKind != BattlePhaseKind.ChoosingBonusStep
+            || runtimeState.ModalStateKind != BattleModalStateKind.None
+        )
+            return EmptyVector2IArray();
+        BattleUnitState activeUnit = GetRuntimeActiveUnit();
+        if (
+            activeUnit == null
+            || !activeUnit.IsAlive()
+            || activeUnit.ControlModeKind != BattleUnitControlMode.Manual
+        )
+            return EmptyVector2IArray();
+        var coords = new List<Vector2I>();
+        var seen = new HashSet<Vector2I>();
+        foreach (BattleCommand command in BattleBonusStepRules.Candidates(runtimeState, activeUnit))
+        {
+            BattlePreview preview = Port.PreviewBattleCommand(command);
+            try
+            {
+                if (preview?.allowed == true && seen.Add(command.target_coord))
+                    coords.Add(command.target_coord);
+            }
+            finally
+            {
+                BattleRuntimeModule.DisposeBattlePreview(preview);
+            }
+        }
+        return coords.Count == 0
+            ? EmptyVector2IArray()
+            : DuplicateVector2IArray(GameRuntimeBattleSelection.SortCoordsTyped(coords));
+    }
+
     public IReadOnlyList<Vector2I> GetBattleOverlayTargetCoords()
     {
         if (!IsBattleReady())
             return EmptyVector2IArray();
         if (IsBattleInteractionBlocked())
             return EmptyVector2IArray();
+        BattleState runtimeState = GetRuntimeBattleState();
+        if (runtimeState?.PhaseKind == BattlePhaseKind.ChoosingBonusStep)
+            return GetBattleBonusStepTargetCoords();
         if (Port.GetSelectedBattleSkillId() != "")
             return GetSelectedBattleSkillValidTargetCoords();
         return GetBattleMovementReachableCoords();
@@ -439,6 +606,67 @@ public sealed class BattleSessionFacade : IDisposable
         BattlePreview preview = Port.PreviewBattleCommand(command);
         if (preview?.allowed != true)
             return CommandErrorTyped("当前登船落点不可用。");
+        GetBattleSelection()?.CancelPreparedMovementSelection();
+        return CommandOkTyped("", IssueBattleCommand(command));
+    }
+
+    internal RuntimeCommandResult CommandBattlePrepareRollTyped(
+        string optionId,
+        PredeterminedCheckKind checkKind,
+        StringName targetUnitId
+    )
+    {
+        if (!IsBattleReady()) return RuntimeUnavailableTypedResult();
+        if (!IsBattleActive()) return CommandErrorTyped("当前没有进行中的战斗。");
+        string blockReason = GetBattleInteractionBlockReason();
+        if (!string.IsNullOrEmpty(blockReason)) return CommandErrorTyped(blockReason);
+        BattleState state = GetRuntimeBattleState();
+        if (state == null || state.active_unit_id == "" || string.IsNullOrEmpty(optionId) || targetUnitId == "")
+            return CommandErrorTyped("请选择可用预兆槽和目标。");
+        var command = new BattleCommand
+        {
+            CommandKind = BattleCommandKind.PrepareRoll,
+            unit_id = state.active_unit_id,
+            target_unit_id = targetUnitId,
+        };
+        command.SetPredeterminedRollSelection(
+            new BattlePredeterminedRollSelection(optionId, checkKind)
+        );
+        return CommandOkTyped("", IssueBattleCommand(command));
+    }
+
+    internal RuntimeCommandResult CommandBattleBonusStepToTyped(Vector2I destination)
+    {
+        if (!IsBattleReady()) return RuntimeUnavailableTypedResult();
+        if (!IsBattleActive()) return CommandErrorTyped("当前没有进行中的战斗。");
+        string blockReason = GetBattleInteractionBlockReason();
+        if (!string.IsNullOrEmpty(blockReason)) return CommandErrorTyped(blockReason);
+        BattleState state = GetRuntimeBattleState();
+        if (state == null || state.active_unit_id == "")
+            return CommandErrorTyped("当前没有可执行撤步的单位。");
+        var command = new BattleCommand
+        {
+            CommandKind = BattleCommandKind.BonusStep,
+            unit_id = state.active_unit_id,
+            target_coord = destination,
+        };
+        return CommandOkTyped("", IssueBattleCommand(command));
+    }
+
+    internal RuntimeCommandResult CommandBattleSkipBonusStepTyped()
+    {
+        if (!IsBattleReady()) return RuntimeUnavailableTypedResult();
+        if (!IsBattleActive()) return CommandErrorTyped("当前没有进行中的战斗。");
+        string blockReason = GetBattleInteractionBlockReason();
+        if (!string.IsNullOrEmpty(blockReason)) return CommandErrorTyped(blockReason);
+        BattleState state = GetRuntimeBattleState();
+        if (state == null || state.active_unit_id == "")
+            return CommandErrorTyped("当前没有可跳过撤步的单位。");
+        var command = new BattleCommand
+        {
+            CommandKind = BattleCommandKind.SkipBonusStep,
+            unit_id = state.active_unit_id,
+        };
         return CommandOkTyped("", IssueBattleCommand(command));
     }
 
@@ -467,6 +695,32 @@ public sealed class BattleSessionFacade : IDisposable
         return CommandOkTyped("", battleRefreshMode);
     }
 
+    internal bool HasConfirmableMultiTargetSelection() =>
+        IsBattleReady()
+        && IsBattleActive()
+        && !IsBattleInteractionBlocked()
+        && GetBattleSelection() is GameRuntimeBattleSelection selection
+        && selection.HasConfirmableMultiTargetSelection();
+
+    internal RuntimeCommandResult CommandBattleConfirmMultiTargetTyped()
+    {
+        if (!IsBattleReady())
+            return RuntimeUnavailableTypedResult();
+        if (!IsBattleActive())
+            return CommandErrorTyped("当前没有进行中的战斗。");
+        var blockReason = GetBattleInteractionBlockReason();
+        if (!string.IsNullOrEmpty(blockReason))
+            return CommandErrorTyped(blockReason);
+        if (GetBattleSelection() is not GameRuntimeBattleSelection selection)
+            return RuntimeUnavailableTypedResult();
+        if (!selection.HasConfirmableMultiTargetSelection())
+            return CommandErrorTyped("当前没有可确认的多目标施法。");
+        BattleRefreshMode refreshMode = selection.ConfirmSelectedMultiTargetSkill();
+        if (refreshMode == BattleRefreshMode.Error)
+            return CommandErrorTyped(GetRuntimeStatusText("当前多目标技能无法施放。"));
+        return CommandOkTyped("", refreshMode);
+    }
+
     internal RuntimeCommandResult CommandBattleWaitOrResolveTyped()
     {
         if (!IsBattleReady())
@@ -477,6 +731,35 @@ public sealed class BattleSessionFacade : IDisposable
         if (!string.IsNullOrEmpty(blockReason))
             return CommandErrorTyped(blockReason);
         return ResolveActiveBattleTyped();
+    }
+
+    internal bool CanCancelActiveUnitCast() => ResolveCancelCastCandidate("") != null;
+
+    internal string GetActiveUnitPendingCastLabel()
+    {
+        BattleUnitState candidate = ResolveCancelCastCandidate("");
+        if (candidate?.pending_cast == null)
+            return "";
+        string skillName = Port?.GetSkillDisplayName(candidate.pending_cast.SkillId) ?? "";
+        return string.IsNullOrWhiteSpace(skillName) ? "取消读条" : $"取消读条：{skillName}";
+    }
+
+    internal StringName GetCancelCastTargetUnitId() =>
+        ResolveCancelCastCandidate("")?.unit_id ?? new StringName("");
+
+    internal BattleReportSummary BuildBattleReportSummary(
+        bool isRetreat = false,
+        string battleName = ""
+    )
+    {
+        BattleState battleState = GetRuntimeBattleState() ?? GetBattleState();
+        BattleResolutionResult resolutionResult = Port?.GetBattleResolutionResult();
+        return BattleReportSummary.Build(
+            battleState,
+            resolutionResult,
+            isRetreat: isRetreat,
+            battleName: battleName
+        );
     }
 
     internal RuntimeCommandResult CommandBattleCancelCastTyped(StringName unitId)
@@ -497,12 +780,83 @@ public sealed class BattleSessionFacade : IDisposable
             unit_id = unitState.unit_id,
         };
         BattlePreview preview = Port.PreviewBattleCommand(command);
-        if (preview == null || !preview.allowed)
-            return CommandErrorTyped(FirstPreviewLogLine(preview, "当前没有可取消的读条。"));
+        try
+        {
+            if (preview == null || !preview.allowed)
+                return CommandErrorTyped(FirstPreviewLogLine(preview, "当前没有可取消的读条。"));
+        }
+        finally
+        {
+            BattleRuntimeModule.DisposeBattlePreview(preview);
+        }
         BattleEventBatch batch = Port.IssueBattleCommand(command);
         Port.CaptureLastCommandBattlePresentationDelta(batch);
         ApplyBattleBatch(batch);
         return CommandOkTyped("", BattleRefreshMode.Full);
+    }
+
+    internal RuntimeCommandResult CommandBattleRetreatTyped()
+    {
+        if (!IsBattleReady())
+            return RuntimeUnavailableTypedResult();
+        if (!IsBattleActive())
+            return CommandErrorTyped("当前没有进行中的战斗。");
+        if (IsBattleFinished())
+            return ResolveActiveBattleTyped();
+
+        BattleState battleState = GetRuntimeBattleState();
+        if (battleState == null || battleState.IsEmpty())
+            return CommandErrorTyped("当前没有进行中的战斗。");
+
+        BattleFinalDecision retreatDecision = BuildRetreatFinalDecision(battleState);
+        BattleResolutionResult retreatResolution = BuildRetreatResolutionResult(
+            battleState,
+            retreatDecision
+        );
+
+        BattleObjectiveRuntimeState previousObjective =
+            battleState.ObjectiveRuntimeState?.DuplicateState();
+        BattleFinalDecision previousDecision = battleState.FinalDecision?.DuplicateState();
+        BattlePhaseKind previousPhase = battleState.PhaseKind;
+        StringName previousActiveUnitId = battleState.active_unit_id;
+        BattleModalStateKind previousModalState = battleState.ModalStateKind;
+        bool previousFrozen = battleState.timeline?.frozen == true;
+        var previousReadyUnitIds = battleState.timeline?.ready_unit_ids != null
+            ? new List<StringName>(battleState.timeline.ready_unit_ids)
+            : new List<StringName>();
+
+        if (battleState.ObjectiveRuntimeState != null && battleState.FinalDecision == null)
+            battleState.TryLatchFinalDecision(retreatDecision);
+        battleState.ModalStateKind = BattleModalStateKind.None;
+        battleState.PhaseKind = BattlePhaseKind.BattleEnded;
+        battleState.active_unit_id = "";
+        if (battleState.timeline != null)
+        {
+            battleState.timeline.frozen = true;
+            battleState.timeline.ready_unit_ids.Clear();
+        }
+        battleState.AppendLogEntry("己方选择撤退，退出本次战斗。");
+
+        bool finalized = Port.FinalizeBattleResolution(retreatResolution);
+        if (!finalized)
+        {
+            battleState.RestoreObjectiveState(previousObjective, previousDecision);
+            battleState.PhaseKind = previousPhase;
+            battleState.active_unit_id = previousActiveUnitId;
+            battleState.ModalStateKind = previousModalState;
+            if (battleState.timeline != null)
+            {
+                battleState.timeline.frozen = previousFrozen;
+                battleState.timeline.ready_unit_ids.Clear();
+                foreach (StringName readyUnitId in previousReadyUnitIds)
+                    battleState.timeline.ready_unit_ids.Add(readyUnitId);
+            }
+            return CommandErrorTyped("撤退结算失败，已保留当前战斗状态以便重试。");
+        }
+
+        Port.ConsumeBattleResolutionResult();
+        GetBattleSelection()?.ResetForBattleEnd();
+        return CommandOkTyped("已从战斗中撤退。", BattleRefreshMode.Full);
     }
 
     internal RuntimeCommandResult CommandBattleInspectTyped(Vector2I coord)
@@ -519,6 +873,45 @@ public sealed class BattleSessionFacade : IDisposable
         return CommandErrorTyped("该战斗格没有可查看单位。");
     }
 
+    private BattleUnitState ResolveCancelCastCandidate(StringName unitId)
+    {
+        if (!IsBattleReady() || !IsBattleActive() || IsBattleInteractionBlocked())
+            return null;
+        BattleState battleState = GetRuntimeBattleState();
+        if (battleState == null || battleState.PhaseKind == BattlePhaseKind.BattleEnded)
+            return null;
+        BattleUnitState candidate = ResolveCancelCastUnit(unitId);
+        if (!IsManuallyCancellableCastUnit(battleState, candidate))
+            return null;
+        BattlePreview preview = Port.PreviewBattleCommand(
+            new BattleCommand
+            {
+                CommandKind = BattleCommandKind.CancelCast,
+                unit_id = candidate.unit_id,
+            }
+        );
+        try
+        {
+            return preview?.allowed == true ? candidate : null;
+        }
+        finally
+        {
+            BattleRuntimeModule.DisposeBattlePreview(preview);
+        }
+    }
+
+    private static bool IsManuallyCancellableCastUnit(
+        BattleState battleState,
+        BattleUnitState unitState
+    ) =>
+        battleState != null
+        && unitState != null
+        && unitState.IsAlive()
+        && unitState.HasPendingCast()
+        && unitState.pending_cast?.IsWindup != true
+        && unitState.ControlModeKind == BattleUnitControlMode.Manual
+        && battleState.ally_unit_ids.Contains(unitState.unit_id);
+
     private BattleUnitState ResolveCancelCastUnit(StringName unitId)
     {
         BattleState battleState = GetRuntimeBattleState();
@@ -530,23 +923,79 @@ public sealed class BattleSessionFacade : IDisposable
             battleState.TryGetUnitTyped(normalizedUnitId, out BattleUnitState explicitUnit);
             return explicitUnit;
         }
+        BattleUnitState activeUnit = GetRuntimeActiveUnit();
+        if (IsManuallyCancellableCastUnit(battleState, activeUnit))
+            return activeUnit;
+        if (Port != null)
+        {
+            Vector2I selectedCoord = Port.GetBattleSelectedCoord();
+            if (battleState.ContainsCell(selectedCoord))
+            {
+                BattleUnitState selectedUnit = Port.GetBattleUnitAtCoord(
+                    battleState,
+                    selectedCoord
+                );
+                if (IsManuallyCancellableCastUnit(battleState, selectedUnit))
+                    return selectedUnit;
+            }
+        }
         BattleUnitState onlyCandidate = null;
         foreach (BattleUnitState unitState in battleState.GetUnitsTyped())
         {
-            if (
-                unitState == null
-                || !unitState.HasPendingCast()
-                || unitState.ControlModeKind != BattleUnitControlMode.Manual
-                || !battleState.ally_unit_ids.Contains(unitState.unit_id)
-            )
-            {
+            if (!IsManuallyCancellableCastUnit(battleState, unitState))
                 continue;
-            }
             if (onlyCandidate != null)
                 return null;
             onlyCandidate = unitState;
         }
         return onlyCandidate;
+    }
+
+    private static BattleFinalDecision BuildRetreatFinalDecision(BattleState battleState)
+    {
+        BattleObjectiveMode objectiveMode =
+            battleState?.ObjectiveRuntimeState?.Mode ?? BattleObjectiveMode.Elimination;
+        if (objectiveMode == BattleObjectiveMode.Unknown)
+            objectiveMode = BattleObjectiveMode.Elimination;
+        BattleEndReasonKind endReason = objectiveMode switch
+        {
+            BattleObjectiveMode.Elimination => BattleEndReasonKind.EliminationAlliesDefeated,
+            BattleObjectiveMode.Boss => BattleEndReasonKind.BossPartyDefeated,
+            BattleObjectiveMode.Rescue => BattleEndReasonKind.RescuePartyDefeated,
+            BattleObjectiveMode.Escape => BattleEndReasonKind.EscapeRequiredUnitDefeated,
+            BattleObjectiveMode.Escort => BattleEndReasonKind.EscortPartyDefeated,
+            BattleObjectiveMode.Defense => BattleEndReasonKind.DefensePartyDefeated,
+            BattleObjectiveMode.Intercept => BattleEndReasonKind.InterceptPartyDefeated,
+            BattleObjectiveMode.NodeOperation => BattleEndReasonKind.NodeOperationPartyDefeated,
+            BattleObjectiveMode.Control => BattleEndReasonKind.ControlPartyDefeated,
+            _ => BattleEndReasonKind.EliminationAlliesDefeated,
+        };
+        int decisionTu = Math.Max(battleState?.timeline?.current_tu ?? 0, 0);
+        return new BattleFinalDecision(
+            objectiveMode,
+            BattleOutcomeKind.PlayerFailure,
+            endReason,
+            decisionTu
+        );
+    }
+
+    private static BattleResolutionResult BuildRetreatResolutionResult(
+        BattleState battleState,
+        BattleFinalDecision retreatDecision
+    )
+    {
+        var result = new BattleResolutionResult
+        {
+            battle_id = battleState?.battle_id ?? "",
+            seed = battleState?.seed ?? 0,
+            world_coord = battleState?.world_coord ?? Vector2I.Zero,
+            encounter_anchor_id = battleState?.encounter_anchor_id ?? "",
+            terrain_profile_id = battleState?.terrain_profile_id ?? "default",
+        };
+        result.SetFinalDecision(retreatDecision);
+        result.SetLootEntries(System.Array.Empty<BattleLootEntry>());
+        result.SetOverflowEntries(System.Array.Empty<BattleLootEntry>());
+        return result;
     }
 
     private static string FirstPreviewLogLine(BattlePreview preview, string fallback)
@@ -575,69 +1024,11 @@ public sealed class BattleSessionFacade : IDisposable
         return CommandOkTyped("", battleSelection.ResetBattleMovement());
     }
 
-    public bool HandleBattleInput(InputEventKey keyEvent)
-    {
-        if (!IsBattleReady())
-            return false;
-        var blockReason = GetBattleInteractionBlockReason();
-        if (!string.IsNullOrEmpty(blockReason))
-        {
-            UpdateStatus(blockReason);
-            return false;
-        }
-        var battleSelection = GetBattleSelection();
-        if (battleSelection == null)
-            return false;
-        switch (keyEvent.Keycode)
-        {
-            case Key.Key1:
-            case Key.Key2:
-            case Key.Key3:
-            case Key.Key4:
-            case Key.Key5:
-            case Key.Key6:
-            case Key.Key7:
-            case Key.Key8:
-            case Key.Key9:
-                battleSelection.SelectBattleSkillSlotTyped((int)keyEvent.Keycode - (int)Key.Key1);
-                break;
-            case Key.Q:
-                battleSelection.CycleSelectedBattleSkillOption(-1);
-                break;
-            case Key.E:
-                battleSelection.CycleSelectedBattleSkillOption(1);
-                break;
-            case Key.Escape:
-                battleSelection.ClearBattleSkillSelection(true);
-                break;
-            case Key.Left:
-                AttemptBattleMove(Vector2I.Left);
-                break;
-            case Key.Right:
-                AttemptBattleMove(Vector2I.Right);
-                break;
-            case Key.Up:
-                AttemptBattleMove(Vector2I.Up);
-                break;
-            case Key.Down:
-                AttemptBattleMove(Vector2I.Down);
-                break;
-            case Key.R:
-                battleSelection.ResetBattleMovement();
-                break;
-            case Key.Space:
-                ResolveActiveBattleTyped();
-                break;
-            default:
-                return false;
-        }
-        return true;
-    }
-
     public void StartBattle(EncounterAnchorData encounterAnchor)
     {
         if (!IsBattleReady() || encounterAnchor == null)
             return;
+        GetBattleSelection()?.ResetForBattleEnd();
         Port.PrepareBattleStart(encounterAnchor);
         StringName startState = Port.BeginBattleStart(
             encounterAnchor,
@@ -654,6 +1045,16 @@ public sealed class BattleSessionFacade : IDisposable
             return CommandErrorTyped("当前没有进行中的战斗。");
         if (!IsBattleFinished())
         {
+            if (
+                GetBattleSelection() is GameRuntimeBattleSelection selection
+                && selection.HasConfirmableMultiTargetSelection()
+            )
+            {
+                BattleRefreshMode refreshMode = selection.ConfirmSelectedMultiTargetSkill();
+                if (refreshMode == BattleRefreshMode.Error)
+                    return CommandErrorTyped(GetRuntimeStatusText("当前多目标技能无法施放。"));
+                return CommandOkTyped("", refreshMode);
+            }
             var waitCommand = BuildWaitCommand();
             if (waitCommand == null)
             {
@@ -673,6 +1074,7 @@ public sealed class BattleSessionFacade : IDisposable
         if (!finalized)
             return CommandErrorTyped("战斗结算失败，已保留当前战斗状态以便重试。");
         Port.ConsumeBattleResolutionResult();
+        GetBattleSelection()?.ResetForBattleEnd();
         return CommandOkTyped();
     }
 
@@ -775,6 +1177,7 @@ public sealed class BattleSessionFacade : IDisposable
         var battleState = GetRuntimeBattleState();
         if (battleState == null || battleState.IsEmpty())
         {
+            battleSelection?.ResetForBattleEnd();
             SetBattleState(null);
             SetBattleSelectedCoord(new Vector2I(-1, -1));
             return;
@@ -953,7 +1356,8 @@ public sealed class BattleSessionFacade : IDisposable
                         $"职业等级 {targetRank}\n成长技能：{port.GetSkillDisplayName(choiceObj.DefaultSelection.GrowthTriggerSkillId)}",
                         professionDef.Description,
                         grantedSkillIds,
-                        selectionHint + "\n职业核心：" + string.Join("、", choiceObj.DefaultSelection.AssignedCoreSkillIds.Select(port.GetSkillDisplayName))
+                        selectionHint + FormatPromotionRequirementProgress(choiceObj.RequirementProgress)
+                            + "\n职业核心：" + string.Join("、", choiceObj.DefaultSelection.AssignedCoreSkillIds.Select(port.GetSkillDisplayName))
                             + (choiceObj.DefaultSelection.QualifierSkillIds.Count > 0
                                 ? "\n资格技能：" + string.Join("、", choiceObj.DefaultSelection.QualifierSkillIds.Select(port.GetSkillDisplayName)) : "")
                             + $"\n生命上限：{health.RacialHitDieCount}d{health.RacialHitDieSides}（种族）+ 1d{professionDef.HitDieSides}（职业）+ 2 × 自身体质修正，至少增加 1。"
@@ -972,6 +1376,25 @@ public sealed class BattleSessionFacade : IDisposable
         CharacterProgressionDelta delta,
         string selectionHint = "确认后将在战斗中立即生效。"
     ) => BuildPromotionPrompt(delta, selectionHint).ToPlainSnapshot();
+
+    private static string FormatPromotionRequirementProgress(PromotionRequirementProgress progress)
+    {
+        if (progress == null) return "";
+        var lines = new List<string>
+        {
+            $"本次未消费成长技能：Lv.{progress.TriggerLevel} / 基础门槛 Lv.{progress.TriggerMilestoneLevel}。",
+        };
+        foreach (PromotionTagRequirementProgress rule in progress.TagRequirements)
+        {
+            string label = rule.Requirement.RequirePreviousProfessionPromotion ? "旧核心深修"
+                : rule.Requirement.SelectionRoleKind == TagRequirementSelectionRole.Qualifier ? "已学资格技能"
+                : "合格职业核心";
+            lines.Add($"{label}：当前 {rule.CurrentCount}，本次方案 {rule.ProjectedCount} / {rule.Requirement.Count}，差 {rule.Deficit}。"
+                + (rule.Requirement.RequirePreviousProfessionPromotion
+                    ? $" 须此前用于本职业晋升、当前等级与上限均至少 {rule.Requirement.MinSkillLevel} 且练满；本次成长技能不计入。" : ""));
+        }
+        return "\n" + string.Join("\n", lines);
+    }
 
     public Vector2I GetDefaultBattleSelectedCoord()
     {

@@ -10,7 +10,7 @@ internal static class BattleEquipmentResourceContentValidator
         var errors = new List<string>();
         var pools = new HashSet<(StringName Set, StringName Pool)>();
         foreach (var binding in bindings.Values)
-        foreach (var profile in binding.BattleResourceProfiles)
+        foreach (var profile in binding.GetProfiles<EquipmentBattleResourceProfileDefinition>())
         {
             if (!gearSets.TryGetValue(profile.GearSetId, out var gearSet))
             {

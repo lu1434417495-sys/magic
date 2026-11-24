@@ -9,13 +9,42 @@ using GStringArray = Godot.Collections.Array<string>;
 using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
 using GVector2IArray = Godot.Collections.Array<Godot.Vector2I>;
 
-internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
+internal sealed class BattleMovementCommandService
 {
+    private WeakReference<IBattleMovementRuntimePort> _runtimeRef;
+
+    private IBattleMovementRuntimePort _runtime =>
+        _runtimeRef != null
+        && _runtimeRef.TryGetTarget(out IBattleMovementRuntimePort runtime)
+            ? runtime
+            : null;
+
+    internal void Setup(IBattleMovementRuntimePort runtime)
+    {
+        _runtimeRef = runtime != null
+            ? new WeakReference<IBattleMovementRuntimePort>(runtime)
+            : null;
+    }
+
+    internal void DisposeRuntime()
+    {
+        _runtimeRef = null;
+    }
+
+    private static List<Vector2I> ToVector2IList(GVector2IArray values)
+    {
+        var result = new List<Vector2I>();
+        if (values == null)
+            return result;
+        foreach (Vector2I value in values)
+            result.Add(value);
+        return result;
+    }
 
     internal int _get_move_cost_for_unit_target(BattleUnitState unit_state, Vector2I target_coord)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._movement_service.GetMoveCostForUnitTarget(unit_state, target_coord);
+        return _runtime.GetMovementService().GetMoveCostForUnitTarget(unit_state, target_coord);
     }
 
     internal int _get_move_cost_for_unit_step(
@@ -25,7 +54,7 @@ internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
     )
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._movement_service.GetMoveCostForUnitStep(
+        return _runtime.GetMovementService().GetMoveCostForUnitStep(
             unitState,
             fromCoord,
             targetCoord
@@ -35,25 +64,25 @@ internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
     internal int _get_move_path_cost(BattleUnitState unit_state, GVector2IArray anchor_path)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._movement_service.GetMovePathCost(unit_state, BattleRuntimeModule.ToVector2IList(anchor_path));
+        return _runtime.GetMovementService().GetMovePathCost(unit_state, ToVector2IList(anchor_path));
     }
 
     internal int _get_status_move_cost_delta(BattleUnitState unit_state)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._movement_service.GetStatusMoveCostDelta(unit_state);
+        return _runtime.GetMovementService().GetStatusMoveCostDelta(unit_state);
     }
 
     internal int _get_available_move_points(BattleUnitState unit_state)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._movement_service.GetAvailableMovePoints(unit_state);
+        return _runtime.GetMovementService().GetAvailableMovePoints(unit_state);
     }
 
     internal bool _is_normal_movement_locked(BattleUnitState unit_state)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._movement_service.IsNormalMovementLocked(unit_state);
+        return _runtime.GetMovementService().IsNormalMovementLocked(unit_state);
     }
 
     internal void _handle_move_command(
@@ -63,7 +92,7 @@ internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
     )
     {
         _runtime.AssertRuntimeAvailable();
-        _runtime._movement_service.HandleMoveCommand(active_unit, command, batch);
+        _runtime.GetMovementService().HandleMoveCommand(active_unit, command, batch);
     }
 
     internal bool _move_unit_along_validated_path(
@@ -74,9 +103,9 @@ internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
     )
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._movement_service.MoveUnitAlongValidatedPathTyped(
+        return _runtime.GetMovementService().MoveUnitAlongValidatedPathTyped(
             active_unit,
-            BattleRuntimeModule.ToVector2IList(anchor_path),
+            ToVector2IList(anchor_path),
             target_coord,
             batch
         ).ReachedTarget;
@@ -89,7 +118,7 @@ internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
     )
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.SwapUnitPositions(first_unit, second_unit, batch);
+        return _runtime.GetSpecialSkillResolver().SwapUnitPositions(first_unit, second_unit, batch);
     }
 
     internal Vector2I _pick_forced_move_coord(
@@ -100,7 +129,7 @@ internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
     )
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.PickForcedMoveCoord(
+        return _runtime.GetSpecialSkillResolver().PickForcedMoveCoord(
             unit_state,
             mode,
             source_unit,
@@ -116,7 +145,7 @@ internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
     )
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.PickForcedMoveCoord(
+        return _runtime.GetSpecialSkillResolver().PickForcedMoveCoord(
             unit_state,
             mode,
             source_unit,
@@ -133,7 +162,7 @@ internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
     )
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.ScoreForcedMoveCoord(
+        return _runtime.GetSpecialSkillResolver().ScoreForcedMoveCoord(
             unit_state,
             candidate_coord,
             mode,
@@ -151,7 +180,7 @@ internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
     )
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.ScoreForcedMoveCoord(
+        return _runtime.GetSpecialSkillResolver().ScoreForcedMoveCoord(
             unit_state,
             candidate_coord,
             mode,
@@ -163,9 +192,9 @@ internal sealed class BattleMovementCommandService : BattleRuntimeModuleBorrower
     internal bool _are_units_adjacent(BattleUnitState first_unit, BattleUnitState second_unit)
     {
         _runtime.AssertRuntimeAvailable();
-        return _runtime._special_skill_resolver.AreUnitsAdjacent(first_unit, second_unit);
+        return _runtime.GetSpecialSkillResolver().AreUnitsAdjacent(first_unit, second_unit);
     }
 
     internal bool _is_movement_blocked(BattleUnitState unit_state) =>
-        _runtime._skill_turn_resolver.IsMovementBlocked(unit_state);
+        _runtime.GetSkillTurnResolver().IsMovementBlocked(unit_state);
 }
