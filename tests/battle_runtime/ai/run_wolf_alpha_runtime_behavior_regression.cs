@@ -4,6 +4,7 @@ using Godot;
 
 public partial class run_wolf_alpha_runtime_behavior_regression : LifecycleTestSceneTree
 {
+    private static readonly StringName WolfAlphaTemplateId = "wolf_alpha";
     private static readonly StringName BrainId = "pack_leader";
     private static readonly StringName StateId = "hunt";
     private static readonly StringName HowlSkillId = "wolf_alpha_dominance_howl";
@@ -261,6 +262,10 @@ public partial class run_wolf_alpha_runtime_behavior_regression : LifecycleTestS
         scope.AddUnit(lowerAbsoluteHpTarget, isEnemy: false);
         scope.AddUnit(lowerRatioTarget, isEnemy: false);
         scope.Activate(alpha);
+        _test.True(
+            BattleRangeService.UnitHasAllowedMeleeWeaponForSkill(alpha, _snapshot.Skills[CullSkillId]),
+            "运行时初始化后，荒狼头目的正式模板武器应满足弱者扑杀的近战武器要求。"
+        );
 
         BattleAiContext context = scope.BuildAiContext(alpha, traceEnabled: true);
         context.skill_score_input_callback = null;
@@ -385,13 +390,14 @@ public partial class run_wolf_alpha_runtime_behavior_regression : LifecycleTestS
         return FindAction(actionId) as T;
     }
 
-    private static BattleUnitState BuildWolfAlpha(
+    private BattleUnitState BuildWolfAlpha(
         StringName unitId,
         Vector2I coord,
         params StringName[] skillIds
     )
     {
         BattleUnitState unit = BuildUnit(unitId, "hostile", coord, 50, 50);
+        unit.enemy_template_id = WolfAlphaTemplateId;
         unit.control_mode = "ai";
         unit.ai_brain_id = BrainId;
         unit.ai_state_id = StateId;
@@ -404,22 +410,7 @@ public partial class run_wolf_alpha_runtime_behavior_regression : LifecycleTestS
             unit.SetKnownSkillLevelTyped(skillId, 1);
         }
         unit.ApplyWeaponProjectionTyped(
-            new WeaponProjection
-            {
-                weapon_profile_kind = "natural",
-                weapon_profile_type_id = "wolf_alpha_bite",
-                weapon_range_type = "melee",
-                weapon_current_grip = "one_handed",
-                weapon_attack_range = 1,
-                weapon_one_handed_dice = new WeaponDice
-                {
-                    dice_count = 1,
-                    dice_sides = 8,
-                    flat_bonus = 3,
-                },
-                weapon_two_handed_dice = new WeaponDice(),
-                weapon_physical_damage_tag = "physical_pierce",
-            }
+            _snapshot.EnemyTemplates[WolfAlphaTemplateId].Weapon.ToRuntimeProjection()
         );
         return unit;
     }
