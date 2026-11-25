@@ -11,10 +11,10 @@
 ## Model Routing and Delegation
 
 - The user gives standing authorization in this repository to proactively delegate simple, bounded work to lower-cost subagents. When an independent slice can run alongside useful coordinator work, dispatch it without asking again; do not merely suggest delegation or let every worker inherit Astra. Keep trivial or inseparable serial work local, and briefly state a material tooling or dependency limit when it prevents useful delegation.
-- Explicitly select the worker model and reasoning effort: `gpt-5.6-luna` low/medium for deterministic extraction, existing-script batch work and evidence summaries; `gpt-5.6-terra` medium for established-template changes, bounded parameter/material edits and routine verification; `gpt-5.6-sol` medium/high for ordinary animation implementation, visual design and substantive local debugging. Reserve `gpt-6-astra` high for unresolved shared contracts, state ownership, reaction/timeline ordering and difficult cross-system failures. These are task-routing defaults, not a request to change the coordinator's selected model or global configuration.
-- Pass a compact task card with the relevant sources, approved behavior, exact writable paths, dependency assumptions and required evidence. Use the live delegation API's explicit model override; where full-history forks cannot override a model, use a fresh or bounded-context fork. Never claim a downgrade if the tool did not accept it; use an available suitable model and disclose a material fallback.
+- In Codex, use `gpt-5.6-luna` low/medium for deterministic extraction, existing-script batch work and evidence summaries. Use `gpt-5.6-terra` medium for established-template changes, bounded parameter/material edits and routine verification, and `gpt-5.6-sol` medium/high for ordinary animation implementation, visual design and substantive local debugging. Reserve `gpt-6-astra` high for unresolved shared contracts, state ownership, reaction/timeline ordering and difficult cross-system failures. On other hosts, use suitable models provided by their subagent tools.
+- Pass a compact task card with the relevant sources, approved behavior, exact writable paths, dependency assumptions and required evidence. Select the worker model and reasoning effort explicitly where supported. In Codex, use a fresh or bounded-context fork if model overrides require it. Keep the coordinator model and global configuration as set by the user. Report the worker model actually used and any material fallback.
 - The coordinator owns scope, shared-file integration and final acceptance. Assign one active writer per path, coordinate edits before validation, and serialize build/Godot runs against shared outputs. Review the returned diff and evidence without repeating every successful read, test or audit. Escalate ownership ambiguity or two unsuccessful attempts at the same cause instead of extending blind retries.
-- For battle animation design, implementation or polish, read [battle-animation-production](.codex/skills/battle-animation-production/SKILL.md). Apply its workflow to the animation part of mixed skill requests; gameplay redesign still follows its own authorization and domain skill.
+- For battle animation design, implementation or polish, read [battle-animation-production](.agents/skills/battle-animation-production/SKILL.md). Apply its workflow to the animation part of mixed skill requests; gameplay redesign still follows its own authorization and domain skill.
 
 ## Project and Context
 
@@ -23,6 +23,17 @@ This is a Godot 4.6 **C#** project. Scenes live in `scenes/`, code in `scripts/`
 Before a design plan or code change, read `docs/design/project_context_units.md`. Select the owning context unit and follow actual calls/data into adjacent units only where needed. The index is a loading map; current source, production importers, and runtime behavior decide disputed facts.
 
 Use the most specific repository skill for the task. General Godot references supplement it when engine guidance is needed; they do not replace the project's C# ownership, content pipeline, or directory conventions. Load additional skills/references for a concrete gap, not merely because the same keyword appears.
+
+Keep project skills in `.agents/skills/<name>/`, the shared discovery directory for Codex and Antigravity. Keep each skill's scripts and references with its `SKILL.md`. Explicitly select a skill with `$name` in Codex or `/name` in the Antigravity App and CLI.
+
+Apply `brainstorming-manual` only when the user explicitly requests brainstorming or invokes the skill.
+
+## Improve Project Skills After Use
+
+- Before finishing a task that used a project skill, check whether following it exposed an incorrect instruction, stale path, missing decision rule, or broken helper. Use evidence from the task, such as a user correction confirmed against project rules, a failing command, or a verified mismatch with the current source. Confirm that the gap belongs to the skill itself and could affect future tasks.
+- Fix a confirmed gap in the same task. Update the owning skill under `.agents/skills/` with the smallest change that would avoid the problem next time. Edit the instruction, linked reference, or bundled helper that caused the issue. Keep one-off workarounds and task-specific data out of shared skill instructions.
+- This standing authorization covers the project's skill files. Honor any read-only or scope restriction that prevents the edit and report the pending fix in that case. Preserve the skill's invocation policy and the task's approval boundaries.
+- Verify the updated guidance against the case that exposed the gap. Check changed paths and links, and run a focused check for any modified helper. State which skill changed, what prompted the change, and what was verified. Leave skills alone when no actionable gap surfaced.
 
 ## Runtime and Content Contracts
 

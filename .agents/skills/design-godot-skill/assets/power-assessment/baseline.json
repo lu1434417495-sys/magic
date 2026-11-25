@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "baseline_version": "2026-11-25.1",
+  "verified_on": "2026-11-25",
+  "reference_turn_tu": 40,
+  "tu_step": 5,
+  "calibration": "Ordinary timing verified against the 40 TU reference threshold, 5 TU engine step, action clock and elapsed-TU cooldown owners. Probe scenarios and marginal effects are controlled assumptions.",
+  "source_sha256": {
+    "scripts/player/progression/ActionCadenceContentRules.cs": "26f750175d95fa33674381ab63c294d848809f9e150149aefa64331e2135ab0f",
+    "scripts/systems/battle/core/BattleUnitActionClockState.cs": "58c98b548bcbb308128ebb2dd7ffe6d07b37c39a796421eaaa8d9a260eaebfbf",
+    "scripts/systems/battle/core/BattleUnitCooldownState.cs": "db36b90c4f98ef0d39a3133912d00ff648815207cf91d5c0d59f1ea66608e86e",
+    "scripts/systems/battle/runtime/timeline/BattleTimelineDriver.cs": "2f07bca54697977311d69f798467b8836d151772401242830fc2c0c5868b8318",
+    "scripts/systems/battle/runtime/timeline/BattleRuntimeSkillTurnResolver.cs": "7bf083e836fcd7af444e5fa16f94342a51a80de2ddbf64f192f5bb6eff976892",
+    "scripts/systems/battle/core/BattleTimeRules.cs": "05ab35c93e95518e9376cfe86a5108e3048b3406625783e943000ffbd14c9ccb"
+  },
+  "probe_axes": {
+    "caster_interval_tu": [
+      40,
+      30,
+      20
+    ],
+    "threat_interval_tu": [
+      40,
+      30,
+      20
+    ],
+    "threat_count": [
+      1,
+      3
+    ],
+    "horizon_tu": [
+      80,
+      160,
+      320
+    ],
+    "ordinary_hit_probability": [
+      0.35,
+      0.6,
+      0.85
+    ],
+    "phase_policy": "Check an early phase (5 TU) and a late phase (full interval); split cast-first and threat-first ties."
+  },
+  "anchor_policy": "Reuse 1-3 reviewed same-role, same-stage anchor packets. Pin scenario, candidate level, canonical effect evidence and dependencies. Missing role envelope means uncalibrated, not balanced."
+}
