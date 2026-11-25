@@ -10,21 +10,10 @@ import json
 import pathlib
 import sys
 
+from content_json_inventory import merge
+
 
 DEFAULT_REPOSITORY_ROOT = pathlib.Path(__file__).resolve().parents[1]
-
-
-def merge(parent, child, root=True):
-    result = dict(parent)
-    for key, value in child.items():
-        if root and key == "template":
-            continue
-        result[key] = (
-            merge(result[key], value, False)
-            if isinstance(result.get(key), dict) and isinstance(value, dict)
-            else value
-        )
-    return result
 
 
 def has_level_fields(value):

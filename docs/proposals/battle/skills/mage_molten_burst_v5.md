@@ -146,7 +146,7 @@
 dotnet build magic.csproj
 python tests/run_regression_suite.py --pattern run_molten_window_design_analysis --include-simulation --include-benchmarks --fail-on-output-error --log-file .tmp/molten-window-design-analysis.log
 python docs/proposals/battle/skills/mage_molten_burst_assessment/build_revision5.py
-python .codex/skills/design-godot-skill/scripts/assess_skill_power.py docs/proposals/battle/skills/mage_molten_burst_assessment/input_v5.json --output docs/proposals/battle/skills/mage_molten_burst_assessment/result_v5.json
+python .agents/skills/design-godot-skill/scripts/assess_skill_power.py docs/proposals/battle/skills/mage_molten_burst_assessment/input_v5.json --output docs/proposals/battle/skills/mage_molten_burst_assessment/result_v5.json
 ```
 
 本轮构建0警告/0错误，自然来源探针PASS且正常退出；算术工具退出0、固定时间基准及输入指纹通过。它们证明当前自然火种结果与候选算术来源，**不证明第五版消费机制已实现，也不是整体平衡PASS**。未运行全量回归、CI、随机BattleSim或原生画面验证。

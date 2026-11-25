@@ -167,7 +167,7 @@
 
 ```powershell
 python docs/proposals/battle/skills/mage_cold_snap_assessment/build_input.py
-python .codex/skills/design-godot-skill/scripts/assess_skill_power.py docs/proposals/battle/skills/mage_cold_snap_assessment/input.json --output docs/proposals/battle/skills/mage_cold_snap_assessment/result.json
+python .agents/skills/design-godot-skill/scripts/assess_skill_power.py docs/proposals/battle/skills/mage_cold_snap_assessment/input.json --output docs/proposals/battle/skills/mage_cold_snap_assessment/result.json
 ```
 
 `build_input.py`会重新固定当前依赖指纹；只有核对源差异、确认事实仍成立后才能重建输入。通常只运行第二条，让过期检测保留其意义。23个案例为受控假设，通过算术不等于实现、场数实测或强度合格。

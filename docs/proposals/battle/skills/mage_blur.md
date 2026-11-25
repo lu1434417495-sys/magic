@@ -252,7 +252,7 @@ HUD 必须显示实际持续、剩余时间与攻击劣势语义，不显示“�
 从仓库根目录执行：
 
 ```powershell
-python .codex/skills/design-godot-skill/scripts/assess_skill_power.py docs/proposals/battle/skills/mage_blur_assessment/input.json
+python .agents/skills/design-godot-skill/scripts/assess_skill_power.py docs/proposals/battle/skills/mage_blur_assessment/input.json
 dotnet build magic.csproj --no-restore
 python tests/run_regression_suite.py --pattern run_mage_blur_regression --fail-on-output-error
 ```

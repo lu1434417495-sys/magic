@@ -7,7 +7,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
-SKILL = ROOT / '.codex/skills/design-godot-skill'
+SKILL = ROOT / '.agents/skills/design-godot-skill'
 
 def save(name, data):
     (HERE / name).write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

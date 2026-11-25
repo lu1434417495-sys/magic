@@ -64,7 +64,7 @@
 - 专项分析产物写入与退出裁决：`res://scripts/systems/battle/sim/BattleSimAnalysisOutput.cs`
 - CLI 入口：`res://tests/battle_runtime/simulation/run_battle_balance_simulation.cs`
 - LLM 分析包导出：`tools/build_battle_sim_analysis_packet.py`
-- Repo 内分析 skill：`.codex/skills/battle-sim-analysis`
+- Repo 内分析 skill：`.agents/skills/battle-sim-analysis`
 
 模拟依赖的运行时链路：
 
@@ -1121,7 +1121,7 @@ runtime 会在每场战斗中维护 `_battle_metrics`，最终进入 `run_result
 
 仓内已经提供专用分析 skill：
 
-- `.codex/skills/battle-sim-analysis`
+- `.agents/skills/battle-sim-analysis`
 
 它会把 battle simulation 的分析顺序固定成：
 

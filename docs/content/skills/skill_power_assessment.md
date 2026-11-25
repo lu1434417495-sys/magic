@@ -6,8 +6,8 @@
 
 每次评估读取本规范、目标技能的实际等级定义、对应机制的证据和 **1–3 个同职责、同成长阶段的已审查基准记录**。不重新扫描全部技能、全部敌人或所有战斗系统。
 
-- 时间规则及其版本保存在 `.codex/skills/design-godot-skill/assets/power-assessment/baseline.json`。标准时间单位为 40TU；30/20TU 是敏感性场景，不表示全体单位都按这些间隔行动。
-- 当前时间源由 `ActionCadenceContentRules`、`BattleUnitActionClockState`、`BattleUnitCooldownState`、`BattleTimelineDriver`、`BattleRuntimeSkillTurnResolver` 拥有。工具只校验这五个显式文件的归一化文本 SHA256，不解析或搜索其他源码。
+- 时间规则及其版本保存在 `.agents/skills/design-godot-skill/assets/power-assessment/baseline.json`。标准时间单位为 40TU；30/20TU 是敏感性场景，不表示全体单位都按这些间隔行动。
+- 时间基准固定六个源码指纹。`ActionCadenceContentRules` 提供 40 TU 行动基数，`BattleTimeRules` 提供 5 TU 引擎粒度。`BattleUnitActionClockState`、`BattleUnitCooldownState`、`BattleTimelineDriver` 和 `BattleRuntimeSkillTurnResolver` 负责行动时钟和冷却推进。工具校验这些显式文件的归一化文本 SHA256。
 - 机制证据与候选数据的依赖由评估输入 `source_sha256` 显式固定。正式 preview/实测输入必须包含依赖及证据文件指纹；设计假设可为空，但必须标为 `controlled_assumption`。
 - 指纹变化时输出 `baseline_stale` 或 `evidence_stale`，不继续产生可冒充当前证据的数值。先看受影响文件的差异，再更新对应基准版本；禁止只重算哈希以消除过期提示。
 - 加入新状态、目标类型、反应或资源规则时，只扩展该机制的读集和场景。规则没变、只是单技能数值变化时，复用原场景与基准。
@@ -107,7 +107,7 @@ HP 各分项可分别除以 `D_ref`，称为“基准伤害行动等价”。控
 ## 8. 当前可运行工具
 
 ```powershell
-python .codex/skills/design-godot-skill/scripts/assess_skill_power.py .codex/skills/design-godot-skill/assets/power-assessment/blur-example.json
+python .agents/skills/design-godot-skill/scripts/assess_skill_power.py .agents/skills/design-godot-skill/assets/power-assessment/blur-example.json
 ```
 
 可用 `--output <path>` 保存 JSON。退出 0 只表示算术评估完成；1 表示输入不支持或错误；2 表示基准/输入证据过期。工具不运行游戏、不发现或改写技能、不运行数值 BattleSim，也不输出 balance PASS。
