@@ -630,7 +630,7 @@ public partial class BattleAiScoreService
         {
             return null;
         }
-        return GetUnit(ContextState(context), metadata.TargetUnitId);
+        return GetUnit(ContextView(context), metadata.TargetUnitId);
     }
 
     private static Vector2I ResolvePositionAnchorCoord(
@@ -667,10 +667,10 @@ public partial class BattleAiScoreService
         IReadOnlyList<CombatEffectDefinition> effectDefinitions = null
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
         BattleGridService gridService = ContextGridService(context);
-        if (scoreInput == null || state == null || actor == null || gridService == null)
+        if (scoreInput == null || !view.IsValid || actor == null || gridService == null)
         {
             return;
         }

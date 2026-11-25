@@ -25,26 +25,51 @@ internal sealed class BattleAiMutationGuard
 
     private BattleAiMutationSnapshot _before_snapshot = BattleAiMutationSnapshot.Empty();
     private StringName _active_unit_id = "";
+    private BattleState _sourceState;
 
     internal bool Capture(BattleAiContext context)
     {
-        if (!TryGetContextState(context, out _, out BattleUnitState unitState))
+        if (context?.SanitizedView.IsDetachedObservedCopy == true)
+        {
+            Clear();
+            throw new InvalidOperationException(
+                "AI mutation diagnostics require an authoritative state for a detached observed context."
+            );
+        }
+        return Capture(context, context?.state);
+    }
+
+    internal bool Capture(BattleAiContext context, BattleState authoritativeState)
+    {
+        Clear();
+        BattleUnitState unitState = context?.unit_state;
+        if (authoritativeState == null || unitState == null)
         {
             return false;
         }
 
         _active_unit_id = unitState.unit_id;
-        _before_snapshot = BattleAiMutationSnapshot.Capture(context);
+        // The decision context may be rebound to a concealed observation copy.
+        // Keep diagnostics on the authoritative owner for the entire decision.
+        _sourceState = authoritativeState;
+        _before_snapshot = BattleAiMutationSnapshot.Capture(context, _sourceState);
         return true;
     }
 
     internal List<string> ValidateTyped(BattleAiContext context)
     {
-        if (_before_snapshot.IsEmpty || !TryGetContextState(context, out _, out _))
+        if (_before_snapshot.IsEmpty || _sourceState == null || context == null)
         {
             return new List<string>();
         }
-        return _before_snapshot.Validate(context, _active_unit_id);
+        return _before_snapshot.Validate(context, _active_unit_id, _sourceState);
+    }
+
+    internal void Clear()
+    {
+        _before_snapshot = BattleAiMutationSnapshot.Empty();
+        _active_unit_id = "";
+        _sourceState = null;
     }
 
     internal BattleAiMutationViolationReport ValidateReportTyped(
@@ -174,16 +199,5 @@ internal sealed class BattleAiMutationGuard
             result.Add(diff.Format());
         }
         return result;
-    }
-
-    private static bool TryGetContextState(
-        BattleAiContext context,
-        out BattleState state,
-        out BattleUnitState unitState
-    )
-    {
-        state = context?.state;
-        unitState = context?.unit_state;
-        return context != null && state != null && unitState != null;
     }
 }

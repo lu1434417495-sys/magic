@@ -7,10 +7,13 @@ internal sealed class BattleAiObjectiveActionEvaluator
 {
     internal BattleAiDecision Evaluate(BattleAiContext context)
     {
-        if (context?.state?.ObjectiveRuntimeState == null || context.unit_state == null)
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        BattleObjectiveRuntimeState objectiveRuntimeState =
+            view.IsValid ? view.ObjectiveRuntimeState : null;
+        if (objectiveRuntimeState == null || context.unit_state == null)
             return null;
 
-        return context.state.ObjectiveRuntimeState switch
+        return objectiveRuntimeState switch
         {
             BattleRescueObjectiveRuntimeState rescueObjective =>
                 EvaluateRescue(context, rescueObjective),
@@ -218,6 +221,7 @@ internal sealed class BattleAiObjectiveActionEvaluator
             Vector2I.Up,
             Vector2I.Down,
         };
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
         foreach (
             BattleOperationNodeRuntimeState node in
             objective.OperationNodes.Where(node => !node.IsCompleted)
@@ -226,8 +230,8 @@ internal sealed class BattleAiObjectiveActionEvaluator
             foreach (Vector2I offset in offsets)
             {
                 Vector2I candidate = node.Coord + offset;
-                BattleCellState cell = context.state.GetCell(candidate);
-                if (cell?.passable == true && !anchors.Contains(candidate))
+                BattleCellReadView cell = view.GetCell(candidate);
+                if (cell.Passable && !anchors.Contains(candidate))
                     anchors.Add(candidate);
             }
         }
@@ -266,8 +270,9 @@ internal sealed class BattleAiObjectiveActionEvaluator
     )
     {
         BattleUnitState actor = context.unit_state;
-        bool isPlayer = context.state.GetAllyUnitIdsTyped().Contains(actor.unit_id);
-        bool isHostile = context.state.GetEnemyUnitIdsTyped().Contains(actor.unit_id);
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        bool isPlayer = view.GetAllyUnitIds().Contains(actor.unit_id);
+        bool isHostile = view.GetEnemyUnitIds().Contains(actor.unit_id);
         if (!isPlayer && !isHostile)
             return null;
 
@@ -283,8 +288,8 @@ internal sealed class BattleAiObjectiveActionEvaluator
         {
             if (
                 BattleControlObjectiveRules.IsUnitFullyInside(actor, zone)
-                && BattleControlObjectiveRules.ResolveOccupancy(
-                    context.state,
+                && BattleAiSanitizedEvalBridge.ResolveControlZoneOccupancy(
+                    view,
                     zone
                 ) == BattleControlZoneOccupancyKind.Contested
             )
@@ -314,8 +319,8 @@ internal sealed class BattleAiObjectiveActionEvaluator
         {
             if (
                 BattleControlObjectiveRules.IsUnitFullyInside(actor, zone)
-                && BattleControlObjectiveRules.ResolveOccupancy(
-                    context.state,
+                && BattleAiSanitizedEvalBridge.ResolveControlZoneOccupancy(
+                    view,
                     zone
                 ) == ownOccupancy
             )
@@ -342,11 +347,12 @@ internal sealed class BattleAiObjectiveActionEvaluator
             return null;
 
         var anchors = new List<Vector2I>();
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
         foreach (BattleControlZoneRuntimeState zone in objective.ControlZones)
         {
             if (
-                BattleControlObjectiveRules.ResolveOccupancy(
-                    context.state,
+                BattleAiSanitizedEvalBridge.ResolveControlZoneOccupancy(
+                    view,
                     zone
                 ) != desiredOccupancy
                 || BattleControlObjectiveRules.IsUnitFullyInside(actor, zone)
@@ -356,7 +362,7 @@ internal sealed class BattleAiObjectiveActionEvaluator
             }
             foreach (
                 Vector2I anchor in ResolveExitLandingAnchors(
-                    context.state,
+                    view,
                     actor,
                     zone.Coords,
                     zone.ContainsCoord
@@ -426,7 +432,7 @@ internal sealed class BattleAiObjectiveActionEvaluator
                 );
         }
         IReadOnlyList<Vector2I> landingAnchors = ResolveExitLandingAnchors(
-            context.state,
+            BattleAiSanitizedEvalBridge.ResolveSanitizedView(context),
             actor,
             exitCoords,
             containsExitCoord
@@ -486,7 +492,7 @@ internal sealed class BattleAiObjectiveActionEvaluator
         );
 
     private static IReadOnlyList<Vector2I> ResolveExitLandingAnchors(
-        BattleState state,
+        SanitizedBattleView view,
         BattleUnitState actor,
         IReadOnlyList<Vector2I> exitCoords,
         Func<Vector2I, bool> containsExitCoord
@@ -494,7 +500,7 @@ internal sealed class BattleAiObjectiveActionEvaluator
     {
         var anchors = new List<Vector2I>();
         if (
-            state == null
+            !view.IsValid
             || actor == null
             || exitCoords == null
             || containsExitCoord == null

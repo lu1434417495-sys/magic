@@ -39,6 +39,12 @@ internal interface IBattleAiDecisionBindingRuntimePort
         BattleAiRuntimeActionPlan actionPlan
     );
 
+    BattleAiContext PrepareAiContextForDecision(
+        BattleUnitState activeUnit,
+        BattleAiRuntimeActionPlan actionPlan,
+        SanitizedBattleView sanitizedView
+    );
+
     BattleAiScoreInput BuildSkillScoreInput(
         BattleAiContext context,
         SkillDefinition skillDefinition,

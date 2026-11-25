@@ -155,7 +155,7 @@ internal static class BattlePositionSwapRules
         targetUnit.SetAnchorCoord(plan.TargetFrom);
         gridService.SetOccupantsTyped(state, sourcePreviousCoords, sourceUnit.unit_id);
         gridService.SetOccupantsTyped(state, targetPreviousCoords, targetUnit.unit_id);
-        state.MarkMovementGeometryChanged();
+        state.MarkOccupancyChanged();
         return false;
     }
 

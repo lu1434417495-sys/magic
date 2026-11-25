@@ -76,6 +76,13 @@ public partial class BattleUnitState
 
 internal readonly partial struct BattleUnitReadView
 {
-    internal bool HasMovementAttackLockedMovePermission => _unit != null
-        && BattleEquipmentMovementAttackRules.AllowsLockedMovement(_unit);
+    internal bool HasMovementAttackLockedMovePermission
+    {
+        get
+        {
+            BattleUnitState unit = ResolveUnit(in this);
+            return unit != null
+                && BattleEquipmentMovementAttackRules.AllowsLockedMovement(unit);
+        }
+    }
 }

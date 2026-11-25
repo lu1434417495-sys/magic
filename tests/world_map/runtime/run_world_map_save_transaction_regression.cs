@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using GDictionary = Godot.Collections.Dictionary;
 
@@ -18,6 +19,7 @@ public partial class run_world_map_save_transaction_regression : LifecycleTestSc
     {
         TestPlainWorldMoveStagesWithoutDiskWrite();
         TestResourceHarvestRollbackOnPersistFailure();
+        TestCommittedResourceHarvestRejectsInvalidLedgerOnReload();
         TestWorldOnlyCommitAdoptsCanonicalParty();
         TestRetiredPartyStageFailureDoesNotTouchOtherOwners();
         TestSessionReplacementCloseDoesNotWriteNewSession();
@@ -441,6 +443,108 @@ public partial class run_world_map_save_transaction_regression : LifecycleTestSc
                 return node;
         }
         return null;
+    }
+
+    private void TestCommittedResourceHarvestRejectsInvalidLedgerOnReload()
+    {
+        GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        GameRuntimeFacade facade = null;
+        try
+        {
+            Error createError = (Error)session.CreateNewSave(TestWorldConfig);
+            _test.Eq(createError, Error.Ok, "采集读档前置应创建新存档。");
+            if (createError != Error.Ok)
+                return;
+
+            WorldMapResourceNodeData node = GetSessionWorldData(session).ResourceNodes
+                .First(entry => entry.Exists && entry.RemainingCharges > 1);
+            Vector2I coord = node.WorldCoord;
+            _test.Eq((Error)session.SetPlayerCoord(coord), Error.Ok, "采集场景从资源点开始。");
+            facade = new GameRuntimeFacade();
+            facade.Setup(session);
+
+            var itemId = new StringName(node.YieldItemId);
+            int items = facade.GetPartyWarehouseService().CountItem(itemId);
+            _test.False(facade.CommandConfirmResourceHarvestTyped().Ok, "缺少已打开的采集窗口时不能确认。");
+            _test.True(facade.SelectWorldCellTyped(coord).Ok, "选择真实可见的资源格。");
+            _test.Eq(facade.GetActiveModalId(), "resource_harvest_confirm", "资源格应打开采集确认。");
+            _test.True(facade.CommandCancelResourceHarvestTyped().Ok, "已打开的采集确认可以取消。");
+            _test.Eq(facade.GetPartyWarehouseService().CountItem(itemId), items, "取消不应发放资源。");
+            _test.Eq(FindSessionResourceNode(session, coord)?.RemainingCharges ?? -1,
+                node.RemainingCharges, "取消不应消耗资源次数。");
+
+            _test.True(facade.SelectWorldCellTyped(coord).Ok, "取消后可再次选择同一资源格。");
+            _test.True(facade.CommandConfirmResourceHarvestTyped().Ok, "真实采集应成功写入仓库和世界存档。");
+            _test.Eq(facade.GetPartyWarehouseService().CountItem(itemId), items + 1, "成功采集只发放一次。");
+            int remaining = node.RemainingCharges - 1;
+            _test.Eq(FindSessionResourceNode(session, coord)?.RemainingCharges ?? -1,
+                remaining, "成功采集只消耗一次资源次数。");
+
+            Dictionary<string, object> committed = ReadActiveSavePayload(session);
+            string saveId = session.GetActiveSaveId();
+            PartyState party = session.GetPartyState();
+            Vector2I stagedCoord = coord + Vector2I.Right;
+            _test.Eq((Error)session.SetPlayerCoord(stagedCoord), Error.Ok, "读档前保留尚待保存的运行时坐标。");
+
+            var corruptions = new (string Field, object Value)[]
+            {
+                ("node_kind", "unknown_resource_kind"),
+                ("yield_item_id", node.NodeKind == WorldMapResourceNodeData.KindMine
+                    ? WorldMapResourceNodeData.YieldTravelRation : WorldMapResourceNodeData.YieldIronOre),
+                ("remaining_charges", node.MaxCharges + 1),
+            };
+            foreach ((string field, object value) in corruptions)
+            {
+                Dictionary<string, object> candidate = RuntimePlainPayload.CloneDictionary(committed);
+                var worldState = (Dictionary<string, object>)candidate["world_state"];
+                var world = (Dictionary<string, object>)worldState["world_data"];
+                var ledger = (List<object>)world["resource_nodes"];
+                Dictionary<string, object> record = ledger.OfType<Dictionary<string, object>>()
+                    .Single(entry => Equals(entry["node_id"], node.NodeId));
+                record[field] = value;
+
+                _test.Eq(WriteResourceLedgerFixture(session, candidate), Error.Ok, $"注入损坏资源字段 {field}。");
+                _test.Eq((Error)session.LoadSave(saveId), Error.InvalidData, $"读档必须拒绝不一致的 {field}。");
+                _test.Eq(session.GetActiveSaveId(), saveId, "拒绝后保留活动存档。");
+                _test.True(ReferenceEquals(session.GetPartyState(), party), "拒绝后保留当前队伍所有权。");
+                _test.Eq(session.GetPlayerCoord(), stagedCoord, "拒绝后保留未提交坐标。");
+                _test.True(session.HasPendingSave(), "拒绝后保留待保存状态。");
+                _test.Eq(facade.GetPartyWarehouseService().CountItem(itemId), items + 1, "拒绝后保留采集收益。");
+                _test.Eq(FindSessionResourceNode(session, coord)?.RemainingCharges ?? -1,
+                    remaining, "拒绝后保留已经提交的资源剩余次数。");
+            }
+
+            _test.Eq(WriteResourceLedgerFixture(session, committed), Error.Ok, "恢复原始采集存档。");
+            _test.Eq((Error)session.LoadSave(saveId), Error.Ok, "同一槽位恢复有效数据后应能重新载入。");
+            _test.Eq((Error)facade.CloseAfterSessionReplacement(), Error.Ok, "替换后关闭原世界实例。");
+            facade = new GameRuntimeFacade();
+            facade.Setup(session);
+            _test.Eq(facade.GetPlayerCoord(), coord, "重新载入应恢复正式采集坐标。");
+            _test.Eq(facade.GetPartyWarehouseService().CountItem(itemId), items + 1, "重新载入保留单次采集收益。");
+            _test.Eq(FindSessionResourceNode(session, coord)?.RemainingCharges ?? -1,
+                remaining, "重新载入保留采集后的资源剩余次数。");
+        }
+        catch (Exception exception)
+        {
+            _test.Fail($"资源采集读档事务异常：{exception}");
+        }
+        finally
+        {
+            facade?.Dispose();
+            CleanupGameSession(session);
+        }
+    }
+
+    private static Error WriteResourceLedgerFixture(GameSession session, Dictionary<string, object> payload)
+    {
+        using GodotProjectionLease<GDictionary> lease = RuntimePlainPayload.ProjectDictionaryLease(
+            payload, "resource-ledger-load-fixture", LifetimeDomain.Request,
+            nameof(run_world_map_save_transaction_regression), minimizeStrings: true
+        );
+        return (Error)FileIOCoordinator.WriteCompressedVariantAtomically(
+            session.GetActiveSavePath(), lease, (int)FileAccess.CompressionMode.Zstd,
+            "test.resource_ledger", "resource ledger fixture"
+        );
     }
 
     private static WorldMapResourceNodeData FindResourceNode(

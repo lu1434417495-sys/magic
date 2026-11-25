@@ -119,13 +119,17 @@ public partial class run_starting_area_challenge_regression : LifecycleTestScene
         _test.True(world.EncounterAnchors.Any(a => rules.Contains(a.world_coord)), "正式 small 新档出生区域需要实际遭遇。");
         foreach (var anchor in world.EncounterAnchors)
             _test.True(rules.Allows(anchor.world_coord, anchor.encounter_profile_id, anchor.growth_stage), "正式生成不得包含区域内超限怪。");
+        _test.True(rules.Allows(world.PlayerStartCoord, "wolf_den", 1),
+            "出生区狼巢仍允许只包含挑战等级 1 荒狼的第一阶段。");
+        _test.False(rules.Allows(world.PlayerStartCoord, "wolf_den", 2),
+            "加入挑战等级 3 荒狼先锋的第二阶段必须被出生区上限拒绝。");
         var inside = new EncounterAnchorData { encounter_profile_id = "wolf_den", encounter_kind = "settlement", world_coord = world.PlayerStartCoord };
         var outside = inside.DuplicateState();
         outside.world_coord = rules.Bounds.End;
         var anchors = new[] { inside, outside };
         var growth = new WildEncounterGrowthSystem();
         growth.ApplyStepAdvance(anchors, 0, 100, _snapshot.BattleEncounters, _snapshot.EncounterRosters, rules);
-        _test.Eq(inside.growth_stage, 2, "出生区狼巢不能长出挑战等级大于 2 的狼王与萨满。");
+        _test.Eq(inside.growth_stage, 1, "出生区狼巢不能长出挑战等级 3 的荒狼先锋及更高阶单位。");
         _test.Eq(outside.growth_stage, 4, "区外狼巢应正常成长。");
         _test.False(growth.ApplyStepAdvance(new[] { inside }, 100, 200, _snapshot.BattleEncounters, _snapshot.EncounterRosters, rules), "达到出生区上限后继续走路不得突破限制。");
     }

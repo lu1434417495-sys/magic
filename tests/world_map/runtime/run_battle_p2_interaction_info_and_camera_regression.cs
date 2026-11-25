@@ -154,25 +154,6 @@ public partial class run_battle_p2_interaction_info_and_camera_regression : Life
         _actor.UnlockCombatResource("stamina");
         _actor.SetCurrentMp(300);
         _actor.SetCurrentStamina(300);
-        _actor.ApplyWeaponProjectionTyped(
-            new WeaponProjection
-            {
-                weapon_profile_kind = "equipped",
-                weapon_item_id = "p2_test_sword",
-                weapon_range_type = "melee",
-                weapon_family = "sword",
-                weapon_current_grip = "one_handed",
-                weapon_uses_two_hands = false,
-                weapon_attack_range = 1,
-                weapon_one_handed_dice = new WeaponDice
-                {
-                    dice_count = 1,
-                    dice_sides = 8,
-                    flat_bonus = 2,
-                },
-                weapon_physical_damage_tag = "physical_slash",
-            }
-        );
         _actor.ResetTurnStateForTurnStartTyped();
         _actor.SetCurrentAp(3);
         _actor.SetCurrentMovePoints(4);
@@ -202,6 +183,12 @@ public partial class run_battle_p2_interaction_info_and_camera_regression : Life
         _state.RebuildCellColumns();
         _state.MarkRuntimeEdgesDirty();
         BattleTestFixture.InstallUnits(_state, new[] { _actor, _allyB }, enemies);
+        NativePresentationEquipmentFixture.EquipAuthoredWeapon(
+            Runtime,
+            _actor,
+            "p2_interaction_fixture_member",
+            "steel_longsword"
+        );
         _state.PhaseKind = BattlePhaseKind.UnitActing;
         _state.ModalStateKind = BattleModalStateKind.None;
         _state.active_unit_id = _actor.unit_id;

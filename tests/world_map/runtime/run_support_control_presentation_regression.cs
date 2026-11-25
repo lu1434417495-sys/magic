@@ -173,25 +173,16 @@ public partial class run_support_control_presentation_regression : LifecycleTest
                 "battle.unit.player.warrior", 200),
             Unit("support_sentinel", "enemy", Vector2I.Zero, "battle.unit.player.archer", 200),
         };
+        BattleUnitState interrupter = null;
         if (branch == "fizzle")
         {
             _actor.SetCurrentHp(1);
-            BattleUnitState interrupter = Unit("support_interrupter", "enemy",
+            interrupter = Unit("support_interrupter", "enemy",
                 _actor.GetAnchorCoord() + Vector2I.Down * 2, "battle.unit.player.archer", 200);
             SkillDefinition readiness = TestSkillDefinitionProjection.LoadSkillDefinition(
                 "archer_disrupting_arrow", "support_control_interruption");
             interrupter.AddKnownActiveSkill(readiness.SkillId);
             interrupter.SetKnownSkillLevelTyped(readiness.SkillId, 3);
-            interrupter.ApplyWeaponProjectionTyped(new WeaponProjection
-            {
-                weapon_profile_kind = "equipped", weapon_item_id = "support_interrupt_bow",
-                weapon_profile_type_id = "support_interrupt_bow", weapon_family = "bow",
-                weapon_range_type = "ranged", weapon_current_grip = "two_handed",
-                weapon_attack_range = 5, weapon_uses_two_hands = true,
-                weapon_one_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 6 },
-                weapon_two_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 8 },
-                weapon_physical_damage_tag = "physical_pierce",
-            });
             interrupter.SetStatusEffect(new BattleStatusEffectState
             {
                 status_id = readiness.CombatProfile.SpellReaction.ReadinessStatusId,
@@ -227,6 +218,9 @@ public partial class run_support_control_presentation_regression : LifecycleTest
         BattleTestFixture.InstallUnits(_state,
             _units.Where(unit => unit.faction_id == "player").ToArray(),
             _units.Where(unit => unit.faction_id != "player").ToArray());
+        if (interrupter != null)
+            NativePresentationEquipmentFixture.EquipAuthoredWeapon(
+                Runtime, interrupter, "support_interrupter_member", "ash_longbow");
         _state.PhaseKind = BattlePhaseKind.UnitActing;
         _state.active_unit_id = _actor.unit_id;
         _state.timeline.frozen = false;

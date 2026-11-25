@@ -133,6 +133,7 @@ public partial class BattleState
     public StringName modal_state = "";
 
     private readonly Dictionary<Vector3I, BattleEdgeFaceState> _runtimeEdgeFaces = new();
+    private IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> _sharedRuntimeEdgeFaces;
 
     public bool runtime_edges_dirty = true;
 
@@ -143,37 +144,84 @@ public partial class BattleState
     private readonly Dictionary<Vector2I, BattleCellState> _cellsByCoord = new();
     private readonly Dictionary<StringName, BattleUnitState> _unitsById = new();
     private int _log_text_byte_size;
-    private long _movement_geometry_revision;
+    private long _terrain_topology_revision;
+    private long _occupancy_revision;
     private ulong _next_cast_sequence = 1;
     private int _next_temporary_edge_feature_sequence = 1;
 
-    internal IReadOnlyDictionary<Vector2I, BattleCellState> CellIndex => _cellsByCoord;
-    internal IReadOnlyDictionary<StringName, BattleUnitState> UnitIndex => _unitsById;
-    internal int CellCount => _cellsByCoord.Count;
-    internal int UnitCount => _unitsById.Count;
-    internal int CellColumnCount => _cellColumns.Count;
-    internal int RuntimeEdgeFaceCount => _runtimeEdgeFaces.Count;
-    internal int LayeredBarrierFieldCount => _layeredBarrierStore.Count;
-    internal int EquipmentTargetMarkCount => _equipmentTargetMarks.Count;
-    internal int TemporaryEdgeFeatureCount => _temporaryEdgeFeatures.Count;
+    internal IReadOnlyDictionary<Vector2I, BattleCellState> CellIndex =>
+        _previewBacking == null
+            ? _cellsByCoord
+            : new PreviewMergedCellReadOnlyDictionary(this);
+    internal IReadOnlyDictionary<StringName, BattleUnitState> UnitIndex =>
+        _previewBacking == null
+            ? _unitsById
+            : new PreviewMergedUnitReadOnlyDictionary(this);
+    internal int CellCount =>
+        _previewBacking == null ? _cellsByCoord.Count : ComputeLogicalCellCount();
+    internal int UnitCount =>
+        _previewBacking == null ? _unitsById.Count : ComputeLogicalUnitCount();
+    internal int CellColumnCount =>
+        _previewBacking == null ? _cellColumns.Count : ComputeLogicalCellColumnCount();
+    internal int RuntimeEdgeFaceCount
+    {
+        get
+        {
+            if (_sharedRuntimeEdgeFaces != null && !EnsureSharedRuntimeEdgeFacesValid())
+                return _runtimeEdgeFaces.Count;
+            return (_sharedRuntimeEdgeFaces ?? _runtimeEdgeFaces).Count;
+        }
+    }
+    internal int LayeredBarrierFieldCount => GetLayeredBarrierStoreReadSource().Count;
+    internal int EquipmentTargetMarkCount => GetEquipmentTargetMarksReadSource().Count;
+    internal int TemporaryEdgeFeatureCount => GetTemporaryEdgeFeaturesReadSource().Count;
     internal int ReportEntryCount => _reportEntries.Count;
     internal IReadOnlyList<IReadOnlyDictionary<string, object>> ReportEntriesTyped =>
         BuildReportEntrySnapshots();
     internal IReadOnlyList<IReadOnlyDictionary<string, object>> PromotionQueueTyped =>
         BuildPromotionQueueSnapshots();
-    internal BattleBarrierStore LayeredBarrierStore => _layeredBarrierStore;
-    internal long MovementGeometryRevision => _movement_geometry_revision;
+    internal BattleBarrierStore LayeredBarrierStore
+    {
+        get
+        {
+            if (_previewBacking != null)
+                EnsureLayeredBarriersPrivatized();
+            return _layeredBarrierStore;
+        }
+    }
+    internal long TerrainTopologyRevision => _terrain_topology_revision;
+    internal long OccupancyRevision => _occupancy_revision;
+    internal long MovementGeometryRevision =>
+        unchecked(_terrain_topology_revision + _occupancy_revision);
+
+    internal long CaptureTerrainTopologyRevisionForMutationSnapshot() =>
+        _terrain_topology_revision;
+
+    internal long CaptureOccupancyRevisionForMutationSnapshot() =>
+        _occupancy_revision;
 
     internal long CaptureMovementGeometryRevisionForMutationSnapshot() =>
-        _movement_geometry_revision;
+        MovementGeometryRevision;
 
-    internal void RestoreMovementGeometryRevisionForMutationSnapshot(long revision) =>
-        _movement_geometry_revision = revision;
+    internal void RestoreMovementGeometryRevisionForMutationSnapshot(long revision)
+    {
+        _terrain_topology_revision = revision;
+        _occupancy_revision = 0;
+    }
+
+    internal void CopyGeometryRevisionsForPreviewFrom(BattleState source)
+    {
+        if (source == null)
+            return;
+        _terrain_topology_revision = source._terrain_topology_revision;
+        _occupancy_revision = source._occupancy_revision;
+    }
     internal BattleObjectiveRuntimeState ObjectiveRuntimeState => _objectiveRuntimeState;
     internal BattleFinalDecision FinalDecision => _finalDecision;
 
     internal bool InitializeObjective(BattleObjectiveDefinition objectiveDefinition)
     {
+        OnRootStateWrite();
         BattleObjectiveRuntimeStateFactory.TryCreate(
             this,
             objectiveDefinition,
@@ -194,6 +242,7 @@ public partial class BattleState
             throw new InvalidOperationException(
                 "Battle final decision does not match the active objective."
             );
+        OnRootStateWrite();
         _finalDecision = decision;
         return true;
     }
@@ -215,6 +264,7 @@ public partial class BattleState
                 "Battle objective snapshot contains a final decision that does not match its runtime objective."
             );
         }
+        OnRootStateWrite();
         _objectiveRuntimeState = objectiveRuntimeState?.DuplicateState();
         _finalDecision = finalDecision?.DuplicateState();
     }
@@ -259,12 +309,25 @@ public partial class BattleState
         return snapshots;
     }
 
-    internal void MarkMovementGeometryChanged()
+    internal void MarkTerrainTopologyChanged()
     {
         unchecked
         {
-            _movement_geometry_revision += 1;
+            _terrain_topology_revision += 1;
         }
+    }
+
+    internal void MarkOccupancyChanged()
+    {
+        unchecked
+        {
+            _occupancy_revision += 1;
+        }
+    }
+
+    internal void MarkMovementGeometryChanged()
+    {
+        MarkTerrainTopologyChanged();
     }
 
     internal BattlePhaseKind PhaseKind
@@ -284,6 +347,7 @@ public partial class BattleState
 
     internal void ReplaceEnvironmentSnapshot(BattleEnvironmentSnapshot snapshot)
     {
+        OnRootStateWrite();
         _environmentSnapshot = snapshot?.DuplicateState() ?? BattleEnvironmentSnapshot.Empty();
     }
 
@@ -417,7 +481,7 @@ public partial class BattleState
         )
         {
             var sourceId = ProgressionDataUtils.to_string_name(tauntEntry.source_unit_id);
-            TryGetUnitTyped(sourceId, out BattleUnitState sourceUnit);
+            TryResolveUnitReadOnly(sourceId, out BattleUnitState sourceUnit);
             if (
                 _is_enemy_unit(attacker, sourceUnit)
                 && defender != null
@@ -458,7 +522,7 @@ public partial class BattleState
             )
         )
         {
-            BattleUnitReadView sourceUnit = new(GetUnit(tauntSourceId));
+            BattleUnitReadView sourceUnit = GetUnitView(tauntSourceId);
             if (
                 _is_enemy_unit(attacker, sourceUnit)
                 && defender.IsValid
@@ -479,6 +543,22 @@ public partial class BattleState
 
     public WarehouseState GetPartyBackpackView()
     {
+        if (_previewBacking != null && !_previewBacking.PartyBackpackPrivatized)
+        {
+            _previewBacking.PartyBackpackPrivatized = true;
+            if (_previewBacking.RootState != null)
+            {
+                _previewBacking.VerifyBorrowEpoch();
+                party_backpack_view =
+                    _previewBacking.RootState.party_backpack_view?.DuplicateState()
+                    ?? new WarehouseState();
+            }
+            else
+            {
+                party_backpack_view = new WarehouseState();
+            }
+            return party_backpack_view;
+        }
         if (party_backpack_view == null)
             party_backpack_view = new WarehouseState();
         return party_backpack_view;
@@ -486,6 +566,9 @@ public partial class BattleState
 
     public void SetPartyBackpackView(WarehouseState backpackState)
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+            _previewBacking.PartyBackpackPrivatized = true;
         party_backpack_view = backpackState?.DuplicateState() ?? new WarehouseState();
     }
 
@@ -506,17 +589,62 @@ public partial class BattleState
 
     public void MarkRuntimeEdgesDirty()
     {
+        OnRootStateWrite();
+        _sharedRuntimeEdgeFaces = null;
+        if (_previewBacking != null)
+        {
+            _previewBacking.BorrowedTemporaryEdgeSources = null;
+            _previewBacking.HasBorrowedTemporaryEdgeExpiryCheck = false;
+        }
         if (!runtime_edges_dirty)
         {
             runtime_edges_dirty = true;
-            MarkMovementGeometryChanged();
+            MarkTerrainTopologyChanged();
         }
     }
 
     internal void MarkTemporaryEdgeGeometryChanged()
     {
+        OnRootStateWrite();
+        _sharedRuntimeEdgeFaces = null;
+        if (_previewBacking != null)
+        {
+            _previewBacking.BorrowedTemporaryEdgeSources = null;
+            _previewBacking.HasBorrowedTemporaryEdgeExpiryCheck = false;
+        }
         runtime_edges_dirty = true;
-        MarkMovementGeometryChanged();
+        MarkTerrainTopologyChanged();
+    }
+
+    internal void BorrowReadOnlyRuntimeEdgeFacesFrom(BattleState sourceState)
+    {
+        _runtimeEdgeFaces.Clear();
+        if (sourceState == null || ReferenceEquals(sourceState, this))
+        {
+            InvalidateSharedRuntimeEdgeFaces();
+            return;
+        }
+        IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> sourceEdgeFaces =
+            sourceState.ProjectRuntimeEdgeFaces();
+        if (!sourceState.runtime_edges_dirty && sourceEdgeFaces != null && sourceEdgeFaces.Count > 0)
+        {
+            _sharedRuntimeEdgeFaces = sourceEdgeFaces;
+            runtime_edges_dirty = false;
+            CaptureBorrowedTemporaryEdgeWatches();
+            return;
+        }
+        InvalidateSharedRuntimeEdgeFaces();
+    }
+
+    private void InvalidateSharedRuntimeEdgeFaces()
+    {
+        _sharedRuntimeEdgeFaces = null;
+        if (_previewBacking != null)
+        {
+            _previewBacking.BorrowedTemporaryEdgeSources = null;
+            _previewBacking.HasBorrowedTemporaryEdgeExpiryCheck = false;
+        }
+        runtime_edges_dirty = true;
     }
 
     public void NormalizeUnitIdArrays()
@@ -535,7 +663,7 @@ public partial class BattleState
             changed = true;
         }
         if (changed)
-            MarkMovementGeometryChanged();
+            MarkOccupancyChanged();
     }
 
     public List<StringName> GetAllyUnitIdsTyped() =>
@@ -546,38 +674,42 @@ public partial class BattleState
 
     internal BattleStateReadView AsReadView() => new(this);
 
-    internal bool ContainsCell(Vector2I coord) => _cellsByCoord.ContainsKey(coord);
+    internal bool ContainsCell(Vector2I coord) => TryResolveCellReadOnly(coord, out _);
 
-    internal bool ContainsUnit(StringName unitId) =>
-        NormalizeUnitId(unitId) is StringName normalized
-        && normalized != ""
-        && _unitsById.ContainsKey(normalized);
+    internal bool ContainsUnit(StringName unitId) => TryResolveUnitReadOnly(unitId, out _);
 
-    internal BattleCellState GetCell(Vector2I coord) =>
-        _cellsByCoord.TryGetValue(coord, out BattleCellState cellState) ? cellState : null;
+    internal BattleCellState GetCell(Vector2I coord) => GetCellForWrite(coord);
 
-    internal BattleUnitState GetUnit(StringName unitId)
-    {
-        StringName normalized = NormalizeUnitId(unitId);
-        return normalized != "" && _unitsById.TryGetValue(normalized, out BattleUnitState unitState)
-            ? unitState
-            : null;
-    }
+    internal BattleUnitState GetUnit(StringName unitId) => GetUnitForWrite(unitId);
 
     internal BattleUnitState GetAliveUnit(StringName unitId)
     {
-        BattleUnitState unitState = GetUnit(unitId);
+        if (!TryResolveUnitReadOnly(unitId, out BattleUnitState readOnlyUnit) || !readOnlyUnit.IsAlive())
+            return null;
+        BattleUnitState unitState = GetUnitForWrite(unitId);
         return unitState != null && unitState.IsAlive() ? unitState : null;
     }
 
-    internal BattleUnitReadView GetUnitView(StringName unitId) => new(GetUnit(unitId));
+    internal BattleUnitReadView GetUnitView(StringName unitId) =>
+        BattleUnitReadView.ForOwner(this, NormalizeUnitId(unitId));
 
-    internal BattleCellReadView GetCellView(Vector2I coord) => new(GetCell(coord));
+    internal BattleCellReadView GetCellView(Vector2I coord) =>
+        BattleCellReadView.ForOwner(this, coord);
 
     internal IEnumerable<BattleCellState> Cells()
     {
-        foreach (BattleCellState cellState in _cellsByCoord.Values)
+        if (_previewBacking == null)
         {
+            foreach (BattleCellState cellState in _cellsByCoord.Values)
+            {
+                if (cellState != null)
+                    yield return cellState;
+            }
+            yield break;
+        }
+        foreach (Vector2I coord in GetCellCoordsTyped())
+        {
+            BattleCellState cellState = GetCellForWrite(coord);
             if (cellState != null)
                 yield return cellState;
         }
@@ -585,8 +717,18 @@ public partial class BattleState
 
     internal IEnumerable<BattleUnitState> Units()
     {
-        foreach (BattleUnitState unitState in _unitsById.Values)
+        if (_previewBacking == null)
         {
+            foreach (BattleUnitState unitState in _unitsById.Values)
+            {
+                if (unitState != null)
+                    yield return unitState;
+            }
+            yield break;
+        }
+        foreach (StringName unitId in GetUnitIdsTyped())
+        {
+            BattleUnitState unitState = GetUnitForWrite(unitId);
             if (unitState != null)
                 yield return unitState;
         }
@@ -594,9 +736,21 @@ public partial class BattleState
 
     internal IEnumerable<BattleUnitState> AliveUnits()
     {
-        foreach (BattleUnitState unitState in Units())
+        if (_previewBacking == null)
         {
-            if (unitState.IsAlive())
+            foreach (BattleUnitState unitState in _unitsById.Values)
+            {
+                if (unitState != null && unitState.IsAlive())
+                    yield return unitState;
+            }
+            yield break;
+        }
+        foreach (StringName unitId in GetUnitIdsTyped())
+        {
+            if (!TryResolveUnitReadOnly(unitId, out BattleUnitState readOnlyUnit) || !readOnlyUnit.IsAlive())
+                continue;
+            BattleUnitState unitState = GetUnitForWrite(unitId);
+            if (unitState != null && unitState.IsAlive())
                 yield return unitState;
         }
     }
@@ -604,10 +758,22 @@ public partial class BattleState
     internal List<BattleCellEntry> CellEntries(bool sorted = false)
     {
         var results = new List<BattleCellEntry>();
-        foreach ((Vector2I coord, BattleCellState cellState) in _cellsByCoord)
+        if (_previewBacking == null)
         {
-            if (cellState != null)
-                results.Add(new BattleCellEntry(coord, cellState));
+            foreach ((Vector2I coord, BattleCellState cellState) in _cellsByCoord)
+            {
+                if (cellState != null)
+                    results.Add(new BattleCellEntry(coord, cellState));
+            }
+        }
+        else
+        {
+            foreach (Vector2I coord in GetCellCoordsTyped())
+            {
+                BattleCellState cellState = GetCellForWrite(coord);
+                if (cellState != null)
+                    results.Add(new BattleCellEntry(coord, cellState));
+            }
         }
         if (sorted)
             results.Sort(CompareCellEntries);
@@ -617,10 +783,22 @@ public partial class BattleState
     internal List<BattleUnitEntry> UnitEntries(bool sorted = false)
     {
         var results = new List<BattleUnitEntry>();
-        foreach ((StringName unitId, BattleUnitState unitState) in _unitsById)
+        if (_previewBacking == null)
         {
-            if (unitId != "" && unitState != null)
-                results.Add(new BattleUnitEntry(unitId, unitState));
+            foreach ((StringName unitId, BattleUnitState unitState) in _unitsById)
+            {
+                if (unitId != "" && unitState != null)
+                    results.Add(new BattleUnitEntry(unitId, unitState));
+            }
+        }
+        else
+        {
+            foreach (StringName unitId in GetUnitIdsTyped())
+            {
+                BattleUnitState unitState = GetUnitForWrite(unitId);
+                if (unitId != "" && unitState != null)
+                    results.Add(new BattleUnitEntry(unitId, unitState));
+            }
         }
         if (sorted)
             results.Sort(CompareUnitEntries);
@@ -631,8 +809,11 @@ public partial class BattleState
     {
         if (cellState == null)
             return;
+        OnRootStateWrite();
+        _previewBacking?.RemovedCellCoords.Remove(cellState.coord);
         _cellsByCoord[cellState.coord] = cellState;
-        MarkMovementGeometryChanged();
+        InvalidateSharedRuntimeEdgeFaces();
+        MarkTerrainTopologyChanged();
     }
 
     internal void SetCell(Vector2I coord, BattleCellState cellState)
@@ -645,18 +826,56 @@ public partial class BattleState
 
     internal bool RemoveCell(Vector2I coord)
     {
-        bool removed = _cellsByCoord.Remove(coord);
-        if (removed)
-            MarkMovementGeometryChanged();
-        return removed;
+        OnRootStateWrite();
+        if (_previewBacking == null)
+        {
+            bool removed = _cellsByCoord.Remove(coord);
+            if (removed)
+            {
+                InvalidateSharedRuntimeEdgeFaces();
+                MarkTerrainTopologyChanged();
+            }
+            return removed;
+        }
+        bool existed = TryResolveCellReadOnly(coord, out _);
+        _cellsByCoord.Remove(coord);
+        if (existed)
+        {
+            if (
+                !_previewBacking.CellsClearedFromRoot
+                && _previewBacking.RootState != null
+                && _previewBacking.RootState._cellsByCoord.ContainsKey(coord)
+            )
+            {
+                _previewBacking.RemovedCellCoords.Add(coord);
+            }
+            InvalidateSharedRuntimeEdgeFaces();
+            MarkTerrainTopologyChanged();
+        }
+        return existed;
     }
 
     internal void ClearCells()
     {
-        if (_cellsByCoord.Count == 0)
+        OnRootStateWrite();
+        if (_previewBacking == null)
+        {
+            if (_cellsByCoord.Count == 0)
+                return;
+            _cellsByCoord.Clear();
+            InvalidateSharedRuntimeEdgeFaces();
+            MarkTerrainTopologyChanged();
             return;
+        }
+        bool hadAny = CellCount > 0;
         _cellsByCoord.Clear();
-        MarkMovementGeometryChanged();
+        _previewBacking.RemovedCellCoords.Clear();
+        _previewBacking.CellsClearedFromRoot = true;
+        if (hadAny)
+        {
+            InvalidateSharedRuntimeEdgeFaces();
+            MarkTerrainTopologyChanged();
+        }
     }
 
     internal void SetUnit(BattleUnitState unitState)
@@ -666,10 +885,18 @@ public partial class BattleState
         StringName unitId = NormalizeUnitId(unitState.unit_id);
         if (unitId == "")
             return;
+        OnRootStateWrite();
         unitState.unit_id = unitId;
         unitState.NormalizeBodySizeProjectionForOwnerWrite();
+        _previewBacking?.RemovedUnitIds.Remove(unitId);
         _unitsById[unitId] = unitState;
-        MarkMovementGeometryChanged();
+        if (HasTemporaryEdgeFeatureFromSource(unitId))
+        {
+            if (_sharedRuntimeEdgeFaces != null)
+                InvalidateSharedRuntimeEdgeFaces();
+            MarkTerrainTopologyChanged();
+        }
+        MarkOccupancyChanged();
     }
 
     internal bool RemoveUnit(StringName unitId)
@@ -677,47 +904,126 @@ public partial class BattleState
         StringName normalized = NormalizeUnitId(unitId);
         if (normalized == "")
             return false;
-        _unitsById.TryGetValue(normalized, out BattleUnitState removedUnit);
-        bool removed = _unitsById.Remove(normalized);
-        if (removed)
+        OnRootStateWrite();
+        if (_previewBacking == null)
         {
-            // Clear before a detached unit can be reinserted with stale source-bound effects.
-            removedUnit?.ClearSourceBoundStatusesFromUnitTyped(normalized);
-            removedUnit?.TemporarySkills.Clear();
-            foreach (BattleUnitState target in _unitsById.Values)
-                target.ClearSourceBoundStatusesFromUnitTyped(normalized);
-            MarkMovementGeometryChanged();
+            _unitsById.TryGetValue(normalized, out BattleUnitState removedUnit);
+            bool removed = _unitsById.Remove(normalized);
+            if (removed)
+            {
+                // Clear before a detached unit can be reinserted with stale source-bound effects.
+                removedUnit?.ClearSourceBoundStatusesFromUnitTyped(normalized);
+                removedUnit?.TemporarySkills.Clear();
+                foreach (BattleUnitState target in _unitsById.Values)
+                    target.ClearSourceBoundStatusesFromUnitTyped(normalized);
+                if (HasTemporaryEdgeFeatureFromSource(normalized))
+                {
+                    if (_sharedRuntimeEdgeFaces != null)
+                        InvalidateSharedRuntimeEdgeFaces();
+                    MarkTerrainTopologyChanged();
+                }
+                MarkOccupancyChanged();
+            }
+            return removed;
         }
-        return removed;
+
+        if (!TryResolveUnitReadOnly(normalized, out _))
+            return false;
+        // Ownership-safe cleanup: only mutate a unit owned by this branch, never the borrowed root unit.
+        _unitsById.TryGetValue(normalized, out BattleUnitState ownedRemovedUnit);
+        _unitsById.Remove(normalized);
+        if (
+            !_previewBacking.UnitsClearedFromRoot
+            && _previewBacking.RootState != null
+            && _previewBacking.RootState._unitsById.ContainsKey(normalized)
+        )
+        {
+            _previewBacking.RemovedUnitIds.Add(normalized);
+        }
+        ownedRemovedUnit?.ClearSourceBoundStatusesFromUnitTyped(normalized);
+        ownedRemovedUnit?.TemporarySkills.Clear();
+        ClearSourceBoundStatusesOnOtherUnitsAfterRemoval(normalized);
+        if (HasTemporaryEdgeFeatureFromSource(normalized))
+        {
+            if (_sharedRuntimeEdgeFaces != null)
+                InvalidateSharedRuntimeEdgeFaces();
+            MarkTerrainTopologyChanged();
+        }
+        MarkOccupancyChanged();
+        return true;
     }
 
     internal void ClearUnits()
     {
-        if (_unitsById.Count == 0)
+        OnRootStateWrite();
+        if (_previewBacking == null)
+        {
+            if (_unitsById.Count == 0)
+                return;
+            foreach (var unit in _unitsById.Values) unit.TemporarySkills.Clear();
+            _unitsById.Clear();
+            if (HasAnyUnitBoundTemporaryEdgeFeature())
+            {
+                if (_sharedRuntimeEdgeFaces != null)
+                    InvalidateSharedRuntimeEdgeFaces();
+                MarkTerrainTopologyChanged();
+            }
+            MarkOccupancyChanged();
             return;
-        foreach (var unit in _unitsById.Values) unit.TemporarySkills.Clear();
+        }
+        bool hadAny = UnitCount > 0;
+        // Ownership-safe cleanup: only clear TemporarySkills on units owned by this branch.
+        foreach (var unit in _unitsById.Values) unit?.TemporarySkills.Clear();
         _unitsById.Clear();
-        MarkMovementGeometryChanged();
+        _previewBacking.RemovedUnitIds.Clear();
+        _previewBacking.UnitsClearedFromRoot = true;
+        if (hadAny)
+        {
+            if (HasAnyUnitBoundTemporaryEdgeFeature())
+            {
+                if (_sharedRuntimeEdgeFaces != null)
+                    InvalidateSharedRuntimeEdgeFaces();
+                MarkTerrainTopologyChanged();
+            }
+            MarkOccupancyChanged();
+        }
     }
 
     internal void ClearBattleTopology()
     {
+        OnRootStateWrite();
         _equipmentPeriodUses.Clear();
         bool changed =
-            _cellsByCoord.Count > 0 || _unitsById.Count > 0 || _temporaryEdgeFeatures.Count > 0;
+            _cellsByCoord.Count > 0
+            || _unitsById.Count > 0
+            || _temporaryEdgeFeatures.Count > 0
+            || (_previewBacking != null && (!_previewBacking.CellsClearedFromRoot || !_previewBacking.UnitsClearedFromRoot));
+        // Ownership-safe cleanup: DisposeStoredCellColumns / DisposeStoredRuntimeEdgeFaces only touch local containers.
         DisposeStoredCellColumns();
         DisposeStoredRuntimeEdgeFaces();
         _cellsByCoord.Clear();
         _unitsById.Clear();
         _cellColumns.Clear();
         _runtimeEdgeFaces.Clear();
+        _sharedRuntimeEdgeFaces = null;
+        runtime_edges_dirty = true;
         _temporaryEdgeFeatures.Clear();
+        _previewBacking?.ClearAllTopology();
         if (changed)
-            MarkMovementGeometryChanged();
+        {
+            MarkTerrainTopologyChanged();
+            MarkOccupancyChanged();
+        }
     }
 
     internal void SetCells(IEnumerable<BattleCellState> cellStates, bool rebuildColumns = true)
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+        {
+            _previewBacking.RemovedCellCoords.Clear();
+            _previewBacking.CellsClearedFromRoot = true;
+        }
         _cellsByCoord.Clear();
         if (cellStates != null)
         {
@@ -729,11 +1035,18 @@ public partial class BattleState
         }
         if (rebuildColumns)
             RebuildCellColumns();
-        MarkMovementGeometryChanged();
+        InvalidateSharedRuntimeEdgeFaces();
+        MarkTerrainTopologyChanged();
     }
 
     internal void SetCells(IReadOnlyDictionary<Vector2I, BattleCellState> cellStates, bool rebuildColumns = true)
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+        {
+            _previewBacking.RemovedCellCoords.Clear();
+            _previewBacking.CellsClearedFromRoot = true;
+        }
         _cellsByCoord.Clear();
         if (cellStates != null)
         {
@@ -747,13 +1060,20 @@ public partial class BattleState
         }
         if (rebuildColumns)
             RebuildCellColumns();
-        MarkMovementGeometryChanged();
+        InvalidateSharedRuntimeEdgeFaces();
+        MarkTerrainTopologyChanged();
     }
 
     internal void ReplaceCellsForMutationSnapshotExact(
         IReadOnlyDictionary<Vector2I, BattleCellState> cellStates
     )
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+        {
+            _previewBacking.RemovedCellCoords.Clear();
+            _previewBacking.CellsClearedFromRoot = true;
+        }
         _cellsByCoord.Clear();
         if (cellStates != null)
         {
@@ -762,7 +1082,8 @@ public partial class BattleState
                 _cellsByCoord[entry.Key] = entry.Value;
             }
         }
-        MarkMovementGeometryChanged();
+        InvalidateSharedRuntimeEdgeFaces();
+        MarkTerrainTopologyChanged();
     }
 
     internal void SetCellsFromDictionary(
@@ -771,6 +1092,12 @@ public partial class BattleState
         bool rebuildColumns = true
     )
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+        {
+            _previewBacking.RemovedCellCoords.Clear();
+            _previewBacking.CellsClearedFromRoot = true;
+        }
         _cellsByCoord.Clear();
         if (cellStates != null)
         {
@@ -790,7 +1117,8 @@ public partial class BattleState
         }
         if (rebuildColumns)
             RebuildCellColumns();
-        MarkMovementGeometryChanged();
+        InvalidateSharedRuntimeEdgeFaces();
+        MarkTerrainTopologyChanged();
     }
 
     internal void SetUnitsFromDictionary(
@@ -798,6 +1126,12 @@ public partial class BattleState
         bool duplicateUnits = false
     )
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+        {
+            _previewBacking.RemovedUnitIds.Clear();
+            _previewBacking.UnitsClearedFromRoot = true;
+        }
         _unitsById.Clear();
         if (unitStates != null)
         {
@@ -817,11 +1151,23 @@ public partial class BattleState
                 _unitsById[unitId] = ownedUnit;
             }
         }
-        MarkMovementGeometryChanged();
+        if (HasAnyUnitBoundTemporaryEdgeFeature())
+        {
+            if (_sharedRuntimeEdgeFaces != null)
+                InvalidateSharedRuntimeEdgeFaces();
+            MarkTerrainTopologyChanged();
+        }
+        MarkOccupancyChanged();
     }
 
     internal void SetUnits(IEnumerable<BattleUnitState> unitStates)
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+        {
+            _previewBacking.RemovedUnitIds.Clear();
+            _previewBacking.UnitsClearedFromRoot = true;
+        }
         _unitsById.Clear();
         if (unitStates != null)
         {
@@ -837,13 +1183,25 @@ public partial class BattleState
                 _unitsById[unitId] = unitState;
             }
         }
-        MarkMovementGeometryChanged();
+        if (HasAnyUnitBoundTemporaryEdgeFeature())
+        {
+            if (_sharedRuntimeEdgeFaces != null)
+                InvalidateSharedRuntimeEdgeFaces();
+            MarkTerrainTopologyChanged();
+        }
+        MarkOccupancyChanged();
     }
 
     internal void ReplaceUnitsForMutationSnapshotExact(
         IEnumerable<KeyValuePair<StringName, BattleUnitState>> unitStates
     )
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+        {
+            _previewBacking.RemovedUnitIds.Clear();
+            _previewBacking.UnitsClearedFromRoot = true;
+        }
         _unitsById.Clear();
         if (unitStates != null)
         {
@@ -852,22 +1210,41 @@ public partial class BattleState
                 _unitsById[entry.Key] = entry.Value;
             }
         }
-        MarkMovementGeometryChanged();
+        if (HasAnyUnitBoundTemporaryEdgeFeature())
+        {
+            if (_sharedRuntimeEdgeFaces != null)
+                InvalidateSharedRuntimeEdgeFaces();
+            MarkTerrainTopologyChanged();
+        }
+        MarkOccupancyChanged();
     }
 
     internal void RebuildCellColumns()
     {
-        ReplaceCellColumns(BattleCellState.BuildColumnsFromSurfaceCells(_cellsByCoord));
+        BattlePreviewCopyDiagnostics.RecordCellColumnBuild();
+        ReplaceCellColumns(
+            BattleCellState.BuildColumnsFromSurfaceCells(
+                _previewBacking == null ? _cellsByCoord : CellIndex
+            )
+        );
     }
 
     internal IReadOnlyDictionary<Vector2I, List<BattleCellState>> ProjectCellColumnsTyped() =>
-        _cellColumns;
+        _previewBacking == null
+            ? _cellColumns
+            : new PreviewMergedCellColumnReadOnlyDictionary(this);
 
     internal void ReplaceCellColumns(
         IReadOnlyDictionary<Vector2I, List<BattleCellState>> columns
     )
     {
+        OnRootStateWrite();
         DisposeStoredCellColumns();
+        if (_previewBacking != null)
+        {
+            _previewBacking.RemovedCellColumnCoords.Clear();
+            _previewBacking.CellColumnsClearedFromRoot = true;
+        }
         if (columns == null)
             return;
         foreach ((Vector2I coord, List<BattleCellState> column) in columns)
@@ -878,7 +1255,13 @@ public partial class BattleState
         IReadOnlyDictionary<Vector2I, List<BattleCellState>> columns
     )
     {
+        OnRootStateWrite();
         DisposeStoredCellColumns();
+        if (_previewBacking != null)
+        {
+            _previewBacking.RemovedCellColumnCoords.Clear();
+            _previewBacking.CellColumnsClearedFromRoot = true;
+        }
         if (columns == null)
         {
             return;
@@ -891,7 +1274,13 @@ public partial class BattleState
 
     internal void ReplaceCellColumnsFromPayload(Godot.Collections.Dictionary payload)
     {
+        OnRootStateWrite();
         DisposeStoredCellColumns();
+        if (_previewBacking != null)
+        {
+            _previewBacking.RemovedCellColumnCoords.Clear();
+            _previewBacking.CellColumnsClearedFromRoot = true;
+        }
         if (payload == null)
             return;
         foreach (Variant key in payload.Keys)
@@ -906,24 +1295,62 @@ public partial class BattleState
 
     internal void PutCellColumn(Vector2I coord, List<BattleCellState> column)
     {
+        OnRootStateWrite();
         DisposeStoredCellColumn(coord);
         if (column != null)
+        {
+            _previewBacking?.RemovedCellColumnCoords.Remove(coord);
             _cellColumns[coord] = DuplicateCellColumn(column);
+        }
+        else
+        {
+            _cellColumns.Remove(coord);
+            if (
+                _previewBacking != null
+                && !_previewBacking.CellColumnsClearedFromRoot
+                && _previewBacking.RootState != null
+                && _previewBacking.RootState._cellColumns.ContainsKey(coord)
+            )
+            {
+                _previewBacking.RemovedCellColumnCoords.Add(coord);
+            }
+        }
     }
 
     internal void RemoveCellColumnPayload(Vector2I coord)
     {
+        OnRootStateWrite();
         DisposeStoredCellColumn(coord);
         _cellColumns.Remove(coord);
+        if (
+            _previewBacking != null
+            && !_previewBacking.CellColumnsClearedFromRoot
+            && _previewBacking.RootState != null
+            && _previewBacking.RootState._cellColumns.ContainsKey(coord)
+        )
+        {
+            _previewBacking.RemovedCellColumnCoords.Add(coord);
+        }
     }
 
-    internal IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> ProjectRuntimeEdgeFaces() =>
-        _runtimeEdgeFaces;
+    internal IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> ProjectRuntimeEdgeFaces()
+    {
+        if (_sharedRuntimeEdgeFaces != null && !EnsureSharedRuntimeEdgeFacesValid())
+            return _runtimeEdgeFaces;
+        return _sharedRuntimeEdgeFaces ?? _runtimeEdgeFaces;
+    }
 
     internal void ReplaceRuntimeEdgeFaces(
         IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> edgeFaces
     )
     {
+        OnRootStateWrite();
+        _sharedRuntimeEdgeFaces = null;
+        if (_previewBacking != null)
+        {
+            _previewBacking.BorrowedTemporaryEdgeSources = null;
+            _previewBacking.HasBorrowedTemporaryEdgeExpiryCheck = false;
+        }
         _runtimeEdgeFaces.Clear();
         if (edgeFaces == null)
         {
@@ -940,30 +1367,56 @@ public partial class BattleState
 
     internal void ClearRuntimeEdgeFaces()
     {
+        OnRootStateWrite();
+        _sharedRuntimeEdgeFaces = null;
+        if (_previewBacking != null)
+        {
+            _previewBacking.BorrowedTemporaryEdgeSources = null;
+            _previewBacking.HasBorrowedTemporaryEdgeExpiryCheck = false;
+        }
         _runtimeEdgeFaces.Clear();
+        runtime_edges_dirty = true;
     }
 
     internal Godot.Collections.Dictionary ProjectLayeredBarrierFields() =>
-        _layeredBarrierStore.ProjectPayload();
+        GetLayeredBarrierStoreReadSource().ProjectPayload();
 
     /// 返回 payload 是否被接受。非法 payload 会保留 live store 不变（见
     /// run_battle_barrier_store_typed_regression），调用方必须能看到这一点，否则
     /// "写入成功"和"写入被拒"从外部完全无法区分。
-    internal bool ReplaceLayeredBarrierFieldsPayload(Godot.Collections.Dictionary payload) =>
-        _layeredBarrierStore.ReplaceFromPayload(payload ?? new Godot.Collections.Dictionary());
+    internal bool ReplaceLayeredBarrierFieldsPayload(Godot.Collections.Dictionary payload)
+    {
+        OnRootStateWrite();
+        EnsureLayeredBarriersPrivatized();
+        return _layeredBarrierStore.ReplaceFromPayload(payload ?? new Godot.Collections.Dictionary());
+    }
 
     internal void ReplaceLayeredBarrierFieldsTyped(
         IEnumerable<KeyValuePair<StringName, BattleBarrierInstanceState>> barriers
-    ) => _layeredBarrierStore.ReplaceWith(barriers);
+    )
+    {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+            _previewBacking.BarriersPrivatized = true;
+        _layeredBarrierStore.ReplaceWith(barriers);
+    }
 
     internal void ReplaceLayeredBarrierFieldsForMutationSnapshotExact(
         IEnumerable<KeyValuePair<StringName, BattleBarrierInstanceState>> barriers
-    ) => _layeredBarrierStore.ReplaceWithForMutationSnapshotExact(barriers);
+    )
+    {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+            _previewBacking.BarriersPrivatized = true;
+        _layeredBarrierStore.ReplaceWithForMutationSnapshotExact(barriers);
+    }
 
     internal void PutLayeredBarrierField(StringName key, BattleBarrierInstanceState barrier)
     {
         if (key == "")
             return;
+        OnRootStateWrite();
+        EnsureLayeredBarriersPrivatized();
         _layeredBarrierStore.Put(key, barrier);
     }
 
@@ -974,6 +1427,8 @@ public partial class BattleState
     {
         if (key == "")
             return false;
+        OnRootStateWrite();
+        EnsureLayeredBarriersPrivatized();
         return _layeredBarrierStore.PutFromPayload(
             key,
             payload ?? new Godot.Collections.Dictionary()
@@ -984,6 +1439,8 @@ public partial class BattleState
     {
         if (key == "")
             return;
+        OnRootStateWrite();
+        EnsureLayeredBarriersPrivatized();
         _layeredBarrierStore.Remove(key);
     }
 
@@ -992,7 +1449,7 @@ public partial class BattleState
         barrier = null;
         if (key == "")
             return false;
-        return _layeredBarrierStore.TryGet(key, out barrier);
+        return GetLayeredBarrierStoreReadSource().TryGet(key, out barrier);
     }
 
     internal bool TryGetLayeredBarrierFieldPayload(
@@ -1003,7 +1460,7 @@ public partial class BattleState
         payload = new Godot.Collections.Dictionary();
         if (key == "")
             return false;
-        if (!_layeredBarrierStore.TryGet(key, out BattleBarrierInstanceState barrier))
+        if (!GetLayeredBarrierStoreReadSource().TryGet(key, out BattleBarrierInstanceState barrier))
             return false;
         payload = barrier.ToRuntimeDict();
         return true;
@@ -1012,10 +1469,28 @@ public partial class BattleState
     internal List<StringName> GetUnitIdsTyped(bool sorted = false)
     {
         var results = new List<StringName>();
-        foreach (StringName unitId in _unitsById.Keys)
+        if (_previewBacking == null || _previewBacking.UnitsClearedFromRoot || _previewBacking.RootState == null)
         {
-            if (unitId != "")
-                results.Add(unitId);
+            foreach (StringName unitId in _unitsById.Keys)
+            {
+                if (unitId != "")
+                    results.Add(unitId);
+            }
+        }
+        else
+        {
+            _previewBacking.VerifyBorrowEpoch();
+            Dictionary<StringName, BattleUnitState> rootUnits = _previewBacking.RootState._unitsById;
+            foreach (StringName unitId in rootUnits.Keys)
+            {
+                if (unitId != "" && !_previewBacking.RemovedUnitIds.Contains(unitId))
+                    results.Add(unitId);
+            }
+            foreach (StringName unitId in _unitsById.Keys)
+            {
+                if (unitId != "" && !rootUnits.ContainsKey(unitId))
+                    results.Add(unitId);
+            }
         }
 
         if (sorted)
@@ -1038,7 +1513,7 @@ public partial class BattleState
     internal IReadOnlyList<BattleEquipmentTargetMarkState> GetEquipmentTargetMarksTyped()
     {
         var result = new List<BattleEquipmentTargetMarkState>();
-        foreach (BattleEquipmentTargetMarkState mark in _equipmentTargetMarks)
+        foreach (BattleEquipmentTargetMarkState mark in GetEquipmentTargetMarksReadSource())
         {
             if (mark?.IsValid == true)
                 result.Add(mark.DuplicateState());
@@ -1050,7 +1525,7 @@ public partial class BattleState
         CaptureEquipmentTargetMarksForMutationSnapshotExact()
     {
         var result = new List<BattleEquipmentTargetMarkState>();
-        foreach (BattleEquipmentTargetMarkState mark in _equipmentTargetMarks)
+        foreach (BattleEquipmentTargetMarkState mark in GetEquipmentTargetMarksReadSource())
         {
             result.Add(mark?.DuplicateState());
         }
@@ -1061,6 +1536,9 @@ public partial class BattleState
         IEnumerable<BattleEquipmentTargetMarkState> marks
     )
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+            _previewBacking.EquipmentTargetMarksPrivatized = true;
         _equipmentTargetMarks.Clear();
         if (marks == null)
         {
@@ -1076,6 +1554,9 @@ public partial class BattleState
         IEnumerable<BattleEquipmentTargetMarkState> marks
     )
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+            _previewBacking.EquipmentTargetMarksPrivatized = true;
         _equipmentTargetMarks.Clear();
         foreach (
             BattleEquipmentTargetMarkState mark in
@@ -1111,6 +1592,8 @@ public partial class BattleState
         replaced = null;
         if (mark?.IsValid != true)
             return false;
+        OnRootStateWrite();
+        EnsureEquipmentTargetMarksPrivatized();
         for (int index = _equipmentTargetMarks.Count - 1; index >= 0; index--)
         {
             BattleEquipmentTargetMarkState existing = _equipmentTargetMarks[index];
@@ -1135,6 +1618,8 @@ public partial class BattleState
         StringName stateKey
     )
     {
+        OnRootStateWrite();
+        EnsureEquipmentTargetMarksPrivatized();
         bool removed = false;
         for (int index = _equipmentTargetMarks.Count - 1; index >= 0; index--)
         {
@@ -1168,7 +1653,7 @@ public partial class BattleState
     )
     {
         mark = null;
-        foreach (BattleEquipmentTargetMarkState existing in _equipmentTargetMarks)
+        foreach (BattleEquipmentTargetMarkState existing in GetEquipmentTargetMarksReadSource())
         {
             if (
                 existing?.IsValid == true
@@ -1188,7 +1673,7 @@ public partial class BattleState
     internal IReadOnlyList<BattleTemporaryEdgeFeatureState> GetTemporaryEdgeFeaturesTyped()
     {
         var result = new List<BattleTemporaryEdgeFeatureState>();
-        foreach (BattleTemporaryEdgeFeatureState feature in _temporaryEdgeFeatures)
+        foreach (BattleTemporaryEdgeFeatureState feature in GetTemporaryEdgeFeaturesReadSource())
             if (feature?.IsValid == true)
                 result.Add(feature.DuplicateState());
         return result;
@@ -1198,14 +1683,17 @@ public partial class BattleState
     {
         var result = new List<BattleTemporaryEdgeFeatureState>();
         int currentTu = Math.Max(timeline?.current_tu ?? 0, 0);
-        foreach (BattleTemporaryEdgeFeatureState feature in _temporaryEdgeFeatures)
+        foreach (BattleTemporaryEdgeFeatureState feature in GetTemporaryEdgeFeaturesReadSource())
         {
             if (feature?.IsValid != true || feature.IsExpired(currentTu))
                 continue;
             if (feature.SourceUnitId != "")
             {
-                BattleUnitState sourceUnit = GetUnit(feature.SourceUnitId);
-                if (sourceUnit == null || !sourceUnit.IsAlive())
+                if (
+                    !TryResolveUnitReadOnly(feature.SourceUnitId, out BattleUnitState sourceUnit)
+                    || sourceUnit == null
+                    || !sourceUnit.IsAlive()
+                )
                     continue;
             }
             result.Add(feature.DuplicateState());
@@ -1221,6 +1709,8 @@ public partial class BattleState
     {
         if (feature?.IsValid != true)
             return false;
+        OnRootStateWrite();
+        EnsureTemporaryEdgeFeaturesPrivatized();
 
         bool changed = RemoveInvalidTemporaryEdgeFeatures();
         if (refreshExisting)
@@ -1255,6 +1745,33 @@ public partial class BattleState
     internal int RemoveExpiredTemporaryEdgeFeatures()
     {
         int currentTu = Math.Max(timeline?.current_tu ?? 0, 0);
+        List<BattleTemporaryEdgeFeatureState> readSource = GetTemporaryEdgeFeaturesReadSource();
+        bool anyToRemove = false;
+        for (int index = 0; index < readSource.Count; index++)
+        {
+            BattleTemporaryEdgeFeatureState feature = readSource[index];
+            if (
+                feature?.IsValid != true
+                || feature.IsExpired(currentTu)
+                || (
+                    feature.SourceUnitId != ""
+                    && (
+                        !TryResolveUnitReadOnly(feature.SourceUnitId, out BattleUnitState sourceUnit)
+                        || sourceUnit == null
+                        || !sourceUnit.IsAlive()
+                    )
+                )
+            )
+            {
+                anyToRemove = true;
+                break;
+            }
+        }
+        if (!anyToRemove)
+            return 0;
+
+        OnRootStateWrite();
+        EnsureTemporaryEdgeFeaturesPrivatized();
         int removed = 0;
         for (int index = _temporaryEdgeFeatures.Count - 1; index >= 0; index--)
         {
@@ -1264,7 +1781,11 @@ public partial class BattleState
                 || feature.IsExpired(currentTu)
                 || (
                     feature.SourceUnitId != ""
-                    && (GetUnit(feature.SourceUnitId)?.IsAlive() != true)
+                    && (
+                        !TryResolveUnitReadOnly(feature.SourceUnitId, out BattleUnitState sourceUnit)
+                        || sourceUnit == null
+                        || !sourceUnit.IsAlive()
+                    )
                 );
             if (!remove)
                 continue;
@@ -1280,6 +1801,9 @@ public partial class BattleState
         IEnumerable<BattleTemporaryEdgeFeatureState> features
     )
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+            _previewBacking.TemporaryEdgeFeaturesPrivatized = true;
         _temporaryEdgeFeatures.Clear();
         int maxSequence = 0;
         if (features != null)
@@ -1302,7 +1826,7 @@ public partial class BattleState
         CaptureTemporaryEdgeFeaturesForMutationSnapshotExact()
     {
         var result = new List<BattleTemporaryEdgeFeatureState>();
-        foreach (BattleTemporaryEdgeFeatureState feature in _temporaryEdgeFeatures)
+        foreach (BattleTemporaryEdgeFeatureState feature in GetTemporaryEdgeFeaturesReadSource())
         {
             result.Add(feature?.DuplicateState());
         }
@@ -1313,7 +1837,11 @@ public partial class BattleState
         IEnumerable<BattleTemporaryEdgeFeatureState> features
     )
     {
+        OnRootStateWrite();
+        if (_previewBacking != null)
+            _previewBacking.TemporaryEdgeFeaturesPrivatized = true;
         _temporaryEdgeFeatures.Clear();
+        InvalidateSharedRuntimeEdgeFaces();
         if (features == null)
         {
             return;
@@ -1342,6 +1870,7 @@ public partial class BattleState
 
     private void DisposeStoredCellColumns()
     {
+        // Ownership-safe: only dispose columns owned in this branch's local _cellColumns dictionary, never borrowed root columns.
         if (_cellColumns.Count == 0)
             return;
         foreach (List<BattleCellState> column in _cellColumns.Values)
@@ -1351,6 +1880,7 @@ public partial class BattleState
 
     private void DisposeStoredCellColumn(Vector2I coord)
     {
+        // Ownership-safe: only dispose a column owned in this branch's local _cellColumns dictionary, never a borrowed root column.
         if (!_cellColumns.TryGetValue(coord, out List<BattleCellState> column))
             return;
         DisposeCellColumn(column);
@@ -1358,7 +1888,39 @@ public partial class BattleState
 
     private void DisposeStoredRuntimeEdgeFaces()
     {
+        _sharedRuntimeEdgeFaces = null;
+        if (_previewBacking != null)
+        {
+            _previewBacking.BorrowedTemporaryEdgeSources = null;
+            _previewBacking.HasBorrowedTemporaryEdgeExpiryCheck = false;
+        }
         _runtimeEdgeFaces.Clear();
+    }
+
+    private bool HasTemporaryEdgeFeatureFromSource(StringName unitId)
+    {
+        List<BattleTemporaryEdgeFeatureState> features = GetTemporaryEdgeFeaturesReadSource();
+        if (unitId == "" || features.Count == 0)
+            return false;
+        foreach (BattleTemporaryEdgeFeatureState feature in features)
+        {
+            if (feature?.IsValid == true && feature.SourceUnitId == unitId)
+                return true;
+        }
+        return false;
+    }
+
+    private bool HasAnyUnitBoundTemporaryEdgeFeature()
+    {
+        List<BattleTemporaryEdgeFeatureState> features = GetTemporaryEdgeFeaturesReadSource();
+        if (features.Count == 0)
+            return false;
+        foreach (BattleTemporaryEdgeFeatureState feature in features)
+        {
+            if (feature?.IsValid == true && feature.SourceUnitId != "")
+                return true;
+        }
+        return false;
     }
 
     private bool RemoveInvalidTemporaryEdgeFeatures()
@@ -1459,6 +2021,7 @@ public partial class BattleState
 
     private static List<BattleCellState> DuplicateCellColumn(IEnumerable<BattleCellState> column)
     {
+        BattlePreviewCopyDiagnostics.RecordCellColumnClone();
         List<BattleCellState> result = new();
         if (column == null)
             return result;
@@ -1594,7 +2157,7 @@ public partial class BattleState
 
         var adjacentEnemyIds = new HashSet<StringName>();
 
-        foreach (BattleUnitState c in GetUnitsTyped())
+        foreach (BattleUnitState c in EnumerateUnitsReadOnly())
         {
             if (!_is_enemy_unit(attacker, c))
                 continue;
@@ -1612,9 +2175,8 @@ public partial class BattleState
 
         var adjacentEnemyIds = new HashSet<StringName>();
 
-        foreach (BattleUnitState candidateState in GetUnitsTyped())
+        foreach (BattleUnitReadView candidate in EnumerateUnitViews())
         {
-            BattleUnitReadView candidate = new(candidateState);
             if (!_is_enemy_unit(attacker, candidate))
                 continue;
             if (_are_units_adjacent(attacker, candidate))

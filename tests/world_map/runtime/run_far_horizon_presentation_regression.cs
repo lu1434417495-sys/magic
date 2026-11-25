@@ -116,18 +116,6 @@ public partial class run_far_horizon_presentation_regression : LifecycleTestScen
         _actor.attribute_snapshot.SetValue("proficiency_bonus", 2);
         _actor.UnlockCombatResource("aura");
         _actor.SetCurrentAura(20);
-        _actor.ApplyWeaponProjectionTyped(new WeaponProjection
-        {
-            weapon_profile_kind = "equipped",
-            weapon_item_id = "test_bow",
-            weapon_profile_type_id = "shortbow",
-            weapon_family = "bow",
-            weapon_range_type = "ranged",
-            weapon_attack_range = 8,
-            weapon_current_grip = "one_handed",
-            weapon_one_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 8 },
-            weapon_physical_damage_tag = "physical_pierce",
-        });
         _target = BattleTestFixture.BuildUnit("far_horizon_target", "enemy", targetCoord, 2, branch == "kill" ? 5 : 100);
         _target.display_name = "训练守卫";
         _target.battle_sprite_asset_id = "battle.unit.player.shield_warrior";
@@ -156,6 +144,8 @@ public partial class run_far_horizon_presentation_regression : LifecycleTestScen
         _state.MarkRuntimeEdgesDirty();
         var sentinel = BattleTestFixture.BuildUnit("far_horizon_sentinel", "enemy", Vector2I.Zero, 2, 100);
         BattleTestFixture.InstallUnits(_state, new[] { _actor }, new[] { _target, sentinel });
+        NativePresentationEquipmentFixture.EquipAuthoredWeapon(
+            Runtime, _actor, "far_horizon_presentation_member", "weapon_unique_bow_wolf_325");
         _state.PhaseKind = BattlePhaseKind.UnitActing;
         _state.active_unit_id = _actor.unit_id;
         _state.timeline.frozen = false;
@@ -192,7 +182,10 @@ public partial class run_far_horizon_presentation_regression : LifecycleTestScen
 
     private BattleRangedShotPresentation Issue()
     {
-        _test.True(_world._runtime_proxy.PreviewBattleCommand(Command()).allowed, "正式命令预览允许天际远射。");
+        BattlePreview preview = _world._runtime_proxy.PreviewBattleCommand(Command());
+        _test.True(preview.allowed,
+            "正式命令预览允许天际远射：" + string.Join(" / ", preview.LogLinesTyped));
+        BattleTestFixture.DisposeBattlePreview(preview);
         _test.True(_world._runtime_proxy.IssueBattleCommand(Command()).Ok, "正式天际远射执行成功。");
         var facts = Runtime.GetLastCommandBattlePresentationDelta().Presentations<BattleRangedShotPresentation>();
         _test.Eq(facts.Count, 1, "单发只发布一个远程动作事实。");

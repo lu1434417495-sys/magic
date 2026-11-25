@@ -35,7 +35,7 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
             return null;
 
         BattleUnitState actor = context.unit_state;
-        if (actor == null || context.state == null)
+        if (actor == null || !BattleAiSanitizedEvalBridge.ResolveSanitizedView(context).IsValid)
             return null;
 
         string actorDisplayName = actor.display_name;
@@ -546,8 +546,8 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
         else
         {
             forcedMoveDestinations.AddRange(
-                BattleAirbornePullRules.CollectLegalDestinations(
-                    context?.state,
+                BattleAiSanitizedEvalBridge.CollectAirbornePullLegalDestinations(
+                    BattleAiSanitizedEvalBridge.ResolveSanitizedView(context),
                     context?.grid_service,
                     actor,
                     target,

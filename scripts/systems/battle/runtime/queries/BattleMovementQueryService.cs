@@ -12,14 +12,20 @@ internal sealed partial class BattleMovementQueryService : IDisposable
     private static readonly StringName EmptyStringName = "";
     private static readonly Vector2I InvalidCoord = new(-1, -1);
     private const int InfiniteCost = int.MaxValue / 4;
+    private const int MaxCachedActorNavGrids = 256;
 
     private BattleState _state;
     private BattleGridService _gridService;
     private Func<StringName, Vector2I, Vector2I, int> _moveCostProvider;
+    private IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> _equipmentBindingsRef;
+    private int _equipmentBindingsCount = -1;
+    private ActorNavigationGrid.ActiveEquipmentBindingIndex _equipmentBindingIndex;
+    private IBattleEquipmentMovementQuery _equipmentMovementQueryForTests;
+    private bool _boardHasEquipmentSourcesKnown;
+    private bool _boardHasEquipmentSources;
+
     private Vector2I _mapSize = Vector2I.Zero;
-    private CellInfo[] _cells = System.Array.Empty<CellInfo>();
     private readonly System.Collections.Generic.Dictionary<StringName, UnitInfo> _units = new();
-    private readonly System.Collections.Generic.Dictionary<Vector3I, EdgeInfo> _edges = new();
     private readonly System.Collections.Generic.Dictionary<DistanceFromAnchorToTargetKey, int> _distanceFromAnchorToTargetCache =
         new();
     private readonly System.Collections.Generic.Dictionary<PathTargetQueryCacheKey, MovementPathTargetResult> _pathTargetQueryCache =
@@ -28,6 +34,13 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         new();
     private readonly System.Collections.Generic.Dictionary<StringName, long> _moveCostSignatureCache =
         new();
+
+    // L1 battle-lifetime static topology & reverse-Dijkstra heuristic cache (invalidates ONLY on TerrainTopologyRevision).
+    private readonly MacroNavigationField _macroNavigationField = new();
+    // L2 per-activation pre-baked ActorNavigationGrid cache (invalidates on TerrainTopologyRevision / OccupancyRevision / CurrentTu / MoveCostSig).
+    private readonly System.Collections.Generic.Dictionary<ActorNavGridCacheKey, ActorNavigationGrid> _actorNavGrids =
+        new();
+
     private long _snapshotRevision = long.MinValue;
     private long _battleEpoch = long.MinValue;
     private bool _decisionBound;
@@ -52,6 +65,17 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         long ActorPathWorkspaceReuseCount,
         int ActorPathWorkspaceEntryCount,
         bool DecisionBound
+    );
+
+    private readonly record struct ActorNavGridCacheKey(
+        StringName UnitId,
+        long TerrainTopologyRevision,
+        long OccupancyRevision,
+        int CurrentTu,
+        long MoveCostSignature,
+        bool UsesCustomProvider,
+        bool IsPhaseActive,
+        int PhaseWallBudget
     );
 
     private readonly record struct PathTargetQueryCacheKey(
@@ -82,41 +106,12 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         StringName TargetUnitId
     );
 
-    private readonly struct CellInfo
-    {
-        public readonly bool Exists;
-        public readonly StringName Terrain;
-        public readonly StringName Occupant;
-
-        public CellInfo(bool exists, StringName terrain, StringName occupant)
-        {
-            Exists = exists;
-            Terrain = terrain;
-            Occupant = occupant;
-        }
-    }
-
     private sealed class UnitInfo
     {
         public StringName UnitId = EmptyStringName;
         public Vector2I Coord = Vector2I.Zero;
         public Vector2I FootprintSize = Vector2I.One;
-        public readonly HashSet<StringName> MovementTags = new();
         public readonly List<Vector2I> OccupiedCoords = new();
-    }
-
-    private readonly struct EdgeInfo
-    {
-        public readonly bool BlocksMove;
-        public readonly bool BlocksOccupancy;
-        public readonly int HeightDifference;
-
-        public EdgeInfo(bool blocksMove, bool blocksOccupancy, int heightDifference)
-        {
-            BlocksMove = blocksMove;
-            BlocksOccupancy = blocksOccupancy;
-            HeightDifference = heightDifference;
-        }
     }
 
     internal readonly record struct PathSearchBudget(
@@ -228,15 +223,6 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         public bool InvalidMoveCost;
     }
 
-    private sealed class PathSearchTree
-    {
-        public readonly System.Collections.Generic.Dictionary<Vector2I, int> Costs = new();
-        public readonly System.Collections.Generic.Dictionary<Vector2I, Vector2I> Previous = new();
-        public int VisitedCount;
-        public bool BudgetExhausted;
-        public bool InvalidMoveCost;
-    }
-
     private sealed class PathTargetSearchResult
     {
         public readonly List<PathTargetCandidate> Candidates = new();
@@ -283,12 +269,37 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         _state = state;
         _gridService = grid_service;
         _moveCostProvider = move_cost_provider;
-        _decisionBound = state != null && grid_service != null && move_cost_provider != null;
+        _decisionBound = state != null && grid_service != null;
         _moveCostSignatureCache.Clear();
+        _boardHasEquipmentSourcesKnown = false;
         using (new BattleAiTraceSpan("movement_query_setup:ensure_snapshot"))
         {
             EnsureSnapshotFresh();
         }
+    }
+
+    internal void SetEquipmentAbilityBindings(
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings
+    )
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        int count = bindings?.Count ?? -1;
+        if (ReferenceEquals(_equipmentBindingsRef, bindings) && _equipmentBindingsCount == count)
+            return;
+        _equipmentBindingsRef = bindings;
+        _equipmentBindingsCount = count;
+        _equipmentBindingIndex = new ActorNavigationGrid.ActiveEquipmentBindingIndex(bindings);
+        ClearActorNavGrids();
+    }
+
+    internal void SetEquipmentMovementQueryForTests(IBattleEquipmentMovementQuery query)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (ReferenceEquals(_equipmentMovementQueryForTests, query))
+            return;
+        _equipmentMovementQueryForTests = query;
+        ClearActorNavGrids();
+        _moveCostSignatureCache.Clear();
     }
 
     internal void ClearRuntimeBindings()
@@ -297,7 +308,9 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         _state = null;
         _gridService = null;
         _moveCostProvider = null;
+        _equipmentMovementQueryForTests = null;
         _moveCostSignatureCache.Clear();
+        _boardHasEquipmentSourcesKnown = false;
     }
 
     internal void EndBattle()
@@ -305,6 +318,9 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         ClearRuntimeBindings();
         ClearBattleCacheCore();
         ClearBattleIdentity();
+        _equipmentBindingsRef = null;
+        _equipmentBindingsCount = -1;
+        _equipmentBindingIndex = default;
         _battleEpoch = long.MinValue;
     }
 
@@ -322,22 +338,221 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             _decisionBound
         );
 
+    internal MacroNavigationDiagnostics CaptureMacroNavigationDiagnostics() =>
+        _macroNavigationField.CaptureDiagnostics();
+
+    internal ActorNavigationGrid GetOrBakeActorNavigationGrid(StringName unitId)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        EnsureSnapshotFresh();
+        if (!_decisionBound || _state == null || _gridService == null)
+            return null;
+        StringName normalizedId = ToStringName(unitId);
+        if (!_state.TryResolveUnitReadOnly(normalizedId, out BattleUnitState actor) || actor == null)
+            return null;
+
+        bool useBakedCosts = ShouldUseBakedActorCosts();
+        long costSig = BuildMoveCostCacheSignature(normalizedId);
+        int currentTu = BattleObservationRules.Now(_state);
+        bool isPhaseActive = BattleEquipmentSpatialRules.IsPhaseActive(actor, currentTu);
+        int phaseWallBudget = isPhaseActive
+            ? Math.Max(BattleEquipmentSpatialRules.WallBudget(actor, currentTu), 0)
+            : 0;
+        var key = new ActorNavGridCacheKey(
+            normalizedId,
+            _state.TerrainTopologyRevision,
+            _state.OccupancyRevision,
+            currentTu,
+            costSig,
+            UsesCustomProvider: !useBakedCosts,
+            IsPhaseActive: isPhaseActive,
+            PhaseWallBudget: phaseWallBudget
+        );
+        if (_actorNavGrids.TryGetValue(key, out ActorNavigationGrid existing))
+            return existing;
+
+        if (_actorNavGrids.Count >= MaxCachedActorNavGrids)
+            ClearActorNavGrids();
+
+        Func<StringName, Vector2I, Vector2I, int> customProvider = useBakedCosts
+            ? null
+            : _moveCostProvider;
+        // Never materialize dirty derived edge faces onto a live root BattleState during read-only AI queries.
+        BattleState bakeState = _state.runtime_edges_dirty
+            ? BattleDetachedPreviewState.Create(_state).State
+            : _state;
+        ActorNavigationGrid baked = ActorNavigationGrid.Bake(
+            bakeState,
+            _gridService,
+            actor,
+            _macroNavigationField,
+            _equipmentBindingIndex,
+            _equipmentMovementQueryForTests,
+            customProvider
+        );
+        _actorNavGrids[key] = baked;
+        return baked;
+    }
+
+    internal bool CollectReachableAnchorCosts(
+        StringName unitId,
+        Vector2I fromCoord,
+        int maxCost,
+        System.Collections.Generic.Dictionary<Vector2I, int> outCosts,
+        bool includeOrigin = false,
+        BattleVirtualBoardOverlay overlay = null
+    )
+    {
+        outCosts.Clear();
+        ActorNavigationGrid navGrid = GetOrBakeActorNavigationGrid(unitId);
+        if (navGrid == null)
+            return false;
+        return navGrid.CollectReachableAnchorCosts(
+            fromCoord,
+            maxCost,
+            outCosts,
+            out _,
+            includeOrigin,
+            overlay
+        );
+    }
+
+    internal List<ActorNavigationGrid.CrossTurnApproachCandidate> FindCrossTurnApproachTargets(
+        StringName unitId,
+        StringName focusTargetId,
+        int minDistance,
+        int maxDistance,
+        int currentTurnMoveBudget,
+        int maxNodes = ActorNavigationGrid.DefaultCrossTurnMaxNodes,
+        int allyCrowdPenalty = ActorNavigationGrid.DefaultCrossTurnAllyCrowdPenalty,
+        bool includeOrigin = false
+    )
+    {
+        EnsureSnapshotFresh();
+        if (
+            !TryGetUnit(unitId, out UnitInfo unit)
+            || !TryGetUnit(focusTargetId, out UnitInfo target)
+        )
+        {
+            return new List<ActorNavigationGrid.CrossTurnApproachCandidate>();
+        }
+        ActorNavigationGrid navGrid = GetOrBakeActorNavigationGrid(unitId);
+        if (navGrid == null)
+            return new List<ActorNavigationGrid.CrossTurnApproachCandidate>();
+
+        int resolvedMin = Math.Max(minDistance, 0);
+        int resolvedMax = Math.Max(maxDistance, resolvedMin);
+        List<Vector2I> goalAnchors = CollectDistanceBandDestinationList(
+            unit,
+            target,
+            resolvedMin,
+            resolvedMax,
+            0,
+            overlay: null,
+            out _
+        );
+        if (goalAnchors.Count == 0)
+            return new List<ActorNavigationGrid.CrossTurnApproachCandidate>();
+
+        MacroNavigationField.MacroDistanceField macroField = null;
+        if (!navGrid.IsPhaseActive && !navGrid.UsesCustomMoveCostProvider && navGrid.MacroTopology != null)
+        {
+            var goalKey = new MacroGoalFieldKey(
+                target.Coord,
+                target.FootprintSize,
+                resolvedMin,
+                resolvedMax
+            );
+            macroField = _macroNavigationField.GetOrBuildDistanceField(
+                navGrid.MacroTopology,
+                goalKey,
+                goalAnchors
+            );
+        }
+
+        return navGrid.FindCrossTurnApproachTargets(
+            unit.Coord,
+            goalAnchors,
+            currentTurnMoveBudget,
+            macroField,
+            maxNodes,
+            allyCrowdPenalty,
+            includeOrigin
+        );
+    }
+
+    internal int ResolveScreeningPathCost(
+        StringName threatUnitId,
+        IReadOnlyList<Vector2I> destinations,
+        int maxCost,
+        in ActorNavigationGrid.VirtualOccupancySpec virtualOccupancy
+    )
+    {
+        ActorNavigationGrid navGrid = GetOrBakeActorNavigationGrid(threatUnitId);
+        if (navGrid == null)
+            return int.MaxValue;
+        return navGrid.ResolveScreeningPathCost(
+            navGrid.ActorOriginCoord,
+            destinations,
+            maxCost,
+            in virtualOccupancy
+        );
+    }
+
+    internal ActorNavigationGrid.LocalApproachResult ComputeLocalApproachCost(
+        StringName unitId,
+        IReadOnlyCollection<Vector2I> goals,
+        IReadOnlyDictionary<int, int> destTerrainCostOverrides = null,
+        HashSet<int> markedAnchorIndices = null,
+        int maxNodes = ActorNavigationGrid.DefaultCrossTurnMaxNodes,
+        bool restrictToLocalWindow = false,
+        int windowMinX = 0,
+        int windowMaxX = int.MaxValue,
+        int windowMinY = 0,
+        int windowMaxY = int.MaxValue
+    )
+    {
+        ActorNavigationGrid navGrid = GetOrBakeActorNavigationGrid(unitId);
+        if (navGrid == null)
+            return new ActorNavigationGrid.LocalApproachResult(int.MaxValue, false, 0);
+        return navGrid.ComputeBoundedApproachCost(
+            navGrid.ActorOriginCoord,
+            goals,
+            destTerrainCostOverrides,
+            markedAnchorIndices,
+            maxNodes,
+            restrictToLocalWindow,
+            windowMinX,
+            windowMaxX,
+            windowMinY,
+            windowMaxY
+        );
+    }
+
     private void ClearBattleCacheCore()
     {
         _mapSize = Vector2I.Zero;
-        _cells = System.Array.Empty<CellInfo>();
         _units.Clear();
-        _edges.Clear();
         _distanceFromAnchorToTargetCache.Clear();
         _pathTargetQueryCache.Clear();
         _actorPathWorkspaces.Clear();
         _moveCostSignatureCache.Clear();
+        ClearActorNavGrids();
+        _macroNavigationField.Clear();
         _snapshotRevision = long.MinValue;
         _snapshotRebuildCount = 0;
         _pathTargetCacheHitCount = 0;
         _pathTargetCacheMissCount = 0;
         _actorPathWorkspaceBuildCount = 0;
         _actorPathWorkspaceReuseCount = 0;
+        _boardHasEquipmentSourcesKnown = false;
+    }
+
+    private void ClearActorNavGrids()
+    {
+        foreach (ActorNavigationGrid grid in _actorNavGrids.Values)
+            grid?.Dispose();
+        _actorNavGrids.Clear();
     }
 
     private bool BattleIdentityChanged(
@@ -405,6 +620,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             return;
         _disposed = true;
         EndBattle();
+        _macroNavigationField.Dispose();
     }
 
     internal MovementReachabilityResult CollectReachableAnchors(
@@ -426,81 +642,44 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             return MovementReachabilityResult.Failure(QueryReachable, "invalid_options");
         }
 
-        if (HasSpatialMovement(unit)) return CollectSpatialReachable(unit, from_coord, max_cost, overlay, budget);
-        bool includeOrigin = budget.IncludeOrigin;
-        int maxDestinations = budget.MaxDestinations;
-        int costLimit = Math.Max(max_cost, 0);
-        var frontier = new Queue<Vector2I>();
-        var costs = new System.Collections.Generic.Dictionary<Vector2I, int>();
-        var coords = new List<Vector2I>();
-        frontier.Enqueue(from_coord);
-        costs[from_coord] = 0;
-        int visitedCount = 0;
-        if (includeOrigin)
+        ActorNavigationGrid navGrid = GetOrBakeActorNavigationGrid(unit.UnitId);
+        if (navGrid == null)
         {
-            coords.Add(from_coord);
+            return MovementReachabilityResult.Failure(QueryReachable, "missing_unit");
         }
 
-        while (frontier.Count > 0)
+        var costMap = new System.Collections.Generic.Dictionary<Vector2I, int>();
+        bool ok = navGrid.CollectReachableAnchorCosts(
+            from_coord,
+            Math.Max(max_cost, 0),
+            costMap,
+            out int visitedCount,
+            budget.IncludeOrigin,
+            overlay
+        );
+        if (!ok)
         {
-            Vector2I current = frontier.Dequeue();
-            visitedCount++;
-            int currentCost = costs[current];
-            foreach (Vector2I neighbor in GetNeighbors4(current))
-            {
-                if (!CanStep(unit, current, neighbor, overlay))
-                {
-                    continue;
-                }
-                int stepCost = GetMoveCost(unit.UnitId, current, neighbor);
-                if (stepCost <= 0)
-                {
-                    return MovementReachabilityResult.Failure(QueryReachable, "invalid_move_cost");
-                }
-                int nextCost = currentCost + stepCost;
-                if (nextCost > costLimit)
-                {
-                    continue;
-                }
-                if (costs.TryGetValue(neighbor, out int existingCost) && nextCost >= existingCost)
-                {
-                    continue;
-                }
-                costs[neighbor] = nextCost;
-                frontier.Enqueue(neighbor);
-                if (!coords.Contains(neighbor) && CanPlaceAnchor(unit, neighbor, overlay))
-                {
-                    coords.Add(neighbor);
-                    if (maxDestinations > 0 && coords.Count >= maxDestinations)
-                    {
-                        return ReachabilitySuccess(
-                            QueryReachable,
-                            coords,
-                            InvalidCoord,
-                            new List<Vector2I>(),
-                            0,
-                            visitedCount,
-                            false,
-                            overlay
-                        );
-                    }
-                }
-            }
+            Fail("move_cost_provider must return int >= 1.");
+            return MovementReachabilityResult.Failure(QueryReachable, "invalid_move_cost");
         }
 
+        var coords = new List<Vector2I>(costMap.Keys);
         coords.Sort(
             (left, right) =>
             {
                 int distanceCompare = GetDistance(from_coord, right)
                     .CompareTo(GetDistance(from_coord, left));
                 if (distanceCompare != 0)
-                {
                     return distanceCompare;
-                }
                 int yCompare = left.Y.CompareTo(right.Y);
                 return yCompare != 0 ? yCompare : left.X.CompareTo(right.X);
             }
         );
+        if (budget.MaxDestinations > 0 && coords.Count > budget.MaxDestinations)
+        {
+            coords.RemoveRange(budget.MaxDestinations, coords.Count - budget.MaxDestinations);
+        }
+
         return ReachabilitySuccess(
             QueryReachable,
             coords,
@@ -536,61 +715,14 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             return MovementDistanceBandResult.Failure(QueryDistanceBand, "invalid_options");
         }
 
-        int maxDestinations = budget.MaxDestinations;
-        int resolvedMin = Math.Max(min_distance, 0);
-        int resolvedMax = Math.Max(max_distance, resolvedMin);
-        var seen = new HashSet<Vector2I>();
-        var coords = new List<Vector2I>();
-        foreach (Vector2I occupiedCoord in target.OccupiedCoords)
-        {
-            for (int y = occupiedCoord.Y - resolvedMax; y <= occupiedCoord.Y + resolvedMax; y++)
-            {
-                for (int x = occupiedCoord.X - resolvedMax; x <= occupiedCoord.X + resolvedMax; x++)
-                {
-                    var coord = new Vector2I(x, y);
-                    if (!seen.Add(coord))
-                    {
-                        continue;
-                    }
-                    if (!CanPlaceAnchor(unit, coord, overlay))
-                    {
-                        continue;
-                    }
-                    int distance = DistanceFromAnchorToTarget(coord, unit.FootprintSize, target);
-                    if (distance < resolvedMin || distance > resolvedMax)
-                    {
-                        continue;
-                    }
-                    coords.Add(coord);
-                    if (maxDestinations > 0 && coords.Count >= maxDestinations)
-                    {
-                        return DistanceBandSuccess(
-                            QueryDistanceBand,
-                            coords,
-                            InvalidCoord,
-                            new List<Vector2I>(),
-                            0,
-                            seen.Count,
-                            false,
-                            overlay
-                        );
-                    }
-                }
-            }
-        }
-
-        coords.Sort(
-            (left, right) =>
-            {
-                int distanceCompare = GetDistance(unit.Coord, left)
-                    .CompareTo(GetDistance(unit.Coord, right));
-                if (distanceCompare != 0)
-                {
-                    return distanceCompare;
-                }
-                int yCompare = left.Y.CompareTo(right.Y);
-                return yCompare != 0 ? yCompare : left.X.CompareTo(right.X);
-            }
+        List<Vector2I> coords = CollectDistanceBandDestinationList(
+            unit,
+            target,
+            min_distance,
+            max_distance,
+            budget.MaxDestinations,
+            overlay,
+            out int visitedCount
         );
         return DistanceBandSuccess(
             QueryDistanceBand,
@@ -598,7 +730,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             InvalidCoord,
             new List<Vector2I>(),
             0,
-            seen.Count,
+            visitedCount,
             false,
             overlay
         );
@@ -612,7 +744,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         int max_cost,
         BattleVirtualBoardOverlay overlay = null,
         MovementQueryOptions options = null
-        )
+    )
     {
         EnsureSnapshotFresh();
         if (
@@ -784,15 +916,19 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             };
         }
 
+        ActorNavigationGrid navGrid = GetOrBakeActorNavigationGrid(unit.UnitId);
+        if (navGrid == null)
+        {
+            return MovementPathTargetResult.Failure("missing_unit");
+        }
+
         var destinationSet = new HashSet<Vector2I>(destinations);
-        // Performance contract: only the overlay-free, unlimited-node query may reuse
-        // the actor tree. Focus target stays out of that key because it only filters
-        // destinations; overlays and bounded searches retain the isolated legacy path.
         PathTargetSearchResult searchResult =
-            HasSpatialMovement(unit)
-                ? BuildSpatialPathTargets(unit, target, destinations, maxCost, overlay, budget, resolvedMin, resolvedMax)
+            navGrid.IsPhaseActive
+                ? BuildSpatialPathTargets(navGrid, unit, target, destinations, maxCost, overlay, budget, resolvedMin, resolvedMax)
                 : useActorPathWorkspace
                 ? BuildPathTargetCandidatesFromActorWorkspace(
+                    navGrid,
                     unit,
                     target,
                     destinationSet,
@@ -804,6 +940,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
                     moveCostSignature
                 )
                 : BuildPathTargetCandidates(
+                    navGrid,
                     unit,
                     target,
                     unit.Coord,
@@ -1004,8 +1141,14 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             return MovementReachabilityResult.Failure(QueryPathTarget, "missing_unit");
         }
         MovementQueryOptions queryOptions = options ?? new MovementQueryOptions();
+        ActorNavigationGrid navGrid = GetOrBakeActorNavigationGrid(unit.UnitId);
+        if (navGrid == null)
+        {
+            return MovementReachabilityResult.Failure(QueryPathTarget, "missing_unit");
+        }
 
         PathSearchResult pathResult = FindPath(
+            navGrid,
             unit,
             from_coord,
             destination_coord,
@@ -1016,28 +1159,28 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         {
             return MovementReachabilityResult.Failure(QueryPathTarget, pathResult.RejectReason);
         }
+
         List<Vector2I> path = pathResult.Path;
-        if (HasSpatialMovement(unit))
-        {
-            var prefix = SpatialReachablePrefix(unit, path, max_cost, overlay);
-            return ReachabilitySuccess(QueryPathTarget, new(), prefix.Target, path, pathResult.Cost, pathResult.VisitedCount, true, overlay);
-        }
         int spent = 0;
         Vector2I targetCoord = from_coord;
+        int costLimit = Math.Max(max_cost, 0);
         for (int index = 1; index < path.Count; index++)
         {
             Vector2I nextCoord = path[index];
-            int stepCost = GetMoveCost(unit.UnitId, path[index - 1], nextCoord);
+            int stepCost = GetGridStepCost(navGrid, path[index - 1], nextCoord);
             if (stepCost <= 0)
             {
                 return MovementReachabilityResult.Failure(QueryPathTarget, "invalid_move_cost");
             }
-            if (spent + stepCost > max_cost)
+            if (spent + stepCost > costLimit)
             {
                 break;
             }
             spent += stepCost;
-            targetCoord = nextCoord;
+            if (navGrid.CanPlaceWithOverlay(nextCoord, overlay, allowUnitTransit: false))
+            {
+                targetCoord = nextCoord;
+            }
         }
         return ReachabilitySuccess(
             QueryPathTarget,
@@ -1065,6 +1208,13 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         int resolvedMax = Math.Max(maxDistance, resolvedMin);
         var seen = new HashSet<Vector2I>();
         var coords = new List<Vector2I>();
+        ActorNavigationGrid navGrid = GetOrBakeActorNavigationGrid(unit.UnitId);
+        if (navGrid == null)
+        {
+            visitedCount = 0;
+            return coords;
+        }
+
         foreach (Vector2I occupiedCoord in target.OccupiedCoords)
         {
             for (int y = occupiedCoord.Y - resolvedMax; y <= occupiedCoord.Y + resolvedMax; y++)
@@ -1076,7 +1226,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
                     {
                         continue;
                     }
-                    if (!CanPlaceAnchor(unit, coord, overlay))
+                    if (!navGrid.CanPlaceWithOverlay(coord, overlay, allowUnitTransit: false))
                     {
                         continue;
                     }
@@ -1137,73 +1287,32 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         using BattleAiTraceSpan trace = new("movement_query_setup:rebuild_snapshot");
         _snapshotRebuildCount += 1;
         _mapSize = _state != null ? _state.map_size : Vector2I.Zero;
-        _cells =
-            _mapSize.X > 0 && _mapSize.Y > 0
-                ? new CellInfo[_mapSize.X * _mapSize.Y]
-                : System.Array.Empty<CellInfo>();
         _units.Clear();
-        _edges.Clear();
         _distanceFromAnchorToTargetCache.Clear();
         _pathTargetQueryCache.Clear();
         _actorPathWorkspaces.Clear();
         _moveCostSignatureCache.Clear();
-        EnsureRuntimeEdges();
+        ClearActorNavGrids();
+        _boardHasEquipmentSourcesKnown = false;
+        // CRITICAL: _macroNavigationField (L1) is NOT cleared here!
+        // It invalidates automatically ONLY when _state.TerrainTopologyRevision changes,
+        // achieving >90% cross-step cache hit rate across ordinary unit moves (OccupancyRevision).
 
         if (_state == null)
         {
             _snapshotRevision = 0;
             return;
         }
-        if (_state != null)
+
+        foreach (BattleUnitState unitObject in _state.Units())
         {
-            foreach (BattleState.BattleCellEntry entry in _state.CellEntries())
+            UnitInfo unit = BuildUnitInfo(unitObject);
+            if (unit != null && unit.UnitId != EmptyStringName)
             {
-                Vector2I coord = entry.Coord;
-                if (!IsInside(coord))
-                {
-                    continue;
-                }
-                BattleCellState cell = entry.Cell;
-                if (cell == null)
-                {
-                    continue;
-                }
-                _cells[ToIndex(coord)] = new CellInfo(
-                    true,
-                    NormalizeTerrain(cell.base_terrain),
-                    cell.occupant_unit_id
-                );
+                _units[unit.UnitId] = unit;
             }
         }
 
-        if (_state != null)
-        {
-            foreach (BattleUnitState unitObject in _state.Units())
-            {
-                UnitInfo unit = BuildUnitInfo(unitObject);
-                if (unit != null && unit.UnitId != EmptyStringName)
-                {
-                    _units[unit.UnitId] = unit;
-                }
-            }
-        }
-
-        IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> edges = _state.ProjectRuntimeEdgeFaces();
-        if (edges != null)
-        {
-            foreach ((Vector3I key, BattleEdgeFaceState edgeObject) in edges)
-            {
-                if (edgeObject == null)
-                {
-                    continue;
-                }
-                _edges[key] = new EdgeInfo(
-                    edgeObject.BlocksMove(),
-                    edgeObject.BlocksOccupancy(),
-                    edgeObject.height_difference
-                );
-            }
-        }
         _snapshotRevision = GetCurrentSnapshotRevision();
     }
 
@@ -1224,9 +1333,54 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         return _state?.MovementGeometryRevision ?? 0;
     }
 
+    private bool ShouldUseBakedActorCosts()
+    {
+        if (_equipmentMovementQueryForTests != null)
+            return true;
+        if (_moveCostProvider == null)
+            return true;
+        if (
+            string.Equals(
+                _moveCostProvider.Method?.Name,
+                "_get_ai_move_query_cost",
+                StringComparison.Ordinal
+            )
+        )
+        {
+            if (_equipmentBindingIndex.HasBindings || !BoardHasAnyEquipmentAbilitySources())
+                return true;
+        }
+        return false;
+    }
+
+    private bool BoardHasAnyEquipmentAbilitySources()
+    {
+        if (_boardHasEquipmentSourcesKnown)
+            return _boardHasEquipmentSources;
+
+        _boardHasEquipmentSourcesKnown = true;
+        _boardHasEquipmentSources = false;
+        if (_state == null)
+            return false;
+
+        foreach (BattleUnitState u in _state.EnumerateUnitsReadOnly())
+        {
+            if (u == null || !u.IsAlive())
+                continue;
+            BattleEquipmentAbilitySourceListReadView sources =
+                u.GetEquipmentAbilitySourcesReadViewTyped();
+            if (sources.IsPresent && sources.Count > 0)
+            {
+                _boardHasEquipmentSources = true;
+                return true;
+            }
+        }
+        return false;
+    }
+
     private long BuildMoveCostCacheSignature(StringName unitId)
     {
-        if (_moveCostProvider == null || _state == null)
+        if (_state == null)
         {
             return 0;
         }
@@ -1267,10 +1421,6 @@ internal sealed partial class BattleMovementQueryService : IDisposable
                 }
             }
 
-            // Movement auras depend on every source's life, footprint position and active
-            // equipment projection. These facts do not all increment MovementGeometryRevision,
-            // so they must participate in the cost signature to prevent workspace reuse after
-            // death, unequip or a source refresh.
             foreach (StringName sourceUnitId in _state.GetUnitIdsTyped(sorted: true))
             {
                 BattleUnitState sourceUnit = GetStateUnit(sourceUnitId);
@@ -1318,33 +1468,32 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             }
 
             var cellCoords = new List<Vector2I>();
-            if (_state != null)
+            foreach (BattleState.BattleCellEntry entry in _state.EnumerateCellEntriesReadOnly())
             {
-                foreach (BattleState.BattleCellEntry entry in _state.CellEntries())
-                {
-                    Vector2I coord = entry.Coord;
-                    BattleCellState cell = entry.Cell;
-                    if (cell?.timed_terrain_effects == null || cell.timed_terrain_effects.Count == 0)
-                    {
-                        continue;
-                    }
-                    cellCoords.Add(coord);
-                }
-            }
-            cellCoords.Sort(CompareCoordsYThenX);
-            foreach (Vector2I coord in cellCoords)
-            {
-                BattleCellState cell = _gridService?.GetCellState(_state, coord);
+                BattleCellState cell = entry.Cell;
                 if (cell?.timed_terrain_effects == null || cell.timed_terrain_effects.Count == 0)
                 {
                     continue;
                 }
-                hash = MixHash(hash, coord.X);
-                hash = MixHash(hash, coord.Y);
-                hash = MixHash(hash, cell.timed_terrain_effects.Count);
-                foreach (BattleTerrainEffectState effectState in cell.timed_terrain_effects)
+                cellCoords.Add(entry.Coord);
+            }
+            if (cellCoords.Count > 0)
+            {
+                cellCoords.Sort(CompareCoordsYThenX);
+                foreach (Vector2I coord in cellCoords)
                 {
-                    hash = MixTerrainMoveCostEffectHash(hash, effectState);
+                    BattleCellState cell = _gridService?.GetCellState(_state, coord);
+                    if (cell?.timed_terrain_effects == null || cell.timed_terrain_effects.Count == 0)
+                    {
+                        continue;
+                    }
+                    hash = MixHash(hash, coord.X);
+                    hash = MixHash(hash, coord.Y);
+                    hash = MixHash(hash, cell.timed_terrain_effects.Count);
+                    foreach (BattleTerrainEffectState effectState in cell.timed_terrain_effects)
+                    {
+                        hash = MixTerrainMoveCostEffectHash(hash, effectState);
+                    }
                 }
             }
             return hash;
@@ -1384,7 +1533,9 @@ internal sealed partial class BattleMovementQueryService : IDisposable
 
     private BattleUnitState GetStateUnit(StringName unitId)
     {
-        return _state?.GetUnit(unitId);
+        return _state != null && _state.TryResolveUnitReadOnly(unitId, out BattleUnitState unit)
+            ? unit
+            : null;
     }
 
     private static long MixHash(long hash, int value)
@@ -1407,22 +1558,6 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         return yCompare != 0 ? yCompare : left.X.CompareTo(right.X);
     }
 
-    private void EnsureRuntimeEdges()
-    {
-        if (_state == null || _gridService == null)
-        {
-            return;
-        }
-        if (_mapSize.X > 1)
-        {
-            _gridService.GetEdgeFace(_state, Vector2I.Zero, Vector2I.Right);
-        }
-        else if (_mapSize.Y > 1)
-        {
-            _gridService.GetEdgeFace(_state, Vector2I.Zero, Vector2I.Down);
-        }
-    }
-
     private UnitInfo BuildUnitInfo(BattleUnitState unitObject)
     {
         if (unitObject == null)
@@ -1433,23 +1568,9 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         {
             UnitId = unitObject.unit_id,
             Coord = unitObject.GetAnchorCoord(),
-            FootprintSize = NormalizeFootprint(
-                unitObject.GetFootprintSize()
-            ),
+            FootprintSize = NormalizeFootprint(unitObject.GetFootprintSize()),
         };
-        foreach (
-            StringName tag in unitObject.GetMovementTagsReadViewTyped().Tags
-        )
-        {
-            StringName normalized = ToStringName(tag);
-            if (normalized != EmptyStringName)
-            {
-                unit.MovementTags.Add(normalized);
-            }
-        }
-        foreach (
-            Vector2I coord in unitObject.GetOccupiedCoordsReadViewTyped()
-        )
+        foreach (Vector2I coord in unitObject.GetOccupiedCoordsReadViewTyped())
         {
             unit.OccupiedCoords.Add(coord);
         }
@@ -1461,6 +1582,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
     }
 
     private PathSearchResult FindPath(
+        ActorNavigationGrid navGrid,
         UnitInfo unit,
         Vector2I fromCoord,
         Vector2I destinationCoord,
@@ -1468,86 +1590,40 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         MovementQueryOptions options
     )
     {
-        if (!CanPlaceAnchor(unit, destinationCoord, overlay))
-        {
-            return PathSearchResult.Failure("destination_blocked");
-        }
         if (!TryResolveBudget(unit, options, out PathSearchBudget budget))
         {
             return PathSearchResult.Failure("invalid_options");
         }
-        int maxNodes = budget.MaxNodes;
-        if (HasSpatialMovement(unit)) return FindSpatialPath(unit, fromCoord, destinationCoord, overlay, maxNodes);
-        // 最优键是 (总代价, 步数) 的字典序：先最小总代价，再最少步数。每条边代价 >= 1、
-        // 步数 +1，所以沿路径延伸时该键严格递增，出队即定型（带权图上 FIFO 队列配合
-        // 终点首次出队返回会给出非最小代价路径）。上层
-        // BattleAiQueryService.GetCurrentTurnPathToBestAnchor 在同代价时比较 Path.Count，
-        // 这里与之对齐，避免它比较到任意一条等代价路径。
-        var best = new System.Collections.Generic.Dictionary<Vector2I, (int Cost, int Steps)>
-        {
-            [fromCoord] = (0, 0),
-        };
-        var previous = new System.Collections.Generic.Dictionary<Vector2I, Vector2I>();
-        // 优先级的后两项是坐标：PriorityQueue 不保证同优先级元素的出队顺序，补上坐标让
-        // (代价, 步数) 相等时的出队顺序唯一且可复现。它只全序化展开顺序，不参与最优性，
-        // 也不意味着整条路径按坐标序字典序最小。
-        var frontier = new PriorityQueue<Vector2I, (int Cost, int Steps, int Y, int X)>();
-        frontier.Enqueue(fromCoord, (0, 0, fromCoord.Y, fromCoord.X));
-        int visitedCount = 0;
-        while (
-            frontier.TryDequeue(
-                out Vector2I current,
-                out (int Cost, int Steps, int Y, int X) priority
-            )
+        MacroNavigationField.MacroDistanceField macroField = null;
+        if (
+            !navGrid.IsPhaseActive
+            && !navGrid.UsesCustomMoveCostProvider
+            && overlay == null
+            && navGrid.MacroTopology != null
         )
         {
-            if (
-                !best.TryGetValue(current, out (int Cost, int Steps) currentBest)
-                || priority.Cost != currentBest.Cost
-                || priority.Steps != currentBest.Steps
-            )
-            {
-                continue;
-            }
-            visitedCount++;
-            if (maxNodes > 0 && visitedCount > maxNodes)
-            {
-                return PathSearchResult.Failure("budget_exhausted", visitedCount);
-            }
-            if (current == destinationCoord)
-            {
-                List<Vector2I> path = ReconstructPath(previous, fromCoord, destinationCoord);
-                return PathSearchResult.Success(path, currentBest.Cost, visitedCount);
-            }
-            foreach (Vector2I neighbor in GetNeighbors4(current))
-            {
-                if (!CanStep(unit, current, neighbor, overlay))
-                {
-                    continue;
-                }
-                int stepCost = GetMoveCost(unit.UnitId, current, neighbor);
-                if (stepCost <= 0)
-                {
-                    return PathSearchResult.Failure("invalid_move_cost", visitedCount);
-                }
-                int nextCost = currentBest.Cost + stepCost;
-                int nextSteps = currentBest.Steps + 1;
-                if (
-                    best.TryGetValue(neighbor, out (int Cost, int Steps) existing)
-                    && (
-                        nextCost > existing.Cost
-                        || (nextCost == existing.Cost && nextSteps >= existing.Steps)
-                    )
-                )
-                {
-                    continue;
-                }
-                best[neighbor] = (nextCost, nextSteps);
-                previous[neighbor] = current;
-                frontier.Enqueue(neighbor, (nextCost, nextSteps, neighbor.Y, neighbor.X));
-            }
+            var goalKey = new MacroGoalFieldKey(destinationCoord, Vector2I.One, 0, 0);
+            macroField = _macroNavigationField.GetOrBuildDistanceField(
+                navGrid.MacroTopology,
+                goalKey,
+                new[] { destinationCoord }
+            );
         }
-        return PathSearchResult.Failure("unreachable", visitedCount);
+
+        ActorNavigationGrid.ShortestPathResult shortest = navGrid.FindShortestPath(
+            fromCoord,
+            destinationCoord,
+            budget.MaxNodes,
+            overlay,
+            macroField
+        );
+        if (!shortest.Ok)
+        {
+            if (shortest.RejectReason == "invalid_move_cost")
+                Fail("move_cost_provider must return int >= 1.");
+            return PathSearchResult.Failure(shortest.RejectReason, shortest.VisitedCount);
+        }
+        return PathSearchResult.Success(shortest.Path, shortest.Cost, shortest.VisitedCount);
     }
 
     private PathSearchResult FindNearestDistanceBandPathCost(
@@ -1563,17 +1639,41 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         {
             return PathSearchResult.Failure("missing_unit");
         }
-        if (HasSpatialMovement(unit))
+        ActorNavigationGrid navGrid = GetOrBakeActorNavigationGrid(unit.UnitId);
+        if (navGrid == null)
         {
-            var destinations = CollectDistanceBandDestinationList(unit, target, minDistance, maxDistance, 0, overlay, out _);
-            var best = PathSearchResult.Failure("unreachable");
-            foreach (var destination in destinations)
+            return PathSearchResult.Failure("missing_unit");
+        }
+        if (navGrid.IsPhaseActive)
+        {
+            List<Vector2I> destinations = CollectDistanceBandDestinationList(
+                unit,
+                target,
+                minDistance,
+                maxDistance,
+                0,
+                overlay,
+                out _
+            );
+            PathSearchResult best = PathSearchResult.Failure("unreachable");
+            foreach (Vector2I destination in destinations)
             {
-                var path = FindSpatialPath(unit, unit.Coord, destination, overlay, maxNodes);
-                if (path.Ok && (!best.Ok || path.Cost < best.Cost || path.Cost == best.Cost && path.Path.Count < best.Path.Count)) best = path;
+                PathSearchResult path = FindSpatialPath(navGrid, unit, unit.Coord, destination, overlay, maxNodes);
+                if (
+                    path.Ok
+                    && (
+                        !best.Ok
+                        || path.Cost < best.Cost
+                        || (path.Cost == best.Cost && path.Path.Count < best.Path.Count)
+                    )
+                )
+                {
+                    best = path;
+                }
             }
             return best;
         }
+
         int startDistance = DistanceFromAnchorToTarget(unit.Coord, unit.FootprintSize, target);
         if (startDistance >= minDistance && startDistance <= maxDistance)
         {
@@ -1602,19 +1702,24 @@ internal sealed partial class BattleMovementQueryService : IDisposable
                 return PathSearchResult.Failure("budget_exhausted", visitedCount);
             }
             int currentDistance = DistanceFromAnchorToTarget(current, unit.FootprintSize, target);
-            if (currentDistance >= minDistance && currentDistance <= maxDistance)
+            if (
+                currentDistance >= minDistance
+                && currentDistance <= maxDistance
+                && navGrid.CanPlaceWithOverlay(current, overlay, allowUnitTransit: false)
+            )
             {
                 List<Vector2I> path = ReconstructPath(previous, unit.Coord, current);
                 return PathSearchResult.Success(path, currentCost, visitedCount);
             }
 
+            int currentIdx = navGrid.ToIndex(current);
             foreach (Vector2I neighbor in GetNeighbors4(current))
             {
-                if (!CanStep(unit, current, neighbor, overlay))
+                if (!CanStepOnGrid(navGrid, currentIdx, current, neighbor, overlay))
                 {
                     continue;
                 }
-                int stepCost = GetMoveCost(unit.UnitId, current, neighbor);
+                int stepCost = GetGridStepCost(navGrid, current, neighbor);
                 if (stepCost <= 0)
                 {
                     return PathSearchResult.Failure("invalid_move_cost", visitedCount);
@@ -1649,6 +1754,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
     }
 
     private PathTargetSearchResult BuildPathTargetCandidatesFromActorWorkspace(
+        ActorNavigationGrid navGrid,
         UnitInfo unit,
         UnitInfo target,
         HashSet<Vector2I> destinationSet,
@@ -1661,13 +1767,15 @@ internal sealed partial class BattleMovementQueryService : IDisposable
     )
     {
         var result = new PathTargetSearchResult();
+        int cellCount = _mapSize.X * _mapSize.Y;
         if (
-            unit == null
+            navGrid == null
+            || unit == null
             || target == null
             || destinationSet == null
             || destinationSet.Count == 0
             || !IsInside(unit.Coord)
-            || _cells.Length == 0
+            || cellCount <= 0
         )
         {
             return result;
@@ -1676,7 +1784,8 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         ActorPathWorkspace workspace = GetOrCreateActorPathWorkspace(
             unit,
             Math.Max(maxCost, 0),
-            moveCostSignature
+            moveCostSignature,
+            cellCount
         );
         if (workspace.InvalidMoveCost)
         {
@@ -1687,7 +1796,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         int remainingDestinationCount = 0;
         foreach (Vector2I destination in destinationSet)
         {
-            if (!IsActorPathWorkspaceNodeSettled(workspace, destination))
+            if (!IsActorPathWorkspaceNodeSettled(workspace, destination, cellCount))
             {
                 remainingDestinationCount++;
             }
@@ -1699,7 +1808,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             {
                 PathSearchNode pendingNode = workspace.PendingExpansion;
                 workspace.HasPendingExpansion = false;
-                if (!RelaxActorPathWorkspaceNode(workspace, unit, pendingNode, result))
+                if (!RelaxActorPathWorkspaceNode(navGrid, workspace, pendingNode, result))
                 {
                     return result;
                 }
@@ -1738,15 +1847,13 @@ internal sealed partial class BattleMovementQueryService : IDisposable
                     remainingDestinationCount--;
                     if (remainingDestinationCount == 0)
                     {
-                        // Preserve the old early-stop boundary. If a later focus target
-                        // needs more of the tree, resume by expanding this settled node.
                         workspace.HasPendingExpansion = true;
                         workspace.PendingExpansion = currentNode;
                         break;
                     }
                 }
 
-                if (!RelaxActorPathWorkspaceNode(workspace, unit, currentNode, result))
+                if (!RelaxActorPathWorkspaceNode(navGrid, workspace, currentNode, result))
                 {
                     return result;
                 }
@@ -1766,9 +1873,6 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             Vector2I,
             PathTargetCandidate
         >();
-        // Preserve the legacy Dijkstra settlement order for exact candidate tie behavior.
-        // HashSet iteration can otherwise select a different DestinationCoord when two
-        // equally good destinations share one current-turn landing coordinate.
         foreach (Vector2I destination in workspace.SettlementOrder)
         {
             if (!destinationSet.Contains(destination))
@@ -1823,7 +1927,8 @@ internal sealed partial class BattleMovementQueryService : IDisposable
     private ActorPathWorkspace GetOrCreateActorPathWorkspace(
         UnitInfo unit,
         int maxCost,
-        long moveCostSignature
+        long moveCostSignature,
+        int cellCount
     )
     {
         var key = new ActorPathWorkspaceKey(
@@ -1845,8 +1950,8 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         }
         var workspace = new ActorPathWorkspace
         {
-            MetaByIndex = new PathTargetNodeMeta[_cells.Length],
-            SettledByIndex = new bool[_cells.Length],
+            MetaByIndex = new PathTargetNodeMeta[cellCount],
+            SettledByIndex = new bool[cellCount],
             MaxCost = Math.Max(maxCost, 0),
         };
         int startIndex = ToIndex(unit.Coord);
@@ -1865,21 +1970,57 @@ internal sealed partial class BattleMovementQueryService : IDisposable
     }
 
     private bool RelaxActorPathWorkspaceNode(
+        ActorNavigationGrid navGrid,
         ActorPathWorkspace workspace,
-        UnitInfo unit,
         PathSearchNode currentNode,
         PathTargetSearchResult result
     )
     {
         Vector2I current = currentNode.Coord;
-        PathTargetNodeMeta currentMeta = workspace.MetaByIndex[ToIndex(current)];
-        foreach (Vector2I neighbor in GetNeighbors4(current))
+        int currentIndex = ToIndex(current);
+        PathTargetNodeMeta currentMeta = workspace.MetaByIndex[currentIndex];
+        int width = navGrid.Width;
+        int height = navGrid.Height;
+        int curX = current.X;
+        int curY = current.Y;
+
+        for (int dir = 0; dir < 4; dir++)
         {
-            if (!CanStep(unit, current, neighbor, null))
+            int nx = curX;
+            int ny = curY;
+            bool edgeOk;
+            switch (dir)
             {
-                continue;
+                case 0:
+                    if (curX <= 0) continue;
+                    nx = curX - 1;
+                    edgeOk = navGrid.CanStepWestMask.Test(currentIndex);
+                    break;
+                case 1:
+                    if (curX + 1 >= width) continue;
+                    nx = curX + 1;
+                    edgeOk = navGrid.CanStepEastMask.Test(currentIndex);
+                    break;
+                case 2:
+                    if (curY <= 0) continue;
+                    ny = curY - 1;
+                    edgeOk = navGrid.CanStepNorthMask.Test(currentIndex);
+                    break;
+                default:
+                    if (curY + 1 >= height) continue;
+                    ny = curY + 1;
+                    edgeOk = navGrid.CanStepSouthMask.Test(currentIndex);
+                    break;
             }
-            int stepCost = GetMoveCost(unit.UnitId, current, neighbor);
+            if (!edgeOk)
+                continue;
+
+            int neighborIndex = ny * width + nx;
+            if (!navGrid.CanPassAnchorMask.Test(neighborIndex))
+                continue;
+
+            Vector2I neighbor = new(nx, ny);
+            int stepCost = GetGridStepCost(navGrid, current, neighbor);
             if (stepCost <= 0)
             {
                 workspace.InvalidMoveCost = true;
@@ -1887,17 +2028,15 @@ internal sealed partial class BattleMovementQueryService : IDisposable
                 return false;
             }
             int nextCost = currentMeta.Cost + stepCost;
-            int neighborIndex = ToIndex(neighbor);
             PathTargetNodeMeta existingMeta = workspace.MetaByIndex[neighborIndex];
             if (existingMeta.HasValue && nextCost >= existingMeta.Cost)
             {
                 continue;
             }
 
-            Vector2I landingCoord =
-                nextCost <= workspace.MaxCost ? neighbor : currentMeta.LandingCoord;
-            int spentCost =
-                nextCost <= workspace.MaxCost ? nextCost : currentMeta.SpentCost;
+            bool canLand = nextCost <= workspace.MaxCost && navGrid.CanStandAnchorMask.Test(neighborIndex);
+            Vector2I landingCoord = canLand ? neighbor : currentMeta.LandingCoord;
+            int spentCost = canLand ? nextCost : currentMeta.SpentCost;
             workspace.MetaByIndex[neighborIndex] = new PathTargetNodeMeta(
                 true,
                 nextCost,
@@ -1914,16 +2053,18 @@ internal sealed partial class BattleMovementQueryService : IDisposable
 
     private bool IsActorPathWorkspaceNodeSettled(
         ActorPathWorkspace workspace,
-        Vector2I coord
+        Vector2I coord,
+        int cellCount
     )
     {
         return workspace != null
             && IsInside(coord)
-            && workspace.SettledByIndex.Length == _cells.Length
+            && workspace.SettledByIndex.Length == cellCount
             && workspace.SettledByIndex[ToIndex(coord)];
     }
 
     private PathTargetSearchResult BuildPathTargetCandidates(
+        ActorNavigationGrid navGrid,
         UnitInfo unit,
         UnitInfo target,
         Vector2I fromCoord,
@@ -1937,13 +2078,15 @@ internal sealed partial class BattleMovementQueryService : IDisposable
     )
     {
         var result = new PathTargetSearchResult();
+        int cellCount = _mapSize.X * _mapSize.Y;
         if (
-            unit == null
+            navGrid == null
+            || unit == null
             || target == null
             || destinationSet == null
             || destinationSet.Count == 0
             || !IsInside(fromCoord)
-            || _cells.Length == 0
+            || cellCount <= 0
         )
         {
             return result;
@@ -1951,7 +2094,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
 
         int costLimit = Math.Max(maxCost, 0);
         int maxNodes = budget.MaxNodes;
-        var metaByIndex = new PathTargetNodeMeta[_cells.Length];
+        var metaByIndex = new PathTargetNodeMeta[cellCount];
         var frontier = new PriorityQueue<PathSearchNode, int>();
         var reachedDestinations = new HashSet<Vector2I>();
         var bestByTargetCoord = new System.Collections.Generic.Dictionary<
@@ -1970,7 +2113,8 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             {
                 continue;
             }
-            PathTargetNodeMeta currentMeta = metaByIndex[ToIndex(current)];
+            int currentIdx = ToIndex(current);
+            PathTargetNodeMeta currentMeta = metaByIndex[currentIdx];
             if (
                 !currentMeta.HasValue
                 || currentNode.Cost != currentMeta.Cost
@@ -2037,11 +2181,11 @@ internal sealed partial class BattleMovementQueryService : IDisposable
 
             foreach (Vector2I neighbor in GetNeighbors4(current))
             {
-                if (!CanStep(unit, current, neighbor, overlay))
+                if (!CanStepOnGrid(navGrid, currentIdx, current, neighbor, overlay))
                 {
                     continue;
                 }
-                int stepCost = GetMoveCost(unit.UnitId, current, neighbor);
+                int stepCost = GetGridStepCost(navGrid, current, neighbor);
                 if (stepCost <= 0)
                 {
                     result.InvalidMoveCost = true;
@@ -2055,8 +2199,11 @@ internal sealed partial class BattleMovementQueryService : IDisposable
                     continue;
                 }
 
-                Vector2I landingCoord = nextCost <= costLimit ? neighbor : currentMeta.LandingCoord;
-                int spentCost = nextCost <= costLimit ? nextCost : currentMeta.SpentCost;
+                bool canLand =
+                    nextCost <= costLimit
+                    && navGrid.CanPlaceWithOverlay(neighbor, overlay, allowUnitTransit: false);
+                Vector2I landingCoord = canLand ? neighbor : currentMeta.LandingCoord;
+                int spentCost = canLand ? nextCost : currentMeta.SpentCost;
                 metaByIndex[neighborIndex] = new PathTargetNodeMeta(
                     true,
                     nextCost,
@@ -2074,109 +2221,35 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         return result;
     }
 
-    private PathSearchTree BuildPathSearchTree(
-        UnitInfo unit,
+    private static bool CanStepOnGrid(
+        ActorNavigationGrid navGrid,
+        int fromIdx,
         Vector2I fromCoord,
-        HashSet<Vector2I> destinationSet,
-        BattleVirtualBoardOverlay overlay,
-        int maxNodes
+        Vector2I toCoord,
+        BattleVirtualBoardOverlay overlay
     )
     {
-        var result = new PathSearchTree();
-        if (unit == null)
-        {
-            return result;
-        }
-
-        var frontier = new PriorityQueue<Vector2I, int>();
-        result.Costs[fromCoord] = 0;
-        frontier.Enqueue(fromCoord, 0);
-        int reachedDestinationCount = 0;
-
-        while (frontier.TryDequeue(out Vector2I current, out int currentPriority))
-        {
-            if (
-                !result.Costs.TryGetValue(current, out int currentCost)
-                || currentPriority != currentCost
-            )
-            {
-                continue;
-            }
-            result.VisitedCount++;
-            if (maxNodes > 0 && result.VisitedCount > maxNodes)
-            {
-                result.BudgetExhausted = true;
-                return result;
-            }
-            if (destinationSet.Contains(current))
-            {
-                reachedDestinationCount++;
-                if (reachedDestinationCount >= destinationSet.Count)
-                {
-                    return result;
-                }
-            }
-
-            foreach (Vector2I neighbor in GetNeighbors4(current))
-            {
-                if (!CanStep(unit, current, neighbor, overlay))
-                {
-                    continue;
-                }
-                int stepCost = GetMoveCost(unit.UnitId, current, neighbor);
-                if (stepCost <= 0)
-                {
-                    result.InvalidMoveCost = true;
-                    return result;
-                }
-                int nextCost = currentCost + stepCost;
-                if (
-                    result.Costs.TryGetValue(neighbor, out int existingCost)
-                    && nextCost >= existingCost
-                )
-                {
-                    continue;
-                }
-                result.Costs[neighbor] = nextCost;
-                result.Previous[neighbor] = current;
-                frontier.Enqueue(neighbor, nextCost);
-            }
-        }
-
-        return result;
+        Vector2I delta = toCoord - fromCoord;
+        if (!navGrid.CanStepEdge(fromIdx, delta))
+            return false;
+        if (overlay == null)
+            return navGrid.CanPassAt(toCoord);
+        return navGrid.CanPlaceWithOverlay(
+            toCoord,
+            overlay,
+            allowUnitTransit: navGrid.IgnoreUnitObstacles
+        );
     }
 
-    private bool TryResolveCurrentTurnPathTarget(
-        UnitInfo unit,
-        List<Vector2I> path,
-        int maxCost,
-        out Vector2I targetCoord,
-        out int spentCost
-    )
+    private int GetGridStepCost(ActorNavigationGrid navGrid, Vector2I fromCoord, Vector2I toCoord)
     {
-        targetCoord = unit?.Coord ?? InvalidCoord;
-        spentCost = 0;
-        if (unit == null || path == null)
+        int cost = navGrid.GetStepCost(fromCoord, toCoord);
+        if (cost <= 0)
         {
-            return true;
+            Fail("move_cost_provider must return int >= 1.");
+            return -1;
         }
-        int costLimit = Math.Max(maxCost, 0);
-        for (int index = 1; index < path.Count; index++)
-        {
-            Vector2I nextCoord = path[index];
-            int stepCost = GetMoveCost(unit.UnitId, path[index - 1], nextCoord);
-            if (stepCost <= 0)
-            {
-                return false;
-            }
-            if (spentCost + stepCost > costLimit)
-            {
-                break;
-            }
-            spentCost += stepCost;
-            targetCoord = nextCoord;
-        }
-        return true;
+        return cost;
     }
 
     private static int ComparePathTargetCandidates(
@@ -2293,198 +2366,6 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         return path;
     }
 
-    private bool CanStep(UnitInfo unit, Vector2I fromCoord, Vector2I toCoord, BattleVirtualBoardOverlay overlay)
-    {
-        if (unit == null || GetDistance(fromCoord, toCoord) != 1)
-        {
-            return false;
-        }
-        if (!CanStepAcrossEdges(unit.FootprintSize, fromCoord, toCoord - fromCoord))
-        {
-            return false;
-        }
-        return CanPlaceAnchor(unit, toCoord, overlay,
-            allowUnitTransit: BattleEquipmentStealthRules.IgnoreUnitObstacles(GetStateUnit(unit.UnitId)));
-    }
-
-    private bool CanPlaceAnchor(UnitInfo unit, Vector2I anchorCoord, BattleVirtualBoardOverlay overlay,
-        bool allowUnitTransit = false)
-    {
-        if (unit == null)
-        {
-            return false;
-        }
-        foreach (Vector2I coord in GetFootprintCoords(anchorCoord, unit.FootprintSize))
-        {
-            if (!IsInside(coord))
-            {
-                return false;
-            }
-            CellInfo cell = GetCell(coord);
-            if (!cell.Exists || !CanUnitEnterTerrain(cell.Terrain, unit.MovementTags))
-            {
-                return false;
-            }
-            StringName occupant = GetOverlayOccupant(overlay, coord, cell.Occupant);
-            if (!allowUnitTransit && occupant != EmptyStringName && occupant != unit.UnitId)
-            {
-                var actor = GetStateUnit(unit.UnitId);
-                var occupantUnit = GetStateUnit(occupant);
-                if (occupantUnit == null || BattleObservationRules.CanTarget(_state, _gridService, actor, occupantUnit))
-                    return false;
-            }
-        }
-        return CanOccupyFootprintEdges(unit.FootprintSize, anchorCoord);
-    }
-
-    private bool CanStepAcrossEdges(Vector2I footprintSize, Vector2I anchorCoord, Vector2I delta)
-    {
-        if (delta == Vector2I.Right)
-        {
-            for (int y = 0; y < footprintSize.Y; y++)
-            {
-                if (
-                    !IsEdgeTraversable(
-                        anchorCoord + new Vector2I(footprintSize.X - 1, y),
-                        Vector2I.Right
-                    )
-                )
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-        if (delta == Vector2I.Left)
-        {
-            for (int y = 0; y < footprintSize.Y; y++)
-            {
-                if (!IsEdgeTraversable(anchorCoord + new Vector2I(0, y), Vector2I.Left))
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-        if (delta == Vector2I.Down)
-        {
-            for (int x = 0; x < footprintSize.X; x++)
-            {
-                if (
-                    !IsEdgeTraversable(
-                        anchorCoord + new Vector2I(x, footprintSize.Y - 1),
-                        Vector2I.Down
-                    )
-                )
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-        if (delta == Vector2I.Up)
-        {
-            for (int x = 0; x < footprintSize.X; x++)
-            {
-                if (!IsEdgeTraversable(anchorCoord + new Vector2I(x, 0), Vector2I.Up))
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-        return false;
-    }
-
-    private bool IsEdgeTraversable(Vector2I fromCoord, Vector2I delta)
-    {
-        if (!TryGetEdge(fromCoord, fromCoord + delta, out EdgeInfo edge))
-        {
-            return false;
-        }
-        if (edge.BlocksMove)
-        {
-            return false;
-        }
-        return edge.HeightDifference <= 1;
-    }
-
-    private bool CanOccupyFootprintEdges(Vector2I footprintSize, Vector2I anchorCoord)
-    {
-        for (int y = 0; y < footprintSize.Y; y++)
-        {
-            for (int x = 0; x < footprintSize.X; x++)
-            {
-                Vector2I coord = anchorCoord + new Vector2I(x, y);
-                if (x + 1 < footprintSize.X && EdgeBlocksOccupancy(coord, coord + Vector2I.Right))
-                {
-                    return false;
-                }
-                if (y + 1 < footprintSize.Y && EdgeBlocksOccupancy(coord, coord + Vector2I.Down))
-                {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    private bool EdgeBlocksOccupancy(Vector2I fromCoord, Vector2I toCoord)
-    {
-        if (!TryGetEdge(fromCoord, toCoord, out EdgeInfo edge))
-        {
-            return true;
-        }
-        if (edge.BlocksOccupancy)
-        {
-            return true;
-        }
-        return edge.HeightDifference > 1;
-    }
-
-    private bool TryGetEdge(Vector2I fromCoord, Vector2I toCoord, out EdgeInfo edge)
-    {
-        Vector2I delta = toCoord - fromCoord;
-        Vector3I key;
-        if (delta == Vector2I.Right)
-        {
-            key = new Vector3I(fromCoord.X, fromCoord.Y, 0);
-        }
-        else if (delta == Vector2I.Left)
-        {
-            key = new Vector3I(toCoord.X, toCoord.Y, 0);
-        }
-        else if (delta == Vector2I.Down)
-        {
-            key = new Vector3I(fromCoord.X, fromCoord.Y, 1);
-        }
-        else if (delta == Vector2I.Up)
-        {
-            key = new Vector3I(toCoord.X, toCoord.Y, 1);
-        }
-        else
-        {
-            edge = default;
-            return false;
-        }
-        return _edges.TryGetValue(key, out edge);
-    }
-
-    private int GetMoveCost(StringName unitId, Vector2I fromCoord, Vector2I toCoord)
-    {
-        if (_moveCostProvider == null)
-        {
-            return 1;
-        }
-        int cost = _moveCostProvider.Invoke(unitId, fromCoord, toCoord);
-        if (cost <= 0)
-        {
-            Fail("move_cost_provider must return int >= 1.");
-            return -1;
-        }
-        return cost;
-    }
-
     private bool TryResolveBudget(
         UnitInfo unit,
         MovementQueryOptions options,
@@ -2595,11 +2476,6 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         return _units.TryGetValue(unitId, out unit);
     }
 
-    private CellInfo GetCell(Vector2I coord)
-    {
-        return IsInside(coord) ? _cells[ToIndex(coord)] : default;
-    }
-
     private int ToIndex(Vector2I coord)
     {
         return coord.Y * _mapSize.X + coord.X;
@@ -2686,36 +2562,6 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         int distance = bestDistance < InfiniteCost ? bestDistance : -1;
         _distanceFromAnchorToTargetCache[cacheKey] = distance;
         return distance;
-    }
-
-    private static bool CanUnitEnterTerrain(StringName terrain, HashSet<StringName> movementTags)
-    {
-        if (movementTags.Contains("fly"))
-        {
-            return true;
-        }
-        return NormalizeTerrain(terrain) != (StringName)"deep_water"
-            || movementTags.Contains("amphibious")
-            || movementTags.Contains("swim")
-            || movementTags.Contains("water_walk");
-    }
-
-    private static StringName NormalizeTerrain(StringName terrain)
-    {
-        return terrain == EmptyStringName ? (StringName)"land" : terrain;
-    }
-
-    private static StringName GetOverlayOccupant(
-        BattleVirtualBoardOverlay overlay,
-        Vector2I coord,
-        StringName baseOccupant
-    )
-    {
-        if (overlay == null)
-        {
-            return baseOccupant;
-        }
-        return overlay.GetOccupant(coord, baseOccupant);
     }
 
     private static StringName ToStringName(object rawValue) =>

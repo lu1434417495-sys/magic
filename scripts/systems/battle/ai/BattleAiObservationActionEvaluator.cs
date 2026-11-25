@@ -5,15 +5,16 @@ internal sealed class BattleAiObservationActionEvaluator
 {
     internal BattleAiDecision Evaluate(BattleAiContext context)
     {
-        if (context?.state == null || context.unit_state?.IsAlive() != true
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (!view.IsValid || context.unit_state?.IsAlive() != true
             || context.unit_state.GetCurrentAp() < 1 || context.preview_command_callback == null) return null;
         var actor = context.unit_state;
         Vector2I? clue = null;
         int latest = -1;
-        foreach (var target in context.state.Units())
+        foreach (var target in BattleAiSanitizedEvalBridge.GetUnits(view))
         {
             if (target.faction_id == actor.faction_id || !target.IsAlive()) continue;
-            if (BattleObservationRules.CanTarget(context.state, context.grid_service, actor, target)) return null;
+            if (BattleAiSanitizedEvalBridge.CanTarget(view, context.grid_service, actor, target)) return null;
         }
         foreach (var memory in context.ObservationClues)
             if (memory.ObservedAtTu >= latest) { clue = memory.Coord; latest = memory.ObservedAtTu; }
@@ -28,12 +29,12 @@ internal sealed class BattleAiObservationActionEvaluator
 
         BattleCommand best = null;
         int bestDistance = distance;
-        foreach (var cell in context.state.Cells())
+        foreach (BattleCellReadView cell in view.Cells())
         {
-            int candidateDistance = BattleGridDistanceService.GetDistance(cell.coord, clue.Value);
+            int candidateDistance = BattleGridDistanceService.GetDistance(cell.Coord, clue.Value);
             if (candidateDistance >= bestDistance) continue;
             var command = new BattleCommand { CommandKind = BattleCommandKind.Move, unit_id = actor.unit_id,
-                target_coord = cell.coord };
+                target_coord = cell.Coord };
             if (context.preview_command_callback(command)?.allowed != true) continue;
             best = command;
             bestDistance = candidateDistance;

@@ -134,6 +134,18 @@ internal sealed class BattleAiDecisionBindingService
         return Runtime?.PrepareAiContextForDecision(activeUnit, actionPlan);
     }
 
+    internal BattleAiContext _prepare_ai_context_for_decision(
+        BattleUnitState activeUnit,
+        SanitizedBattleView sanitizedView
+    )
+    {
+        _actionPlansByUnitId.TryGetValue(
+            activeUnit.unit_id,
+            out BattleAiRuntimeActionPlan actionPlan
+        );
+        return Runtime?.PrepareAiContextForDecision(activeUnit, actionPlan, sanitizedView);
+    }
+
     internal BattleAiScoreInput BuildAiSkillScoreInput(
         BattleAiContext context,
         SkillDefinition skillDefinition,

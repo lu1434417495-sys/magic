@@ -267,7 +267,8 @@ public partial class BattleAiScoreService
         return 0;
     }
 
-    private static BattleState ContextState(IBattleAiScoreContext context) => context?.state;
+    private static SanitizedBattleView ContextView(IBattleAiScoreContext context) =>
+        context?.SanitizedView ?? default;
 
     private static BattleUnitState ContextUnitState(IBattleAiScoreContext context) =>
         context?.unit_state;
@@ -282,13 +283,15 @@ public partial class BattleAiScoreService
     private static ISkillCatalog ContextSkillCatalog(IBattleAiScoreContext context) =>
         context?.skill_catalog;
 
-    private static BattleUnitState GetUnit(BattleState state, StringName unitId)
+    private static BattleUnitState GetUnit(SanitizedBattleView view, StringName unitId)
     {
-        if (state == null || IsEmpty(unitId))
+        if (!view.IsValid || IsEmpty(unitId))
         {
             return null;
         }
-        return state.TryGetUnitTyped(unitId, out BattleUnitState unitState) ? unitState : null;
+        return BattleAiSanitizedScoreBridge.TryGetUnit(view, unitId, out BattleUnitState unitState)
+            ? unitState
+            : null;
     }
 
     private static SkillDefinition GetSkillDefinition(

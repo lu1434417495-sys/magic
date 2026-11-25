@@ -2,21 +2,22 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-internal sealed class BattleAiActionAssembler
+internal sealed partial class BattleAiActionAssembler
 {
     private static readonly StringName CandidateRequestMode = "candidate_request";
     private static readonly StringName NoScreeningMode = "none";
     private readonly BattleAiSkillAffordanceClassifier _classifier = new();
 
-    public BattleAiRuntimeActionPlan BuildUnitActionPlan(
+    internal BattleAiRuntimeActionPlan BuildUnitActionPlan(
         BattleUnitState unitState,
         EnemyAiBrainDefinition brain,
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
-        ISkillCatalog skillCatalog = null,
-        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings = null,
-        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = null,
-        BattleState battleState = null,
-        int worldStep = -1
+        ISkillCatalog skillCatalog,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
+        SanitizedBattleView sanitizedView,
+        int worldStep,
+        BattleSkillAvailabilityView availabilityView = null
     )
     {
         var plan = new BattleAiRuntimeActionPlan();
@@ -27,6 +28,24 @@ internal sealed class BattleAiActionAssembler
 
             using BattleAiTraceSpan trace = new("build_unit_action_plan");
             skillDefinitions ??= new Dictionary<StringName, SkillDefinition>();
+            BattleSkillAvailabilityView resolvedAvailabilityView =
+                availabilityView
+                ?? new BattleSkillAvailabilityService(
+                    skillCatalog,
+                    skillDefinitions,
+                    equipmentAbilityBindings,
+                    itemDefinitions
+                ).BuildView(
+                    BattleAiSanitizedEvalBridge.BuildSkillAvailabilityQuery(
+                        sanitizedView,
+                        unitState,
+                        BattleSkillAvailabilityConsumer.AiPlanning,
+                        includeKnownSkills: true,
+                        includeEquipmentSkills: true,
+                        includeScopedAutoCast: false,
+                        worldStep: worldStep
+                    )
+                );
             plan.SetSource(
                 unitState,
                 brain,
@@ -34,8 +53,9 @@ internal sealed class BattleAiActionAssembler
                 skillDefinitions,
                 equipmentAbilityBindings,
                 itemDefinitions,
-                battleState,
-                worldStep
+                sanitizedView,
+                worldStep,
+                resolvedAvailabilityView
             );
 
             List<BattleAiSkillAffordanceRecord> skillRecords = ClassifyKnownActiveSkills(
@@ -43,9 +63,7 @@ internal sealed class BattleAiActionAssembler
                 skillDefinitions,
                 skillCatalog,
                 equipmentAbilityBindings,
-                itemDefinitions,
-                battleState,
-                worldStep
+                resolvedAvailabilityView
             );
             foreach (BattleAiSkillAffordanceRecord record in skillRecords)
                 plan.SetSkillAffordanceRecordTyped(record);
@@ -152,29 +170,10 @@ internal sealed class BattleAiActionAssembler
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
         ISkillCatalog skillCatalog,
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings,
-        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
-        BattleState battleState,
-        int worldStep
+        BattleSkillAvailabilityView availabilityView
     )
     {
         var records = new List<BattleAiSkillAffordanceRecord>();
-        BattleSkillAvailabilityView availabilityView = new BattleSkillAvailabilityService(
-            skillCatalog,
-            skillDefinitions,
-            equipmentAbilityBindings,
-            itemDefinitions
-        ).BuildView(
-            new BattleSkillAvailabilityQuery
-            {
-                User = unitState,
-                Consumer = BattleSkillAvailabilityConsumer.AiPlanning,
-                IncludeKnownSkills = true,
-                IncludeEquipmentSkills = true,
-                IncludeScopedAutoCast = false,
-                WorldStep = worldStep,
-                BattleState = battleState,
-            }
-        );
         foreach (BattleAvailableSkillEntry entry in availabilityView.SkillEntries)
         {
             StringName skillId = entry.EntryRef.SkillId;

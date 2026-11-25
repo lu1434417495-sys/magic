@@ -5,6 +5,49 @@ using Godot;
 /// <summary>Pure observation queries shared by target validation, AI and presentation.</summary>
 internal static class BattleObservationRules
 {
+    /// <summary>
+    /// Creates a decision-scoped sanitized view for an observer. Wraps the live board zero-copy
+    /// when every unit is observable, or allocates a single detached observed CoW copy when any
+    /// unit is concealed.
+    /// </summary>
+    internal static SanitizedBattleView CreateSanitizedView(
+        BattleState source,
+        BattleGridService grid,
+        BattleUnitState observer
+    )
+    {
+        if (source == null || observer == null)
+            return default;
+        IReadOnlyList<BattleObservationClue> clues = CollectClues(source, observer.faction_id);
+        bool hasConcealedUnit = false;
+        foreach (BattleUnitState unit in source.EnumerateUnitsReadOnly())
+        {
+            if (!CanTarget(source, grid, observer, unit))
+            {
+                hasConcealedUnit = true;
+                break;
+            }
+        }
+        if (!hasConcealedUnit)
+        {
+            return SanitizedBattleView.FromSanitizedState(
+                source,
+                observer.unit_id,
+                observer.faction_id,
+                clues,
+                isDetachedObservedCopy: false
+            );
+        }
+        BattleDetachedPreviewState detached = CreateObservedPreviewState(source, grid, observer);
+        return SanitizedBattleView.FromSanitizedState(
+            detached.State,
+            observer.unit_id,
+            observer.faction_id,
+            clues,
+            isDetachedObservedCopy: true
+        );
+    }
+
     /// <summary>Creates an information-limited detached board; never changes the source roster or cells.</summary>
     internal static BattleDetachedPreviewState CreateObservedPreviewState(BattleState source,
         BattleGridService grid, BattleUnitState observer)
@@ -15,10 +58,10 @@ internal static class BattleObservationRules
         var actorCopy = detached.GetUnit(observer.unit_id);
         var removeIds = new HashSet<StringName>();
         var factions = new HashSet<StringName>();
-        foreach (var unit in source.Units()) factions.Add(unit.faction_id);
+        foreach (var unit in source.EnumerateUnitsReadOnly()) factions.Add(unit.faction_id);
         // Freeze reciprocal knowledge before applying a one-faction roster mask. An unknown
         // enemy observer may still know our actor's position; removing it must not erase that fact.
-        foreach (var unit in source.Units())
+        foreach (var unit in source.EnumerateUnitsReadOnly())
         {
             var projection = unit.ConcealmentState.FrozenObservationProjection == null
                 ? new Dictionary<StringName, BattleObservationResult>()
@@ -26,7 +69,7 @@ internal static class BattleObservationRules
             foreach (var faction in factions) projection[faction] = ResolveForFaction(source, grid, faction, unit);
             if (detached.GetUnit(unit.unit_id) is { } copy) copy.ConcealmentState.FrozenObservationProjection = projection;
         }
-        foreach (var unit in source.Units())
+        foreach (var unit in source.EnumerateUnitsReadOnly())
         {
             if (CanTarget(source, grid, observer, unit)) continue;
             removeIds.Add(unit.unit_id);
@@ -36,7 +79,7 @@ internal static class BattleObservationRules
             {
                 foreach (var field in unit.ConcealmentState.SmokeFields) actorCopy.ConcealmentState.SmokeFields.Add(field.Clone());
                 foreach (var field in unit.ConcealmentState.DarknessFields) actorCopy.ConcealmentState.DarknessFields.Add(field.Clone());
-                foreach (var entry in source.CellEntries())
+                foreach (var entry in source.EnumerateCellEntriesReadOnly())
                 {
                     var light = BattleEquipmentIlluminationRules.ResolveOwnerCell(source, grid, unit, entry.Coord);
                     if (!light.IsBright && !light.SuppressesMagicalDarkness) continue;
@@ -56,8 +99,14 @@ internal static class BattleObservationRules
             detached.State.ally_unit_ids.Remove(id);
             detached.State.enemy_unit_ids.Remove(id);
         }
-        foreach (var cell in detached.State.Cells())
-            if (removeIds.Contains(cell.occupant_unit_id)) cell.ClearOccupant();
+        if (removeIds.Count > 0)
+        {
+            var coordsToClear = new List<Vector2I>();
+            foreach (var entry in detached.State.EnumerateCellEntriesReadOnly())
+                if (removeIds.Contains(entry.Cell.occupant_unit_id)) coordsToClear.Add(entry.Coord);
+            foreach (Vector2I coord in coordsToClear)
+                detached.State.GetCellForWrite(coord)?.ClearOccupant();
+        }
         return detached;
     }
 
@@ -65,7 +114,7 @@ internal static class BattleObservationRules
     {
         var clues = new List<BattleObservationClue>();
         if (state == null) return clues;
-        foreach (var unit in state.Units())
+        foreach (var unit in state.EnumerateUnitsReadOnly())
             if (unit.faction_id != faction && unit.ConcealmentState.Observations.TryGetValue(faction, out var memory)
                 && memory.LastKnownCoord.HasValue)
                 clues.Add(new(memory.LastKnownCoord.Value, memory.LastKnownTu));
@@ -75,7 +124,7 @@ internal static class BattleObservationRules
     {
         if (state != null)
             foreach (var id in state.GetAllyUnitIdsTyped())
-                if (state.GetUnit(id) is { } ally) return ally.faction_id;
+                if (state.TryResolveUnitReadOnly(id, out var ally) && ally != null) return ally.faction_id;
         return "player";
     }
 
@@ -107,7 +156,7 @@ internal static class BattleObservationRules
         // Preserve the existing fully observable board when no concealment is active.
         if (!invisible && !hidden) return new(BattleObservationKind.Visible, target.GetAnchorCoord(), Now(state));
         if (state == null || grid == null) return unknown;
-        foreach (var observer in state.AliveUnits())
+        foreach (var observer in state.EnumerateAliveUnitsReadOnly())
         {
             if (observer.faction_id != faction || !HasObservablePath(state, grid, observer, target)) continue;
             int distance = grid.GetDistanceBetweenUnits(observer, target);
@@ -157,7 +206,7 @@ internal static class BattleObservationRules
     internal static bool IsSmokeCell(BattleState state, Vector2I cell)
     {
         if (state == null) return false;
-        foreach (var owner in state.Units())
+        foreach (var owner in state.EnumerateUnitsReadOnly())
             foreach (var field in owner.ConcealmentState.SmokeFields)
                 if (field.ExpiresAtTu > Now(state) && field.Cells.Contains(cell)) return true;
         return false;
@@ -168,7 +217,7 @@ internal static class BattleObservationRules
     internal static bool IsSmokeCellForObserver(BattleState state, Vector2I cell, BattleUnitState observer)
     {
         if (state == null) return false;
-        foreach (var owner in state.Units())
+        foreach (var owner in state.EnumerateUnitsReadOnly())
             foreach (var field in owner.ConcealmentState.SmokeFields)
             {
                 if (field.ExpiresAtTu <= Now(state) || !field.Cells.Contains(cell)) continue;
@@ -234,7 +283,7 @@ internal static class BattleObservationRules
         bool invisible = BattleConcealmentRules.IsInvisible(target);
         if (invisible && CanSeeInvisibleWithObservationSense(state, grid, attacker, target)) invisible = false;
         if (invisible && state != null)
-            foreach (var observer in state.AliveUnits())
+            foreach (var observer in state.EnumerateAliveUnitsReadOnly())
                 if (observer.faction_id == attacker.faction_id
                     && BattleEquipmentSpatialRules.HasTrueSight(observer, Now(state), grid.GetDistanceBetweenUnits(observer, target))
                     && HasUnobscuredObservationPath(state, grid, observer, target)) { invisible = false; break; }
@@ -282,11 +331,11 @@ internal static class BattleObservationRules
     private static BattleIlluminationKind GetIllumination(BattleState state, BattleGridService grid,
         Vector2I cell, bool ignoreMagicalDarkness)
     {
-        if (state == null || grid == null || state.GetCell(cell) == null) return BattleIlluminationKind.Unknown;
+        if (state == null || grid == null || !state.ContainsCell(cell)) return BattleIlluminationKind.Unknown;
         // Suppression is a cell query; the original darkness field remains intact.
         var equipmentLight = BattleEquipmentIlluminationRules.ResolveCell(state, grid, cell);
         if (!ignoreMagicalDarkness && !equipmentLight.SuppressesMagicalDarkness)
-            foreach (var owner in state.Units())
+            foreach (var owner in state.EnumerateUnitsReadOnly())
                 foreach (var field in owner.ConcealmentState.DarknessFields)
                     if (field.ExpiresAtTu > Now(state) && field.Cells.Contains(cell)) return BattleIlluminationKind.Dark;
         if (equipmentLight.IsBright || BattleLocalIlluminationRules.IsCellMoonlit(state, grid, cell)) return BattleIlluminationKind.Bright;
@@ -307,15 +356,15 @@ internal static class BattleObservationRules
                 allObscured = false;
         }
         if (allObscured) return true;
-        foreach (var observer in state.AliveUnits())
+        foreach (var observer in state.EnumerateAliveUnitsReadOnly())
             if (observer.faction_id != actor.faction_id && HasObservablePath(state, grid, observer, actor)) return false;
         return true;
     }
 
     internal static bool CanFactionObserveCell(BattleState state, BattleGridService grid, StringName faction, Vector2I cell)
     {
-        if (state?.GetCell(cell) == null) return false;
-        foreach (var observer in state.AliveUnits())
+        if (state == null || !state.ContainsCell(cell)) return false;
+        foreach (var observer in state.EnumerateAliveUnitsReadOnly())
         {
             if (observer.faction_id != faction) continue;
             foreach (var origin in observer.GetOccupiedCoordsTyped())
@@ -373,7 +422,7 @@ internal static class BattleObservationRules
         int dx = Math.Abs(to.X - from.X), dy = Math.Abs(to.Y - from.Y), ix = 0, iy = 0;
         Vector2I x = new(Math.Sign(to.X - from.X), 0), y = new(0, Math.Sign(to.Y - from.Y));
         var current = from;
-        bool Clear(Vector2I a, Vector2I b) => state.GetCell(b)?.passable == true
+        bool Clear(Vector2I a, Vector2I b) => state.GetCellView(b).Passable
             && grid.GetEdgeFace(state, a, b)?.feature_blocks_los != true
             && grid.CanCrossEdgeBetween(state, a, b)
             && (!blockBarriers || !BattleBarrierBoundaryRules.HasActiveBarrierBoundaryBetween(state, grid, a, b));

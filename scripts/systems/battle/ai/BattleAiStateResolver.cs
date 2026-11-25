@@ -223,24 +223,19 @@ internal sealed class BattleAiStateResolver
         return context?.unit_state;
     }
 
-    private static BattleState GetBattleState(BattleAiContext context)
-    {
-        return context?.state;
-    }
-
     private static bool HasAllyAtOrBelowHpBasisPoints(
         BattleAiContext context,
         int thresholdBasisPoints
     )
     {
         BattleUnitState unitState = GetUnitState(context);
-        BattleState state = GetBattleState(context);
-        if (unitState == null || state == null)
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (unitState == null || !view.IsValid)
         {
             return false;
         }
 
-        foreach (BattleUnitState allyUnit in CollectUnits(state))
+        foreach (BattleUnitState allyUnit in BattleAiSanitizedEvalBridge.GetUnits(view))
         {
             if (allyUnit == null || !allyUnit.IsAlive())
             {
@@ -270,22 +265,25 @@ internal sealed class BattleAiStateResolver
         }
 
         BattleUnitState unitState = GetUnitState(context);
-        BattleState state = GetBattleState(context);
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
         BattleGridService gridService = context?.grid_service;
-        if (unitState == null || state == null || gridService == null)
+        if (unitState == null || !view.IsValid || gridService == null)
         {
             return false;
         }
 
         IEnumerable<StringName> candidateIds =
             unitState.faction_id == (StringName)"player"
-                ? state.enemy_unit_ids
-                : state.ally_unit_ids;
+                ? view.GetEnemyUnitIds()
+                : view.GetAllyUnitIds();
         int bestDistance = 999999;
         foreach (StringName unitIdValue in candidateIds)
         {
             StringName unitId = ProgressionDataUtils.to_string_name(unitIdValue);
-            if (!TryGetUnit(state, unitId, out BattleUnitState candidate) || !candidate.IsAlive())
+            if (
+                !BattleAiSanitizedEvalBridge.TryGetUnit(view, unitId, out BattleUnitState candidate)
+                || !candidate.IsAlive()
+            )
             {
                 continue;
             }
@@ -426,34 +424,5 @@ internal sealed class BattleAiStateResolver
             }
             return result;
         }
-    }
-
-    private static List<BattleUnitState> CollectUnits(BattleState state)
-    {
-        var result = new List<BattleUnitState>();
-        if (state == null)
-        {
-            return result;
-        }
-        foreach (BattleUnitState unitState in state.Units())
-        {
-            result.Add(unitState);
-        }
-        return result;
-    }
-
-    private static bool TryGetUnit(
-        BattleState state,
-        StringName unitId,
-        out BattleUnitState unitState
-    )
-    {
-        unitState = null;
-        StringName normalized = ProgressionDataUtils.to_string_name(unitId);
-        if (state == null || normalized == "")
-        {
-            return false;
-        }
-        return state.TryGetUnitTyped(normalized, out unitState);
     }
 }

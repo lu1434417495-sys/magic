@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 using Godot;
 using GDictionary = Godot.Collections.Dictionary;
 
-public class BattleAiContext : IBattleAiScoreContext
+public partial class BattleAiContext : IBattleAiScoreContext
 {
     private static readonly StringName StatusTaunted = "taunted";
     private static readonly StringName AnonymousAction = "anonymous_action";
@@ -23,17 +23,50 @@ public class BattleAiContext : IBattleAiScoreContext
         "action_id",
     };
 
+    private static readonly IReadOnlyDictionary<StringName, SkillDefinition> EmptySkillDefinitions =
+        new ReadOnlyDictionary<StringName, SkillDefinition>(
+            new Dictionary<StringName, SkillDefinition>()
+        );
+    private static readonly IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>
+        EmptyEquipmentAbilityBindings =
+            new ReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>(
+                new Dictionary<StringName, EquipmentAbilityBindingDefinition>()
+            );
+    private static readonly IReadOnlyDictionary<StringName, ItemDefinition> EmptyItemDefinitions =
+        new ReadOnlyDictionary<StringName, ItemDefinition>(
+            new Dictionary<StringName, ItemDefinition>()
+        );
+    private static readonly IReadOnlyDictionary<StringName, BarrierProfileDefinition>
+        EmptyBarrierProfileDefinitions =
+            new ReadOnlyDictionary<StringName, BarrierProfileDefinition>(
+                new Dictionary<StringName, BarrierProfileDefinition>()
+            );
+
     private IReadOnlyDictionary<StringName, SkillDefinition> _skillDefinitionsSource;
+    private int _skillDefinitionsSourceCount = -1;
     private Dictionary<StringName, SkillDefinition> _skillDefinitionsById = new();
+    private IReadOnlyDictionary<StringName, SkillDefinition> _skillDefinitionsReadOnlyView =
+        EmptySkillDefinitions;
+    private ISkillCatalog _cachedSkillCatalog;
+    private long _cachedSkillCatalogRevision = long.MinValue;
     private IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>
-        _equipmentAbilityBindings =
-            new Dictionary<StringName, EquipmentAbilityBindingDefinition>();
+        _equipmentAbilityBindings = EmptyEquipmentAbilityBindings;
     private IReadOnlyDictionary<StringName, ItemDefinition> _itemDefinitions =
-        new Dictionary<StringName, ItemDefinition>();
+        EmptyItemDefinitions;
+    private IReadOnlyDictionary<StringName, BarrierProfileDefinition>
+        _barrierProfileDefinitionsSource;
+    private int _barrierProfileDefinitionsSourceCount = -1;
     private Dictionary<StringName, BarrierProfileDefinition>
         _barrierProfileDefinitionsById = new();
+    private IReadOnlyDictionary<StringName, BarrierProfileDefinition>
+        _barrierProfileDefinitionsReadOnlyView = EmptyBarrierProfileDefinitions;
+    private ISkillCatalog _cachedBarrierSkillCatalog;
+    private long _cachedBarrierSkillCatalogRevision = long.MinValue;
+    private int _skillDefinitionRebuildCount;
+    private int _barrierProfileRebuildCount;
 
-    public BattleState state { get; set; }
+    internal SanitizedBattleView SanitizedView { get; private set; }
+    SanitizedBattleView IBattleAiScoreContext.SanitizedView => ResolveEffectiveSanitizedView();
     internal IReadOnlyList<BattleObservationClue> ObservationClues { get; set; } = Array.Empty<BattleObservationClue>();
     public BattleUnitState unit_state { get; set; }
     public BattleGridService grid_service { get; set; }
@@ -51,6 +84,9 @@ public class BattleAiContext : IBattleAiScoreContext
     ISkillCatalog IBattleAiScoreContext.skill_catalog => skill_catalog;
     BattleEquipmentSpellCast IBattleAiScoreContext.equipment_spell_cast =>
         _scoringEquipmentSpellCast;
+    BattleSkillAvailabilityView IBattleAiScoreContext.GetSkillAvailabilityView(
+        BattleSkillAvailabilityQuery query
+    ) => GetSkillAvailabilityView(query);
     private BattleEquipmentSpellCast _scoringEquipmentSpellCast;
     internal Func<
         BattleAiContext,
@@ -73,7 +109,7 @@ public class BattleAiContext : IBattleAiScoreContext
         BattleAiScoreInput
     > action_score_input_callback { get; set; }
     public Func<BattleCommand, BattlePreview> preview_command_callback { get; set; }
-    internal Func<BattleState, BattleCommand, BattlePreview> detached_preview_command_callback { get; set; }
+    internal IBattleAiPreviewPort PreviewPort { get; set; }
     internal StringName RestrictedSkillEntryId { get; set; } = "";
     internal Func<IReadOnlyList<BattlePredeterminedRollOption>>
         predetermined_roll_options_callback { get; set; }
@@ -127,6 +163,14 @@ public class BattleAiContext : IBattleAiScoreContext
         new();
     private readonly Dictionary<TargetSortCacheKey, List<BattleUnitState>> _sorted_target_units_cache =
         new();
+    internal interface IBattleAiDecisionCache
+    {
+        void Clear();
+    }
+
+    internal IBattleAiDecisionCache GroundFieldDecisionCache { get; set; }
+
+    private readonly BattleAiSkillAvailabilityCache _availabilityViewCache = new();
 
     private readonly record struct TargetSortCacheKey(StringName TargetFilter, StringName Selector);
 
@@ -494,9 +538,20 @@ public class BattleAiContext : IBattleAiScoreContext
         basic_attack_skill_id = basicAttackSkillId ?? "";
     }
 
+    internal void BindSanitizedView(SanitizedBattleView view)
+    {
+        SanitizedView = view;
+        if (!view.IsValid)
+        {
+            ObservationClues = Array.Empty<BattleObservationClue>();
+            return;
+        }
+        ObservationClues = view.ObservationClues;
+        SyncRawStateFromSanitizedView(view);
+    }
+
     internal void ResetForDecision(
-        BattleState battleState,
-        BattleUnitState actorUnitState,
+        SanitizedBattleView sanitizedView,
         BattleGridService battleGridService,
         BattleAiRuntimeActionPlan actionPlan,
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
@@ -505,10 +560,43 @@ public class BattleAiContext : IBattleAiScoreContext
         IReadOnlyDictionary<StringName, BarrierProfileDefinition> barrierProfileDefinitions = null,
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings = null,
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = null,
-        StringName basicAttackSkillId = default
+        StringName basicAttackSkillId = default,
+        IBattleAiPreviewPort previewPort = null
     )
     {
-        state = battleState;
+        ClearRawStateOnly();
+        ResetForDecisionCore(
+            BattleAiSanitizedBridge.GetActorUnit(sanitizedView),
+            battleGridService,
+            actionPlan,
+            skillDefinitions,
+            traceEnabled,
+            skillCatalog,
+            barrierProfileDefinitions,
+            equipmentAbilityBindings,
+            itemDefinitions,
+            basicAttackSkillId
+        );
+        BindSanitizedView(sanitizedView);
+        PreviewPort = previewPort;
+    }
+
+    private void ResetForDecisionCore(
+        BattleUnitState actorUnitState,
+        BattleGridService battleGridService,
+        BattleAiRuntimeActionPlan actionPlan,
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
+        bool traceEnabled,
+        ISkillCatalog skillCatalog,
+        IReadOnlyDictionary<StringName, BarrierProfileDefinition> barrierProfileDefinitions,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
+        StringName basicAttackSkillId
+    )
+    {
+        SanitizedView = default;
+        PreviewPort = null;
+        ObservationClues = Array.Empty<BattleObservationClue>();
         unit_state = actorUnitState;
         grid_service = battleGridService;
         basic_attack_skill_id = basicAttackSkillId ?? "";
@@ -522,18 +610,20 @@ public class BattleAiContext : IBattleAiScoreContext
         SetSkillDefinitionsCached(
             skillDefinitions
                 ?? skillCatalog?.GetSkillDefinitionsTyped()
-                ?? new Dictionary<StringName, SkillDefinition>()
+                ?? EmptySkillDefinitions,
+            skillCatalog
         );
-        SetBarrierProfileDefinitions(barrierProfileDefinitions);
-        _equipmentAbilityBindings = equipmentAbilityBindings
-            ?? new Dictionary<StringName, EquipmentAbilityBindingDefinition>();
-        _itemDefinitions = itemDefinitions ?? new Dictionary<StringName, ItemDefinition>();
+        SetBarrierProfileDefinitionsCached(barrierProfileDefinitions, skillCatalog);
+        _equipmentAbilityBindings = equipmentAbilityBindings ?? EmptyEquipmentAbilityBindings;
+        _itemDefinitions = itemDefinitions ?? EmptyItemDefinitions;
     }
 
     internal void ClearRuntimeBindings()
     {
+        SanitizedView = default;
+        PreviewPort = null;
         ObservationClues = Array.Empty<BattleObservationClue>();
-        state = null;
+        ClearRawStateBindings();
         unit_state = null;
         grid_service = null;
         basic_attack_skill_id = "";
@@ -545,7 +635,6 @@ public class BattleAiContext : IBattleAiScoreContext
         move_cost_callback = null;
         move_edge_cost_callback = null;
         preview_command_callback = null;
-        detached_preview_command_callback = null;
         RestrictedSkillEntryId = "";
         predetermined_roll_options_callback = null;
         skill_score_input_callback = null;
@@ -558,28 +647,53 @@ public class BattleAiContext : IBattleAiScoreContext
         equipment_ranged_scatter_target_allowed_callback = null;
         _scoringEquipmentSpellCast = null;
         ClearDecisionState();
+    }
+
+    internal void ClearCatalogBindings()
+    {
+        _availabilityViewCache.Clear();
         _skillDefinitionsSource = null;
+        _skillDefinitionsSourceCount = -1;
+        _cachedSkillCatalog = null;
+        _cachedSkillCatalogRevision = long.MinValue;
         skill_catalog = null;
-        _equipmentAbilityBindings =
-            new Dictionary<StringName, EquipmentAbilityBindingDefinition>();
-        _itemDefinitions = new Dictionary<StringName, ItemDefinition>();
+        _equipmentAbilityBindings = EmptyEquipmentAbilityBindings;
+        _itemDefinitions = EmptyItemDefinitions;
         _skillDefinitionsById.Clear();
+        _skillDefinitionsReadOnlyView = EmptySkillDefinitions;
+        _barrierProfileDefinitionsSource = null;
+        _barrierProfileDefinitionsSourceCount = -1;
+        _cachedBarrierSkillCatalog = null;
+        _cachedBarrierSkillCatalogRevision = long.MinValue;
         _barrierProfileDefinitionsById.Clear();
+        _barrierProfileDefinitionsReadOnlyView = EmptyBarrierProfileDefinitions;
+    }
+
+    internal void DisposeRuntime()
+    {
+        ClearRuntimeBindings();
+        ClearCatalogBindings();
+    }
+
+    internal void ClearAvailabilityViewCache()
+    {
+        _availabilityViewCache.Clear();
     }
 
     internal bool HasRuntimeBindings =>
-        state != null
+        SanitizedView.IsValid
+        || PreviewPort != null
+        || ObservationClues.Count != 0
+        || HasRawStateBindings()
         || unit_state != null
         || grid_service != null
         || active_score_profile != null
-        || skill_catalog != null
         || runtime_action_plan != null
         || ai_query_service != null
         || candidate_evaluator != null
         || move_cost_callback != null
         || move_edge_cost_callback != null
         || preview_command_callback != null
-        || detached_preview_command_callback != null
         || predetermined_roll_options_callback != null
         || skill_score_input_callback != null
         || action_score_input_callback != null
@@ -590,11 +704,27 @@ public class BattleAiContext : IBattleAiScoreContext
         || equipment_ranged_augment_options_callback != null
         || equipment_ranged_scatter_target_allowed_callback != null
         || _scoringEquipmentSpellCast != null
+        || GroundFieldDecisionCache != null
+        || _availabilityViewCache.Count != 0
+        || _sorted_target_units_cache.Count != 0;
+
+    internal bool HasCatalogBindings =>
+        skill_catalog != null
+        || _cachedSkillCatalog != null
         || _skillDefinitionsSource != null
         || _skillDefinitionsById.Count != 0
         || _equipmentAbilityBindings.Count != 0
         || _itemDefinitions.Count != 0
+        || _barrierProfileDefinitionsSource != null
         || _barrierProfileDefinitionsById.Count != 0;
+
+    internal int SkillDefinitionRebuildCount => _skillDefinitionRebuildCount;
+
+    internal int BarrierProfileRebuildCount => _barrierProfileRebuildCount;
+
+    internal int AvailabilityViewBuildCount => _availabilityViewCache.BuildCount;
+
+    internal int CachedAvailabilityViewCount => _availabilityViewCache.Count;
 
     private void ClearDecisionState()
     {
@@ -605,6 +735,9 @@ public class BattleAiContext : IBattleAiScoreContext
         _skill_affordance_records_by_skill_id.Clear();
         _skill_affordance_records_by_skill_entry_id.Clear();
         _sorted_target_units_cache.Clear();
+        _availabilityViewCache.Clear();
+        GroundFieldDecisionCache?.Clear();
+        GroundFieldDecisionCache = null;
     }
 
     internal bool TryGetSortedTargetUnits(
@@ -693,13 +826,9 @@ public class BattleAiContext : IBattleAiScoreContext
         {
             return move_cost_callback.Invoke(target_unit_state, target_coord);
         }
-        if (grid_service != null && state != null)
+        if (TryGetMoveCostFromRawState(target_unit_state, target_coord, out int moveCost))
         {
-            return grid_service.GetUnitMoveCost(
-                state,
-                target_unit_state,
-                target_coord
-            );
+            return moveCost;
         }
         return 1;
     }
@@ -717,13 +846,31 @@ public class BattleAiContext : IBattleAiScoreContext
 
     internal BattlePreview PreviewCommand(BattleCommand command)
     {
-        if (command == null || preview_command_callback == null)
+        if (command == null || (PreviewPort == null && preview_command_callback == null))
         {
             return null;
         }
         SelectPreparedSpellOption(command);
         FreezeEquipmentInsightTarget(command);
-        return preview_command_callback.Invoke(command);
+        return preview_command_callback != null
+            ? preview_command_callback.Invoke(command)
+            : PreviewPort.PreviewCommand(command);
+    }
+
+    internal BattlePreview PreviewDetachedCommand(
+        SanitizedBattleView detachedBranch,
+        BattleCommand command
+    )
+    {
+        if (command == null || !detachedBranch.IsValid)
+        {
+            return null;
+        }
+        if (PreviewPort != null)
+        {
+            return PreviewPort.PreviewDetachedCommand(detachedBranch, command);
+        }
+        return TryInvokeDetachedPreviewCallback(detachedBranch, command);
     }
 
     // Only the detached candidate command is changed. Canonical preview remains the
@@ -739,7 +886,7 @@ public class BattleAiContext : IBattleAiScoreContext
             skill.CombatProfile.EffectDefinitions)?.Prepared.Available != true) return false;
         var cast = equipment_spell_cast_callback.Invoke(actor, command);
         if (cast == null) return false;
-        var option = BattlePreparedSpellRules.Query(state, actor, cast, cast.NormalMpCost(cast.PreparedBaseMpCost));
+        var option = QueryPreparedSpellOption(actor, cast, cast.NormalMpCost(cast.PreparedBaseMpCost));
         if (!option.Available) return false;
         command.SetEquipmentPreparedSpellModifierId(option.ModifierId);
         return true;
@@ -899,17 +1046,22 @@ public class BattleAiContext : IBattleAiScoreContext
 
     internal bool IsRuntimeActionPlanStale(EnemyAiBrainDefinition brain)
     {
-        return runtime_action_plan != null
-            && runtime_action_plan.IsStaleFor(
-                unit_state,
-                brain,
-                skill_catalog,
-                _skillDefinitionsById,
-                _equipmentAbilityBindings,
-                _itemDefinitions,
-                state,
-                state?.GetEnvironmentSnapshot()?.WorldStep ?? -1
-            );
+        if (runtime_action_plan == null)
+        {
+            return false;
+        }
+        SanitizedBattleView view = ResolveEffectiveSanitizedView();
+        return runtime_action_plan.IsStaleFor(
+            unit_state,
+            brain,
+            skill_catalog,
+            _skillDefinitionsById,
+            _equipmentAbilityBindings,
+            _itemDefinitions,
+            view,
+            view.IsValid ? view.WorldStep : -1,
+            GetActorSkillAvailabilityView(BattleSkillAvailabilityConsumer.AiPlanning)
+        );
     }
 
     internal BattleAiRuntimeActionPlan.RuntimeActionMetadata GetRuntimeActionMetadataTyped(
@@ -1074,6 +1226,63 @@ public class BattleAiContext : IBattleAiScoreContext
             : (IReadOnlyList<StringName>)System.Array.Empty<StringName>();
     }
 
+    internal BattleSkillAvailabilityView GetActorSkillAvailabilityView(
+        BattleSkillAvailabilityConsumer consumer = BattleSkillAvailabilityConsumer.AiPlanning,
+        bool includeKnownSkills = true,
+        bool includeEquipmentSkills = true,
+        bool includeScopedAutoCast = false,
+        bool includeTemporarySkills = true
+    ) =>
+        GetSkillAvailabilityView(
+            BuildActorSkillAvailabilityQuery(
+                consumer,
+                includeKnownSkills,
+                includeEquipmentSkills,
+                includeScopedAutoCast,
+                includeTemporarySkills
+            )
+        );
+
+    internal BattleSkillAvailabilityView GetSkillAvailabilityView(
+        BattleSkillAvailabilityQuery query
+    )
+    {
+        if (query == null)
+        {
+            return new BattleSkillAvailabilityView(Array.Empty<BattleAvailableSkillEntry>());
+        }
+        var key = new BattleAiSkillAvailabilityCacheKey(query);
+        if (_availabilityViewCache.TryGet(key, out BattleSkillAvailabilityView cached))
+        {
+            return cached;
+        }
+        if (
+            ai_query_service != null
+            && ai_query_service.MatchesAvailabilityCatalog(
+                skill_catalog,
+                _skillDefinitionsSource,
+                _equipmentAbilityBindings,
+                _itemDefinitions
+            )
+            && ai_query_service.TryGetCachedSkillAvailabilityView(
+                key,
+                out BattleSkillAvailabilityView queryCached
+            )
+        )
+        {
+            _availabilityViewCache.Set(key, queryCached);
+            return queryCached;
+        }
+        return _availabilityViewCache.GetOrBuild(
+            key,
+            query,
+            skill_catalog,
+            _skillDefinitionsById,
+            _equipmentAbilityBindings,
+            _itemDefinitions
+        );
+    }
+
     private List<BattleAvailableSkillEntry> ResolveAvailableSkillEntries(
         IEnumerable<StringName> preferredSkillIds
     )
@@ -1084,23 +1293,8 @@ public class BattleAiContext : IBattleAiScoreContext
             return results;
         }
 
-        BattleSkillAvailabilityService availabilityService = new(
-            skill_catalog,
-            _skillDefinitionsById,
-            _equipmentAbilityBindings,
-            _itemDefinitions
-        );
-        BattleSkillAvailabilityView availabilityView = availabilityService.BuildView(
-            new BattleSkillAvailabilityQuery
-            {
-                User = unit_state,
-                Consumer = BattleSkillAvailabilityConsumer.AiPlanning,
-                IncludeKnownSkills = true,
-                IncludeEquipmentSkills = true,
-                IncludeScopedAutoCast = false,
-                WorldStep = state?.GetEnvironmentSnapshot()?.WorldStep ?? -1,
-                BattleState = state,
-            }
+        BattleSkillAvailabilityView availabilityView = GetActorSkillAvailabilityView(
+            BattleSkillAvailabilityConsumer.AiPlanning
         );
 
         List<StringName> preferred = new();
@@ -1158,14 +1352,17 @@ public class BattleAiContext : IBattleAiScoreContext
         _itemDefinitions;
 
     private IReadOnlyDictionary<StringName, SkillDefinition>
-        BuildReadOnlySkillDefinitionView() =>
-        new ReadOnlyDictionary<StringName, SkillDefinition>(_skillDefinitionsById);
+        BuildReadOnlySkillDefinitionView() => _skillDefinitionsReadOnlyView;
 
     internal void SetSkillDefinitions(
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions
     )
     {
         _skillDefinitionsSource = null;
+        _skillDefinitionsSourceCount = -1;
+        _cachedSkillCatalog = null;
+        _cachedSkillCatalogRevision = long.MinValue;
+        _availabilityViewCache.Clear();
         RebuildSkillDefinitions(skillDefinitions);
     }
 
@@ -1173,11 +1370,11 @@ public class BattleAiContext : IBattleAiScoreContext
         IReadOnlyDictionary<StringName, BarrierProfileDefinition> barrierProfileDefinitions
     )
     {
-        _barrierProfileDefinitionsById = barrierProfileDefinitions == null
-            ? new Dictionary<StringName, BarrierProfileDefinition>()
-            : new Dictionary<StringName, BarrierProfileDefinition>(
-                barrierProfileDefinitions
-            );
+        _barrierProfileDefinitionsSource = null;
+        _barrierProfileDefinitionsSourceCount = -1;
+        _cachedBarrierSkillCatalog = null;
+        _cachedBarrierSkillCatalogRevision = long.MinValue;
+        RebuildBarrierProfileDefinitions(barrierProfileDefinitions);
     }
 
     internal IReadOnlyDictionary<StringName, BarrierProfileDefinition>
@@ -1185,21 +1382,56 @@ public class BattleAiContext : IBattleAiScoreContext
         BuildReadOnlyBarrierProfileDefinitionView();
 
     private IReadOnlyDictionary<StringName, BarrierProfileDefinition>
-        BuildReadOnlyBarrierProfileDefinitionView() =>
-        new ReadOnlyDictionary<StringName, BarrierProfileDefinition>(
-            _barrierProfileDefinitionsById
-        );
+        BuildReadOnlyBarrierProfileDefinitionView() => _barrierProfileDefinitionsReadOnlyView;
 
     private void SetSkillDefinitionsCached(
-        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
+        ISkillCatalog skillCatalog
     )
     {
-        if (ReferenceEquals(_skillDefinitionsSource, skillDefinitions))
+        IReadOnlyDictionary<StringName, SkillDefinition> resolved =
+            skillDefinitions ?? EmptySkillDefinitions;
+        long catalogRevision = skillCatalog?.GetRevision() ?? long.MinValue;
+        int incomingCount = resolved.Count;
+        if (
+            ReferenceEquals(_skillDefinitionsSource, resolved)
+            && _skillDefinitionsSourceCount == incomingCount
+            && ReferenceEquals(_cachedSkillCatalog, skillCatalog)
+            && _cachedSkillCatalogRevision == catalogRevision
+        )
         {
             return;
         }
-        RebuildSkillDefinitions(skillDefinitions);
-        _skillDefinitionsSource = skillDefinitions;
+        RebuildSkillDefinitions(resolved);
+        _skillDefinitionsSource = resolved;
+        _skillDefinitionsSourceCount = incomingCount;
+        _cachedSkillCatalog = skillCatalog;
+        _cachedSkillCatalogRevision = catalogRevision;
+    }
+
+    private void SetBarrierProfileDefinitionsCached(
+        IReadOnlyDictionary<StringName, BarrierProfileDefinition> barrierProfileDefinitions,
+        ISkillCatalog skillCatalog
+    )
+    {
+        IReadOnlyDictionary<StringName, BarrierProfileDefinition> resolved =
+            barrierProfileDefinitions ?? EmptyBarrierProfileDefinitions;
+        long catalogRevision = skillCatalog?.GetRevision() ?? long.MinValue;
+        int incomingCount = resolved.Count;
+        if (
+            ReferenceEquals(_barrierProfileDefinitionsSource, resolved)
+            && _barrierProfileDefinitionsSourceCount == incomingCount
+            && ReferenceEquals(_cachedBarrierSkillCatalog, skillCatalog)
+            && _cachedBarrierSkillCatalogRevision == catalogRevision
+        )
+        {
+            return;
+        }
+        RebuildBarrierProfileDefinitions(resolved);
+        _barrierProfileDefinitionsSource = resolved;
+        _barrierProfileDefinitionsSourceCount = incomingCount;
+        _cachedBarrierSkillCatalog = skillCatalog;
+        _cachedBarrierSkillCatalogRevision = catalogRevision;
     }
 
     internal SkillDefinition GetSkillDefinitionTyped(StringName skillId)
@@ -1228,19 +1460,39 @@ public class BattleAiContext : IBattleAiScoreContext
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions
     )
     {
-        _skillDefinitionsById = new Dictionary<StringName, SkillDefinition>();
-        if (skillDefinitions == null)
+        _skillDefinitionRebuildCount++;
+        _skillDefinitionsById = new Dictionary<StringName, SkillDefinition>(
+            skillDefinitions?.Count ?? 0
+        );
+        if (skillDefinitions != null)
         {
-            return;
-        }
-        foreach ((StringName skillId, SkillDefinition skillDefinition) in skillDefinitions)
-        {
-            StringName normalizedSkillId = ProgressionDataUtils.to_string_name(skillId);
-            if (!IsEmpty(normalizedSkillId) && skillDefinition != null)
+            foreach ((StringName skillId, SkillDefinition skillDefinition) in skillDefinitions)
             {
-                _skillDefinitionsById[normalizedSkillId] = skillDefinition;
+                StringName normalizedSkillId = ProgressionDataUtils.to_string_name(skillId);
+                if (!IsEmpty(normalizedSkillId) && skillDefinition != null)
+                {
+                    _skillDefinitionsById[normalizedSkillId] = skillDefinition;
+                }
             }
         }
+        _skillDefinitionsReadOnlyView = _skillDefinitionsById.Count == 0
+            ? EmptySkillDefinitions
+            : new ReadOnlyDictionary<StringName, SkillDefinition>(_skillDefinitionsById);
+    }
+
+    private void RebuildBarrierProfileDefinitions(
+        IReadOnlyDictionary<StringName, BarrierProfileDefinition> barrierProfileDefinitions
+    )
+    {
+        _barrierProfileRebuildCount++;
+        _barrierProfileDefinitionsById = barrierProfileDefinitions == null
+            ? new Dictionary<StringName, BarrierProfileDefinition>()
+            : new Dictionary<StringName, BarrierProfileDefinition>(barrierProfileDefinitions);
+        _barrierProfileDefinitionsReadOnlyView = _barrierProfileDefinitionsById.Count == 0
+            ? EmptyBarrierProfileDefinitions
+            : new ReadOnlyDictionary<StringName, BarrierProfileDefinition>(
+                _barrierProfileDefinitionsById
+            );
     }
 
     private static HashSet<StringName> DecodeStringNameSet(IEnumerable<StringName> values)
@@ -1307,7 +1559,8 @@ public class BattleAiContext : IBattleAiScoreContext
 
     internal BattleUnitState ResolveForcedTargetUnit(StringName target_filter)
     {
-        if (state == null || unit_state == null)
+        SanitizedBattleView view = ResolveEffectiveSanitizedView();
+        if (!view.IsValid || unit_state == null)
         {
             return null;
         }
@@ -1332,7 +1585,10 @@ public class BattleAiContext : IBattleAiScoreContext
         {
             return null;
         }
-        state.TryGetUnitTyped(sourceId, out BattleUnitState sourceUnit);
+        if (!BattleAiSanitizedBridge.TryGetUnit(view, sourceId, out BattleUnitState sourceUnit))
+        {
+            return null;
+        }
         if (sourceUnit == null || !sourceUnit.IsAlive())
         {
             return null;
@@ -1341,7 +1597,7 @@ public class BattleAiContext : IBattleAiScoreContext
         {
             return null;
         }
-        if (!BattleObservationRules.CanTarget(state, grid_service, unit_state, sourceUnit)) return null;
+        if (!BattleAiSanitizedEntryBridge.CanTargetUnit(view, grid_service, unit_state, sourceUnit)) return null;
         return sourceUnit;
     }
 
@@ -1400,9 +1656,10 @@ public class BattleAiContext : IBattleAiScoreContext
         }
 
         BattleAiScoreInput scoreInput = ResolveDecisionScoreInput(decision);
+        SanitizedBattleView traceView = ResolveEffectiveSanitizedView();
         return new BattleAiTurnTraceProjection
         {
-            BattleId = state != null ? state.battle_id.ToString() : "",
+            BattleId = traceView.IsValid ? traceView.BattleId.ToString() : "",
             TurnStartedTu = turnStartedTu,
             UnitId = unit_state != null ? unit_state.unit_id.ToString() : "",
             UnitName = unit_state != null ? unit_state.display_name : "",

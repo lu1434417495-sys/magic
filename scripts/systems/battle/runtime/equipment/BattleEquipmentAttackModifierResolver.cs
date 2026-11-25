@@ -171,7 +171,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         }
         var huntGroups = new HashSet<string>(StringComparer.Ordinal);
         if (context.battle_state != null)
-            foreach (var unit in context.battle_state.Units())
+            foreach (var unit in context.battle_state.EnumerateUnitsReadOnly())
                 foreach (var hunt in BattleEquipmentHuntRules.GetActiveProfiles(context.battle_state, unit))
                     huntGroups.Add(BattleEquipmentHuntRules.AttackGroup(hunt.Profile));
         foreach (string group in huntGroups)
@@ -191,7 +191,11 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         if (defenseAttackBonus > 0) result.Add(new BattleAttackRollModifierSpec
         { source_domain = "equipment_defense", source_id = "defense_attack_bonus", label = "鼓舞与牺牲", modifier_delta = defenseAttackBonus, stack_key = "equipment_defense_attack", stack_mode = "max", target_team_filter = "enemy", endpoint_mode = "target", footprint_mode = "any_cell", applies_to = "attack_roll" });
         int environmentBonus = BattleEquipmentEnvironmentalModifierResolver.ResolveAttackRollBonus(
-            context.battle_state ?? fallbackBattleState, _gridService, new BattleUnitReadView(attacker),
+            context.battle_state ?? fallbackBattleState,
+            _gridService,
+            (context.battle_state ?? fallbackBattleState) != null
+                ? (context.battle_state ?? fallbackBattleState).GetUnitView(attacker.unit_id)
+                : BattleUnitReadView.FromUnitObject(attacker),
             _collectActiveBindings(attacker).Select(a => a.Binding));
         if (environmentBonus > 0) result.Add(new BattleAttackRollModifierSpec
         { source_domain = "equipment_environment", source_id = "environment_attack", label = "地形装备", modifier_delta = environmentBonus,
@@ -1270,7 +1274,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         foreach (StringName sourceUnitId in state.GetUnitIdsTyped(sorted: true))
         {
             if (
-                !state.TryGetUnitTyped(sourceUnitId, out BattleUnitState sourceUnit)
+                !state.TryResolveUnitReadOnly(sourceUnitId, out BattleUnitState sourceUnit)
                 || sourceUnit == null
                 || !sourceUnit.IsAlive()
             )

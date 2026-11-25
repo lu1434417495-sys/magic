@@ -552,7 +552,7 @@ internal sealed class BattleAiGroundSkillActionEvaluator
     {
         var result = new GroundCandidatePrefilter();
         if (
-            context?.state == null
+            !BattleAiSanitizedEvalBridge.ResolveSanitizedView(context).IsValid
             || context?.grid_service == null
             || context?.unit_state == null
             || skillDefinition == null
@@ -679,7 +679,8 @@ internal sealed class BattleAiGroundSkillActionEvaluator
     {
         var result = new List<Vector2I>();
         CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
-        if (context?.grid_service == null || context?.state == null || combatProfile == null)
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (context?.grid_service == null || !view.IsValid || combatProfile == null)
         {
             return result;
         }
@@ -703,8 +704,9 @@ internal sealed class BattleAiGroundSkillActionEvaluator
                 direction
             );
             foreach (
-                Vector2I effectCoord in context.grid_service.GetAreaCoords(
-                    context.state,
+                Vector2I effectCoord in BattleAiSanitizedEvalBridge.GetAreaCoords(
+                    view,
+                    context.grid_service,
                     targetCoord,
                     areaPattern,
                     areaValue,
@@ -758,11 +760,12 @@ internal sealed class BattleAiGroundSkillActionEvaluator
     private static List<BattleUnitState> _collect_living_units(BattleAiContext context)
     {
         var result = new List<BattleUnitState>();
-        if (context?.state == null)
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (!view.IsValid)
         {
             return result;
         }
-        foreach (BattleUnitState unitState in context.state.GetUnitsTyped())
+        foreach (BattleUnitState unitState in BattleAiSanitizedEvalBridge.GetUnits(view))
         {
             if (unitState != null && unitState.IsAlive())
             {
@@ -1175,7 +1178,8 @@ internal sealed class BattleAiGroundSkillActionEvaluator
     )
     {
         var result = new List<GroundTargetCoordSet>();
-        if (context?.state == null || context?.grid_service == null || context.unit_state == null)
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (!view.IsValid || context?.grid_service == null || context.unit_state == null)
             return result;
         Vector2I sourceCoord = context.unit_state.GetAnchorCoord();
         foreach (
@@ -1189,7 +1193,7 @@ internal sealed class BattleAiGroundSkillActionEvaluator
         )
         {
             Vector2I selectedCoord = sourceCoord + direction;
-            if (context.grid_service.IsInside(context.state, selectedCoord))
+            if (BattleAiSanitizedEvalBridge.IsInside(view, context.grid_service, selectedCoord))
                 result.Add(new GroundTargetCoordSet(new[] { selectedCoord }));
         }
         return result;
@@ -1216,14 +1220,15 @@ internal sealed class BattleAiGroundSkillActionEvaluator
             skillDefinition,
             context.skill_catalog
         );
-        BattleDirectionalPiercingPlan plan = BattleDirectionalPiercingRules.BuildPlan(
-            context.state,
-            context.grid_service,
-            context.unit_state,
-            skillDefinition,
-            targetCoords.FirstOrDefault(),
-            effectiveRange
-        );
+        BattleDirectionalPiercingPlan plan =
+            BattleAiSanitizedEvalBridge.BuildDirectionalPiercingPlan(
+                BattleAiSanitizedEvalBridge.ResolveSanitizedView(context),
+                context.grid_service,
+                context.unit_state,
+                skillDefinition,
+                targetCoords.FirstOrDefault(),
+                effectiveRange
+            );
         result.EffectCoords = new List<Vector2I>(plan.PathCoords);
         if (!plan.Allowed)
         {
@@ -1749,21 +1754,22 @@ internal sealed class BattleAiGroundSkillActionEvaluator
     )
     {
         var result = new List<List<Vector2I>>();
-        if (context?.state == null || context?.grid_service == null || castVariant == null)
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (!view.IsValid || context?.grid_service == null || castVariant == null)
             return result;
-        BattleState state = context.state;
+        Vector2I mapSize = view.MapSize;
         BattleGridService gridService = context.grid_service;
         var seen = new HashSet<string>();
         if (castVariant.FootprintPatternKind == CombatCastFootprintPattern.Line2)
         {
-            for (int y = 0; y < state.map_size.Y; y++)
-            for (int x = 0; x < state.map_size.X; x++)
+            for (int y = 0; y < mapSize.Y; y++)
+            for (int x = 0; x < mapSize.X; x++)
             {
                 var first = new Vector2I(x, y);
                 foreach (Vector2I direction in new[] { Vector2I.Right, Vector2I.Down })
                 {
                     Vector2I second = first + direction;
-                    if (!gridService.IsInside(state, second))
+                    if (!BattleAiSanitizedEvalBridge.IsInside(view, gridService, second))
                         continue;
                     List<Vector2I> pair = SortCoords(new[] { first, second });
                     string key = CoordSetKey(pair);
@@ -1775,8 +1781,8 @@ internal sealed class BattleAiGroundSkillActionEvaluator
         }
         else if (castVariant.FootprintPatternKind == CombatCastFootprintPattern.Square2)
         {
-            for (int y = 0; y < Mathf.Max(state.map_size.Y - 1, 0); y++)
-            for (int x = 0; x < Mathf.Max(state.map_size.X - 1, 0); x++)
+            for (int y = 0; y < Mathf.Max(mapSize.Y - 1, 0); y++)
+            for (int x = 0; x < Mathf.Max(mapSize.X - 1, 0); x++)
             {
                 List<Vector2I> coords = SortCoords(
                     new Vector2I[]
@@ -1795,8 +1801,8 @@ internal sealed class BattleAiGroundSkillActionEvaluator
         }
         else
         {
-            for (int y = 0; y < state.map_size.Y; y++)
-            for (int x = 0; x < state.map_size.X; x++)
+            for (int y = 0; y < mapSize.Y; y++)
+            for (int x = 0; x < mapSize.X; x++)
                 result.Add(new List<Vector2I> { new(x, y) });
         }
         return result;

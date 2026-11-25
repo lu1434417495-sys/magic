@@ -77,10 +77,7 @@ public partial class run_arcane_orbit_presentation_regression : LifecycleTestSce
         _archer.SetFacing((BattleFacing)(((int)facing + 2) % 4));
         _archer.SetKnownActiveSkillIds(new[] { ShotId }); _archer.SetKnownSkillLevelTyped(ShotId, 1);
         _archer.attribute_snapshot.SetValue("stamina_max", 300); _archer.UnlockCombatResource("stamina"); _archer.SetCurrentStamina(300);
-        _archer.ApplyWeaponProjectionTyped(new WeaponProjection { weapon_profile_kind = "equipped", weapon_item_id = "test_bow",
-            weapon_profile_type_id = "shortbow", weapon_family = "bow", weapon_range_type = "ranged", weapon_attack_range = 8,
-            weapon_current_grip = "one_handed", weapon_one_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 8 },
-            weapon_physical_damage_tag = "physical_pierce" });
+        NativePresentationEquipmentFixture.EquipAuthoredWeapon(Runtime, _archer, "orbit_archer_member", "ash_longbow");
         foreach (var unit in new[] { _mage, _archer }) unit.attribute_snapshot.SetValue("armor_class", 10);
         if (branch == "shield") _archer.ReplaceShieldStateTyped(100, 100, 100, "test_shield", _archer.unit_id, "test");
         _state.GetCell(_archer.GetAnchorCoord()).SetBaseHeight(facing == BattleFacing.North ? 4 : 3);

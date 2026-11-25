@@ -48,27 +48,42 @@ public sealed partial class BattleGridService : IDisposable
 
     internal BattleCellState GetCellState(BattleState state, Vector2I coord)
     {
-        return GetCell(state, coord);
+        return GetCellForWrite(state, coord);
+    }
+
+    internal BattleCellReadView GetCellView(BattleState state, Vector2I coord)
+    {
+        return state != null ? state.GetCellView(coord) : default;
     }
 
     internal bool HasCell(BattleState state, Vector2I coord)
     {
-        return GetCell(state, coord) != null;
+        return GetCellReadOnly(state, coord) != null;
     }
 
     internal StringName GetCellBaseTerrainId(BattleState state, Vector2I coord)
     {
-        return GetCell(state, coord)?.base_terrain ?? "";
+        return GetCellReadOnly(state, coord)?.base_terrain ?? "";
     }
 
     internal BattleUnitState GetUnitAtCoord(BattleState state, Vector2I coord)
     {
-        BattleCellState cell = GetCell(state, coord);
+        BattleCellState cell = GetCellReadOnly(state, coord);
         if (cell == null || IsEmpty(cell.occupant_unit_id))
         {
             return null;
         }
-        return GetUnit(state, cell.occupant_unit_id);
+        return GetUnitForWrite(state, cell.occupant_unit_id);
+    }
+
+    internal BattleUnitReadView GetUnitViewAtCoord(BattleState state, Vector2I coord)
+    {
+        BattleCellState cell = GetCellReadOnly(state, coord);
+        if (cell == null || IsEmpty(cell.occupant_unit_id))
+        {
+            return default;
+        }
+        return state.GetUnitView(cell.occupant_unit_id);
     }
 
     internal bool IsInside(BattleState state, Vector2I coord)
@@ -1096,7 +1111,7 @@ public sealed partial class BattleGridService : IDisposable
         {
             return false;
         }
-        BattleUnitState phaseUnit = state.GetUnit(unitView.UnitId);
+        BattleUnitState phaseUnit = GetUnitReadOnly(state, unitView.UnitId);
         if (BattleEquipmentSpatialRules.IsPhaseActive(phaseUnit, BattleObservationRules.Now(state)))
             return CanPhaseStep(state, phaseUnit, from_anchor, to_anchor,
                 BattleEquipmentSpatialRules.WallBudget(phaseUnit, BattleObservationRules.Now(state)), out _);
@@ -1108,7 +1123,7 @@ public sealed partial class BattleGridService : IDisposable
         }
         if (
             !CanPlaceFootprintCore(state, to_anchor, unitView.FootprintSize, unitView.UnitId,
-                state.GetUnit(unitView.UnitId), BattleEquipmentStealthRules.IgnoreUnitObstacles(state.GetUnit(unitView.UnitId)))
+                phaseUnit, BattleEquipmentStealthRules.IgnoreUnitObstacles(phaseUnit))
         )
         {
             return false;
@@ -1260,7 +1275,7 @@ public sealed partial class BattleGridService : IDisposable
             return MovePathResult(true, 0, new[] { from_coord }, "可移动。");
         }
 
-        BattleUnitState phaseUnit = state.GetUnit(unitView.UnitId);
+        BattleUnitState phaseUnit = GetUnitReadOnly(state, unitView.UnitId);
         if (BattleEquipmentSpatialRules.IsPhaseActive(phaseUnit, BattleObservationRules.Now(state)))
             return ResolvePhaseMovePath(state, phaseUnit, from_coord, to_coord, Math.Max(max_move_points, 0),
                 move_cost_provider == null ? null : (_, a, b) => move_cost_provider(unitView, a, b));
@@ -1658,12 +1673,12 @@ public sealed partial class BattleGridService : IDisposable
         if (BattleEquipmentSpatialRules.IsPhaseActive(unit_state, BattleObservationRules.Now(state)))
         {
             var tree = new BattleMovePathTreeResult();
-            foreach (var cell in state.Cells())
+            foreach (Vector2I cellCoord in state.GetCellCoordsTyped())
             {
-                var path = ResolvePhaseMovePath(state, unit_state, from_coord, cell.coord, Math.Max(max_path_cost, 0), move_cost_provider);
+                var path = ResolvePhaseMovePath(state, unit_state, from_coord, cellCoord, Math.Max(max_path_cost, 0), move_cost_provider);
                 if (!path.Allowed) continue;
-                tree.Costs[cell.coord] = path.Cost;
-                tree.Steps[cell.coord] = Math.Max(path.Path.Count - 1, 0);
+                tree.Costs[cellCoord] = path.Cost;
+                tree.Steps[cellCoord] = Math.Max(path.Path.Count - 1, 0);
             }
             // A coordinate-only parent map cannot represent different remaining-wall states.
             // Consumers requiring a path use ResolveUnitMovePathTyped for this qualification.
@@ -1843,7 +1858,7 @@ public sealed partial class BattleGridService : IDisposable
 
     internal bool SetBaseTerrain(BattleState state, Vector2I coord, StringName terrain)
     {
-        BattleCellState cell = GetCell(state, coord);
+        BattleCellState cell = GetCellForWrite(state, coord);
         if (cell == null)
         {
             return false;
@@ -1858,7 +1873,7 @@ public sealed partial class BattleGridService : IDisposable
         SyncColumnFromSurfaceCell(state, coord);
         if (changed)
         {
-            state?.MarkMovementGeometryChanged();
+            state?.MarkTerrainTopologyChanged();
             MarkRuntimeEdgeFacesDirty(state);
         }
         return true;
@@ -1866,7 +1881,7 @@ public sealed partial class BattleGridService : IDisposable
 
     internal bool SetHeightOffset(BattleState state, Vector2I coord, int height_offset)
     {
-        BattleCellState cell = GetCell(state, coord);
+        BattleCellState cell = GetCellForWrite(state, coord);
         if (cell == null)
         {
             return false;
@@ -1881,7 +1896,7 @@ public sealed partial class BattleGridService : IDisposable
         SyncColumnFromSurfaceCell(state, coord);
         if (changed)
         {
-            state?.MarkMovementGeometryChanged();
+            state?.MarkTerrainTopologyChanged();
             MarkRuntimeEdgeFacesDirty(state);
         }
         return true;
@@ -1893,7 +1908,7 @@ public sealed partial class BattleGridService : IDisposable
         int height_delta
     )
     {
-        BattleCellState cell = GetCell(state, coord);
+        BattleCellState cell = GetCellForWrite(state, coord);
         if (cell == null)
         {
             return new BattleHeightDeltaResult(false, 0, 0, 0);
@@ -1921,17 +1936,18 @@ public sealed partial class BattleGridService : IDisposable
         bool mark_revision = true
     )
     {
-        BattleCellState cell = GetCell(state, coord);
+        BattleCellState readOnlyCell = GetCellReadOnly(state, coord);
+        if (readOnlyCell == null || readOnlyCell.occupant_unit_id == unit_id)
+        {
+            return;
+        }
+        BattleCellState cell = GetCellForWrite(state, coord);
         if (cell != null)
         {
-            if (cell.occupant_unit_id == unit_id)
-            {
-                return;
-            }
             cell.occupant_unit_id = unit_id;
             if (mark_revision)
             {
-                state?.MarkMovementGeometryChanged();
+                state?.MarkOccupancyChanged();
             }
         }
     }
@@ -1950,8 +1966,13 @@ public sealed partial class BattleGridService : IDisposable
         bool changed = false;
         foreach (Vector2I coord in coords)
         {
-            BattleCellState cell = GetCell(state, coord);
-            if (cell == null || cell.occupant_unit_id == unit_id)
+            BattleCellState readOnlyCell = GetCellReadOnly(state, coord);
+            if (readOnlyCell == null || readOnlyCell.occupant_unit_id == unit_id)
+            {
+                continue;
+            }
+            BattleCellState cell = GetCellForWrite(state, coord);
+            if (cell == null)
             {
                 continue;
             }
@@ -1960,7 +1981,7 @@ public sealed partial class BattleGridService : IDisposable
         }
         if (changed && mark_revision)
         {
-            state?.MarkMovementGeometryChanged();
+            state?.MarkOccupancyChanged();
         }
     }
 
@@ -2001,7 +2022,7 @@ public sealed partial class BattleGridService : IDisposable
             unit_state.unit_id,
             mark_revision: false
         );
-        state.MarkMovementGeometryChanged();
+        state.MarkOccupancyChanged();
         if (notifyPosition) NotifyUnitPositionCommitted(state, unit_state);
         return true;
     }
@@ -2712,14 +2733,34 @@ public sealed partial class BattleGridService : IDisposable
         return state?.map_size ?? Vector2I.Zero;
     }
 
-    private static BattleCellState GetCell(BattleState state, Vector2I coord)
+    private static BattleCellState GetCell(BattleState state, Vector2I coord) =>
+        GetCellReadOnly(state, coord);
+
+    private static BattleCellState GetCellReadOnly(BattleState state, Vector2I coord)
     {
-        return state?.GetCell(coord);
+        return state != null && state.TryResolveCellReadOnly(coord, out BattleCellState cell)
+            ? cell
+            : null;
     }
 
-    private static BattleUnitState GetUnit(BattleState state, StringName unitId)
+    private static BattleCellState GetCellForWrite(BattleState state, Vector2I coord)
     {
-        return state?.GetUnit(unitId);
+        return state?.GetCellForWrite(coord);
+    }
+
+    private static BattleUnitState GetUnit(BattleState state, StringName unitId) =>
+        GetUnitReadOnly(state, unitId);
+
+    private static BattleUnitState GetUnitReadOnly(BattleState state, StringName unitId)
+    {
+        return state != null && state.TryResolveUnitReadOnly(unitId, out BattleUnitState unit)
+            ? unit
+            : null;
+    }
+
+    private static BattleUnitState GetUnitForWrite(BattleState state, StringName unitId)
+    {
+        return state?.GetUnitForWrite(unitId);
     }
 
     private void AddNeighborIfInside(BattleState state, List<Vector2I> neighbors, Vector2I coord)

@@ -47,7 +47,7 @@ public sealed partial class BattleAiScoreService
             return 0;
         }
 
-        int now = context?.state?.timeline?.current_tu ?? 0;
+        int now = ContextView(context).CurrentTu;
         int maxMp = actor.attribute_snapshot?.GetValue(
             AttributeService.ToStringName(AttributeIdKind.MpMax)
         ) ?? 0;
@@ -91,8 +91,8 @@ public sealed partial class BattleAiScoreService
         BattleEquipmentSpellCast cast
     )
     {
-        BattleState state = context?.state;
-        if (state == null || !state.TryGetUnitTyped(cast.InsightTargetId, out BattleUnitState target))
+        SanitizedBattleView view = ContextView(context);
+        if (!view.IsValid || !BattleAiSanitizedScoreBridge.TryGetUnit(view, cast.InsightTargetId, out BattleUnitState target))
         {
             return false;
         }
@@ -102,7 +102,7 @@ public sealed partial class BattleAiScoreService
             detachedActor,
             target,
             cast.InsightEffect,
-            BuildAiSaveContext(state, cast.SkillId, detachedActor)
+            BuildAiSaveContext(view, cast.SkillId, detachedActor)
         );
         return estimate.HasSave && !estimate.Immune;
     }

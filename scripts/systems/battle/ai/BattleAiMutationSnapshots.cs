@@ -18,21 +18,22 @@ internal sealed class SnapshotState
 
     internal static SnapshotState Empty() => new(new StableMap(), true);
 
-    internal static SnapshotState Capture(BattleAiContext context)
+    internal static SnapshotState Capture(BattleAiContext context) =>
+        Capture(context, context?.state);
+
+    internal static SnapshotState Capture(BattleAiContext context, BattleState state)
     {
-        BattleState state = context?.state;
         if (state == null)
         {
             return Empty();
         }
 
         using (new BattleAiTraceSpan("mutation_guard:capture_before_stable"))
-            return new SnapshotState(CaptureStable(context), false);
+            return new SnapshotState(CaptureStable(context, state), false);
     }
 
-    private static StableMap CaptureStable(BattleAiContext context)
+    private static StableMap CaptureStable(BattleAiContext context, BattleState state)
     {
-        BattleState state = context?.state;
         if (state == null)
         {
             return new StableMap();
@@ -95,11 +96,17 @@ internal sealed class SnapshotState
     internal List<string> Validate(
         BattleAiContext context,
         StringName activeUnitId
+    ) => Validate(context, activeUnitId, context?.state);
+
+    internal List<string> Validate(
+        BattleAiContext context,
+        StringName activeUnitId,
+        BattleState state
     )
     {
         StableMap afterStable;
         using (new BattleAiTraceSpan("mutation_guard:capture_after_stable"))
-            afterStable = CaptureStable(context);
+            afterStable = CaptureStable(context, state);
         StableMap expectedStable = _stable.Clone();
         BattleAiMutationStableProjection.NormalizeAllowedAiBookkeeping(expectedStable, afterStable, activeUnitId);
 
@@ -126,7 +133,7 @@ internal sealed class SnapshotState
 
     internal List<string> CompareCurrentState(BattleAiContext context)
     {
-        StableMap current = CaptureStable(context);
+        StableMap current = CaptureStable(context, context?.state);
         List<StableDiff> diffs = new();
         BattleAiMutationGuard.CollectDiffs(_stable, current, "ai_decision", diffs);
         return BattleAiMutationGuard.FormatStableDiffs(diffs);
@@ -420,6 +427,8 @@ internal sealed class BattleStateFieldsSnapshot
     private List<BattleTemporaryEdgeFeatureState> _temporaryEdgeFeatures = new();
     private ulong _nextCastSequence = 1;
     private int _nextTemporaryEdgeFeatureSequence = 1;
+    private long _terrainTopologyRevision;
+    private long _occupancyRevision;
     private long _movementGeometryRevision;
 
     public static BattleStateFieldsSnapshot Capture(BattleState state)
@@ -485,8 +494,13 @@ internal sealed class BattleStateFieldsSnapshot
         snapshot._nextCastSequence = state.CaptureNextCastSequence();
         snapshot._nextTemporaryEdgeFeatureSequence =
             state.CaptureNextTemporaryEdgeFeatureSequence();
-        snapshot._movementGeometryRevision =
-            state.CaptureMovementGeometryRevisionForMutationSnapshot();
+        snapshot._terrainTopologyRevision =
+            state.CaptureTerrainTopologyRevisionForMutationSnapshot();
+        snapshot._occupancyRevision =
+            state.CaptureOccupancyRevisionForMutationSnapshot();
+        snapshot._movementGeometryRevision = unchecked(
+            snapshot._terrainTopologyRevision + snapshot._occupancyRevision
+        );
         return snapshot;
     }
 
@@ -581,6 +595,14 @@ internal sealed class BattleStateFieldsSnapshot
         result.Set(
             "next_temporary_edge_feature_sequence",
             StableValue.FromInteger(_nextTemporaryEdgeFeatureSequence)
+        );
+        result.Set(
+            "terrain_topology_revision",
+            StableValue.FromInteger(_terrainTopologyRevision)
+        );
+        result.Set(
+            "occupancy_revision",
+            StableValue.FromInteger(_occupancyRevision)
         );
         result.Set(
             "movement_geometry_revision",

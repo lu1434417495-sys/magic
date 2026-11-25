@@ -58,7 +58,7 @@ internal static class BattleWindPushRules
             return null;
         }
 
-        BattleDetachedPreviewState detached = BattleDetachedPreviewState.Create(state);
+        BattleDetachedPreviewState detached = BattleDetachedPreviewState.CreateFullCopy(state);
         BattleState previewState = detached.State;
         var orderedTargetIds = new List<StringName>();
         var seenTargetIds = new HashSet<StringName>();
@@ -67,7 +67,7 @@ internal static class BattleWindPushRules
             if (
                 targetUnitId != ""
                 && seenTargetIds.Add(targetUnitId)
-                && state.TryGetUnitTyped(targetUnitId, out BattleUnitState targetUnit)
+                && state.TryResolveUnitReadOnly(targetUnitId, out BattleUnitState targetUnit)
                 && targetUnit != null
                 && targetUnit.IsAlive()
             )
@@ -78,8 +78,8 @@ internal static class BattleWindPushRules
         orderedTargetIds.Sort(
             (leftId, rightId) =>
             {
-                BattleUnitState left = state.GetUnit(leftId);
-                BattleUnitState right = state.GetUnit(rightId);
+                state.TryResolveUnitReadOnly(leftId, out BattleUnitState left);
+                state.TryResolveUnitReadOnly(rightId, out BattleUnitState right);
                 int leftProjection = Dot(left?.GetAnchorCoord() ?? Vector2I.Zero, direction);
                 int rightProjection = Dot(right?.GetAnchorCoord() ?? Vector2I.Zero, direction);
                 int projectionComparison = rightProjection.CompareTo(leftProjection);
@@ -92,7 +92,7 @@ internal static class BattleWindPushRules
         var targetPreviews = new List<BattleForcedMoveTargetPreviewData>();
         foreach (StringName targetUnitId in orderedTargetIds)
         {
-            BattleUnitState targetUnit = state.GetUnit(targetUnitId);
+            state.TryResolveUnitReadOnly(targetUnitId, out BattleUnitState targetUnit);
             BattleUnitState previewTarget = detached.GetUnit(targetUnitId);
             if (targetUnit == null || previewTarget == null)
                 continue;

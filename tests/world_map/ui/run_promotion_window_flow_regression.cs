@@ -94,14 +94,27 @@ public partial class run_promotion_window_flow_regression : LifecycleTestSceneTr
             await wait.UntilAsync(() => world.battle_map_panel.Visible && !world.battle_map_panel.IsLoadingBattle()
                 && !world.battle_loading_overlay.Visible, 1200, "battle viewport readiness");
             if (world._runtime.GetActiveModalKind() == RuntimeModalKind.BattleStartConfirm)
-                world._runtime_proxy.CommandConfirmBattleStart();
+            {
+                RuntimeCommandResult battleStart = world._runtime_proxy.CommandConfirmBattleStart();
+                _test.True(battleStart.Ok, $"Battle start confirmation enters the active battle state: {battleStart.Message}");
+                await wait.UntilAsync(() => world._runtime.GetActiveModalKind() != RuntimeModalKind.BattleStartConfirm,
+                    60, "battle start confirmation closes before promotion setup");
+                world.RenderFromRuntime(true);
+            }
             manager.GrantBattleMastery("player_sword_01", "warrior_backstep", 100000);
             await wait.UntilAsync(() => window.Visible, 60, "new battle opportunity opens automatically");
             _test.True(world._runtime.GetBattleState().timeline.frozen, "Rendered battle prompt freezes time.");
             await Capture(world, "promotion-auto-battle-720.png");
             await input.ClickAsync(window.GetNode<Button>("%CancelButton"));
-            await wait.UntilAsync(() => !window.Visible && !world.promotion_reminder_button.Disabled,
-                60, "battle defer resumes input");
+            await wait.UntilAsync(() => !window.Visible
+                && world._runtime.GetActiveModalKind() == RuntimeModalKind.None
+                && world._runtime.GetBattleState().ModalStateKind == BattleModalStateKind.None,
+                60, "battle defer clears both runtime and battle promotion state");
+            world.RenderFromRuntime(true);
+            await wait.UntilAsync(() => world.promotion_reminder_button.Visible
+                && !world.promotion_reminder_button.Disabled
+                && world.promotion_reminder_button.GetParent() == world,
+                60, "battle defer restores the root-level reminder input target");
             _test.True(world.promotion_reminder_button.Visible && !world.promotion_reminder_button.Disabled,
                 "The reminder is visible and interactive over the battle map.");
             await Capture(world, "promotion-reminder-battle-720.png");

@@ -242,8 +242,14 @@ internal sealed class BattleCommandPreviewService
             return;
         }
 
-        BattleDetachedPreviewState detached =
+        BattleDetachedPreviewState reactionSeed =
             Runtime.CreateDetachedReactionPreview(command.unit_id);
+        BattleDetachedPreviewState detached =
+            reactionSeed?.State != null
+                ? BattleDetachedPreviewState.CreateFullCopy(reactionSeed.State)
+                : null;
+        if (detached == null)
+            return;
         BattleUnitState sourcePreview = detached.GetUnit(command.unit_id);
         BattleUnitState targetPreview = ResolvePreviewPrimaryTarget(
             detached.State,

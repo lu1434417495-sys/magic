@@ -46,7 +46,7 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
             return null;
 
         BattleUnitState actor = context.unit_state;
-        if (actor == null || context.state == null)
+        if (actor == null || !BattleAiSanitizedEvalBridge.ResolveSanitizedView(context).IsValid)
             return null;
 
         AiActionTrace actionTrace = context.trace_enabled
@@ -551,7 +551,7 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
     }
 
     private static bool HasLayeredBarrier(BattleAiContext context) =>
-        context?.state?.LayeredBarrierFieldCount > 0;
+        BattleAiSanitizedEvalBridge.ResolveSanitizedView(context).LayeredBarrierFieldCount > 0;
 
     /// <summary>
     /// Whether a group's value is the sum of its members' values. When it is, the best group of
@@ -819,8 +819,8 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
     {
         var preview = new BattlePreview();
         BattleUnitState actor = context?.unit_state;
-        BattleState state = context?.state;
-        if (actor == null || state == null || skillDefinition?.CombatProfile == null || command == null)
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (actor == null || !view.IsValid || skillDefinition?.CombatProfile == null || command == null)
             return preview;
 
         CombatSkillDefinition combatProfile = skillDefinition.CombatProfile;
@@ -879,9 +879,7 @@ internal sealed class BattleAiMultiUnitSkillEvaluator
 
         foreach (StringName targetId in targetIds)
         {
-            BattleUnitState candidate = state.TryGetUnitTyped(targetId, out BattleUnitState found)
-                ? found
-                : null;
+            BattleUnitState candidate = BattleAiSanitizedEvalBridge.GetUnit(view, targetId);
             if (
                 candidate == null
                 || (!candidate.IsAlive() && !BattleEffectTargetRequirementRules.AllowsDeadUnitTarget(skillDefinition))

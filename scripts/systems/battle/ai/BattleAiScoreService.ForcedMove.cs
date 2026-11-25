@@ -10,12 +10,12 @@ public partial class BattleAiScoreService
     )
     {
         BattleForcedMovePreviewData forcedMove = scoreInput?.preview?.ForcedMovePreviewTyped;
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
         BattleGridService gridService = ContextGridService(context);
         if (
             forcedMove == null
-            || state == null
+            || !view.IsValid
             || actor == null
             || gridService == null
         )
@@ -27,7 +27,7 @@ public partial class BattleAiScoreService
             PopulateWindPushPositionMetrics(
                 scoreInput,
                 forcedMove,
-                state,
+                view,
                 actor,
                 gridService
             );
@@ -35,7 +35,11 @@ public partial class BattleAiScoreService
         }
         if (
             forcedMove.Mode != BattleTypedNames.ForcedMoveAirbornePull
-            || !state.TryGetUnitTyped(forcedMove.TargetUnitId, out BattleUnitState targetUnit)
+            || !BattleAiSanitizedScoreBridge.TryGetUnit(
+                view,
+                forcedMove.TargetUnitId,
+                out BattleUnitState targetUnit
+            )
             || targetUnit == null
         )
         {
@@ -44,14 +48,14 @@ public partial class BattleAiScoreService
 
         scoreInput.forced_move_distance = Math.Max(forcedMove.Distance, 0);
         int originEngagement = CountFriendlyMeleeEngagements(
-            state,
+            view,
             actor,
             targetUnit,
             forcedMove.SourceCoord,
             gridService
         );
         int destinationEngagement = CountFriendlyMeleeEngagements(
-            state,
+            view,
             actor,
             targetUnit,
             forcedMove.DestinationCoord,
@@ -61,13 +65,13 @@ public partial class BattleAiScoreService
 
         scoreInput.forced_move_landing_terrain_effect_delta = Math.Max(
             CountApplicableLandingTerrainEffects(
-                state,
+                view,
                 targetUnit,
                 forcedMove.DestinationCoord,
                 gridService
             )
                 - CountApplicableLandingTerrainEffects(
-                    state,
+                    view,
                     targetUnit,
                     forcedMove.SourceCoord,
                     gridService
@@ -75,9 +79,14 @@ public partial class BattleAiScoreService
             0
         );
 
-        BattleCellState sourceCell = gridService.GetCellState(state, forcedMove.SourceCoord);
-        BattleCellState destinationCell = gridService.GetCellState(
-            state,
+        BattleCellState sourceCell = BattleAiSanitizedScoreBridge.GetCellState(
+            view,
+            gridService,
+            forcedMove.SourceCoord
+        );
+        BattleCellState destinationCell = BattleAiSanitizedScoreBridge.GetCellState(
+            view,
+            gridService,
             forcedMove.DestinationCoord
         );
         scoreInput.forced_move_height_delta =
@@ -126,7 +135,7 @@ public partial class BattleAiScoreService
     private void PopulateWindPushPositionMetrics(
         BattleAiScoreInput scoreInput,
         BattleForcedMovePreviewData forcedMove,
-        BattleState state,
+        SanitizedBattleView view,
         BattleUnitState actor,
         BattleGridService gridService
     )
@@ -145,7 +154,8 @@ public partial class BattleAiScoreService
                 targetPreview == null
                 || !targetPreview.CanMoveOnFailedSave
                 || targetPreview.SaveFailureProbabilityBasisPoints <= 0
-                || !state.TryGetUnitTyped(
+                || !BattleAiSanitizedScoreBridge.TryGetUnit(
+                    view,
                     targetPreview.TargetUnitId,
                     out BattleUnitState targetUnit
                 )
@@ -160,14 +170,14 @@ public partial class BattleAiScoreService
                 10000
             );
             int originEngagement = CountFriendlyMeleeEngagements(
-                state,
+                view,
                 actor,
                 targetUnit,
                 targetPreview.SourceCoord,
                 gridService
             );
             int destinationEngagement = CountFriendlyMeleeEngagements(
-                state,
+                view,
                 actor,
                 targetUnit,
                 targetPreview.DestinationCoord,
@@ -175,25 +185,27 @@ public partial class BattleAiScoreService
             );
             int terrainDelta = Math.Max(
                 CountApplicableLandingTerrainEffects(
-                    state,
+                    view,
                     targetUnit,
                     targetPreview.DestinationCoord,
                     gridService
                 )
                     - CountApplicableLandingTerrainEffects(
-                        state,
+                        view,
                         targetUnit,
                         targetPreview.SourceCoord,
                         gridService
                     ),
                 0
             );
-            BattleCellState sourceCell = gridService.GetCellState(
-                state,
+            BattleCellState sourceCell = BattleAiSanitizedScoreBridge.GetCellState(
+                view,
+                gridService,
                 targetPreview.SourceCoord
             );
-            BattleCellState destinationCell = gridService.GetCellState(
-                state,
+            BattleCellState destinationCell = BattleAiSanitizedScoreBridge.GetCellState(
+                view,
+                gridService,
                 targetPreview.DestinationCoord
             );
             int heightDelta =
@@ -263,7 +275,7 @@ public partial class BattleAiScoreService
         (int)Math.Round(value / 10000.0, MidpointRounding.AwayFromZero);
 
     private static int CountFriendlyMeleeEngagements(
-        BattleState state,
+        SanitizedBattleView view,
         BattleUnitState actor,
         BattleUnitState target,
         Vector2I targetAnchor,
@@ -271,7 +283,7 @@ public partial class BattleAiScoreService
     )
     {
         int count = 0;
-        foreach (BattleUnitState ally in state.GetUnitsTyped())
+        foreach (BattleUnitState ally in BattleAiSanitizedScoreBridge.GetUnits(view))
         {
             if (
                 ally == null
@@ -300,7 +312,7 @@ public partial class BattleAiScoreService
     }
 
     private static int CountApplicableLandingTerrainEffects(
-        BattleState state,
+        SanitizedBattleView view,
         BattleUnitState target,
         Vector2I targetAnchor,
         BattleGridService gridService
@@ -309,7 +321,11 @@ public partial class BattleAiScoreService
         var seen = new HashSet<StringName>();
         foreach (Vector2I coord in gridService.GetUnitTargetCoords(target, targetAnchor))
         {
-            BattleCellState cell = gridService.GetCellState(state, coord);
+            BattleCellState cell = BattleAiSanitizedScoreBridge.GetCellState(
+                view,
+                gridService,
+                coord
+            );
             foreach (
                 BattleTerrainEffectState terrainEffect in cell?.timed_terrain_effects
                     ?? new List<BattleTerrainEffectState>()
@@ -318,7 +334,8 @@ public partial class BattleAiScoreService
                 if (
                     terrainEffect == null
                     || terrainEffect.field_instance_id == ""
-                    || !state.TryGetUnitTyped(
+                    || !BattleAiSanitizedScoreBridge.TryGetUnit(
+                        view,
                         terrainEffect.source_unit_id,
                         out BattleUnitState terrainSource
                     )

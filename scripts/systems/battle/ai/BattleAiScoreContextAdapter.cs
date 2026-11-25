@@ -1,18 +1,30 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using Godot;
 
-internal sealed class BattleAiScoreContextAdapter : IBattleAiScoreContext
+internal sealed partial class BattleAiScoreContextAdapter : IBattleAiScoreContext
 {
     private static readonly IReadOnlyDictionary<StringName, SkillDefinition> EmptySkillDefinitions =
-        new Dictionary<StringName, SkillDefinition>();
+        new ReadOnlyDictionary<StringName, SkillDefinition>(
+            new Dictionary<StringName, SkillDefinition>()
+        );
     private static readonly IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>
         EmptyEquipmentAbilityBindings =
-            new Dictionary<StringName, EquipmentAbilityBindingDefinition>();
+            new ReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>(
+                new Dictionary<StringName, EquipmentAbilityBindingDefinition>()
+            );
     private static readonly IReadOnlyDictionary<StringName, ItemDefinition> EmptyItemDefinitions =
-        new Dictionary<StringName, ItemDefinition>();
+        new ReadOnlyDictionary<StringName, ItemDefinition>(
+            new Dictionary<StringName, ItemDefinition>()
+        );
+    private static readonly IReadOnlyDictionary<StringName, BarrierProfileDefinition>
+        EmptyBarrierProfileDefinitions =
+            new ReadOnlyDictionary<StringName, BarrierProfileDefinition>(
+                new Dictionary<StringName, BarrierProfileDefinition>()
+            );
 
-    private BattleState _state;
+    private SanitizedBattleView _sanitizedView;
     private BattleUnitState _unitState;
     private BattleGridService _gridService;
     private StringName _basicAttackSkillId = "";
@@ -23,7 +35,7 @@ internal sealed class BattleAiScoreContextAdapter : IBattleAiScoreContext
         _equipmentAbilityBindings = EmptyEquipmentAbilityBindings;
     private IReadOnlyDictionary<StringName, ItemDefinition> _itemDefinitions = EmptyItemDefinitions;
     private IReadOnlyDictionary<StringName, BarrierProfileDefinition> _barrierProfileDefinitions =
-        new Dictionary<StringName, BarrierProfileDefinition>();
+        EmptyBarrierProfileDefinitions;
     private ISkillCatalog _skillCatalog;
     private Func<
         BattleUnitState,
@@ -31,8 +43,11 @@ internal sealed class BattleAiScoreContextAdapter : IBattleAiScoreContext
         BattleSkillCastBlockReasonKind
     > _skillCastBlockReasonCallback;
     private Func<BattleUnitState, BattleUnitState, SkillDefinition, bool> _projectedSkillTargetAllowedCallback;
+    private readonly BattleAiSkillAvailabilityCache _availabilityViewCache = new();
+    internal BattleMovementQueryService MovementQueryService { get; private set; }
+    internal BattleAiContext.IBattleAiDecisionCache GroundFieldDecisionCache { get; set; }
 
-    BattleState IBattleAiScoreContext.state => _state;
+    SanitizedBattleView IBattleAiScoreContext.SanitizedView => ResolveEffectiveSanitizedView();
 
     BattleUnitState IBattleAiScoreContext.unit_state => _unitState;
 
@@ -65,10 +80,43 @@ internal sealed class BattleAiScoreContextAdapter : IBattleAiScoreContext
     Func<BattleUnitState, BattleUnitState, SkillDefinition, bool> IBattleAiScoreContext.projected_skill_target_allowed_callback =>
         _projectedSkillTargetAllowedCallback;
 
+    BattleSkillAvailabilityView IBattleAiScoreContext.GetSkillAvailabilityView(
+        BattleSkillAvailabilityQuery query
+    )
+    {
+        if (query == null)
+        {
+            return new BattleSkillAvailabilityView(Array.Empty<BattleAvailableSkillEntry>());
+        }
+        var key = new BattleAiSkillAvailabilityCacheKey(query);
+        return _availabilityViewCache.GetOrBuild(
+            key,
+            query,
+            _skillCatalog,
+            _skillDefinitions,
+            _equipmentAbilityBindings,
+            _itemDefinitions
+        );
+    }
+
+    internal int AvailabilityViewBuildCount => _availabilityViewCache.BuildCount;
+
+    internal int CachedAvailabilityViewCount => _availabilityViewCache.Count;
+
+    internal SanitizedBattleView SanitizedView => _sanitizedView;
+
+    internal bool HasRuntimeBindings =>
+        _sanitizedView.IsValid
+        || HasRawStateBinding()
+        || _unitState != null
+        || _gridService != null
+        || _scoreService != null
+        || MovementQueryService != null
+        || GroundFieldDecisionCache != null;
+
     internal void Setup(
         BattleAiScoreService scoreService,
-        BattleState battleState,
-        BattleUnitState actorUnitState,
+        SanitizedBattleView sanitizedView,
         BattleGridService battleGridService,
         ISkillCatalog skillCatalog = null,
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions = null,
@@ -81,21 +129,24 @@ internal sealed class BattleAiScoreContextAdapter : IBattleAiScoreContext
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings = null,
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = null,
         StringName basicAttackSkillId = default,
-        Func<BattleUnitState, BattleUnitState, SkillDefinition, bool> projectedSkillTargetAllowedCallback = null
+        Func<BattleUnitState, BattleUnitState, SkillDefinition, bool> projectedSkillTargetAllowedCallback = null,
+        BattleMovementQueryService movementQueryService = null
     )
     {
         ClearRuntimeBindings();
 
+        if (!sanitizedView.IsValid)
+        {
+            Fail("BattleAiScoreContextAdapter requires valid sanitized_view.");
+            return;
+        }
         if (scoreService == null)
         {
             Fail("BattleAiScoreContextAdapter requires BattleAiScoreService.");
             return;
         }
-        if (battleState == null)
-        {
-            Fail("BattleAiScoreContextAdapter requires non-null battle_state.");
-            return;
-        }
+
+        BattleUnitState actorUnitState = BattleAiSanitizedBridge.GetActorUnit(sanitizedView);
         if (actorUnitState == null)
         {
             Fail("BattleAiScoreContextAdapter requires non-null actor_unit_state.");
@@ -108,7 +159,7 @@ internal sealed class BattleAiScoreContextAdapter : IBattleAiScoreContext
         }
 
         StringName actorId = ProgressionDataUtils.to_string_name(actorUnitState.unit_id);
-        if (IsEmpty(actorId) || !battleState.ContainsUnit(actorId))
+        if (IsEmpty(actorId) || !sanitizedView.ContainsUnit(actorId))
         {
             Fail(
                 $"BattleAiScoreContextAdapter actor_unit_state.unit_id {actorId} not present in battle state."
@@ -116,8 +167,46 @@ internal sealed class BattleAiScoreContextAdapter : IBattleAiScoreContext
             return;
         }
 
+        SyncRawStateFromSanitizedView(sanitizedView);
+        ApplySetupBindings(
+            scoreService,
+            sanitizedView,
+            actorUnitState,
+            battleGridService,
+            skillCatalog,
+            skillDefinitions,
+            barrierProfileDefinitions,
+            skillCastBlockReasonCallback,
+            equipmentAbilityBindings,
+            itemDefinitions,
+            basicAttackSkillId,
+            projectedSkillTargetAllowedCallback,
+            movementQueryService
+        );
+    }
+
+    private void ApplySetupBindings(
+        BattleAiScoreService scoreService,
+        SanitizedBattleView sanitizedView,
+        BattleUnitState actorUnitState,
+        BattleGridService battleGridService,
+        ISkillCatalog skillCatalog,
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
+        IReadOnlyDictionary<StringName, BarrierProfileDefinition> barrierProfileDefinitions,
+        Func<
+            BattleUnitState,
+            SkillDefinition,
+            BattleSkillCastBlockReasonKind
+        > skillCastBlockReasonCallback,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
+        StringName basicAttackSkillId,
+        Func<BattleUnitState, BattleUnitState, SkillDefinition, bool> projectedSkillTargetAllowedCallback,
+        BattleMovementQueryService movementQueryService
+    )
+    {
+        _sanitizedView = sanitizedView;
         _scoreService = scoreService;
-        _state = battleState;
         _unitState = actorUnitState;
         _gridService = battleGridService;
         _basicAttackSkillId = basicAttackSkillId ?? "";
@@ -131,26 +220,32 @@ internal sealed class BattleAiScoreContextAdapter : IBattleAiScoreContext
         _itemDefinitions = itemDefinitions ?? EmptyItemDefinitions;
         _barrierProfileDefinitions =
             barrierProfileDefinitions
-            ?? new Dictionary<StringName, BarrierProfileDefinition>();
+            ?? EmptyBarrierProfileDefinitions;
         _skillCastBlockReasonCallback =
             skillCastBlockReasonCallback;
         _projectedSkillTargetAllowedCallback = projectedSkillTargetAllowedCallback;
+        MovementQueryService = movementQueryService;
     }
 
     internal void ClearRuntimeBindings()
     {
+        _sanitizedView = default;
         _scoreService = null;
-        _state = null;
+        ClearRawStateBinding();
         _unitState = null;
         _gridService = null;
         _basicAttackSkillId = "";
         _skillDefinitions = EmptySkillDefinitions;
         _equipmentAbilityBindings = EmptyEquipmentAbilityBindings;
         _itemDefinitions = EmptyItemDefinitions;
-        _barrierProfileDefinitions = new Dictionary<StringName, BarrierProfileDefinition>();
+        _barrierProfileDefinitions = EmptyBarrierProfileDefinitions;
         _skillCatalog = null;
         _skillCastBlockReasonCallback = null;
         _projectedSkillTargetAllowedCallback = null;
+        MovementQueryService = null;
+        GroundFieldDecisionCache?.Clear();
+        GroundFieldDecisionCache = null;
+        _availabilityViewCache.Clear();
     }
 
     internal BattleAiScoreInput BuildActionScoreInput(

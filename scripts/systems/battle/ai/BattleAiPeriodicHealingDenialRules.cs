@@ -1,9 +1,9 @@
-internal static class BattleAiPeriodicHealingDenialRules
+internal static partial class BattleAiPeriodicHealingDenialRules
 {
     internal static int Estimate(
-        BattleState state,
+        SanitizedBattleView view,
         BattleUnitState actor,
         BattleUnitState before,
         BattleUnitState after
-    ) => BattlePeriodicHealingDenialRules.Estimate(state, actor, before, after);
+    ) => BattleAiSanitizedScoreBridge.EstimatePeriodicHealingDenial(view, actor, before, after);
 }

@@ -113,6 +113,10 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             ConfigureRuntimeFaultMode();
 
             TestProductionDefaultDisablesFullSnapshotGuard();
+            TestConcealedLiveMutationIsDetectedAfterImplicitCapture();
+            TestConcealedLiveMutationAndExceptionUseExplicitAuthoritativeCapture();
+            TestConcealedReadOnlyDecisionDoesNotLeakOrFalsePositive();
+            TestDetachedSanitizedCaptureRequiresAuthoritativeState();
             TestMutationThenEvaluatorExceptionPrefersGuardViolation();
             TestEvaluatorExceptionWithoutMutationPropagatesOriginal();
             TestTurnTraceProjectsTypedDecisionTransition();
@@ -215,6 +219,153 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
         AssertNoGuardViolation(
             fixture.Context,
             "production 默认关闭 guard 时不应生成 mutation violation。"
+        );
+    }
+
+    private void TestConcealedLiveMutationIsDetectedAfterImplicitCapture()
+    {
+        using Fixture fixture = BuildFixture(
+            MakeMutationAction("live_actor_hp"),
+            concealHero: true
+        );
+        int beforeHp = fixture.Actor.GetCurrentHp();
+
+        BattleAiMutationViolationException exception = CaptureMutationViolation(
+            () => Choose(fixture),
+            "raw context 应在脱敏重绑前捕获 authoritative state mutation。"
+        );
+
+        AssertGuardAborted(
+            fixture.Context,
+            exception,
+            "raw context 隐匿视图下的 live HP mutation 应触发 guard。",
+            "current_hp",
+            "BattleAiService.ChooseCommandImpl"
+        );
+        _test.True(
+            fixture.ActionUsedDetachedView,
+            "隐匿单位存在时 action callback 应运行在 detached observed view。"
+        );
+        _test.False(
+            fixture.ActionObservedHero,
+            "detached observed view 不得向 action callback 暴露隐匿 hero。"
+        );
+        _test.True(
+            fixture.Actor.GetCurrentHp() == 1 && fixture.Actor.GetCurrentHp() != beforeHp,
+            "隐匿视图下捕获 live HP mutation 后不得回滚 authoritative actor。"
+        );
+    }
+
+    private void TestConcealedLiveMutationAndExceptionUseExplicitAuthoritativeCapture()
+    {
+        var sentinel = new InvalidOperationException("concealed_live_mutation_sentinel");
+        using Fixture fixture = BuildFixture(
+            MakeMutationAction("live_actor_hp"),
+            concealHero: true,
+            evaluatorException: sentinel
+        );
+        BindDetachedSanitizedView(fixture);
+        var guard = new BattleAiMutationGuard();
+        _test.True(
+            guard.Capture(fixture.Context, fixture.State),
+            "pre-sanitized runtime handoff 应显式从 authoritative state 捕获 guard。"
+        );
+        int beforeHp = fixture.Actor.GetCurrentHp();
+
+        BattleAiMutationViolationException exception = CaptureMutationViolation(
+            () => fixture.Service.ChooseCommand(
+                fixture.Context,
+                captureTrace: false,
+                mutationGuard: guard
+            ),
+            "pre-sanitized handoff mutate-then-throw 应触发 authoritative mutation guard。"
+        );
+
+        AssertGuardAborted(
+            fixture.Context,
+            exception,
+            "pre-sanitized handoff 的 live HP mutation 应触发 guard。",
+            "current_hp",
+            "BattleAiService.ChooseCommandImpl"
+        );
+        _test.Eq(
+            exception?.Report?.Stage ?? "",
+            "decision_exception",
+            "pre-sanitized mutate-then-throw 应保留 decision_exception stage。"
+        );
+        _test.True(
+            ReferenceEquals(exception?.InnerException, sentinel),
+            "pre-sanitized mutation violation 应保留原 evaluator exception 为 InnerException。"
+        );
+        _test.False(
+            fixture.ActionObservedHero,
+            "pre-sanitized action callback 不得看到隐匿 hero。"
+        );
+        _test.True(
+            fixture.Actor.GetCurrentHp() == 1 && fixture.Actor.GetCurrentHp() != beforeHp,
+            "pre-sanitized mutate-then-throw 不得回滚 authoritative actor HP。"
+        );
+        AssertGuardClearedAfterDecision(guard, fixture);
+    }
+
+    private void TestConcealedReadOnlyDecisionDoesNotLeakOrFalsePositive()
+    {
+        using Fixture fixture = BuildFixture(
+            MakeMutationAction("none"),
+            concealHero: true
+        );
+        int beforeHp = fixture.Actor.GetCurrentHp();
+
+        BattleAiDecision decision = Choose(fixture);
+
+        AssertNoGuardViolation(
+            fixture.Context,
+            "隐匿视图下的只读 decision 不应产生 mutation false positive。"
+        );
+        _test.True(
+            decision != null && decision.action_id == new StringName("test_mutation_none"),
+            "隐匿视图下的只读 action 应正常返回 decision。"
+        );
+        _test.True(
+            fixture.ActionUsedDetachedView,
+            "隐匿只读 decision 应确实经过 detached observed view。"
+        );
+        _test.False(
+            fixture.ActionObservedHero,
+            "隐匿只读 decision 不得向 evaluator 泄露 hero。"
+        );
+        _test.Eq(
+            fixture.Actor.GetCurrentHp(),
+            beforeHp,
+            "隐匿只读 decision 不得修改 authoritative actor HP。"
+        );
+    }
+
+    private void TestDetachedSanitizedCaptureRequiresAuthoritativeState()
+    {
+        using Fixture fixture = BuildFixture(
+            MakeMutationAction("none"),
+            concealHero: true
+        );
+        BindDetachedSanitizedView(fixture);
+        var guard = new BattleAiMutationGuard();
+        bool rejected = false;
+        try
+        {
+            guard.Capture(fixture.Context);
+        }
+        catch (InvalidOperationException)
+        {
+            rejected = true;
+        }
+        finally
+        {
+            guard.Clear();
+        }
+
+        _test.True(
+            rejected,
+            "已绑定 detached observed view 的调用方缺少 authoritative state 时必须拒绝隐式 capture。"
         );
     }
 
@@ -5272,6 +5423,7 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
         bool includeBrain = true,
         bool includeState = true,
         bool enableFullSnapshotGuard = true,
+        bool concealHero = false,
         Exception evaluatorException = null
     )
     {
@@ -5299,6 +5451,15 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
         );
         AddUnitToState(gridService, state, actor, isEnemy: true);
         AddUnitToState(gridService, state, hero, isEnemy: false);
+        if (concealHero)
+        {
+            var concealment = new BattleConcealmentService(state, gridService, () => 20);
+            concealment.GrantInvisibility(hero, "mutation_guard_hidden_hero", 120);
+            _test.False(
+                BattleObservationRules.CanTarget(state, gridService, actor, hero),
+                "mutation guard 隐匿 fixture 应确保 hero 对 actor 不可观测。"
+            );
+        }
         state.phase = "unit_acting";
         state.active_unit_id = actor.unit_id;
 
@@ -5359,18 +5520,7 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             grid_service = gridService,
             runtime_action_plan = actionPlan,
         };
-        context.action_score_input_callback = (_, _, _, _, _, _, _) =>
-        {
-            ApplyMutationForTest(mutationKind, context);
-            if (evaluatorException != null)
-            {
-                throw evaluatorException;
-            }
-            return null;
-        };
-        context.SetSkillDefinitions(new Dictionary<StringName, SkillDefinition>());
-
-        return new Fixture
+        var fixture = new Fixture
         {
             State = state,
             GridService = gridService,
@@ -5380,6 +5530,73 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
             Context = context,
             ActionPlan = actionPlan,
         };
+        context.action_score_input_callback = (_, _, _, _, _, _, _) =>
+        {
+            fixture.ActionUsedDetachedView = context.SanitizedView.IsDetachedObservedCopy;
+            fixture.ActionObservedHero = context.state?.ContainsUnit(hero.unit_id) == true;
+            if (mutationKind == new StringName("live_actor_hp"))
+            {
+                actor.SetCurrentHp(1);
+            }
+            else
+            {
+                ApplyMutationForTest(mutationKind, context);
+            }
+            if (evaluatorException != null)
+            {
+                throw evaluatorException;
+            }
+            return null;
+        };
+        context.SetSkillDefinitions(new Dictionary<StringName, SkillDefinition>());
+
+        return fixture;
+    }
+
+    private void BindDetachedSanitizedView(Fixture fixture)
+    {
+        SanitizedBattleView sanitizedView = BattleObservationRules.CreateSanitizedView(
+            fixture.State,
+            fixture.GridService,
+            fixture.Actor
+        );
+        _test.True(
+            sanitizedView.IsValid && sanitizedView.IsDetachedObservedCopy,
+            "隐匿 fixture 应创建 detached observed view。"
+        );
+        _test.False(
+            sanitizedView.ContainsUnit(fixture.Hero.unit_id),
+            "detached observed view 不得包含隐匿 hero。"
+        );
+        fixture.Context.BindSanitizedView(sanitizedView);
+    }
+
+    private void AssertGuardClearedAfterDecision(
+        BattleAiMutationGuard guard,
+        Fixture fixture
+    )
+    {
+        var validationContext = new BattleAiContext
+        {
+            state = fixture.State,
+            unit_state = fixture.Actor,
+            grid_service = fixture.GridService,
+        };
+        validationContext.SetSkillDefinitions(
+            new Dictionary<StringName, SkillDefinition>()
+        );
+        try
+        {
+            _test.Eq(
+                guard.ValidateTyped(validationContext).Count,
+                0,
+                "ChooseCommand finally 应清空 guard retained authoritative source。"
+            );
+        }
+        finally
+        {
+            validationContext.ClearRuntimeBindings();
+        }
     }
 
     private static BattleState BuildFlatState(Vector2I mapSize)
@@ -5619,6 +5836,8 @@ public partial class run_battle_ai_mutation_guard_regression : LifecycleTestScen
         public BattleAiService Service;
         public BattleAiContext Context;
         public BattleAiRuntimeActionPlan ActionPlan;
+        public bool ActionUsedDetachedView;
+        public bool ActionObservedHero;
 
         public void Dispose()
         {

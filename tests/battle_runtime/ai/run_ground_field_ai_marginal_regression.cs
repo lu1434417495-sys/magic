@@ -9,7 +9,13 @@ public partial class run_ground_field_ai_marginal_regression : LifecycleTestScen
     public override void _Initialize() => RunAfterProcessStartup(Run);
     private void Run()
     {
-        try { CheckRoutesAndMutation(); CheckRays(); CheckRayRelocation(); }
+        try
+        {
+            CheckRoutesAndMutation();
+            CheckPhaseWalkApproachThroughTemporaryWall();
+            CheckRays();
+            CheckRayRelocation();
+        }
         catch (Exception ex) { _test.Fail(ex.ToString()); }
         RequestTestExit(_test.Finish("Ground field AI marginal regression"));
     }
@@ -60,6 +66,163 @@ public partial class run_ground_field_ai_marginal_regression : LifecycleTestScen
             snapshot = BattleAiMutationSnapshot.Capture(fixture.Context);
             change();
             _test.False(snapshot.MatchesCurrentState(fixture.Context), "mutation detects typed terrain metadata change");
+        }
+    }
+    private void CheckPhaseWalkApproachThroughTemporaryWall()
+    {
+        var state = new BattleState { map_size = new Vector2I(7, 3) };
+        for (int y = 0; y < 3; y++)
+            for (int x = 0; x < 7; x++)
+                state.SetCell(new Vector2I(x, y), new BattleCellState { coord = new Vector2I(x, y), passable = true });
+
+        var actor = BattleUnitTestBuilder.Create("caster").At(Vector2I.Zero).WithVitals(100, 100)
+            .WithAttribute("armor_class", 12).WithResources(ap: 2, mp: 100).Build();
+        actor.ReplaceMovementTagsTyped(new[] { new StringName("fly") });
+        var enemy = BattleUnitTestBuilder.Create("phase_enemy").InFaction("enemy").At(new Vector2I(6, 0))
+            .WithVitals(100, 100).WithAttribute("armor_class", 12).WithResources(ap: 2, mp: 100).Build();
+        state.SetUnit(actor);
+        state.SetUnit(enemy);
+        state.active_unit_id = actor.unit_id;
+        state.timeline.ready_unit_ids.Add(actor.unit_id);
+        state.timeline.ready_unit_ids.Add(enemy.unit_id);
+
+        using var grid = new BattleGridService();
+        grid.PlaceUnit(state, actor, actor.GetAnchorCoord(), true);
+        grid.PlaceUnit(state, enemy, enemy.GetAnchorCoord(), true);
+
+        // Full vertical phase-passable temporary wall between x=4 and x=5 blocks all normal paths.
+        PutTemporaryWallColumn(state, x: 4, height: 3, phasePassable: true, actionId: "wall_col_4");
+
+        using var scorer = new BattleAiScoreService();
+        var rimeBurst = TestSkillDefinitionProjection.LoadSkillDefinition("mage_rime_burst");
+        var frostEffect = rimeBurst.CombatProfile.EffectDefinitions.Single(e =>
+            e.IsUnlockedAtSkillLevel(7) && e.EffectKind == BattleEffectKind.TerrainEffect);
+        var context = new BattleAiContext { state = state, unit_state = actor, grid_service = grid };
+
+        var onRouteInput = new BattleAiScoreInput { skill_id = rimeBurst.SkillId, has_ground_terrain_effect_coords = true };
+        onRouteInput.target_coords.Add(new Vector2I(3, 0));
+        onRouteInput.ground_terrain_effect_coords.Add(new Vector2I(3, 0));
+
+        var offRouteInput = new BattleAiScoreInput { skill_id = rimeBurst.SkillId, has_ground_terrain_effect_coords = true };
+        offRouteInput.target_coords.Add(new Vector2I(3, 2));
+        offRouteInput.ground_terrain_effect_coords.Add(new Vector2I(3, 2));
+
+        // 1. Without phase permission, temporary wall blocks approach completely -> 0 marginal score.
+        _test.Eq(
+            scorer.EstimateMarginalTerrainFieldScore(context, onRouteInput, new[] { frostEffect }),
+            0,
+            "non-phasing enemy behind temporary wall yields zero frost approach value"
+        );
+
+        // 2. With phase permission (budget=1), enemy can phase through the temporary wall:
+        //    frost on the phase route yields positive marginal score and strictly outranks off-route candidate.
+        enemy.EquipmentSpatialState.Permissions["phase"] = new("phase", 60, false, 0, 1, 0);
+        var beforeSnapshot = BattleAiMutationSnapshot.Capture(context);
+        int onRouteScore = scorer.EstimateMarginalTerrainFieldScore(context, onRouteInput, new[] { frostEffect });
+        int offRouteScore = scorer.EstimateMarginalTerrainFieldScore(context, offRouteInput, new[] { frostEffect });
+        _test.True(
+            onRouteScore > 0,
+            $"phasing enemy crossing temporary wall must yield positive frost approach value (got {onRouteScore})"
+        );
+        _test.Eq(
+            offRouteScore,
+            0,
+            "off-route frost candidate that phasing enemy avoids must yield zero approach value"
+        );
+        _test.True(
+            onRouteScore > offRouteScore,
+            "AI terrain scoring must rank on-route frost above off-route frost for phasing enemies"
+        );
+        _test.True(
+            beforeSnapshot.MatchesCurrentState(context),
+            "phase-walk terrain scoring must remain strictly read-only: " + string.Join("; ", beforeSnapshot.CompareCurrentState(context))
+        );
+
+        // 3. Decision-bound BattleMovementQueryService must also reflect phase-walk and invalidate when budget changes at same TU.
+        using var movementQuery = new BattleMovementQueryService();
+        var aiQuery = new BattleAiQueryService();
+        movementQuery.Setup(1L, state, grid, move_cost_provider: null);
+        aiQuery.Setup(
+            BattleObservationRules.CreateSanitizedView(state, grid, actor),
+            grid,
+            null,
+            null,
+            movementQuery
+        );
+        context.ai_query_service = aiQuery;
+        int boundScoreWithBudget1 = scorer.EstimateMarginalTerrainFieldScore(context, onRouteInput, new[] { frostEffect });
+        _test.Eq(
+            boundScoreWithBudget1,
+            onRouteScore,
+            "decision-bound movement query must match unbound phase-walk terrain score"
+        );
+        enemy.EquipmentSpatialState.Permissions["phase"] = new("phase", 60, false, 0, 0, 0);
+        context.GroundFieldDecisionCache?.Clear();
+        context.GroundFieldDecisionCache = null;
+        int boundScoreWithBudget0 = scorer.EstimateMarginalTerrainFieldScore(context, onRouteInput, new[] { frostEffect });
+        _test.Eq(
+            boundScoreWithBudget0,
+            0,
+            "same-TU wall budget exhaustion (1 -> 0) must invalidate ActorNavigationGrid cache and return 0"
+        );
+        aiQuery.ClearRuntimeBindings();
+        context.ai_query_service = null;
+
+        // 4. Two temporary wall columns exceed WallBudget=1 -> unreachable (0), while WallBudget=2 restores positive score.
+        PutTemporaryWallColumn(state, x: 2, height: 3, phasePassable: true, actionId: "wall_col_2");
+        enemy.EquipmentSpatialState.Permissions["phase"] = new("phase", 60, false, 0, 1, 0);
+        _test.Eq(
+            scorer.EstimateMarginalTerrainFieldScore(context, onRouteInput, new[] { frostEffect }),
+            0,
+            "two temporary wall columns with WallBudget=1 must be unreachable and score 0"
+        );
+        enemy.EquipmentSpatialState.Permissions["phase"] = new("phase", 60, false, 0, 2, 0);
+        int twoWallScore = scorer.EstimateMarginalTerrainFieldScore(context, onRouteInput, new[] { frostEffect });
+        _test.True(
+            twoWallScore > 0,
+            $"WallBudget=2 crossing two temporary wall columns must restore positive frost value (got {twoWallScore})"
+        );
+
+        // 5. Non-phase-passable temporary wall blocks even with WallBudget=2.
+        PutTemporaryWallColumn(state, x: 4, height: 3, phasePassable: false, actionId: "wall_col_4_solid");
+        _test.Eq(
+            scorer.EstimateMarginalTerrainFieldScore(context, onRouteInput, new[] { frostEffect }),
+            0,
+            "non-phase-passable wall on the same edge must block phase-walk approach and score 0"
+        );
+    }
+
+    private static void PutTemporaryWallColumn(
+        BattleState state,
+        int x,
+        int height,
+        bool phasePassable,
+        string actionId
+    )
+    {
+        for (int y = 0; y < height; y++)
+        {
+            state.PutTemporaryEdgeFeature(
+                new BattleTemporaryEdgeFeatureState
+                {
+                    OriginCoord = new Vector2I(x, y),
+                    Direction = Vector2I.Right,
+                    BindingId = $"phase_test_wall_{actionId}_{y}",
+                    ActionId = $"{actionId}_{y}",
+                    ExpiresAtTu = 600,
+                    Feature = new BattleEdgeFeatureState
+                    {
+                        feature_kind = "wall",
+                        render_kind = "wall",
+                        render_layers = 1,
+                        blocks_move = true,
+                        blocks_occupancy = true,
+                        phase_passable = phasePassable,
+                    },
+                },
+                true,
+                32
+            );
         }
     }
     private void CheckRays()

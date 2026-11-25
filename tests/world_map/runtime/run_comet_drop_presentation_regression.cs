@@ -192,6 +192,11 @@ public partial class run_comet_drop_presentation_regression : LifecycleTestScene
         BattleMeteorFallPresentationPlayer player = Player;
         BattleGroundImpactPresentation fact = Runtime.GetLastCommandBattlePresentationDelta()
             .Presentations<BattleGroundImpactPresentation>().Single();
+        // The contact captions are anchored from this frozen ground-impact fact. Reframe
+        // after the canonical command has published it so the whole authored impact area,
+        // its targets, and its caption headroom share one camera contract.
+        BattlePresentationTestFraming.FitGround(Board, fact, overhead: 300.0f);
+        await _wait.FramesAsync(1);
         _test.Eq(fact.Style, BattleGroundPresentationStyle.MeteorFall,
             "formal command publishes typed meteor-fall facts");
         _test.Eq(fact.OriginalTargetCoord, _aim, "meteor is centered on the selected target origin");
@@ -276,7 +281,7 @@ public partial class run_comet_drop_presentation_regression : LifecycleTestScene
                         .OfType<BattleDamageCaption>().Count(),
                         fact.BarrierContacts.Select(contact => contact.BarrierId).Distinct().Count(),
                         "each barrier displays one block caption");
-                BattlePresentationTestFraming.CheckCaptions(_test, Board);
+                CheckContactCaptionBounds(fact);
             }
             string stage = player.Stage switch
             {
@@ -308,6 +313,27 @@ public partial class run_comet_drop_presentation_regression : LifecycleTestScene
     }
 
     private Node2D Token(StringName id) => Board.unit_layer.GetNodeOrNull<Node2D>(id.ToString());
+
+    private void CheckContactCaptionBounds(BattleGroundImpactPresentation fact)
+    {
+        var captions = fact.Targets
+            .Select(target => Board.FindChild("MeteorFallResult" + target.TargetBefore.UnitId,
+                true, false) as BattleDamageCaption)
+            .Where(caption => caption != null)
+            .Cast<BattleDamageCaption>()
+            .ToArray();
+        _test.Eq(captions.Length, fact.Targets.Count,
+            "each committed comet target keeps its contact caption for the controlled framing check");
+
+        float topHudBoundary = Board._viewport_size.Y * 0.08f;
+        foreach (BattleDamageCaption caption in captions)
+        {
+            Rect2 bounds = caption.GetGlobalRect();
+            _test.True(bounds.Position.X >= 0.0f && bounds.End.X <= Board._viewport_size.X
+                && bounds.Position.Y >= topHudBoundary && bounds.End.Y <= Board._viewport_size.Y,
+                $"controlled comet framing keeps caption {caption.Name} inside the viewport below the HUD: {bounds}");
+        }
+    }
 
     private static BattleUnitState Unit(string id, string faction, Vector2I coord, string sprite, int hp)
     {

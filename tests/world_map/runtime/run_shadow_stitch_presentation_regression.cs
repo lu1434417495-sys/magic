@@ -81,13 +81,8 @@ public partial class run_shadow_stitch_presentation_regression : LifecycleTestSc
         _actor.attribute_snapshot.SetValue("attack_bonus", 5);
         _actor.attribute_snapshot.SetValue("stamina_max", 100);
         _actor.SetCurrentStamina(100);
-        _actor.ApplyWeaponProjectionTyped(new WeaponProjection
-        {
-            weapon_profile_kind = "equipped", weapon_item_id = "test_weapon", weapon_profile_type_id = "dagger",
-            weapon_range_type = "melee", weapon_family = "sword", weapon_current_grip = "one_handed", weapon_attack_range = 1,
-            weapon_one_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 6 },
-            weapon_two_handed_dice = new WeaponDice(), weapon_physical_damage_tag = "physical_slash",
-        });
+        NativePresentationEquipmentFixture.EquipAuthoredWeapon(
+            Runtime, _actor, "shadow_stitch_presentation_member", "iron_dagger");
         _target = Unit("stitch_target", "enemy", _center, "battle.unit.player.shield_warrior");
         _target.SetFacing(facing);
         _target.attribute_snapshot.SetValue("armor_class", 15);

@@ -1835,7 +1835,14 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     }
                     else
                     {
-                        nextFailureBranches.Add(active);
+                        BattleFatalInterceptPreviewBranch fallbackFailure = CloneFatalPreviewBranch(
+                            active.BattleState,
+                            active.SourceUnit,
+                            active.TargetUnit,
+                            failurePathProbability
+                        );
+                        if (fallbackFailure != null)
+                            nextFailureBranches.Add(fallbackFailure);
                     }
                 }
 
@@ -1928,11 +1935,10 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     {
         if (targetUnit == null || probabilityBasisPoints <= 0)
             return null;
-        BattleDetachedPreviewState detached = BattleDetachedPreviewState.Create(
-            state,
-            sourceUnit,
-            targetUnit
-        );
+        BattleDetachedPreviewState detached =
+            state?.HasPreviewBacking == true
+                ? BattleDetachedPreviewState.Fork(state, sourceUnit, targetUnit)
+                : BattleDetachedPreviewState.Create(state, sourceUnit, targetUnit);
         BattleUnitState targetClone = detached.GetUnit(targetUnit.unit_id);
         if (targetClone == null)
             return null;

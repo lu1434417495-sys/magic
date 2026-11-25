@@ -8,30 +8,27 @@ public partial class BattleAiScoreService
     private void PopulateEquipmentAuraActivationMetrics(BattleAiScoreInput input, IBattleAiScoreContext context)
     {
         var activation = input?.preview?.EquipmentAuraActivation;
-        var state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         var actor = ContextUnitState(context);
-        if (activation?.SourceAfter == null || state == null || actor == null || activation.DurationTu <= 0) return;
+        if (activation?.SourceAfter == null || !view.IsValid || actor == null || activation.DurationTu <= 0) return;
         int relief = 0, controlProbability = 0;
         var beneficiaries = activation.Benefits.Select(b => b.TargetUnitId).Distinct().ToArray();
         foreach (var targetId in beneficiaries)
         foreach (var threat in GetHostileThreatUnitsForActor(context))
         {
             if (threat?.IsAlive() != true) continue;
-            int ready = ResolveThreatReadyInTu(state, threat);
+            int ready = ResolveThreatReadyInTu(view, threat);
             if (ready >= activation.DurationTu) continue;
             var projectedThreat = BuildThreatActivationProjection(threat, ready);
-            var before = BattleDetachedPreviewState.Create(state, projectedThreat);
-            var after = BattleDetachedPreviewState.Create(state, projectedThreat, activation.SourceAfter);
-            before.State.timeline.current_tu += ready;
-            after.State.timeline.current_tu += ready;
-            var targetBefore = before.GetUnit(targetId);
-            var targetAfter = after.GetUnit(targetId);
-            if (targetBefore == null || targetAfter == null) continue;
-            if (ready > 0)
-            {
-                BattleStatusDurationRules.AdvanceUnitProjection(targetBefore, ready);
-                BattleStatusDurationRules.AdvanceUnitProjection(targetAfter, ready);
-            }
+            var branches = BattleAiSanitizedScoreBridge.CreateEquipmentAuraComparisonBranches(
+                view,
+                projectedThreat,
+                activation.SourceAfter,
+                threat.unit_id,
+                targetId,
+                ready
+            );
+            if (!branches.IsValid) continue;
             int bestDamageRelief = 0, bestControlRelief = 0;
             var candidates = new HashSet<StringName>();
             foreach (StringName knownSkill in threat.GetKnownActiveSkillsViewTyped()) candidates.Add(knownSkill);
@@ -41,24 +38,24 @@ public partial class BattleAiScoreService
                 var skill = GetSkillDefinition(ContextSkillDefinitions(context), skillId);
                 if (skill?.CombatProfile == null || !CanThreatUseSkillAtActivation(context, threat, projectedThreat, skill, ready)) continue;
                 int range = BattleRangeService.GetEffectiveSkillThreatRange(projectedThreat, skill, ContextSkillCatalog(context));
-                int distance = DistanceBetweenUnits(context, threat, targetBefore);
+                int distance = DistanceBetweenUnits(context, threat, branches.TargetBefore);
                 if (range <= 0 || distance < 0 || distance > range) continue;
                 var effects = CollectRoleThreatEffectDefinitions(projectedThreat, skill, ContextSkillCatalog(context));
                 if (IsDamageSkill(effects))
                 {
-                    int oldDamage = EstimateDamageForTargetResult(before.GetUnit(threat.unit_id), effects,
-                        targetBefore, skillId, before.State)?.IncomingBudgetDamage ?? 0;
-                    int newDamage = EstimateDamageForTargetResult(after.GetUnit(threat.unit_id), effects,
-                        targetAfter, skillId, after.State)?.IncomingBudgetDamage ?? 0;
+                    int oldDamage = EstimateDamageForTargetResult(branches.ThreatBefore, effects,
+                        branches.TargetBefore, skillId, branches.BeforeView)?.IncomingBudgetDamage ?? 0;
+                    int newDamage = EstimateDamageForTargetResult(branches.ThreatAfter, effects,
+                        branches.TargetAfter, skillId, branches.AfterView)?.IncomingBudgetDamage ?? 0;
                     bestDamageRelief = Math.Max(bestDamageRelief, Math.Max(oldDamage - newDamage, 0));
                 }
                 foreach (var effect in effects)
                 {
                     if (effect == null || !activation.Benefits.Any(b => b.TargetUnitId == targetId && b.SaveTag != "" && b.SaveTag == effect.SaveTag)) continue;
-                    int oldSuccess = BattleSaveResolver.EstimateSaveSuccessProbabilityResult(before.GetUnit(threat.unit_id),
-                        targetBefore, effect, BuildAiSaveContext(before.State, skillId, before.GetUnit(threat.unit_id))).SuccessProbabilityBasisPoints;
-                    int newSuccess = BattleSaveResolver.EstimateSaveSuccessProbabilityResult(after.GetUnit(threat.unit_id),
-                        targetAfter, effect, BuildAiSaveContext(after.State, skillId, after.GetUnit(threat.unit_id))).SuccessProbabilityBasisPoints;
+                    int oldSuccess = BattleSaveResolver.EstimateSaveSuccessProbabilityResult(branches.ThreatBefore,
+                        branches.TargetBefore, effect, BuildAiSaveContext(branches.BeforeView, skillId, branches.ThreatBefore)).SuccessProbabilityBasisPoints;
+                    int newSuccess = BattleSaveResolver.EstimateSaveSuccessProbabilityResult(branches.ThreatAfter,
+                        branches.TargetAfter, effect, BuildAiSaveContext(branches.AfterView, skillId, branches.ThreatAfter)).SuccessProbabilityBasisPoints;
                     bestControlRelief = Math.Max(bestControlRelief, Math.Max(newSuccess - oldSuccess, 0));
                 }
             }

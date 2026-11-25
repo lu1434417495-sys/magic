@@ -25,7 +25,7 @@ internal static class BattleEquipmentSpatialRuntime
             var available = sources.Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
             foreach (var pair in spatial.Permissions.ToArray())
                 if (!available.Contains(pair.Value.SourceKey) || pair.Value.ExpiresAtTu <= now)
-                { spatial.Permissions.Remove(pair.Key); state.MarkMovementGeometryChanged(); }
+                { spatial.Permissions.Remove(pair.Key); state.MarkOccupancyChanged(); }
             if (!available.Contains(spatial.SpellEmpowermentSourceKey) || spatial.SpellEmpowermentExpiresAtTu <= now)
             { spatial.SpellEmpowermentExpiresAtTu = spatial.SpellEmpowermentPercent = 0; spatial.SpellEmpowermentSourceKey = ""; }
         }
@@ -53,7 +53,7 @@ internal static class BattleEquipmentSpatialRuntime
             {
                 if (BattleEquipmentSpatialRules.HasActiveFormGroup(unit, p.GroupId, now)) continue;
                 spatial.Permissions[source.BudgetKey] = new(source.Key, checked(now + p.DurationTu), false, now, 1, 0);
-                state.MarkMovementGeometryChanged();
+                state.MarkOccupancyChanged();
             }
             else if (p.Kind == EquipmentSpatialProfileKind.TeleportAura)
             {
@@ -104,11 +104,11 @@ internal static class BattleEquipmentSpatialRuntime
             }
             if (s.Profile.Kind != EquipmentSpatialProfileKind.Form) continue;
             if (s.Profile.EndSkillId == context.SkillId)
-            { unit.EquipmentSpatialState.Permissions.Remove(s.BudgetKey); context.BattleState?.MarkMovementGeometryChanged(); context.Batch?.AddChangedUnitId(unit.unit_id); }
+            { unit.EquipmentSpatialState.Permissions.Remove(s.BudgetKey); context.BattleState?.MarkOccupancyChanged(); context.Batch?.AddChangedUnitId(unit.unit_id); }
             else if (s.Profile.ActivationSkillId == context.SkillId)
             {
                 unit.EquipmentSpatialState.Permissions[s.BudgetKey] = new(s.Key, checked(now + s.Profile.DurationTu), true, now, 1, 0);
-                context.BattleState?.MarkMovementGeometryChanged();
+                context.BattleState?.MarkOccupancyChanged();
                 context.Batch?.AddChangedUnitId(unit.unit_id);
             }
         }

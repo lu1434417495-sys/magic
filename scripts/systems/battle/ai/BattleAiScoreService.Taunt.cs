@@ -15,12 +15,12 @@ public partial class BattleAiScoreService
     )
     {
         CombatEffectDefinition tauntEffect = ResolveTauntEffect(effectDefinitions);
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
         if (
             scoreInput == null
             || tauntEffect == null
-            || state == null
+            || !view.IsValid
             || actor == null
         )
         {
@@ -36,10 +36,10 @@ public partial class BattleAiScoreService
         var scoredTargetIds = new HashSet<StringName>();
         foreach (StringName targetId in scoreInput.target_unit_ids)
         {
-            BattleUnitState threatUnit = GetUnit(state, targetId);
+            BattleUnitState threatUnit = GetUnit(view, targetId);
             int readyInTu =
                 threatUnit != null
-                    ? ResolveThreatReadyInTu(state, threatUnit)
+                    ? ResolveThreatReadyInTu(view, threatUnit)
                     : int.MaxValue;
             if (
                 threatUnit == null
@@ -88,8 +88,8 @@ public partial class BattleAiScoreService
         int readyInTu
     )
     {
-        BattleState state = ContextState(context);
-        if (state == null || actor == null || threatUnit == null)
+        SanitizedBattleView view = ContextView(context);
+        if (!view.IsValid || actor == null || threatUnit == null)
         {
             return 0;
         }
@@ -98,14 +98,14 @@ public partial class BattleAiScoreService
         BattleUnitState projectedThreat =
             BuildThreatActivationProjection(threatUnit, readyInTu);
         using var hitResolver = new BattleHitResolver();
-        foreach (BattleUnitState allyUnit in state.GetUnitsTyped())
+        foreach (BattleUnitState allyUnit in BattleAiSanitizedScoreBridge.GetUnits(view))
         {
             if (
                 allyUnit == null
                 || !allyUnit.IsAlive()
                 || allyUnit.unit_id == actor.unit_id
                 || allyUnit.faction_id != actor.faction_id
-                || state.IsAttackDisadvantage(threatUnit, allyUnit)
+                || BattleAiSanitizedScoreBridge.IsAttackDisadvantage(view, threatUnit, allyUnit)
             )
             {
                 continue;
@@ -219,7 +219,7 @@ public partial class BattleAiScoreService
                     damageEffects,
                     protectedAlly,
                     normalizedSkillId,
-                    ContextState(context)
+                    ContextView(context)
                 );
             int damage = Math.Max(
                 damageEstimate?.IncomingBudgetDamage ?? 0,
@@ -274,7 +274,7 @@ public partial class BattleAiScoreService
                     threatUnit,
                     new[] { weaponEffect },
                     protectedAlly,
-                    battleState: ContextState(context)
+                    view: ContextView(context)
                 );
             SkillDefinition basicAttack = GetSkillDefinition(
                 skillDefinitions,

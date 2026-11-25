@@ -75,11 +75,28 @@ internal sealed class BattleAiDecisionBindingBridgeService
         {
             return;
         }
+        SanitizedBattleView sanitizedView =
+            aiContext != null && aiContext.SanitizedView.IsValid
+                ? aiContext.SanitizedView
+                : BattleObservationRules.CreateSanitizedView(
+                    runtime._state,
+                    runtime._grid_service,
+                    unitState
+                );
+        BattleState effectiveState = sanitizedView.IsValid
+            ? sanitizedView.UnsafeUnwrapForSanitizedBridge()
+            : runtime._state;
+        BattleUnitState effectiveActor =
+            (effectiveState != null && unitState != null ? effectiveState.GetUnit(unitState.unit_id) : null)
+            ?? unitState;
+        BattleAiPreviewPortBridgeService previewPortBridge =
+            runtime._moduleBorrowers.AiPreviewPortBridge;
+        previewPortBridge.BindDecisionScope(sanitizedView);
         runtime._runtime_services.BindAiHelperServicesForDecision(
             new BattleAiHelperBindingContext(
-                runtime._state,
+                effectiveState,
                 runtime._grid_service,
-                unitState,
+                effectiveActor,
                 runtime.GetSkillDefinitionIndexTyped(),
                 runtime.GetBarrierProfileIndexTyped(),
                 runtime.GetEquipmentAbilityBindingIndexTyped(),
@@ -97,6 +114,8 @@ internal sealed class BattleAiDecisionBindingBridgeService
                 runtime._ai_skill_cast_block_reason_callback
             )
             {
+                SanitizedView = sanitizedView,
+                PreviewPort = previewPortBridge,
                 ProjectedSkillTargetAllowedCallback = runtime.CanProjectedSkillAffectTarget,
                 EquipmentSpellOptionCallback = (
                     actor,
@@ -151,10 +170,59 @@ internal sealed class BattleAiDecisionBindingBridgeService
     )
     {
         BattleRuntimeModule runtime = _runtime;
-        return runtime?._runtime_services.PrepareAiContextForDecision(
-            new BattleAiDecisionContextSetup(
+        if (runtime == null)
+        {
+            return null;
+        }
+        SanitizedBattleView sanitizedView = BattleObservationRules.CreateSanitizedView(
+            runtime._state,
+            runtime._grid_service,
+            activeUnit
+        );
+        return PrepareAiContextForDecisionCore(runtime, activeUnit, actionPlan, sanitizedView);
+    }
+
+    BattleAiContext IBattleAiDecisionBindingRuntimePort.PrepareAiContextForDecision(
+        BattleUnitState activeUnit,
+        BattleAiRuntimeActionPlan actionPlan,
+        SanitizedBattleView sanitizedView
+    )
+    {
+        BattleRuntimeModule runtime = _runtime;
+        if (runtime == null)
+        {
+            return null;
+        }
+        SanitizedBattleView effectiveView = sanitizedView.IsValid
+            ? sanitizedView
+            : BattleObservationRules.CreateSanitizedView(
                 runtime._state,
-                activeUnit,
+                runtime._grid_service,
+                activeUnit
+            );
+        return PrepareAiContextForDecisionCore(runtime, activeUnit, actionPlan, effectiveView);
+    }
+
+    private static BattleAiContext PrepareAiContextForDecisionCore(
+        BattleRuntimeModule runtime,
+        BattleUnitState activeUnit,
+        BattleAiRuntimeActionPlan actionPlan,
+        SanitizedBattleView sanitizedView
+    )
+    {
+        BattleState effectiveState = sanitizedView.IsValid
+            ? sanitizedView.UnsafeUnwrapForSanitizedBridge()
+            : runtime._state;
+        BattleUnitState effectiveActor =
+            (effectiveState != null && activeUnit != null ? effectiveState.GetUnit(activeUnit.unit_id) : null)
+            ?? activeUnit;
+        BattleAiPreviewPortBridgeService previewPortBridge =
+            runtime._moduleBorrowers.AiPreviewPortBridge;
+        previewPortBridge.BindDecisionScope(sanitizedView);
+        return runtime._runtime_services.PrepareAiContextForDecision(
+            new BattleAiDecisionContextSetup(
+                effectiveState,
+                effectiveActor,
                 runtime._grid_service,
                 actionPlan,
                 runtime.GetSkillDefinitionIndexTyped(),
@@ -176,6 +244,8 @@ internal sealed class BattleAiDecisionBindingBridgeService
                 runtime._ai_skill_cast_block_reason_callback
             )
             {
+                SanitizedView = sanitizedView,
+                PreviewPort = previewPortBridge,
                 ProjectedSkillTargetAllowedCallback = runtime.CanProjectedSkillAffectTarget,
                 EquipmentSpellOptionCallback = (
                     actor,

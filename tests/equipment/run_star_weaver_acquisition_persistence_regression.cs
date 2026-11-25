@@ -95,8 +95,11 @@ public partial class run_star_weaver_acquisition_persistence_regression : Lifecy
             runtime.Dispose(); runtime = null;
             runtime = new GameRuntimeFacade(); runtime.Setup(session);
 
+            RuntimeCommandResult outsideBattle = runtime.CommandBattlePrepareRollTyped(
+                "fixed:unavailable", PredeterminedCheckKind.Attack, "not_in_battle");
+            _test.False(outsideBattle.Ok, "The preparation command must be denied outside a battle.");
             BattleState battle = StartBattle(session, runtime, out BattleUnitState holder, out BattleUnitState target);
-            SpendBothMirrorUses(runtime.GetBattleRuntime(), battle, holder, target);
+            SpendBothMirrorUses(runtime, battle, holder, target);
             AssertUsage(holder.GetEquipmentView(), mirrorInstanceId, BattleWorldStep, 2, "battle owner");
             battle.PhaseKind = BattlePhaseKind.BattleEnded;
             BattleObjectiveTestFactory.SetEliminationDecision(battle, "player");
@@ -183,8 +186,19 @@ public partial class run_star_weaver_acquisition_persistence_regression : Lifecy
         return state;
     }
 
-    private void SpendBothMirrorUses(BattleRuntimeModule runtime, BattleState state, BattleUnitState holder, BattleUnitState target)
+    private void SpendBothMirrorUses(GameRuntimeFacade facade, BattleState state, BattleUnitState holder, BattleUnitState target)
     {
+        BattleRuntimeModule runtime = facade.GetBattleRuntime();
+        EquipmentState holderEquipment = holder.GetEquipmentView();
+        int initialUses = Used(holderEquipment, BattleWorldStep);
+        RuntimeCommandResult missingOption = facade.CommandBattlePrepareRollTyped(
+            "", PredeterminedCheckKind.Attack, target.unit_id);
+        RuntimeCommandResult missingTarget = facade.CommandBattlePrepareRollTyped(
+            MirrorOption(runtime).OptionId, PredeterminedCheckKind.Attack, "");
+        _test.False(missingOption.Ok, "A battle preparation needs a selected option.");
+        _test.False(missingTarget.Ok, "A battle preparation needs a selected target.");
+        _test.Eq(Used(holderEquipment, BattleWorldStep), initialUses,
+            "Incomplete preparation does not consume the acquired instance's daily uses.");
         foreach (PredeterminedCheckKind kind in new[] { PredeterminedCheckKind.Attack, PredeterminedCheckKind.SavingThrow })
         {
             Accept(runtime, state, holder);
@@ -204,8 +218,8 @@ public partial class run_star_weaver_acquisition_persistence_regression : Lifecy
             {
                 _test.True(preview.allowed, "production mirror preparation preview is legal");
                 _test.Eq(Used(holder.GetEquipmentView(), BattleWorldStep), before, "mirror preview preserves persistent daily usage");
-                using var batch = runtime.IssueCommand(command);
-                _test.True(batch != null, "production mirror preparation executes through IssueCommand");
+                RuntimeCommandResult submitted = facade.CommandBattlePrepareRollTyped(option.OptionId, kind, recipient.unit_id);
+                _test.True(submitted.Ok, $"Production mirror preparation submits through the battle facade: {submitted.Message}");
                 _test.Eq(Used(holder.GetEquipmentView(), BattleWorldStep), before + 1, "accepted preparation commits exactly one daily use");
                 _test.True(BattlePredeterminedRollRules.Peek(state, recipient, kind)?.NaturalRoll == 20, "production mirror grants fixed natural twenty");
             }

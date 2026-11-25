@@ -94,6 +94,8 @@ public partial class run_saint_blade_combo_presentation_regression : LifecycleTe
         _actor = ComboStrikePresentationFixture.Actor(_center - direction, stamina: 100, level: 5, skillId);
         _actor.battle_sprite_asset_id = appearance;
         _actor.display_name = "圣剑连斩演示";
+        NativePresentationEquipmentFixture.EquipAuthoredWeapon(
+            Runtime, _actor, "saint_blade_presentation_member", "steel_longsword");
         _actor.attribute_snapshot.SetValue("aura_max", 200);
         _actor.UnlockCombatResource("aura");
         _actor.SetCurrentAura(branch is "aura_empty" or "appearance" ? 1 : 100);

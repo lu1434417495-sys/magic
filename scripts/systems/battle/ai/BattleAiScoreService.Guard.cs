@@ -131,7 +131,7 @@ public partial class BattleAiScoreService
             threatUnit,
             new[] { weaponEffect },
             unguardedActor,
-            battleState: ContextState(context)
+            view: ContextView(context)
         );
         profile.UnguardedWeaponDamage = unguardedEstimate.IncomingBudgetDamage;
         profile.UnguardedWeaponPhysicalDamageByInstance.AddRange(
@@ -186,7 +186,7 @@ public partial class BattleAiScoreService
         TimedPhysicalMitigation mitigation
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         var projection = new ThreatProjection();
         BattleUnitState actor = ContextUnitState(context);
         if (actor == null)
@@ -223,7 +223,7 @@ public partial class BattleAiScoreService
             {
                 continue;
             }
-            int readyInTu = ResolveThreatReadyInTu(state, threatUnit);
+            int readyInTu = ResolveThreatReadyInTu(view, threatUnit);
             int activePower =
                 mitigation.IsActive && readyInTu < mitigation.DurationTu
                     ? mitigation.Power
@@ -298,7 +298,7 @@ public partial class BattleAiScoreService
     }
 
     private static int ResolveThreatReadyInTu(
-        BattleState state,
+        SanitizedBattleView view,
         BattleUnitState threatUnit
     )
     {
@@ -306,7 +306,7 @@ public partial class BattleAiScoreService
         {
             return int.MaxValue;
         }
-        if (state?.timeline?.ready_unit_ids?.Contains(threatUnit.unit_id) == true)
+        if (BattleAiSanitizedScoreBridge.IsReadyUnit(view, threatUnit.unit_id))
         {
             return 0;
         }

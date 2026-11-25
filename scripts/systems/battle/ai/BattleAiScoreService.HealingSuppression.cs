@@ -9,16 +9,16 @@ public partial class BattleAiScoreService
         IBattleAiScoreContext context
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
-        if (scoreInput?.preview != null && state != null && actor != null)
+        if (scoreInput?.preview != null && view.IsValid && actor != null)
             foreach (var pair in scoreInput.damage_estimates_by_target_id)
             {
                 int benefit = 0;
                 foreach (var estimate in pair.Value) benefit = Math.Max(benefit, estimate?.PeriodicHealingDenied ?? 0);
                 benefit = RoundToInt(benefit * Math.Clamp(scoreInput.estimated_hit_rate_percent, 0, 100) / 100.0);
                 if (benefit <= 0) continue;
-                var target = state.GetUnit(pair.Key);
+                var target = GetUnit(view, pair.Key);
                 if (target == null) continue;
                 if (target.faction_id == actor.faction_id)
                 { scoreInput.estimated_ally_healing_denied += benefit; scoreInput.hit_payoff_score -= benefit * _scoreProfile.HealWeight; }
@@ -28,7 +28,7 @@ public partial class BattleAiScoreService
 
         if (
             scoreInput?.preview == null
-            || state == null
+            || !view.IsValid
             || actor == null
             || scoreInput.preview.StatusContributionPreviewsTyped.Count == 0
         )
@@ -49,7 +49,7 @@ public partial class BattleAiScoreService
             {
                 continue;
             }
-            BattleUnitState targetUnit = GetUnit(state, preview.TargetUnitId);
+            BattleUnitState targetUnit = GetUnit(view, preview.TargetUnitId);
             if (
                 targetUnit == null
                 || !targetUnit.IsAlive()
@@ -103,12 +103,12 @@ public partial class BattleAiScoreService
         StringName factionId
     )
     {
-        BattleState state = ContextState(context);
-        if (state == null)
+        SanitizedBattleView view = ContextView(context);
+        if (!view.IsValid)
             return false;
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions =
             ContextSkillDefinitions(context);
-        foreach (BattleUnitState unit in state.GetUnitsTyped())
+        foreach (BattleUnitState unit in BattleAiSanitizedScoreBridge.GetUnits(view))
         {
             if (unit == null || !unit.IsAlive() || unit.faction_id != factionId)
                 continue;

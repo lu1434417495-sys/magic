@@ -71,24 +71,41 @@ internal sealed class BattleAiService : IDisposable
         _scoreService.Dispose();
     }
 
-    internal BattleAiDecisionResult ChooseCommand(BattleAiContext context, bool captureTrace)
+    // A pre-bound observed context supplies a guard captured by its authoritative owner.
+    // This method consumes the guard and releases its borrowed state in every exit path.
+    internal BattleAiDecisionResult ChooseCommand(
+        BattleAiContext context,
+        bool captureTrace,
+        BattleAiMutationGuard mutationGuard = null
+    )
     {
         try
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
+            if (context == null || context.grid_service == null)
+            {
+                return null;
+            }
+#if MAGIC_AI_MUTATION_DIAGNOSTICS
             if (
-                context == null
-                || context.state == null
-                || context.unit_state == null
-                || context.grid_service == null
+                MutationGuardMode == BattleAiMutationGuardMode.FullSnapshotDiagnostic
+                && mutationGuard == null
             )
+            {
+                mutationGuard = new BattleAiMutationGuard();
+                using (new BattleAiTraceSpan("choose:mutation_guard_capture"))
+                    mutationGuard.Capture(context);
+            }
+#endif
+            if (!BattleAiSanitizedEntryBridge.EnsureSanitizedViewBound(context))
             {
                 return null;
             }
 
-            _scoreService.BeginDecisionScope(context.state, context.unit_state);
+            _scoreService.BeginDecisionScope(context.ResolveEffectiveSanitizedView(), context.unit_state);
             context.active_score_profile = _scoreService.GetProfile();
             context.ClearMutationGuardViolations();
+            context.ClearAvailabilityViewCache();
 
 #if MAGIC_AI_MUTATION_DIAGNOSTICS
             if (MutationGuardMode == BattleAiMutationGuardMode.Disabled)
@@ -102,10 +119,6 @@ internal sealed class BattleAiService : IDisposable
                     $"Unsupported AI mutation guard mode: {MutationGuardMode}."
                 );
             }
-
-            BattleAiMutationGuard mutationGuard = new();
-            using (new BattleAiTraceSpan("choose:mutation_guard_capture"))
-                mutationGuard.Capture(context);
 
             BattleAiDecision decision;
             try
@@ -162,6 +175,7 @@ internal sealed class BattleAiService : IDisposable
         }
         finally
         {
+            mutationGuard?.Clear();
             try
             {
                 context?.ClearRuntimeBindings();
@@ -186,7 +200,6 @@ internal sealed class BattleAiService : IDisposable
 
     private BattleAiDecision ChooseCommandImpl(BattleAiContext context)
     {
-        using var observationScope = new BattleAiObservationScope(context);
         context.skill_score_input_callback ??=
             (
                 aiContext,

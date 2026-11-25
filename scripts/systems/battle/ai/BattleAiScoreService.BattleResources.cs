@@ -5,12 +5,19 @@ public sealed partial class BattleAiScoreService
 {
     private static BattleEquipmentResourceActionView ResolveBattleResourceAction(BattleAiScoreInput input, IBattleAiScoreContext context)
     {
-        if (context?.state == null || context.unit_state == null || input?.command == null)
+        SanitizedBattleView view = ContextView(context);
+        if (!view.IsValid || context.unit_state == null || input?.command == null)
             return null;
-        var availability = new BattleSkillAvailabilityService(context.skill_definitions,
-            context.equipment_ability_bindings, context.item_definitions).BuildView(new BattleSkillAvailabilityQuery
-            { User = context.unit_state, BattleState = context.state, IncludeEquipmentSkills = true,
-                Consumer = BattleSkillAvailabilityConsumer.AiScoring });
+        BattleSkillAvailabilityView availability = context.GetSkillAvailabilityView(
+            BattleAiSanitizedBridge.BuildSkillAvailabilityQuery(
+                view,
+                context.unit_state,
+                BattleSkillAvailabilityConsumer.AiScoring,
+                includeKnownSkills: true,
+                includeEquipmentSkills: true,
+                includeScopedAutoCast: false
+            )
+        );
         return availability.TryResolveSkillEntry(input.command.skill_entry_id, out var entry)
             ? entry.BattleResourceAction : null;
     }
@@ -58,26 +65,27 @@ public sealed partial class BattleAiScoreService
 
     private static bool HasVisibleBattleResourceOpportunity(IBattleAiScoreContext context)
     {
-        if (context?.state == null || context.unit_state == null || context.grid_service == null) return false;
-        foreach (BattleUnitState unit in context.state.GetUnitsTyped())
+        SanitizedBattleView view = ContextView(context);
+        if (!view.IsValid || context.unit_state == null || context.grid_service == null) return false;
+        foreach (BattleUnitState unit in BattleAiSanitizedScoreBridge.GetUnits(view))
             if (unit?.IsAlive() == true && unit.faction_id != context.unit_state.faction_id
-                && BattleObservationRules.IsKnown(context.state, context.grid_service, context.unit_state, unit))
+                && BattleAiSanitizedScoreBridge.IsKnown(view, context.grid_service, context.unit_state, unit))
                 return true;
         return false;
     }
 
     private int EstimateBattleResourceProtectionBudget(IBattleAiScoreContext context, StringName targetId, int durationTu)
     {
-        BattleState state = context?.state;
-        if (state == null || durationTu <= 0 || context.unit_state == null || context.grid_service == null
-            || !state.TryGetUnitTyped(targetId, out var target) || target?.IsAlive() != true
+        SanitizedBattleView view = ContextView(context);
+        if (!view.IsValid || durationTu <= 0 || context.unit_state == null || context.grid_service == null
+            || !BattleAiSanitizedScoreBridge.TryGetUnit(view, targetId, out var target) || target?.IsAlive() != true
             || target.faction_id != context.unit_state.faction_id) return 0;
         int budget = 0;
         foreach (BattleUnitState threat in GetHostileThreatUnitsForActor(context))
         {
-            if (!BattleObservationRules.IsKnown(state, context.grid_service, context.unit_state, threat)
-                || ResolveThreatReadyInTu(state, threat) >= durationTu) continue;
-            ThreatProfile profile = GetUnitThreatProfile(context, threat);
+            if (!BattleAiSanitizedScoreBridge.IsKnown(view, context.grid_service, context.unit_state, threat)
+                || ResolveThreatReadyInTu(view, threat) >= durationTu) continue;
+            ThreatProfile profile = GetUnitThreatProfile(context, threat, target);
             int distance = BattleGridDistanceService.GetDistanceBetweenUnits(threat, target);
             if (distance >= 0 && distance <= profile.Range)
                 budget = (int)Math.Min((long)budget + Math.Max(EstimateThreatProfileDamageAtDistance(profile, distance), 0), int.MaxValue);

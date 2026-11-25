@@ -10,15 +10,15 @@ public partial class BattleAiScoreService
         BattleAiScoreInput input, IBattleAiScoreContext context,
         IReadOnlyList<CombatEffectDefinition> effects)
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
-        if (input == null || input.preview?.allowed != true || state == null || actor == null)
+        if (input == null || input.preview?.allowed != true || !view.IsValid || actor == null)
             return;
         using var hit = new BattleHitResolver();
         using var resolution = new BattleSkillResolutionRules();
         foreach (StringName id in input.target_unit_ids)
         {
-            BattleUnitState defender = GetUnit(state, id);
+            BattleUnitState defender = GetUnit(view, id);
             if (defender?.IsAlive() != true || defender.faction_id != actor.faction_id)
                 continue;
             var proposed = defender.DuplicateForPreview();
@@ -45,7 +45,7 @@ public partial class BattleAiScoreService
             {
                 if (threat?.IsAlive() != true)
                     continue;
-                int ready = ResolveThreatReadyInTu(state, threat);
+                int ready = ResolveThreatReadyInTu(view, threat);
                 if (ready >= duration)
                     continue;
                 BattleUnitState projectedThreat = BuildThreatActivationProjection(threat, ready);
@@ -80,15 +80,15 @@ public partial class BattleAiScoreService
                         projectedThreat, skill, ContextSkillCatalog(context));
                     if (range <= 0 || distance < 0 || distance > range)
                         continue;
-                    AttackCheckInput beforeCheck = hit.BuildFateAwareAttackCheckPreview(state,
+                    AttackCheckInput beforeCheck = BattleAiSanitizedScoreBridge.BuildFateAwareAttackCheckPreview(hit, view,
                         projectedThreat, before, hit.BuildSkillAttackCheck(projectedThreat, before, skill));
-                    AttackCheckInput afterCheck = hit.BuildFateAwareAttackCheckPreview(state,
+                    AttackCheckInput afterCheck = BattleAiSanitizedScoreBridge.BuildFateAwareAttackCheckPreview(hit, view,
                         projectedThreat, after, hit.BuildSkillAttackCheck(projectedThreat, after, skill));
                     if (beforeCheck.Invalid || afterCheck.Invalid)
                         continue;
                     int chanceDelta = Math.Max(beforeCheck.SuccessRatePercent - afterCheck.SuccessRatePercent, 0);
                     int damage = Math.Max(EstimateDamageForTargetResult(
-                        projectedThreat, damageEffects, before, skillId, state)?.IncomingBudgetDamage ?? 0, 0);
+                        projectedThreat, damageEffects, before, skillId, view)?.IncomingBudgetDamage ?? 0, 0);
                     bestRelief = Math.Max(bestRelief, (int)Math.Clamp(
                         (long)damage * chanceDelta / 100, 0L, int.MaxValue));
                 }

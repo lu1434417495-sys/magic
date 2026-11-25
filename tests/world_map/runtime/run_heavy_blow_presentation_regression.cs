@@ -164,7 +164,6 @@ public partial class run_heavy_blow_presentation_regression : LifecycleTestScene
         }
         _state.ReplaceLayeredBarrierFieldsTyped(Array.Empty<KeyValuePair<StringName, BattleBarrierInstanceState>>());
         _actor = Unit("heavy_actor", "player", _center + Vector2I.Left, "battle.unit.player.warrior");
-        EquipHeavyWeapon(_actor);
         _actor.SetKnownActiveSkillIds(new[] { SkillId });
         _actor.SetKnownSkillLevelTyped(SkillId, 5);
         _actor.SetFacing(facing);
@@ -191,7 +190,6 @@ public partial class run_heavy_blow_presentation_regression : LifecycleTestScene
         {
             _secondActor = Unit("heavy_second_actor", "player", _center + new Vector2I(-1, -2),
                 "battle.unit.player.shield_warrior");
-            EquipHeavyWeapon(_secondActor);
             _secondActor.SetKnownActiveSkillIds(new[] { SkillId });
             _secondActor.SetKnownSkillLevelTyped(SkillId, 5);
             _secondTarget = Unit("heavy_second_target", "enemy", _center + new Vector2I(0, -2),
@@ -200,6 +198,15 @@ public partial class run_heavy_blow_presentation_regression : LifecycleTestScene
             enemies.Add(_secondTarget);
         }
         BattleTestFixture.InstallUnits(_state, allies, enemies);
+        NativePresentationEquipmentFixture.EquipAuthoredWeapon(
+            Runtime, _actor, "heavy_blow_presentation_member", "weapon_unique_axe_butcher_094");
+        if (_secondActor != null)
+            NativePresentationEquipmentFixture.EquipAuthoredWeapon(
+                Runtime, _secondActor, "heavy_blow_second_presentation_member",
+                "weapon_unique_axe_butcher_094");
+        // Prime state-dependent equipment overlays before a windup captures its
+        // interruption signature. Later timeline reconciliation must be identical.
+        Runtime.GetBattleRuntime().ReconcileEquipmentTemporalState();
         _state.PhaseKind = BattlePhaseKind.UnitActing;
         _state.active_unit_id = _actor.unit_id;
         _state.timeline.frozen = false;
@@ -502,17 +509,14 @@ public partial class run_heavy_blow_presentation_regression : LifecycleTestScene
     private BattlePresentationDelta AdvanceOneTimelineTick()
     {
         int initialTu = _state.timeline.current_tu;
-        // The facade accumulates wall-clock delta before issuing a discrete tick.
-        // A render callback need not advance TU; a persistent visual must still
-        // let enough callbacks reach the real timeline through the proxy gate.
-        for (int frame = 0; frame < 12; frame++)
-        {
-            _world._Process(0.2);
-            if (_state.timeline.current_tu > initialTu)
-                return Runtime.GetLastAdvanceBattlePresentationDelta();
-        }
-        throw new InvalidOperationException($"Persistent windup blocked bounded timeline advancement: "
-            + $"TU={initialTu}, phase={_state.PhaseKind}, playback={Panel.IsPresentationPlaying}.");
+        // A manual timeline tick publishes the usual delta through the scene proxy.
+        // Realtime advancement can fast-forward an empty gap through the whole windup.
+        RuntimeCommandResult tick = _world._runtime_proxy.CommandBattleTick(1);
+        int elapsedTu = _state.timeline.current_tu - initialTu;
+        if (!tick.Ok || elapsedTu != BattleTimeRules.TuGranularity)
+            throw new InvalidOperationException($"Windup required one timeline tick. "
+                + $"elapsedTu={elapsedTu}, phase={_state.PhaseKind}, playback={Panel.IsPresentationPlaying}, result={tick.Message}");
+        return Runtime.GetLastCommandBattlePresentationDelta();
     }
 
     private async Task TestDamagePreservesWindup()
@@ -645,14 +649,21 @@ public partial class run_heavy_blow_presentation_regression : LifecycleTestScene
             Prepare("hit");
             await RenderBoard();
             await StartAndConfirm(3);
+            _test.True(_actor.pending_cast != null, "时间状态测试在施加状态前保留真实蓄力 owner。");
+            if (_actor.pending_cast == null)
+                throw new InvalidOperationException("Temporal progress requires an active pending windup.");
             _actor.SetStatusEffect(new BattleStatusEffectState
             {
                 status_id = paused ? BattleStatusSemanticTable.STATUS_TIME_STASIS : BattleStatusSemanticTable.STATUS_TIME_SLOW,
-                source_unit_id = _target.unit_id, duration = 30, stacks = 1,
+                source_unit_id = _target.unit_id, power = 1, duration = 30, stacks = 1,
+                status_tags = new List<StringName> { BattleTemporalStatusService.TemporalStatusTag },
             });
             Runtime.RefreshBattleRuntimeState();
             _world.RenderFromRuntime(false);
             BattleWindupVisualSnapshot before = Visual(_actor.unit_id);
+            _test.True(before != null, "时间状态刷新后仍投影真实蓄力快照。");
+            if (before == null)
+                throw new InvalidOperationException("Temporal status refresh removed the windup visual snapshot.");
             _test.Eq(before.IsPaused, paused, "静滞标志来自实际状态。");
             _test.Eq(before.IsSlowed, !paused, "减速标志来自实际状态。");
             for (int i = 0; i < 6; i++) Panel._Process(1);
@@ -660,6 +671,10 @@ public partial class run_heavy_blow_presentation_regression : LifecycleTestScene
                 "墙钟和人物呼吸不伪造准备进度。");
             AdvanceOneTimelineTick();
             BattleWindupVisualSnapshot after = Visual(_actor.unit_id);
+            _test.True(after != null && _actor.pending_cast != null,
+                "时间推进后蓄力 owner 与展示快照继续存在。");
+            if (after == null || _actor.pending_cast == null)
+                throw new InvalidOperationException("Temporal timeline tick unexpectedly cleared the pending windup.");
             _test.Eq(after.RemainingProgress, _actor.pending_cast.RemainingCastProgress,
                 "每次 TU 刷新按 pending owner 投影剩余准备量。");
             _test.Eq(after.RemainingProgress, before.RemainingProgress - (paused ? 0 : 250),
@@ -693,7 +708,7 @@ public partial class run_heavy_blow_presentation_regression : LifecycleTestScene
             {
                 status_id = "stunned", duration = 20, stacks = 1,
             });
-            else if (cause == "weapon") EquipHeavyWeapon(_actor, "different_instance");
+            else if (cause == "weapon") ReplaceWeaponForInterruption(_actor);
             else _test.True(Runtime.GetBattleRuntime().GetGridService().MoveUnit(_state, _actor,
                 _actor.GetAnchorCoord() + Vector2I.Up), "施术者位移由网格 owner 完成。");
             BattleWindupPresentation interrupted = (await AdvanceUntilWindupAction()).Single();
@@ -849,11 +864,13 @@ public partial class run_heavy_blow_presentation_regression : LifecycleTestScene
         return unit;
     }
 
-    private static void EquipHeavyWeapon(BattleUnitState unit, string instance = "heavy_a") =>
+    // Deliberate post-confirm mutation: unlike setup, this must replace the captured
+    // authored instance without updating the member equipment owner.
+    private static void ReplaceWeaponForInterruption(BattleUnitState unit) =>
         unit.ApplyWeaponProjectionTyped(new WeaponProjection
         {
             weapon_profile_kind = "equipped", weapon_item_id = "test_heavy_greatsword",
-            weapon_instance_id = instance, weapon_profile_type_id = "greatsword", weapon_family = "greatsword",
+            weapon_instance_id = "different_instance", weapon_profile_type_id = "greatsword", weapon_family = "greatsword",
             weapon_current_grip = "two_handed", weapon_range_type = "melee", weapon_attack_range = 1,
             weapon_one_handed_dice = new WeaponDice(),
             weapon_two_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 6, flat_bonus = 2 },

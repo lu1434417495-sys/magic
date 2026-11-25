@@ -43,6 +43,8 @@ internal readonly struct BattleAiDecisionContextSetup
     internal readonly Func<BattleUnitState, SkillDefinition, BattleSkillCastBlockReasonKind>
         SkillCastBlockReasonCallback;
 
+    internal SanitizedBattleView SanitizedView { get; init; }
+    internal IBattleAiPreviewPort PreviewPort { get; init; }
     internal Func<BattleUnitState, BattleUnitState, SkillDefinition, bool> ProjectedSkillTargetAllowedCallback { get; init; }
     internal Func<
         BattleUnitState,
@@ -183,6 +185,8 @@ internal readonly struct BattleAiHelperBindingContext
     internal readonly Func<BattleUnitState, SkillDefinition, BattleSkillCastBlockReasonKind>
         SkillCastBlockReasonCallback;
 
+    internal SanitizedBattleView SanitizedView { get; init; }
+    internal IBattleAiPreviewPort PreviewPort { get; init; }
     internal Func<BattleUnitState, BattleUnitState, SkillDefinition, bool> ProjectedSkillTargetAllowedCallback { get; init; }
     internal Func<
         BattleUnitState,
@@ -300,9 +304,14 @@ internal sealed class BattleRuntimeServices : IDisposable
     private bool _runtimeSidecarsBound;
     private bool _aiHelperBindingsActive;
     private long _battleEpoch = long.MinValue;
+    private BattleAiPreviewPortBridgeService _boundPreviewPortBridge;
 
     internal bool HasAiRuntimeBindings =>
-        _aiHelperBindingsActive || AiDecisionContext.HasRuntimeBindings;
+        _aiHelperBindingsActive
+        || AiDecisionContext.HasRuntimeBindings
+        || AiQuery.HasRuntimeBindings
+        || AiScoreContextAdapter.HasRuntimeBindings
+        || (_boundPreviewPortBridge?.HasDecisionScope == true);
 
     internal bool HasRuntimeSidecarBindings => _runtimeSidecarsBound;
 
@@ -323,8 +332,18 @@ internal sealed class BattleRuntimeServices : IDisposable
     {
         Exception accumulatedFailure = null;
         RunTeardownStep(ref accumulatedFailure, ClearRuntimeBindings);
+        RunTeardownStep(ref accumulatedFailure, AiDecisionContext.DisposeRuntime);
+        RunTeardownStep(ref accumulatedFailure, AiQuery.DisposeRuntime);
         RunTeardownStep(ref accumulatedFailure, AiMovementQuery.EndBattle);
         _battleEpoch = long.MinValue;
+        Rethrow(accumulatedFailure);
+    }
+
+    internal void ClearCatalogBindings()
+    {
+        Exception accumulatedFailure = null;
+        RunTeardownStep(ref accumulatedFailure, AiDecisionContext.ClearCatalogBindings);
+        RunTeardownStep(ref accumulatedFailure, AiQuery.ClearCatalogBindings);
         Rethrow(accumulatedFailure);
     }
 
@@ -352,19 +371,43 @@ internal sealed class BattleRuntimeServices : IDisposable
     internal BattleAiContext PrepareAiContextForDecision(BattleAiDecisionContextSetup context)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        AiDecisionContext.ResetForDecision(
-            context.State,
-            context.UnitState,
-            context.GridService,
-            context.ActionPlan,
-            context.SkillDefinitions,
-            context.TraceEnabled,
-            context.SkillCatalog,
-            context.BarrierProfileDefinitions,
-            context.EquipmentAbilityBindings,
-            context.ItemDefinitions,
-            context.BasicAttackSkillId
-        );
+        if (context.PreviewPort is BattleAiPreviewPortBridgeService previewPortBridge)
+        {
+            _boundPreviewPortBridge = previewPortBridge;
+        }
+        if (context.SanitizedView.IsValid)
+        {
+            AiDecisionContext.ResetForDecision(
+                context.SanitizedView,
+                context.GridService,
+                context.ActionPlan,
+                context.SkillDefinitions,
+                context.TraceEnabled,
+                context.SkillCatalog,
+                context.BarrierProfileDefinitions,
+                context.EquipmentAbilityBindings,
+                context.ItemDefinitions,
+                context.BasicAttackSkillId,
+                context.PreviewPort
+            );
+        }
+        else
+        {
+            AiDecisionContext.ResetForDecision(
+                context.State,
+                context.UnitState,
+                context.GridService,
+                context.ActionPlan,
+                context.SkillDefinitions,
+                context.TraceEnabled,
+                context.SkillCatalog,
+                context.BarrierProfileDefinitions,
+                context.EquipmentAbilityBindings,
+                context.ItemDefinitions,
+                context.BasicAttackSkillId
+            );
+            AiDecisionContext.PreviewPort = context.PreviewPort;
+        }
         BindContextCallbacks(AiDecisionContext, context);
         return AiDecisionContext;
     }
@@ -378,7 +421,7 @@ internal sealed class BattleRuntimeServices : IDisposable
         if (
             context.UnitState == null
             || aiContext == null
-            || context.State == null
+            || (context.State == null && !context.SanitizedView.IsValid)
             || context.GridService == null
         )
         {
@@ -391,51 +434,116 @@ internal sealed class BattleRuntimeServices : IDisposable
             );
         }
 
+        if (context.PreviewPort is BattleAiPreviewPortBridgeService previewPortBridge)
+        {
+            _boundPreviewPortBridge = previewPortBridge;
+        }
+        if (context.SanitizedView.IsValid && !aiContext.SanitizedView.IsValid)
+        {
+            aiContext.BindSanitizedView(context.SanitizedView);
+        }
+        if (context.PreviewPort != null)
+        {
+            aiContext.PreviewPort = context.PreviewPort;
+        }
+
         aiContext.SetBasicAttackSkillId(context.BasicAttackSkillId);
         BindContextCallbacks(aiContext, context);
 
         using (new BattleAiTraceSpan("bind_ai_helpers:movement_query_setup"))
         {
-            AiMovementQuery.Setup(
-                _battleEpoch,
-                context.State,
-                context.GridService,
-                context.MoveQueryCostCallback
-            );
+            AiMovementQuery.SetEquipmentAbilityBindings(context.EquipmentAbilityBindings);
+            if (context.SanitizedView.IsValid)
+            {
+                BattleAiSanitizedGridBridge.SetupMovementQuery(
+                    AiMovementQuery,
+                    _battleEpoch,
+                    context.SanitizedView,
+                    context.GridService,
+                    context.MoveQueryCostCallback
+                );
+            }
+            else
+            {
+                AiMovementQuery.Setup(
+                    _battleEpoch,
+                    context.State,
+                    context.GridService,
+                    context.MoveQueryCostCallback
+                );
+            }
         }
 
         using (new BattleAiTraceSpan("bind_ai_helpers:score_adapter_setup"))
         {
-            AiScoreContextAdapter.Setup(
-                context.ScoreService,
-                context.State,
-                context.UnitState,
-                context.GridService,
-                context.SkillCatalog,
-                context.SkillDefinitions,
-                context.BarrierProfileDefinitions,
-                context.SkillCastBlockReasonCallback,
-                context.EquipmentAbilityBindings,
-                context.ItemDefinitions,
-                context.BasicAttackSkillId,
-                context.ProjectedSkillTargetAllowedCallback
-            );
+            if (context.SanitizedView.IsValid)
+            {
+                AiScoreContextAdapter.Setup(
+                    context.ScoreService,
+                    context.SanitizedView,
+                    context.GridService,
+                    context.SkillCatalog,
+                    context.SkillDefinitions,
+                    context.BarrierProfileDefinitions,
+                    context.SkillCastBlockReasonCallback,
+                    context.EquipmentAbilityBindings,
+                    context.ItemDefinitions,
+                    context.BasicAttackSkillId,
+                    context.ProjectedSkillTargetAllowedCallback,
+                    AiMovementQuery
+                );
+            }
+            else
+            {
+                AiScoreContextAdapter.Setup(
+                    context.ScoreService,
+                    context.State,
+                    context.UnitState,
+                    context.GridService,
+                    context.SkillCatalog,
+                    context.SkillDefinitions,
+                    context.BarrierProfileDefinitions,
+                    context.SkillCastBlockReasonCallback,
+                    context.EquipmentAbilityBindings,
+                    context.ItemDefinitions,
+                    context.BasicAttackSkillId,
+                    context.ProjectedSkillTargetAllowedCallback,
+                    AiMovementQuery
+                );
+            }
         }
 
         using (new BattleAiTraceSpan("bind_ai_helpers:query_setup"))
         {
-            AiQuery.Setup(
-                context.State,
-                context.GridService,
-                context.UnitState.unit_id,
-                context.SkillDefinitions,
-                context.QueryActionScoreInputCallback,
-                AiMovementQuery,
-                context.MovementBlockedCallback,
-                context.SkillCatalog,
-                context.EquipmentAbilityBindings,
-                context.ItemDefinitions
-            );
+            if (context.SanitizedView.IsValid)
+            {
+                AiQuery.Setup(
+                    context.SanitizedView,
+                    context.GridService,
+                    context.SkillDefinitions,
+                    context.QueryActionScoreInputCallback,
+                    AiMovementQuery,
+                    context.MovementBlockedCallback,
+                    context.SkillCatalog,
+                    context.EquipmentAbilityBindings,
+                    context.ItemDefinitions
+                );
+            }
+            else
+            {
+                AiQuery.Setup(
+                    context.State,
+                    context.GridService,
+                    context.UnitState.unit_id,
+                    context.SkillDefinitions,
+                    context.QueryActionScoreInputCallback,
+                    AiMovementQuery,
+                    context.MovementBlockedCallback,
+                    context.SkillCatalog,
+                    context.EquipmentAbilityBindings,
+                    context.ItemDefinitions
+                );
+            }
         }
 
         using (new BattleAiTraceSpan("bind_ai_helpers:candidate_setup"))
@@ -474,11 +582,14 @@ internal sealed class BattleRuntimeServices : IDisposable
         // Clear in reverse borrower order. Movement query topology/path caches are plain
         // battle-lifetime values; only its decision-scoped state/grid/callback bindings end here.
         _aiHelperBindingsActive = false;
+        BattleAiPreviewPortBridgeService previewPortBridge = _boundPreviewPortBridge;
+        _boundPreviewPortBridge = null;
         Exception accumulatedFailure = null;
         RunTeardownStep(ref accumulatedFailure, AiDecisionContext.ClearRuntimeBindings);
         RunTeardownStep(ref accumulatedFailure, AiQuery.ClearRuntimeBindings);
         RunTeardownStep(ref accumulatedFailure, AiScoreContextAdapter.ClearRuntimeBindings);
         RunTeardownStep(ref accumulatedFailure, AiMovementQuery.ClearRuntimeBindings);
+        RunTeardownStep(ref accumulatedFailure, () => previewPortBridge?.ClearDecisionScope());
         Rethrow(accumulatedFailure);
     }
 

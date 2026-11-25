@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -30,117 +31,178 @@ internal readonly struct BattleStateReadView
         _state?.FinalDecision?.EndReason ?? BattleEndReasonKind.None;
     internal int DecisionTu => _state?.FinalDecision?.DecisionTu ?? -1;
     internal StringName WinnerFactionId => _state?.FinalDecision?.WinnerFactionId ?? "";
+    internal int UnitCount => _state?.UnitCount ?? 0;
+    internal int CellCount => _state?.CellCount ?? 0;
 
     internal BattleUnitReadView GetUnit(StringName unitId) =>
-        new(_state?.GetUnit(unitId));
+        _state != null ? _state.GetUnitView(unitId) : default;
 
     internal BattleUnitReadView GetAliveUnit(StringName unitId) =>
-        new(_state?.GetAliveUnit(unitId));
+        _state != null ? _state.GetAliveUnitView(unitId) : default;
 
     internal BattleUnitReadView GetActiveUnit() => GetAliveUnit(ActiveUnitId);
 
     internal BattleUnitReadView GetUnitAtCoord(BattleGridService grid, Vector2I coord) =>
-        new(grid?.GetUnitAtCoord(_state, coord));
+        grid != null && _state != null ? grid.GetUnitViewAtCoord(_state, coord) : default;
 
     internal BattleCellReadView GetCell(Vector2I coord) =>
-        new(_state?.GetCell(coord));
+        _state != null ? _state.GetCellView(coord) : default;
 
     internal bool ContainsCell(Vector2I coord) =>
         _state?.ContainsCell(coord) == true;
+
+    internal bool ContainsUnit(StringName unitId) =>
+        _state?.ContainsUnit(unitId) == true;
+
+    internal WarehouseState DuplicatePartyBackpackView() =>
+        _state?.DuplicatePartyBackpackViewReadOnly() ?? new WarehouseState();
 
     internal IEnumerable<BattleUnitReadView> Units()
     {
         if (_state == null)
             yield break;
-        foreach (BattleUnitState unitState in _state.Units())
-            yield return new BattleUnitReadView(unitState);
+        foreach (BattleUnitReadView unitView in _state.EnumerateUnitViews())
+            yield return unitView;
     }
 
     internal IEnumerable<BattleUnitReadView> AliveUnits()
     {
         if (_state == null)
             yield break;
-        foreach (BattleUnitState unitState in _state.AliveUnits())
-            yield return new BattleUnitReadView(unitState);
+        foreach (BattleUnitReadView unitView in _state.EnumerateAliveUnitViews())
+            yield return unitView;
     }
 
     internal IEnumerable<BattleCellReadView> Cells()
     {
         if (_state == null)
             yield break;
-        foreach (BattleCellState cellState in _state.Cells())
-            yield return new BattleCellReadView(cellState);
+        foreach (BattleCellReadView cellView in _state.EnumerateCellViews())
+            yield return cellView;
     }
 }
 
 internal readonly partial struct BattleUnitReadView
 {
-    private readonly BattleUnitState _unit;
+    private readonly BattleState _ownerState;
+    private readonly StringName _unitId;
+    private readonly BattleUnitState _detachedUnit;
+    private readonly bool _requireAlive;
 
     internal BattleUnitReadView(BattleUnitState unit)
     {
-        _unit = unit;
+        _ownerState = null;
+        _unitId = default;
+        _detachedUnit = unit;
+        _requireAlive = false;
     }
 
-    // 规则层唯一读入口：State 隐式降级为只读视图（null → IsValid=false，与 unit==null 守卫等价）。
-    // 操作符必须声明在 view 侧：State 是 public，成员若暴露 internal 返回类型会编译错误。
+    private BattleUnitReadView(BattleState ownerState, StringName unitId, bool requireAlive)
+    {
+        _ownerState = ownerState;
+        _unitId = unitId;
+        _detachedUnit = null;
+        _requireAlive = requireAlive;
+    }
+
+    internal static BattleUnitReadView ForOwner(
+        BattleState ownerState,
+        StringName unitId,
+        bool requireAlive = false
+    )
+    {
+        if (ownerState == null)
+            return default;
+        StringName normalized = ProgressionDataUtils.to_string_name(unitId);
+        if (normalized == "")
+            return default;
+        return new BattleUnitReadView(ownerState, normalized, requireAlive);
+    }
+
+    internal static BattleUnitReadView FromUnitObject(BattleUnitState unit) => new(unit);
+
+    // 规则层只读降级：保留显式 FromUnitObject 工厂用于非状态拥有的值视图；
+    // 从 BattleState / BattleStateReadView 创建的视图一律通过 ForOwner 绑定所属状态动态解析。
     public static implicit operator BattleUnitReadView(BattleUnitState unit) => new(unit);
 
-    internal bool IsValid => _unit != null;
+    internal bool IsOwnerBound => _ownerState != null;
+
+    private static BattleUnitState ResolveUnit(in BattleUnitReadView view)
+    {
+        if (view._ownerState != null)
+        {
+            BattlePreviewCopyDiagnostics.RecordReadViewResolve();
+            if (
+                !view._ownerState.TryResolveUnitReadOnly(view._unitId, out BattleUnitState resolved)
+                || resolved == null
+            )
+                return null;
+            if (view._requireAlive && !resolved.IsAlive())
+                return null;
+            return resolved;
+        }
+        if (view._detachedUnit == null)
+            return null;
+        if (view._requireAlive && !view._detachedUnit.IsAlive())
+            return null;
+        return view._detachedUnit;
+    }
+
+    internal bool IsValid => ResolveUnit(in this) != null;
     // A mutable rule input must be explicitly detached; no caller can recover the borrowed owner.
-    internal BattleUnitState DuplicateForPreview() => _unit?.DuplicateForPreview();
-    internal BattleUnitControlMode ControlModeKind => _unit?.ControlModeKind ?? BattleUnitControlMode.Unknown;
+    internal BattleUnitState DuplicateForPreview() => ResolveUnit(in this)?.DuplicateForPreview();
+    internal BattleUnitControlMode ControlModeKind => ResolveUnit(in this)?.ControlModeKind ?? BattleUnitControlMode.Unknown;
     internal SkillProgressionEligibility CurrentSkillProgressionEligibility =>
-        _unit?.CurrentSkillProgressionEligibility ?? default;
-    internal StringName UnitId => _unit?.unit_id ?? "";
-    internal int CharacterLevel => _unit?.CharacterLevel ?? 0;
-    internal double? ChallengeRating => _unit?.ChallengeRating;
-    internal StringName SourceMemberId => _unit?.source_member_id ?? "";
-    internal string DisplayName => _unit?.display_name ?? "";
-    internal StringName FactionId => _unit?.faction_id ?? "";
-    internal StringName ControlMode => _unit?.control_mode ?? "";
+        ResolveUnit(in this)?.CurrentSkillProgressionEligibility ?? default;
+    internal StringName UnitId => ResolveUnit(in this)?.unit_id ?? "";
+    internal int CharacterLevel => ResolveUnit(in this)?.CharacterLevel ?? 0;
+    internal double? ChallengeRating => ResolveUnit(in this)?.ChallengeRating;
+    internal StringName SourceMemberId => ResolveUnit(in this)?.source_member_id ?? "";
+    internal string DisplayName => ResolveUnit(in this)?.display_name ?? "";
+    internal StringName FactionId => ResolveUnit(in this)?.faction_id ?? "";
+    internal StringName ControlMode => ResolveUnit(in this)?.control_mode ?? "";
     internal BattleCognitionKind BaseCognitionKind =>
-        _unit?.GetBaseCognitionKindTyped()
+        ResolveUnit(in this)?.GetBaseCognitionKindTyped()
         ?? BattleCognitionKind.Unknown;
     internal BattleCognitionKind EffectiveCognitionKind =>
-        _unit?.GetEffectiveCognitionKindTyped()
+        ResolveUnit(in this)?.GetEffectiveCognitionKindTyped()
         ?? BattleCognitionKind.Unknown;
-    internal bool MadnessTargetAnyTeam => _unit?.ai_blackboard?.madness_target_any_team == true;
+    internal bool MadnessTargetAnyTeam => ResolveUnit(in this)?.ai_blackboard?.madness_target_any_team == true;
     private BattleUnitGeometryReadView Geometry =>
-        _unit?.GetGeometryReadViewTyped()
+        ResolveUnit(in this)?.GetGeometryReadViewTyped()
         ?? BattleUnitGeometryReadView.MissingOwner;
     internal Vector2I Coord => Geometry.AnchorCoord;
-    internal BattleFacing Facing => _unit?.Facing ?? BattleFacing.East;
+    internal BattleFacing Facing => ResolveUnit(in this)?.Facing ?? BattleFacing.East;
     internal Vector2I FootprintSize => Geometry.FootprintSize;
     internal int BodySize => Geometry.BodySize;
     internal StringName BodySizeCategory => Geometry.BodySizeCategory;
     private BattleUnitCombatResourceValues CombatResources =>
-        _unit?.GetCombatResourcesReadViewTyped().Values ?? default;
+        ResolveUnit(in this)?.GetCombatResourcesReadViewTyped().Values ?? default;
 
     internal bool IsAlive => CombatResources.IsAlive;
     internal int CurrentHp => CombatResources.Hp;
     internal int CurrentShieldHp =>
-        _unit?.GetShieldStateTyped().CurrentHp ?? 0;
+        ResolveUnit(in this)?.GetShieldStateTyped().CurrentHp ?? 0;
     internal int CurrentTemporaryHp =>
-        _unit?.GetTemporaryHitPointStateRawTyped().Remaining ?? 0;
+        ResolveUnit(in this)?.GetTemporaryHitPointStateRawTyped().Remaining ?? 0;
     internal int TemporaryHpExpiresTu =>
-        _unit?.GetTemporaryHitPointStateRawTyped().ExpiresTu ?? -1;
+        ResolveUnit(in this)?.GetTemporaryHitPointStateRawTyped().ExpiresTu ?? -1;
     internal int CurrentMp => CombatResources.Mp;
     internal int CurrentStamina => CombatResources.Stamina;
     internal int CurrentAura => CombatResources.Aura;
     internal int CurrentAp => CombatResources.Ap;
     internal int CurrentMovePoints => CombatResources.MovePoints;
-    internal int MovePointCapacity => _unit?.GetMovePointCapacity() ?? 0;
+    internal int MovePointCapacity => ResolveUnit(in this)?.GetMovePointCapacity() ?? 0;
     internal bool HasTakenActionThisTurn =>
-        _unit?.HasTakenActionThisTurnTyped() ?? false;
+        ResolveUnit(in this)?.HasTakenActionThisTurnTyped() ?? false;
     internal bool HasMovedThisTurn =>
-        _unit?.HasMovedThisTurnTyped() ?? false;
+        ResolveUnit(in this)?.HasMovedThisTurnTyped() ?? false;
     internal bool CanUseLockedMovePointsThisTurn =>
-        _unit?.CanUseLockedMovePointsThisTurnTyped() ?? false;
+        ResolveUnit(in this)?.CanUseLockedMovePointsThisTurnTyped() ?? false;
     internal bool TurnCastingExhausted =>
-        _unit?.IsTurnCastingExhaustedTyped() ?? false;
+        ResolveUnit(in this)?.IsTurnCastingExhaustedTyped() ?? false;
     private BattleWeaponProjectionValues WeaponProjection =>
-        _unit?.GetWeaponProjectionReadViewTyped().Values
+        ResolveUnit(in this)?.GetWeaponProjectionReadViewTyped().Values
         ?? BattleWeaponProjectionValues.Clear;
     internal StringName WeaponFamily => WeaponProjection.Family;
     internal StringName WeaponItemId => WeaponProjection.ItemId;
@@ -161,58 +223,62 @@ internal readonly partial struct BattleUnitReadView
     internal int CurrentWeaponDamageFlatBonus =>
         CurrentWeaponDamageDice().FlatBonus;
 
-    internal bool OccupiesCoord(Vector2I coord) =>
-        _unit != null && _unit.OccupiesCoord(coord);
+    internal bool OccupiesCoord(Vector2I coord)
+    {
+        BattleUnitState unit = ResolveUnit(in this);
+        return unit != null && unit.OccupiesCoord(coord);
+    }
 
     internal bool HasKnownSkillLevel(StringName skillId) =>
-        _unit?.HasKnownSkillLevelTyped(skillId) == true;
+        ResolveUnit(in this)?.HasKnownSkillLevelTyped(skillId) == true;
 
     internal int GetKnownSkillLevel(StringName skillId, int fallback = 0) =>
-        _unit?.GetKnownSkillLevelTyped(skillId, fallback) ?? fallback;
+        ResolveUnit(in this)?.GetKnownSkillLevelTyped(skillId, fallback) ?? fallback;
 
     internal int GetKnownSkillLockHitBonus(StringName skillId, int fallback = 0) =>
-        _unit?.GetKnownSkillLockHitBonusTyped(skillId, fallback) ?? fallback;
+        ResolveUnit(in this)?.GetKnownSkillLockHitBonusTyped(skillId, fallback) ?? fallback;
 
     internal int GetCooldown(StringName skillId) =>
-        _unit?.GetCooldownTyped(skillId) ?? 0;
+        ResolveUnit(in this)?.GetCooldownTyped(skillId) ?? 0;
 
     internal bool HasStatusEffect(StringName statusId) =>
-        _unit?.HasStatusEffect(statusId) == true;
+        ResolveUnit(in this)?.HasStatusEffect(statusId) == true;
 
     internal bool HasCreatureTypeTag(StringName tag) =>
-        _unit?.HasCreatureTypeTag(tag) == true;
+        ResolveUnit(in this)?.HasCreatureTypeTag(tag) == true;
 
     internal int GetStatusPower(StringName statusId)
     {
-        BattleStatusEffectState status = _unit?.GetStatusEffect(statusId);
+        BattleStatusEffectState status = ResolveUnit(in this)?.GetStatusEffect(statusId);
         return status?.power ?? 0;
     }
 
     internal int GetStatusStacks(StringName statusId)
     {
-        BattleStatusEffectState status = _unit?.GetStatusEffect(statusId);
+        BattleStatusEffectState status = ResolveUnit(in this)?.GetStatusEffect(statusId);
         return status?.stacks ?? 0;
     }
 
     internal int GetStatusRangeBonus(StringName statusId)
     {
-        BattleStatusEffectState status = _unit?.GetStatusEffect(statusId);
+        BattleStatusEffectState status = ResolveUnit(in this)?.GetStatusEffect(statusId);
         return status?.range_bonus ?? 0;
     }
 
     internal StringName GetStatusSourceUnitId(StringName statusId)
     {
-        BattleStatusEffectState status = _unit?.GetStatusEffect(statusId);
+        BattleStatusEffectState status = ResolveUnit(in this)?.GetStatusEffect(statusId);
         return status?.source_unit_id ?? "";
     }
 
     internal bool HasLockDodgeBonusStatus()
     {
-        if (_unit == null)
+        BattleUnitState unit = ResolveUnit(in this);
+        if (unit == null)
             return false;
-        foreach (StringName statusId in _unit.GetSortedStatusEffectIdsTyped())
+        foreach (StringName statusId in unit.GetSortedStatusEffectIdsTyped())
         {
-            BattleStatusEffectState status = _unit.GetStatusEffect(statusId);
+            BattleStatusEffectState status = unit.GetStatusEffect(statusId);
             if (status?.lock_dodge_bonus == true)
                 return true;
         }
@@ -221,11 +287,12 @@ internal readonly partial struct BattleUnitReadView
 
     internal bool HasLockCritStatus()
     {
-        if (_unit == null)
+        BattleUnitState unit = ResolveUnit(in this);
+        if (unit == null)
             return false;
-        foreach (StringName statusId in _unit.GetSortedStatusEffectIdsTyped())
+        foreach (StringName statusId in unit.GetSortedStatusEffectIdsTyped())
         {
-            BattleStatusEffectState status = _unit.GetStatusEffect(statusId);
+            BattleStatusEffectState status = unit.GetStatusEffect(statusId);
             if (status?.lock_crit == true)
                 return true;
         }
@@ -234,15 +301,16 @@ internal readonly partial struct BattleUnitReadView
 
     internal int GetAttackRollPenalty()
     {
-        if (_unit == null)
+        BattleUnitState unit = ResolveUnit(in this);
+        if (unit == null)
             return 0;
         // 攻击惩罚默认跨状态累加;语义表中标记为取大的特殊来源单独进取大池
         // (池内只生效最大值),再与累加池求和。
         int additivePenalty = 0;
         int takeMaxPenalty = 0;
-        foreach (StringName statusId in _unit.GetSortedStatusEffectIdsTyped())
+        foreach (StringName statusId in unit.GetSortedStatusEffectIdsTyped())
         {
-            BattleStatusEffectState status = _unit.GetStatusEffect(statusId);
+            BattleStatusEffectState status = unit.GetStatusEffect(statusId);
             if (status == null)
                 continue;
             int penalty = BattleStatusSemanticTable.GetAttackRollPenalty(status);
@@ -256,32 +324,47 @@ internal readonly partial struct BattleUnitReadView
         return additivePenalty + takeMaxPenalty;
     }
 
-    internal bool HasCombatResourceUnlocked(StringName resourceId) =>
-        _unit != null
-        && resourceId != ""
-        && _unit.HasCombatResourceUnlocked(resourceId);
+    internal bool HasCombatResourceUnlocked(StringName resourceId)
+    {
+        BattleUnitState unit = ResolveUnit(in this);
+        return unit != null
+            && resourceId != ""
+            && unit.HasCombatResourceUnlocked(resourceId);
+    }
 
-    internal EquipmentState DuplicateEquipmentView() =>
-        _unit?.GetEquipmentView()?.DuplicateState();
+    // Never call unit.GetEquipmentView() here: that mutates a null equipment_view on read-through root units.
+    internal EquipmentState DuplicateEquipmentView()
+    {
+        BattleUnitState unit = ResolveUnit(in this);
+        if (unit == null)
+            return null;
+        return unit.equipment_view?.DuplicateState() ?? new EquipmentState();
+    }
 
-    internal StringName FirstKnownActiveSkillId =>
-        _unit != null
-        && _unit.TryGetFirstKnownActiveSkillIdTyped(out StringName skillId)
-            ? skillId
-            : "";
+    internal StringName FirstKnownActiveSkillId
+    {
+        get
+        {
+            BattleUnitState unit = ResolveUnit(in this);
+            return unit != null
+                && unit.TryGetFirstKnownActiveSkillIdTyped(out StringName skillId)
+                ? skillId
+                : "";
+        }
+    }
 
     internal bool KnowsActiveSkill(StringName skillId) =>
-        _unit?.KnowsActiveSkill(skillId) == true;
+        ResolveUnit(in this)?.KnowsActiveSkill(skillId) == true;
 
     internal bool HasAttributeValue(StringName attributeId)
     {
-        AttributeSnapshot snapshot = _unit?.attribute_snapshot;
+        AttributeSnapshot snapshot = ResolveUnit(in this)?.attribute_snapshot;
         return snapshot != null && snapshot.HasValue(attributeId);
     }
 
     internal int GetAttributeValue(StringName attributeId, int fallback = 0)
     {
-        AttributeSnapshot snapshot = _unit?.attribute_snapshot;
+        AttributeSnapshot snapshot = ResolveUnit(in this)?.attribute_snapshot;
         if (snapshot == null || !snapshot.HasValue(attributeId))
             return fallback;
         return snapshot.GetValue(attributeId);
@@ -308,22 +391,22 @@ internal readonly partial struct BattleUnitReadView
         || GetAttributeValue(BattleExecutionRules.FortuneMarkTargetStatId) > 0;
 
     internal bool HasPerBattleCharge(StringName chargeKey) =>
-        _unit?.HasPerBattleChargeTyped(chargeKey) == true;
+        ResolveUnit(in this)?.HasPerBattleChargeTyped(chargeKey) == true;
 
     internal bool HasAtWillIdentitySkill(StringName skillId) =>
-        _unit?.HasAtWillIdentitySkillTyped(skillId) == true;
+        ResolveUnit(in this)?.HasAtWillIdentitySkillTyped(skillId) == true;
 
     internal int GetPerBattleCharge(StringName chargeKey) =>
-        _unit?.GetPerBattleChargeTyped(chargeKey) ?? 0;
+        ResolveUnit(in this)?.GetPerBattleChargeTyped(chargeKey) ?? 0;
 
     internal bool HasPerTurnCharge(StringName chargeKey) =>
-        _unit?.HasPerTurnChargeTyped(chargeKey) == true;
+        ResolveUnit(in this)?.HasPerTurnChargeTyped(chargeKey) == true;
 
     internal int GetPerTurnCharge(StringName chargeKey) =>
-        _unit?.GetPerTurnChargeTyped(chargeKey) ?? 0;
+        ResolveUnit(in this)?.GetPerTurnChargeTyped(chargeKey) ?? 0;
 
     internal bool HasMovementTag(StringName tag) =>
-        _unit?.HasMovementTag(tag) == true;
+        ResolveUnit(in this)?.HasMovementTag(tag) == true;
 
     // 零拷贝：读取写入口已经维护好的稳定投影；read view 不归一化或替换引用。
     internal IReadOnlyList<Vector2I> GetOccupiedCoords() =>
@@ -332,9 +415,10 @@ internal readonly partial struct BattleUnitReadView
     internal IReadOnlyList<Vector2I> GetTargetCoords(Vector2I anchorCoord)
     {
         var result = new List<Vector2I>();
-        Vector2I size = FootprintSize;
+        BattleUnitGeometryReadView geometry = Geometry;
+        Vector2I size = geometry.FootprintSize;
         if (size == Vector2I.Zero)
-            size = BattleUnitState.GetFootprintSizeForBodySize(BodySize);
+            size = BattleUnitState.GetFootprintSizeForBodySize(geometry.BodySize);
         size = new Vector2I(Mathf.Max(size.X, 1), Mathf.Max(size.Y, 1));
         for (int y = 0; y < size.Y; y++)
         {
@@ -344,38 +428,58 @@ internal readonly partial struct BattleUnitReadView
         return result;
     }
 
-    internal BattleMovementTagReadView GetMovementTags() =>
-        _unit == null
+    internal BattleMovementTagReadView GetMovementTags()
+    {
+        BattleUnitState unit = ResolveUnit(in this);
+        return unit == null
             ? new BattleMovementTagReadView(null)
-            : _unit.GetMovementTagsReadViewTyped().Tags;
+            : unit.GetMovementTagsReadViewTyped().Tags;
+    }
 
     internal IReadOnlyList<StringName> GetSortedStatusEffectIds() =>
-        (IReadOnlyList<StringName>)_unit?.GetSortedStatusEffectIdsTyped()
-            ?? System.Array.Empty<StringName>();
+        (IReadOnlyList<StringName>)ResolveUnit(in this)?.GetSortedStatusEffectIdsTyped()
+            ?? Array.Empty<StringName>();
 
-    internal BattleStatusReadView GetStatus(StringName statusId) =>
-        new(_unit?.GetStatusEffect(statusId));
+    internal BattleStatusReadView GetStatus(StringName statusId)
+    {
+        if (_ownerState != null)
+            return BattleStatusReadView.ForOwner(_ownerState, _unitId, _requireAlive, statusId);
+        return new BattleStatusReadView(ResolveUnit(in this)?.GetStatusEffect(statusId));
+    }
 
     internal IEnumerable<BattleStatusReadView> StatusEffects()
     {
-        if (_unit == null)
+        BattleUnitState unit = ResolveUnit(in this);
+        if (unit == null)
             yield break;
-        foreach (BattleStatusEffectState statusState in _unit.GetStatusEffectsTyped())
-            yield return new BattleStatusReadView(statusState);
+        foreach (BattleStatusEffectState statusState in unit.GetStatusEffectsTyped())
+        {
+            if (statusState == null)
+                continue;
+            yield return _ownerState != null
+                ? BattleStatusReadView.ForOwner(
+                    _ownerState,
+                    _unitId,
+                    _requireAlive,
+                    statusState.status_id
+                )
+                : new BattleStatusReadView(statusState);
+        }
     }
 
     internal int GetStatusMoveCostDelta()
     {
-        if (_unit == null)
+        BattleUnitState unit = ResolveUnit(in this);
+        if (unit == null)
             return 0;
         int totalDelta = 0;
-        foreach (StringName statusId in _unit.GetSortedStatusEffectIdsTyped())
-            totalDelta += BattleStatusSemanticTable.GetMoveCostDelta(_unit.GetStatusEffect(statusId));
+        foreach (StringName statusId in unit.GetSortedStatusEffectIdsTyped())
+            totalDelta += BattleStatusSemanticTable.GetMoveCostDelta(unit.GetStatusEffect(statusId));
         return Mathf.Max(totalDelta, 0);
     }
 
     internal BattleWeaponDamageDiceReadData CurrentWeaponDamageDice() =>
-        BattleWeaponDamageDiceReadData.FromUnit(_unit);
+        BattleWeaponDamageDiceReadData.FromUnit(ResolveUnit(in this));
 }
 
 internal readonly record struct BattleWeaponDamageDiceReadData(
@@ -411,77 +515,170 @@ internal readonly record struct BattleWeaponDamageDiceReadData(
 
 internal readonly struct BattleStatusReadView
 {
-    private readonly BattleStatusEffectState _status;
+    private readonly BattleState _ownerState;
+    private readonly StringName _unitId;
+    private readonly bool _requireAlive;
+    private readonly StringName _statusId;
+    private readonly BattleStatusEffectState _detachedStatus;
 
     internal BattleStatusReadView(BattleStatusEffectState status)
     {
-        _status = status;
+        _ownerState = null;
+        _unitId = default;
+        _requireAlive = false;
+        _statusId = default;
+        _detachedStatus = status;
     }
 
-    internal bool IsValid => _status != null;
-    internal StringName StatusId => _status?.status_id ?? "";
-    internal StringName SourceUnitId => _status?.source_unit_id ?? "";
-    internal string DisplayLabel => _status?.display_label ?? "";
-    internal int Stacks => _status?.stacks ?? 0;
-    internal bool CountsAsDebuffOverride => _status?.counts_as_debuff_override ?? false;
-    internal bool CountsAsDebuff => _status?.counts_as_debuff ?? false;
+    private BattleStatusReadView(
+        BattleState ownerState,
+        StringName unitId,
+        bool requireAlive,
+        StringName statusId
+    )
+    {
+        _ownerState = ownerState;
+        _unitId = unitId;
+        _requireAlive = requireAlive;
+        _statusId = statusId;
+        _detachedStatus = null;
+    }
+
+    internal static BattleStatusReadView ForOwner(
+        BattleState ownerState,
+        StringName unitId,
+        bool requireAlive,
+        StringName statusId
+    )
+    {
+        if (ownerState == null || unitId == "" || statusId == "")
+            return default;
+        return new BattleStatusReadView(ownerState, unitId, requireAlive, statusId);
+    }
+
+    private static BattleStatusEffectState ResolveStatus(in BattleStatusReadView view)
+    {
+        if (view._ownerState != null)
+        {
+            if (
+                !view._ownerState.TryResolveUnitReadOnly(view._unitId, out BattleUnitState unit)
+                || unit == null
+                || (view._requireAlive && !unit.IsAlive())
+            )
+            {
+                return null;
+            }
+            return unit.GetStatusEffect(view._statusId);
+        }
+        return view._detachedStatus;
+    }
+
+    internal bool IsValid => ResolveStatus(in this) != null;
+    internal StringName StatusId => ResolveStatus(in this)?.status_id ?? "";
+    internal StringName SourceUnitId => ResolveStatus(in this)?.source_unit_id ?? "";
+    internal string DisplayLabel => ResolveStatus(in this)?.display_label ?? "";
+    internal int Stacks => ResolveStatus(in this)?.stacks ?? 0;
+    internal bool CountsAsDebuffOverride => ResolveStatus(in this)?.counts_as_debuff_override ?? false;
+    internal bool CountsAsDebuff => ResolveStatus(in this)?.counts_as_debuff ?? false;
     internal int MainSkillLockOtherDebuffCount =>
-        _status?.main_skill_lock_other_debuff_count ?? 0;
-    internal bool LockCounterattack => _status?.lock_counterattack ?? false;
-    internal bool LockGuard => _status?.lock_guard ?? false;
-    internal bool LockFacing => _status?.lock_facing ?? false;
-    internal bool ConsumeAfterNormalTurn => _status?.consume_after_normal_turn ?? false;
-    internal bool SkipTurn => _status?.skip_turn ?? false;
-    internal bool ForcedMoveImmune => _status?.forced_move_immune ?? false;
-    internal int Power => _status?.power ?? 0;
-    internal int RangeBonus => _status?.range_bonus ?? 0;
-    internal int AttackRollBonus => _status?.attack_roll_bonus ?? 0;
+        ResolveStatus(in this)?.main_skill_lock_other_debuff_count ?? 0;
+    internal bool LockCounterattack => ResolveStatus(in this)?.lock_counterattack ?? false;
+    internal bool LockGuard => ResolveStatus(in this)?.lock_guard ?? false;
+    internal bool LockFacing => ResolveStatus(in this)?.lock_facing ?? false;
+    internal bool ConsumeAfterNormalTurn => ResolveStatus(in this)?.consume_after_normal_turn ?? false;
+    internal bool SkipTurn => ResolveStatus(in this)?.skip_turn ?? false;
+    internal bool ForcedMoveImmune => ResolveStatus(in this)?.forced_move_immune ?? false;
+    internal int Power => ResolveStatus(in this)?.power ?? 0;
+    internal int RangeBonus => ResolveStatus(in this)?.range_bonus ?? 0;
+    internal int AttackRollBonus => ResolveStatus(in this)?.attack_roll_bonus ?? 0;
     internal int ArmorClassBonusPerStack =>
-        _status?.armor_class_bonus_per_stack ?? 0;
+        ResolveStatus(in this)?.armor_class_bonus_per_stack ?? 0;
     internal StringName ComboAttackBonusStatusId =>
-        _status?.combo_attack_bonus_status_id ?? "";
+        ResolveStatus(in this)?.combo_attack_bonus_status_id ?? "";
     internal int ComboAttackBonusStackDivisor =>
-        _status?.combo_attack_bonus_stack_divisor ?? 0;
-    internal bool AttackRollAdvantage => _status?.attack_roll_advantage ?? false;
-    internal bool IncomingAttackRollDisadvantage => _status?.incoming_attack_roll_disadvantage ?? false;
-    internal int DurationTu => _status?.duration ?? 0;
+        ResolveStatus(in this)?.combo_attack_bonus_stack_divisor ?? 0;
+    internal bool AttackRollAdvantage => ResolveStatus(in this)?.attack_roll_advantage ?? false;
+    internal bool IncomingAttackRollDisadvantage => ResolveStatus(in this)?.incoming_attack_roll_disadvantage ?? false;
+    internal int DurationTu => ResolveStatus(in this)?.duration ?? 0;
     internal int SourceBoundAttackRollPenalty =>
-        _status?.source_bound_attack_roll_penalty ?? 0;
+        ResolveStatus(in this)?.source_bound_attack_roll_penalty ?? 0;
     internal int SourceBoundAttackRollPenaltyMinStacks =>
-        _status?.source_bound_attack_roll_penalty_min_stacks ?? 1;
+        ResolveStatus(in this)?.source_bound_attack_roll_penalty_min_stacks ?? 1;
     internal int SourceBoundIncomingAttackRollBonusPerStack =>
-        _status?.source_bound_incoming_attack_roll_bonus_per_stack ?? 0;
+        ResolveStatus(in this)?.source_bound_incoming_attack_roll_bonus_per_stack ?? 0;
     internal int SourceBoundIncomingAttackRollBonusMinStacks =>
-        _status?.source_bound_incoming_attack_roll_bonus_min_stacks ?? 1;
+        ResolveStatus(in this)?.source_bound_incoming_attack_roll_bonus_min_stacks ?? 1;
 }
 
 internal readonly struct BattleCellReadView
 {
-    private readonly BattleCellState _cell;
+    private readonly BattleState _ownerState;
+    private readonly Vector2I _coord;
+    private readonly BattleCellState _detachedCell;
 
     internal BattleCellReadView(BattleCellState cell)
     {
-        _cell = cell;
+        _ownerState = null;
+        _coord = Vector2I.Zero;
+        _detachedCell = cell;
     }
 
-    internal bool IsValid => _cell != null;
-    internal Vector2I Coord => _cell?.coord ?? Vector2I.Zero;
-    internal int CurrentHeight => _cell?.current_height ?? 0;
-    internal bool Passable => _cell?.passable ?? false;
-    internal int MoveCost => _cell?.move_cost ?? 0;
-    internal StringName BaseTerrain => _cell?.base_terrain ?? "";
-    internal StringName OccupantUnitId => _cell?.occupant_unit_id ?? "";
+    private BattleCellReadView(BattleState ownerState, Vector2I coord)
+    {
+        _ownerState = ownerState;
+        _coord = coord;
+        _detachedCell = null;
+    }
+
+    internal static BattleCellReadView ForOwner(BattleState ownerState, Vector2I coord) =>
+        ownerState != null ? new BattleCellReadView(ownerState, coord) : default;
+
+    internal static BattleCellReadView FromCellObject(BattleCellState cell) => new(cell);
+
+    internal bool IsOwnerBound => _ownerState != null;
+
+    private static BattleCellState ResolveCell(in BattleCellReadView view)
+    {
+        if (view._ownerState != null)
+        {
+            BattlePreviewCopyDiagnostics.RecordReadViewResolve();
+            return view._ownerState.TryResolveCellReadOnly(view._coord, out BattleCellState resolved)
+                ? resolved
+                : null;
+        }
+        return view._detachedCell;
+    }
+
+    internal bool IsValid => ResolveCell(in this) != null;
+    internal Vector2I Coord => ResolveCell(in this)?.coord ?? Vector2I.Zero;
+    internal int CurrentHeight => ResolveCell(in this)?.current_height ?? 0;
+    internal int BaseHeight => ResolveCell(in this)?.base_height ?? 0;
+    internal int HeightOffset => ResolveCell(in this)?.height_offset ?? 0;
+    internal Vector2I FlowDirection => ResolveCell(in this)?.flow_direction ?? Vector2I.Zero;
+    internal bool Passable => ResolveCell(in this)?.passable ?? false;
+    internal int MoveCost => ResolveCell(in this)?.move_cost ?? 0;
+    internal StringName BaseTerrain => ResolveCell(in this)?.base_terrain ?? "";
+    internal StringName OccupantUnitId => ResolveCell(in this)?.occupant_unit_id ?? "";
+
+    internal IReadOnlyList<BattleTerrainEffectState> GetTimedTerrainEffectsReadOnly() =>
+        (IReadOnlyList<BattleTerrainEffectState>)ResolveCell(in this)?.timed_terrain_effects
+            ?? Array.Empty<BattleTerrainEffectState>();
+
+    internal IReadOnlyList<StringName> GetTerrainEffectIdsReadOnly() =>
+        (IReadOnlyList<StringName>)ResolveCell(in this)?.terrain_effect_ids
+            ?? Array.Empty<StringName>();
 
     internal bool HasTerrainEffect(StringName effectId)
     {
-        if (_cell == null || effectId == "")
+        BattleCellState cell = ResolveCell(in this);
+        if (cell == null || effectId == "")
             return false;
-        if (_cell.terrain_effect_ids?.Contains(effectId) == true)
+        if (cell.terrain_effect_ids?.Contains(effectId) == true)
             return true;
-        foreach (
-            BattleTerrainEffectState effectState in _cell.timed_terrain_effects
-                ?? new List<BattleTerrainEffectState>()
-        )
+        List<BattleTerrainEffectState> timedEffects = cell.timed_terrain_effects;
+        if (timedEffects == null)
+            return false;
+        foreach (BattleTerrainEffectState effectState in timedEffects)
         {
             if (effectState?.effect_id == effectId)
                 return true;

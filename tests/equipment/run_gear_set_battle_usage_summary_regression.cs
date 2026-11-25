@@ -91,11 +91,18 @@ public partial class run_gear_set_battle_usage_summary_regression : LifecycleTes
             GearSetDerivedTraitInstance source = evaluation.DerivedTraitInstances.First(derived =>
                 derived.GearSetId == action.GearSetId && derived.ThresholdId == action.ThresholdId);
             StringName usageId = EquipmentAbilityUsageRuntime.ResolveGrantedUsageAbilityId(grant);
+            BattleEquipmentUsageOwnerKey owner = grant.UsageOwnerKind
+                == EquipmentAbilityUsageOwnerKind.GearSetBattle
+                ? BattleEquipmentUsageOwnerKey.GearSetBattle(wearer.unit_id, action.GearSetId)
+                : BattleEquipmentUsageOwnerKey.EquipmentInstance(source.SourceEquipmentInstanceId);
+            _test.True(owner.IsValid,
+                $"{setId}: each per-battle granted action must resolve a live usage owner.");
             _test.Eq(action.RemainingUses, action.MaxUsesPerPeriod, $"{setId}: fresh battle allowance.");
             for (int used = 1; used <= action.MaxUsesPerPeriod; used++)
             {
                 _test.True(fixture.State.TryCommitEquipmentPeriodUse(
-                    source.SourceEquipmentInstanceId, usageId, action.MaxUsesPerPeriod), "Commit usage through the battle owner.");
+                    owner, usageId, action.MaxUsesPerPeriod, 0, 0),
+                    "Commit usage through the projected battle owner.");
                 GearSetGrantedActionSummary current = Project(fixture.State).First(value => value.GrantedActionId == action.GrantedActionId);
                 int remaining = action.MaxUsesPerPeriod - used;
                 _test.Eq(current.RemainingUses, remaining, $"{setId}: projection must reflect committed consumption.");
@@ -123,13 +130,14 @@ public partial class run_gear_set_battle_usage_summary_regression : LifecycleTes
                     .Any(entry => entry.Tooltip.Contains($"本场战斗剩余 {remaining}/{action.MaxUsesPerPeriod} 次")),
                     $"{setId}: character details must show the consumed allowance.");
             }
-            _test.False(fixture.State.TryCommitEquipmentPeriodUse(source.SourceEquipmentInstanceId, usageId, action.MaxUsesPerPeriod),
+            _test.False(fixture.State.TryCommitEquipmentPeriodUse(owner, usageId, action.MaxUsesPerPeriod, 0, 0),
                 "Reading summaries must not reset the exhausted ledger.");
             _test.Eq(Project(null).First(value => value.GrantedActionId == action.GrantedActionId).RemainingUses,
                 action.MaxUsesPerPeriod, "World view describes a fresh battle, independently of the previous battle.");
         }
 
         IReadOnlyList<GearSetGrantedActionSummary> Project(BattleState state) => GearSetGrantedActionProjection.Build(
-            evaluation, equipment, content.EquipmentAbilityBindings, content.Traits, content.Items, content.Skills, 0, state);
+            evaluation, equipment, content.EquipmentAbilityBindings, content.Traits, content.Items, content.Skills, 0, state,
+            wearer.unit_id);
     }
 }

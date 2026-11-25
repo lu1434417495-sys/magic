@@ -66,23 +66,8 @@ internal sealed class BattleAiTypedActionHelper
         if (unitState == null)
             return results;
 
-        BattleSkillAvailabilityService availabilityService = new(
-            context?.skill_catalog,
-            context?.GetSkillDefinitionIndexTyped(),
-            context?.GetEquipmentAbilityBindingIndexTyped(),
-            context?.GetItemDefinitionIndexTyped()
-        );
-        BattleSkillAvailabilityView availabilityView = availabilityService.BuildView(
-            new BattleSkillAvailabilityQuery
-            {
-                User = unitState,
-                Consumer = BattleSkillAvailabilityConsumer.AiPlanning,
-                IncludeKnownSkills = true,
-                IncludeEquipmentSkills = true,
-                IncludeScopedAutoCast = false,
-                WorldStep = context?.state?.GetEnvironmentSnapshot()?.WorldStep ?? -1,
-                BattleState = context?.state,
-            }
+        BattleSkillAvailabilityView availabilityView = context.GetActorSkillAvailabilityView(
+            BattleSkillAvailabilityConsumer.AiPlanning
         );
 
         List<StringName> preferred = CopyStringNameList(preferredSkillIds);
@@ -246,10 +231,11 @@ internal sealed class BattleAiTypedActionHelper
     )
     {
         StringName targetUnitId = actor?.SummonState?.CommandTargetUnitId ?? "";
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
         if (
             actor?.SummonState?.IsSummoned != true
             || targetUnitId == ""
-            || context?.state == null
+            || !view.IsValid
             || context.grid_service == null
         )
         {
@@ -260,8 +246,8 @@ internal sealed class BattleAiTypedActionHelper
             if (
                 candidate?.unit_id == targetUnitId
                 && candidate.IsAlive()
-                && BattleObservationRules.CanTarget(
-                    context.state,
+                && BattleAiSanitizedEvalBridge.CanTarget(
+                    view,
                     context.grid_service,
                     actor,
                     candidate
@@ -285,7 +271,8 @@ internal sealed class BattleAiTypedActionHelper
 
         StringName targetUnitId;
         IReadOnlyList<StringName> priorityActorUnitIds;
-        switch (context?.state?.ObjectiveRuntimeState)
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        switch (view.IsValid ? view.ObjectiveRuntimeState : null)
         {
             case BattleBossObjectiveRuntimeState bossObjective:
                 targetUnitId = bossObjective.TargetUnitId;
@@ -297,7 +284,7 @@ internal sealed class BattleAiTypedActionHelper
                 break;
             case BattleDefenseObjectiveRuntimeState defenseObjective:
                 targetUnitId = defenseObjective.TargetUnitId;
-                priorityActorUnitIds = context.state.GetEnemyUnitIdsTyped();
+                priorityActorUnitIds = view.GetEnemyUnitIds();
                 break;
             default:
                 return null;
@@ -530,11 +517,11 @@ internal sealed class BattleAiTypedActionHelper
     private List<BattleUnitState> CollectUnitsByFilter(BattleAiContext context, StringName targetFilter, bool allowDeadTargets)
     {
         var results = new List<BattleUnitState>();
-        BattleState state = context?.state;
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
         BattleUnitState actor = context?.unit_state;
-        if (state == null || actor == null)
+        if (!view.IsValid || actor == null)
             return results;
-        foreach (BattleUnitState unit in state.GetUnitsTyped())
+        foreach (BattleUnitState unit in BattleAiSanitizedEvalBridge.GetUnits(view))
         {
             if (unit == null || (!unit.IsAlive() && !allowDeadTargets))
                 continue;

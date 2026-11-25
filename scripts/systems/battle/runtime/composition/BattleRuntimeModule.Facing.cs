@@ -55,7 +55,14 @@ public sealed partial class BattleRuntimeModule
             return;
         }
         if (!_skill_turn_resolver.IsFacingSelectionBlocked(unit))
-            unit.SetFacing(BattleFacingRules.ChooseDefensiveFacing(_state, unit, _grid_service));
+        {
+            SanitizedBattleView sanitizedView = BattleObservationRules.CreateSanitizedView(
+                _state,
+                _grid_service,
+                unit
+            );
+            unit.SetFacing(BattleFacingRules.ChooseDefensiveFacing(sanitizedView));
+        }
         if (command.IsWait())
         {
             _record_action_issued(unit, BattleTypedNames.CommandWait);
@@ -77,7 +84,12 @@ public sealed partial class BattleRuntimeModule
         if (unit.ControlModeKind != BattleUnitControlMode.Manual
             || _skill_turn_resolver.IsTurnAiOverrideActive(unit))
         {
-            unit.SetFacing(BattleFacingRules.ChooseDefensiveFacing(_state, unit, _grid_service));
+            SanitizedBattleView sanitizedView = BattleObservationRules.CreateSanitizedView(
+                _state,
+                _grid_service,
+                unit
+            );
+            unit.SetFacing(BattleFacingRules.ChooseDefensiveFacing(sanitizedView));
             batch.AddChangedUnitId(unit.unit_id);
             _end_active_turn(batch);
             return;

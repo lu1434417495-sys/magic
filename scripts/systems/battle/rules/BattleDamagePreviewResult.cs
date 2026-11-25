@@ -41,10 +41,9 @@ internal sealed class BattleDamagePreviewWorkingSet
             return null;
         }
 
-        // Performance contract: clone each unit once for the whole multi-effect preview
-        // sequence. Callers must reuse this detached working set instead of cloning per hit.
-        // A detached state is also required so equipment reactions cannot reach canonical
-        // neighbours through a target selector while previewing nested actions.
+        // Performance contract: create a root-backed CoW preview (or auto-Fork when source
+        // state already carries preview backing), cloning each deduplicated required unit once
+        // without deep-copying untouched units or cells.
         BattleDetachedPreviewState detached =
             BattleDetachedPreviewState.Create(battleState, source, target);
         BattleUnitState sourcePreview = detached.GetUnit(source.unit_id);
@@ -59,27 +58,63 @@ internal sealed class BattleDamagePreviewWorkingSet
             : null;
     }
 
+    internal static BattleDamagePreviewWorkingSet Fork(
+        BattleUnitState source,
+        BattleUnitState target,
+        BattleState sourcePreviewState,
+        BattleRootDamageCommandState rootDamageState = null
+    )
+    {
+        if (source == null || target == null)
+        {
+            return null;
+        }
+
+        BattleDetachedPreviewState forked =
+            BattleDetachedPreviewState.Fork(sourcePreviewState, source, target);
+        BattleUnitState sourcePreview = forked.GetUnit(source.unit_id);
+        BattleUnitState targetPreview = forked.GetUnit(target.unit_id);
+        return sourcePreview != null && targetPreview != null
+            ? new BattleDamagePreviewWorkingSet(
+                sourcePreview,
+                targetPreview,
+                forked.State,
+                rootDamageState
+            )
+            : null;
+    }
+
     internal static BattleDamagePreviewWorkingSet FromDetachedState(
         BattleUnitState sourcePreview,
         BattleUnitState targetPreview,
         BattleState battleState,
         BattleRootDamageCommandState rootDamageState = null
-    ) =>
-        sourcePreview != null && targetPreview != null && battleState != null
-            ? new BattleDamagePreviewWorkingSet(
-                sourcePreview,
-                targetPreview,
-                battleState,
-                rootDamageState
-            )
-            : null;
+    )
+    {
+        if (sourcePreview == null || targetPreview == null || battleState == null)
+            return null;
+#if MAGIC_PREVIEW_BORROW_DIAGNOSTICS
+        if (!battleState.HasPreviewBacking)
+        {
+            throw new InvalidOperationException(
+                "BattleDamagePreviewWorkingSet.FromDetachedState requires a detached preview BattleState with preview backing, not a live BattleState."
+            );
+        }
+#endif
+        return new BattleDamagePreviewWorkingSet(
+            sourcePreview,
+            targetPreview,
+            battleState,
+            rootDamageState
+        );
+    }
 
     internal void ReplaceContinuationBranches(
         IEnumerable<BattleFatalInterceptPreviewBranch> branches
     )
     {
         _continuationBranches.Clear();
-        var indexBySignature = new Dictionary<string, int>(StringComparer.Ordinal);
+        var validBranches = new List<(BattleFatalInterceptPreviewBranch Branch, int Probability)>();
         foreach (
             BattleFatalInterceptPreviewBranch branch
             in branches ?? Array.Empty<BattleFatalInterceptPreviewBranch>()
@@ -88,7 +123,16 @@ internal sealed class BattleDamagePreviewWorkingSet
             int probability = Math.Clamp(branch?.ProbabilityBasisPoints ?? 0, 0, 10000);
             if (probability <= 0 || branch?.TargetUnit == null || branch.BattleState == null)
                 continue;
-            string signature = BattleDamagePreviewBranchSignature.Build(branch);
+            validBranches.Add((branch, probability));
+        }
+
+        BattleDamagePreviewBranchSignature.SignatureScope signatureScope =
+            BattleDamagePreviewBranchSignature.BuildScope(validBranches);
+
+        var indexBySignature = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach ((BattleFatalInterceptPreviewBranch branch, int probability) in validBranches)
+        {
+            string signature = BattleDamagePreviewBranchSignature.Build(branch, signatureScope);
             if (indexBySignature.TryGetValue(signature, out int existingIndex))
             {
                 BattleFatalInterceptPreviewBranch existing =
@@ -162,7 +206,103 @@ internal sealed class BattleDamagePreviewWorkingSet
 
 internal static class BattleDamagePreviewBranchSignature
 {
-    internal static string Build(BattleFatalInterceptPreviewBranch branch)
+    internal sealed class SignatureScope
+    {
+        internal bool UseSharedRootDelta;
+        internal IReadOnlyList<StringName> UnitIds = Array.Empty<StringName>();
+        internal IReadOnlyList<Vector2I> CellCoords = Array.Empty<Vector2I>();
+        internal bool IncludeEquipmentTargetMarks;
+        internal bool IncludeLayeredBarriers;
+        internal bool IncludeTemporaryEdgeFeatures;
+    }
+
+    internal static SignatureScope BuildScope(
+        IReadOnlyList<(BattleFatalInterceptPreviewBranch Branch, int Probability)> branches
+    )
+    {
+        var scope = new SignatureScope();
+        if (branches == null || branches.Count == 0)
+            return scope;
+
+        BattleState commonRoot = branches[0].Branch?.BattleState?.PreviewRootState;
+        bool canUseSharedRootDelta = commonRoot != null;
+        var unitKeySet = new HashSet<StringName>();
+        var cellKeySet = new HashSet<Vector2I>();
+
+        foreach ((BattleFatalInterceptPreviewBranch branch, int _) in branches)
+        {
+            BattleState state = branch?.BattleState;
+            if (state == null)
+            {
+                canUseSharedRootDelta = false;
+                continue;
+            }
+            if (
+                !ReferenceEquals(state.PreviewRootState, commonRoot)
+                || state.PreviewUnitsClearedFromRoot
+                || state.PreviewCellsClearedFromRoot
+            )
+            {
+                canUseSharedRootDelta = false;
+            }
+            if (state.PreviewEquipmentTargetMarksPrivatized || !canUseSharedRootDelta)
+                scope.IncludeEquipmentTargetMarks = true;
+            if (state.PreviewBarriersPrivatized || !canUseSharedRootDelta)
+                scope.IncludeLayeredBarriers = true;
+            if (state.PreviewTemporaryEdgeFeaturesPrivatized || !canUseSharedRootDelta)
+                scope.IncludeTemporaryEdgeFeatures = true;
+        }
+
+        if (!canUseSharedRootDelta)
+        {
+            scope.UseSharedRootDelta = false;
+            // Collect modified cells if any branch has cells so differences are never collapsed.
+            foreach ((BattleFatalInterceptPreviewBranch branch, int _) in branches)
+            {
+                BattleState state = branch?.BattleState;
+                if (state == null)
+                    continue;
+                foreach (Vector2I coord in state.CollectModifiedAndDeletedCellCoords())
+                    cellKeySet.Add(coord);
+            }
+            if (cellKeySet.Count > 0)
+            {
+                var sortedCoords = new List<Vector2I>(cellKeySet);
+                sortedCoords.Sort(CompareCoords);
+                scope.CellCoords = sortedCoords;
+            }
+            return scope;
+        }
+
+        foreach ((BattleFatalInterceptPreviewBranch branch, int _) in branches)
+        {
+            BattleState state = branch?.BattleState;
+            if (state == null)
+                continue;
+            foreach (StringName unitId in state.CollectModifiedAndDeletedUnitIds())
+                unitKeySet.Add(unitId);
+            foreach (Vector2I coord in state.CollectModifiedAndDeletedCellCoords())
+                cellKeySet.Add(coord);
+        }
+
+        var sortedUnitIds = new List<StringName>(unitKeySet);
+        sortedUnitIds.Sort((left, right) => string.CompareOrdinal(left.ToString(), right.ToString()));
+        var sortedCellCoords = new List<Vector2I>(cellKeySet);
+        sortedCellCoords.Sort(CompareCoords);
+
+        scope.UseSharedRootDelta = true;
+        scope.UnitIds = sortedUnitIds;
+        scope.CellCoords = sortedCellCoords;
+        return scope;
+    }
+
+    internal static string Build(BattleFatalInterceptPreviewBranch branch) =>
+        Build(branch, null);
+
+    internal static string Build(
+        BattleFatalInterceptPreviewBranch branch,
+        SignatureScope scope
+    )
     {
         var builder = new StringBuilder(512);
         BattleState state = branch?.BattleState;
@@ -191,21 +331,21 @@ internal static class BattleDamagePreviewBranchSignature
         {
             AppendText(builder, reservation);
         }
-        var units = new List<BattleUnitState>();
-        foreach (BattleUnitState unit in state.GetUnitsTyped())
+
+        // Read-only unit serialization: never privatize untouched units during signature construction.
+        IReadOnlyList<StringName> unitIds =
+            scope != null && scope.UseSharedRootDelta
+                ? scope.UnitIds
+                : state.GetUnitIdsTyped(sorted: true);
+        foreach (StringName unitId in unitIds)
         {
-            if (unit != null)
-                units.Add(unit);
-        }
-        units.Sort(
-            (left, right) => string.CompareOrdinal(
-                left.unit_id.ToString(),
-                right.unit_id.ToString()
-            )
-        );
-        foreach (BattleUnitState unit in units)
-        {
-            AppendText(builder, unit.unit_id.ToString());
+            AppendText(builder, unitId.ToString());
+            if (!state.TryResolveUnitReadOnly(unitId, out BattleUnitState unit) || unit == null)
+            {
+                builder.Append("unit_missing;");
+                continue;
+            }
+            BattlePreviewCopyDiagnostics.RecordSignatureUnitSerialized();
             AppendValue(builder, unit.BuildPlainSnapshotDetached());
             AppendValue(builder, unit.EquipmentSpellCast?.ToPlainSnapshot());
             AppendValue(builder, unit.pending_cast?.CostTransaction?.EquipmentSpellCast?.ToPlainSnapshot());
@@ -232,7 +372,112 @@ internal static class BattleDamagePreviewBranchSignature
             }
             builder.Append(']');
         }
+
+        if (scope != null && scope.CellCoords.Count > 0)
+        {
+            builder.Append("cells[");
+            foreach (Vector2I coord in scope.CellCoords)
+            {
+                builder.Append('v').Append(coord.X).Append(',').Append(coord.Y).Append(';');
+                if (!state.TryResolveCellReadOnly(coord, out BattleCellState cell) || cell == null)
+                {
+                    builder.Append("cell_missing;");
+                    continue;
+                }
+                AppendText(builder, cell.base_terrain.ToString());
+                AppendInt(builder, cell.current_height);
+                builder.Append(cell.passable ? "p1;" : "p0;");
+                AppendText(builder, cell.occupant_unit_id.ToString());
+                builder.Append("te[");
+                foreach (StringName effectId in cell.terrain_effect_ids ?? new StringNameList())
+                    AppendText(builder, effectId.ToString());
+                builder.Append("]tte[");
+                foreach (BattleTerrainEffectState timed in cell.timed_terrain_effects ?? new List<BattleTerrainEffectState>())
+                {
+                    if (timed == null)
+                        continue;
+                    AppendText(builder, timed.field_instance_id.ToString());
+                    AppendText(builder, timed.effect_id.ToString());
+                    AppendInt(builder, timed.remaining_tu);
+                    AppendInt(builder, timed.move_cost_delta);
+                }
+                builder.Append(']');
+            }
+            builder.Append(']');
+        }
+
+        if (scope == null ? state.EquipmentTargetMarkCount > 0 : scope.IncludeEquipmentTargetMarks)
+        {
+            var marks = new List<BattleEquipmentTargetMarkState>(state.GetEquipmentTargetMarksTyped());
+            marks.Sort((left, right) =>
+            {
+                int c = string.CompareOrdinal(left.SourceUnitId.ToString(), right.SourceUnitId.ToString());
+                if (c != 0) return c;
+                c = string.CompareOrdinal(left.SourceEquipmentInstanceId.ToString(), right.SourceEquipmentInstanceId.ToString());
+                if (c != 0) return c;
+                c = string.CompareOrdinal(left.BindingId.ToString(), right.BindingId.ToString());
+                if (c != 0) return c;
+                c = string.CompareOrdinal(left.StateKey.ToString(), right.StateKey.ToString());
+                if (c != 0) return c;
+                return string.CompareOrdinal(left.TargetUnitId.ToString(), right.TargetUnitId.ToString());
+            });
+            builder.Append("marks[");
+            foreach (BattleEquipmentTargetMarkState mark in marks)
+            {
+                AppendText(builder, mark.SourceUnitId.ToString());
+                AppendText(builder, mark.SourceEquipmentInstanceId.ToString());
+                AppendText(builder, mark.BindingId.ToString());
+                AppendText(builder, mark.StateKey.ToString());
+                AppendText(builder, mark.TargetUnitId.ToString());
+                AppendInt(builder, mark.ExpiresAtTu);
+            }
+            builder.Append(']');
+        }
+
+        if (scope == null ? state.LayeredBarrierFieldCount > 0 : scope.IncludeLayeredBarriers)
+        {
+            builder.Append("barriers[");
+            foreach (
+                KeyValuePair<StringName, BattleBarrierInstanceState> entry
+                in state.SnapshotLayeredBarrierEntriesReadOnly()
+            )
+            {
+                AppendText(builder, entry.Key.ToString());
+                AppendText(builder, entry.Value?.SourceUnitId.ToString() ?? "");
+                AppendInt(builder, entry.Value?.RadiusCells ?? 0);
+                builder.Append('v').Append(entry.Value?.AnchorCoord.X ?? 0).Append(',').Append(entry.Value?.AnchorCoord.Y ?? 0).Append(';');
+                foreach (BattleBarrierLayerState layer in entry.Value?.GetLayersTyped() ?? new List<BattleBarrierLayerState>())
+                {
+                    if (layer == null)
+                        continue;
+                    AppendText(builder, layer.LayerId.ToString());
+                    builder.Append(layer.Broken ? "b1;" : "b0;");
+                }
+            }
+            builder.Append(']');
+        }
+
+        if (scope == null ? state.TemporaryEdgeFeatureCount > 0 : scope.IncludeTemporaryEdgeFeatures)
+        {
+            builder.Append("temp_edges[");
+            foreach (BattleTemporaryEdgeFeatureState feature in state.GetTemporaryEdgeFeaturesTyped())
+            {
+                builder.Append('v').Append(feature.OriginCoord.X).Append(',').Append(feature.OriginCoord.Y).Append(';');
+                builder.Append('v').Append(feature.Direction.X).Append(',').Append(feature.Direction.Y).Append(';');
+                AppendText(builder, feature.SourceUnitId.ToString());
+                AppendInt(builder, feature.ExpiresAtTu);
+                AppendText(builder, feature.Feature?.feature_kind.ToString() ?? "");
+            }
+            builder.Append(']');
+        }
+
         return builder.ToString();
+    }
+
+    private static int CompareCoords(Vector2I left, Vector2I right)
+    {
+        int yCompare = left.Y.CompareTo(right.Y);
+        return yCompare != 0 ? yCompare : left.X.CompareTo(right.X);
     }
 
     private static void AppendValue(StringBuilder builder, object value)

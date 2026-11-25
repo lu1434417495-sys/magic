@@ -5,13 +5,13 @@ public partial class BattleAiScoreService
     private void PopulateRitualAttackMetrics(BattleAiScoreInput input, IBattleAiScoreContext context)
     {
         var preview = input?.preview?.RitualAttackPreview;
-        var state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         var actor = ContextUnitState(context);
-        if (preview == null || state == null || actor == null) return;
+        if (preview == null || !view.IsValid || actor == null) return;
         int hitProbability = ResolveHitPayoffProbabilityBasisPoints(input.preview.hit_preview, input.estimated_hit_rate_percent);
         foreach (var row in preview.Targets)
         {
-            var target = state.GetUnit(row.TargetUnitId);
+            var target = GetUnit(view, row.TargetUnitId);
             if (target == null) continue;
             int damage = Math.Max(row.PreparationExpectedHpDamage, 0);
             int control = row.StatusId != "" && !target.HasStatusEffect(row.StatusId)

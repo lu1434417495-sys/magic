@@ -115,9 +115,10 @@ internal sealed class BattleAiMoveToAdvantageActionEvaluator
                 }
             )
             : null;
+        SanitizedBattleView view = BattleAiSanitizedNavBridge.GetSanitizedView(context);
         if (
-            context?.state == null
-            || context.unit_state == null
+            !view.IsValid
+            || context?.unit_state == null
             || context.grid_service == null
         )
         {
@@ -133,10 +134,7 @@ internal sealed class BattleAiMoveToAdvantageActionEvaluator
             action.TargetSelector
         );
         BattleGridService grid = context.grid_service;
-        BattleState state = context.state;
-        int currentHeight =
-            grid.GetCellState(state, actor.GetAnchorCoord())?.current_height
-            ?? 0;
+        int currentHeight = BattleAiSanitizedNavBridge.GetCellHeight(view, actor.GetAnchorCoord());
         int focusTargetCount = Math.Max(targets.Count, 1);
         for (int focusTargetIndex = 0; focusTargetIndex < focusTargetCount; focusTargetIndex++)
         {
@@ -182,14 +180,16 @@ internal sealed class BattleAiMoveToAdvantageActionEvaluator
             if (!useFastCandidates)
             {
                 var candidates = new List<(Vector2I Coord, int Distance, int Safety, int Height)>();
-                for (int y = 0; y < state.map_size.Y; y++)
+                Vector2I mapSize = view.MapSize;
+                for (int y = 0; y < mapSize.Y; y++)
                 {
-                    for (int x = 0; x < state.map_size.X; x++)
+                    for (int x = 0; x < mapSize.X; x++)
                     {
                         var coord = new Vector2I(x, y);
                         if (
-                            !grid.CanPlaceFootprint(
-                                state,
+                            !BattleAiSanitizedNavBridge.CanPlaceFootprint(
+                                view,
+                                grid,
                                 coord,
                                 actor.GetFootprintSize(),
                                 actor.unit_id,
@@ -199,7 +199,7 @@ internal sealed class BattleAiMoveToAdvantageActionEvaluator
                         {
                             continue;
                         }
-                        int height = grid.GetCellState(state, coord)?.current_height ?? 0;
+                        int height = BattleAiSanitizedNavBridge.GetCellHeight(view, coord);
                         if (
                             positioningMode == PositioningMode.HighGround
                             && height <= currentHeight
@@ -364,9 +364,10 @@ internal sealed class BattleAiMoveToAdvantageActionEvaluator
     )
     {
         result = new List<MoveCandidate>();
+        SanitizedBattleView view = BattleAiSanitizedNavBridge.GetSanitizedView(context);
         if (
-            context?.state == null
-            || context.unit_state == null
+            !view.IsValid
+            || context?.unit_state == null
             || context.grid_service == null
         )
         {
@@ -387,13 +388,7 @@ internal sealed class BattleAiMoveToAdvantageActionEvaluator
         if (moveBudget <= 0)
             return true;
 
-        BattleState state = context.state;
         BattleUnitState actor = context.unit_state;
-        BattleGridService grid = context.grid_service;
-        var frontier = new Queue<(Vector2I Coord, int Cost)>();
-        Vector2I actorCoord = actor.GetAnchorCoord();
-        var bestCosts = new Dictionary<Vector2I, int> { [actorCoord] = 0 };
-        frontier.Enqueue((actorCoord, 0));
         int safety = BattleAiActionEvaluatorUtilities.ResolveTargetSafeDistance(
             context,
             focusTarget,
@@ -401,48 +396,38 @@ internal sealed class BattleAiMoveToAdvantageActionEvaluator
             action.SafeDistanceMargin,
             _helper
         );
-        while (frontier.Count > 0)
+        Dictionary<Vector2I, int> reachableCosts =
+            BattleAiSanitizedNavBridge.CollectReachableAnchorCosts(
+                context,
+                actor,
+                moveBudget,
+                includeOrigin: false
+            );
+        foreach (
+            KeyValuePair<Vector2I, int> entry in BattleAiActionEvaluatorUtilities.SortReachableAnchorCosts(
+                reachableCosts
+            )
+        )
         {
-            (Vector2I currentCoord, int currentCost) = frontier.Dequeue();
-            if (currentCost != bestCosts.GetValueOrDefault(currentCoord, int.MaxValue))
-                continue;
-
-            foreach (Vector2I neighbor in grid.GetNeighbors4(state, currentCoord))
+            Vector2I neighbor = entry.Key;
+            int nextCost = entry.Value;
+            int height = BattleAiSanitizedNavBridge.GetCellHeight(view, neighbor, currentHeight);
+            if (
+                positioningMode == PositioningMode.HighGround
+                && height <= currentHeight
+            )
             {
-                if (!grid.CanUnitStepBetweenAnchors(state, actor, currentCoord, neighbor))
-                    continue;
-                int nextCost = currentCost
-                    + Mathf.Max(context.GetMoveCost(actor, currentCoord, neighbor), 1);
-                if (nextCost > moveBudget)
-                    continue;
-                if (
-                    bestCosts.TryGetValue(neighbor, out int existingCost)
-                    && nextCost >= existingCost
-                )
-                {
-                    continue;
-                }
-
-                bestCosts[neighbor] = nextCost;
-                frontier.Enqueue((neighbor, nextCost));
-                int height = grid.GetCellState(state, neighbor)?.current_height ?? currentHeight;
-                if (
-                    positioningMode == PositioningMode.HighGround
-                    && height <= currentHeight
-                )
-                {
-                    continue;
-                }
-                int distance = focusTarget != null
-                    ? BattleAiActionEvaluatorUtilities.DistanceFromAnchorToUnit(
-                        context,
-                        actor,
-                        neighbor,
-                        focusTarget
-                    )
-                    : 0;
-                result.Add(new MoveCandidate(neighbor, distance, safety, height, nextCost));
+                continue;
             }
+            int distance = focusTarget != null
+                ? BattleAiActionEvaluatorUtilities.DistanceFromAnchorToUnit(
+                    context,
+                    actor,
+                    neighbor,
+                    focusTarget
+                )
+                : 0;
+            result.Add(new MoveCandidate(neighbor, distance, safety, height, nextCost));
         }
         SortFastCandidates(action, result, positioningMode);
         return true;

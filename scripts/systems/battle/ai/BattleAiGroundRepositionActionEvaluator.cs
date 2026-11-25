@@ -49,8 +49,9 @@ internal sealed class BattleAiGroundRepositionActionEvaluator
                 }
             )
             : null;
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
         if (
-            context?.state == null
+            !view.IsValid
             || context.unit_state == null
             || context.grid_service == null
         )
@@ -173,8 +174,9 @@ internal sealed class BattleAiGroundRepositionActionEvaluator
                         if (
                             relocationEffect.ForcedMoveModeKind
                                 == BattleForcedMoveMode.GrappleAscent
-                            && !context.grid_service.CanGrappleAscent(
-                                context.state,
+                            && !BattleAiSanitizedEvalBridge.CanGrappleAscent(
+                                view,
+                                context.grid_service,
                                 actor,
                                 landingCoord,
                                 relocationEffect
@@ -251,14 +253,18 @@ internal sealed class BattleAiGroundRepositionActionEvaluator
                                     ["position_objective_kind"] = "distance_band_progress",
                                 }
                             );
-                        int currentHeight = context.grid_service.GetCellState(
-                            context.state,
-                            actor.GetAnchorCoord()
-                        )?.current_height ?? 0;
-                        int landingHeight = context.grid_service.GetCellState(
-                            context.state,
-                            landingCoord
-                        )?.current_height ?? currentHeight;
+                        int currentHeight = BattleAiSanitizedEvalBridge.GetCellCurrentHeight(
+                            view,
+                            context.grid_service,
+                            actor.GetAnchorCoord(),
+                            0
+                        );
+                        int landingHeight = BattleAiSanitizedEvalBridge.GetCellCurrentHeight(
+                            view,
+                            context.grid_service,
+                            landingCoord,
+                            currentHeight
+                        );
                         int heightGain = Math.Max(landingHeight - currentHeight, 0);
                         if (seeksHighGround)
                         {

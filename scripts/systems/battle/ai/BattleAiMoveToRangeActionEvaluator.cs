@@ -12,7 +12,6 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
     private const int DefaultMaxCandidateCount = 12;
     private const int DefaultAoeSetupMaxCandidateCount = 32;
     private const int ScreeningPathUnreachableCost = int.MaxValue;
-    private const int PathTreeFilterMinDestinations = 4;
 
     private readonly BattleAiTypedActionHelper _helper = new();
     private MoveToRangeActionDefinition _action;
@@ -128,69 +127,6 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
                     when int.TryParse(stringNameValue.ToString(), out int parsed) => parsed,
                 _ => fallback,
             };
-        }
-    }
-
-    private sealed class MovePathTreeCosts
-    {
-        private readonly Dictionary<Vector2I, int> _costs = new();
-        private readonly Dictionary<Vector2I, Vector2I> _previous = new();
-        private readonly Dictionary<Vector2I, int> _steps = new();
-
-        public bool IsEmpty => _costs.Count == 0;
-
-        public bool TryResolvePath(
-            Vector2I fromCoord,
-            Vector2I destination,
-            out int cost,
-            out List<Vector2I> path
-        )
-        {
-            path = new List<Vector2I>();
-            if (!_costs.TryGetValue(destination, out cost))
-            {
-                return false;
-            }
-
-            path.Add(destination);
-            Vector2I cursor = destination;
-            int guard = _steps.TryGetValue(destination, out int stepCount)
-                ? stepCount + 1
-                : _costs.Count + 1;
-            while (cursor != fromCoord)
-            {
-                if (guard-- <= 0 || !_previous.TryGetValue(cursor, out Vector2I previousCoord))
-                {
-                    path.Clear();
-                    return false;
-                }
-                cursor = previousCoord;
-                path.Add(cursor);
-            }
-            path.Reverse();
-            return path.Count > 0;
-        }
-
-        public static MovePathTreeCosts FromPathTreeResult(BattleMovePathTreeResult source)
-        {
-            var result = new MovePathTreeCosts();
-            if (source == null)
-            {
-                return result;
-            }
-            foreach ((Vector2I coord, int cost) in source.Costs)
-            {
-                result._costs[coord] = cost;
-            }
-            foreach ((Vector2I coord, Vector2I previousCoord) in source.Previous)
-            {
-                result._previous[coord] = previousCoord;
-            }
-            foreach ((Vector2I coord, int stepCount) in source.Steps)
-            {
-                result._steps[coord] = stepCount;
-            }
-            return result;
         }
     }
 
@@ -347,6 +283,7 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         try
         {
             using BattleAiTraceSpan trace = new("decide:move_to_range");
+            BattleAiSanitizedNavBridge.EnsureMovementQueryBindings(context);
             if (UsesCandidateRequest(forceCandidateRequestEvaluation))
             {
                 BattleAiQueryService query = context.ai_query_service;
@@ -738,10 +675,10 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
     )
     {
         var candidates = new List<Vector2I>();
-        BattleState state = GetContextState(context);
+        SanitizedBattleView view = BattleAiSanitizedNavBridge.GetSanitizedView(context);
         BattleUnitState actor = GetContextUnit(context);
         BattleGridService grid = GetContextGrid(context);
-        if (state == null || actor == null || grid == null)
+        if (!view.IsValid || actor == null || grid == null)
         {
             return candidates;
         }
@@ -750,53 +687,20 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
             return candidates;
         }
 
-        var seen = new HashSet<Vector2I>();
         Vector2I origin = actor.GetAnchorCoord();
         int maxMovePoints = _resolve_current_move_budget(actor);
         if (maxMovePoints <= 0)
         {
             return candidates;
         }
-        var frontier = new Queue<(Vector2I Coord, int Cost)>();
-        var bestCosts = new Dictionary<Vector2I, int> { [origin] = 0 };
-        frontier.Enqueue((origin, 0));
-        while (frontier.Count > 0)
-        {
-            (Vector2I currentCoord, int currentCost) = frontier.Dequeue();
-            if (
-                !bestCosts.TryGetValue(currentCoord, out int bestCurrentCost)
-                || currentCost != bestCurrentCost
-            )
-            {
-                continue;
-            }
-            foreach (Vector2I neighbor in grid.GetNeighbors4(state, currentCoord))
-            {
-                if (!grid.CanUnitStepBetweenAnchors(state, actor, currentCoord, neighbor))
-                {
-                    continue;
-                }
-                int nextCost = currentCost
-                    + GetMoveCost(context, actor, currentCoord, neighbor);
-                if (nextCost > maxMovePoints)
-                {
-                    continue;
-                }
-                if (
-                    bestCosts.TryGetValue(neighbor, out int bestNeighborCost)
-                    && nextCost >= bestNeighborCost
-                )
-                {
-                    continue;
-                }
-                bestCosts[neighbor] = nextCost;
-                frontier.Enqueue((neighbor, nextCost));
-                if (seen.Add(neighbor))
-                {
-                    candidates.Add(neighbor);
-                }
-            }
-        }
+        Dictionary<Vector2I, int> reachableCosts =
+            BattleAiSanitizedNavBridge.CollectReachableAnchorCosts(
+                context,
+                actor,
+                maxMovePoints,
+                includeOrigin: false
+            );
+        candidates.AddRange(reachableCosts.Keys);
 
         candidates.Sort(
             (left, right) =>
@@ -867,7 +771,7 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
             return ScreeningContext.Disabled();
         }
         if (
-            GetContextState(context) == null
+            !BattleAiSanitizedNavBridge.GetSanitizedView(context).IsValid
             || GetContextUnit(context) == null
             || GetContextGrid(context) == null
         )
@@ -953,19 +857,15 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
     private List<BattleUnitState> CollectScreeningProtectedAllies(BattleAiContext context)
     {
         var allies = new List<BattleUnitState>();
-        BattleState state = GetContextState(context);
+        SanitizedBattleView view = BattleAiSanitizedNavBridge.GetSanitizedView(context);
         BattleUnitState actor = GetContextUnit(context);
-        if (state == null || actor == null)
+        if (!view.IsValid || actor == null)
         {
             return allies;
         }
 
-        foreach (BattleUnitState allyUnit in state.GetUnitsTyped())
+        foreach (BattleUnitState allyUnit in BattleAiSanitizedNavBridge.GetAliveUnits(view))
         {
-            if (allyUnit == null || !allyUnit.IsAlive())
-            {
-                continue;
-            }
             if (allyUnit.unit_id == actor.unit_id || allyUnit.faction_id != actor.faction_id)
             {
                 continue;
@@ -986,24 +886,22 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
     )
     {
         var threatEntries = new List<ScreeningThreatEntry>();
-        BattleState state = GetContextState(context);
+        SanitizedBattleView view = BattleAiSanitizedNavBridge.GetSanitizedView(context);
         BattleUnitState actor = GetContextUnit(context);
-        if (state == null || actor == null)
+        BattleGridService grid = GetContextGrid(context);
+        if (!view.IsValid || actor == null)
         {
             return threatEntries;
         }
 
-        foreach (BattleUnitState threatUnit in state.GetUnitsTyped())
+        foreach (
+            BattleUnitState threatUnit in BattleAiSanitizedNavBridge.GetAliveObservableHostiles(
+                view,
+                grid,
+                actor
+            )
+        )
         {
-            if (threatUnit == null || !threatUnit.IsAlive())
-            {
-                continue;
-            }
-            if (threatUnit.faction_id == actor.faction_id)
-            {
-                continue;
-            }
-
             int contactRange = ResolveScreeningUnitContactThreatRange(context, threatUnit);
             if (contactRange <= 0)
             {
@@ -1375,11 +1273,11 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         ScreeningContext screeningContext = null
     )
     {
-        BattleState state = GetContextState(context);
+        SanitizedBattleView view = BattleAiSanitizedNavBridge.GetSanitizedView(context);
         BattleUnitState actor = GetContextUnit(context);
         BattleGridService grid = GetContextGrid(context);
         if (
-            state == null
+            !view.IsValid
             || actor == null
             || grid == null
             || threatUnit == null
@@ -1392,74 +1290,38 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         List<Vector2I> blockerCoords = useBlocker
             ? new List<Vector2I>(grid.GetUnitTargetCoords(actor, blockerAnchor))
             : new List<Vector2I>();
-        List<Vector2I> restoreCoords = new();
-        BattleUnitGeometryReadView actorGeometry =
-            actor.GetGeometryReadViewTyped();
-        foreach (Vector2I coord in actorGeometry.OccupiedCoords)
-        {
-            restoreCoords.Add(coord);
-        }
-        foreach (Vector2I coord in blockerCoords)
-        {
-            restoreCoords.Add(coord);
-        }
-
-        Dictionary<Vector2I, StringName> occupantSnapshot = SnapshotScreeningOccupants(
-            context,
-            restoreCoords
+        BattleUnitGeometryReadView actorGeometry = actor.GetGeometryReadViewTyped();
+        ActorNavigationGrid.VirtualOccupancySpec occupancy = new(
+            actorGeometry.OccupiedCoords,
+            blockerCoords,
+            actor.unit_id,
+            useBlocker
         );
-        try
-        {
-            grid.SetOccupantsTyped(
-                state,
-                actorGeometry.OccupiedCoords,
-                "",
-                mark_revision: false
+
+        IReadOnlyList<Vector2I> destinations =
+            CollectScreeningThreatContactDestinationList(
+                context,
+                threatUnit,
+                protectedUnit,
+                contactRange,
+                useBlocker,
+                blockerAnchor,
+                in occupancy,
+                screeningContext
             );
-            if (useBlocker)
-            {
-                grid.SetOccupantsTyped(state, blockerCoords, actor.unit_id, mark_revision: false);
-            }
-
-            IReadOnlyList<Vector2I> destinations =
-                CollectScreeningThreatContactDestinationList(
-                    context,
-                    threatUnit,
-                    protectedUnit,
-                    contactRange,
-                    useBlocker,
-                    blockerAnchor,
-                    screeningContext
-                );
-            if (destinations.Count == 0)
-            {
-                return ScreeningPathUnreachableCost;
-            }
-
-            int bestCost = ScreeningPathUnreachableCost;
-            int pathBudget = BuildPathSearchBudget(context);
-            foreach (Vector2I destination in destinations)
-            {
-                BattleMovePathResult resolvedPath = grid.ResolveUnitMovePathTyped(
-                    state,
-                    threatUnit,
-                    threatUnit.GetAnchorCoord(),
-                    destination,
-                    pathBudget,
-                    BuildMoveCostProvider(context)
-                );
-                if (!resolvedPath.Allowed)
-                {
-                    continue;
-                }
-                bestCost = Mathf.Min(bestCost, resolvedPath.Cost);
-            }
-            return bestCost;
-        }
-        finally
+        if (destinations.Count == 0)
         {
-            RestoreScreeningOccupants(context, occupantSnapshot);
+            return ScreeningPathUnreachableCost;
         }
+
+        int pathBudget = BuildPathSearchBudget(context);
+        return BattleAiSanitizedNavBridge.ResolveScreeningThreatPathCost(
+            context,
+            threatUnit,
+            destinations,
+            pathBudget,
+            in occupancy
+        );
     }
 
     private IReadOnlyList<Vector2I> CollectScreeningThreatContactDestinationList(
@@ -1469,6 +1331,7 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         int contactRange,
         bool useBlocker,
         Vector2I blockerAnchor,
+        in ActorNavigationGrid.VirtualOccupancySpec occupancy,
         ScreeningContext screeningContext
     )
     {
@@ -1490,155 +1353,24 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
             {
                 return cached;
             }
-            List<Vector2I> resolved = CollectScreeningThreatContactDestinations(
-                context,
-                threatUnit,
-                protectedUnit,
-                contactRange
-            );
+            List<Vector2I> resolved =
+                BattleAiSanitizedNavBridge.CollectScreeningContactDestinations(
+                    context,
+                    threatUnit,
+                    protectedUnit,
+                    contactRange,
+                    in occupancy
+                );
             screeningContext.ContactDestinationsCache[cacheKey] = resolved;
             return resolved;
         }
-        return CollectScreeningThreatContactDestinations(
+        return BattleAiSanitizedNavBridge.CollectScreeningContactDestinations(
             context,
             threatUnit,
             protectedUnit,
-            contactRange
+            contactRange,
+            in occupancy
         );
-    }
-
-    private List<Vector2I> CollectScreeningThreatContactDestinations(
-        BattleAiContext context,
-        BattleUnitState threatUnit,
-        BattleUnitState protectedUnit,
-        int contactRange
-    )
-    {
-        var destinations = new List<Vector2I>();
-        BattleState state = GetContextState(context);
-        BattleGridService grid = GetContextGrid(context);
-        if (state == null || grid == null || threatUnit == null || protectedUnit == null)
-        {
-            return destinations;
-        }
-
-        int resolvedContactRange = Mathf.Max(contactRange, 1);
-        var seen = new HashSet<Vector2I>();
-        foreach (
-            Vector2I occupiedCoord in protectedUnit.GetOccupiedCoordsReadViewTyped()
-        )
-        {
-            for (
-                int y = occupiedCoord.Y - resolvedContactRange;
-                y <= occupiedCoord.Y + resolvedContactRange;
-                y += 1
-            )
-            {
-                for (
-                    int x = occupiedCoord.X - resolvedContactRange;
-                    x <= occupiedCoord.X + resolvedContactRange;
-                    x += 1
-                )
-                {
-                    Vector2I coord = new(x, y);
-                    if (!seen.Add(coord))
-                    {
-                        continue;
-                    }
-                    if (!grid.IsInside(state, coord))
-                    {
-                        continue;
-                    }
-                    int distance = _distance_from_anchor_to_unit(
-                        context,
-                        threatUnit,
-                        coord,
-                        protectedUnit
-                    );
-                    if (distance <= 0 || distance > resolvedContactRange)
-                    {
-                        continue;
-                    }
-                    if (
-                        !grid.CanPlaceFootprint(
-                            state,
-                            coord,
-                            threatUnit.GetFootprintSize(),
-                            threatUnit.unit_id,
-                            threatUnit
-                        )
-                    )
-                    {
-                        continue;
-                    }
-                    destinations.Add(coord);
-                }
-            }
-        }
-
-        destinations.Sort(
-            (left, right) =>
-            {
-                Vector2I threatCoord = threatUnit.GetAnchorCoord();
-                int leftDistance = grid.GetDistance(threatCoord, left);
-                int rightDistance = grid.GetDistance(threatCoord, right);
-                if (leftDistance != rightDistance)
-                {
-                    return leftDistance.CompareTo(rightDistance);
-                }
-                if (left.Y != right.Y)
-                {
-                    return left.Y.CompareTo(right.Y);
-                }
-                return left.X.CompareTo(right.X);
-            }
-        );
-        return destinations;
-    }
-
-    private Dictionary<Vector2I, StringName> SnapshotScreeningOccupants(
-        BattleAiContext context,
-        IEnumerable<Vector2I> coords
-    )
-    {
-        var snapshot = new Dictionary<Vector2I, StringName>();
-        BattleState state = GetContextState(context);
-        BattleGridService grid = GetContextGrid(context);
-        if (state == null || grid == null)
-        {
-            return snapshot;
-        }
-        foreach (Vector2I coord in coords)
-        {
-            if (snapshot.ContainsKey(coord))
-            {
-                continue;
-            }
-            BattleCellState cell = grid.GetCellState(state, coord);
-            if (cell == null)
-            {
-                continue;
-            }
-            snapshot[coord] = cell.occupant_unit_id;
-        }
-        return snapshot;
-    }
-
-    private void RestoreScreeningOccupants(
-        BattleAiContext context,
-        Dictionary<Vector2I, StringName> snapshot
-    )
-    {
-        BattleState state = GetContextState(context);
-        BattleGridService grid = GetContextGrid(context);
-        if (state == null || grid == null || snapshot == null)
-        {
-            return;
-        }
-        foreach (KeyValuePair<Vector2I, StringName> entry in snapshot)
-        {
-            grid.SetOccupant(state, entry.Key, entry.Value, mark_revision: false);
-        }
     }
 
     private PathProgressCandidate BuildPathProgressDecision(
@@ -1667,10 +1399,10 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         ScreeningContext screeningContext
     )
     {
-        BattleState state = GetContextState(context);
+        SanitizedBattleView view = BattleAiSanitizedNavBridge.GetSanitizedView(context);
         BattleUnitState actor = GetContextUnit(context);
         BattleGridService grid = GetContextGrid(context);
-        if (state == null || actor == null || grid == null)
+        if (!view.IsValid || actor == null || grid == null)
         {
             return null;
         }
@@ -1703,85 +1435,31 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         int bestPathLength = MoveToRangeScoreOrdering.InfiniteTieBreaker;
         var progressAnchors = new HashSet<Vector2I>();
         int pathSearchBudget = BuildPathSearchBudget(context);
-        List<Vector2I> destinations = CollectDistanceBandDestinations(
-            context,
-            focusTarget,
-            distanceContract
-        );
-        MovePathTreeCosts pathTreeCosts = new();
-        if (destinations.Count >= PathTreeFilterMinDestinations
-            && !BattleEquipmentSpatialRules.IsPhaseActive(actor, BattleObservationRules.Now(state)))
-        {
-            BattleMovePathTreeResult pathTree;
-            using (new BattleAiTraceSpan("grid_service.build_unit_move_path_tree"))
-            {
-                pathTree = grid.BuildUnitMovePathTreeTyped(
-                    state,
-                    actor,
-                    actor.GetAnchorCoord(),
-                    pathSearchBudget,
-                    BuildMoveCostProvider(context)
-                );
-            }
-            pathTreeCosts = MovePathTreeCosts.FromPathTreeResult(pathTree);
-        }
 
-        foreach (Vector2I destination in destinations)
-        {
-            int pathCost = 0;
-            int pathLength = 0;
-            IReadOnlyList<Vector2I> path = null;
-            if (!pathTreeCosts.IsEmpty)
-            {
-                if (
-                    !pathTreeCosts.TryResolvePath(
-                        actor.GetAnchorCoord(),
-                        destination,
-                        out pathCost,
-                        out List<Vector2I> treePath
-                    )
-                )
-                {
-                    _trace_count_increment(actionTrace, "path_tree_unreachable_skip_count", 1);
-                    continue;
-                }
-                path = treePath;
-            }
-            else
-            {
-                BattleMovePathResult resolvedPath;
-                using (new BattleAiTraceSpan("grid_service.resolve_unit_move_path"))
-                {
-                    resolvedPath = grid.ResolveUnitMovePathTyped(
-                        state,
-                        actor,
-                        actor.GetAnchorCoord(),
-                        destination,
-                        pathSearchBudget,
-                        BuildMoveCostProvider(context)
-                    );
-                }
-                if (!resolvedPath.Allowed)
-                {
-                    continue;
-                }
-                pathCost = resolvedPath.Cost;
-                path = resolvedPath.Path;
-            }
-            pathLength = path?.Count ?? 0;
-
-            Vector2I moveTarget = ResolveCurrentTurnPathTarget(context, path);
-            if (moveTarget == actor.GetAnchorCoord())
-            {
-                continue;
-            }
-            int currentTurnMoveCost = ResolveCurrentTurnPathMoveCost(
+        List<BattleAiSanitizedNavBridge.DistanceBandApproachCandidate> approachCandidates =
+            BattleAiSanitizedNavBridge.CollectDistanceBandPathProgressCandidates(
                 context,
                 actor,
-                path,
-                moveTarget
+                focusTarget,
+                resolvedMinDistance,
+                resolvedMaxDistance,
+                moveBudget,
+                pathSearchBudget,
+                out int unreachableSkipCount
             );
-            if (currentTurnMoveCost <= 0)
+        if (unreachableSkipCount > 0)
+        {
+            _trace_count_increment(actionTrace, "path_tree_unreachable_skip_count", unreachableSkipCount);
+        }
+
+        foreach (BattleAiSanitizedNavBridge.DistanceBandApproachCandidate candidate in approachCandidates)
+        {
+            Vector2I destination = candidate.DestinationCoord;
+            Vector2I moveTarget = candidate.CurrentTurnLandingCoord;
+            int pathCost = candidate.PathCost;
+            int pathLength = candidate.PathLength;
+            int currentTurnMoveCost = candidate.CurrentTurnMoveCost;
+            if (moveTarget == actor.GetAnchorCoord() || currentTurnMoveCost <= 0)
             {
                 continue;
             }
@@ -1892,180 +1570,15 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         };
     }
 
-    private List<Vector2I> CollectDistanceBandDestinations(
-        BattleAiContext context,
-        BattleUnitState focusTarget,
-        MoveDistanceContract distanceContract
-    )
-    {
-        using BattleAiTraceSpan trace = new("_collect_distance_band_destinations");
-        return CollectDistanceBandDestinationsImpl(
-            context,
-            focusTarget,
-            distanceContract
-        );
-    }
-
-    private List<Vector2I> CollectDistanceBandDestinationsImpl(
-        BattleAiContext context,
-        BattleUnitState focusTarget,
-        MoveDistanceContract distanceContract
-    )
-    {
-        var destinations = new List<Vector2I>();
-        BattleState state = GetContextState(context);
-        BattleUnitState actor = GetContextUnit(context);
-        BattleGridService grid = GetContextGrid(context);
-        if (state == null || actor == null || grid == null || focusTarget == null)
-        {
-            return destinations;
-        }
-
-        int resolvedMinDistance = distanceContract.DesiredMinDistance;
-        int resolvedMaxDistance = distanceContract.DesiredMaxDistance;
-        int maxDistance = Mathf.Max(resolvedMaxDistance, resolvedMinDistance);
-        var seen = new HashSet<Vector2I>();
-        foreach (
-            Vector2I occupiedCoord in focusTarget.GetOccupiedCoordsReadViewTyped()
-        )
-        {
-            for (int y = occupiedCoord.Y - maxDistance; y <= occupiedCoord.Y + maxDistance; y++)
-            {
-                for (int x = occupiedCoord.X - maxDistance; x <= occupiedCoord.X + maxDistance; x++)
-                {
-                    Vector2I coord = new(x, y);
-                    if (!seen.Add(coord))
-                    {
-                        continue;
-                    }
-                    if (!grid.IsInside(state, coord))
-                    {
-                        continue;
-                    }
-                    int distance = _distance_from_anchor_to_unit(
-                        context,
-                        actor,
-                        coord,
-                        focusTarget
-                    );
-                    if (distance < resolvedMinDistance || distance > resolvedMaxDistance)
-                    {
-                        continue;
-                    }
-                    destinations.Add(coord);
-                }
-            }
-        }
-
-        destinations.Sort(
-            (left, right) =>
-            {
-                Vector2I actorCoord = actor.GetAnchorCoord();
-                int leftDistance = grid.GetDistance(actorCoord, left);
-                int rightDistance = grid.GetDistance(actorCoord, right);
-                if (leftDistance != rightDistance)
-                {
-                    return leftDistance.CompareTo(rightDistance);
-                }
-                if (left.Y != right.Y)
-                {
-                    return left.Y.CompareTo(right.Y);
-                }
-                return left.X.CompareTo(right.X);
-            }
-        );
-        return destinations;
-    }
-
-    private Vector2I ResolveCurrentTurnPathTarget(
-        BattleAiContext context,
-        IReadOnlyList<Vector2I> path
-    )
-    {
-        using BattleAiTraceSpan trace = new("_resolve_current_turn_path_target");
-        return ResolveCurrentTurnPathTargetImpl(context, path);
-    }
-
-    private Vector2I ResolveCurrentTurnPathTargetImpl(
-        BattleAiContext context,
-        IReadOnlyList<Vector2I> path
-    )
-    {
-        BattleState state = GetContextState(context);
-        BattleUnitState actor = GetContextUnit(context);
-        BattleGridService grid = GetContextGrid(context);
-        if (state == null || actor == null || grid == null)
-        {
-            return new Vector2I(-1, -1);
-        }
-        if (path == null || path.Count <= 1)
-        {
-            return actor.GetAnchorCoord();
-        }
-        int spentCost = 0;
-        int maxMovePoints = _resolve_current_move_budget(actor);
-        if (maxMovePoints <= 0)
-        {
-            return actor.GetAnchorCoord();
-        }
-        Vector2I bestCoord = actor.GetAnchorCoord();
-        for (int pathIndex = 1; pathIndex < path.Count; pathIndex++)
-        {
-            Vector2I nextCoord = path[pathIndex];
-            int stepCost = GetMoveCost(context, actor, path[pathIndex - 1], nextCoord);
-            if (spentCost + stepCost > maxMovePoints)
-            {
-                break;
-            }
-            spentCost += stepCost;
-            if (!BattleEquipmentSpatialRules.IsPhaseActive(actor, BattleObservationRules.Now(state))
-                || grid.CanPlaceUnit(state, actor, nextCoord, ignore_height: true)) bestCoord = nextCoord;
-        }
-        return bestCoord;
-    }
-
-    private int ResolveCurrentTurnPathMoveCost(
-        BattleAiContext context,
-        BattleUnitState actor,
-        IReadOnlyList<Vector2I> path,
-        Vector2I moveTarget
-    )
-    {
-        if (context == null || actor == null || path == null || path.Count <= 1)
-        {
-            return 0;
-        }
-        int spentCost = 0;
-        int maxMovePoints = _resolve_current_move_budget(actor);
-        if (maxMovePoints <= 0)
-        {
-            return 0;
-        }
-        for (int pathIndex = 1; pathIndex < path.Count; pathIndex++)
-        {
-            Vector2I nextCoord = path[pathIndex];
-            int stepCost = GetMoveCost(context, actor, path[pathIndex - 1], nextCoord);
-            if (spentCost + stepCost > maxMovePoints)
-            {
-                return 0;
-            }
-            spentCost += stepCost;
-            if (nextCoord == moveTarget)
-            {
-                return spentCost;
-            }
-        }
-        return 0;
-    }
-
     private static int BuildPathSearchBudget(BattleAiContext context)
     {
-        BattleState state = GetContextState(context);
-        if (state == null)
+        SanitizedBattleView view = BattleAiSanitizedNavBridge.GetSanitizedView(context);
+        if (!view.IsValid)
         {
             return 32;
         }
-        return Mathf.Max(state.map_size.X * state.map_size.Y, state.map_size.X + state.map_size.Y);
+        Vector2I mapSize = view.MapSize;
+        return Mathf.Max(mapSize.X * mapSize.Y, mapSize.X + mapSize.Y);
     }
 
     private static int GetScoreInputDistanceGap(BattleAiScoreInput scoreInput)
@@ -2090,11 +1603,6 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
             return distanceValue - maxDistance;
         }
         return 0;
-    }
-
-    private static BattleState GetContextState(BattleAiContext context)
-    {
-        return context?.state;
     }
 
     private static BattleUnitState GetContextUnit(BattleAiContext context)
@@ -2124,28 +1632,6 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
     private static BattleGridService GetContextGrid(BattleAiContext context)
     {
         return context?.grid_service;
-    }
-
-    private static int GetMoveCost(
-        BattleAiContext context,
-        BattleUnitState unitState,
-        Vector2I fromCoord,
-        Vector2I targetCoord
-    )
-    {
-        return context != null
-            ? context.GetMoveCost(unitState, fromCoord, targetCoord)
-            : 1;
-    }
-
-    private static System.Func<BattleUnitState, Vector2I, Vector2I, int> BuildMoveCostProvider(
-        BattleAiContext context
-    )
-    {
-        return context != null
-            ? (unitState, fromCoord, targetCoord) =>
-                context.GetMoveCost(unitState, fromCoord, targetCoord)
-            : null;
     }
 
     private MoveDistanceContract ResolveMoveDistanceContract(BattleAiContext context)

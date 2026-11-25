@@ -155,6 +155,7 @@ public sealed partial class BattleRuntimeModule
     {
         Exception accumulatedFailure = null;
         RunTeardownStep(ref accumulatedFailure, _runtime_services.ClearRuntimeBindings);
+        RunTeardownStep(ref accumulatedFailure, _runtime_services.ClearCatalogBindings);
         RunTeardownStep(ref accumulatedFailure, _aiDecisionBindingService.ClearAiActionPlans);
         if (accumulatedFailure != null)
         {

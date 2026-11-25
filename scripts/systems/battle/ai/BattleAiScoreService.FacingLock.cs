@@ -12,9 +12,9 @@ public partial class BattleAiScoreService
         IBattleAiScoreContext context, SkillDefinition skill,
         IReadOnlyList<CombatEffectDefinition> effects)
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
-        if (input?.preview?.allowed != true || state == null || actor == null)
+        if (input?.preview?.allowed != true || !view.IsValid || actor == null)
             return;
         CombatEffectDefinition[] locks = effects.Where(e => e.LockFacing
             && e.EffectKind is BattleEffectKind.Status or BattleEffectKind.ApplyStatus).ToArray();
@@ -25,7 +25,7 @@ public partial class BattleAiScoreService
         long opportunity = 0;
         foreach (StringName targetId in input.target_unit_ids)
         {
-            BattleUnitState target = GetUnit(state, targetId);
+            BattleUnitState target = GetUnit(view, targetId);
             if (target?.IsAlive() != true || target.faction_id == actor.faction_id
                 || BattleFacingRules.IsFacingLocked(target))
                 continue;
@@ -33,7 +33,7 @@ public partial class BattleAiScoreService
                     && BattleDamageResolver.TargetStatusRequirementPasses(actor, target, e)
                     && IsUnitValidForEffect(actor, target, ResolveEffectTargetFilter(skill, e), e))
                 .Select(e => e.DurationTu).DefaultIfEmpty(0).Max();
-            int targetReady = ResolveThreatReadyInTu(state, target);
+            int targetReady = ResolveThreatReadyInTu(view, target);
             if (duration <= 0 || targetReady >= duration)
                 continue;
             BattleUnitState projectedTarget = BuildThreatActivationProjection(target, targetReady);
@@ -43,18 +43,18 @@ public partial class BattleAiScoreService
                 ? estimates.Sum(e => Math.Max(e.HpDamage, 0)) : 0;
             if (spentHp >= target.GetCurrentHp())
                 continue;
-            BattleFacing freeFacing = BattleFacingRules.ChooseDefensiveFacing(state, target, ContextGridService(context));
+            BattleFacing freeFacing = BattleAiSanitizedScoreBridge.ChooseDefensiveFacing(view, target, ContextGridService(context));
             if (freeFacing == target.Facing)
                 continue;
             int rate = BattleTemporalStatusService.GetActionProgressRatePercent(target);
             int cycle = rate > 0 ? (int)Math.Min(int.MaxValue,
                 ((long)Math.Max(target.GetActionThresholdTyped(), 1) * 100 + rate - 1) / rate) : int.MaxValue;
             long lastOpportunity = Math.Min((long)duration, (long)targetReady + cycle);
-            foreach (BattleUnitState ally in state.GetUnitsTyped())
+            foreach (BattleUnitState ally in BattleAiSanitizedScoreBridge.GetUnits(view))
             {
                 if (!ally.IsAlive() || ally.faction_id != actor.faction_id || ally.unit_id == actor.unit_id)
                     continue;
-                int ready = ResolveThreatReadyInTu(state, ally);
+                int ready = ResolveThreatReadyInTu(view, ally);
                 if (ready <= targetReady || ready >= lastOpportunity)
                     continue;
                 BattleUnitState projectedAlly = BuildThreatActivationProjection(ally, ready);
@@ -91,14 +91,14 @@ public partial class BattleAiScoreService
                     if (nextEffects.Length == 0
                         || !resolution.ShouldResolveUnitSkillAsFateAttack(projectedAlly, retained, next, nextEffects))
                         continue;
-                    AttackCheckInput fixedCheck = hit.BuildFateAwareAttackCheckPreview(state, projectedAlly, retained,
+                    AttackCheckInput fixedCheck = BattleAiSanitizedScoreBridge.BuildFateAwareAttackCheckPreview(hit, view, projectedAlly, retained,
                         hit.BuildSkillAttackCheck(projectedAlly, retained, next));
-                    AttackCheckInput freeCheck = hit.BuildFateAwareAttackCheckPreview(state, projectedAlly, turned,
+                    AttackCheckInput freeCheck = BattleAiSanitizedScoreBridge.BuildFateAwareAttackCheckPreview(hit, view, projectedAlly, turned,
                         hit.BuildSkillAttackCheck(projectedAlly, turned, next));
                     if (fixedCheck.Invalid || freeCheck.Invalid)
                         continue;
-                    int fixedDamage = EstimateDamageForTargetResult(projectedAlly, nextEffects, retained, nextId, state).IncomingBudgetDamage;
-                    int freeDamage = EstimateDamageForTargetResult(projectedAlly, nextEffects, turned, nextId, state).IncomingBudgetDamage;
+                    int fixedDamage = EstimateDamageForTargetResult(projectedAlly, nextEffects, retained, nextId, view).IncomingBudgetDamage;
+                    int freeDamage = EstimateDamageForTargetResult(projectedAlly, nextEffects, turned, nextId, view).IncomingBudgetDamage;
                     long delta = (long)Math.Max(fixedDamage, 0) * fixedCheck.SuccessRatePercent
                         - (long)Math.Max(freeDamage, 0) * freeCheck.SuccessRatePercent;
                     best = Math.Max(best, delta);

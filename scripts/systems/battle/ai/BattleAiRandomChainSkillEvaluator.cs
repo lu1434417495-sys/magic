@@ -26,7 +26,7 @@ internal sealed class BattleAiRandomChainSkillEvaluator
             return null;
 
         BattleUnitState actor = context.unit_state;
-        if (actor == null || context.state == null)
+        if (actor == null || !BattleAiSanitizedEvalBridge.ResolveSanitizedView(context).IsValid)
             return null;
 
         AiActionTrace actionTrace = context.trace_enabled
@@ -262,10 +262,10 @@ internal sealed class BattleAiRandomChainSkillEvaluator
     {
         var preview = new BattlePreview();
         BattleUnitState actor = context?.unit_state;
-        BattleState state = context?.state;
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
         if (
             actor == null
-            || state == null
+            || !view.IsValid
             || command == null
             || skillDefinition?.CombatProfile == null
         )
@@ -274,7 +274,7 @@ internal sealed class BattleAiRandomChainSkillEvaluator
         }
 
         CombatSkillDefinition combatProfile = skillDefinition.CombatProfile;
-        foreach (BattleUnitState candidate in state.GetUnitsTyped())
+        foreach (BattleUnitState candidate in BattleAiSanitizedEvalBridge.GetUnits(view))
         {
             if (
                 candidate == null
@@ -303,7 +303,7 @@ internal sealed class BattleAiRandomChainSkillEvaluator
         if (preview != null)
         {
             IReadOnlyList<StringName> previewCandidateIds =
-                context?.state?.LayeredBarrierFieldCount > 0
+                BattleAiSanitizedEvalBridge.ResolveSanitizedView(context).LayeredBarrierFieldCount > 0
                     ? preview.RandomChainImpactCandidateUnitIdsTyped
                     : preview.RandomChainCandidateUnitIdsTyped;
             foreach (StringName rawUnitId in previewCandidateIds)

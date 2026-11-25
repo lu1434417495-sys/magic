@@ -22,8 +22,9 @@ internal static class BattleAiEquipmentRangedAugmentPolicy
         Func<BattleCommand, BattlePreview, BattleAiScoreInput> buildScore
     )
     {
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
         if (
-            context?.state == null
+            !view.IsValid
             || baselineCommand == null
             || baselinePreview?.allowed != true
             || baselineScore == null
@@ -36,7 +37,7 @@ internal static class BattleAiEquipmentRangedAugmentPolicy
         BattleAiEquipmentRangedAugmentChoice best = null;
         foreach (StringName anchorId in baselinePreview.TargetUnitIdsTyped)
         {
-            BattleUnitState anchor = context.state.GetUnit(anchorId);
+            BattleUnitState anchor = BattleAiSanitizedEvalBridge.GetUnit(view, anchorId);
             if (anchor == null)
                 continue;
             IReadOnlyList<BattleEquipmentRangedAugmentOptionSnapshot> options =
@@ -122,7 +123,8 @@ internal static class BattleAiEquipmentRangedAugmentPolicy
             return result;
 
         var eligible = new List<BattleUnitState>();
-        foreach (BattleUnitState candidate in context.state.GetUnitsTyped())
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        foreach (BattleUnitState candidate in BattleAiSanitizedEvalBridge.GetUnits(view))
         {
             if (
                 candidate != null

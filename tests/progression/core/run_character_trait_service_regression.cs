@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -12,10 +13,21 @@ public partial class run_character_trait_service_regression : LifecycleTestScene
 
     private void Run()
     {
-        TestAggregatesIdentityCharacterAndEquipmentSources();
-        TestStackPoliciesCollapseOrPreserveKeys();
-        TestTraitAttributeModifiersUseEffectiveSourceKeys();
-        RequestTestExit(_test.Finish("Character trait service regression"));
+        try
+        {
+            TestAggregatesIdentityCharacterAndEquipmentSources();
+            TestStackPoliciesCollapseOrPreserveKeys();
+            TestTraitAttributeModifiersUseEffectiveSourceKeys();
+            TestEquipmentOverrideIgnoresBrokenTraits();
+        }
+        catch (Exception exception)
+        {
+            _test.Fail($"Unexpected character trait failure: {exception}");
+        }
+        finally
+        {
+            RequestTestExit(_test.Finish("Character trait service regression"));
+        }
     }
 
     private void TestAggregatesIdentityCharacterAndEquipmentSources()
@@ -46,13 +58,17 @@ public partial class run_character_trait_service_regression : LifecycleTestScene
         var service = BuildService();
         EffectiveTraitSet set = service.BuildEffectiveTraits("hero");
 
+        var lucky = set.GetByTraitId("lucky_roll");
+        var additive = set.GetByTraitId("additive_power");
+        _test.Eq(lucky.Count, 1, "highest_roll should collapse to one effective instance.");
+        _test.Eq(additive.Count, 1, "additive should collapse to one effective instance.");
         _test.Eq(
-            set.GetByTraitId("lucky_roll")[0].TraitInstance.GetIntRoll("amount", -1),
+            lucky.Count == 1 ? lucky[0].TraitInstance.GetIntRoll("amount", -1) : -1,
             6,
             "highest_roll should keep the highest roll value."
         );
         _test.Eq(
-            set.GetByTraitId("additive_power")[0].Stacks,
+            additive.Count == 1 ? additive[0].Stacks : -1,
             2,
             "additive should sum stacks into one effective instance."
         );
@@ -72,6 +88,8 @@ public partial class run_character_trait_service_regression : LifecycleTestScene
 
         AttributeModifierDefinition attack = FindModifier(modifiers, "armor_class");
         _test.True(attack != null, "Trait attribute modifiers should include armor_class.");
+        if (attack == null)
+            return;
         _test.Eq(
             attack.Value,
             4,
@@ -89,12 +107,39 @@ public partial class run_character_trait_service_regression : LifecycleTestScene
         );
     }
 
-    private static CharacterTraitService BuildService()
+    private void TestEquipmentOverrideIgnoresBrokenTraits()
     {
         var gateway = new FakeGateway();
+        CharacterTraitService service = BuildService(gateway);
+        EffectiveTraitSet original = service.BuildEffectiveTraits("hero");
+        EquipmentState preview = gateway.GetEquipmentStateForTraitAggregation("hero").DuplicateState();
+        EquipmentInstanceState broken = preview.GetEntryForSlot("main_hand").GetEquipmentInstance();
+        broken.current_durability = 0;
+        _test.True(preview.SetEquippedEntry("main_hand", broken.item_id, new StringName[] { "main_hand" }, broken),
+            "The equipment preview still holds the broken instance.");
+
+        EffectiveTraitSet withoutBrokenTraits = service.BuildEffectiveTraits("hero", preview);
+        _test.True(original.TryGetByKey("fixed_guard", out _) && original.TryGetByKey("eq_000001_t01", out _),
+            "The intact sword contributes its fixed and rolled traits.");
+        _test.False(withoutBrokenTraits.TryGetByKey("fixed_guard", out _)
+            || withoutBrokenTraits.TryGetByKey("eq_000001_t01", out _)
+            || withoutBrokenTraits.GetByTraitId("lucky_roll").Count != 0,
+            "A broken weapon contributes neither fixed nor rolled traits to the preview.");
+        _test.True(withoutBrokenTraits.TryGetByKey("identity_watch", out _), "The preview keeps identity traits.");
+        AttributeModifierDefinition modifier = FindModifier(
+            service.ResolveTraitAttributeModifiers(withoutBrokenTraits, preview), "armor_class");
+        _test.Eq(modifier?.Value ?? -1, 4, "The preview keeps the two permanent character stacks.");
+
+        EffectiveTraitSet after = service.BuildEffectiveTraits("hero");
+        _test.True(after.TryGetByKey("fixed_guard", out _) && after.GetByTraitId("lucky_roll").Count == 1,
+            "Evaluating a broken equipment override leaves live trait resolution intact.");
+    }
+
+    private static CharacterTraitService BuildService(FakeGateway gateway = null)
+    {
         return new CharacterTraitService(
             BuildTraitDefs().Values,
-            gateway
+            gateway ?? new FakeGateway()
         );
     }
 
@@ -241,9 +286,11 @@ public partial class run_character_trait_service_regression : LifecycleTestScene
                 )
             );
 
-            TestItemDefinitionBuilder itemResource = new()
+            using var itemResource = new TestItemDefinitionBuilder
             {
                 item_id = "iron_sword",
+                CategoryKind = ItemCategoryKind.Equipment,
+                equipment_slot_ids = { "main_hand" },
                 trait_ids = new Godot.Collections.Array<StringName> { "fixed_guard" },
             };
             _items["iron_sword"] = itemResource.ToDefinition();

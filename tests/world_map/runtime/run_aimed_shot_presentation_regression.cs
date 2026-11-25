@@ -51,7 +51,7 @@ public partial class run_aimed_shot_presentation_regression : LifecycleTestScene
             {
                 _shot = shot;
                 foreach (BattleFacing facing in Enum.GetValues<BattleFacing>())
-                    await CheckPlayback("hit", facing, facing == BattleFacing.East ? 5 : 3, facing == BattleFacing.North ? 5 : 4);
+                    await CheckPlayback("hit", facing, facing == BattleFacing.East ? 4 : 3, facing == BattleFacing.North ? 5 : 4);
                 foreach (string branch in new[] { "miss", "critical", "shield", "kill", "barrier", "locked" })
                     await CheckPlayback(branch, BattleFacing.East, branch == "critical" ? 1 : 3, 4);
                 if (_pinning)
@@ -102,14 +102,15 @@ public partial class run_aimed_shot_presentation_regression : LifecycleTestScene
         _actor.attribute_snapshot.SetValue("perception", 14);
         _actor.attribute_snapshot.SetValue("proficiency_bonus", 2);
         _actor.UnlockCombatResource("stamina"); _actor.SetCurrentStamina(200);
-        _actor.ApplyWeaponProjectionTyped(new WeaponProjection
+        if (branch == "natural")
         {
-            weapon_profile_kind = branch == "natural" ? "natural" : "equipped", weapon_item_id = "test_bow",
-            weapon_profile_type_id = "shortbow", weapon_family = branch == "natural" ? "natural" : "bow",
-            weapon_range_type = "ranged", weapon_attack_range = 8, weapon_current_grip = "one_handed",
-            weapon_one_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 8 },
-            weapon_physical_damage_tag = "physical_pierce",
-        });
+            _actor.enemy_template_id = "mist_harrier";
+            Runtime.GetBattleRuntime()._unit_factory.RefreshWeaponProjection(_actor);
+        }
+        else
+        {
+            NativePresentationEquipmentFixture.EquipAuthoredWeapon(Runtime, _actor, "aimed_archer_member", "ash_longbow");
+        }
         _target = BattleTestFixture.BuildUnit("aimed_target", "enemy", center, 2, branch == "kill" ? 5 : 100);
         _target.display_name = "训练守卫"; _target.battle_sprite_asset_id = "battle.unit.player.shield_warrior";
         _target.attribute_snapshot.SetValue("armor_class", 10);
@@ -287,6 +288,28 @@ public partial class run_aimed_shot_presentation_regression : LifecycleTestScene
         _test.False(_world._runtime_proxy.PreviewBattleCommand(Command()).allowed, "AP不足拒绝预览。");
         _world._runtime_proxy.IssueBattleCommand(Command());
         _test.False(Panel.IsPresentationPlaying, "拒绝命令不播放拉弓。");
+
+        Prepare("hit", BattleFacing.East, 6, 4);
+        await Render();
+        int ap = _actor.GetCurrentAp();
+        int stamina = _actor.GetCurrentStamina();
+        int hp = _target.GetCurrentHp();
+        BattleCommand command = Command();
+        BattlePreview preview = _world._runtime_proxy.PreviewBattleCommand(command);
+        try
+        {
+            _test.False(preview.allowed, "超过正式长弓射程的目标应被预览拒绝。");
+            _world._runtime_proxy.IssueBattleCommand(command);
+            _test.False(Panel.IsPresentationPlaying, "超出射程不发布射击动画。");
+            _test.Eq(_actor.GetCurrentAp(), ap, "射程拒绝保留行动点。");
+            _test.Eq(_actor.GetCurrentStamina(), stamina, "射程拒绝保留体力。");
+            _test.Eq(_target.GetCurrentHp(), hp, "射程拒绝保留目标生命。");
+        }
+        finally
+        {
+            BattleTestFixture.DisposeBattlePreview(preview);
+            BattleTestFixture.DisposeBattleCommand(command);
+        }
     }
 
     private void CheckProfileContract()

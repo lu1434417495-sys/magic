@@ -19,7 +19,8 @@ internal static class BattleAiHuntCapturePolicy
         Func<BattleCommand, BattlePreview, BattleAiScoreInput> buildScore
     )
     {
-        if (context?.state == null || context.grid_service == null
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (!view.IsValid || context.grid_service == null
             || context.unit_state == null || baselineCommand == null
             || baselinePreview?.allowed != true || baselineScore == null || buildScore == null
             || baselineCommand.GetHuntCaptureMode() != EquipmentHuntCaptureMode.None)
@@ -28,13 +29,13 @@ internal static class BattleAiHuntCapturePolicy
         BattleAiHuntCaptureChoice best = null;
         foreach (StringName targetId in baselinePreview.TargetUnitIdsTyped)
         {
-            BattleUnitState target = context.state.GetUnit(targetId);
+            BattleUnitState target = BattleAiSanitizedEvalBridge.GetUnit(view, targetId);
             if (target?.IsAlive() != true
                 || baselineScore.estimated_lethal_target_ids.Contains(targetId))
                 continue;
 
-            foreach (BattleHuntCaptureQuote quote in BattleEquipmentHuntRules.GetCaptureOptions(
-                context.state, context.grid_service, context.unit_state, target))
+            foreach (BattleHuntCaptureQuote quote in BattleAiSanitizedEvalBridge.GetHuntCaptureOptions(
+                view, context.grid_service, context.unit_state, target))
             {
                 BattleCommand candidate = baselineCommand.Clone();
                 candidate.SetHuntCaptureAugment(quote.Mode, quote);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using GStringNameArray = Godot.Collections.Array<Godot.StringName>;
@@ -25,6 +26,7 @@ public partial class run_battle_loot_settlement_window_schema_regression : Lifec
             await TestMandatoryConfirmationIgnoresShadeAndEscape();
             await TestTwoPaneGridRendersSquareTilesAndCapacitySlots();
             await TestTakeDiscardTogglesButtonsAndSignalPayloads();
+            await TestKeyboardSelectionFollowsTheCapacityPreview();
             await TestHoverTooltipBoundsAndPlainText();
             await TestResponsiveLayout720pAnd4K();
             await TestEmptyLootStaleIconsAndUnavailableData();
@@ -36,6 +38,68 @@ public partial class run_battle_loot_settlement_window_schema_regression : Lifec
         finally
         {
             RequestTestExit(_test.Finish("Battle loot settlement window schema regression"));
+        }
+    }
+
+    private async Task TestKeyboardSelectionFollowsTheCapacityPreview()
+    {
+        BattleLootSettlementWindow window = await CreateWindow();
+        var wait = new E2eWait(this);
+        var input = new E2eInputDriver(this, wait);
+        try
+        {
+            StringName[] taken = Array.Empty<StringName>();
+            StringName[] discarded = Array.Empty<StringName>();
+            StringName[] confirmed = Array.Empty<StringName>();
+            int confirmationCount = 0;
+            window.selection_changed += (take, _, instances) =>
+            {
+                taken = take.ToArray();
+                discarded = instances.ToArray();
+            };
+            window.confirm_requested += (take, _, _) =>
+            {
+                confirmed = take.ToArray();
+                confirmationCount++;
+            };
+
+            BattleLootSettlementWindowData data = BuildSampleWindowData(capacity: 12);
+            window.ShowSettlement(data);
+            await wait.NextFrameAsync();
+            Root.GuiGetFocusOwner()?.ReleaseFocus();
+            await input.TapKeyAsync(Key.A);
+            _test.Eq(taken.Length, data.PendingEntries.Count, "键盘全选应加入整批战利品。");
+
+            window.ApplyPreview(MakePreview(false, 13, 12));
+            await input.TapKeyAsync(Key.Enter);
+            _test.Eq(confirmationCount, 0, "超容时回车不能提交。");
+            _test.Eq(taken.Length, data.PendingEntries.Count, "超容提示不能改动玩家选择。");
+
+            await input.TapKeyAsync(Key.X);
+            _test.Eq(taken.Length, 0, "键盘放弃全部应清空拿取列表。");
+            await input.TapKeyAsync(Key.Space);
+            _test.True(taken.SequenceEqual(new[] { data.PendingEntries[0].EntryId }),
+                "空格只应切换当前选中的战利品。");
+
+            window.GetWarehouseSlotTile(0).TriggerClickForTest();
+            Root.GuiGetFocusOwner()?.ReleaseFocus();
+            await input.TapKeyAsync(Key.Space);
+            _test.True(discarded.SequenceEqual(new[] { data.WarehouseEntries[0].InstanceId }),
+                "切到仓库后，空格标记精确的装备实例。");
+
+            await input.TapKeyAsync(Key.R);
+            _test.True(data.DefaultTakeEntryIds.All(taken.Contains) && taken.Length == data.DefaultTakeEntryIds.Count,
+                "恢复默认应还原拿取集合。");
+            _test.Eq(discarded.Length, 0, "恢复默认应撤回仓库丢弃标记。");
+            window.ApplyPreview(MakePreview(true, 10, 12));
+            await input.TapKeyAsync(Key.Enter);
+            _test.Eq(confirmationCount, 1, "可容纳的方案应通过回车提交一次。");
+            _test.True(confirmed.SequenceEqual(taken), "提交的批次应与最终显示的拿取列表相同。");
+        }
+        finally
+        {
+            await input.ReleaseAllAsync();
+            await DisposeWindow(window);
         }
     }
 

@@ -19,8 +19,8 @@ public partial class BattleAiScoreService
         {
             return;
         }
-        BattleState state = ContextState(context);
-        if (state == null)
+        SanitizedBattleView view = ContextView(context);
+        if (!view.IsValid)
         {
             return;
         }
@@ -34,7 +34,7 @@ public partial class BattleAiScoreService
             {
                 continue;
             }
-            BattleUnitState target = state.GetUnit(row.TargetUnitId);
+            BattleUnitState target = GetUnit(view, row.TargetUnitId);
             if (target == null || target.faction_id == source.faction_id)
             {
                 continue;

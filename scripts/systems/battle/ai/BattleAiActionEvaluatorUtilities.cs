@@ -13,13 +13,13 @@ internal static class BattleAiActionEvaluatorUtilities
         var preview = new BattlePreview();
         BattleUnitState actor = context?.unit_state;
         BattleGridService grid = context?.grid_service;
-        BattleState state = context?.state;
+        SanitizedBattleView view = BattleAiSanitizedNavBridge.GetSanitizedView(context);
         if (
             actor == null
             || grid == null
-            || state == null
+            || !view.IsValid
             || targetCoord == new Vector2I(-1, -1)
-            || !grid.CanPlaceUnit(state, actor, targetCoord)
+            || !BattleAiSanitizedNavBridge.CanPlaceUnit(view, grid, actor, targetCoord)
         )
         {
             return preview;
@@ -44,54 +44,27 @@ internal static class BattleAiActionEvaluatorUtilities
         BattleUnitState actor
     )
     {
-        var reachable = new Dictionary<Vector2I, int>();
-        BattleState state = context?.state;
-        BattleGridService grid = context?.grid_service;
-        if (state == null || actor == null || grid == null)
-            return reachable;
-        if (IsUnitMovementBlocked(context, actor))
-            return reachable;
+        if (
+            context == null
+            || actor == null
+            || context.grid_service == null
+            || !BattleAiSanitizedNavBridge.GetSanitizedView(context).IsValid
+            || IsUnitMovementBlocked(context, actor)
+        )
+        {
+            return new Dictionary<Vector2I, int>();
+        }
 
         int maxMovePoints = ResolveCurrentMoveBudget(actor);
         if (maxMovePoints <= 0)
-            return reachable;
+            return new Dictionary<Vector2I, int>();
 
-        Vector2I origin = actor.GetAnchorCoord();
-        var frontier = new Queue<(Vector2I Coord, int Cost)>();
-        var bestCosts = new Dictionary<Vector2I, int> { [origin] = 0 };
-        frontier.Enqueue((origin, 0));
-        while (frontier.Count > 0)
-        {
-            (Vector2I currentCoord, int currentCost) = frontier.Dequeue();
-            if (
-                !bestCosts.TryGetValue(currentCoord, out int bestCurrentCost)
-                || currentCost != bestCurrentCost
-            )
-            {
-                continue;
-            }
-            foreach (Vector2I neighbor in grid.GetNeighbors4(state, currentCoord))
-            {
-                if (!grid.CanUnitStepBetweenAnchors(state, actor, currentCoord, neighbor))
-                    continue;
-                int nextCost = currentCost
-                    + Math.Max(context.GetMoveCost(actor, currentCoord, neighbor), 1);
-                if (nextCost > maxMovePoints)
-                    continue;
-                if (
-                    bestCosts.TryGetValue(neighbor, out int bestNeighborCost)
-                    && nextCost >= bestNeighborCost
-                )
-                {
-                    continue;
-                }
-                bestCosts[neighbor] = nextCost;
-                frontier.Enqueue((neighbor, nextCost));
-                reachable[neighbor] = nextCost;
-            }
-        }
-        reachable.Remove(origin);
-        return reachable;
+        return BattleAiSanitizedNavBridge.CollectReachableAnchorCosts(
+            context,
+            actor,
+            maxMovePoints,
+            includeOrigin: false
+        );
     }
 
     /// <summary>

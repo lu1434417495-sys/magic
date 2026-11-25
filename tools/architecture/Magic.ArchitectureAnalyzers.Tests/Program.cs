@@ -68,6 +68,8 @@ internal static class Program
             ("partial ownership", PartialAcrossLayersReportsOwnershipError),
             ("unclassified source", UnclassifiedSourceFailsClosed),
             ("configuration failures", InvalidConfigurationFailsClosed),
+            ("ai sanitized view allowed references", AiSanitizedViewAllowsSafeAiAndWhitelistedFiles),
+            ("ai sanitized view forbidden references", AiSanitizedViewForbidsDirectBattleStateReferences),
         };
 
         try
@@ -622,6 +624,286 @@ internal static class Program
             ignoredDiagnostics.Length,
             "outside-root and generated syntax trees must not require path mappings"
         );
+    }
+
+    private static async Task AiSanitizedViewAllowsSafeAiAndWhitelistedFiles()
+    {
+        ImmutableArray<Diagnostic> diagnostics = await RunAiSanitizedViewAnalyzer(
+            new TestSource("/repo/scripts/systems/battle/core/Stubs.cs", AiSanitizedViewStubs),
+            new TestSource(
+                "/repo/scripts/systems/battle/ai/_sanitized_bridge/Bridge.cs",
+                AiSanitizedBridgeStub
+            ),
+            new TestSource(
+                @"C:\repo\scripts\systems\battle\ai\_sanitized_bridge\WinBridge.cs",
+                "public static class WinBridge { public static BattleState Passthrough(BattleState state) => state; }"
+            ),
+            new TestSource(
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                """
+                public sealed class SafeEvaluator
+                {
+                    public int Evaluate(SyntheticAiContext context, SanitizedBattleView view)
+                    {
+                        if (!context.HasRawState())
+                            return 0;
+                        int a = SyntheticAiBridge.ReadUnit(view, 1);
+                        int b = SyntheticAiBridge.HelperWithOptionalBattleState(view.CurrentTu);
+                        return a + b;
+                    }
+                }
+                """
+            ),
+            new TestSource(
+                "/repo/scripts/systems/battle/ai/BattleAiMutationGuard.cs",
+                """
+                public sealed class BattleAiMutationGuard
+                {
+                    public BattleState Capture(SyntheticAiContext context) => context.state;
+                }
+                """
+            ),
+            new TestSource(
+                @"C:\repo\scripts\systems\battle\ai\BattleAiMutationSnapshots.cs",
+                """
+                public sealed class BattleAiMutationSnapshots
+                {
+                    public int Snapshot(BattleState state) => state.CurrentTu;
+                }
+                """
+            ),
+            new TestSource(
+                "/repo/scripts/systems/battle/runtime/composition/Entry.cs",
+                """
+                public sealed class CompositionEntry
+                {
+                    public SanitizedBattleView Create()
+                    {
+                        var state = new BattleState();
+                        var detached = BattleDetachedPreviewState.Create(state);
+                        return new SanitizedBattleView(detached.State);
+                    }
+                }
+                """
+            )
+        );
+
+        AssertEqual(
+            0,
+            diagnostics.Length,
+            "safe AI evaluator, whitelisted bridge/mutation files, and non-AI files must emit zero MAGICARCH004 diagnostics"
+        );
+    }
+
+    private static async Task AiSanitizedViewForbidsDirectBattleStateReferences()
+    {
+        var cases = new (string Name, string Path, string Source)[]
+        {
+            (
+                "field of type BattleState",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { private BattleState _state; }"
+            ),
+            (
+                "parameter of type BattleState",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public void Run(BattleState state) { } }"
+            ),
+            (
+                "return type BattleState",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public BattleState Run() => null; }"
+            ),
+            (
+                "generic Func<BattleState, int>",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public System.Func<BattleState, int> Callback; }"
+            ),
+            (
+                "direct static call BattleState.GetUnit",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public int Run() => BattleState.GetUnit(1); }"
+            ),
+            (
+                "implicit var local BattleState and instance call",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public int Run(SyntheticAiContext ctx) { var s = ctx.state; return s.GetUnitInstance(1); } }"
+            ),
+            (
+                "implicit property access context.state without naming BattleState",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public int Run(SyntheticAiContext ctx) => ctx.state.CurrentTu; }"
+            ),
+            (
+                "implicit property access detached.State without naming BattleState",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public int Run() => SyntheticAiBridge.GetDetached().State.CurrentTu; }"
+            ),
+            (
+                "SanitizedBattleView.UnsafeUnwrapForSanitizedBridge call",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public int Run(SanitizedBattleView view) => view.UnsafeUnwrapForSanitizedBridge().CurrentTu; }"
+            ),
+            (
+                "typeof(BattleState)",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public System.Type Run() => typeof(BattleState); }"
+            ),
+            (
+                "nameof(BattleState)",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public string Run() => nameof(BattleState); }"
+            ),
+            (
+                "x is BattleState",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public bool Run(object x) => x is BattleState; }"
+            ),
+            (
+                "new BattleState()",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public object Run() => new BattleState(); }"
+            ),
+            (
+                "BattleDetachedPreviewState direct creation",
+                "/repo/scripts/systems/battle/ai/Evaluator.cs",
+                "public sealed class Evaluator { public object Run() => new BattleDetachedPreviewState(); }"
+            ),
+            (
+                "windows backslash path enforcement",
+                @"C:\repo\scripts\systems\battle\ai\Evaluator.cs",
+                "public sealed class Evaluator { public object Run() => new BattleState(); }"
+            ),
+        };
+
+        foreach ((string name, string path, string source) in cases)
+        {
+            ImmutableArray<Diagnostic> diagnostics = await RunAiSanitizedViewAnalyzer(
+                new TestSource("/repo/scripts/systems/battle/core/Stubs.cs", AiSanitizedViewStubs),
+                new TestSource(
+                    "/repo/scripts/systems/battle/ai/_sanitized_bridge/Bridge.cs",
+                    AiSanitizedBridgeStub
+                ),
+                new TestSource(path, source)
+            );
+            ImmutableArray<Diagnostic> forbidden = diagnostics
+                .Where(diagnostic =>
+                    diagnostic.Id == AiSanitizedViewAnalyzer.ForbiddenBattleStateReferenceId)
+                .ToImmutableArray();
+            AssertTrue(
+                forbidden.Length >= 1,
+                name + " must emit at least one MAGICARCH004 diagnostic"
+            );
+            foreach (Diagnostic diagnostic in forbidden)
+            {
+                AssertEqual(
+                    DiagnosticSeverity.Error,
+                    diagnostic.Severity,
+                    name + " severity must be Error"
+                );
+                AssertTrue(
+                    diagnostic.Location.IsInSource,
+                    name + " diagnostic must have a source location"
+                );
+                AssertTrue(
+                    diagnostic.Location.SourceTree?.FilePath.EndsWith(
+                        "Evaluator.cs",
+                        StringComparison.OrdinalIgnoreCase
+                    ) == true,
+                    name + " diagnostic must point at Evaluator.cs"
+                );
+            }
+            AssertNoOtherAnalyzerErrors(
+                diagnostics,
+                AiSanitizedViewAnalyzer.ForbiddenBattleStateReferenceId
+            );
+        }
+    }
+
+    private const string AiSanitizedViewStubs = """
+        using System;
+
+        public sealed class BattleState
+        {
+            public int CurrentTu { get; set; }
+            public static int GetUnit(int id) => id;
+            public int GetUnitInstance(int id) => id;
+        }
+
+        public sealed class BattleDetachedPreviewState
+        {
+            public BattleState State { get; } = new BattleState();
+            public static BattleDetachedPreviewState Create(BattleState source) => new BattleDetachedPreviewState();
+        }
+
+        public readonly struct SanitizedBattleView
+        {
+            private readonly BattleState _state;
+            public SanitizedBattleView(BattleState state) { _state = state; }
+            public int CurrentTu => _state != null ? _state.CurrentTu : 0;
+            public BattleState UnsafeUnwrapForSanitizedBridge() => _state;
+        }
+
+        public partial class SyntheticAiContext
+        {
+            public SanitizedBattleView SanitizedView { get; }
+        }
+        """;
+
+    private const string AiSanitizedBridgeStub = """
+        public static class SyntheticAiBridge
+        {
+            public static int ReadUnit(SanitizedBattleView view, int id)
+            {
+                BattleState state = view.UnsafeUnwrapForSanitizedBridge();
+                BattleDetachedPreviewState detached = BattleDetachedPreviewState.Create(state);
+                return detached.State.GetUnitInstance(id);
+            }
+
+            public static BattleDetachedPreviewState GetDetached() => new BattleDetachedPreviewState();
+
+            public static int HelperWithOptionalBattleState(int value, BattleState ignored = null) => value;
+        }
+
+        public partial class SyntheticAiContext
+        {
+            public BattleState state { get; set; }
+            public bool HasRawState() => state != null;
+        }
+        """;
+
+    private static async Task<ImmutableArray<Diagnostic>> RunAiSanitizedViewAnalyzer(
+        params TestSource[] sources
+    )
+    {
+        var syntaxTrees = sources
+            .Select(source => CSharpSyntaxTree.ParseText(
+                SourceText.From(source.Text, Encoding.UTF8),
+                CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp12),
+                source.Path
+            ))
+            .ToImmutableArray();
+        var compilation = CSharpCompilation.Create(
+            "AiSanitizedViewSpike" + Interlocked.Increment(ref _compilationIndex),
+            syntaxTrees,
+            GetPlatformReferences(),
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+        );
+        ImmutableArray<Diagnostic> compilationErrors = compilation.GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ToImmutableArray();
+        if (!compilationErrors.IsEmpty)
+        {
+            throw new InvalidOperationException(
+                "Synthetic AI sanitized view compilation failed:\n"
+                    + string.Join("\n", compilationErrors)
+            );
+        }
+
+        CompilationWithAnalyzers withAnalyzers = compilation.WithAnalyzers(
+            ImmutableArray.Create<DiagnosticAnalyzer>(new AiSanitizedViewAnalyzer())
+        );
+        return await withAnalyzers.GetAnalyzerDiagnosticsAsync();
     }
 
     private static Task<ImmutableArray<Diagnostic>> RunAnalyzer(params TestSource[] sources) =>

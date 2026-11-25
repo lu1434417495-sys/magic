@@ -7,12 +7,13 @@ internal static class BattleAiPreparedMovementPolicy
     internal static BattleAiDecision Evaluate(BattleAiContext context)
     {
         BattleUnitState actor = context?.unit_state;
-        if (actor == null || context.state == null || context.grid_service == null
-            || !BattlePreparedMovementRules.TryGetPreparation(context.state, actor, out var preparation))
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (actor == null || !view.IsValid || context.grid_service == null
+            || !BattleAiSanitizedEvalBridge.TryGetPreparedMovement(view, actor, out var preparation))
             return null;
-        BattleUnitState target = context.state.GetUnit(preparation.TargetUnitId);
-        if (target == null || !BattleObservationRules.ResolveForFaction(
-                context.state, context.grid_service, actor.faction_id, target).IsVisible)
+        BattleUnitState target = BattleAiSanitizedEvalBridge.GetUnit(view, preparation.TargetUnitId);
+        if (target == null || !BattleAiSanitizedEvalBridge.ResolveObservationForFaction(
+                view, context.grid_service, actor.faction_id, target).IsVisible)
             return null;
         SkillDefinition attack = context.GetSkillDefinitionTyped(context.basic_attack_skill_id);
         int preferredRange = attack == null ? 1 : Math.Max(1,
@@ -20,7 +21,7 @@ internal static class BattleAiPreparedMovementPolicy
         int currentDistance = BattleAiActionEvaluatorUtilities.DistanceFromAnchorToUnit(
             context, actor, actor.GetAnchorCoord(), target);
         BattleAiDecision best = null;
-        foreach (BattleCommand command in BattlePreparedMovementRules.Candidates(context.state, actor))
+        foreach (BattleCommand command in BattleAiSanitizedEvalBridge.GetPreparedMovementCandidates(view, actor))
         {
             BattlePreview preview = context.PreviewCommand(command);
             if (preview?.allowed != true) continue;

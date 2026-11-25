@@ -352,9 +352,9 @@ public partial class BattleAiScoreService
         BattleUnitState scoringActor = null
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = scoringActor ?? ContextUnitState(context);
-        if (scoreInput == null || state == null || actor == null)
+        if (scoreInput == null || !view.IsValid || actor == null)
         {
             return;
         }
@@ -391,7 +391,7 @@ public partial class BattleAiScoreService
             {
                 continue;
             }
-            BattleUnitState targetUnit = GetUnit(state, targetUnitId);
+            BattleUnitState targetUnit = GetUnit(view, targetUnitId);
             if (targetUnit == null)
             {
                 continue;
@@ -403,7 +403,7 @@ public partial class BattleAiScoreService
                 RepeatEffectDefinitions(new[] { damageEffect }, hitCount),
                 targetUnit,
                 ResolveSkillId(skillDefinition),
-                state
+                view
             );
             int estimatedDamage = estimateResult.Damage;
             int estimatedShieldAbsorbed =
@@ -637,17 +637,17 @@ public partial class BattleAiScoreService
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,
         BattleUnitState targetUnit,
         StringName skillId = default,
-        BattleState battleState = null
+        SanitizedBattleView view = default
     )
     {
         BattleSkillExpectedOutcomeCalculator.DamageEstimateInternal estimated =
-            BattleSkillExpectedOutcomeCalculator.EstimateDamageForTarget(
+            BattleAiSanitizedScoreBridge.EstimateDamageForTarget(
                 _damageResolver,
                 sourceUnit,
                 effectDefinitions,
                 targetUnit,
                 skillId,
-                battleState
+                view
             );
         return new DamageEstimateResult
         {
@@ -868,10 +868,10 @@ public partial class BattleAiScoreService
 
     private bool IsTargetCurrentlyThreateningAlly(IBattleAiScoreContext context, BattleUnitState targetUnit)
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
         if (
-            state == null
+            !view.IsValid
             || ContextGridService(context) == null
             || actor == null
             || targetUnit == null
@@ -884,7 +884,7 @@ public partial class BattleAiScoreService
         {
             return false;
         }
-        foreach (BattleUnitState allyUnit in state.GetUnitsTyped())
+        foreach (BattleUnitState allyUnit in BattleAiSanitizedScoreBridge.GetUnits(view))
         {
             if (allyUnit == null || !allyUnit.IsAlive() || allyUnit.faction_id != actor.faction_id)
             {

@@ -64,7 +64,7 @@ public sealed partial class BattleGridService
             }
             else _unit.SetAnchorCoord(destination);
             for (int i = 0; i < used; i++) BattleEquipmentSpatialRules.ConsumeWallBudget(_unit, BattleObservationRules.Now(_state));
-            _state.MarkMovementGeometryChanged();
+            _state.MarkOccupancyChanged();
             _grid.NotifyUnitPositionCommitted(_state, _unit);
             return true;
         }
@@ -90,7 +90,7 @@ public sealed partial class BattleGridService
                         _grid.SetOccupant(_state, coord, "", false);
                 _grid.ClearUnitOccupancy(_state, _unit);
             }
-            _state.MarkMovementGeometryChanged();
+            _state.MarkOccupancyChanged();
             _grid.NotifyUnitPositionCommitted(_state, _unit);
         }
     }

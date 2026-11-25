@@ -316,7 +316,8 @@ internal sealed class BattleAiChargeActionEvaluator
         int maxDistance
     )
     {
-        if (context?.grid_service == null || context.state == null || unitState == null || castVariant == null)
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (context?.grid_service == null || !view.IsValid || unitState == null || castVariant == null)
             yield break;
 
         maxDistance = Math.Max(maxDistance, 0);
@@ -345,7 +346,7 @@ internal sealed class BattleAiChargeActionEvaluator
                         : direction == Vector2I.Up
                             ? new Vector2I(anchorX, minY - distance)
                             : new Vector2I(anchorX, maxY + distance);
-                if (context.grid_service.IsInside(context.state, targetCoord))
+                if (BattleAiSanitizedEvalBridge.IsInside(view, context.grid_service, targetCoord))
                     yield return targetCoord;
             }
         }

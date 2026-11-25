@@ -747,12 +747,14 @@ internal sealed partial class BattleSkillPreviewService
                                 reactionContext,
                                 line => preview.AddLogLine(line)
                             ) != false;
-                        resolutionSource = new BattleUnitReadView(
-                            reactionWorkingSet.SourcePreview
+                        resolutionSource = reactionWorkingSet.BattleState.GetUnitView(
+                            reactionWorkingSet.SourcePreview.unit_id
                         );
                         resolutionTargets = new[]
                         {
-                            new BattleUnitReadView(reactionWorkingSet.TargetPreview),
+                            reactionWorkingSet.BattleState.GetUnitView(
+                                reactionWorkingSet.TargetPreview.unit_id
+                            ),
                         };
                         resolutionState = reactionWorkingSet.BattleState;
                     }

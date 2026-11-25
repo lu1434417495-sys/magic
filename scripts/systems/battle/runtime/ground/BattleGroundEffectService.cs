@@ -1387,6 +1387,7 @@ internal class BattleGroundEffectService
                 cell.flow_direction = afterFlowDirection;
                 GridService.RecalculateCell(cell);
                 GridService.SyncColumnFromSurfaceCell(state, coord);
+                state.MarkTerrainTopologyChanged();
             }
             if (
                 beforeTerrain != cell.base_terrain

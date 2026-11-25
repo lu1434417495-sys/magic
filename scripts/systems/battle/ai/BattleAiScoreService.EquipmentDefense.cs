@@ -11,13 +11,13 @@ public partial class BattleAiScoreService
         BattleCommand command
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
         BattleGridService grid = ContextGridService(context);
         if (
             scoreInput == null
             || scoreInput.preview?.allowed != true
-            || state == null
+            || !view.IsValid
             || actor?.IsAlive() != true
             || grid == null
             || skillDefinition == null
@@ -78,7 +78,7 @@ public partial class BattleAiScoreService
                         fortress.SelfReductionBasisPoints
                     );
                     foreach (BattleUnitState ally in EnumerateReachableAllies(
-                        state,
+                        view,
                         grid,
                         actor,
                         fortress.AuraRadius
@@ -92,7 +92,7 @@ public partial class BattleAiScoreService
                     break;
                 case EquipmentCoverInterceptionDefenseDefinition cover:
                 {
-                    BattleUnitState target = ResolveCommandTarget(state, command);
+                    BattleUnitState target = ResolveCommandTarget(view, command);
                     if (target != null && AddBeneficiary(beneficiaryIds, target))
                     {
                         statusCount++;
@@ -111,7 +111,7 @@ public partial class BattleAiScoreService
                 }
                 case EquipmentDamageRedirectDefenseDefinition:
                 {
-                    BattleUnitState target = ResolveCommandTarget(state, command);
+                    BattleUnitState target = ResolveCommandTarget(view, command);
                     if (target != null && AddBeneficiary(beneficiaryIds, target))
                     {
                         statusCount++;
@@ -119,8 +119,8 @@ public partial class BattleAiScoreService
                     break;
                 }
                 case EquipmentTemporaryAllyDefenseDefinition defense:
-                    foreach (BattleUnitState ally in BattleEquipmentDefenseRules.TemporaryDefenseTargets(
-                        state, grid, actor, ResolveCommandTarget(state, command), defense))
+                    foreach (BattleUnitState ally in BattleAiSanitizedScoreBridge.GetTemporaryDefenseTargets(
+                        view, grid, actor, ResolveCommandTarget(view, command), defense))
                     {
                         if (defense.DurationTu == 0 && (defense.ClearStatusIds.Count == 0
                             || BattleHealingRules.SelectCleanseStatuses(ally, defense.ClearStatusIds).Count == 0)) continue;
@@ -132,7 +132,7 @@ public partial class BattleAiScoreService
                     break;
                 case EquipmentTemporaryAllyRallyDefinition rally:
                     foreach (BattleUnitState ally in EnumerateReachableAllies(
-                        state,
+                        view,
                         grid,
                         actor,
                         rally.Radius
@@ -227,7 +227,7 @@ public partial class BattleAiScoreService
             {
                 continue;
             }
-            ThreatProfile profile = GetUnitThreatProfile(context, threat);
+            ThreatProfile profile = GetUnitThreatProfile(context, threat, target);
             int distance = BattleGridDistanceService.GetDistanceBetweenUnits(threat, target);
             if (distance < 0 || distance > profile.Range)
             {
@@ -256,22 +256,26 @@ public partial class BattleAiScoreService
     }
 
     private static IEnumerable<BattleUnitState> EnumerateReachableAllies(
-        BattleState state,
+        SanitizedBattleView view,
         BattleGridService grid,
         BattleUnitState actor,
         int radius
     )
     {
-        IReadOnlyList<BattleUnitState> units = state != null
-            ? state.GetUnitsTyped()
-            : Array.Empty<BattleUnitState>();
+        IReadOnlyList<BattleUnitState> units = BattleAiSanitizedScoreBridge.GetUnits(view);
         foreach (BattleUnitState unit in units)
         {
             if (
                 unit?.IsAlive() == true
                 && unit.unit_id != actor.unit_id
                 && BattleTargetTeamRules.IsUnitValidForFilter(actor, unit, "ally")
-                && BattleEquipmentDefenseRules.InReach(state, grid, actor, unit, radius)
+                && BattleAiSanitizedScoreBridge.IsEquipmentDefenseInReach(
+                    view,
+                    grid,
+                    actor,
+                    unit,
+                    radius
+                )
             )
             {
                 yield return unit;
@@ -279,10 +283,14 @@ public partial class BattleAiScoreService
         }
     }
 
-    private static BattleUnitState ResolveCommandTarget(BattleState state, BattleCommand command)
+    private static BattleUnitState ResolveCommandTarget(
+        SanitizedBattleView view,
+        BattleCommand command
+    )
     {
         StringName targetId = command?.target_unit_id ?? "";
-        return targetId != "" && state.TryGetUnitTyped(targetId, out BattleUnitState target)
+        return targetId != ""
+            && BattleAiSanitizedScoreBridge.TryGetUnit(view, targetId, out BattleUnitState target)
             ? target
             : null;
     }

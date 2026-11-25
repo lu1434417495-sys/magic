@@ -31,7 +31,7 @@ public partial class BattleAiScoreService
                 if (resource != null)
                     targetImprovement = Math.Min(targetImprovement,
                         EstimateBattleResourceProtectionBudget(context, grant.TargetUnitId,
-                            Math.Max(grant.ExpiresTu - (context?.state?.timeline?.current_tu ?? 0), 0)));
+                            Math.Max(grant.ExpiresTu - ContextView(context).CurrentTu, 0)));
                 improvement += targetImprovement;
                 if (targetImprovement <= 0 || grant.TargetUnitId == "")
                     continue;

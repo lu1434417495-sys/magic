@@ -144,7 +144,7 @@ internal sealed class BattleEquipmentAreaActionResolver
             )
         )
         {
-            state.MarkMovementGeometryChanged();
+            state.MarkTerrainTopologyChanged();
         }
     }
 

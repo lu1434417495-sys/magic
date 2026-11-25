@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / ".codex/skills/design-godot-skill/scripts/assess_skill_power.py"
+SCRIPT = ROOT / ".agents/skills/design-godot-skill/scripts/assess_skill_power.py"
 SPEC = importlib.util.spec_from_file_location("skill_power_assessment", SCRIPT)
 assessment = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(assessment)

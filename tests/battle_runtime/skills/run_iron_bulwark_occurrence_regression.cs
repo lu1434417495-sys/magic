@@ -33,8 +33,8 @@ public partial class run_iron_bulwark_occurrence_regression : LifecycleTestScene
         BattleUnitState wearer = fixture.Equip(2);
         wearer.SetFacing(BattleFacing.East);
         BattleUnitState attacker = IronBulwarkBattleFixture.Unit("repeat_attacker", "enemy", new Vector2I(4, 3));
-        PrepareMeleeAttacker(attacker, DoubleStrike);
         fixture.Start(wearer, attacker);
+        PrepareMeleeAttacker(attacker, DoubleStrike);
         CastEquipment(fixture, "equipment_iron_bulwark_raise_guard", wearer);
         var probe = InstallProbe(fixture);
         Activate(fixture, attacker);
@@ -43,6 +43,8 @@ public partial class run_iron_bulwark_occurrence_regression : LifecycleTestScene
         List<ObservedOccurrence> hits = probe.AttackOccurrences
             .Where(value => value.SkillId == DoubleStrike).ToList();
         _test.Eq(hits.Count, 2, "The production fixed-repeat command must resolve two real attack stages.");
+        if (hits.Count != 2)
+            return;
         AssertSameActionDistinctOccurrences(hits[0], hits[1], "Fixed repeat");
         _test.True(hits[0].DefenseReduction > 0,
             "The first fixed-repeat stage receives the prepared guard reduction.");
@@ -59,8 +61,8 @@ public partial class run_iron_bulwark_occurrence_regression : LifecycleTestScene
         wearer.SetFacing(BattleFacing.East);
         BattleUnitState ally = IronBulwarkBattleFixture.Unit("chain_ally", "player", new Vector2I(3, 4));
         BattleUnitState caster = IronBulwarkBattleFixture.Unit("chain_caster", "enemy", new Vector2I(6, 3));
-        PrepareMage(caster);
         fixture.Start(new[] { wearer, ally }, new[] { caster });
+        PrepareMage(caster);
         CastEquipment(fixture, "equipment_iron_bulwark_hold_ground", wearer);
         var probe = InstallProbe(fixture);
         Activate(fixture, caster);
@@ -70,6 +72,8 @@ public partial class run_iron_bulwark_occurrence_regression : LifecycleTestScene
             .Where(value => value.SkillId == ChainLightning).ToList();
         _test.Eq(damageCalls.Count, 2,
             "The production chain command must resolve its primary target and adjacent ally hop.");
+        if (damageCalls.Count != 2)
+            return;
         AssertSameActionDistinctOccurrences(damageCalls[0], damageCalls[1], "Chain damage");
         _test.Eq(damageCalls[0].TargetUnitId, wearer.unit_id,
             "The first chain occurrence belongs to the selected primary target.");
@@ -89,8 +93,8 @@ public partial class run_iron_bulwark_occurrence_regression : LifecycleTestScene
         BattleUnitState wearer = fixture.Equip(4);
         BattleUnitState ally = IronBulwarkBattleFixture.Unit("combo_cover_ally", "player", new Vector2I(4, 3));
         BattleUnitState attacker = IronBulwarkBattleFixture.Unit("combo_cover_attacker", "enemy", new Vector2I(5, 3));
-        PrepareMeleeAttacker(attacker, ComboStrike);
         fixture.Start(new[] { wearer, ally }, new[] { attacker });
+        PrepareMeleeAttacker(attacker, ComboStrike);
         CastEquipment(fixture, "equipment_iron_bulwark_cover", ally);
         var probe = InstallProbe(fixture);
         Activate(fixture, attacker);
@@ -101,6 +105,8 @@ public partial class run_iron_bulwark_occurrence_regression : LifecycleTestScene
             .Where(value => value.SkillId == ComboStrike).ToList();
         _test.Eq(stages.Count, 1,
             "Current repeat-until-fail semantics stop naturally when cover converts the first confirmed hit to a miss.");
+        if (stages.Count != 1)
+            return;
         _test.False(stages[0].AttackSuccess,
             "The single observed combo stage is the cover-cancelled miss.");
         _test.Eq(ally.GetCurrentHp(), hpBefore,
@@ -156,14 +162,22 @@ public partial class run_iron_bulwark_occurrence_regression : LifecycleTestScene
             target_coord = target.GetAnchorCoord(),
         };
         command.AddTargetUnitId(target.unit_id);
+        BattlePreview preview = null;
         try
         {
+            preview = fixture.Runtime.PreviewCommand(command);
+            _test.True(preview?.allowed == true,
+                $"Production skill {skillId} must be legal with the prepared weapon, resources, and active unit. "
+                + $"logs={string.Join(" | ", preview?.LogLinesTyped ?? Array.Empty<string>())}");
+            if (preview?.allowed != true)
+                return null;
             BattleEventBatch batch = fixture.Runtime.IssueCommand(command);
             _test.True(batch != null, $"Production skill {skillId} must execute through IssueCommand.");
             return batch;
         }
         finally
         {
+            BattleTestFixture.DisposeBattlePreview(preview);
             BattleTestFixture.DisposeBattleCommand(command);
         }
     }

@@ -32,6 +32,7 @@ public partial class run_void_walker_runtime_regression : LifecycleTestSceneTree
         {
             FullSetProjectionCarriesRealityAnchor();
             SpellAbsorptionUsesFormalCommandsAndStableReasons();
+            SpellAbsorptionEnergyExpiresWithoutPreviewMutation();
             FatalSpellAbsorptionCompletesTheFormalCommand();
             DistortionTouchMovesOnlyAfterAFailedSave();
             VoidStepHasTwoFormalUsesPerBattle();
@@ -318,6 +319,73 @@ public partial class run_void_walker_runtime_regression : LifecycleTestSceneTree
             1,
             "the persistent body instance owns exactly one committed daily use"
         );
+    }
+
+    private void SpellAbsorptionEnergyExpiresWithoutPreviewMutation()
+    {
+        using var fixture = VoidWalkerRuntimeFixture.Build();
+        using (fixture.CastEquipmentUnit(AbsorbSkillId, fixture.Source)) { }
+        using (fixture.CastEquipmentUnit(ToggleEvasionSkillId, fixture.Source)) { }
+        using (fixture.CastKnownUnit(CinderBoltSkillId, fixture.Enemy, fixture.Source)) { }
+
+        BattleEquipmentSpellAbsorptionEnergy energy =
+            fixture.Source.EquipmentSpellAbsorptionState.Energy;
+        _test.True(energy != null && energy.Value > 0,
+            "The hostile production spell capture must create energy before expiry is tested.");
+        if (energy == null)
+            return;
+
+        fixture.State.timeline.current_tu = energy.ExpiresAtTu - 1;
+        fixture.BeginAction(fixture.Source);
+        BattleCommand release = fixture.BuildEquipmentUnitCommand(ReleaseSkillId, fixture.Enemy);
+        int storedValue = energy.Value;
+        int enemyHpBeforePreview = fixture.Enemy.GetCurrentHp();
+        BattlePreview preview = fixture.Runtime.PreviewCommand(release);
+        try
+        {
+            _test.True(preview?.allowed == true,
+                "Stored energy remains releasable one TU before its absolute expiry.");
+            _test.Eq(fixture.Source.EquipmentSpellAbsorptionState.Energy?.Value ?? -1, storedValue,
+                "The valid release preview must not consume live stored energy.");
+            _test.Eq(fixture.Enemy.GetCurrentHp(), enemyHpBeforePreview,
+                "The valid release preview must not damage the live target.");
+        }
+        finally
+        {
+            BattleTestFixture.DisposeBattlePreview(preview);
+        }
+
+        fixture.State.timeline.current_tu = energy.ExpiresAtTu;
+        fixture.Runtime.ReconcileEquipmentTemporalState();
+        _test.True(fixture.Source.EquipmentSpellAbsorptionState.Energy == null,
+            "At the exact absolute-expiry TU, production temporal reconciliation discards stored energy.");
+
+        fixture.BeginAction(fixture.Source);
+        BattleSkillAccessResult expired = fixture.Validate(release);
+        _test.False(expired.Allowed, "Expired energy blocks the formal release entry.");
+        _test.Eq(expired.ErrorCode, new StringName("stored_spell_energy_unavailable"),
+            "Expired energy uses the stable public unavailable reason rather than a stale-source leak.");
+        BattlePreview expiredPreview = fixture.Runtime.PreviewCommand(release);
+        try
+        {
+            _test.False(expiredPreview?.allowed == true,
+                "The expired release command remains denied by the canonical preview path.");
+            _test.Eq(fixture.Enemy.GetCurrentHp(), enemyHpBeforePreview,
+                "Denied expired preview cannot damage the live target.");
+        }
+        finally
+        {
+            BattleTestFixture.DisposeBattlePreview(expiredPreview);
+        }
+
+        using (BattleEventBatch denied = fixture.Runtime.IssueCommand(release))
+        {
+            _test.True(denied != null, "Expired release still returns its formal denied command batch.");
+        }
+        _test.True(fixture.Source.EquipmentSpellAbsorptionState.Energy == null,
+            "Denied expired submission cannot recreate or consume a second stored-energy record.");
+        _test.Eq(fixture.Enemy.GetCurrentHp(), enemyHpBeforePreview,
+            "Denied expired submission leaves the target unchanged.");
     }
 
     private void FatalSpellAbsorptionCompletesTheFormalCommand()

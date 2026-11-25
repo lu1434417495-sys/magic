@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using GDictionary = Godot.Collections.Dictionary;
 
@@ -25,7 +26,85 @@ public partial class run_battle_loot_settlement_regression : LifecycleTestSceneT
         TestRitualForcedSettlementAndPersistenceRetry();
         TestSelectionCapacityDiscardAndReload();
         TestDefaultSettlementReturnsLeftUniqueAndRollsBackOnPersistFailure();
+        TestEquipmentComparisonAndSelectedLootAcrossReload();
         RequestTestExit(_test.Finish("Battle loot settlement regression"));
+    }
+
+    private void TestEquipmentComparisonAndSelectedLootAcrossReload()
+    {
+        GameSession session = CreateTestSession();
+        if (session == null)
+            return;
+        GameRuntimeFacade facade = null;
+        try
+        {
+            PartyState party = session.GetPartyState();
+            EquipmentState equipped = party.GetMemberState(MainMemberId).equipment_state;
+            EquipmentInstanceState sword = EquipmentInstanceState.CreateInstance(
+                "bronze_sword", session.AllocateEquipmentInstanceId());
+            EquipmentInstanceState cap = EquipmentInstanceState.CreateInstance(
+                "leather_cap", session.AllocateEquipmentInstanceId());
+            _test.True(equipped.SetEquippedEntry("main_hand", sword.item_id, new StringName[] { "main_hand" }, sword),
+                "预置的短剑应装备在主手。");
+            _test.True(equipped.SetEquippedEntry("head", cap.item_id, new StringName[] { "head" }, cap),
+                "预置的皮革护帽应装备在头部。");
+            equipped.ClearSlot("body");
+            _test.Eq(session.SetPartyState(party), (int)Error.Ok, "装备对比需要合法的当前队伍存档。");
+
+            EquipmentInstanceState bowDrop = EquipmentInstanceState.CreateInstance(
+                "ash_longbow", session.AllocateEquipmentInstanceId());
+            bowDrop.rarity = sword.rarity + 1;
+            EquipmentInstanceState capDrop = EquipmentInstanceState.CreateInstance(
+                "leather_cap", session.AllocateEquipmentInstanceId());
+            EquipmentInstanceState armorDrop = EquipmentInstanceState.CreateInstance(
+                "leather_jerkin", session.AllocateEquipmentInstanceId());
+            BattleLootEntry[] drops = new[] { bowDrop, capDrop, armorDrop }
+                .Select(instance => BattleLootEntry.CreateEquipmentInstance(
+                    BattleLootSourceKind.EnemyUnit, "enemy_wolf", "狼", instance.instance_id, instance))
+                .ToArray();
+
+            facade = new GameRuntimeFacade();
+            facade.Setup(session);
+            _test.True(FinalizeVictoryWithLoot(facade, drops), $"装备掉落应形成待领取批次：{facade.GetStatusText()}");
+            BattleLootSettlementWindowData window = facade.GetBattleLootSettlementWindowDataTyped();
+            _test.True(window.Available, "结算窗口应提供可展示的待领取装备。");
+
+            BattleLootSettlementEntrySnapshot bow = window.PendingEntries.Single(entry => entry.InstanceId == bowDrop.instance_id);
+            BattleLootSettlementEntrySnapshot matchingCap = window.PendingEntries.Single(entry => entry.InstanceId == capDrop.instance_id);
+            BattleLootSettlementEntrySnapshot emptySlot = window.PendingEntries.Single(entry => entry.InstanceId == armorDrop.instance_id);
+            _test.True(bow.EquipmentStatsSummary.Contains("射程 4格"), "长弓条目应显示正式武器射程。");
+            _test.True(bow.EquipmentComparisonSummary.Contains("品质 +1") && bow.EquipmentComparisonSummary.Contains("射程 +3"),
+                "对比主手短剑时应显示品质和射程的增量。");
+            _test.True(matchingCap.EquipmentComparisonSummary.Contains("属性相近"), "等品质同款护帽应显示属性相近。");
+            _test.True(emptySlot.EquipmentComparisonSummary.Contains("当前空槽"), "当前无护甲时应明确展示空槽。");
+            _test.False(WarehouseHoldsInstance(facade.GetPartyState(), bowDrop.instance_id), "查看装备差异不能提前入库。");
+
+            RuntimeCommandResult claimed = facade.CommandConfirmBattleLootTyped(
+                new[] { bow.EntryId }, System.Array.Empty<BattleLootDiscardRef>());
+            _test.True(claimed.Ok, $"应能只领取选中的长弓：{claimed.Message}");
+            PartyState settled = facade.GetPartyState();
+            _test.True(WarehouseHoldsInstance(settled, bowDrop.instance_id), "被选中的长弓应以原实例入库。");
+            _test.False(WarehouseHoldsInstance(settled, capDrop.instance_id), "未选中的护帽不应入库。");
+            _test.False(WarehouseHoldsInstance(settled, armorDrop.instance_id), "未选中的护甲不应入库。");
+            _test.Eq(settled.GetMemberState(MainMemberId).equipment_state.GetEquippedInstanceId("main_hand"),
+                sword.instance_id, "领取对比物品不会替换原有的已装备实例。");
+            _test.False(facade.GetBattleLootSettlementWindowDataTyped().Available, "领取后结算窗口应关闭。");
+
+            string saveId = session.GetActiveSaveId();
+            facade.Dispose();
+            facade = null;
+            _test.Eq(session.LoadSave(saveId), (int)Error.Ok, "装备领取结果应能通过正式存档恢复。");
+            PartyState reloaded = session.GetPartyState();
+            _test.True(WarehouseHoldsInstance(reloaded, bowDrop.instance_id), "重新载入应保留已领取的长弓实例。");
+            _test.Eq(reloaded.GetMemberState(MainMemberId).equipment_state.GetEquippedInstanceId("main_hand"),
+                sword.instance_id, "重新载入应保留对比时的原装备实例。");
+            _test.False(reloaded.HasPendingBattleLoot, "重新载入不应重复恢复已经确认的批次。");
+        }
+        finally
+        {
+            facade?.Dispose();
+            CleanupSession(session);
+        }
     }
 
     private void TestSelectionCapacityDiscardAndReload()
@@ -248,6 +327,22 @@ public partial class run_battle_loot_settlement_regression : LifecycleTestSceneT
     )
     {
         equipmentInstanceId = gameSession.AllocateEquipmentInstanceId();
+        return FinalizeVictoryWithLoot(facade, new[]
+        {
+            BattleLootEntry.CreateItem(BattleLootSourceKind.EnemyUnit, "enemy_wolf", "狼", "drop_ore", StackItemId, 5),
+            BattleLootEntry.CreateEquipmentInstance(
+                BattleLootSourceKind.EnemyUnit,
+                "enemy_wolf",
+                "狼",
+                "drop_cap",
+                EquipmentInstanceState.CreateInstance(EquipmentItemId, equipmentInstanceId)
+            ),
+            BattleLootEntry.CreateRandomEquipment(BattleLootSourceKind.EnemyUnit, "enemy_wolf", "狼", "drop_unique", UniqueItemId, 1, 0),
+        });
+    }
+
+    private static bool FinalizeVictoryWithLoot(GameRuntimeFacade facade, IReadOnlyList<BattleLootEntry> drops)
+    {
         PartyState party = facade.GetPartyState();
         BattleState battleState = new()
         {
@@ -272,18 +367,7 @@ public partial class run_battle_loot_settlement_regression : LifecycleTestSceneT
 
         BattleResolutionResult result = BattleObjectiveTestFactory.CreateEliminationResolution("player");
         result.battle_id = "battle_loot_settlement_test";
-        result.SetLootEntries(new[]
-        {
-            BattleLootEntry.CreateItem(BattleLootSourceKind.EnemyUnit, "enemy_wolf", "狼", "drop_ore", StackItemId, 5),
-            BattleLootEntry.CreateEquipmentInstance(
-                BattleLootSourceKind.EnemyUnit,
-                "enemy_wolf",
-                "狼",
-                "drop_cap",
-                EquipmentInstanceState.CreateInstance(EquipmentItemId, equipmentInstanceId)
-            ),
-            BattleLootEntry.CreateRandomEquipment(BattleLootSourceKind.EnemyUnit, "enemy_wolf", "狼", "drop_unique", UniqueItemId, 1, 0),
-        });
+        result.SetLootEntries(drops);
         return facade.FinalizeBattleResolution(result);
     }
 

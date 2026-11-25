@@ -329,7 +329,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
         SetTerrainGenerator(new BattleTerrainGenerator(), true);
         _ai_move_query_cost_callback = _aiDecisionBindingService._get_ai_move_query_cost;
         _ai_move_cost_callback = _movementCommandService._get_move_cost_for_unit_target;
-        _ai_preview_command_callback = PreviewCommand;
+        _ai_preview_command_callback = ((IBattleAiPreviewPort)_moduleBorrowers.AiPreviewPortBridge).PreviewCommand;
         _ai_skill_score_input_callback = _aiDecisionBindingService.BuildAiSkillScoreInput;
         _ai_action_score_input_callback = _aiDecisionBindingService.BuildAiActionScoreInput;
         _ai_query_action_score_input_callback = _aiDecisionBindingService.BuildAiQueryActionScoreInput;
@@ -1074,9 +1074,17 @@ public sealed partial class BattleRuntimeModule : IDisposable
                 BattleAiDecision decision = null;
                 try
                 {
+                    SanitizedBattleView sanitizedView = BattleObservationRules.CreateSanitizedView(
+                        _state,
+                        _grid_service,
+                        activeUnit
+                    );
                     using (new BattleAiTraceSpan("advance:create_ai_context"))
                     {
-                        aiContext = _aiDecisionBindingService._prepare_ai_context_for_decision(activeUnit);
+                        aiContext = _aiDecisionBindingService._prepare_ai_context_for_decision(
+                            activeUnit,
+                            sanitizedView
+                        );
                     }
                     using (new BattleAiTraceSpan("advance:bind_ai_helpers"))
                     {
@@ -1086,7 +1094,22 @@ public sealed partial class BattleRuntimeModule : IDisposable
                     BattleAiDecisionResult decisionResult;
                     using (new BattleAiTraceSpan("advance:choose_command"))
                     {
-                        decisionResult = _ai_service.ChooseCommand(aiContext, _ai_trace_enabled);
+                        BattleAiMutationGuard mutationGuard = null;
+#if MAGIC_AI_MUTATION_DIAGNOSTICS
+                        if (
+                            _ai_service.MutationGuardMode == BattleAiMutationGuardMode.FullSnapshotDiagnostic
+                        )
+                        {
+                            mutationGuard = new BattleAiMutationGuard();
+                            using (new BattleAiTraceSpan("choose:mutation_guard_capture"))
+                                mutationGuard.Capture(aiContext, _state);
+                        }
+#endif
+                        decisionResult = _ai_service.ChooseCommand(
+                            aiContext,
+                            _ai_trace_enabled,
+                            mutationGuard
+                        );
                     }
                     decision = decisionResult?.Decision;
                     if (decision != null && decision.command != null)
@@ -2478,6 +2501,11 @@ public sealed partial class BattleRuntimeModule : IDisposable
 
     internal BattleAiContext _prepare_ai_context_for_decision(BattleUnitState activeUnit) => _aiDecisionBindingService._prepare_ai_context_for_decision(activeUnit);
 
+    internal BattleAiContext _prepare_ai_context_for_decision(
+        BattleUnitState activeUnit,
+        SanitizedBattleView sanitizedView
+    ) => _aiDecisionBindingService._prepare_ai_context_for_decision(activeUnit, sanitizedView);
+
     internal int _get_ai_move_query_cost(StringName unit_id, Vector2I _from_coord, Vector2I to_coord) => _aiDecisionBindingService._get_ai_move_query_cost(unit_id, _from_coord, to_coord);
 
     internal void _prepare_ai_turn(BattleUnitState unit_state) => _aiDecisionBindingService._prepare_ai_turn(unit_state);
@@ -2604,13 +2632,74 @@ public sealed partial class BattleRuntimeModule : IDisposable
         var authoritative = _state;
         if (command == null || authoritative == null || !authoritative.TryGetUnitTyped(command.unit_id, out var observer))
             return _commandPreviewService.PreviewCommand(command);
-        var observed = BattleObservationRules.CreateObservedPreviewState(authoritative, _grid_service, observer);
+        SanitizedBattleView sanitizedView = BattleObservationRules.CreateSanitizedView(
+            authoritative,
+            _grid_service,
+            observer
+        );
+        return PreviewCommandOnSanitizedView(sanitizedView, command);
+    }
+
+    internal BattlePreview PreviewCommandOnSanitizedView(
+        SanitizedBattleView view,
+        BattleCommand command
+    )
+    {
+        if (!view.IsValid)
+            return PreviewCommand(command);
+        BattleState sanitizedState = view.UnsafeUnwrapForSanitizedBridge();
+        if (sanitizedState == null)
+            return PreviewCommand(command);
+        if (
+            command != null
+            && !IsEmpty(command.unit_id)
+            && !IsEmpty(view.ObserverUnitId)
+            && command.unit_id != view.ObserverUnitId
+        )
+        {
+            return PreviewCommand(command);
+        }
+
+        BattleState authoritative = _state;
+        if (ReferenceEquals(sanitizedState, authoritative))
+            return _commandPreviewService.PreviewCommand(command);
+
         try
         {
-            _state = observed.State;
+            _state = sanitizedState;
             return _commandPreviewService.PreviewCommand(command);
         }
-        finally { _state = authoritative; }
+        finally
+        {
+            _state = authoritative;
+        }
+    }
+
+    internal BattlePreview PreviewDetachedCommandOnSanitizedView(
+        SanitizedBattleView detachedBranch,
+        BattleCommand command
+    )
+    {
+        BattleState detachedState = detachedBranch.IsValid
+            ? detachedBranch.UnsafeUnwrapForSanitizedBridge()
+            : null;
+        if (detachedState == null || ReferenceEquals(detachedState, _state))
+        {
+            throw new ArgumentException(
+                "A detached sanitized battle view is required.",
+                nameof(detachedBranch)
+            );
+        }
+        BattleState authoritative = _state;
+        try
+        {
+            _state = detachedState;
+            return _commandPreviewService.PreviewCommand(command);
+        }
+        finally
+        {
+            _state = authoritative;
+        }
     }
 
     internal bool CommitEquipmentSkillUsageIfNeeded(

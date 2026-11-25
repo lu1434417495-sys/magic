@@ -43,9 +43,9 @@ public partial class BattleAiScoreService
     {
         CombatRangedWeaponReactionDefinition profile =
             skillDefinition?.CombatProfile?.RangedWeaponReaction;
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
-        if (scoreInput == null || profile == null || state == null || actor == null)
+        if (scoreInput == null || profile == null || !view.IsValid || actor == null)
             return;
 
         int skillLevel = Math.Max(
@@ -139,12 +139,12 @@ public partial class BattleAiScoreService
     )
     {
         var estimates = new List<int>();
-        BattleState state = ContextState(context);
-        if (state == null || durationTu <= 0)
+        SanitizedBattleView view = ContextView(context);
+        if (!view.IsValid || durationTu <= 0)
             return estimates;
 
         using var hitResolver = new BattleHitResolver();
-        foreach (BattleUnitState hostile in state.GetUnitsTyped())
+        foreach (BattleUnitState hostile in BattleAiSanitizedScoreBridge.GetUnits(view))
         {
             if (
                 hostile?.IsAlive() != true
@@ -188,12 +188,14 @@ public partial class BattleAiScoreService
                 profile.GetAttackRollBonus(reactionSkillLevel),
                 0
             );
-            AttackCheckInput fateAwareCheck = hitResolver.BuildFateAwareAttackCheckPreview(
-                state,
-                actor,
-                hostile,
-                rawCheck
-            );
+            AttackCheckInput fateAwareCheck =
+                BattleAiSanitizedScoreBridge.BuildFateAwareAttackCheckPreview(
+                    hitResolver,
+                    view,
+                    actor,
+                    hostile,
+                    rawCheck
+                );
             int expectedDamage = (int)Math.Clamp(
                 (long)Math.Max(averageDamage, 0)
                     * Mathf.Clamp(fateAwareCheck.SuccessRatePercent, 0, 100)

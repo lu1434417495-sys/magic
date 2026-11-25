@@ -28,16 +28,20 @@ internal sealed class BattleAiMoveToRangeCandidateEvaluator
         Vector2I ActorFootprintSize
     );
 
-    private sealed class UnitAreaIndex
+    private sealed class UnitAreaIndex : IDisposable
     {
-        private readonly Dictionary<Vector2I, ulong[]> _unitMaskByCoord = new();
+        private readonly TransientEvalArena _arena = new();
+        private readonly Dictionary<int, DynamicBitPlane> _unitMaskByCellIndex = new();
+        private DynamicBitPlane _scratchMask;
         private readonly Vector2I _mapSize;
-        private readonly int _laneCount;
+        private readonly int _unitCapacity;
+        private bool _disposed;
 
-        private UnitAreaIndex(Vector2I mapSize, int laneCount)
+        private UnitAreaIndex(Vector2I mapSize, int unitCapacity)
         {
             _mapSize = mapSize;
-            _laneCount = laneCount;
+            _unitCapacity = unitCapacity;
+            _scratchMask = _arena.RentBitPlane(unitCapacity);
         }
 
         public static UnitAreaIndex From(
@@ -53,8 +57,13 @@ internal sealed class BattleAiMoveToRangeCandidateEvaluator
                     nonNullUnitCount += 1;
                 }
             }
-            int laneCount = (nonNullUnitCount + 63) / 64;
-            var index = new UnitAreaIndex(mapSize, laneCount);
+            var index = new UnitAreaIndex(mapSize, nonNullUnitCount);
+            if (nonNullUnitCount == 0 || mapSize.X <= 0 || mapSize.Y <= 0)
+            {
+                return index;
+            }
+
+            int width = mapSize.X;
             int unitIndex = 0;
             foreach (BattleAiUnitSnapshot unit in units ?? System.Array.Empty<BattleAiUnitSnapshot>())
             {
@@ -62,20 +71,19 @@ internal sealed class BattleAiMoveToRangeCandidateEvaluator
                 {
                     continue;
                 }
-                int laneIndex = unitIndex / 64;
-                ulong unitMask = 1UL << (unitIndex % 64);
                 foreach (Vector2I occupiedCoord in unit.occupied_coords)
                 {
                     if (!IsInside(occupiedCoord, mapSize))
                     {
                         continue;
                     }
-                    if (!index._unitMaskByCoord.TryGetValue(occupiedCoord, out ulong[] coordMask))
+                    int cellIndex = DynamicBitPlane.ToIndex(occupiedCoord.X, occupiedCoord.Y, width);
+                    if (!index._unitMaskByCellIndex.TryGetValue(cellIndex, out DynamicBitPlane coordMask))
                     {
-                        coordMask = new ulong[laneCount];
-                        index._unitMaskByCoord[occupiedCoord] = coordMask;
+                        coordMask = index._arena.RentBitPlane(nonNullUnitCount);
+                        index._unitMaskByCellIndex[cellIndex] = coordMask;
                     }
-                    coordMask[laneIndex] |= unitMask;
+                    coordMask.Set(unitIndex);
                 }
                 unitIndex += 1;
             }
@@ -89,10 +97,11 @@ internal sealed class BattleAiMoveToRangeCandidateEvaluator
             Vector2I facingDirection
         )
         {
-            if (_unitMaskByCoord.Count == 0)
+            if (_disposed || _unitMaskByCellIndex.Count == 0 || _unitCapacity == 0)
             {
                 return 0;
             }
+            int width = _mapSize.X;
             int radius = Mathf.Max(areaValue, 0);
             BattleAreaPattern patternKind = BattleTypedNames.ToAreaPattern(areaPattern);
             if (
@@ -102,56 +111,55 @@ internal sealed class BattleAiMoveToRangeCandidateEvaluator
                 || radius <= 0
             )
             {
-                return _unitMaskByCoord.TryGetValue(center, out ulong[] singleMask)
-                    ? PopCount(singleMask)
+                if (!IsInside(center, _mapSize))
+                {
+                    return 0;
+                }
+                int centerIndex = DynamicBitPlane.ToIndex(center.X, center.Y, width);
+                return _unitMaskByCellIndex.TryGetValue(centerIndex, out DynamicBitPlane singleMask)
+                    ? singleMask.PopCount()
                     : 0;
             }
 
-            ulong[] mask = new ulong[_laneCount];
+            _scratchMask.Clear();
             int minY = Mathf.Max(center.Y - radius, 0);
             int maxY = Mathf.Min(center.Y + radius, _mapSize.Y - 1);
             int minX = Mathf.Max(center.X - radius, 0);
             int maxX = Mathf.Min(center.X + radius, _mapSize.X - 1);
             for (int y = minY; y <= maxY; y += 1)
             {
+                int rowBase = y * width;
                 for (int x = minX; x <= maxX; x += 1)
                 {
+                    if (
+                        !_unitMaskByCellIndex.TryGetValue(
+                            rowBase + x,
+                            out DynamicBitPlane coordMask
+                        )
+                    )
+                    {
+                        continue;
+                    }
                     Vector2I coord = new(x, y);
                     if (!CoordInArea(coord, center, areaPattern, radius, facingDirection, _mapSize))
                     {
                         continue;
                     }
-                    if (_unitMaskByCoord.TryGetValue(coord, out ulong[] coordMask))
-                    {
-                        for (int laneIndex = 0; laneIndex < _laneCount; laneIndex += 1)
-                        {
-                            mask[laneIndex] |= coordMask[laneIndex];
-                        }
-                    }
+                    _scratchMask.OrWith(in coordMask);
                 }
             }
-            return PopCount(mask);
+            return _scratchMask.PopCount();
         }
 
-        private static int PopCount(ulong[] values)
+        public void Dispose()
         {
-            int count = 0;
-            foreach (ulong value in values ?? System.Array.Empty<ulong>())
+            if (_disposed)
             {
-                count += PopCount(value);
+                return;
             }
-            return count;
-        }
-
-        private static int PopCount(ulong value)
-        {
-            int count = 0;
-            while (value != 0)
-            {
-                value &= value - 1;
-                count += 1;
-            }
-            return count;
+            _disposed = true;
+            _unitMaskByCellIndex.Clear();
+            _arena.Dispose();
         }
     }
 
@@ -550,8 +558,8 @@ internal sealed class BattleAiMoveToRangeCandidateEvaluator
         }
         IReadOnlyList<BattleAiUnitSnapshot> allies =
             query.GetLivingUnitSnapshotsTyped("ally");
-        UnitAreaIndex enemyAreaIndex = UnitAreaIndex.From(enemies, mapSize);
-        UnitAreaIndex allyAreaIndex = UnitAreaIndex.From(allies, mapSize);
+        using UnitAreaIndex enemyAreaIndex = UnitAreaIndex.From(enemies, mapSize);
+        using UnitAreaIndex allyAreaIndex = UnitAreaIndex.From(allies, mapSize);
 
         foreach (StringName skillId in tacticalParams.RangeSkillIds)
         {

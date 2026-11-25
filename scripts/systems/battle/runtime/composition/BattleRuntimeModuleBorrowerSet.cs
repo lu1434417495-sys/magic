@@ -67,6 +67,7 @@ internal sealed class BattleRuntimeModuleBorrowerSet
     internal BattleSkillPreviewBridgeService SkillPreviewBridge { get; } = new();
     internal BattleGroundEffectBridgeService GroundEffectBridge { get; } = new();
     internal BattleCommandPreviewBridgeService CommandPreviewBridge { get; } = new();
+    internal BattleAiPreviewPortBridgeService AiPreviewPortBridge { get; } = new();
     internal BattleAiDecisionBindingBridgeService AiDecisionBindingBridge { get; } = new();
     internal BattleWeaponAttackOutcomeCommitBridgeService
         WeaponAttackOutcomeCommitBridge { get; } = new();
@@ -112,6 +113,7 @@ internal sealed class BattleRuntimeModuleBorrowerSet
             SkillPreviewBridge,
             GroundEffectBridge,
             CommandPreviewBridge,
+            AiPreviewPortBridge,
             AiDecisionBindingBridge,
         ];
         var typeNames = new string[_borrowers.Length];

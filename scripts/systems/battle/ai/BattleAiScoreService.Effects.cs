@@ -234,14 +234,14 @@ public partial class BattleAiScoreService
 
     private int ResolveMeteorThreatRankImpl(IBattleAiScoreContext context, BattleUnitState targetUnit)
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
-        if (state == null || actor == null || targetUnit == null)
+        if (!view.IsValid || actor == null || targetUnit == null)
         {
             return 0;
         }
         var enemies = new List<BattleUnitState>();
-        foreach (BattleUnitState unitState in state.GetUnitsTyped())
+        foreach (BattleUnitState unitState in BattleAiSanitizedScoreBridge.GetUnits(view))
         {
             if (
                 unitState == null
@@ -695,11 +695,11 @@ public partial class BattleAiScoreService
         IReadOnlyList<BattleRedirectedDamageExpectedOutcome> redirectedOutcomes
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         if (
             scoreInput == null
             || actor == null
-            || state == null
+            || !view.IsValid
             || redirectedOutcomes == null
             || redirectedOutcomes.Count == 0
         )
@@ -712,7 +712,7 @@ public partial class BattleAiScoreService
             {
                 continue;
             }
-            BattleUnitState targetUnit = GetUnit(state, redirected.TargetUnitId);
+            BattleUnitState targetUnit = GetUnit(view, redirected.TargetUnitId);
             if (targetUnit == null)
             {
                 continue;
@@ -870,11 +870,11 @@ public partial class BattleAiScoreService
     {
         BattleEquipmentRangedDamagePreview rangedPreview =
             scoreInput?.preview?.EquipmentRangedDamagePreviewTyped;
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
         if (
             rangedPreview == null
-            || state == null
+            || !view.IsValid
             || actor == null
             || rangedPreview.Targets == null
         )
@@ -900,7 +900,7 @@ public partial class BattleAiScoreService
             {
                 continue;
             }
-            BattleUnitState targetUnit = GetUnit(state, targetPreview.TargetUnitId);
+            BattleUnitState targetUnit = GetUnit(view, targetPreview.TargetUnitId);
             if (targetUnit == null)
                 continue;
 
@@ -1104,14 +1104,14 @@ public partial class BattleAiScoreService
         CombatSpellReactionDefinition reaction
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions =
             ContextSkillDefinitions(context);
-        if (state == null || sourceUnit == null || reaction == null)
+        if (!view.IsValid || sourceUnit == null || reaction == null)
             return 0;
         int reactionRange = Math.Max(BattleRangeService.GetWeaponAttackRange(sourceUnit), 0);
         int count = 0;
-        foreach (BattleUnitState candidate in state.GetUnitsTyped())
+        foreach (BattleUnitState candidate in BattleAiSanitizedScoreBridge.GetUnits(view))
         {
             if (
                 candidate?.IsAlive() != true
@@ -1270,16 +1270,16 @@ public partial class BattleAiScoreService
         IReadOnlyList<CombatEffectDefinition> effectDefinitions
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
         BattleChainDamagePreviewData preview = scoreInput?.preview?.ChainDamagePreviewTyped;
-        if (scoreInput == null || state == null || actor == null || preview == null)
+        if (scoreInput == null || !view.IsValid || actor == null || preview == null)
             return;
         foreach (BattleChainDamagePreviewHopData hop in preview.NormalHops)
         {
             if (hop.Blocked)
                 break;
-            BattleUnitState target = GetUnit(state, hop.TargetUnitId);
+            BattleUnitState target = GetUnit(view, hop.TargetUnitId);
             if (target == null)
                 continue;
             scoreInput.estimated_chain_target_count += 1;

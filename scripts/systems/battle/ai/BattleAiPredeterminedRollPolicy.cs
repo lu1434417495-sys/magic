@@ -97,9 +97,10 @@ internal static class BattleAiPredeterminedRollPolicy
         if (selectedOption == null)
             return false;
 
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
         foreach (StringName targetId in EnumerateTargetIds(scoreInput))
         {
-            BattleUnitState target = context.state?.GetUnit(targetId);
+            BattleUnitState target = BattleAiSanitizedEvalBridge.GetUnit(view, targetId);
             if (
                 target == null
                 || !target.IsAlive()

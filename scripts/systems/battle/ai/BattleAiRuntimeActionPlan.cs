@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-internal sealed class BattleAiRuntimeActionPlan : IDisposable
+internal sealed partial class BattleAiRuntimeActionPlan : IDisposable
 {
     public StringName unit_id = "";
     public StringName brain_id = "";
@@ -19,15 +19,16 @@ internal sealed class BattleAiRuntimeActionPlan : IDisposable
     internal bool HasRuntimeBorrowers =>
         _entriesByState.Count != 0 || _skillAffordanceRecordsBySkillId.Count != 0;
 
-    public void SetSource(
+    internal void SetSource(
         BattleUnitState unitState,
         EnemyAiBrainDefinition brain,
-        ISkillCatalog skillCatalog = null,
-        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions = null,
-        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings = null,
-        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = null,
-        BattleState battleState = null,
-        int worldStep = -1
+        ISkillCatalog skillCatalog,
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
+        SanitizedBattleView sanitizedView,
+        int worldStep,
+        BattleSkillAvailabilityView availabilityView = null
     )
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -40,8 +41,9 @@ internal sealed class BattleAiRuntimeActionPlan : IDisposable
             skillDefinitions,
             equipmentAbilityBindings,
             itemDefinitions,
-            battleState,
-            worldStep
+            sanitizedView,
+            worldStep,
+            availabilityView
         );
     }
 
@@ -292,15 +294,16 @@ internal sealed class BattleAiRuntimeActionPlan : IDisposable
         return validationErrors;
     }
 
-    public bool IsStaleFor(
+    internal bool IsStaleFor(
         BattleUnitState unitState,
         EnemyAiBrainDefinition brain,
-        ISkillCatalog skillCatalog = null,
-        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions = null,
-        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings = null,
-        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = null,
-        BattleState battleState = null,
-        int worldStep = -1
+        ISkillCatalog skillCatalog,
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
+        SanitizedBattleView sanitizedView,
+        int worldStep,
+        BattleSkillAvailabilityView availabilityView = null
     ) =>
         fingerprint
         != BuildFingerprint(
@@ -310,26 +313,28 @@ internal sealed class BattleAiRuntimeActionPlan : IDisposable
             skillDefinitions,
             equipmentAbilityBindings,
             itemDefinitions,
-            battleState,
-            worldStep
+            sanitizedView,
+            worldStep,
+            availabilityView
         );
 
-    public static string BuildFingerprint(
+    internal static string BuildFingerprint(
         BattleUnitState unitState,
         EnemyAiBrainDefinition brain,
-        ISkillCatalog skillCatalog = null,
-        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions = null,
-        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings = null,
-        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = null,
-        BattleState battleState = null,
-        int worldStep = -1
+        ISkillCatalog skillCatalog,
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
+        SanitizedBattleView sanitizedView,
+        int worldStep,
+        BattleSkillAvailabilityView availabilityView = null
     )
     {
         var parts = new List<string>
         {
             $"unit={unitState?.unit_id.ToString() ?? ""}",
             $"brain={brain?.BrainId.ToString() ?? ""}",
-            $"skills={BuildSkillSignature(unitState, skillCatalog, skillDefinitions, equipmentAbilityBindings, itemDefinitions, battleState, worldStep)}",
+            $"skills={BuildSkillSignature(unitState, skillCatalog, skillDefinitions, equipmentAbilityBindings, itemDefinitions, sanitizedView, worldStep, availabilityView)}",
             $"brain_shape={BuildBrainShapeSignature(brain)}",
         };
         return string.Join("|", parts);
@@ -362,30 +367,30 @@ internal sealed class BattleAiRuntimeActionPlan : IDisposable
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings,
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
-        BattleState battleState,
-        int worldStep
+        SanitizedBattleView sanitizedView,
+        int worldStep,
+        BattleSkillAvailabilityView availabilityView
     )
     {
         if (unitState == null)
             return "";
 
         var entries = new List<string>();
-        BattleSkillAvailabilityView availabilityView = new BattleSkillAvailabilityService(
+        availabilityView ??= new BattleSkillAvailabilityService(
             skillCatalog,
             skillDefinitions,
             equipmentAbilityBindings,
             itemDefinitions
         ).BuildView(
-            new BattleSkillAvailabilityQuery
-            {
-                User = unitState,
-                Consumer = BattleSkillAvailabilityConsumer.AiPlanning,
-                IncludeKnownSkills = true,
-                IncludeEquipmentSkills = true,
-                IncludeScopedAutoCast = false,
-                WorldStep = worldStep,
-                BattleState = battleState,
-            }
+            BattleAiSanitizedEvalBridge.BuildSkillAvailabilityQuery(
+                sanitizedView,
+                unitState,
+                BattleSkillAvailabilityConsumer.AiPlanning,
+                includeKnownSkills: true,
+                includeEquipmentSkills: true,
+                includeScopedAutoCast: false,
+                worldStep: worldStep
+            )
         );
         foreach (BattleAvailableSkillEntry entry in availabilityView.SkillEntries)
         {

@@ -411,9 +411,16 @@ internal partial class BattleMovementService
             return Array.Empty<Vector2I>();
         }
 
-        var observed = BattleObservationRules.CreateObservedPreviewState(state, gridService, unit_state);
-        unit_state = observed.GetUnit(unit_state.unit_id);
-        state = observed.State;
+        if (HasConcealedUnitForObserver(state, gridService, unit_state))
+        {
+            var observed = BattleObservationRules.CreateObservedPreviewState(state, gridService, unit_state);
+            unit_state = observed.GetUnit(unit_state.unit_id);
+            state = observed.State;
+            if (unit_state == null || state == null)
+            {
+                return Array.Empty<Vector2I>();
+            }
+        }
         Vector2I origin = unit_state.GetAnchorCoord();
         int maxMovePoints = GetAvailableMovePoints(unit_state);
         if (BattleEquipmentSpatialRules.IsPhaseActive(unit_state, BattleObservationRules.Now(state)))
@@ -759,10 +766,16 @@ internal partial class BattleMovementService
         TraceEnter(TraceMovePathGridResolve);
         try
         {
-            BattleDetachedPreviewState observed = BattleObservationRules.CreateObservedPreviewState(state, gridService, active_unit);
-            BattleUnitState planningUnit = observed.GetUnit(active_unit.unit_id);
+            BattleState planningState = state;
+            BattleUnitState planningUnit = active_unit;
+            if (HasConcealedUnitForObserver(state, gridService, active_unit))
+            {
+                BattleDetachedPreviewState observed = BattleObservationRules.CreateObservedPreviewState(state, gridService, active_unit);
+                planningState = observed.State;
+                planningUnit = observed.GetUnit(active_unit.unit_id);
+            }
             moveResult = gridService.ResolveUnitMovePathTyped(
-                observed.State,
+                planningState,
                 planningUnit,
                 active_unit.GetAnchorCoord(),
                 target_coord,
@@ -1294,6 +1307,26 @@ internal partial class BattleMovementService
         BattleGridService gridService = GridService;
         BattleState state = State;
         return gridService == null || state == null ? null : gridService.GetCellState(state, coord);
+    }
+
+    private static bool HasConcealedUnitForObserver(
+        BattleState state,
+        BattleGridService gridService,
+        BattleUnitState observer
+    )
+    {
+        if (state == null || gridService == null || observer == null)
+        {
+            return false;
+        }
+        foreach (BattleUnitState unit in state.Units())
+        {
+            if (!BattleObservationRules.CanTarget(state, gridService, observer, unit))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static bool CanUnitStepBetweenAnchors(

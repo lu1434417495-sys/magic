@@ -16,6 +16,7 @@ public partial class run_battle_ai_decision_lifetime_regression : LifecycleTestS
             TestWaitClearsBorrowers();
             TestInvalidContextClearsPartialBindings();
             TestExceptionClearsBorrowersAndBalancesTrace();
+            TestRepeatedDecisionsReuseImmutableCatalogCachesAndDisposeClearsThem();
             TestDoubleDisposeKeepsAuditBaseline();
         }
         catch (Exception exception)
@@ -370,6 +371,239 @@ public partial class run_battle_ai_decision_lifetime_regression : LifecycleTestS
         AssertDecisionBorrowersCleared(fixture, "exception");
     }
 
+    private void TestRepeatedDecisionsReuseImmutableCatalogCachesAndDisposeClearsThem()
+    {
+        LifecycleAuditSnapshot baseline = LifecycleAuditRegistry.Shared.CaptureSnapshot();
+        var state = new BattleState
+        {
+            battle_id = "ai_decision_catalog_reuse",
+            phase = "unit_acting",
+            map_size = new Vector2I(1, 1),
+            timeline = new BattleTimelineState(),
+        };
+        var actor = new BattleUnitState
+        {
+            unit_id = "catalog_actor",
+            display_name = "Catalog Actor",
+            faction_id = "hostile",
+            control_mode = "ai",
+            ai_brain_id = "catalog_brain",
+            ai_state_id = "engage",
+        }.WithCombatResourcesForTest(
+            hp: 10,
+            ap: 1,
+            movePoints: 1,
+            isAlive: true
+        );
+        actor.SetAnchorCoord(Vector2I.Zero);
+        actor.AddKnownActiveSkill("catalog_skill");
+        actor.SetKnownSkillLevelTyped("catalog_skill", 1);
+        state.SetUnit(actor);
+        state.enemy_unit_ids.Add(actor.unit_id);
+        state.active_unit_id = actor.unit_id;
+
+        var grid = new BattleGridService();
+        SkillDefinition skill = TestSkillDefinitionProjection.BuildSkill("catalog_skill");
+        var skillDefinitions = new Dictionary<StringName, SkillDefinition>
+        {
+            [skill.SkillId] = skill,
+        };
+        var barrierDefinitions = new Dictionary<StringName, BarrierProfileDefinition>
+        {
+            ["catalog_barrier"] = new BarrierProfileDefinition(
+                "catalog_barrier",
+                "Catalog Barrier",
+                "fixed",
+                "diamond",
+                2,
+                120,
+                false,
+                Array.Empty<BarrierLayerDefinition>()
+            ),
+        };
+        var catalog = new MutableRevisionSkillCatalog(skillDefinitions, revision: 1);
+
+        var action = new WaitActionDefinition(
+            "catalog_wait",
+            "",
+            BattleAiActionIntent.Wait,
+            0,
+            0
+        );
+        var brainState = new EnemyAiStateDefinition(
+            "engage",
+            new EnemyAiActionDefinition[] { action },
+            Array.Empty<EnemyAiGenerationSlotDefinition>()
+        );
+        var brain = new EnemyAiBrainDefinition(
+            "catalog_brain",
+            "engage",
+            BattleAiScoreProfileDefinition.Default,
+            new[] { brainState },
+            Array.Empty<EnemyAiTransitionRuleDefinition>()
+        );
+        using var plan = new BattleAiRuntimeActionPlan();
+        plan.SetSource(actor, brain, catalog, skillDefinitions, null, null, state, -1);
+        plan.AddStateActions(brainState.StateId, brainState.Actions);
+
+        using var service = new BattleAiService();
+        service.Setup(
+            new Dictionary<StringName, EnemyAiBrainDefinition> { [brain.BrainId] = brain },
+            null
+        );
+        var context = new BattleAiContext();
+
+        try
+        {
+            context.ResetForDecision(
+                state,
+                actor,
+                grid,
+                plan,
+                skillDefinitions,
+                traceEnabled: false,
+                skillCatalog: catalog,
+                barrierProfileDefinitions: barrierDefinitions
+            );
+            BattleSkillAvailabilityView firstView = context.GetActorSkillAvailabilityView(
+                BattleSkillAvailabilityConsumer.AiPlanning
+            );
+            _test.Eq(
+                context.CachedAvailabilityViewCount,
+                1,
+                "decision 1 should cache activation-scoped availability view before ChooseCommand."
+            );
+            _test.True(firstView.SkillEntries.Count == 1, "availability view should expose known skill.");
+
+            BattleAiDecisionResult firstResult = service.ChooseCommand(context, captureTrace: false);
+            _test.Eq(
+                firstResult?.Decision?.action_id ?? new StringName(""),
+                new StringName("catalog_wait"),
+                "first decision should choose the authored wait action."
+            );
+            _test.True(
+                !context.HasRuntimeBindings,
+                "first decision ClearRuntimeBindings must clear all mutable runtime bindings."
+            );
+            _test.Eq(
+                context.CachedAvailabilityViewCount,
+                0,
+                "first decision ClearRuntimeBindings must clear availability view cache."
+            );
+            _test.True(
+                context.HasCatalogBindings,
+                "first decision ClearRuntimeBindings should retain L0 immutable catalog bindings."
+            );
+            _test.Eq(context.SkillDefinitionRebuildCount, 1, "first decision builds skill map once.");
+            _test.Eq(context.BarrierProfileRebuildCount, 1, "first decision builds barrier map once.");
+
+            context.ResetForDecision(
+                state,
+                actor,
+                grid,
+                plan,
+                skillDefinitions,
+                traceEnabled: false,
+                skillCatalog: catalog,
+                barrierProfileDefinitions: barrierDefinitions
+            );
+            _test.Eq(
+                context.SkillDefinitionRebuildCount,
+                1,
+                "second decision with unchanged snapshot/revision must not rebuild skill definitions."
+            );
+            _test.Eq(
+                context.BarrierProfileRebuildCount,
+                1,
+                "second decision with unchanged snapshot/revision must not rebuild barrier definitions."
+            );
+            BattleAiDecisionResult secondResult = service.ChooseCommand(context, captureTrace: false);
+            _test.Eq(
+                secondResult?.Decision?.action_id ?? new StringName(""),
+                new StringName("catalog_wait"),
+                "second decision should still succeed with reused L0 catalog bindings."
+            );
+            _test.True(
+                !context.HasRuntimeBindings,
+                "second decision ClearRuntimeBindings must clear all mutable runtime bindings."
+            );
+            _test.Eq(
+                context.CachedAvailabilityViewCount,
+                0,
+                "second decision ClearRuntimeBindings must clear availability view cache."
+            );
+
+            catalog.BumpRevision();
+            context.ResetForDecision(
+                state,
+                actor,
+                grid,
+                plan,
+                skillDefinitions,
+                traceEnabled: false,
+                skillCatalog: catalog,
+                barrierProfileDefinitions: barrierDefinitions
+            );
+            _test.Eq(
+                context.SkillDefinitionRebuildCount,
+                2,
+                "catalog revision change must immediately invalidate cached skill definitions."
+            );
+            _test.Eq(
+                context.BarrierProfileRebuildCount,
+                2,
+                "catalog revision change must immediately invalidate cached barrier definitions."
+            );
+
+            var replacementSkills = new Dictionary<StringName, SkillDefinition>
+            {
+                [skill.SkillId] = skill,
+            };
+            var replacementBarriers = new Dictionary<StringName, BarrierProfileDefinition>(
+                barrierDefinitions
+            );
+            context.ResetForDecision(
+                state,
+                actor,
+                grid,
+                plan,
+                replacementSkills,
+                traceEnabled: false,
+                skillCatalog: catalog,
+                barrierProfileDefinitions: replacementBarriers
+            );
+            _test.Eq(
+                context.SkillDefinitionRebuildCount,
+                3,
+                "new skill definition snapshot reference must trigger rebuild."
+            );
+            _test.Eq(
+                context.BarrierProfileRebuildCount,
+                3,
+                "new barrier profile snapshot reference must trigger rebuild."
+            );
+
+            context.DisposeRuntime();
+            _test.True(!context.HasRuntimeBindings, "DisposeRuntime must clear runtime bindings.");
+            _test.True(!context.HasCatalogBindings, "DisposeRuntime must clear L0 catalog bindings.");
+            _test.Eq(
+                context.GetSkillDefinitionIndexTyped().Count,
+                0,
+                "DisposeRuntime must clear cached skill definitions."
+            );
+            _test.Eq(
+                context.GetBarrierProfileDefinitionIndexTyped().Count,
+                0,
+                "DisposeRuntime must clear cached barrier profile definitions."
+            );
+        }
+        finally
+        {
+            context.DisposeRuntime();
+        }
+        AssertAuditBaseline(baseline, "catalog reuse and dispose");
+    }
+
     private void TestDoubleDisposeKeepsAuditBaseline()
     {
         LifecycleAuditSnapshot baseline = LifecycleAuditRegistry.Shared.CaptureSnapshot();
@@ -511,9 +745,72 @@ public partial class run_battle_ai_decision_lifetime_regression : LifecycleTestS
 
         public void Dispose()
         {
-            Context.ClearRuntimeBindings();
+            Context.DisposeRuntime();
             Plan.Dispose();
             Service.Dispose();
         }
+    }
+
+    private sealed class MutableRevisionSkillCatalog : ISkillCatalog
+    {
+        private readonly IReadOnlyDictionary<StringName, SkillDefinition> _skills;
+        private long _revision;
+
+        internal MutableRevisionSkillCatalog(
+            IReadOnlyDictionary<StringName, SkillDefinition> skills,
+            long revision
+        )
+        {
+            _skills = skills ?? new Dictionary<StringName, SkillDefinition>();
+            _revision = revision;
+        }
+
+        internal void BumpRevision() => _revision++;
+
+        public long GetRevision() => _revision;
+
+        public IReadOnlyDictionary<StringName, SkillDefinition> GetSkillDefinitionsTyped() => _skills;
+
+        public bool HasSkill(StringName skillId) =>
+            skillId != "" && _skills.ContainsKey(skillId);
+
+        public bool TryGetSkillDefinition(StringName skillId, out SkillDefinition skillDefinition)
+        {
+            skillDefinition = null;
+            return skillId != "" && _skills.TryGetValue(skillId, out skillDefinition);
+        }
+
+        public SkillEffectiveCombatDefinition GetEffectiveCombatDefinition(
+            StringName skillId,
+            int skillLevel
+        ) =>
+            TryGetSkillDefinition(skillId, out SkillDefinition skill)
+                ? SkillEffectiveCombatDefinition.BuildUncached(skill, skillLevel)
+                : SkillEffectiveCombatDefinition.BuildMissing(skillLevel);
+
+        public CombatSkillResourceCosts GetEffectiveResourceCostValues(
+            StringName skillId,
+            int skillLevel
+        ) => GetEffectiveCombatDefinition(skillId, skillLevel).GetResourceCostsForTargetSlots(1);
+
+        public int GetEffectiveAttackRollBonus(StringName skillId, int skillLevel) =>
+            GetEffectiveCombatDefinition(skillId, skillLevel).AttackRollBonus;
+
+        public StringName GetEffectiveAreaPattern(StringName skillId, int skillLevel) =>
+            GetEffectiveCombatDefinition(skillId, skillLevel).AreaPattern;
+
+        public int GetEffectiveAreaValue(StringName skillId, int skillLevel) =>
+            GetEffectiveCombatDefinition(skillId, skillLevel).AreaValue;
+
+        public int GetEffectiveRangeValue(StringName skillId, int skillLevel) =>
+            GetEffectiveCombatDefinition(skillId, skillLevel).RangeValue;
+
+        public int GetEffectiveMaxTargetCount(StringName skillId, int skillLevel) =>
+            GetEffectiveCombatDefinition(skillId, skillLevel).MaxTargetCount;
+
+        public IReadOnlyList<CombatCastVariantDefinition> GetUnlockedCastVariantDefinitions(
+            StringName skillId,
+            int skillLevel
+        ) => GetEffectiveCombatDefinition(skillId, skillLevel).UnlockedCastVariants;
     }
 }

@@ -130,6 +130,8 @@ public partial class run_combo_strike_presentation_regression : LifecycleTestSce
         // Appearance coverage keeps the same legal melee equipment and formal skill command.
         _actor.battle_sprite_asset_id = appearance;
         _actor.display_name = AppearanceDisplayName(appearance);
+        NativePresentationEquipmentFixture.EquipAuthoredWeapon(
+            Runtime, _actor, "combo_presentation_member", "steel_longsword");
         if (branch == "locked")
         {
             _actor.SetFacing(BattleFacing.East);

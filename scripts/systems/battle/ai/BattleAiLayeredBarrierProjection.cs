@@ -30,7 +30,7 @@ public sealed class BattleAiLayeredBarrierProjection
         BattleUnitState targetUnit,
         CombatEffectDefinition effectDefinition
     ) => Build(
-        context?.state,
+        context?.SanitizedView ?? default,
         context?.grid_service,
         context?.barrier_profile_definitions,
         sourceUnit,
@@ -39,15 +39,15 @@ public sealed class BattleAiLayeredBarrierProjection
     );
 
     internal static BattleAiLayeredBarrierProjection Build(
-        BattleState state,
+        SanitizedBattleView view,
         BattleGridService grid,
         IReadOnlyDictionary<StringName, BarrierProfileDefinition> barrierProfileDefinitions,
         BattleUnitState sourceUnit,
         BattleUnitState targetUnit,
         CombatEffectDefinition effectDefinition
     ) => FromProjection(
-        BattleLayeredBarrierProjectionRules.Build(
-            state,
+        BattleAiSanitizedScoreBridge.BuildLayeredBarrierProjection(
+            view,
             grid,
             barrierProfileDefinitions,
             sourceUnit,

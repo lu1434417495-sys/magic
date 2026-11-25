@@ -9,6 +9,16 @@
       Condition="'$(MagicEnableAiMutationDiagnostics)' == ''">false</MagicEnableAiMutationDiagnostics>
     <DefineConstants
       Condition="'$(MagicEnableAiMutationDiagnostics)' == 'true'">$(DefineConstants);MAGIC_AI_MUTATION_DIAGNOSTICS</DefineConstants>
+    <MagicEnablePreviewBorrowDiagnostics
+      Condition="'$(MagicEnablePreviewBorrowDiagnostics)' == '' and '$(Configuration)' == 'Debug'">true</MagicEnablePreviewBorrowDiagnostics>
+    <MagicEnablePreviewBorrowDiagnostics
+      Condition="'$(MagicEnablePreviewBorrowDiagnostics)' == ''">false</MagicEnablePreviewBorrowDiagnostics>
+    <DefineConstants
+      Condition="'$(MagicEnablePreviewBorrowDiagnostics)' == 'true'">$(DefineConstants);MAGIC_PREVIEW_BORROW_DIAGNOSTICS</DefineConstants>
+    <MagicEnablePreviewCopyDiagnostics
+      Condition="'$(MagicEnablePreviewCopyDiagnostics)' == ''">false</MagicEnablePreviewCopyDiagnostics>
+    <DefineConstants
+      Condition="'$(MagicEnablePreviewCopyDiagnostics)' == 'true'">$(DefineConstants);MAGIC_PREVIEW_COPY_DIAGNOSTICS</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <!-- Architecture analyzer projects are independent tooling, not game/runtime sources. -->

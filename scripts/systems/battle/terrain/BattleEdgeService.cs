@@ -30,19 +30,26 @@ public sealed class BattleEdgeService
         {
             return;
         }
-        EnsureCellColumns(state);
+        bool reusedShared = state.EnsureSharedRuntimeEdgeFacesValid();
         if (!state.runtime_edges_dirty && state.RuntimeEdgeFaceCount > 0)
         {
+            if (reusedShared && state.IsDetachedPreview)
+                BattlePreviewCopyDiagnostics.RecordRuntimeEdgeRootReuse();
             return;
         }
+        IReadOnlyDictionary<Vector2I, BattleCellState> cells = state.CellIndex;
         Dictionary<Vector3I, BattleEdgeFaceState> edgeFaces = BuildEdgeFacesForCells(
-            state.CellIndex,
-            state.map_size,
-            state.ProjectCellColumnsTyped()
+            cells,
+            state.map_size
         );
         ApplyTemporaryEdgeFeatures(edgeFaces, state.GetTemporaryEdgeFeaturesForProjection());
         state.ReplaceRuntimeEdgeFaces(edgeFaces);
         state.runtime_edges_dirty = false;
+        BattlePreviewCopyDiagnostics.RecordRuntimeEdgeRebuild(
+            state.IsDetachedPreview,
+            cells?.Count ?? 0,
+            edgeFaces.Count
+        );
     }
 
     internal void MarkRuntimeEdgeFacesDirty(BattleState state)
@@ -56,16 +63,11 @@ public sealed class BattleEdgeService
     internal Dictionary<Vector3I, BattleEdgeFaceState> BuildEdgeFacesForCells(
         IReadOnlyDictionary<Vector2I, BattleCellState> cells,
         Vector2I map_size,
-        IReadOnlyDictionary<Vector2I, List<BattleCellState>> cell_columns
+        IReadOnlyDictionary<Vector2I, List<BattleCellState>> cell_columns = null
     )
     {
+        _ = cell_columns;
         var edgeFaces = new Dictionary<Vector3I, BattleEdgeFaceState>();
-        IReadOnlyDictionary<Vector2I, List<BattleCellState>> resolvedColumns =
-            cell_columns != null && cell_columns.Count > 0
-                ? cell_columns
-                : BattleCellState.BuildColumnsFromSurfaceCells(
-                    cells ?? new Dictionary<Vector2I, BattleCellState>()
-                );
         int maxY = Math.Max(map_size.Y, 0);
         int maxX = Math.Max(map_size.X, 0);
         for (int y = 0; y < maxY; y++)
@@ -80,14 +82,12 @@ public sealed class BattleEdgeService
                 }
                 edgeFaces[BuildEdgeKey(originCoord, DirectionIndexEast)] = BuildEdgeFace(
                     cells,
-                    resolvedColumns,
                     originCoord,
                     originCell,
                     DirectionEast
                 );
                 edgeFaces[BuildEdgeKey(originCoord, DirectionIndexSouth)] = BuildEdgeFace(
                     cells,
-                    resolvedColumns,
                     originCoord,
                     originCell,
                     DirectionSouth
@@ -201,7 +201,6 @@ public sealed class BattleEdgeService
 
     private static BattleEdgeFaceState BuildEdgeFace(
         IReadOnlyDictionary<Vector2I, BattleCellState> cells,
-        IReadOnlyDictionary<Vector2I, List<BattleCellState>> cellColumns,
         Vector2I originCoord,
         BattleCellState originCell,
         Vector2I direction
@@ -210,14 +209,8 @@ public sealed class BattleEdgeService
         var edgeFace = new BattleEdgeFaceState();
         Vector2I neighborCoord = originCoord + direction;
         BattleCellState neighborCell = GetCell(cells, neighborCoord);
-        int fromHeight = GetColumnTopHeight(
-            ReadValue(cellColumns, originCoord),
-            originCell
-        );
-        int toHeight = GetColumnTopHeight(
-            ReadValue(cellColumns, neighborCoord),
-            neighborCell
-        );
+        int fromHeight = GetSurfaceHeight(originCell);
+        int toHeight = GetSurfaceHeight(neighborCell);
         edgeFace.origin_coord = originCoord;
         edgeFace.neighbor_coord = neighborCoord;
         edgeFace.direction = direction;
@@ -307,56 +300,9 @@ public sealed class BattleEdgeService
         return DirectionIndexEast;
     }
 
-    private static void EnsureCellColumns(BattleState state)
+    private static int GetSurfaceHeight(BattleCellState surfaceCell)
     {
-        if (state == null)
-        {
-            return;
-        }
-        if (state.CellColumnCount == 0 && state.CellCount > 0)
-        {
-            state.RebuildCellColumns();
-        }
-    }
-
-    private static int GetColumnTopHeight(
-        IReadOnlyList<BattleCellState> column,
-        BattleCellState fallbackSurfaceCell = null
-    )
-    {
-        if (column != null)
-            return GetColumnTopHeightFromList(column, fallbackSurfaceCell);
-        return fallbackSurfaceCell != null ? fallbackSurfaceCell.current_height : BoundaryRenderHeight;
-    }
-
-    private static IReadOnlyList<BattleCellState> ReadValue(
-        IReadOnlyDictionary<Vector2I, List<BattleCellState>> source,
-        Vector2I key,
-        IReadOnlyList<BattleCellState> fallback = null
-    )
-    {
-        return source != null && source.TryGetValue(key, out List<BattleCellState> value)
-            ? value
-            : fallback;
-    }
-
-    private static int GetColumnTopHeightFromList(
-        IReadOnlyList<BattleCellState> column,
-        BattleCellState fallbackSurfaceCell
-    )
-    {
-        if (column != null)
-        {
-            for (int index = column.Count - 1; index >= 0; index--)
-            {
-                BattleCellState layerCell = column[index];
-                if (layerCell != null)
-                    return layerCell.stack_layer;
-            }
-        }
-        return fallbackSurfaceCell != null
-            ? fallbackSurfaceCell.current_height
-            : BoundaryRenderHeight;
+        return surfaceCell != null ? surfaceCell.current_height : BoundaryRenderHeight;
     }
 
     private static List<int> BuildExposedLayerHeights(

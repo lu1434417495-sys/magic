@@ -19,11 +19,11 @@ public sealed partial class BattleAiScoreService : IDisposable
     private readonly Dictionary<StringName, BattleAiScoreProfileDefinition> _factionProfiles = new();
     private readonly Dictionary<StringName, BattleAiScoreProfileDefinition> _brainProfiles = new();
     private BattleDamageResolver _damageResolver;
-    private readonly Dictionary<StringName, ThreatProfile> _threatProfileCache = new();
+    private readonly Dictionary<ThreatProfileCacheKey, ThreatProfile> _threatProfileCache = new();
     private readonly Dictionary<StringName, int> _targetRoleThreatMultiplierCache = new();
     private readonly Dictionary<ThreatProjectionCacheKey, ThreatProjection> _threatProjectionCache =
         new();
-    private readonly Dictionary<StringName, List<BattleUnitState>> _hostileUnitsByActorFactionCache =
+    private readonly Dictionary<HostileThreatUnitsCacheKey, List<BattleUnitState>> _hostileUnitsByActorFactionCache =
         new();
     private readonly Dictionary<AnchorDistanceCacheKey, int> _anchorDistanceCache = new();
     private bool _decisionScopeActive;
@@ -49,6 +49,16 @@ public sealed partial class BattleAiScoreService : IDisposable
     }
 
     internal bool DecisionScopeActive => _decisionScopeActive;
+
+    private readonly record struct ThreatProfileCacheKey(
+        StringName ThreatUnitId,
+        StringName DefenderUnitId
+    );
+
+    private readonly record struct HostileThreatUnitsCacheKey(
+        StringName ObserverUnitId,
+        StringName ActorFactionId
+    );
 
     private readonly record struct ThreatProjectionCacheKey(
         StringName ActorUnitId,
@@ -258,7 +268,7 @@ public sealed partial class BattleAiScoreService : IDisposable
     }
 
     internal void BeginDecisionScope(
-        BattleState _state,
+        SanitizedBattleView _view,
         BattleUnitState _actorUnitState
     )
     {
@@ -786,9 +796,9 @@ public sealed partial class BattleAiScoreService : IDisposable
         IBattleAiScoreContext context
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
-        if (scoreInput == null || state == null || actor == null)
+        if (scoreInput == null || !view.IsValid || actor == null)
         {
             return 0;
         }
@@ -809,7 +819,7 @@ public sealed partial class BattleAiScoreService : IDisposable
             {
                 continue;
             }
-            BattleUnitState targetUnit = GetUnit(state, normalized);
+            BattleUnitState targetUnit = GetUnit(view, normalized);
             if (
                 targetUnit == null
                 || !targetUnit.IsAlive()
@@ -838,12 +848,12 @@ public sealed partial class BattleAiScoreService : IDisposable
     private int BuildOverkillPenalty(BattleAiScoreInput scoreInput, IBattleAiScoreContext context)
     {
         int weight = _scoreProfile.OverkillDamagePenaltyWeight;
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
         if (
             scoreInput == null
             || weight == 0
-            || state == null
+            || !view.IsValid
             || actor == null
             || scoreInput.damage_estimates_by_target_id.Count == 0
         )
@@ -857,7 +867,7 @@ public sealed partial class BattleAiScoreService : IDisposable
                 scoreInput.damage_estimates_by_target_id
         )
         {
-            BattleUnitState targetUnit = GetUnit(state, entry.Key);
+            BattleUnitState targetUnit = GetUnit(view, entry.Key);
             if (
                 targetUnit == null
                 || !targetUnit.IsAlive()
@@ -883,12 +893,12 @@ public sealed partial class BattleAiScoreService : IDisposable
     )
     {
         int weight = _scoreProfile.StatusRedundancyPenalty;
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         IReadOnlyList<StringName> statusIds = expectedOutcome?.AppliedStatusIds;
         if (
             scoreInput == null
             || weight == 0
-            || state == null
+            || !view.IsValid
             || statusIds == null
             || statusIds.Count == 0
         )
@@ -898,7 +908,7 @@ public sealed partial class BattleAiScoreService : IDisposable
         int redundantCount = 0;
         foreach (StringName targetUnitId in scoreInput.target_unit_ids)
         {
-            BattleUnitState targetUnit = GetUnit(state, targetUnitId);
+            BattleUnitState targetUnit = GetUnit(view, targetUnitId);
             if (targetUnit == null)
             {
                 continue;
@@ -983,9 +993,10 @@ public sealed partial class BattleAiScoreService : IDisposable
                 break;
             }
         }
+        SanitizedBattleView view = ContextView(context);
         if (
             interruptEffect == null
-            || context?.state == null
+            || !view.IsValid
             || context.unit_state == null
             || context.grid_service == null
         )
@@ -996,11 +1007,17 @@ public sealed partial class BattleAiScoreService : IDisposable
         int terrainWeight = Math.Max(_scoreProfile?.TerrainWeight ?? 0, 0);
         int triggerCount = Math.Max(interruptEffect.TerrainEffectiveTriggerCount, 1);
         int actorDistanceReference = int.MaxValue;
-        foreach (BattleUnitState candidate in context.state.GetUnitsTyped())
+        foreach (BattleUnitState candidate in BattleAiSanitizedScoreBridge.GetUnits(view))
         {
             if (
                 candidate == null
                 || !candidate.IsAlive()
+                || !BattleAiSanitizedScoreBridge.CanTarget(
+                    view,
+                    context.grid_service,
+                    context.unit_state,
+                    candidate
+                )
                 || (
                     interruptEffect.TerrainRequiresGroundContact
                     && candidate.HasMovementTag(new StringName("fly"))
@@ -1089,11 +1106,11 @@ public sealed partial class BattleAiScoreService : IDisposable
             {
                 return cached;
             }
-            BattleState state = ContextState(context);
+            SanitizedBattleView view = ContextView(context);
             BattleUnitState actor = scoringActor ?? ContextUnitState(context);
             ulong expectedFingerprint =
-                BattleSkillExpectedOutcomeCalculator.ComputeStateFingerprint(
-                    state,
+                BattleAiSanitizedScoreBridge.ComputeExpectedOutcomeStateFingerprint(
+                    view,
                     actor,
                     cached.PlannedTargetUnitIds,
                     cached.RandomChainCandidateUnitIds,
@@ -1104,27 +1121,24 @@ public sealed partial class BattleAiScoreService : IDisposable
                 return cached;
             }
         }
-        return BattleSkillExpectedOutcomeCalculator.Build(
-            new BattleSkillExpectedOutcomeRequest
-            {
-                State = ContextState(context),
-                GridService = ContextGridService(context),
-                DamageResolver = _damageResolver,
-                SourceUnit = scoringActor ?? ContextUnitState(context),
-                SkillDefinition = skillDefinition,
-                Command = command,
-                Preview = preview,
-                EffectDefinitions = effectiveEffectDefinitions,
-                SkillLevel = GetContextSkillLevel(context, ResolveSkillId(skillDefinition)),
-                SkillDefinitions = ContextSkillDefinitions(context),
-                ItemDefinitions = context?.item_definitions,
-                BarrierProfileDefinitions = context?.barrier_profile_definitions,
-                EquipmentAbilityBindings = context?.equipment_ability_bindings,
-                ActorAlreadyHasActiveAugmentScope = false,
-                RandomChainCandidateOverride = randomChainMetadata?.CandidatePoolUnitIds,
-                RandomChainMaxHitsOverride = randomChainMetadata?.MaxHitsPerTarget,
-                RandomChainMaxAttemptOverride = randomChainMetadata?.MaxAttemptCount,
-            }
+        return BattleAiSanitizedScoreBridge.BuildExpectedOutcome(
+            ContextView(context),
+            ContextGridService(context),
+            _damageResolver,
+            scoringActor ?? ContextUnitState(context),
+            skillDefinition,
+            command,
+            preview,
+            effectiveEffectDefinitions,
+            GetContextSkillLevel(context, ResolveSkillId(skillDefinition)),
+            ContextSkillDefinitions(context),
+            context?.item_definitions,
+            context?.barrier_profile_definitions,
+            context?.equipment_ability_bindings,
+            actorAlreadyHasActiveAugmentScope: false,
+            randomChainCandidateOverride: randomChainMetadata?.CandidatePoolUnitIds,
+            randomChainMaxHitsOverride: randomChainMetadata?.MaxHitsPerTarget,
+            randomChainMaxAttemptOverride: randomChainMetadata?.MaxAttemptCount
         );
     }
 
@@ -1179,15 +1193,15 @@ public sealed partial class BattleAiScoreService : IDisposable
         scoreInput.random_chain_score_estimate_policy =
             metadata?.ScoreEstimatePolicy ?? "expected_value";
 
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = scoringActor ?? ContextUnitState(context);
-        if (state == null || actor == null || expectedOutcome == null)
+        if (!view.IsValid || actor == null || expectedOutcome == null)
         {
             return;
         }
         foreach (BattleTargetExpectedOutcome outcome in expectedOutcome.RandomChainCandidateOutcomes)
         {
-            BattleUnitState candidateUnit = GetUnit(state, outcome.TargetUnitId);
+            BattleUnitState candidateUnit = GetUnit(view, outcome.TargetUnitId);
             if (candidateUnit == null)
             {
                 continue;
@@ -1229,9 +1243,9 @@ public sealed partial class BattleAiScoreService : IDisposable
         IReadOnlyList<CombatEffectDefinition> effectDefinitions
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
-        if (scoreInput == null || state == null || actor == null)
+        if (scoreInput == null || !view.IsValid || actor == null)
             return;
 
         CombatEffectDefinition layeredBarrierEffect = null;
@@ -1252,7 +1266,7 @@ public sealed partial class BattleAiScoreService : IDisposable
         BattleUnitState target = actor;
         foreach (StringName targetUnitId in scoreInput.target_unit_ids)
         {
-            BattleUnitState resolvedTarget = GetUnit(state, targetUnitId);
+            BattleUnitState resolvedTarget = GetUnit(view, targetUnitId);
             if (resolvedTarget != null)
             {
                 target = resolvedTarget;
@@ -1292,9 +1306,9 @@ public sealed partial class BattleAiScoreService : IDisposable
             scoreInput.preview?.hit_preview != null
                 ? ResolveEstimatedHitRatePercent(scoreInput.preview.hit_preview)
                 : expectedOutcome?.HitRatePercent ?? 100;
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = scoringActor ?? ContextUnitState(context);
-        if (state == null || actor == null || expectedOutcome == null)
+        if (!view.IsValid || actor == null || expectedOutcome == null)
         {
             return;
         }
@@ -1308,7 +1322,7 @@ public sealed partial class BattleAiScoreService : IDisposable
 
         foreach (BattleTargetExpectedOutcome targetOutcome in expectedOutcome.TargetOutcomes)
         {
-            BattleUnitState targetUnit = GetUnit(state, targetOutcome.TargetUnitId);
+            BattleUnitState targetUnit = GetUnit(view, targetOutcome.TargetUnitId);
             if (targetUnit == null)
             {
                 continue;
@@ -1425,7 +1439,7 @@ public sealed partial class BattleAiScoreService : IDisposable
                 scoreInput.estimated_terrain_effect_count * _scoreProfile.TerrainWeight;
         }
 
-        if (ContextState(context) == null || ContextUnitState(context) == null)
+        if (!ContextView(context).IsValid || ContextUnitState(context) == null)
         {
             scoreInput.meteor_use_case = ResolveMeteorUseCase(scoreInput, targetSummaries);
             return;
@@ -1457,7 +1471,7 @@ public sealed partial class BattleAiScoreService : IDisposable
             return;
         }
         BattleUnitState actor = ContextUnitState(context);
-        BattleUnitState targetUnit = GetUnit(ContextState(context), targetUnitId);
+        BattleUnitState targetUnit = GetUnit(ContextView(context), targetUnitId);
         if (actor == null || targetUnit == null)
         {
             return;
@@ -1604,15 +1618,15 @@ public sealed partial class BattleAiScoreService : IDisposable
         IBattleAiScoreContext context
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
-        if (scoreInput == null || state == null || actor == null)
+        if (scoreInput == null || !view.IsValid || actor == null)
         {
             return;
         }
         foreach (StringName targetUnitId in scoreInput.target_unit_ids)
         {
-            BattleUnitState targetUnit = GetUnit(state, targetUnitId);
+            BattleUnitState targetUnit = GetUnit(view, targetUnitId);
             if (targetUnit == null)
             {
                 continue;

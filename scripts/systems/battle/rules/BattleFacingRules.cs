@@ -118,4 +118,33 @@ internal static class BattleFacingRules
             return result;
         }
     }
+
+    internal static BattleFacing ChooseDefensiveFacing(SanitizedBattleView view)
+    {
+        if (!view.IsValid) return BattleFacing.East;
+        BattleUnitReadView unit = view.GetObserverUnit();
+        if (!unit.IsValid) return BattleFacing.East;
+        if (IsFacingLocked(unit)) return unit.Facing;
+        BattleFacing best = unit.Facing;
+        double bestExposure = Exposure(best);
+        foreach (BattleFacing facing in Enum.GetValues<BattleFacing>())
+        {
+            double exposure = Exposure(facing);
+            if (exposure < bestExposure - 0.000001) { best = facing; bestExposure = exposure; }
+        }
+        return best;
+
+        double Exposure(BattleFacing facing)
+        {
+            double result = 0;
+            foreach (BattleUnitReadView other in view.AliveUnits())
+            {
+                if (!other.IsValid || other.FactionId == unit.FactionId) continue;
+                Vector2I delta = CenterTwice(other) - CenterTwice(unit);
+                result += ArmorClassPenalty(GetAttackSide(delta, facing))
+                    / (1.0 + Math.Abs(delta.X) + Math.Abs(delta.Y));
+            }
+            return result;
+        }
+    }
 }

@@ -38,9 +38,10 @@ internal sealed class BattleAiDecisionEngine
             return null;
         }
 
-        if (context.state?.BonusStep?.ActorId == unitState.unit_id)
+        SanitizedBattleView sanitizedView = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (sanitizedView.IsValid && sanitizedView.BonusStep?.ActorId == unitState.unit_id)
         {
-            var command = BattleAiBonusStepPolicy.Choose(context.state, unitState, context.PreviewCommand);
+            var command = BattleAiBonusStepPolicy.Choose(sanitizedView, unitState, context.PreviewCommand);
             if (command != null)
             {
                 var bonusDecision = new BattleAiDecision { command = command,

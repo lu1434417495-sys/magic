@@ -13,7 +13,11 @@ internal static class BattleAiEquipmentMeleePolicy
         if (context?.unit_state == null || baselineScore == null || baselinePreview?.allowed != true
             || context.unit_state.GetWeaponProjectionReadViewTyped().Values.RangeType == "ranged"
             || !effects.Any(e => e.EffectKind == BattleEffectKind.Damage && e.AddWeaponDice)) return null;
-        var options = BattleEquipmentMeleeOptionRules.Query(context.unit_state,context.state,context.GetEquipmentAbilityBindingIndexTyped());
+        var options = BattleAiSanitizedEvalBridge.QueryEquipmentMeleeOptions(
+            context.unit_state,
+            BattleAiSanitizedEvalBridge.ResolveSanitizedView(context),
+            context.GetEquipmentAbilityBindingIndexTyped()
+        );
         var pools = new List<StringName> { "" };
         var bursts = new List<(StringName Id,int Count)> { ("",0) };
         foreach (var o in options)

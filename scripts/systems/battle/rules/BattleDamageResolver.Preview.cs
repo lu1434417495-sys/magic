@@ -207,7 +207,13 @@ public partial class BattleDamageResolver
         {
             _skillDefinitionIndex.TryGetValue(damageContext?.SkillId ?? new StringName(""), out SkillDefinition previewSkill);
             BattleAttackDeliveryKind delivery = previewSkill != null
-                ? BattleAttackDeliveryRules.Resolve(previewSkill, new[] { effectDefinition }, new BattleUnitReadView(sourcePreview))
+                ? BattleAttackDeliveryRules.Resolve(
+                    previewSkill,
+                    new[] { effectDefinition },
+                    workingSet.BattleState != null
+                        ? workingSet.BattleState.GetUnitView(sourcePreview.unit_id)
+                        : BattleUnitReadView.FromUnitObject(sourcePreview)
+                )
                 : BattleAttackDeliveryRules.Resolve(new[] { effectDefinition }, sourcePreview.GetWeaponProjectionReadViewTyped());
             if (delivery == BattleAttackDeliveryKind.Unknown) delivery = BattleAttackDeliveryKind.NonWeapon;
             previewAction = new BattleAttackActionContext(new BattleAttackActionId(1), 1,
@@ -1024,12 +1030,19 @@ public partial class BattleDamageResolver
         if (probability <= 0)
             return;
         BattleDamagePreviewWorkingSet workingSet =
-            BattleDamagePreviewWorkingSet.CreateDetached(
-                sourcePreview,
-                targetPreview,
-                damageContext?.BattleState,
-                damageContext?.DamageCommandState?.Clone()
-            );
+            damageContext?.BattleState?.HasPreviewBacking == true
+                ? BattleDamagePreviewWorkingSet.Fork(
+                    sourcePreview,
+                    targetPreview,
+                    damageContext.BattleState,
+                    damageContext.DamageCommandState?.Clone()
+                )
+                : BattleDamagePreviewWorkingSet.CreateDetached(
+                    sourcePreview,
+                    targetPreview,
+                    damageContext?.BattleState,
+                    damageContext?.DamageCommandState?.Clone()
+                );
         if (workingSet == null)
             return;
         if (consumeReroll)

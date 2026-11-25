@@ -3,19 +3,20 @@ using Godot;
 public sealed partial class BattleAiScoreService
 {
     private BattleSaveContext BuildAiSaveContext(
-        BattleState battleState,
+        SanitizedBattleView view,
         StringName skillId,
         BattleUnitState sourceUnit = null
     )
     {
         BattleSaveContext context = BattleSaveContext.ForSkill(skillId);
-        return _damageResolver?.AttachEquipmentSaveModifierPorts(
+        return BattleAiSanitizedScoreBridge.AttachEquipmentSaveModifierPorts(
+            _damageResolver,
             context,
-            battleState,
+            view,
             isPreview: true,
             origin: sourceUnit?.EquipmentSpellCast?.IsEquipmentTriggered == true
                 ? BattleDamageOriginKind.EquipmentTriggeredSkill
                 : BattleDamageOriginKind.MainDirectEffect
-        ) ?? context;
+        );
     }
 }

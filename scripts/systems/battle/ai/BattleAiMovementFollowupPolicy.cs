@@ -10,7 +10,8 @@ internal static class BattleAiMovementFollowupPolicy
     internal static BattleAiDecision Evaluate(BattleAiContext context)
     {
         var actor = context?.unit_state;
-        if (actor == null || context.state == null || context.grid_service == null) return null;
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (actor == null || !view.IsValid || context.grid_service == null) return null;
         var skills = actor.MovementAttackState.Sources.Select(s => s.Profile.SideStepSkillId)
             .Where(id => id != "").Distinct().OrderBy(id => id.ToString(), StringComparer.Ordinal).ToArray();
         if (skills.Length == 0) return null;
@@ -19,12 +20,12 @@ internal static class BattleAiMovementFollowupPolicy
         foreach (var entry in helper.ResolveAvailableSkillEntries(context, skills))
         {
             if (entry.EntryRef.SourceKind != BattleSkillEntrySourceKind.EquipmentSkill) continue;
-            if (!BattleEquipmentMovementFollowupRules.TryGetSideStepOpportunity(context.state, actor,
+            if (!BattleAiSanitizedEvalBridge.TryGetSideStepOpportunity(view, actor,
                 entry.EntryRef.SkillId, out var token)) continue;
-            var target = context.state.GetUnit(token.TriggerTargetId);
+            var target = BattleAiSanitizedEvalBridge.GetUnit(view, token.TriggerTargetId);
             // A defeated or unobserved trigger supplies no current tactical retreat claim.
-            if (target?.IsAlive() != true || !BattleObservationRules.CanTarget(
-                context.state, context.grid_service, actor, target)) continue;
+            if (target?.IsAlive() != true || !BattleAiSanitizedEvalBridge.CanTarget(
+                view, context.grid_service, actor, target)) continue;
             int safeDistance = BattleAiActionEvaluatorUtilities.ResolveTargetSafeDistance(context, target, 1, 1, helper);
             int currentDistance = BattleAiActionEvaluatorUtilities.DistanceFromAnchorToUnit(
                 context, actor, actor.GetAnchorCoord(), target);

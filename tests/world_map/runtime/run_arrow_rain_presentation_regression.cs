@@ -108,16 +108,7 @@ public partial class run_arrow_rain_presentation_regression : LifecycleTestScene
         _actor.attribute_snapshot.SetValue("proficiency_bonus", 2);
         _actor.attribute_snapshot.SetValue(AttributeService.ATTACK_BONUS, 20);
         _actor.UnlockCombatResource("stamina"); _actor.SetCurrentStamina(200);
-        _actor.ApplyWeaponProjectionTyped(new WeaponProjection
-        {
-            weapon_profile_kind = "equipped", weapon_item_id = "arrow_rain_capture_bow",
-            weapon_profile_type_id = "shortbow", weapon_family = "bow",
-            weapon_range_type = "ranged", weapon_attack_range = 8,
-            weapon_current_grip = "two_handed", weapon_uses_two_hands = true,
-            weapon_one_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 8 },
-            weapon_two_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 8 },
-            weapon_physical_damage_tag = "physical_pierce",
-        });
+        NativePresentationEquipmentFixture.EquipAuthoredWeapon(Runtime, _actor, "arrow_rain_archer_member", "ash_longbow");
         // The center barrier lies between the west-side archer and east-side cells.
         // Keep the branch target north of the center to exercise a genuinely visible side cell.
         Vector2I targetCoord = branch == "barrier" ? _aim + Vector2I.Up : _aim;

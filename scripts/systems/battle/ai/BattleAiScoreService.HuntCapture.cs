@@ -5,10 +5,11 @@ public sealed partial class BattleAiScoreService
     private void PopulateHuntCaptureDamageMetrics(BattleAiScoreInput input, IBattleAiScoreContext context)
     {
         BattleHuntCaptureQuote quote = input?.command.GetHuntCaptureQuote();
+        SanitizedBattleView view = ContextView(context);
         if (quote == null || input.preview?.allowed != true
-            || context?.state == null || context.unit_state == null)
+            || !view.IsValid || context.unit_state == null)
             return;
-        BattleUnitState target = context.state.GetUnit(quote.TargetUnitId);
+        BattleUnitState target = GetUnit(view, quote.TargetUnitId);
         if (target?.IsAlive() != true || target.faction_id == context.unit_state.faction_id)
             return;
         // Native scoring already uses the capture's +3 first-stage hit preview.
@@ -38,13 +39,14 @@ public sealed partial class BattleAiScoreService
     private void PopulateHuntCaptureCostMetrics(BattleAiScoreInput input, IBattleAiScoreContext context)
     {
         BattleHuntCaptureQuote quote = input?.command.GetHuntCaptureQuote();
+        SanitizedBattleView view = ContextView(context);
         if (quote == null || input.preview?.allowed != true
             || input.command.GetHuntCaptureMode() == EquipmentHuntCaptureMode.None
-            || context?.state == null || context.unit_state == null)
+            || !view.IsValid || context.unit_state == null)
             return;
 
-        BattleHuntProgressView progress = BattleEquipmentHuntRules.GetProgress(
-            context.state, context.unit_state, quote.GroupId);
+        BattleHuntProgressView progress = BattleAiSanitizedScoreBridge.GetHuntProgress(
+            view, context.unit_state, quote.GroupId);
         int unitValue = Math.Max((_scoreProfile?.ApCostWeight ?? 0) / 2, 1);
         int cost = Math.Max(quote.PointCost, 0) * unitValue;
         // Spending the pressure also gives up its current defensive readiness.

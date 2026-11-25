@@ -101,18 +101,15 @@ public partial class run_whirlwind_presentation_regression : LifecycleTestSceneT
         if (kind == "greatsword_warrior")
         {
             _actor.display_name = "巨剑战士";
-            _actor.source_member_id = "greatsword_art_fixture";
             _actor.battle_sprite_asset_id = "";
-            _actor.ApplyWeaponProjectionTyped(new WeaponProjection
-            {
-                weapon_profile_kind = "equipped", weapon_item_id = "iron_greatsword",
-                weapon_profile_type_id = "greatsword", weapon_family = "sword", weapon_range_type = "melee",
-                weapon_current_grip = "two_handed", weapon_uses_two_hands = true, weapon_attack_range = 1,
-                weapon_one_handed_dice = new WeaponDice(), weapon_two_handed_dice = new WeaponDice { dice_count = 2, dice_sides = 6 },
-                weapon_physical_damage_tag = "physical_slash",
-            });
             _test.Eq(_actor.GetFootprintSize(), Vector2I.One, "普通巨剑战士保持单格占地。");
         }
+        NativePresentationEquipmentFixture.EquipAuthoredWeapon(
+            Runtime,
+            _actor,
+            "whirlwind_presentation_member",
+            kind == "greatsword_warrior" ? "iron_greatsword" : "steel_longsword"
+        );
         _actor.SetFacing(branch == "locked" ? BattleFacing.North : facing);
         if (branch == "locked") _actor.SetStatusEffect(new BattleStatusEffectState
         { status_id = "facing_locked", stacks = 1, duration = 100, lock_facing = true });

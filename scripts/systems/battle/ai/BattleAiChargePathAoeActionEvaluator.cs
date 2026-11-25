@@ -69,7 +69,8 @@ internal sealed class BattleAiChargePathAoeActionEvaluator
         BattleAiContext context
     )
     {
-        if (action == null || context?.unit_state == null || context.state == null)
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (action == null || context?.unit_state == null || !view.IsValid)
             return null;
 
         AiActionTrace actionTrace = context.trace_enabled
@@ -103,7 +104,6 @@ internal sealed class BattleAiChargePathAoeActionEvaluator
         BattleAiScoreInput bestScoreInput = null;
         BattleAiDecision fallbackDecision = null;
         BattleUnitState actor = context.unit_state;
-        BattleState state = context.state;
         foreach (BattleAvailableSkillEntry skillEntry in _helper.ResolveAvailableSkillEntries(context, action.SkillIds))
         {
             StringName skillId = skillEntry.EntryRef.SkillId;
@@ -164,7 +164,7 @@ internal sealed class BattleAiChargePathAoeActionEvaluator
                 foreach (
                     Vector2I targetCoord in BuildChargeTargetCoords(
                         actor,
-                        state.map_size,
+                        view.MapSize,
                         effectiveRange
                     )
                 )
@@ -417,8 +417,9 @@ internal sealed class BattleAiChargePathAoeActionEvaluator
     )
     {
         var result = new PathStepHitMetrics { ResolvedAnchorCoord = resolvedAnchorCoord };
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
         if (
-            context?.state == null
+            !view.IsValid
             || context.unit_state == null
             || context.grid_service == null
             || pathStepEffect == null
@@ -441,7 +442,6 @@ internal sealed class BattleAiChargePathAoeActionEvaluator
             skillDefinition,
             pathStepEffect
         );
-        BattleState state = context.state;
         foreach (Vector2I anchorCoord in path)
         {
             List<Vector2I> effectCoords = BuildPathStepEffectCoords(
@@ -453,7 +453,7 @@ internal sealed class BattleAiChargePathAoeActionEvaluator
                 continue;
 
             var stepUnitIds = new HashSet<StringName>();
-            foreach (BattleUnitState targetUnit in state.GetUnitsTyped())
+            foreach (BattleUnitState targetUnit in BattleAiSanitizedEvalBridge.GetUnits(view))
             {
                 if (targetUnit == null || !targetUnit.IsAlive())
                     continue;
@@ -509,19 +509,20 @@ internal sealed class BattleAiChargePathAoeActionEvaluator
     )
     {
         var result = new List<Vector2I>();
-        if (context?.state == null || context.grid_service == null || pathStepEffect == null)
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (!view.IsValid || context.grid_service == null || pathStepEffect == null)
             return result;
 
         BattleUnitState actor = context.unit_state;
         BattleGridService grid = context.grid_service;
-        BattleState state = context.state;
         StringName stepShape = pathStepEffect.PathStepAreaPattern;
         int stepRadius = Math.Max(pathStepEffect.PathStepRadius, 0);
         var coordSet = new HashSet<Vector2I>();
         foreach (Vector2I occupiedCoord in grid.GetUnitTargetCoords(actor, anchorCoord))
         foreach (
-            Vector2I effectCoord in grid.GetAreaCoords(
-                state,
+            Vector2I effectCoord in BattleAiSanitizedEvalBridge.GetAreaCoords(
+                view,
+                grid,
                 occupiedCoord,
                 stepShape,
                 stepRadius,

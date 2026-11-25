@@ -18,10 +18,19 @@ internal sealed class BattleAiMutationSnapshot
     internal static BattleAiMutationSnapshot Capture(BattleAiContext context) =>
         new(SnapshotState.Capture(context));
 
+    internal static BattleAiMutationSnapshot Capture(BattleAiContext context, BattleState state) =>
+        new(SnapshotState.Capture(context, state));
+
     internal List<string> Validate(
         BattleAiContext context,
         StringName activeUnitId
     ) => _state.Validate(context, activeUnitId);
+
+    internal List<string> Validate(
+        BattleAiContext context,
+        StringName activeUnitId,
+        BattleState state
+    ) => _state.Validate(context, activeUnitId, state);
 
     internal bool MatchesCurrentState(BattleAiContext context) =>
         _state.MatchesCurrentState(context);

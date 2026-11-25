@@ -355,7 +355,7 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
             return Array.Empty<BattleUnitState>();
         var affectedCoords = new HashSet<Vector2I>(collection.TargetCoords);
         var targets = new List<BattleUnitState>();
-        foreach (BattleUnitState candidate in state.GetUnitsTyped())
+        foreach (BattleUnitState candidate in state.EnumerateUnitsReadOnly())
         {
             if (
                 candidate?.IsAlive() != true
@@ -378,7 +378,11 @@ internal sealed class BattleEquipmentSkillTriggerActionResolver
                 }
             }
             if (intersects)
-                targets.Add(candidate);
+            {
+                BattleUnitState targetForWrite = state.GetUnitForWrite(candidate.unit_id);
+                if (targetForWrite != null)
+                    targets.Add(targetForWrite);
+            }
         }
         targets.Sort(
             (left, right) => string.CompareOrdinal(

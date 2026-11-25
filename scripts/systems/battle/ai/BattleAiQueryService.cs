@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-internal sealed class BattleAiQueryService
+internal sealed partial class BattleAiQueryService
 {
-    private BattleState _state;
+    private SanitizedBattleView _sanitizedView;
     private BattleGridService _gridService;
     private StringName _actorUnitId = "";
     private Func<
@@ -21,14 +21,17 @@ internal sealed class BattleAiQueryService
     private Func<StringName, bool> _movementBlockedCallback;
     private readonly Dictionary<StringName, BattleAiUnitSnapshot> _snapshotCache = new();
     private readonly Dictionary<StringName, List<BattleAiUnitSnapshot>> _livingSnapshotCache = new();
-    private Dictionary<StringName, SkillRecord> _skillRecords = new();
+    private Dictionary<StringName, SkillRecord> _skillRecords;
     private IReadOnlyDictionary<StringName, SkillDefinition> _cachedSkillDefinitions;
+    private int _cachedSkillDefinitionsCount = -1;
     private IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>
         _equipmentAbilityBindings;
     private IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>
         _cachedEquipmentAbilityBindings;
+    private int _cachedEquipmentAbilityBindingsCount = -1;
     private IReadOnlyDictionary<StringName, ItemDefinition> _itemDefinitions;
     private IReadOnlyDictionary<StringName, ItemDefinition> _cachedItemDefinitions;
+    private int _cachedItemDefinitionsCount = -1;
     private ISkillCatalog _skillCatalog;
     private ISkillCatalog _cachedSkillCatalog;
     private long _cachedSkillCatalogRevision = long.MinValue;
@@ -36,6 +39,8 @@ internal sealed class BattleAiQueryService
         new();
     private readonly Dictionary<SkillRecordCacheKey, Dictionary<StringName, SkillRecord>> _skillRecordCache =
         new();
+    private readonly BattleAiSkillAvailabilityCache _availabilityViewCache = new();
+    private int _skillRecordExtractCount;
 
     private readonly record struct DistanceFromAnchorToTargetKey(
         Vector2I AnchorCoord,
@@ -45,10 +50,11 @@ internal sealed class BattleAiQueryService
 
     private readonly record struct SkillRecordCacheKey(long ActorSignature, int SkillDefinitionCount);
 
+    internal SanitizedBattleView SanitizedView => _sanitizedView;
+
     internal void Setup(
-        BattleState state,
+        SanitizedBattleView sanitizedView,
         BattleGridService gridService,
-        StringName actorUnitId,
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
         Func<
             BattleAiQueryService,
@@ -67,7 +73,44 @@ internal sealed class BattleAiQueryService
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = null
     )
     {
-        _state = state;
+        SyncRawStateFromSanitizedView(sanitizedView);
+        SetupCore(
+            sanitizedView,
+            gridService,
+            sanitizedView.ObserverUnitId,
+            skillDefinitions,
+            actionScoreInputCallback,
+            movementQueryService,
+            movementBlockedCallback,
+            skillCatalog,
+            equipmentAbilityBindings,
+            itemDefinitions
+        );
+    }
+
+    private void SetupCore(
+        SanitizedBattleView sanitizedView,
+        BattleGridService gridService,
+        StringName actorUnitId,
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
+        Func<
+            BattleAiQueryService,
+            StringName,
+            string,
+            StringName,
+            BattleCommand,
+            BattlePreview,
+            IReadOnlyDictionary<string, object>,
+            BattleAiScoreInput
+        > actionScoreInputCallback,
+        BattleMovementQueryService movementQueryService,
+        Func<StringName, bool> movementBlockedCallback,
+        ISkillCatalog skillCatalog,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
+    )
+    {
+        _sanitizedView = sanitizedView;
         _gridService = gridService;
         _actorUnitId = ProgressionDataUtils.to_string_name(actorUnitId);
         _actionScoreInputCallback = actionScoreInputCallback;
@@ -83,20 +126,36 @@ internal sealed class BattleAiQueryService
             _snapshotCache.Clear();
             _livingSnapshotCache.Clear();
             _distanceFromAnchorToTargetCache.Clear();
+            _availabilityViewCache.Clear();
         }
-        if (!ReferenceEquals(_cachedSkillDefinitions, skillDefinitions))
+        int skillDefinitionsCount = skillDefinitions?.Count ?? -1;
+        if (
+            !ReferenceEquals(_cachedSkillDefinitions, skillDefinitions)
+            || _cachedSkillDefinitionsCount != skillDefinitionsCount
+        )
         {
             _cachedSkillDefinitions = skillDefinitions;
+            _cachedSkillDefinitionsCount = skillDefinitionsCount;
             _skillRecordCache.Clear();
         }
-        if (!ReferenceEquals(_cachedEquipmentAbilityBindings, equipmentAbilityBindings))
+        int equipmentBindingsCount = equipmentAbilityBindings?.Count ?? -1;
+        if (
+            !ReferenceEquals(_cachedEquipmentAbilityBindings, equipmentAbilityBindings)
+            || _cachedEquipmentAbilityBindingsCount != equipmentBindingsCount
+        )
         {
             _cachedEquipmentAbilityBindings = equipmentAbilityBindings;
+            _cachedEquipmentAbilityBindingsCount = equipmentBindingsCount;
             _skillRecordCache.Clear();
         }
-        if (!ReferenceEquals(_cachedItemDefinitions, itemDefinitions))
+        int itemDefinitionsCount = itemDefinitions?.Count ?? -1;
+        if (
+            !ReferenceEquals(_cachedItemDefinitions, itemDefinitions)
+            || _cachedItemDefinitionsCount != itemDefinitionsCount
+        )
         {
             _cachedItemDefinitions = itemDefinitions;
+            _cachedItemDefinitionsCount = itemDefinitionsCount;
             _skillRecordCache.Clear();
         }
         long skillCatalogRevision = skillCatalog?.GetRevision() ?? long.MinValue;
@@ -113,33 +172,10 @@ internal sealed class BattleAiQueryService
             _skillRecords = GetCachedSkillRecords(skillDefinitions);
     }
 
-    internal void SetupReadOnly(
-        BattleState state,
-        BattleGridService gridService,
-        StringName actorUnitId,
-        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
-        ISkillCatalog skillCatalog = null,
-        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings = null,
-        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions = null
-    )
-    {
-        Setup(
-            state,
-            gridService,
-            actorUnitId,
-            skillDefinitions,
-            null,
-            null,
-            null,
-            skillCatalog,
-            equipmentAbilityBindings,
-            itemDefinitions
-        );
-    }
-
     internal void ClearRuntimeBindings()
     {
-        _state = null;
+        _sanitizedView = default;
+        ClearRawStateBinding();
         _gridService = null;
         _actorUnitId = "";
         _actionScoreInputCallback = null;
@@ -147,17 +183,124 @@ internal sealed class BattleAiQueryService
         _movementBlockedCallback = null;
         _snapshotCache.Clear();
         _livingSnapshotCache.Clear();
-        _skillRecords = new Dictionary<StringName, SkillRecord>();
+        _skillRecords = null;
+        _equipmentAbilityBindings = null;
+        _itemDefinitions = null;
+        _skillCatalog = null;
+        _distanceFromAnchorToTargetCache.Clear();
+        _availabilityViewCache.Clear();
+    }
+
+    internal void ClearCatalogBindings()
+    {
+        _availabilityViewCache.Clear();
+        _skillRecords = null;
         _cachedSkillDefinitions = null;
+        _cachedSkillDefinitionsCount = -1;
         _equipmentAbilityBindings = null;
         _cachedEquipmentAbilityBindings = null;
+        _cachedEquipmentAbilityBindingsCount = -1;
         _itemDefinitions = null;
         _cachedItemDefinitions = null;
+        _cachedItemDefinitionsCount = -1;
         _skillCatalog = null;
         _cachedSkillCatalog = null;
         _cachedSkillCatalogRevision = long.MinValue;
-        _distanceFromAnchorToTargetCache.Clear();
         _skillRecordCache.Clear();
+    }
+
+    internal void DisposeRuntime()
+    {
+        ClearRuntimeBindings();
+        ClearCatalogBindings();
+    }
+
+    internal bool HasRuntimeBindings =>
+        _sanitizedView.IsValid
+        || HasRawStateBinding()
+        || _gridService != null
+        || !IsEmpty(_actorUnitId)
+        || _actionScoreInputCallback != null
+        || _movementQueryService != null
+        || _movementBlockedCallback != null
+        || _snapshotCache.Count != 0
+        || _livingSnapshotCache.Count != 0
+        || _distanceFromAnchorToTargetCache.Count != 0
+        || _availabilityViewCache.Count != 0;
+
+    internal bool HasCatalogBindings =>
+        _cachedSkillDefinitions != null
+        || _cachedEquipmentAbilityBindings != null
+        || _cachedItemDefinitions != null
+        || _cachedSkillCatalog != null
+        || _skillRecordCache.Count != 0;
+
+    internal int CachedSkillRecordBucketCount => _skillRecordCache.Count;
+
+    internal int SkillRecordExtractCount => _skillRecordExtractCount;
+
+    internal int AvailabilityViewBuildCount => _availabilityViewCache.BuildCount;
+
+    internal bool TryGetCachedSkillAvailabilityView(
+        BattleAiSkillAvailabilityCacheKey key,
+        out BattleSkillAvailabilityView view
+    ) => _availabilityViewCache.TryGet(key, out view);
+
+    internal bool MatchesAvailabilityCatalog(
+        ISkillCatalog skillCatalog,
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitionsSource,
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings,
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions
+    )
+    {
+        if (!ReferenceEquals(_skillCatalog, skillCatalog))
+        {
+            return false;
+        }
+        long incomingCatalogRevision = skillCatalog?.GetRevision() ?? long.MinValue;
+        if (_cachedSkillCatalogRevision != incomingCatalogRevision)
+        {
+            return false;
+        }
+        if (
+            !MatchesDictionarySource(
+                _cachedSkillDefinitions,
+                _cachedSkillDefinitionsCount,
+                skillDefinitionsSource
+            )
+        )
+        {
+            return false;
+        }
+        if (
+            !MatchesDictionarySource(
+                _cachedEquipmentAbilityBindings,
+                _cachedEquipmentAbilityBindingsCount,
+                equipmentAbilityBindings
+            )
+        )
+        {
+            return false;
+        }
+        return MatchesDictionarySource(
+            _cachedItemDefinitions,
+            _cachedItemDefinitionsCount,
+            itemDefinitions
+        );
+    }
+
+    private static bool MatchesDictionarySource<TValue>(
+        IReadOnlyDictionary<StringName, TValue> cachedSource,
+        int cachedCount,
+        IReadOnlyDictionary<StringName, TValue> incomingSource
+    )
+    {
+        if (ReferenceEquals(cachedSource, incomingSource))
+        {
+            return (incomingSource?.Count ?? -1) == cachedCount;
+        }
+        return (cachedSource == null || cachedSource.Count == 0)
+            && (incomingSource == null || incomingSource.Count == 0);
     }
 
     internal StringName GetActorId() => _actorUnitId;
@@ -178,12 +321,10 @@ internal sealed class BattleAiQueryService
         {
             return cachedSnapshot;
         }
-        if (!TryGetUnit(_state, normalized, out BattleUnitState unitState))
+        if (!TryGetVisibleUnit(normalized, out BattleUnitState unitState))
         {
             return null;
         }
-        if (normalized != _actorUnitId && !BattleObservationRules.CanTarget(
-            _state, _gridService, _state.GetUnit(_actorUnitId), unitState)) return null;
         BattleAiUnitSnapshot snapshot = BattleAiUnitSnapshot.FromUnit(unitState);
         if (snapshot != null)
         {
@@ -214,12 +355,10 @@ internal sealed class BattleAiQueryService
         }
 
         BattleAiUnitSnapshot actorSnapshot = GetActorSnapshot();
-        if (actorSnapshot == null || _state == null)
+        if (actorSnapshot == null || !TryGetSortedUnitIds(out List<StringName> sortedIds))
         {
             return results;
         }
-
-        List<StringName> sortedIds = _state.GetUnitIdsTyped(sorted: true);
 
         foreach (StringName unitId in sortedIds)
         {
@@ -265,7 +404,7 @@ internal sealed class BattleAiQueryService
     internal bool TryGetSkillRecordTyped(StringName skillId, out SkillRecord record)
     {
         StringName normalized = ProgressionDataUtils.to_string_name(skillId);
-        if (IsEmpty(normalized))
+        if (IsEmpty(normalized) || _skillRecords == null)
         {
             record = null;
             return false;
@@ -304,25 +443,29 @@ internal sealed class BattleAiQueryService
 
     internal Vector2I GetMapSize()
     {
-        return _state != null ? _state.map_size : Vector2I.Zero;
+        if (_sanitizedView.IsValid)
+            return _sanitizedView.MapSize;
+        return GetRawMapSizeFallback();
     }
 
     internal BattleObjectiveProgressSnapshot GetObjectiveProgress() =>
-        BattleObjectiveProgressSnapshot.Capture(_state);
+        _sanitizedView.IsValid
+            ? _sanitizedView.ObjectiveProgress
+            : CaptureRawObjectiveProgressFallback();
 
     internal MovementReachabilityResult GetCurrentTurnPathToBestAnchor(
         IEnumerable<Vector2I> destinationAnchors,
         int maxCost
     )
     {
-        if (_movementQueryService == null || _state == null || IsEmpty(_actorUnitId))
+        if (_movementQueryService == null || !HasRawStateBinding() || IsEmpty(_actorUnitId))
         {
             return MovementReachabilityResult.Failure(
                 "objective_path_target",
                 "missing_runtime_binding"
             );
         }
-        BattleUnitState actor = _state.GetUnit(_actorUnitId);
+        BattleUnitState actor = GetLiveUnit(_actorUnitId);
         if (actor == null)
         {
             return MovementReachabilityResult.Failure(
@@ -472,16 +615,6 @@ internal sealed class BattleAiQueryService
 
     internal ISkillCatalog GetSkillCatalogTyped() => _skillCatalog;
 
-    private BattleUnitState GetLiveUnit(StringName unitId)
-    {
-        if (_state == null)
-        {
-            return null;
-        }
-        StringName normalized = ProgressionDataUtils.to_string_name(unitId);
-        return TryGetUnit(_state, normalized, out BattleUnitState unitState) ? unitState : null;
-    }
-
     private Dictionary<StringName, SkillRecord> GetCachedSkillRecords(
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions
     )
@@ -524,9 +657,18 @@ internal sealed class BattleAiQueryService
             hash = Mix(hash, HashStringName(weaponProjection.PhysicalDamageTag));
             hash = Mix(hash, weaponProjection.AttackRange);
 
-            var activeSkillEntries = new List<BattleAvailableSkillEntry>(
-                BuildActorAvailabilityEntries(actor, skillDefinitions)
+            BattleSkillAvailabilityView availabilityView = GetActorAvailabilityView(
+                actor,
+                skillDefinitions
             );
+            var activeSkillEntries = new List<BattleAvailableSkillEntry>(
+                availabilityView.SkillEntries.Count
+            );
+            foreach (BattleAvailableSkillEntry entry in availabilityView.SkillEntries)
+            {
+                if (entry?.IsSelectable == true)
+                    activeSkillEntries.Add(entry);
+            }
             activeSkillEntries.Sort(
                 (left, right) => string.CompareOrdinal(
                     left.EntryRef.SkillEntryId.ToString(),
@@ -581,36 +723,21 @@ internal sealed class BattleAiQueryService
         }
     }
 
-    private IReadOnlyList<BattleAvailableSkillEntry> BuildActorAvailabilityEntries(
+    private BattleSkillAvailabilityView GetActorAvailabilityView(
         BattleUnitState actor,
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions
     )
     {
-        BattleSkillAvailabilityService availabilityService = new(
+        BattleSkillAvailabilityQuery query = BuildActorAvailabilityQuery(actor);
+        var key = new BattleAiSkillAvailabilityCacheKey(query);
+        return _availabilityViewCache.GetOrBuild(
+            key,
+            query,
             _skillCatalog,
             skillDefinitions,
             _equipmentAbilityBindings,
             _itemDefinitions
         );
-        BattleSkillAvailabilityView availabilityView = availabilityService.BuildView(
-            new BattleSkillAvailabilityQuery
-            {
-                User = actor,
-                Consumer = BattleSkillAvailabilityConsumer.AiScoring,
-                IncludeKnownSkills = true,
-                IncludeEquipmentSkills = true,
-                IncludeScopedAutoCast = false,
-                WorldStep = _state?.GetEnvironmentSnapshot()?.WorldStep ?? -1,
-                BattleState = _state,
-            }
-        );
-        var selectableEntries = new List<BattleAvailableSkillEntry>();
-        foreach (BattleAvailableSkillEntry entry in availabilityView.SkillEntries)
-        {
-            if (entry?.IsSelectable == true)
-                selectableEntries.Add(entry);
-        }
-        return selectableEntries;
     }
 
     private static long Mix(long hash, int value)
@@ -645,6 +772,7 @@ internal sealed class BattleAiQueryService
 
     private SkillRecord ExtractSkillRecord(SkillDefinition skillDefinition)
     {
+        _skillRecordExtractCount++;
         CombatSkillDefinition combat = skillDefinition.CombatProfile;
         BattleUnitState actor = GetLiveUnit(_actorUnitId);
         int skillLevel = actor != null ? GetUnitSkillLevel(actor, skillDefinition.SkillId) : 0;
@@ -707,14 +835,13 @@ internal sealed class BattleAiQueryService
             return 0;
         }
         int resolvedLevel = 0;
-        foreach (
-            BattleAvailableSkillEntry entry in BuildActorAvailabilityEntries(
-                unitState,
-                _cachedSkillDefinitions
-            )
-        )
+        BattleSkillAvailabilityView availabilityView = GetActorAvailabilityView(
+            unitState,
+            _cachedSkillDefinitions
+        );
+        foreach (BattleAvailableSkillEntry entry in availabilityView.SkillEntries)
         {
-            if (entry?.EntryRef.SkillId == skillId)
+            if (entry?.IsSelectable == true && entry.EntryRef.SkillId == skillId)
                 resolvedLevel = Mathf.Max(resolvedLevel, entry.SkillLevel);
         }
         return resolvedLevel;
@@ -723,21 +850,6 @@ internal sealed class BattleAiQueryService
     private static Vector2I NormalizeFootprint(Vector2I footprintSize)
     {
         return new Vector2I(Mathf.Max(footprintSize.X, 1), Mathf.Max(footprintSize.Y, 1));
-    }
-
-    private static bool TryGetUnit(
-        BattleState state,
-        StringName unitId,
-        out BattleUnitState unitState
-    )
-    {
-        unitState = null;
-        StringName normalized = ProgressionDataUtils.to_string_name(unitId);
-        if (state == null || IsEmpty(normalized))
-        {
-            return false;
-        }
-        return state.TryGetUnitTyped(normalized, out unitState);
     }
 
     private static List<StringName> CopyStringNameList(IEnumerable<StringName> source)

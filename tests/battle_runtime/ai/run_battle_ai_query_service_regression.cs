@@ -11,6 +11,8 @@ public partial class run_battle_ai_query_service_regression : LifecycleTestScene
         try
         {
             TestQueryServiceConsumesTypedSkillIndexAndBuildsActionScore();
+            TestQueryServiceReusesImmutableSkillRecordsAcrossDecisionsAndInvalidatesOnRevisionOrDispose();
+            TestSharedSkillAvailabilityViewAcrossQueryContextAndConsumers();
         }
         catch (Exception exception)
         {
@@ -110,6 +112,344 @@ public partial class run_battle_ai_query_service_regression : LifecycleTestScene
         _test.Eq(scoreInput, callbackScoreInput, "BuildActionScoreInput 应返回 callback score input。");
         _test.Eq(scoreInput?.action_kind ?? new StringName(""), new StringName("move"), "score action_kind 应透传。");
         _test.Eq(scoreInput?.action_label ?? "", "query move", "score action_label 应透传。");
+        query.DisposeRuntime();
+    }
+
+    private void TestQueryServiceReusesImmutableSkillRecordsAcrossDecisionsAndInvalidatesOnRevisionOrDispose()
+    {
+        Fixture fixture = BuildFixture();
+        var catalog = new MutableRevisionSkillCatalog(fixture.SkillDefinitions, revision: 1);
+        var query = new BattleAiQueryService();
+
+        query.Setup(
+            fixture.State,
+            fixture.GridService,
+            fixture.Actor.unit_id,
+            fixture.SkillDefinitions,
+            null,
+            null,
+            null,
+            catalog
+        );
+        _test.True(
+            query.TryGetSkillRecordTyped(fixture.Skill.SkillId, out BattleAiQueryService.SkillRecord firstRecord),
+            "首次决策应从不可变目录提取 SkillRecord。"
+        );
+        _test.Eq(query.SkillRecordExtractCount, 1, "首次提取应只构造 1 次 SkillRecord。");
+        _test.Eq(
+            query.AvailabilityViewBuildCount,
+            1,
+            "Setup 与 ExtractSkillRecord/GetUnitSkillLevel 应在同一次决策内共享同一份 AvailabilityView。"
+        );
+
+        query.ClearRuntimeBindings();
+        _test.True(
+            !query.HasRuntimeBindings,
+            "每决策 ClearRuntimeBindings 必须清空 BattleState/snapshot/availability 等可变运行时引用。"
+        );
+        _test.True(
+            query.GetActorSnapshot() == null,
+            "ClearRuntimeBindings 后不得残留 actor snapshot。"
+        );
+        _test.True(
+            query.HasCatalogBindings && query.CachedSkillRecordBucketCount == 1,
+            "每决策 ClearRuntimeBindings 不得清空 L0 不可变目录引用与派生 SkillRecord 缓存。"
+        );
+
+        query.Setup(
+            fixture.State,
+            fixture.GridService,
+            fixture.Actor.unit_id,
+            fixture.SkillDefinitions,
+            null,
+            null,
+            null,
+            catalog
+        );
+        _test.True(
+            query.TryGetSkillRecordTyped(fixture.Skill.SkillId, out BattleAiQueryService.SkillRecord secondRecord),
+            "同目录/同 revision 重复决策应命中 SkillRecord 缓存。"
+        );
+        _test.True(
+            ReferenceEquals(firstRecord, secondRecord),
+            "同目录/同 revision 重复决策应直接复用已缓存 SkillRecord 实例。"
+        );
+        _test.Eq(
+            query.SkillRecordExtractCount,
+            1,
+            "同目录/同 revision 重复决策不应重复提取 SkillRecord。"
+        );
+
+        catalog.BumpRevision();
+        query.Setup(
+            fixture.State,
+            fixture.GridService,
+            fixture.Actor.unit_id,
+            fixture.SkillDefinitions,
+            null,
+            null,
+            null,
+            catalog
+        );
+        _test.True(
+            query.TryGetSkillRecordTyped(fixture.Skill.SkillId, out BattleAiQueryService.SkillRecord thirdRecord),
+            "catalog revision 变更后应重新提取 SkillRecord。"
+        );
+        _test.True(
+            !ReferenceEquals(firstRecord, thirdRecord),
+            "catalog revision 变更必须立即失效旧 SkillRecord 缓存。"
+        );
+        _test.Eq(query.SkillRecordExtractCount, 2, "revision 变更后提取次数应递增为 2。");
+
+        var replacementDefinitions = new Dictionary<StringName, SkillDefinition>
+        {
+            [fixture.Skill.SkillId] = fixture.Skill,
+        };
+        query.Setup(
+            fixture.State,
+            fixture.GridService,
+            fixture.Actor.unit_id,
+            replacementDefinitions,
+            null,
+            null,
+            null,
+            catalog
+        );
+        _test.True(
+            query.TryGetSkillRecordTyped(fixture.Skill.SkillId, out BattleAiQueryService.SkillRecord fourthRecord),
+            "skillDefinitions 源引用切换后应重新提取 SkillRecord。"
+        );
+        _test.True(
+            !ReferenceEquals(thirdRecord, fourthRecord),
+            "skillDefinitions 源引用切换必须立即失效旧缓存。"
+        );
+        _test.Eq(query.SkillRecordExtractCount, 3, "源引用切换后提取次数应递增为 3。");
+
+        query.DisposeRuntime();
+        _test.True(!query.HasRuntimeBindings, "DisposeRuntime 后运行时绑定必须清空。");
+        _test.True(!query.HasCatalogBindings, "DisposeRuntime 后 L0 目录缓存必须彻底清空。");
+        _test.Eq(
+            query.CachedSkillRecordBucketCount,
+            0,
+            "DisposeRuntime 后 SkillRecord 缓存桶必须清空。"
+        );
+    }
+
+    private void TestSharedSkillAvailabilityViewAcrossQueryContextAndConsumers()
+    {
+        Fixture fixture = BuildFixture();
+        var catalog = new MutableRevisionSkillCatalog(fixture.SkillDefinitions, revision: 1);
+        var query = new BattleAiQueryService();
+        var context = new BattleAiContext();
+        var adapter = new BattleAiScoreContextAdapter();
+        using var scoreService = new BattleAiScoreService();
+        var helper = new BattleAiTypedActionHelper();
+
+        try
+        {
+            context.ResetForDecision(
+                fixture.State,
+                fixture.Actor,
+                fixture.GridService,
+                null,
+                fixture.SkillDefinitions,
+                traceEnabled: false,
+                skillCatalog: catalog
+            );
+            query.Setup(
+                fixture.State,
+                fixture.GridService,
+                fixture.Actor.unit_id,
+                fixture.SkillDefinitions,
+                null,
+                null,
+                null,
+                catalog
+            );
+            context.ai_query_service = query;
+
+            _test.Eq(
+                query.AvailabilityViewBuildCount,
+                1,
+                "QueryService.Setup 应仅为当前激活单位构建 1 份 AvailabilityView。"
+            );
+
+            BattleSkillAvailabilityView planningView = context.GetActorSkillAvailabilityView(
+                BattleSkillAvailabilityConsumer.AiPlanning
+            );
+            BattleSkillAvailabilityView scoringView = ((IBattleAiScoreContext)context).GetSkillAvailabilityView(
+                new BattleSkillAvailabilityQuery
+                {
+                    User = fixture.Actor,
+                    Consumer = BattleSkillAvailabilityConsumer.AiScoring,
+                    IncludeKnownSkills = true,
+                    IncludeEquipmentSkills = true,
+                    IncludeScopedAutoCast = false,
+                    WorldStep = fixture.State.GetEnvironmentSnapshot()?.WorldStep ?? -1,
+                    BattleState = fixture.State,
+                }
+            );
+            _test.True(
+                ReferenceEquals(planningView, scoringView),
+                "同一次决策内 AiPlanning 与 AiScoring 应共享同一份只读 AvailabilityView。"
+            );
+            _test.Eq(
+                context.AvailabilityViewBuildCount,
+                0,
+                "绑定同一目录的 QueryService 后，BattleAiContext 应直接复用 QueryService 已构建的视图。"
+            );
+
+            List<BattleAvailableSkillEntry> helperEntries = helper.ResolveAvailableSkillEntries(
+                context,
+                null
+            );
+            _test.Eq(helperEntries.Count, 1, "TypedActionHelper 应返回一致的可用技能入口。");
+            _test.Eq(
+                helperEntries[0].EntryRef.SkillId,
+                fixture.Skill.SkillId,
+                "TypedActionHelper 应保留目标技能 ID。"
+            );
+            _test.Eq(
+                context.AvailabilityViewBuildCount,
+                0,
+                "TypedActionHelper 消费共享 AvailabilityView 不应触发重复构建。"
+            );
+
+            StringName knownEntryId = BattleSkillEntryIds.KnownSkill(fixture.Skill.SkillId);
+            var selectedContext = new BattleAiSelectedSkillScoreContext(context, knownEntryId);
+            _test.Eq(
+                selectedContext.SkillId,
+                fixture.Skill.SkillId,
+                "SelectedSkillScoreContext 应通过共享视图解析技能 ID。"
+            );
+            _test.Eq(
+                selectedContext.SkillLevel ?? -1,
+                1,
+                "SelectedSkillScoreContext 应解析当前技能等级。"
+            );
+            _test.Eq(
+                context.AvailabilityViewBuildCount,
+                0,
+                "SelectedSkillScoreContext 构造不应触发重复 AvailabilityView 构建。"
+            );
+
+            BattleUnitState detachedActor = fixture.Actor.DuplicateForPreview();
+            detachedActor.SetKnownSkillLevelTyped(fixture.Skill.SkillId, 4);
+            BattleSkillAvailabilityView detachedView = ((IBattleAiScoreContext)context).GetSkillAvailabilityView(
+                new BattleSkillAvailabilityQuery
+                {
+                    User = detachedActor,
+                    Consumer = BattleSkillAvailabilityConsumer.AiScoring,
+                    IncludeKnownSkills = true,
+                    IncludeEquipmentSkills = true,
+                    IncludeScopedAutoCast = false,
+                    WorldStep = fixture.State.GetEnvironmentSnapshot()?.WorldStep ?? -1,
+                    BattleState = fixture.State,
+                }
+            );
+            _test.True(
+                !ReferenceEquals(detachedView, planningView),
+                "detached 单位实例不得误命中原活体单位的 AvailabilityView 缓存。"
+            );
+            _test.True(
+                detachedView.TryResolveSkillEntry(knownEntryId, out BattleAvailableSkillEntry detachedEntry)
+                    && detachedEntry.SkillLevel == 4,
+                "detached 单位视图应保留其独立修改后的技能等级。"
+            );
+            _test.True(
+                planningView.TryResolveSkillEntry(knownEntryId, out BattleAvailableSkillEntry liveEntry)
+                    && liveEntry.SkillLevel == 1,
+                "原活体单位视图应不受 detached 查询影响。"
+            );
+
+            adapter.Setup(
+                scoreService,
+                fixture.State,
+                fixture.Actor,
+                fixture.GridService,
+                catalog,
+                fixture.SkillDefinitions
+            );
+            var adapterQueryPlanning = new BattleSkillAvailabilityQuery
+            {
+                User = fixture.Actor,
+                Consumer = BattleSkillAvailabilityConsumer.AiPlanning,
+                IncludeKnownSkills = true,
+                IncludeEquipmentSkills = true,
+                IncludeScopedAutoCast = false,
+                WorldStep = fixture.State.GetEnvironmentSnapshot()?.WorldStep ?? -1,
+                BattleState = fixture.State,
+            };
+            var adapterQueryScoring = new BattleSkillAvailabilityQuery
+            {
+                User = fixture.Actor,
+                Consumer = BattleSkillAvailabilityConsumer.AiScoring,
+                IncludeKnownSkills = true,
+                IncludeEquipmentSkills = true,
+                IncludeScopedAutoCast = false,
+                WorldStep = fixture.State.GetEnvironmentSnapshot()?.WorldStep ?? -1,
+                BattleState = fixture.State,
+            };
+            BattleSkillAvailabilityView adapterView1 = ((IBattleAiScoreContext)adapter).GetSkillAvailabilityView(
+                adapterQueryPlanning
+            );
+            BattleSkillAvailabilityView adapterView2 = ((IBattleAiScoreContext)adapter).GetSkillAvailabilityView(
+                adapterQueryScoring
+            );
+            _test.True(
+                ReferenceEquals(adapterView1, adapterView2),
+                "BattleAiScoreContextAdapter 应在单次决策内共享 AvailabilityView。"
+            );
+            _test.Eq(
+                adapter.AvailabilityViewBuildCount,
+                1,
+                "BattleAiScoreContextAdapter 重复查询应仅构建 1 次视图。"
+            );
+            adapter.ClearRuntimeBindings();
+            _test.Eq(
+                adapter.CachedAvailabilityViewCount,
+                0,
+                "BattleAiScoreContextAdapter.ClearRuntimeBindings 必须清空 AvailabilityView 缓存。"
+            );
+
+            context.ClearRuntimeBindings();
+            query.ClearRuntimeBindings();
+            _test.Eq(
+                context.CachedAvailabilityViewCount,
+                0,
+                "BattleAiContext.ClearRuntimeBindings 必须清空 AvailabilityView 缓存。"
+            );
+            _test.True(!context.HasRuntimeBindings, "ClearRuntimeBindings 后 context 不得残留运行时绑定。");
+
+            fixture.Actor.SetKnownSkillLevelTyped(fixture.Skill.SkillId, 3);
+            context.ResetForDecision(
+                fixture.State,
+                fixture.Actor,
+                fixture.GridService,
+                null,
+                fixture.SkillDefinitions,
+                traceEnabled: false,
+                skillCatalog: catalog
+            );
+            BattleSkillAvailabilityView nextDecisionView = context.GetActorSkillAvailabilityView(
+                BattleSkillAvailabilityConsumer.AiPlanning
+            );
+            _test.True(
+                !ReferenceEquals(nextDecisionView, planningView),
+                "新决策不得跨决策复用上一次决策的 AvailabilityView。"
+            );
+            _test.True(
+                nextDecisionView.TryResolveSkillEntry(knownEntryId, out BattleAvailableSkillEntry updatedEntry)
+                    && updatedEntry.SkillLevel == 3,
+                "新决策的 AvailabilityView 必须反映更新后的技能等级。"
+            );
+        }
+        finally
+        {
+            adapter.ClearRuntimeBindings();
+            context.DisposeRuntime();
+            query.DisposeRuntime();
+        }
     }
 
     private Fixture BuildFixture()
@@ -238,5 +578,68 @@ public partial class run_battle_ai_query_service_regression : LifecycleTestScene
         public BattleUnitState Target;
         public SkillDefinition Skill;
         public Dictionary<StringName, SkillDefinition> SkillDefinitions;
+    }
+
+    private sealed class MutableRevisionSkillCatalog : ISkillCatalog
+    {
+        private readonly IReadOnlyDictionary<StringName, SkillDefinition> _skills;
+        private long _revision;
+
+        internal MutableRevisionSkillCatalog(
+            IReadOnlyDictionary<StringName, SkillDefinition> skills,
+            long revision
+        )
+        {
+            _skills = skills ?? new Dictionary<StringName, SkillDefinition>();
+            _revision = revision;
+        }
+
+        internal void BumpRevision() => _revision++;
+
+        public long GetRevision() => _revision;
+
+        public IReadOnlyDictionary<StringName, SkillDefinition> GetSkillDefinitionsTyped() => _skills;
+
+        public bool HasSkill(StringName skillId) =>
+            skillId != "" && _skills.ContainsKey(skillId);
+
+        public bool TryGetSkillDefinition(StringName skillId, out SkillDefinition skillDefinition)
+        {
+            skillDefinition = null;
+            return skillId != "" && _skills.TryGetValue(skillId, out skillDefinition);
+        }
+
+        public SkillEffectiveCombatDefinition GetEffectiveCombatDefinition(
+            StringName skillId,
+            int skillLevel
+        ) =>
+            TryGetSkillDefinition(skillId, out SkillDefinition skill)
+                ? SkillEffectiveCombatDefinition.BuildUncached(skill, skillLevel)
+                : SkillEffectiveCombatDefinition.BuildMissing(skillLevel);
+
+        public CombatSkillResourceCosts GetEffectiveResourceCostValues(
+            StringName skillId,
+            int skillLevel
+        ) => GetEffectiveCombatDefinition(skillId, skillLevel).GetResourceCostsForTargetSlots(1);
+
+        public int GetEffectiveAttackRollBonus(StringName skillId, int skillLevel) =>
+            GetEffectiveCombatDefinition(skillId, skillLevel).AttackRollBonus;
+
+        public StringName GetEffectiveAreaPattern(StringName skillId, int skillLevel) =>
+            GetEffectiveCombatDefinition(skillId, skillLevel).AreaPattern;
+
+        public int GetEffectiveAreaValue(StringName skillId, int skillLevel) =>
+            GetEffectiveCombatDefinition(skillId, skillLevel).AreaValue;
+
+        public int GetEffectiveRangeValue(StringName skillId, int skillLevel) =>
+            GetEffectiveCombatDefinition(skillId, skillLevel).RangeValue;
+
+        public int GetEffectiveMaxTargetCount(StringName skillId, int skillLevel) =>
+            GetEffectiveCombatDefinition(skillId, skillLevel).MaxTargetCount;
+
+        public IReadOnlyList<CombatCastVariantDefinition> GetUnlockedCastVariantDefinitions(
+            StringName skillId,
+            int skillLevel
+        ) => GetEffectiveCombatDefinition(skillId, skillLevel).UnlockedCastVariants;
     }
 }

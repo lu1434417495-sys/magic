@@ -272,11 +272,11 @@ internal sealed class BattleAiMoveToMultiUnitSkillPositionEvaluator
     )
     {
         var candidates = new List<Vector2I>();
-        if (context?.state == null || context.unit_state == null || context.grid_service == null)
+        SanitizedBattleView view = BattleAiSanitizedNavBridge.GetSanitizedView(context);
+        if (!view.IsValid || context?.unit_state == null || context.grid_service == null)
             return candidates;
 
         BattleUnitState actor = context.unit_state;
-        Vector2I origin = actor.GetAnchorCoord();
         if (IsUnitMovementBlocked(context, actor))
             return candidates;
 
@@ -284,39 +284,30 @@ internal sealed class BattleAiMoveToMultiUnitSkillPositionEvaluator
         if (maxMovePoints <= 0)
             return candidates;
 
-        var seen = new HashSet<Vector2I>();
-        var bestCosts = new Dictionary<Vector2I, int> { [origin] = 0 };
-        var frontier = new List<(Vector2I Coord, int Cost)> { (origin, 0) };
-        BattleGridService grid = context.grid_service;
-        BattleState state = context.state;
-        while (frontier.Count > 0)
-        {
-            (Vector2I current, int currentCost) = frontier[0];
-            frontier.RemoveAt(0);
-            if (!bestCosts.TryGetValue(current, out int bestCost) || bestCost != currentCost)
-                continue;
+        Dictionary<Vector2I, int> reachableCosts =
+            BattleAiSanitizedNavBridge.CollectReachableAnchorCosts(
+                context,
+                actor,
+                maxMovePoints,
+                includeOrigin: false
+            );
+        candidates.AddRange(reachableCosts.Keys);
 
-            foreach (Vector2I neighbor in grid.GetNeighbors4(state, current))
-            {
-                if (!grid.CanUnitStepBetweenAnchors(state, actor, current, neighbor))
-                    continue;
-                int nextCost = currentCost + context.GetMoveCost(actor, current, neighbor);
-                if (nextCost > maxMovePoints)
-                    continue;
-                if (bestCosts.TryGetValue(neighbor, out int knownCost) && knownCost <= nextCost)
-                    continue;
-                bestCosts[neighbor] = nextCost;
-                frontier.Add((neighbor, nextCost));
-                if (seen.Add(neighbor))
-                    candidates.Add(neighbor);
-            }
-        }
-
+        List<BattleUnitState> targets = new BattleAiTypedActionHelper().SortTargetUnits(
+            context,
+            "enemy",
+            action?.TargetSelector ?? "nearest_enemy"
+        );
+        BattleUnitState nearestTarget = targets.Count > 0 ? targets[0] : null;
         candidates.Sort(
             (left, right) =>
             {
-                int leftDistance = DistanceFromAnchorToNearestTarget(context, action, left);
-                int rightDistance = DistanceFromAnchorToNearestTarget(context, action, right);
+                int leftDistance = nearestTarget != null
+                    ? DistanceFromAnchorToUnit(context, actor, left, nearestTarget)
+                    : 999999;
+                int rightDistance = nearestTarget != null
+                    ? DistanceFromAnchorToUnit(context, actor, right, nearestTarget)
+                    : 999999;
                 if (leftDistance == rightDistance)
                 {
                     if (left.Y != right.Y)
@@ -327,22 +318,6 @@ internal sealed class BattleAiMoveToMultiUnitSkillPositionEvaluator
             }
         );
         return candidates;
-    }
-
-    private static int DistanceFromAnchorToNearestTarget(
-        BattleAiContext context,
-        MoveToMultiUnitSkillPositionActionDefinition action,
-        Vector2I anchor
-    )
-    {
-        List<BattleUnitState> targets = new BattleAiTypedActionHelper().SortTargetUnits(
-            context,
-            "enemy",
-            action?.TargetSelector ?? "nearest_enemy"
-        );
-        if (targets.Count == 0)
-            return 999999;
-        return DistanceFromAnchorToUnit(context, context?.unit_state, anchor, targets[0]);
     }
 
     private Dictionary<string, object> BuildPositionMetadata(
@@ -458,10 +433,10 @@ internal sealed class BattleAiMoveToMultiUnitSkillPositionEvaluator
         var preview = new BattlePreview();
         BattleUnitState actor = context?.unit_state;
         BattleGridService grid = context?.grid_service;
-        BattleState state = context?.state;
-        if (actor == null || grid == null || state == null || targetCoord == new Vector2I(-1, -1))
+        SanitizedBattleView view = BattleAiSanitizedNavBridge.GetSanitizedView(context);
+        if (actor == null || grid == null || !view.IsValid || targetCoord == new Vector2I(-1, -1))
             return preview;
-        if (!grid.CanPlaceUnit(state, actor, targetCoord))
+        if (!BattleAiSanitizedNavBridge.CanPlaceUnit(view, grid, actor, targetCoord))
             return preview;
 
         preview.allowed = true;

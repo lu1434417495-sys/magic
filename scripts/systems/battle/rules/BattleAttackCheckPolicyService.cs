@@ -367,8 +367,11 @@ internal class BattleAttackCheckPolicyService
         var summaryChecks = new List<AttackCheckInput>();
         var stages = new List<AttackPreviewStage>();
         var combinedBreakdown = new List<BattleAttackRollModifierSpec>();
+        BattleUnitState peekAttacker = context.attacker;
+        if (peekAttacker == null && context.battle_state != null)
+            context.battle_state.TryResolveUnitReadOnly(context.attacker_view.UnitId, out peekAttacker);
         BattlePredeterminedRollPreparation prepared = BattlePredeterminedRollRules.Peek(context.battle_state,
-            context.attacker ?? context.battle_state?.GetUnit(context.attacker_view.UnitId), PredeterminedCheckKind.Attack);
+            peekAttacker, PredeterminedCheckKind.Attack);
         BattleDetachedPreviewState spentPreview = prepared != null ? BattleDetachedPreviewState.Create(context.battle_state,
             context.attacker, context.target) : null;
         if (spentPreview != null)
@@ -492,7 +495,9 @@ internal class BattleAttackCheckPolicyService
         AttackPreviewData preview, BattleAttackCheckPolicyContext context)
     {
         if (preview == null || preview.ForceHitNoCrit || preview.CritLocked) return preview;
-        BattleUnitState target = context.target ?? context.battle_state?.GetUnit(context.target_view.UnitId);
+        BattleUnitState target = context.target;
+        if (target == null && context.battle_state != null)
+            context.battle_state.TryResolveUnitReadOnly(context.target_view.UnitId, out target);
         int chance = BattleEquipmentDefenseRules.GetCriticalDowngradeChance(context.battle_state, target);
         if (chance <= 0) return preview;
         preview.DefenderCriticalDowngradeBasisPoints = chance;
@@ -941,11 +946,11 @@ internal class BattleAttackCheckPolicyService
 
         foreach (Vector2I coord in CollectEndpointCoords(context))
         {
-            if (!state.TryGetCellTyped(coord, out BattleCellState cell))
+            if (!state.TryGetCellReadView(coord, out BattleCellReadView cellView))
             {
                 continue;
             }
-            foreach (BattleTerrainEffectState effectState in cell.timed_terrain_effects)
+            foreach (BattleTerrainEffectState effectState in cellView.GetTimedTerrainEffectsReadOnly())
             {
                 if (
                     effectState == null

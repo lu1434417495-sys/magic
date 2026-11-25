@@ -20,7 +20,7 @@ internal sealed class BattleAiTemporarySkillPreparationEvaluator
             return false;
 
         // Preparation has value only if its exact new entry has a legal, useful follow-up now.
-        if (context.detached_preview_command_callback == null)
+        if (!BattleAiSanitizedEvalBridge.HasDetachedPreviewSupport(context))
             return true;
         BattleCommand command = _helper.BuildUnitSkillCommand(context, preparationEntry, context.unit_state, "");
         command.CommandKind = BattleCommandKind.PrepareTemporarySkill;
@@ -29,14 +29,17 @@ internal sealed class BattleAiTemporarySkillPreparationEvaluator
             return true;
         var costs = SkillEffectiveCombatDefinition.BuildUncached(preparationEntry.SkillDefinition,
             preparationEntry.SkillLevel).GetResourceCostsForTargetSlots(1);
-        BattleDetachedPreviewState detached = BattleDetachedPreviewState.Create(context.state);
-        BattleUnitState actor = detached.GetUnit(context.unit_state.unit_id);
-        if (actor == null || actor.GetCurrentAp() < costs.ApCost)
+        SanitizedBattleView sourceView =
+            BattleAiSanitizedEvalBridge.CreateSanitizedViewForTemporaryPreparation(context);
+        if (!sourceView.IsValid)
+            return true;
+        (SanitizedBattleView detachedView, BattleUnitState actor) =
+            BattleAiSanitizedBridge.CreateDetachedBranch(sourceView);
+        if (!detachedView.IsValid || actor == null || actor.GetCurrentAp() < costs.ApCost)
             return true;
         actor.SetCurrentAp(actor.GetCurrentAp() - costs.ApCost);
-        int now = detached.State.timeline?.current_tu ?? 0;
-        if (!BattleTemporarySkillRules.TryPrepare(actor, preparationEntry, bindings, now, out BattleTemporarySkillGrant grant, detached.State,
-                detached.State.GetEnvironmentSnapshot()?.WorldStep ?? 0, true)
+        if (!BattleAiSanitizedRulesBridge.TryPrepareTemporarySkill(detachedView, actor, preparationEntry, bindings,
+                out BattleTemporarySkillGrant grant, commitAllowance: true)
             || grant == null)
             return true;
         actor.CurrentSkillProgressionEligibility = SkillProgressionEligibility.Ineligible;
@@ -44,7 +47,7 @@ internal sealed class BattleAiTemporarySkillPreparationEvaluator
         var followupContext = new BattleAiContext();
         try
         {
-            followupContext.ResetForDecision(detached.State, actor, context.grid_service, null,
+            followupContext.ResetForDecision(detachedView, context.grid_service, null,
                 context.GetSkillDefinitionIndexTyped(), false, context.skill_catalog,
                 ((IBattleAiScoreContext)context).barrier_profile_definitions, bindings,
                 context.GetItemDefinitionIndexTyped(), context.basic_attack_skill_id);
@@ -66,10 +69,10 @@ internal sealed class BattleAiTemporarySkillPreparationEvaluator
                     int baseMp = BattleTargetSlotCostRules.Resolve(candidate.CombatProfile,
                         unit.GetKnownSkillLevelTyped(candidate.SkillId), 1).MpCost;
                     return options with { Prepared = probe == null ? BattlePreparedSpellOptionSnapshot.None
-                        : BattlePreparedSpellRules.Query(detached.State, unit, probe, probe.NormalMpCost(baseMp)) };
+                        : BattleAiSanitizedRulesBridge.QueryPreparedSpell(detachedView, unit, probe, probe.NormalMpCost(baseMp)) };
                 };
             followupContext.preview_command_callback = candidate =>
-                context.detached_preview_command_callback(detached.State, candidate);
+                context.PreviewDetachedCommand(detachedView, candidate);
             BattleAvailableSkillEntry temporaryEntry = null;
             foreach (BattleAvailableSkillEntry entry in _helper.ResolveAvailableSkillEntries(followupContext, new[] { grant.SkillId }))
                 if (entry.TemporaryGrantId == grant.GrantId) { temporaryEntry = entry; break; }

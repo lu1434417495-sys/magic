@@ -17,7 +17,7 @@ internal static class BattleBarrierBoundaryRules
     {
         if (state == null || gridService == null || unitState == null)
             return false;
-        foreach (StringName barrierKey in state.LayeredBarrierStore.SortedKeys())
+        foreach (StringName barrierKey in state.GetLayeredBarrierSortedKeysReadOnly())
         {
             if (!TryReadBarrier(state, barrierKey, out BattleBarrierInstanceState barrier))
                 continue;
@@ -44,7 +44,7 @@ internal static class BattleBarrierBoundaryRules
     {
         if (state == null || gridService == null)
             return false;
-        foreach (StringName barrierKey in state.LayeredBarrierStore.SortedKeys())
+        foreach (StringName barrierKey in state.GetLayeredBarrierSortedKeysReadOnly())
         {
             if (
                 !TryReadBarrier(state, barrierKey, out BattleBarrierInstanceState barrier)
@@ -80,7 +80,7 @@ internal static class BattleBarrierBoundaryRules
     internal static bool BlocksProjectedEffectBetween(BattleState state, BattleGridService grid,
         Vector2I from, Vector2I to, IEnumerable<StringName> categories)
     {
-        foreach (StringName key in state.LayeredBarrierStore.SortedKeys())
+        foreach (StringName key in state.GetLayeredBarrierSortedKeysReadOnly())
         {
             if (!TryReadBarrier(state, key, out var barrier) || GetActiveLayer(barrier) == null) continue;
             if (!BattleBarrierGeometryService.LineCrossesBarrierArea(from, to, GetBarrierCoords(state, grid, barrier))) continue;

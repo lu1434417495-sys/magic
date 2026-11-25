@@ -13,8 +13,8 @@ public partial class BattleAiScoreService
     )
     {
         BattleAmbushExpectedOutcome ambush = expectedOutcome?.AmbushOutcome;
-        BattleState state = ContextState(context);
-        if (input == null || ambush == null || state == null || actor == null)
+        SanitizedBattleView view = ContextView(context);
+        if (input == null || ambush == null || !view.IsValid || actor == null)
         {
             return;
         }
@@ -22,7 +22,7 @@ public partial class BattleAiScoreService
         AddStealthBenefit(input, ambush.CompletionInvisibilityProbabilityBasisPoints);
         foreach (BattleAmbushStatusPreview status in ambush.StatusPreviews)
         {
-            BattleUnitState target = state.GetUnit(status.TargetUnitId);
+            BattleUnitState target = GetUnit(view, status.TargetUnitId);
             if (target == null || target.faction_id == actor.faction_id)
             {
                 continue;
@@ -44,7 +44,7 @@ public partial class BattleAiScoreService
         }
         foreach (BattleAmbushTargetDamageDelta deltaEntry in ambush.TargetDamageDeltas)
         {
-            BattleUnitState target = state.GetUnit(deltaEntry.TargetUnitId);
+            BattleUnitState target = GetUnit(view, deltaEntry.TargetUnitId);
             if (target == null || deltaEntry.DeltaHpDamage == 0)
             {
                 continue;
@@ -93,8 +93,8 @@ public partial class BattleAiScoreService
         BattleStealthBenefitPreview benefit =
             input.preview.ExpectedOutcomeTyped != null || input.preview.StealthBenefit.DurationTu > 0
                 ? input.preview.StealthBenefit
-                : BattleStealthBenefitPreviewRules.ForSkill(
-                    ContextState(context),
+                : BattleAiSanitizedScoreBridge.ForSkillStealthBenefit(
+                    ContextView(context),
                     ContextGridService(context),
                     actor,
                     skill.SkillId

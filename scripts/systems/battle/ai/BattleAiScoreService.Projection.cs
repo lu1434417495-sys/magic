@@ -94,24 +94,23 @@ public partial class BattleAiScoreService
         BattleUnitState actor
     )
     {
-        BattleSkillAvailabilityService availabilityService = new(
-            context?.skill_catalog,
-            ContextSkillDefinitions(context),
-            context?.equipment_ability_bindings,
-            context?.item_definitions
+        BattleSkillAvailabilityQuery query = BattleAiSanitizedBridge.BuildSkillAvailabilityQuery(
+            ContextView(context),
+            actor,
+            BattleSkillAvailabilityConsumer.AiScoring,
+            includeKnownSkills: true,
+            includeEquipmentSkills: true,
+            includeScopedAutoCast: false
         );
-        BattleSkillAvailabilityView availabilityView = availabilityService.BuildView(
-            new BattleSkillAvailabilityQuery
-            {
-                User = actor,
-                Consumer = BattleSkillAvailabilityConsumer.AiScoring,
-                IncludeKnownSkills = true,
-                IncludeEquipmentSkills = true,
-                IncludeScopedAutoCast = false,
-                WorldStep = ContextState(context)?.GetEnvironmentSnapshot()?.WorldStep ?? -1,
-                BattleState = ContextState(context),
-            }
-        );
+        BattleSkillAvailabilityView availabilityView =
+            context != null
+                ? context.GetSkillAvailabilityView(query)
+                : new BattleSkillAvailabilityService(
+                    null,
+                    ContextSkillDefinitions(context),
+                    null,
+                    null
+                ).BuildView(query);
         var selectableEntries = new List<BattleAvailableSkillEntry>();
         foreach (BattleAvailableSkillEntry entry in availabilityView.SkillEntries)
         {
@@ -280,10 +279,10 @@ public partial class BattleAiScoreService
         HashSet<StringName> suppressedThreatIds
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
         BattleGridService gridService = ContextGridService(context);
-        if (state == null || actor == null || gridService == null)
+        if (!view.IsValid || actor == null || gridService == null)
         {
             return EmptyThreatProjection();
         }
@@ -344,17 +343,21 @@ public partial class BattleAiScoreService
         IBattleAiScoreContext context
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
-        if (state == null || actor == null)
+        BattleGridService gridService = ContextGridService(context);
+        if (!view.IsValid || actor == null)
         {
             return Array.Empty<BattleUnitState>();
         }
+        StringName actorId = ProgressionDataUtils.to_string_name(actor.unit_id);
         StringName actorFactionId = ProgressionDataUtils.to_string_name(actor.faction_id);
+        HostileThreatUnitsCacheKey cacheKey = new(actorId, actorFactionId);
         if (
             _decisionScopeActive
+            && !IsEmpty(actorId)
             && _hostileUnitsByActorFactionCache.TryGetValue(
-                actorFactionId,
+                cacheKey,
                 out List<BattleUnitState> cachedUnits
             )
         )
@@ -363,45 +366,53 @@ public partial class BattleAiScoreService
         }
 
         var units = new List<BattleUnitState>();
-        foreach (BattleUnitState unitState in state.GetUnitsTyped())
+        foreach (BattleUnitState unitState in BattleAiSanitizedScoreBridge.GetUnits(view))
         {
             if (
                 unitState == null
                 || !unitState.IsAlive()
                 || unitState.faction_id == actorFactionId
+                || !BattleAiSanitizedScoreBridge.CanTarget(view, gridService, actor, unitState)
             )
             {
                 continue;
             }
             units.Add(unitState);
         }
-        if (_decisionScopeActive)
+        if (_decisionScopeActive && !IsEmpty(actorId))
         {
-            _hostileUnitsByActorFactionCache[actorFactionId] = units;
+            _hostileUnitsByActorFactionCache[cacheKey] = units;
         }
         return units;
     }
 
-    private ThreatProfile GetUnitThreatProfile(IBattleAiScoreContext context, BattleUnitState threatUnit)
+    private ThreatProfile GetUnitThreatProfile(
+        IBattleAiScoreContext context,
+        BattleUnitState threatUnit,
+        BattleUnitState defenderUnit = null
+    )
     {
-        BattleUnitState actor = ContextUnitState(context);
-        if (actor == null || threatUnit == null)
+        BattleUnitState targetDefender = defenderUnit ?? ContextUnitState(context);
+        if (targetDefender == null || threatUnit == null)
         {
             return new ThreatProfile();
         }
         StringName threatUnitId = ProgressionDataUtils.to_string_name(threatUnit.unit_id);
+        StringName defenderUnitId = ProgressionDataUtils.to_string_name(targetDefender.unit_id);
+        ThreatProfileCacheKey cacheKey = new(threatUnitId, defenderUnitId);
         if (
             _decisionScopeActive
             && !IsEmpty(threatUnitId)
-            && _threatProfileCache.TryGetValue(threatUnitId, out ThreatProfile cachedProfile)
+            && !IsEmpty(defenderUnitId)
+            && _threatProfileCache.TryGetValue(cacheKey, out ThreatProfile cachedProfile)
         )
         {
             return cachedProfile;
         }
-        ThreatProfile profile = BuildUnitThreatProfile(context, threatUnit);
-        if (_decisionScopeActive && !IsEmpty(threatUnitId))
+        ThreatProfile profile = BuildUnitThreatProfile(context, threatUnit, targetDefender);
+        if (_decisionScopeActive && !IsEmpty(threatUnitId) && !IsEmpty(defenderUnitId))
         {
-            _threatProfileCache[threatUnitId] = profile;
+            _threatProfileCache[cacheKey] = profile;
         }
         return profile;
     }
@@ -425,15 +436,19 @@ public partial class BattleAiScoreService
         );
     }
 
-    private ThreatProfile BuildUnitThreatProfile(IBattleAiScoreContext context, BattleUnitState threatUnit)
+    private ThreatProfile BuildUnitThreatProfile(
+        IBattleAiScoreContext context,
+        BattleUnitState threatUnit,
+        BattleUnitState defenderUnit = null
+    )
     {
         var profile = new ThreatProfile();
-        BattleUnitState actor = ContextUnitState(context);
-        if (actor == null || threatUnit == null)
+        BattleUnitState targetDefender = defenderUnit ?? ContextUnitState(context);
+        if (targetDefender == null || threatUnit == null)
         {
             return profile;
         }
-        BattleUnitState unguardedActor = BuildUnguardedThreatProjectionTarget(actor);
+        BattleUnitState unguardedDefender = BuildUnguardedThreatProjectionTarget(targetDefender);
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions =
             ContextSkillDefinitions(context);
         foreach (
@@ -481,19 +496,19 @@ public partial class BattleAiScoreService
             DamageEstimateResult damageEstimate = EstimateDamageForTargetResult(
                 threatUnit,
                 effectDefinitions,
-                actor,
+                targetDefender,
                 normalizedSkillId,
-                ContextState(context)
+                ContextView(context)
             );
             DamageEstimateResult unguardedDamageEstimate =
-                ReferenceEquals(unguardedActor, actor)
+                ReferenceEquals(unguardedDefender, targetDefender)
                     ? damageEstimate
                     : EstimateDamageForTargetResult(
                         threatUnit,
                         effectDefinitions,
-                        unguardedActor,
+                        unguardedDefender,
                         normalizedSkillId,
-                        ContextState(context)
+                        ContextView(context)
                     );
             var threatEntry = new ThreatSkillEntry
             {
@@ -554,16 +569,20 @@ public partial class BattleAiScoreService
     {
         BattlePositionSwapPreviewData preview = scoreInput?.preview?.PositionSwapPreviewTyped;
         CombatEffectDefinition effect = BattlePositionSwapRules.FindEffect(effectDefinitions);
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
         BattleUnitState actor = ContextUnitState(context);
         BattleGridService gridService = ContextGridService(context);
         if (
             preview == null
             || effect == null
-            || state == null
+            || !view.IsValid
             || actor == null
             || gridService == null
-            || !state.TryGetUnitTyped(preview.TargetUnitId, out BattleUnitState targetUnit)
+            || !BattleAiSanitizedScoreBridge.TryGetUnit(
+                view,
+                preview.TargetUnitId,
+                out BattleUnitState targetUnit
+            )
             || targetUnit == null
         )
             return;
@@ -621,12 +640,13 @@ public partial class BattleAiScoreService
         Vector2I targetCoord
     )
     {
-        BattleState state = ContextState(context);
+        SanitizedBattleView view = ContextView(context);
+        BattleUnitState actor = ContextUnitState(context);
         BattleGridService gridService = ContextGridService(context);
-        if (state == null || gridService == null || targetUnit == null)
+        if (!view.IsValid || gridService == null || targetUnit == null)
             return 0;
         int total = 0;
-        foreach (BattleUnitState threatUnit in state.GetUnitsTyped())
+        foreach (BattleUnitState threatUnit in BattleAiSanitizedScoreBridge.GetUnits(view))
         {
             if (
                 threatUnit == null
@@ -634,7 +654,9 @@ public partial class BattleAiScoreService
                 || threatUnit.faction_id == targetUnit.faction_id
             )
                 continue;
-            ThreatProfile profile = GetUnitThreatProfile(context, threatUnit);
+            if (actor != null && !BattleAiSanitizedScoreBridge.CanTarget(view, gridService, actor, threatUnit))
+                continue;
+            ThreatProfile profile = GetUnitThreatProfile(context, threatUnit, targetUnit);
             int distance = gridService.GetDistanceFromUnitToCoord(threatUnit, targetCoord);
             if (distance < 0 || distance > profile.Range)
                 continue;
