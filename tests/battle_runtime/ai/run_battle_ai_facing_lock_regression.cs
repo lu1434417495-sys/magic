@@ -15,6 +15,7 @@ public partial class run_battle_ai_facing_lock_regression : LifecycleTestSceneTr
             SkillDefinition stitch = TestSkillDefinitionProjection.LoadSkillDefinition("warrior_shadow_stitch");
             SkillDefinition followUp = BuildFollowUp();
             TestOpportunityAndReadonly(stitch, followUp);
+            TestConcealedFacingThreatDoesNotCreateLockOpportunity(stitch, followUp);
             TestFollowUpWallParity(stitch, followUp);
             foreach (string condition in new[] { "no_ally", "out_of_range", "cooldown", "already_locked", "immune", "hard_control", "ally_too_early", "same_tu", "target_too_late" })
                 TestNoOpportunity(stitch, followUp, condition);
@@ -89,6 +90,71 @@ public partial class run_battle_ai_facing_lock_regression : LifecycleTestSceneTr
         }
     }
 
+    private void TestConcealedFacingThreatDoesNotCreateLockOpportunity(SkillDefinition stitch, SkillDefinition followUp)
+    {
+        using (var hidden = new ScoreFixture(stitch, followUp, concealedFacingGeometry: true))
+        {
+            hidden.Target.SetFacing(BattleFacing.West);
+            hidden.Target.ControlModeKind = BattleUnitControlMode.Ai;
+            BattleGridService grid = hidden.Battle.Runtime.GetGridService();
+            var concealment = new BattleConcealmentService(hidden.Battle.State, grid, () => 20);
+            concealment.GrantInvisibility(hidden.Ally, "hidden_follow_up", 120);
+            concealment.GrantInvisibility(hidden.DefensiveThreat, "hidden_defensive_threat", 120);
+
+            _test.False(BattleObservationRules.CanTarget(hidden.Battle.State, grid, hidden.Target, hidden.Ally),
+                "远处隐形后续攻击者对目标不可观测");
+            _test.False(BattleObservationRules.CanTarget(hidden.Battle.State, grid, hidden.Target, hidden.DefensiveThreat),
+                "远处隐形辅助威胁对目标不可观测");
+            _test.Eq(BattleFacingRules.ChooseDefensiveFacing(hidden.Battle.State, hidden.Target, grid), BattleFacing.West,
+                "未知威胁不得改变正式防御朝向预测");
+            BattleAiScoreInput hiddenScore = hidden.Score();
+            _test.True(hiddenScore.preview.allowed, "后续攻击者隐形不影响当前影缝命令合法性");
+            _test.Eq(hiddenScore.estimated_facing_lock_follow_up_damage_basis_points, 0,
+                "未知后续攻击者不得制造虚构的锁向收益");
+            AssertAutomaticWaitFacing(hidden, BattleFacing.West,
+                "等待命令的正式自动朝向与隐藏威胁预测一致");
+        }
+
+        using (var revealed = new ScoreFixture(stitch, followUp, concealedFacingGeometry: true))
+        {
+            revealed.Target.SetFacing(BattleFacing.West);
+            revealed.Target.ControlModeKind = BattleUnitControlMode.Ai;
+            BattleGridService grid = revealed.Battle.Runtime.GetGridService();
+            var concealment = new BattleConcealmentService(revealed.Battle.State, grid, () => 20);
+            concealment.GrantInvisibility(revealed.Ally, "hidden_follow_up", 120);
+            concealment.GrantInvisibility(revealed.DefensiveThreat, "hidden_defensive_threat", 120);
+            concealment.Reveal(revealed.Ally);
+            concealment.Reveal(revealed.DefensiveThreat);
+
+            _test.True(BattleObservationRules.CanTarget(revealed.Battle.State, grid, revealed.Target, revealed.Ally),
+                "显形后续攻击者应恢复可观测");
+            _test.True(BattleObservationRules.CanTarget(revealed.Battle.State, grid, revealed.Target, revealed.DefensiveThreat),
+                "显形辅助威胁应恢复可观测");
+            _test.Eq(BattleFacingRules.ChooseDefensiveFacing(revealed.Battle.State, revealed.Target, grid), BattleFacing.East,
+                "可观测的后方威胁应改变正式防御朝向预测");
+            BattleAiScoreInput revealedScore = revealed.Score();
+            _test.True(revealedScore.preview.allowed, "后续攻击者显形后当前影缝命令仍合法");
+            _test.True(revealedScore.estimated_facing_lock_follow_up_damage_basis_points > 0,
+                "显形后续攻击者才能产生真实锁向收益");
+            AssertAutomaticWaitFacing(revealed, BattleFacing.East,
+                "等待命令的正式自动朝向与显形威胁预测一致");
+        }
+    }
+
+    private void AssertAutomaticWaitFacing(ScoreFixture fixture, BattleFacing expected, string message)
+    {
+        fixture.Battle.State.PhaseKind = BattlePhaseKind.UnitActing;
+        fixture.Battle.State.active_unit_id = fixture.Target.unit_id;
+        fixture.Target.SetCurrentAp(1);
+        var wait = new BattleCommand { CommandKind = BattleCommandKind.Wait, unit_id = fixture.Target.unit_id };
+        try
+        {
+            using var batch = fixture.Battle.Runtime.IssueCommand(wait);
+            _test.Eq(fixture.Target.Facing, expected, message);
+        }
+        finally { BattleTestFixture.DisposeBattleCommand(wait); }
+    }
+
     private void TestNoOpportunity(SkillDefinition stitch, SkillDefinition followUp, string condition)
     {
         using var fixture = new ScoreFixture(stitch, followUp);
@@ -159,17 +225,20 @@ public partial class run_battle_ai_facing_lock_regression : LifecycleTestSceneTr
         internal BattleTestFixture Battle { get; }
         internal BattleUnitState Actor { get; }
         internal BattleUnitState Ally { get; }
+        internal BattleUnitState DefensiveThreat { get; }
         internal BattleUnitState Target { get; }
         internal BattleAiContext Context { get; }
         internal BattleCommand Command { get; }
         private readonly BattleAiScoreService _scorer = new();
         private readonly SkillDefinition _stitch;
 
-        internal ScoreFixture(SkillDefinition stitch, SkillDefinition followUp)
+        internal ScoreFixture(SkillDefinition stitch, SkillDefinition followUp, bool concealedFacingGeometry = false)
         {
             _stitch = stitch;
             Actor = Unit("stitch_actor", "player", new(2, 3));
-            Ally = Unit("stitch_follow_up", "player", new(1, 3));
+            Ally = Unit("stitch_follow_up", "player", concealedFacingGeometry ? new(5, 3) : new(1, 3));
+            DefensiveThreat = concealedFacingGeometry
+                ? Unit("stitch_defensive_threat", "player", new(5, 2)) : null;
             Target = Unit("stitch_target", "enemy", new(3, 3));
             Actor.AddKnownActiveSkill(stitch.SkillId);
             Actor.SetKnownSkillLevelTyped(stitch.SkillId, 0, preserveZero: true);
@@ -182,7 +251,8 @@ public partial class run_battle_ai_facing_lock_regression : LifecycleTestSceneTr
                 weapon_one_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 6 },
                 weapon_two_handed_dice = new WeaponDice(), weapon_physical_damage_tag = "physical_pierce",
             });
-            Battle = BattleTestFixture.CreateFlatBattle("ai_facing_lock", new(8, 8), new[] { Actor, Ally }, new[] { Target });
+            Battle = BattleTestFixture.CreateFlatBattle("ai_facing_lock", new(8, 8),
+                DefensiveThreat == null ? new[] { Actor, Ally } : new[] { Actor, Ally, DefensiveThreat }, new[] { Target });
             var definitions = new Dictionary<StringName, SkillDefinition>
             {
                 [stitch.SkillId] = stitch, [followUp.SkillId] = followUp,

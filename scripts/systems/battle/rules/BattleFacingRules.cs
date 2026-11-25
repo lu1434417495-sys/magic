@@ -87,7 +87,11 @@ internal static class BattleFacingRules
         _ => 0,
     };
 
-    internal static BattleFacing ChooseDefensiveFacing(BattleState state, BattleUnitState unit)
+    internal static BattleFacing ChooseDefensiveFacing(
+        BattleState state,
+        BattleUnitState unit,
+        BattleGridService gridService = null
+    )
     {
         if (IsFacingLocked(unit)) return unit.Facing;
         BattleFacing best = unit.Facing;
@@ -105,6 +109,8 @@ internal static class BattleFacingRules
             foreach (BattleUnitState other in state.Units())
             {
                 if (!other.IsAlive() || other.faction_id == unit.faction_id) continue;
+                if (gridService != null && !BattleObservationRules.CanTarget(state, gridService, unit, other))
+                    continue;
                 Vector2I delta = CenterTwice(other) - CenterTwice(unit);
                 result += ArmorClassPenalty(GetAttackSide(delta, facing))
                     / (1.0 + Math.Abs(delta.X) + Math.Abs(delta.Y));

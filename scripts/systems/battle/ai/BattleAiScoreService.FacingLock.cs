@@ -43,7 +43,7 @@ public partial class BattleAiScoreService
                 ? estimates.Sum(e => Math.Max(e.HpDamage, 0)) : 0;
             if (spentHp >= target.GetCurrentHp())
                 continue;
-            BattleFacing freeFacing = BattleFacingRules.ChooseDefensiveFacing(state, target);
+            BattleFacing freeFacing = BattleFacingRules.ChooseDefensiveFacing(state, target, ContextGridService(context));
             if (freeFacing == target.Facing)
                 continue;
             int rate = BattleTemporalStatusService.GetActionProgressRatePercent(target);
