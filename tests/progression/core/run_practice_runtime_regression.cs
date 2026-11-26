@@ -17,7 +17,9 @@ public partial class run_practice_runtime_regression : LifecycleTestSceneTree
             TestFocusAndDeath();
             TestYearBoundaryUsesStepStart();
             TestFormalLearningAndCoexistence();
+            TestPresetPracticeInitialization();
             TestAuraActivationUnlock();
+            TestPermanentPracticeMultipliers();
             TestHalfPointMastery();
             TestExactMasteryAndImprint();
             TestEquipmentAndReservation();
@@ -202,6 +204,27 @@ public partial class run_practice_runtime_regression : LifecycleTestSceneTree
         _test.Eq(inherited.current_aura, 23, "Learning does not refill an inherited pool.");
     }
 
+    private void TestPresetPracticeInitialization()
+    {
+        var member = Party().GetMemberState("hero");
+        UnitProgress progress = member.progression;
+        progress.SetSkillProgress(new UnitSkillProgress { skill_id = "meditation_deep_reservoir", is_learned = true });
+        progress.SetSkillProgress(new UnitSkillProgress { skill_id = "basic_cultivation", is_learned = true });
+        progress.PracticeState.Mp.AttunementRemainingSteps = 3;
+        progress.PracticeState.Aura.AttunementRemainingSteps = 5;
+
+        _test.True(CharacterCreationService.InitializeCreationGrowth(member, _content.IdentityCatalog, 42, _content.Skills),
+            "New members initialize growth and authored practice together.");
+        _test.Eq(progress.PracticeState.Mp.ActiveMethodId, (StringName)"basic_meditation", "A preset retains its bound main method.");
+        _test.Eq(progress.PracticeState.Aura.ActiveMethodId, (StringName)"basic_cultivation", "The preset fills an empty main slot.");
+        _test.True(progress.PracticeState.MethodStates.ContainsKey("meditation_deep_reservoir")
+            && progress.PracticeState.MethodStates.ContainsKey("basic_cultivation"), "All preset methods have independently saved state.");
+        _test.Eq(progress.PracticeState.Mp.LastSettledWorldStep, 42, "Meditation begins at the creation step.");
+        _test.Eq(progress.PracticeState.Aura.LastSettledWorldStep, 42, "Cultivation begins at the creation step.");
+        _test.Eq(progress.PracticeState.Mp.AttunementRemainingSteps + progress.PracticeState.Aura.AttunementRemainingSteps, 0,
+            "The new member owes no attunement on either track.");
+    }
+
     private void TestAuraActivationUnlock()
     {
         var party = Party();
@@ -214,6 +237,8 @@ public partial class run_practice_runtime_regression : LifecycleTestSceneTree
             "A character with inherited capacity can learn cultivation.");
         _test.True(progress.GetSkillProgress("aura_activation") is { is_learned: true, skill_level: 1 },
             "Permanent aura capacity grants the innate activation at level one.");
+        _test.Eq(progress.GetSkillProgress("aura_activation").granted_source_id, (StringName)"aura_capacity_threshold",
+            "The capacity gate records its own grant source.");
         _test.False(PracticeGrowthService.SyncAuraActivationUnlock(progress, _content.Skills),
             "Repeated synchronization leaves the existing activation unchanged.");
 
@@ -231,6 +256,39 @@ public partial class run_practice_runtime_regression : LifecycleTestSceneTree
         training.GrantPracticeMasteryCentipoints(trainingProgress, "basic_cultivation", 100);
         _test.True(trainingProgress.GetSkillProgress("aura_activation") is { is_learned: true, skill_level: 1 },
             "Training a basic cultivation method to level three grants activation.");
+        _test.Eq(trainingProgress.GetSkillProgress("aura_activation").granted_source_id, (StringName)"basic_cultivation",
+            "The basic-method gate records its qualifying method.");
+
+        var advanced = new UnitProgress();
+        StringName intermediateId = "cultivation_tempered_breath";
+        _test.True(_content.Skills.TryGetValue(intermediateId, out var method)
+            && method.PracticeTierKind == SkillPracticeTierKind.Intermediate, "The fixture uses a production intermediate method.");
+        advanced.SetSkillProgress(new UnitSkillProgress { skill_id = intermediateId, is_learned = true });
+        _test.True(PracticeGrowthService.SyncAuraActivationUnlock(advanced, _content.Skills),
+            "Learning an intermediate method qualifies independently of level, current main method, and capacity.");
+        _test.Eq(advanced.GetSkillProgress("aura_activation")?.granted_source_id, intermediateId,
+            "The intermediate-method gate records its qualifying method.");
+    }
+
+    private void TestPermanentPracticeMultipliers()
+    {
+        var party = Party();
+        var member = party.GetMemberState("hero");
+        using var manager = Manager(party);
+        var neutral = manager.GetPracticeSnapshot("hero", PracticeGrowthResource.Mp);
+        _test.True(neutral.Threshold > 0 && neutral.DailyWork > 0, "Missing modifiers preserve productive neutral defaults.");
+
+        member.progression.unit_base_attributes.SetAttributeValue("practice_mp_horizon_bonus_permil", 1000);
+        member.progression.unit_base_attributes.SetAttributeValue("practice_mp_growth_bonus_permil", 1000);
+        var boosted = manager.GetPracticeSnapshot("hero", PracticeGrowthResource.Mp);
+        _test.True(Math.Abs(boosted.Threshold - 2 * neutral.Threshold) <= 1, "A persistent +1000‰ horizon bonus doubles the threshold before rounding.");
+        _test.Eq(boosted.DailyWork, neutral.DailyWork * 2m, "A persistent +1000‰ growth bonus doubles production.");
+
+        member.progression.PracticeState.PostBattleWeaknessSteps = 1;
+        var weakened = manager.GetPracticeSnapshot("hero", PracticeGrowthResource.Mp);
+        _test.Eq(weakened.Threshold, boosted.Threshold, "Post-battle weakness does not reprice the threshold.");
+        _test.Eq(weakened.DailyWork, neutral.DailyWork, "Post-battle weakness halves the boosted work.");
+        _test.Eq(weakened.DailyRecovery, boosted.DailyRecovery * 0.70m, "Post-battle weakness scales marching recovery to 70 percent.");
     }
 
     private void TestHalfPointMastery()

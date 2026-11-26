@@ -306,7 +306,8 @@ internal sealed class RecruitmentService
             !CharacterCreationService.InitializeCreationGrowth(
                 candidateMember,
                 identityCatalog,
-                Math.Max(worldStep, 0)
+                Math.Max(worldStep, 0),
+                skills
             )
         )
         {

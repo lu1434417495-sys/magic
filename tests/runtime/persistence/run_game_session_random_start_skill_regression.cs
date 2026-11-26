@@ -18,6 +18,7 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
         TestStartingEquipmentMatchesSelectedRandomSkillThroughCreateNewSave();
         TestStartingBodyArmorPersistsAndAddsArmorClass();
         TestMpStartingSkillGrantsBasicMeditationAndStandardManaSeed();
+        TestAuraStartingSkillBindsCultivationAndSurvivesReload();
         TestFrostBoltRandomStartTierAndAffordableLevelCost();
         TestBoneChillRandomStartTierAndAffordableLevelCost();
         TestRandomStartCandidatesRespectStandardManaSeed();
@@ -303,6 +304,58 @@ public partial class run_game_session_random_start_skill_regression : LifecycleT
             );
             _test.Eq(initialCosts.ApCost, 1, "随机起始霜击术应保持1 AP消耗。" );
             _test.Eq(initialCosts.MpCost, 20, "随机起始3级霜击术应采用已解锁的20 MP消耗。" );
+        }
+        finally
+        {
+            CleanupTestSession(gameSession);
+        }
+    }
+
+    private void TestAuraStartingSkillBindsCultivationAndSurvivesReload()
+    {
+        GameSession gameSession = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        try
+        {
+            var definitions = gameSession.GetContentCatalogTyped().GetSkillDefinitionsTyped();
+            StringName selectedSkillId = "";
+            int selectedAuraCost = 0;
+            gameSession.SetRandomStartingSkillSelectorForTests(candidateIds =>
+            {
+                foreach (StringName candidateId in candidateIds)
+                {
+                    SkillDefinition candidate = definitions[candidateId];
+                    int level = gameSession.ResolveRandomStartSkillInitialLevel(candidate);
+                    int cost = BattleTargetSlotCostRules.Resolve(candidate.CombatProfile, level, 1).AuraCost;
+                    if (cost <= 0)
+                        continue;
+                    selectedSkillId = candidateId;
+                    selectedAuraCost = cost;
+                    break;
+                }
+                return selectedSkillId;
+            });
+            Error createError = (Error)gameSession.CreateNewSave(TestWorldConfig);
+            _test.True(selectedSkillId != "", "The normal candidate list includes an aura-cost skill.");
+            _test.Eq(createError, Error.Ok, "A new character can roll an affordable aura skill before unlocking aura.");
+            if (createError != Error.Ok)
+                return;
+
+            Error loadError = (Error)gameSession.LoadSave(gameSession.GetActiveSaveId());
+            _test.Eq(loadError, Error.Ok, "The starting cultivation binding passes strict save validation.");
+            if (loadError != Error.Ok)
+                return;
+
+            PartyState party = gameSession.GetPartyState();
+            PartyMemberState member = party.GetMemberState(party.GetResolvedMainCharacterMemberId());
+            UnitProgress progress = member.progression;
+            StringName methodId = RandomStartingSkillResourceSupportService.BasicCultivationSkillId;
+            _test.True(progress.GetSkillProgress(selectedSkillId)?.is_learned == true, "The selected aura skill is learned.");
+            _test.Eq(progress.PracticeState.Aura.ActiveMethodId, methodId, "Basic cultivation starts as the main aura method.");
+            _test.True(progress.PracticeState.MethodStates.ContainsKey(methodId), "The active method has saved practice state.");
+            _test.Eq(progress.PracticeState.Aura.AttunementRemainingSteps, 0, "The first main method starts ready.");
+            _test.True(progress.PracticeState.Aura.SeedGranted && progress.HasCombatResourceUnlocked("aura"), "The aura seed and unlock survive reload.");
+            _test.Eq(progress.unit_base_attributes.GetAttributeValue("aura_max"), 80, "The aura skill starts with the standard base capacity.");
+            _test.True(member.GetCurrentAura() >= selectedAuraCost, "The pool can pay the selected skill's starting cost.");
         }
         finally
         {

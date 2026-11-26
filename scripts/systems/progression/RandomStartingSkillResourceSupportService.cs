@@ -1,14 +1,14 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Godot;
 
 internal sealed class RandomStartingSkillResourceSupportService
 {
     internal static readonly StringName BasicMeditationSkillId = "basic_meditation";
+    internal static readonly StringName BasicCultivationSkillId = "basic_cultivation";
     internal const int StandardMpSeed = 100;
+    internal const int StandardAuraSeed = 80;
 
-    private static readonly StringName MeditationTag = "meditation";
-    private static readonly StringName MpMaxAttributeId = "mp_max";
     private readonly IReadOnlyDictionary<StringName, SkillDefinition> _skillDefinitions;
 
     internal RandomStartingSkillResourceSupportService(
@@ -36,102 +36,123 @@ internal sealed class RandomStartingSkillResourceSupportService
             return 0;
 
         int skillLevel = Mathf.Max(randomSkillProgress.skill_level, 0);
-        int mpCost = BattleTargetSlotCostRules.Resolve(
+        CombatSkillResourceCosts costs = BattleTargetSlotCostRules.Resolve(
             randomStartingSkillDefinition.CombatProfile,
             skillLevel,
             1
-        ).MpCost;
-        if (mpCost <= 0)
-            return 0;
-        if (mpCost > StandardMpSeed)
+        );
+        if (costs.MpCost > StandardMpSeed || costs.AuraCost > StandardAuraSeed)
         {
             throw new InvalidOperationException(
-                $"Random starting MP skill cost must not exceed {StandardMpSeed}, got {mpCost} for {randomStartingSkillDefinition.SkillId}."
+                $"Random starting skill {randomStartingSkillDefinition.SkillId} exceeds the resource seed limits "
+                + $"(MP {costs.MpCost}/{StandardMpSeed}, Aura {costs.AuraCost}/{StandardAuraSeed})."
             );
         }
 
-        PracticeTrackState mpPractice = progression.PracticeState.Mp;
-        if (mpPractice.SeedGranted)
-            return memberState.GetCurrentMp();
+        SkillDefinition meditation = costs.MpCost > 0
+            ? ResolveBasicPracticeDefinition(BasicMeditationSkillId, PracticeGrowthService.TrackMeditation) : null;
+        SkillDefinition cultivation = costs.AuraCost > 0
+            ? ResolveBasicPracticeDefinition(BasicCultivationSkillId, PracticeGrowthService.TrackCultivation) : null;
+        if (cultivation != null)
+            ApplySupport(memberState, cultivation, randomStartingSkillDefinition.SkillId, true, attributeContext);
+        return meditation == null ? 0
+            : ApplySupport(memberState, meditation, randomStartingSkillDefinition.SkillId, false, attributeContext);
+    }
 
-        SkillDefinition meditationDefinition = ResolveBasicMeditationDefinition();
+    internal static void ReconcileInitialPracticeBindings(
+        UnitProgress progression,
+        IReadOnlyDictionary<StringName, SkillDefinition> skills
+    )
+    {
+        foreach (StringName skillId in progression.GetSortedSkillIdsTyped())
+        {
+            if (progression.GetSkillProgress(skillId)?.is_learned == true
+                && skills.TryGetValue(skillId, out SkillDefinition definition)
+                && definition != null)
+                PracticeGrowthService.BindLearnedMethod(progression, definition);
+        }
+    }
+
+    private static int ApplySupport(
+        PartyMemberState memberState,
+        SkillDefinition method,
+        StringName sourceSkillId,
+        bool aura,
+        AttributeSourceContext attributeContext
+    )
+    {
+        UnitProgress progression = memberState.progression;
+        PracticeTrackState track = aura ? progression.PracticeState.Aura : progression.PracticeState.Mp;
+        int current = aura ? memberState.GetCurrentAura() : memberState.GetCurrentMp();
         UnitBaseAttributes baseAttributes =
             progression.unit_base_attributes
             ?? throw new InvalidOperationException(
-                "Random starting mana support requires unit base attributes."
+                "Random starting resource support requires unit base attributes."
             );
 
-        UnitSkillProgress meditationProgress = progression.GetSkillProgress(
-            BasicMeditationSkillId
-        );
-        if (meditationProgress == null)
+        UnitSkillProgress methodProgress = progression.GetSkillProgress(method.SkillId);
+        if (methodProgress == null)
         {
-            meditationProgress = new UnitSkillProgress
+            methodProgress = new UnitSkillProgress
             {
-                skill_id = BasicMeditationSkillId,
-                is_learned = true,
-                skill_level = 0,
-                is_core = false,
-                granted_source_type = UnitSkillProgress.ToStringName(
-                    UnitSkillGrantSourceType.Player
-                ),
-                granted_source_id = randomStartingSkillDefinition.SkillId,
+                skill_id = method.SkillId,
+                GrantedSourceTypeKind = UnitSkillGrantSourceType.Player,
+                granted_source_id = sourceSkillId,
             };
-            progression.SetSkillProgress(meditationProgress);
         }
-        else
-        {
-            meditationProgress.is_learned = true;
-        }
+        methodProgress.is_learned = true;
+        progression.SetSkillProgress(methodProgress);
 
-        PracticeGrowthService.BindLearnedMethod(progression, meditationDefinition);
+        PracticeGrowthService.BindLearnedMethod(progression, method);
         progression.UnlockCombatResource(
-            CombatResourceIds.ToStringName(CombatResourceIdKind.Mp)
+            CombatResourceIds.ToStringName(aura ? CombatResourceIdKind.Aura : CombatResourceIdKind.Mp)
         );
+        if (track.SeedGranted)
+            return current;
 
-        int existingBaseCapacity = Mathf.Max(
-            baseAttributes.GetAttributeValue(MpMaxAttributeId),
-            0
-        );
-        int currentMp = memberState.GetCurrentMp();
-        if (existingBaseCapacity < StandardMpSeed)
-            baseAttributes.SetAttributeValue(MpMaxAttributeId, StandardMpSeed);
+        StringName capacityId = aura ? AttributeService.AURA_MAX : AttributeService.MP_MAX;
+        int seed = aura ? StandardAuraSeed : StandardMpSeed;
+        int existingBaseCapacity = baseAttributes.GetAttributeValue(capacityId);
+        if (existingBaseCapacity < seed)
+            baseAttributes.SetAttributeValue(capacityId, seed);
         if (existingBaseCapacity <= 0)
         {
-            int effectiveCapacity = StandardMpSeed;
+            current = seed;
             if (attributeContext != null)
             {
                 var attributes = new AttributeService();
                 attributes.SetupContext(attributeContext);
-                effectiveCapacity = Mathf.Max(attributes.GetTotalValue(MpMaxAttributeId), 0);
+                current = Mathf.Max(attributes.GetTotalValue(capacityId), 0);
             }
-            memberState.SetCurrentMp(effectiveCapacity);
-            currentMp = effectiveCapacity;
+            if (aura)
+                memberState.SetCurrentAura(current);
+            else
+                memberState.SetCurrentMp(current);
         }
 
-        mpPractice.SeedGranted = true;
-        return currentMp;
+        track.SeedGranted = true;
+        return current;
     }
 
-    private SkillDefinition ResolveBasicMeditationDefinition()
+    private SkillDefinition ResolveBasicPracticeDefinition(StringName methodId, StringName track)
     {
         if (
             !_skillDefinitions.TryGetValue(
-                BasicMeditationSkillId,
-                out SkillDefinition meditationDefinition
+                methodId,
+                out SkillDefinition definition
             )
-            || meditationDefinition == null
-            || meditationDefinition.SkillTypeKind != SkillTypeKind.Passive
-            || meditationDefinition.PracticeTierKind != SkillPracticeTierKind.Basic
-            || meditationDefinition.Tags.Count != 1
-            || !meditationDefinition.HasTag(MeditationTag)
+            || definition == null
+            || definition.SkillTypeKind != SkillTypeKind.Passive
+            || definition.PracticeTierKind != SkillPracticeTierKind.Basic
+            || definition.Tags.Count != 1
+            || !definition.HasTag(track)
         )
         {
             throw new InvalidOperationException(
-                $"Random starting MP skills require a valid basic meditation skill: {BasicMeditationSkillId}."
+                $"Random starting resource skills require a valid basic practice skill: {methodId}."
             );
         }
 
-        return meditationDefinition;
+        return definition;
     }
 }

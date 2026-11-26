@@ -12,7 +12,6 @@ public sealed partial class PracticeGrowthService
 {
     internal static readonly StringName TrackMeditation = "meditation";
     internal static readonly StringName TrackCultivation = "cultivation";
-    private static readonly StringName AuraActivationSkillId = "aura_activation";
     private static readonly HashSet<StringName> PracticeTracks = new()
     {
         TrackMeditation,
@@ -118,37 +117,6 @@ public sealed partial class PracticeGrowthService
         return result.AsReadOnly();
     }
 
-    internal static bool SyncAuraActivationUnlock(UnitProgress progress, IReadOnlyDictionary<StringName, SkillDefinition> skills)
-    {
-        if (!skills.ContainsKey(AuraActivationSkillId)
-            || progress.GetSkillProgress(AuraActivationSkillId)?.is_learned == true
-            || progress.PracticeState.Aura.ActiveMethodId == "")
-            return false;
-        bool qualified = progress.unit_base_attributes.GetAttributeValue(AuraMaxAttr) >= 120;
-        foreach (StringName id in progress.GetSortedSkillIdsTyped())
-        {
-            if (qualified)
-                break;
-            if (progress.GetSkillProgress(id) is not { is_learned: true } learned
-                || !skills.TryGetValue(id, out SkillDefinition definition)
-                || GetExclusivePracticeTrack(definition) != TrackCultivation)
-                continue;
-            int tier = ResolveTierValue(definition.PracticeTier);
-            qualified = tier > TierBasic || (tier == TierBasic && learned.skill_level >= 3);
-        }
-        if (!qualified)
-            return false;
-        progress.SetSkillProgress(new UnitSkillProgress
-        {
-            skill_id = AuraActivationSkillId,
-            is_learned = true,
-            skill_level = 1,
-            granted_source_type = UnitSkillProgress.ToStringName(UnitSkillGrantSourceType.Player),
-        });
-        progress.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura));
-        return true;
-    }
-
     public PracticeSkillLearnStatus GetSkillLearnedStatusTyped(
         StringName skillId,
         UnitProgress unitProgress
@@ -193,7 +161,10 @@ public sealed partial class PracticeGrowthService
 
         progress.PracticeState.GetOrCreateMethodState(skill.SkillId);
         if (track.ActiveMethodId == "")
+        {
             track.ActiveMethodId = skill.SkillId;
+            track.AttunementRemainingSteps = 0;
+        }
     }
 
     internal bool ValidateSavedMethods(UnitProgress progress, PracticeCatalogDefinition catalog, out string reason)

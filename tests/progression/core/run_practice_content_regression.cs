@@ -29,6 +29,9 @@ public partial class run_practice_content_regression : LifecycleTestSceneTree
             {
                 _test.Eq(auraActivation.LearnSource, (StringName)"internal", "Aura activation uses the internal grant source.");
                 _test.True(auraActivation.CanUseInCombat(), "Aura activation is selectable once granted.");
+                _test.True(auraActivation.HasTag("martial") && auraActivation.HasTag("aura_stance")
+                    && !auraActivation.HasTag("meditation") && !auraActivation.HasTag("cultivation"),
+                    "The active stance stays outside the exclusive passive practice tracks.");
                 _test.Eq(auraActivation.RuntimeBehaviorKind, SkillRuntimeBehaviorKind.PracticeAuraActivation,
                     "The production skill projects a typed activation behavior.");
                 _test.True(auraActivation.CombatProfile != null
