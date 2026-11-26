@@ -80,6 +80,7 @@ item、weapon profile/dice、trait-roll group 与 equipment requirement 的 auth
 
 - 消耗品可恢复资源、添加状态、推进任务或触发角色成长。
 - 技能书使用需要 item def 映射 skill id，并通过 `CharacterManagementModule.LearnSkillOptionsData` 学习技能。
+- 心印秘卷通过 `granted_practice_affix_id` 指向世界秘传词条。角色学习网关核对存活状态并写入感悟库。重复领悟会恢复原仓库状态，队伍暂存失败会同时回滚感悟和消耗。
 - 使用成功后扣除 warehouse 物品并刷新正式 `_render_from_runtime()`。
 - 使用失败不得扣物品。
 

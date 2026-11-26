@@ -1251,6 +1251,8 @@ public sealed class PartyWarehouseService : IDisposable
             itemDef != null ? itemDef.GetItemCategoryNormalized() : new StringName(""),
             itemDef != null && itemDef.IsSkillBook(),
             grantedSkillId,
+            itemDef != null && itemDef.IsPracticeAffixScroll(),
+            itemDef?.GrantedPracticeAffixId ?? new StringName(""),
             storageMode,
             equipmentInstance?.instance_id ?? new StringName(""),
             equipmentInstance?.rarity ?? 0,

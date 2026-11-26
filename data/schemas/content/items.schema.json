@@ -197,6 +197,9 @@
         "granted_skill_id": {
           "type": "string"
         },
+        "granted_practice_affix_id": {
+          "type": "string"
+        },
         "icon_asset_id": {
           "type": "string"
         },
@@ -342,6 +345,9 @@
         "granted_skill_id": {
           "type": "string"
         },
+        "granted_practice_affix_id": {
+          "type": "string"
+        },
         "icon_asset_id": {
           "type": "string"
         },
@@ -466,6 +472,9 @@
           "type": "string"
         },
         "granted_skill_id": {
+          "type": "string"
+        },
+        "granted_practice_affix_id": {
           "type": "string"
         },
         "icon_asset_id": {

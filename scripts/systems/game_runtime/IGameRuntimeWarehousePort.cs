@@ -75,6 +75,8 @@ internal sealed class WarehouseInventoryEntrySnapshot
     public bool IsSkillBook { get; init; }
     public StringName GrantedSkillId { get; init; }
     public string GrantedSkillName { get; init; } = "";
+    public bool IsPracticeAffixScroll { get; init; }
+    public StringName GrantedPracticeAffixId { get; init; } = "";
     public StringName StorageMode { get; init; }
     public StringName InstanceId { get; init; }
     public int Rarity { get; init; }
@@ -202,6 +204,9 @@ internal enum WarehouseUseFailureKind
     ServiceUnavailable = 10,
     StageFailed = 11,
     Unknown = 12,
+    UnknownPracticeAffix = 13,
+    AffixAlreadyComprehended = 14,
+    ComprehendFailed = 15,
 }
 
 internal readonly struct WarehouseUseMutationResult
@@ -216,7 +221,9 @@ internal readonly struct WarehouseUseMutationResult
         StringName skillId,
         string skillName,
         string existingSkillName,
-        int predictedLevel
+        int predictedLevel,
+        StringName practiceAffixId = default,
+        string practiceAffixName = ""
     )
     {
         Success = success;
@@ -229,6 +236,8 @@ internal readonly struct WarehouseUseMutationResult
         SkillName = skillName ?? skillId.ToString();
         ExistingSkillName = existingSkillName ?? "";
         PredictedLevel = predictedLevel;
+        PracticeAffixId = practiceAffixId ?? "";
+        PracticeAffixName = practiceAffixName ?? PracticeAffixId.ToString();
     }
 
     public bool Success { get; }
@@ -241,6 +250,8 @@ internal readonly struct WarehouseUseMutationResult
     public string SkillName { get; }
     public string ExistingSkillName { get; }
     public int PredictedLevel { get; }
+    public StringName PracticeAffixId { get; }
+    public string PracticeAffixName { get; }
 }
 
 internal enum WarehouseAddFailureKind

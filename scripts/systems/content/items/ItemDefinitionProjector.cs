@@ -33,7 +33,8 @@ internal static class ItemDefinitionProjector
             ProjectRequirement(source.EquipRequirement),
             new StringName(source.EquipmentTypeId),
             ProjectWeaponProfile(source.WeaponProfile),
-            source.MaxDexBonus
+            source.MaxDexBonus,
+            new StringName(source.GrantedPracticeAffixId)
         );
     }
 

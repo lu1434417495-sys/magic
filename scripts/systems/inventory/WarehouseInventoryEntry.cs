@@ -14,6 +14,8 @@ public sealed class WarehouseInventoryEntry
     public StringName ItemCategory { get; }
     public bool IsSkillBook { get; }
     public StringName GrantedSkillId { get; }
+    public bool IsPracticeAffixScroll { get; }
+    public StringName GrantedPracticeAffixId { get; }
     public StringName StorageMode { get; }
     public StringName InstanceId { get; }
     public int Rarity { get; }
@@ -33,6 +35,8 @@ public sealed class WarehouseInventoryEntry
         StringName itemCategory,
         bool isSkillBook,
         StringName grantedSkillId,
+        bool isPracticeAffixScroll,
+        StringName grantedPracticeAffixId,
         StringName storageMode,
         StringName instanceId = default,
         int rarity = 0,
@@ -51,6 +55,8 @@ public sealed class WarehouseInventoryEntry
         ItemCategory = ProgressionDataUtils.to_string_name(itemCategory);
         IsSkillBook = isSkillBook;
         GrantedSkillId = ProgressionDataUtils.to_string_name(grantedSkillId);
+        IsPracticeAffixScroll = isPracticeAffixScroll;
+        GrantedPracticeAffixId = ProgressionDataUtils.to_string_name(grantedPracticeAffixId);
         StorageMode = ProgressionDataUtils.to_string_name(storageMode);
         InstanceId = ProgressionDataUtils.to_string_name(instanceId);
         Rarity = rarity;

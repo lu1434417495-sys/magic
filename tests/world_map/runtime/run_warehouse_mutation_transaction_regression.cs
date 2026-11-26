@@ -10,7 +10,7 @@ public partial class run_warehouse_mutation_transaction_regression : LifecycleTe
     public override void _Initialize() => RunAfterProcessStartup(Run);
     private void Run()
     {
-        try { TestEquipmentAdd(); TestBookUse(); }
+        try { TestEquipmentAdd(); TestBookUse(); TestPracticeScrollUse(); }
         catch (Exception ex) { _test.Fail(ex.ToString()); }
         finally { RequestTestExit(_test.Finish("Warehouse mutation transaction regression")); }
     }
@@ -113,6 +113,45 @@ public partial class run_warehouse_mutation_transaction_regression : LifecycleTe
             runtime.SetPartyState(session.GetPartyState());
             _test.True(runtime.GetPartyState().GetMemberState(member).progression.GetSkillProgress(skill.Key)?.is_learned ?? false, "Learned skill survives reload.");
             _test.Eq(runtime.GetPartyWarehouseService().CountItem(book), 0, "Consumed book stays consumed.");
+        }
+        finally { runner.Dispose(true); }
+    }
+
+    private void TestPracticeScrollUse()
+    {
+        var runner = new GameTextCommandRunner();
+        runner.initialize();
+        try
+        {
+            _test.True(runner.ExecuteLine("game new test").ok, "Create a practice scroll fixture.");
+            GameSession session = runner.GetSession().GetGameSessionTyped();
+            GameRuntimeFacade runtime = runner.GetSession().GetRuntimeFacadeTyped();
+            StringName memberId = "player_sword_01";
+            StringName scrollId = "practice_scroll_gentle_slope";
+            StringName affixId = "af_gentle_slope";
+            _test.True(runtime.CommandWarehouseAddItemTyped(scrollId, 1).Ok, "Stock the production secret scroll.");
+            _test.True(runner.ExecuteLine("party open").ok && runner.ExecuteLine("party warehouse").ok, "Open the shared warehouse.");
+            var entry = ((IGameRuntimeWarehousePort)runtime).CaptureWarehouseWindowSnapshot().Entries
+                .FirstOrDefault(candidate => candidate.ItemId == scrollId);
+            _test.True(entry?.IsPracticeAffixScroll == true && entry.GrantedPracticeAffixId == affixId,
+                "The warehouse window receives a usable typed scroll entry.");
+
+            _test.Eq((Error)runtime.FlushCanonicalRuntimeState("test.scroll.baseline"), Error.Ok, "Persist the scroll baseline.");
+            _test.Eq((Error)session.LoadSave(session.GetActiveSaveId()), Error.Ok, "Retire the runtime party through the normal reload path.");
+            RuntimeCommandResult failed = SuppressRetiredGraph(() => runtime.CommandWarehouseUseItemTyped(scrollId, memberId, null));
+            _test.Eq(failed.Code, RuntimeCommandCode.PersistenceFailure, "Stage failure rolls back scroll use.");
+            _test.Eq(runtime.GetPartyWarehouseService().CountItem(scrollId), 1, "The rolled-back scroll remains in inventory.");
+            _test.False(runtime.GetPartyState().GetMemberState(memberId).progression.PracticeState.ComprehendedAffixIds.Contains(affixId),
+                "The rolled-back character has not learned the affix.");
+
+            RuntimeCommandResult success = runtime.CommandWarehouseUseItemTyped(scrollId, memberId, null);
+            _test.True(success.Ok && success.Message.Contains("领悟词条"), "The normal warehouse command reports comprehension.");
+            _test.Eq((Error)runtime.FlushCanonicalRuntimeState("test.scroll.flush"), Error.Ok, "Persist the learned affix.");
+            _test.Eq((Error)session.LoadSave(session.GetActiveSaveId()), Error.Ok, "Strictly reload the learned affix.");
+            runtime.SetPartyState(session.GetPartyState());
+            _test.True(runtime.GetPartyState().GetMemberState(memberId).progression.PracticeState.ComprehendedAffixIds.Contains(affixId),
+                "Comprehension survives reload.");
+            _test.Eq(runtime.GetPartyWarehouseService().CountItem(scrollId), 0, "The consumed scroll stays consumed.");
         }
         finally { runner.Dispose(true); }
     }

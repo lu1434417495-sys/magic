@@ -175,12 +175,19 @@ public sealed class GameRuntimeWarehouseHandler
                 return CommandErrorTyped(BuildWarehouseUseFailureMessage(result));
             string failureMessage =
                 result.FailureKind == WarehouseUseFailureKind.StageFailed
-                    ? string.Format(
-                        "已让 {0} 使用 {1}，学会 {2}，但队伍状态同步失败，操作已回滚。",
-                        result.MemberName,
-                        result.ItemName,
-                        result.SkillName
-                    )
+                    ? result.PracticeAffixId != ""
+                        ? string.Format(
+                            "已让 {0} 使用 {1}，领悟词条 {2}，但队伍状态同步失败，操作已回滚。",
+                            result.MemberName,
+                            result.ItemName,
+                            result.PracticeAffixName
+                        )
+                        : string.Format(
+                            "已让 {0} 使用 {1}，学会 {2}，但队伍状态同步失败，操作已回滚。",
+                            result.MemberName,
+                            result.ItemName,
+                            result.SkillName
+                        )
                     : BuildWarehouseUseFailureMessage(result);
             UpdateStatus(failureMessage);
             return result.FailureKind == WarehouseUseFailureKind.StageFailed
@@ -191,12 +198,19 @@ public sealed class GameRuntimeWarehouseHandler
                 : CommandErrorTyped(failureMessage);
         }
 
-        string successMessage = string.Format(
-            "已让 {0} 使用 {1}，学会 {2}。",
-            result.MemberName,
-            result.ItemName,
-            result.SkillName
-        );
+        string successMessage = result.PracticeAffixId != ""
+            ? string.Format(
+                "已让 {0} 使用 {1}，领悟词条 {2}。",
+                result.MemberName,
+                result.ItemName,
+                result.PracticeAffixName
+            )
+            : string.Format(
+                "已让 {0} 使用 {1}，学会 {2}。",
+                result.MemberName,
+                result.ItemName,
+                result.SkillName
+            );
         UpdateStatus(successMessage);
         return CommandOkTyped(successMessage);
     }
@@ -279,11 +293,11 @@ public sealed class GameRuntimeWarehouseHandler
         switch (result.FailureKind)
         {
             case WarehouseUseFailureKind.MissingTargetMember:
-                return "当前没有可使用技能书的目标角色。";
+                return "当前没有可使用该物品的角色。";
             case WarehouseUseFailureKind.MissingItemDefinition:
                 return string.Format("{0} 的物品定义缺失，当前无法使用。", result.ItemName);
             case WarehouseUseFailureKind.ItemNotUsable:
-                return string.Format("{0} 当前不是可使用的技能书。", result.ItemName);
+                return string.Format("{0} 当前不是可使用的学习道具。", result.ItemName);
             case WarehouseUseFailureKind.MissingMember:
                 return string.Format("当前找不到可使用 {0} 的目标角色。", result.ItemName);
             case WarehouseUseFailureKind.MissingInventory:
@@ -312,9 +326,19 @@ public sealed class GameRuntimeWarehouseHandler
                     result.ItemName
                 );
             case WarehouseUseFailureKind.ConsumeFailed:
-                return string.Format("{0} 已触发学习，但库存扣减失败。", result.ItemName);
+                return string.Format("{0} 库存扣减失败，使用已回滚。", result.ItemName);
+            case WarehouseUseFailureKind.UnknownPracticeAffix:
+                return string.Format("{0} 对应的世界秘传词条无效，当前无法使用。", result.ItemName);
+            case WarehouseUseFailureKind.AffixAlreadyComprehended:
+                return string.Format(
+                    "{0} 已经领悟了 {1}，心印秘卷不会被消耗。",
+                    result.MemberName,
+                    result.PracticeAffixName
+                );
+            case WarehouseUseFailureKind.ComprehendFailed:
+                return string.Format("{0} 当前无法领悟这份心印秘卷。", result.MemberName);
             case WarehouseUseFailureKind.ServiceUnavailable:
-                return "当前技能书服务尚未准备完成。";
+                return "当前学习道具服务尚未准备完成。";
             default:
                 return string.Format("{0} 当前无法使用。", result.ItemName);
         }
@@ -333,7 +357,7 @@ public sealed class GameRuntimeWarehouseHandler
             snapshot.FreeSlots
         );
         string statusText =
-            "当前版本支持查看、丢弃和让指定角色使用技能书。非装备物品会优先补满同类堆栈，装备则按实例独立占格。";
+            "可为指定角色使用技能书或心印秘卷。同类物品优先堆叠，装备按实例独立占格。";
         if (snapshot.IsOverCapacity)
         {
             statusText = string.Format(

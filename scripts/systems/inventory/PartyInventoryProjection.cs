@@ -21,6 +21,8 @@ internal static class PartyInventoryProjection
             { "item_category", entry.ItemCategory.ToString() },
             { "is_skill_book", entry.IsSkillBook },
             { "granted_skill_id", entry.GrantedSkillId.ToString() },
+            { "is_practice_affix_scroll", entry.IsPracticeAffixScroll },
+            { "granted_practice_affix_id", entry.GrantedPracticeAffixId.ToString() },
             { "storage_mode", entry.StorageMode.ToString() },
         };
 
@@ -45,6 +47,7 @@ internal static class PartyInventoryProjection
             { "item_id", result.ItemId },
             { "member_id", result.MemberId },
             { "skill_id", result.SkillId },
+            { "practice_affix_id", result.PracticeAffixId },
             { "consumed_quantity", result.ConsumedQuantity },
             { "needs_confirmation", result.NeedsConfirmation },
             {

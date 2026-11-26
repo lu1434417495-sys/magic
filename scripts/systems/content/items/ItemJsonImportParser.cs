@@ -53,7 +53,11 @@ internal static class ItemJsonImportParser
                     CopyEquipmentRequirement(dto.EquipRequirement, "/equip_requirement"),
                     RequireString(dto.EquipmentTypeId, "/equipment_type_id"),
                     CopyWeaponProfile(dto.WeaponProfile, "/weapon_profile"),
-                    dto.MaxDexBonus
+                    dto.MaxDexBonus,
+                    RequireString(
+                        dto.GrantedPracticeAffixId,
+                        "/granted_practice_affix_id"
+                    )
                 )
             );
         }

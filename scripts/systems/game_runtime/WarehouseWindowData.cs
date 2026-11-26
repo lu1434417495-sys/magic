@@ -72,6 +72,8 @@ internal sealed record WarehouseWindowData(
             ["is_skill_book"] = entry.IsSkillBook,
             ["granted_skill_id"] = entry.GrantedSkillId.ToString(),
             ["granted_skill_name"] = entry.GrantedSkillName,
+            ["is_practice_affix_scroll"] = entry.IsPracticeAffixScroll,
+            ["granted_practice_affix_id"] = entry.GrantedPracticeAffixId.ToString(),
             ["storage_mode"] = entry.StorageMode.ToString(),
             ["is_world_unique"] = entry.IsWorldUnique,
         };

@@ -37,7 +37,7 @@ public partial class run_party_warehouse_window_schema_regression : LifecycleTes
             await TestPartyWarehouseWindowHoverTooltipAndViewportBounds();
             await TestPartyWarehouseWindowAdaptsToHighResolutionAnd4K();
             await TestPartyWarehouseWindowUsesInstanceOnlyDiscardForEquipment();
-            await TestPartyWarehouseWindowSkillBookUseAndTargetSelector();
+            await TestPartyWarehouseWindowLearningItemsAndTargetSelector();
             await TestPartyWarehouseWindowCategoryFiltersKeepOriginalIndicesAndActions();
             await TestPartyWarehouseWindowKeepsDetailsPlainText();
             await TestPartyWarehouseWindowToleratesInvalidIconPath();
@@ -944,7 +944,7 @@ public partial class run_party_warehouse_window_schema_regression : LifecycleTes
         }
     }
 
-    private async Task TestPartyWarehouseWindowSkillBookUseAndTargetSelector()
+    private async Task TestPartyWarehouseWindowLearningItemsAndTargetSelector()
     {
         PartyWarehouseWindow window = await CreateWindow();
         try
@@ -991,6 +991,28 @@ public partial class run_party_warehouse_window_schema_regression : LifecycleTes
 
             _test.Eq(usedItemId, new StringName("book_fireball"), "使用技能书应提交技能书 item_id。");
             _test.Eq(usedMemberId, new StringName("ally_1"), "使用技能书应提交新选中的目标角色 ID。");
+
+            StringName scrollId = "practice_scroll_gentle_slope";
+            window.ShowWarehouse(MakeWarehouseWindowData(new WarehouseInventoryEntrySnapshot
+            {
+                ItemId = scrollId,
+                DisplayName = "心印秘卷·缓坡深蓄",
+                Quantity = 1,
+                TotalQuantity = 1,
+                IsStackable = true,
+                ItemCategory = "misc",
+                IsPracticeAffixScroll = true,
+                GrantedPracticeAffixId = "af_gentle_slope",
+                StorageMode = "stack",
+            }));
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+
+            _test.True(window.target_member_selector.Visible && window.use_button.Visible && !window.use_button.Disabled,
+                "选中心印秘卷时可以选择角色并使用。");
+            window.use_button.EmitSignal(BaseButton.SignalName.Pressed);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            _test.Eq(usedItemId, scrollId, "使用心印秘卷应提交秘卷 ID。");
+            _test.Eq(usedMemberId, (StringName)"hero", "使用心印秘卷应提交目标角色 ID。");
         }
         finally
         {

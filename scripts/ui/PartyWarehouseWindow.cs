@@ -700,8 +700,8 @@ public partial class PartyWarehouseWindow : ModalWindowShell
                 selectedEntry.HasEquipmentInstance
                 || selectedEntry.StorageMode == (StringName)"instance"
             );
-        bool isSkillBook = _selected_entry_is_skill_book();
-        bool showTargetMember = isSkillBook || isEquipmentEntry;
+        bool isUsableItem = _selected_entry_is_usable_item();
+        bool showTargetMember = isUsableItem || isEquipmentEntry;
         bool canUseSelectedItem = _can_use_selected_item();
         bool canEquipSelectedItem = _can_equip_selected_item();
         discard_one_button.Text = isEquipmentEntry ? "丢弃此装备" : "丢弃 1 件";
@@ -711,7 +711,7 @@ public partial class PartyWarehouseWindow : ModalWindowShell
         target_member_label.Visible = showTargetMember;
         target_member_selector.Visible = showTargetMember;
         target_member_selector.Disabled = !showTargetMember || _target_members.Count == 0;
-        use_button.Visible = isSkillBook;
+        use_button.Visible = isUsableItem;
         use_button.Disabled = !canUseSelectedItem;
         if (equip_button != null)
         {
@@ -783,11 +783,14 @@ public partial class PartyWarehouseWindow : ModalWindowShell
         return "";
     }
 
-    private bool _selected_entry_is_skill_book() =>
-        _get_selected_entry_data()?.IsSkillBook ?? false;
+    private bool _selected_entry_is_usable_item()
+    {
+        WarehouseInventoryEntrySnapshot entry = _get_selected_entry_data();
+        return entry != null && (entry.IsSkillBook || entry.IsPracticeAffixScroll);
+    }
 
     private bool _can_use_selected_item() =>
-        _selected_entry_is_skill_book()
+        _selected_entry_is_usable_item()
         && _selectedTargetMemberId != (StringName)""
         && _has_target_member(_selectedTargetMemberId);
 

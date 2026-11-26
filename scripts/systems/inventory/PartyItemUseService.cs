@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -27,6 +28,7 @@ public class PartyItemUseService
         public StringName ItemId { get; }
         public StringName MemberId { get; }
         public StringName SkillId { get; private set; }
+        public StringName PracticeAffixId { get; private set; }
         public int ConsumedQuantity { get; private set; }
         public bool NeedsConfirmation { get; private set; }
         public PracticeSkillLearnStatus PracticeReplacementStatus { get; private set; }
@@ -38,6 +40,7 @@ public class PartyItemUseService
             ItemId = itemId;
             MemberId = memberId;
             SkillId = "";
+            PracticeAffixId = "";
             ConsumedQuantity = 0;
             NeedsConfirmation = false;
             PracticeReplacementStatus = PracticeSkillLearnStatus.NonPractice();
@@ -55,6 +58,12 @@ public class PartyItemUseService
         public PartyItemUseResult WithSkill(StringName skillId)
         {
             SkillId = ProgressionDataUtils.to_string_name(skillId);
+            return this;
+        }
+
+        public PartyItemUseResult WithPracticeAffix(StringName affixId)
+        {
+            PracticeAffixId = ProgressionDataUtils.to_string_name(affixId);
             return this;
         }
 
@@ -120,7 +129,7 @@ public class PartyItemUseService
 
         if (!TryGetItemDef(normalizedItemId, out var itemDef))
             return result.WithReason("missing_item_def");
-        if (!itemDef.IsSkillBook())
+        if (!itemDef.IsSkillBook() && !itemDef.IsPracticeAffixScroll())
             return result.WithReason("item_not_usable");
 
         var memberState = _party_state.GetMemberState(normalizedMemberId);
@@ -128,6 +137,36 @@ public class PartyItemUseService
             return result.WithReason("missing_member");
         if (_warehouse_service.CountItem(normalizedItemId) <= 0)
             return result.WithReason("missing_inventory");
+
+        if (itemDef.IsPracticeAffixScroll())
+        {
+            StringName affixId = itemDef.GrantedPracticeAffixId;
+            result.WithPracticeAffix(affixId);
+
+            WarehouseState warehouseSnapshot =
+                _warehouse_service.CaptureWarehouseStateForTransaction();
+
+            PartyWarehouseService.WarehouseRemoveItemResult removeScroll =
+                _warehouse_service.RemoveItemTyped(normalizedItemId, 1);
+            if (removeScroll.RemovedQuantity != 1)
+                return result.WithReason("consume_failed");
+
+            if (
+                !_skillLearningGateway.TryComprehendPracticeAffix(
+                    normalizedMemberId,
+                    affixId,
+                    out string affixError
+                )
+            )
+            {
+                _warehouse_service.RestoreWarehouseStateForTransaction(warehouseSnapshot);
+                return result.WithReason(
+                    string.IsNullOrEmpty(affixError) ? "comprehend_failed" : affixError
+                );
+            }
+
+            return result.WithSuccess(1);
+        }
 
         var skillId = itemDef.GrantedSkillId;
         result.WithSkill(skillId);

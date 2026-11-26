@@ -138,6 +138,10 @@ internal sealed class ContentSnapshotBuilder
         );
         AppendErrors(
             validationErrors,
+            PracticeAffixItemContentValidator.Validate(itemDefinitions, practice.GetDefinition())
+        );
+        AppendErrors(
+            validationErrors,
             BarrierSkillContentValidator.Validate(skillDefinitions, barrierDefinitions)
         );
         IReadOnlySet<StringName> knownNpcInteractionIds =

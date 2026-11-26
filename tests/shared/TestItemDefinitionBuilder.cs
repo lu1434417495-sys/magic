@@ -30,6 +30,7 @@ internal sealed class TestItemDefinitionBuilder : IDisposable
     internal TestStringList equipment_slot_ids = new();
     internal List<AttributeModifierDefinition> attribute_modifiers = new();
     internal StringName granted_skill_id = "";
+    internal StringName granted_practice_affix_id = "";
     internal TestStringList occupied_slot_ids = new();
     internal EquipmentRequirementDefinition? equip_requirement;
     internal StringName equipment_type_id = "";
@@ -91,7 +92,8 @@ internal sealed class TestItemDefinitionBuilder : IDisposable
             ConvertRequirement(equip_requirement),
             equipment_type_id.ToString(),
             weapon_profile?.ToImportModel(),
-            max_dex_bonus
+            max_dex_bonus,
+            granted_practice_affix_id.ToString()
         );
 
     internal static StringName ToStringName(ItemCategoryKind kind) =>
