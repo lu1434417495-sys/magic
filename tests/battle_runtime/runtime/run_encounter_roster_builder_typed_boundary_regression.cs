@@ -18,6 +18,8 @@ public partial class run_encounter_roster_builder_typed_boundary_regression : Li
         TestTypedEnemyUnitBuildMatchesPublicBoundary();
         TestEncounterBuilderUnlocksCasterMpResources();
         TestEncounterBuilderProjectsTemplateCognition();
+        TestEncounterBuilderProjectsEnemyPracticeProfile();
+        TestEncounterBuilderSeedsLegacyAuraCaster();
         TestEnemyAttackEquipmentProjectsAbilitySourceAndCreatureTags();
         TestPlainLootPreviewMatchesTypedDefinitions();
         RequestTestExit(_test.Finish("Encounter roster builder typed boundary regression"));
@@ -376,6 +378,85 @@ public partial class run_encounter_roster_builder_typed_boundary_regression : Li
         );
     }
 
+    private void TestEncounterBuilderProjectsEnemyPracticeProfile()
+    {
+        using GameSession gameSession = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        using EncounterRosterBuilder builder = new();
+        TestEnemyTemplateDefinitionBuilder templateBuilder = BuildEnemyTemplate(
+            "practice_profile_enemy", "practice_profile_enemy_weapon");
+        templateBuilder.PracticeProfile = new EnemyPracticeProfileDefinition(
+            "monster_balanced_elite", "adult", 100, 100, true, 4,
+            PrimalAspectKind.EternalSpring,
+            new[] { new StringName("af_root_stance"), new StringName("af_turtle_pulse") }
+        );
+        ItemDefinition weapon = MakeWeapon("practice_profile_enemy_weapon").ToDefinition();
+        var itemDefinitions = new Dictionary<StringName, ItemDefinition> { [weapon.ItemId] = weapon };
+        EnemyTemplateDefinition template = templateBuilder.Build(itemDefinitions);
+        StringName encounterId = "practice_profile_enemy_encounter";
+        SetupSingleTemplateEncounter(
+            builder, encounterId, template.TemplateId,
+            new Dictionary<StringName, EnemyTemplateDefinition> { [template.TemplateId] = template },
+            gameSession.GetContentCatalogTyped().GetPracticeDefinitionsTyped());
+
+        IReadOnlyList<BattleUnitState> units = builder.BuildEnemyUnitStatesFromDefinitions(
+            BuildEncounterAnchor(encounterId, template.TemplateId),
+            gameSession.GetSkillDefinitionsTyped(),
+            new Dictionary<StringName, EnemyTemplateDefinition> { [template.TemplateId] = template },
+            new Dictionary<StringName, EnemyAiBrainDefinition>(), itemDefinitions);
+        BattleUnitState unit = units.Count == 1 ? units[0] : null;
+        _test.True(unit != null, "带修炼 profile 的敌方模板应经 roster 构建单位。");
+        if (unit == null) return;
+        BattleUnitPracticeReadView practice = ((BattleUnitReadView)unit).Practice;
+        _test.True(practice.OwnerPresent && practice.Values.AuraActive,
+            "roster 投影应冻结敌方修炼头并保留开局斗气激发态。");
+        _test.True(practice.Header.HarmonyResonanceTier == 4
+            && practice.Header.PrimalAspect == PrimalAspectKind.EternalSpring
+            && practice.HasAffix(PracticeAffixKind.RootStance),
+            "roster 投影应保留敌方混元层级、法相和签名词条。");
+        _test.Eq(unit.GetCurrentMp(), unit.attribute_snapshot.GetValue(AttributeService.MP_MAX),
+            "100% MP 填充应把敌方当前 MP 精确设为修炼后的上限。");
+        _test.Eq(unit.GetCurrentAura(), unit.attribute_snapshot.GetValue(AttributeService.AURA_MAX),
+            "100% 斗气填充应把敌方当前斗气精确设为修炼后的上限。");
+    }
+
+    private void TestEncounterBuilderSeedsLegacyAuraCaster()
+    {
+        using GameSession gameSession = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        using EncounterRosterBuilder builder = new();
+        TestEnemyTemplateDefinitionBuilder templateBuilder = BuildEnemyTemplate(
+            "legacy_aura_enemy", "legacy_aura_enemy_weapon");
+        templateBuilder.SkillIds.Add("aura_activation");
+        ItemDefinition weapon = MakeWeapon("legacy_aura_enemy_weapon").ToDefinition();
+        var itemDefinitions = new Dictionary<StringName, ItemDefinition> { [weapon.ItemId] = weapon };
+        EnemyTemplateDefinition template = templateBuilder.Build(itemDefinitions);
+        StringName encounterId = "legacy_aura_enemy_encounter";
+        SetupSingleTemplateEncounter(
+            builder,
+            encounterId,
+            template.TemplateId,
+            new Dictionary<StringName, EnemyTemplateDefinition> { [template.TemplateId] = template }
+        );
+
+        IReadOnlyList<BattleUnitState> units = builder.BuildEnemyUnitStatesFromDefinitions(
+            BuildEncounterAnchor(encounterId, template.TemplateId),
+            gameSession.GetSkillDefinitionsTyped(),
+            new Dictionary<StringName, EnemyTemplateDefinition> { [template.TemplateId] = template },
+            new Dictionary<StringName, EnemyAiBrainDefinition>(),
+            itemDefinitions
+        );
+        BattleUnitState unit = units.Count == 1 ? units[0] : null;
+        _test.True(unit != null, "无 profile 的存量斗气施法敌方应经 roster 构建单位。");
+        if (unit == null) return;
+        int auraMax = unit.attribute_snapshot.GetValue(AttributeService.AURA_MAX);
+        _test.True(auraMax > 0, "无 profile 的耗斗气敌方应获得兼容性斗气容器。");
+        _test.Eq(unit.GetCurrentAura(), auraMax,
+            "无 profile 的耗斗气敌方入场时应以满斗气初始化。");
+        _test.True(
+            unit.HasCombatResourceUnlocked(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura)),
+            "无 profile 的耗斗气敌方应解锁斗气资源。"
+        );
+    }
+
     private void TestPlainLootPreviewMatchesTypedDefinitions()
     {
         using GameSession gameSession = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
@@ -623,7 +704,9 @@ public partial class run_encounter_roster_builder_typed_boundary_regression : Li
     private static void SetupSingleTemplateEncounter(
         EncounterRosterBuilder builder,
         StringName encounterProfileId,
-        StringName templateId
+        StringName templateId,
+        IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates = null,
+        PracticeCatalogDefinition practiceCatalog = null
     )
     {
         StringName rosterProfileId = $"{encounterProfileId}_roster";
@@ -668,7 +751,8 @@ public partial class run_encounter_roster_builder_typed_boundary_regression : Li
             {
                 [rosterProfileId] = roster,
             },
-            new Dictionary<StringName, EnemyTemplateDefinition>()
+            enemyTemplates ?? new Dictionary<StringName, EnemyTemplateDefinition>(),
+            practiceCatalog: practiceCatalog
         );
     }
 

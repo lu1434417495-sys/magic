@@ -849,7 +849,7 @@ public sealed class EncounterRosterBuilder : IDisposable
                 buildContext.GenerationSeed, globalIndex, _basicAttackSkillId
             );
             ApplyEnemyPracticeContainerAndAffixes(
-                unitState, template, _practiceCatalog
+                unitState, template, _practiceCatalog, buildContext.SkillDefinitions
             );
             // 行动阈值单一真源：与角色一样由 agility 派生，模板不再配置 action_threshold。
             unitState.SetActionThresholdTyped(
@@ -863,7 +863,7 @@ public sealed class EncounterRosterBuilder : IDisposable
                 snapshot != null ? snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.HpMax)) : 0,
                 snapshot != null ? snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.MpMax)) : 0,
                 snapshot != null ? snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.StaminaMax)) : 0,
-                unitState.GetCurrentAura(),
+                snapshot != null ? snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.AuraMax)) : 0,
                 snapshot != null ? snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.ActionPoints)) : 0,
                 BattleUnitState.DefaultMovePointsPerTurn
             );
@@ -963,7 +963,8 @@ public sealed class EncounterRosterBuilder : IDisposable
     private static void ApplyEnemyPracticeContainerAndAffixes(
         BattleUnitState unitState,
         EnemyTemplateDefinition template,
-        PracticeCatalogDefinition practiceCatalog
+        PracticeCatalogDefinition practiceCatalog,
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions
     )
     {
         AttributeSnapshot snapshot = unitState.attribute_snapshot as AttributeSnapshot;
@@ -1009,9 +1010,41 @@ public sealed class EncounterRosterBuilder : IDisposable
                 new BattlePracticeFrozenHeader(
                     "", "", false, false, profile.SignatureAffixMask,
                     profile.HarmonyResonanceTier, profile.PrimalAspect),
-                profile.StartWithAuraActive
+                profile.StartWithAuraActive && snapshot.GetValue(AttributeService.AURA_MAX) > 0
             );
+            return;
         }
+
+        if (snapshot.GetValue(AttributeService.AURA_MAX) > 0
+            || !EnemyUsesAuraSkill(unitState, skillDefinitions))
+            return;
+
+        int defaultAuraCapacity = PracticeGrowthRules.Threshold(
+            PracticeGrowthResource.Aura, dimensions, 100, 100
+        );
+        int fallbackAuraMax = Math.Max(1, (int)(((long)defaultAuraCapacity * 85 + 50) / 100));
+        snapshot.SetValue(AttributeService.AURA_MAX, fallbackAuraMax);
+        unitState.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura));
+    }
+
+    private static bool EnemyUsesAuraSkill(
+        BattleUnitState unitState,
+        IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions
+    )
+    {
+        if (skillDefinitions == null)
+            return false;
+        foreach (StringName skillId in unitState.GetKnownActiveSkillsViewTyped())
+        {
+            if (!skillDefinitions.TryGetValue(skillId, out SkillDefinition definition)
+                || definition?.CombatProfile == null)
+                continue;
+            int skillLevel = Math.Max(1, unitState.GetKnownSkillLevelTyped(skillId));
+            if (BattlePracticeAffixRules.IsAuraActivationSkill(definition)
+                || BattleTargetSlotCostRules.Resolve(definition.CombatProfile, skillLevel, 1).AuraCost > 0)
+                return true;
+        }
+        return false;
     }
 
     private static void ReportMissingEncounterRoster(EncounterAnchorData encounterAnchor)
