@@ -1,0 +1,8 @@
+{
+  "monster_identities": [
+    {"archetype_id":"monster_martial_brute","mp_percent":35,"aura_percent":165,"stages":[{"stage_id":"young","mp_percent":75,"aura_percent":80},{"stage_id":"adult","mp_percent":100,"aura_percent":115},{"stage_id":"elder","mp_percent":125,"aura_percent":155}]},
+    {"archetype_id":"monster_arcane_caster","mp_percent":175,"aura_percent":40,"stages":[{"stage_id":"young","mp_percent":80,"aura_percent":70},{"stage_id":"adult","mp_percent":120,"aura_percent":95},{"stage_id":"elder","mp_percent":170,"aura_percent":110}]},
+    {"archetype_id":"monster_balanced_elite","mp_percent":115,"aura_percent":125,"stages":[{"stage_id":"young","mp_percent":85,"aura_percent":85},{"stage_id":"adult","mp_percent":120,"aura_percent":120},{"stage_id":"elder","mp_percent":160,"aura_percent":160}]},
+    {"archetype_id":"monster_mythic_boss","mp_percent":180,"aura_percent":200,"stages":[{"stage_id":"adult","mp_percent":140,"aura_percent":140},{"stage_id":"elder","mp_percent":210,"aura_percent":220}]}
+  ]
+}

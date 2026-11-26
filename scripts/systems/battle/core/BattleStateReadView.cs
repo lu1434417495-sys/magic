@@ -149,6 +149,9 @@ internal readonly partial struct BattleUnitReadView
     }
 
     internal bool IsValid => ResolveUnit(in this) != null;
+
+    internal BattleUnitPracticeReadView Practice =>
+        ResolveUnit(in this)?.PracticeState.GetReadView() ?? BattleUnitPracticeReadView.MissingOwner;
     // A mutable rule input must be explicitly detached; no caller can recover the borrowed owner.
     internal BattleUnitState DuplicateForPreview() => ResolveUnit(in this)?.DuplicateForPreview();
     internal BattleUnitControlMode ControlModeKind => ResolveUnit(in this)?.ControlModeKind ?? BattleUnitControlMode.Unknown;

@@ -35,6 +35,7 @@ public sealed partial class BattleRuntimeModule
                 new BattleCommandSupportAndPreparedMovementLifecycleHook(),
                 new BattleStealthAndAmbushLifecycleHook(),
                 new BattleInsightAndRitualLifecycleHook(),
+                new BattlePracticeLifecycleHook(),
             }
         );
 

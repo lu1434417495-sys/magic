@@ -128,12 +128,14 @@ public sealed class EncounterRosterBuilder : IDisposable
     private Dictionary<StringName, EnemyTemplateDefinition> _enemyTemplateIndex = new();
     private Dictionary<StringName, BattleEncounterDefinition> _battleEncounterIndex = new();
     private StringName _basicAttackSkillId = "";
+    private PracticeCatalogDefinition _practiceCatalog;
 
     internal void Setup(
         IReadOnlyDictionary<StringName, BattleEncounterDefinition> battleEncounters,
         IReadOnlyDictionary<StringName, WildEncounterRosterDefinition> wildEncounterRosters,
         IReadOnlyDictionary<StringName, EnemyTemplateDefinition> enemyTemplates,
-        StringName basicAttackSkillId = default
+        StringName basicAttackSkillId = default,
+        PracticeCatalogDefinition practiceCatalog = null
     )
     {
         _battleEncounterIndex = new Dictionary<StringName, BattleEncounterDefinition>(
@@ -145,6 +147,7 @@ public sealed class EncounterRosterBuilder : IDisposable
         _enemyTemplateIndex = new Dictionary<StringName, EnemyTemplateDefinition>(
             enemyTemplates ?? new Dictionary<StringName, EnemyTemplateDefinition>()
         );
+        _practiceCatalog = practiceCatalog;
         SetBasicAttackSkillId(basicAttackSkillId);
     }
 
@@ -830,6 +833,24 @@ public sealed class EncounterRosterBuilder : IDisposable
                 unitState.GetEquipmentView()
             );
             var snapshot = unitState.attribute_snapshot as AttributeSnapshot;
+            unitState.SetKnownActiveSkillIds(template?.SkillIds ?? Array.Empty<StringName>());
+            if (unitState.GetKnownActiveSkillsViewTyped().Count == 0)
+            {
+                unitState.SetKnownActiveSkillIds(
+                    BattleEnemyDefaultSkillRules.PickDefaultSkillIds(
+                        _basicAttackSkillId,
+                        buildContext.SkillDefinitions
+                    )
+                );
+            }
+            EnsureBasicAttackSkill(unitState, buildContext.SkillDefinitions);
+            EnemySkillLevelGenerationService.ApplyGeneratedLevels(
+                unitState, template, buildContext.SkillDefinitions,
+                buildContext.GenerationSeed, globalIndex, _basicAttackSkillId
+            );
+            ApplyEnemyPracticeContainerAndAffixes(
+                unitState, template, _practiceCatalog
+            );
             // 行动阈值单一真源：与角色一样由 agility 派生，模板不再配置 action_threshold。
             unitState.SetActionThresholdTyped(
                 snapshot != null
@@ -846,6 +867,7 @@ public sealed class EncounterRosterBuilder : IDisposable
                 snapshot != null ? snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.ActionPoints)) : 0,
                 BattleUnitState.DefaultMovePointsPerTurn
             );
+            BattlePracticeAffixRules.RefreshManaWaterline(unitState);
             unitState.ReplaceSaveTagsTyped(
                 template?.SaveAdvantageTags,
                 template?.SaveDisadvantageTags,
@@ -857,27 +879,6 @@ public sealed class EncounterRosterBuilder : IDisposable
                     template.DamageResistances
                 );
             }
-            unitState.SetKnownActiveSkillIds(
-                template?.SkillIds ?? Array.Empty<StringName>()
-            );
-            if (unitState.GetKnownActiveSkillsViewTyped().Count == 0)
-            {
-                unitState.SetKnownActiveSkillIds(
-                    BattleEnemyDefaultSkillRules.PickDefaultSkillIds(
-                        _basicAttackSkillId,
-                        buildContext.SkillDefinitions
-                    )
-                );
-            }
-            EnsureBasicAttackSkill(unitState, buildContext.SkillDefinitions);
-            EnemySkillLevelGenerationService.ApplyGeneratedLevels(
-                unitState,
-                template,
-                buildContext.SkillDefinitions,
-                buildContext.GenerationSeed,
-                globalIndex,
-                _basicAttackSkillId
-            );
             SyncEnemyUnlockedResources(unitState, buildContext.SkillDefinitions);
             if (template?.Regeneration is EnemyRegenerationDefinition regeneration)
                 BattlePeriodicHealingRules.Apply(unitState, "innate_regeneration", unitState.unit_id,
@@ -957,6 +958,60 @@ public sealed class EncounterRosterBuilder : IDisposable
             itemDefs
         );
         unitState.ApplyWeaponProjectionTyped(projection);
+    }
+
+    private static void ApplyEnemyPracticeContainerAndAffixes(
+        BattleUnitState unitState,
+        EnemyTemplateDefinition template,
+        PracticeCatalogDefinition practiceCatalog
+    )
+    {
+        AttributeSnapshot snapshot = unitState.attribute_snapshot as AttributeSnapshot;
+        EnemyPracticeProfileDefinition profile = template?.PracticeProfile;
+        if (snapshot == null)
+            return;
+
+        var dimensions = new PermanentSixDimensions(
+            Math.Max(1, snapshot.GetValue("strength")),
+            Math.Max(1, snapshot.GetValue("agility")),
+            Math.Max(1, snapshot.GetValue("constitution")),
+            Math.Max(1, snapshot.GetValue("perception")),
+            Math.Max(1, snapshot.GetValue("intelligence")),
+            Math.Max(1, snapshot.GetValue("willpower"))
+        );
+        if (profile != null && practiceCatalog != null && practiceCatalog.TryResolveIdentityOrMonsterStage(
+                profile.IdentityOrSubraceId, profile.StageId,
+                out int mpPercent, out int auraPercent,
+                out int stageMpPercent, out int stageAuraPercent))
+        {
+            if (profile.MpFillRatioPercent > 0)
+            {
+                int capacity = PracticeGrowthRules.Threshold(
+                    PracticeGrowthResource.Mp, dimensions, mpPercent, stageMpPercent);
+                int mpMax = (int)((long)capacity * profile.MpFillRatioPercent / 100);
+                snapshot.SetValue(AttributeService.MP_MAX, mpMax);
+                snapshot.SetValue(AttributeService.MP_MAX_UNRESERVED, mpMax);
+                unitState.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Mp));
+            }
+            if (profile.AuraFillRatioPercent > 0)
+            {
+                int capacity = PracticeGrowthRules.Threshold(
+                    PracticeGrowthResource.Aura, dimensions, auraPercent, stageAuraPercent);
+                int auraMax = (int)((long)capacity * profile.AuraFillRatioPercent / 100);
+                snapshot.SetValue(AttributeService.AURA_MAX, auraMax);
+                unitState.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura));
+            }
+        }
+
+        if (profile != null)
+        {
+            unitState.PracticeState.InitializeFrozen(
+                new BattlePracticeFrozenHeader(
+                    "", "", false, false, profile.SignatureAffixMask,
+                    profile.HarmonyResonanceTier, profile.PrimalAspect),
+                profile.StartWithAuraActive
+            );
+        }
     }
 
     private static void ReportMissingEncounterRoster(EncounterAnchorData encounterAnchor)
@@ -1125,5 +1180,6 @@ public sealed class EncounterRosterBuilder : IDisposable
         _battleEncounterIndex.Clear();
         _wildEncounterRosterIndex.Clear();
         _enemyTemplateIndex.Clear();
+        _practiceCatalog = null;
     }
 }

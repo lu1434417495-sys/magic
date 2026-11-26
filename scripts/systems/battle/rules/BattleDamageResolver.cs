@@ -3079,6 +3079,17 @@ public partial class BattleDamageResolver : IDisposable
             normalizedDamage = damageInput.ResolvedDamage;
             projection = ProjectDamageApplication(targetUnit, damageInput);
         }
+        if (normalizedDamage > 0)
+        {
+            damageInput = ApplyPracticeIncomingDamageRules(
+                targetUnit,
+                damageInput,
+                damageContext
+            );
+            applicationEvent = damageInput.Event;
+            normalizedDamage = damageInput.ResolvedDamage;
+            projection = ProjectDamageApplication(targetUnit, damageInput);
+        }
         if (
             !defensePacketCommit
             && normalizedDamage > 0
@@ -3345,6 +3356,24 @@ public partial class BattleDamageResolver : IDisposable
                 DetachedPreviewDepth = damageContext?.DetachedPreviewDepth ?? 0,
             });
         int actualHpDamage = Math.Min(Math.Max(hpDamage, 0), Math.Max(hpBeforeDamage - minHpAfterDamage, 0));
+        if (
+            ResolveFinalizedPracticeDamage(
+                targetUnit,
+                sourceUnit,
+                actualHpDamage,
+                shieldBroken,
+                damageContext
+            )
+        )
+        {
+            damageContext?.DamageApplicationHookBatch?.AddChangedUnitId(targetUnit.unit_id);
+            if (damageContext?.IsPreview != true)
+            {
+                damageContext?.DamageApplicationHookBatch?.AddLogLine(
+                    $"{targetUnit.display_name} 触发残烛燃魂，魔力与斗气回涌。"
+                );
+            }
+        }
         applicationEvent.OriginalTypeHpDamage = Math.Min(actualHpDamage, Math.Max(nativeHpDamage, 0));
         if (defensePacketCommit && applicationEvent.PacketSegments?.Count > 0)
         {

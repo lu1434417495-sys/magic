@@ -1843,6 +1843,21 @@ public sealed partial class BattleRuntimeModule : IDisposable
         return _movement_service.GetUnitReachableMoveCoords(unit_state);
     }
 
+    private BattlePracticeWritebackSummary GetPracticeWritebackSummary(
+        BattleUnitState unit,
+        bool won
+    )
+    {
+        BattlePracticeMutableValues values = unit.PracticeState.Values;
+        return values.PracticeWritebackCommitted
+            ? default
+            : new BattlePracticeWritebackSummary(
+                won, GetBattleWorldStep(), values.DyingSparkTriggered,
+                unit.PracticeState.HasAffix(PracticeAffixKind.BattleTemper),
+                values.RealAuraSpent, values.RealHpDamageTaken
+            );
+    }
+
     internal BattleEndResult EndBattle(BattleEndOptions options)
     {
         if (_state == null)
@@ -1881,11 +1896,12 @@ public sealed partial class BattleRuntimeModule : IDisposable
                         return BattleEndResult.ContingencyConsumedFailure(contingencyResult);
                     BattleResourceCommitResult resourceResult =
                         _characterGateway.CommitBattleResources(
-                        unitState.source_member_id,
-                        unitState.GetCurrentHp(),
-                        unitState.GetCurrentMp(),
-                        unitState.GetCurrentAura()
-                    );
+                            unitState.source_member_id,
+                            unitState.GetCurrentHp(),
+                            unitState.GetCurrentMp(),
+                            unitState.GetCurrentAura(),
+                            GetPracticeWritebackSummary(unitState, completeStatusHealing)
+                        );
                     if (resourceResult == null)
                         return BattleEndResult.ResourceCommitFailure(
                             BattleResourceCommitResult.Failure(
@@ -1895,6 +1911,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
                         );
                     if (!resourceResult.Ok)
                         return BattleEndResult.ResourceCommitFailure(resourceResult);
+                    unitState.PracticeState.Values.PracticeWritebackCommitted = true;
                 }
                 else
                     deathCommitResults.Add(

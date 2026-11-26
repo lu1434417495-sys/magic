@@ -142,6 +142,8 @@ public partial class BattleUnitState
     private BattleUnitTemporaryHitPointState _temporaryHitPointState = new();
     private BattleConsumedContingencySetupCollection _consumedContingencySetups = new();
     private BattleUnitChargeState _chargeState = new();
+    internal BattleUnitPracticeState PracticeState;
+
     private BattleUnitActionClockState _actionClockState = new();
     private BattleUnitCastingClockState _castingClockState = new();
     private BattleUnitKnownSkillState _knownSkillState = new();
@@ -919,7 +921,10 @@ public partial class BattleUnitState
                 continue;
             delta += status.move_point_capacity_delta;
         }
-        return Math.Max(DefaultMovePointsPerTurn + delta + (EquipmentTemporalState?.CapacityBonus ?? 0), 0);
+        int capacity = Math.Max(DefaultMovePointsPerTurn + delta + (EquipmentTemporalState?.CapacityBonus ?? 0), 0);
+        return capacity > 1 && PracticeState.HasAffix(PracticeAffixKind.ImmovablePeak)
+            ? capacity - 1
+            : capacity;
     }
 
     public void ClampCurrentMovePointsToCapacity()
@@ -989,6 +994,12 @@ public partial class BattleUnitState
 
     private void ClearComponentsForUnitDeath()
     {
+        if (PracticeState.IsInitialized)
+        {
+            BattlePracticeAffixRules.CloseAura(this);
+            PracticeState.Values.StaggeredDamagePool = 0;
+            PracticeState.Values.NextStaggerTickAtTu = 0;
+        }
         TemporaryHitPointState.Clear();
         foreach (IBattleUnitStateComponent component in EnumerateStateComponents())
         {
@@ -1032,6 +1043,7 @@ public partial class BattleUnitState
     {
         bool wasAlive = IsAlive();
         int applied = CombatResourceState.ApplyHpDamage(damage);
+        BattlePracticeDamageRules.RecordRealHpDamageTaken(this, applied);
         if (wasAlive && !IsAlive()) ProfessionDeathSequence = checked(ProfessionDeathSequence + 1);
         if (applied > 0) BattleConcealmentRules.Reveal(this);
         if (!CombatResourceState.IsAlive())
@@ -1059,6 +1071,8 @@ public partial class BattleUnitState
     public void SetCurrentMp(int value)
     {
         CombatResourceState.SetCurrentMp(value);
+        if (PracticeState.IsInitialized)
+            BattlePracticeAffixRules.RefreshManaWaterline(this);
     }
 
     public void SetCurrentStamina(int value)
@@ -1098,6 +1112,8 @@ public partial class BattleUnitState
             ap,
             movePoints
         );
+        if (PracticeState.IsInitialized)
+            BattlePracticeAffixRules.RefreshManaWaterline(this);
     }
 
     internal void RestoreCombatResourceProjection(
@@ -2100,6 +2116,7 @@ public partial class BattleUnitState
                 ? TemporaryHitPointState.DuplicateState()
                 : _temporaryHitPointState?.DuplicateState()
                     ?? new BattleUnitTemporaryHitPointState(),
+            PracticeState = PracticeState.DuplicateForPreview(),
             ActionClockState = canonicalizeSource
                 ? ActionClockState.DuplicateState()
                 : _actionClockState?.DuplicateState() ?? new BattleUnitActionClockState(),

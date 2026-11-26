@@ -159,7 +159,8 @@ internal sealed class EnemyTemplateDefinition
         IReadOnlyList<DropEntryDefinition> dropEntries,
         EnemyWeaponProjectionDefinition weapon,
         int derivedHpMax,
-        int derivedAttackBonus
+        int derivedAttackBonus,
+        EnemyPracticeProfileDefinition practiceProfile = null
     )
     {
         TemplateId = templateId;
@@ -194,6 +195,7 @@ internal sealed class EnemyTemplateDefinition
         Weapon = weapon ?? new EnemyWeaponProjectionDefinition(new WeaponProjection());
         DerivedHpMax = derivedHpMax;
         DerivedAttackBonus = derivedAttackBonus;
+        PracticeProfile = practiceProfile;
     }
 
     internal StringName TemplateId { get; }
@@ -228,6 +230,7 @@ internal sealed class EnemyTemplateDefinition
     internal EnemyWeaponProjectionDefinition Weapon { get; }
     internal int DerivedHpMax { get; }
     internal int DerivedAttackBonus { get; }
+    internal EnemyPracticeProfileDefinition PracticeProfile { get; }
 
     internal bool HasTag(StringName tag)
     {

@@ -952,6 +952,11 @@ internal sealed class BattleRepeatAttackResolver
             stage_spec.cost_resource_kind,
             Math.Max(GetUnitResourceValue(active_unit, stage_spec.cost_resource_kind) - stageCost, 0)
         );
+        if (stage_spec.cost_resource_kind == CombatResourceKind.Aura && active_unit.PracticeState.IsInitialized)
+        {
+            ref BattlePracticeMutableValues practice = ref active_unit.PracticeState.Values;
+            practice.RealAuraSpent = BattlePracticeAffixRules.SaturatingAdd(practice.RealAuraSpent, stageCost);
+        }
     }
 
     internal int _get_repeat_attack_stage_damage_percent(

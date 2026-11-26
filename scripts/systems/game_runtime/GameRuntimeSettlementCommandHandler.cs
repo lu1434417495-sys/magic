@@ -625,6 +625,85 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         );
     }
 
+    internal RuntimeCommandResult CommandConfigurePracticeSlotTyped(
+        StringName settlementId,
+        StringName memberId,
+        StringName skillId,
+        int slotIndex,
+        StringName affixId
+    )
+    {
+        if (!_has_runtime())
+            return RuntimeCommandError("运行时尚未初始化。");
+        if (settlementId == "" || memberId == "" || skillId == "")
+            return RuntimeCommandError("调整功法拓印槽需要据点、成员和功法 ID。");
+        using GodotProjectionLease<GDictionary> settlementLease =
+            Port.GetSettlementRecordLease(settlementId.ToString());
+        GDictionary settlement = settlementLease.Value;
+        string disabledReason = GetPracticeManagementDisabledReason(settlement, memberId);
+        if (disabledReason.Length != 0)
+            return RuntimeCommandError(disabledReason);
+
+        var transaction = new RuntimeTransaction().MarkPartyChanged();
+        SettlementCommandRollbackSnapshot rollback = CaptureRollbackSnapshot(transaction);
+        if (!Port.TryConfigurePracticeSlot(
+                memberId,
+                skillId,
+                slotIndex,
+                affixId,
+                out string reason
+            ))
+            return RuntimeCommandError(reason);
+        SettlementPersistResult persist = PersistChangesTyped(true, false, false, rollback);
+        if (!persist.Ok)
+            return RuntimeCommandPersistFailure();
+        string message = affixId == ""
+            ? $"{GetMemberDisplayName(memberId)}已将功法槽位 {slotIndex + 1} 恢复为本法原印。"
+            : $"{GetMemberDisplayName(memberId)}已调整功法槽位 {slotIndex + 1} 的拓印。";
+        UpdateStatus(message);
+        return RuntimeCommandOk(message);
+    }
+
+    internal RuntimeCommandResult CommandSwitchPracticeMethodTyped(
+        StringName settlementId,
+        StringName memberId,
+        PracticeGrowthResource resource,
+        StringName targetMethodId
+    )
+    {
+        if (!_has_runtime())
+            return RuntimeCommandError("运行时尚未初始化。");
+        if (settlementId == "" || memberId == "" || targetMethodId == ""
+            || (resource != PracticeGrowthResource.Mp && resource != PracticeGrowthResource.Aura))
+            return RuntimeCommandError("切换主修功法需要据点、成员、修炼轨道和目标功法 ID。");
+        using GodotProjectionLease<GDictionary> settlementLease =
+            Port.GetSettlementRecordLease(settlementId.ToString());
+        GDictionary settlement = settlementLease.Value;
+        string disabledReason = GetPracticeManagementDisabledReason(settlement, memberId);
+        if (disabledReason.Length != 0)
+            return RuntimeCommandError(disabledReason);
+
+        var transaction = new RuntimeTransaction().MarkPartyChanged();
+        SettlementCommandRollbackSnapshot rollback = CaptureRollbackSnapshot(transaction);
+        if (!Port.TrySwitchActivePracticeMethod(
+                memberId,
+                resource,
+                targetMethodId,
+                out string reason
+            ))
+            return RuntimeCommandError(reason);
+        SettlementPersistResult persist = PersistChangesTyped(true, false, false, rollback);
+        if (!persist.Ok)
+            return RuntimeCommandPersistFailure();
+
+        PracticeTrackSnapshot snapshot = Port.GetPracticeSnapshot(memberId, resource);
+        string message = snapshot != null && snapshot.AttunementRemainingSteps > 0
+            ? $"{GetMemberDisplayName(memberId)}已将主修功法切换为{snapshot.DisplayName}，需调息 {snapshot.AttunementRemainingSteps} 世界步。"
+            : $"{GetMemberDisplayName(memberId)}已切换主修功法。";
+        UpdateStatus(message);
+        return RuntimeCommandOk(message);
+    }
+
     private RuntimeCommandResult CommandExecuteSettlementModalActionRuntimeTyped(
         string action_id,
         GDictionary payloadData
@@ -1871,7 +1950,20 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
         {
             PartyMemberState resting = partyState.GetMemberState(restingId);
             if (resting != null && !resting.IsDead() && resting.progression != null)
+            {
                 resting.progression.PersistentHpMaxPenalty = 0;
+                Port.ClearPracticeAttunement(restingId);
+                resting.progression.PracticeState.PostBattleWeaknessSteps = 0;
+            }
+        }
+        foreach (StringName reserveId in partyState.reserve_member_ids)
+        {
+            PartyMemberState reserve = partyState.GetMemberState(reserveId);
+            if (reserve != null && !reserve.IsDead() && reserve.progression != null)
+            {
+                Port.ClearPracticeAttunement(reserveId);
+                reserve.progression.PracticeState.PostBattleWeaknessSteps = 0;
+            }
         }
         GDictionary memberEffects = RestorePartyResources(1.0f, true);
         var summaryLines = new List<string>();
@@ -2086,6 +2178,42 @@ public sealed class GameRuntimeSettlementCommandHandler : IDisposable
             };
         }
         return effects;
+    }
+
+    private string GetPracticeManagementDisabledReason(
+        GDictionary settlement,
+        StringName memberId
+    )
+    {
+        if (settlement == null || settlement.Count == 0)
+            return "当前据点不存在。";
+        if (IsBattleActive())
+            return "战斗中不能调整功法。";
+        if (GetActiveModalKind() != RuntimeModalKind.Settlement)
+            return "请先打开当前据点服务。";
+        if (GetActiveSettlementId() != ReadString(settlement, "settlement_id"))
+            return "只能在当前打开的据点调整功法。";
+        if (!IsSettlementVisibleToPlayer(settlement))
+            return "当前据点不在视野中。";
+        PartyState party = GetPartyState();
+        if (party == null)
+            return "当前不存在队伍数据。";
+        if (party.GetNextPendingCharacterReward() != null || party.HasPendingBattleLoot)
+            return "请先处理待领取的奖励或战利品。";
+        PartyMemberState member = party.GetMemberState(memberId);
+        if (member == null || member.IsDead())
+            return "请选择一名存活的队伍成员。";
+        if (!party.active_member_ids.Contains(memberId) && !party.reserve_member_ids.Contains(memberId))
+            return "该成员不在当前队伍中。";
+        Vector2I origin = ReadVector2I(settlement, "origin");
+        Vector2I size = ReadVector2I(settlement, "footprint_size", Vector2I.One);
+        SettlementEntryRuntimeSnapshot entry = Port.CaptureSettlementEntrySnapshot();
+        Vector2I coord = entry.IsActive ? entry.TargetCoord : Port.GetPlayerCoord();
+        if (coord.X < origin.X || coord.Y < origin.Y
+            || (long)coord.X >= (long)origin.X + Math.Max(size.X, 1)
+            || (long)coord.Y >= (long)origin.Y + Math.Max(size.Y, 1))
+            return "请先到达这个安全据点，再调整功法。";
+        return string.Empty;
     }
 
     private GArray _reveal_world_fog(Vector2I center, int reveal_range)

@@ -484,6 +484,7 @@ internal sealed class TestEnemyTemplateDefinitionBuilder
     internal List<StringName> SkillIds { get; } = new();
     internal Dictionary<StringName, int> SkillLevels { get; } = new();
     internal int GeneratedCoreSkillCount { get; set; }
+    internal EnemyPracticeProfileDefinition PracticeProfile { get; set; }
     internal Dictionary<StringName, int> AttributeOverrides { get; } = new();
     internal StringName TargetRank { get; set; } = "normal";
     internal List<DropEntryDefinition> DropEntries { get; } = new();
@@ -526,7 +527,8 @@ internal sealed class TestEnemyTemplateDefinitionBuilder
             DropEntries,
             facts.Weapon,
             facts.DerivedHpMax,
-            facts.DerivedAttackBonus
+            facts.DerivedAttackBonus,
+            PracticeProfile
         );
     }
 

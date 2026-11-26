@@ -451,6 +451,8 @@ internal static class BattleHudSkillMatrixProjector
                     CollectTooltipSpellEffects(effective)
                 ) ?? 0;
             castingTimeTu = Math.Max(castingTimeTu - reduction, 1);
+            castingTimeTu = Math.Max(1, BattlePracticeAffixRules.ApplyTimelineTempoModifiers(
+                unit, definition, castingTimeTu, 0).CastingTu);
         }
         var tooltipContext = new Dictionary<string, object>(StringComparer.Ordinal)
         {
@@ -1165,7 +1167,9 @@ internal static class BattleHudSkillMatrixProjector
         int mpCost = costs.MpCost;
         int staminaCost = costs.StaminaCost;
         int auraCost = costs.AuraCost;
-        int cooldown = activeUnit != null ? activeUnit.GetCooldownTyped(skillId, 0) : 0;
+        int cooldown = BattlePracticeAffixRules.IsAuraActivationSkill(skillDefinition)
+            ? BattlePracticeAffixRules.GetAuraActivationCooldown(activeUnit, context?.GetBattleState()?.timeline?.current_tu ?? 0)
+            : activeUnit?.GetCooldownTyped(skillId, 0) ?? 0;
 
         // Skill slots only ever hold active combat skills — BattleUnitFactory
         // builds known_active_skill_ids with a SkillTypeKind.Active &&
@@ -1240,6 +1244,8 @@ internal static class BattleHudSkillMatrixProjector
     {
         if (skillDefinition?.CombatProfile == null)
             return CombatSkillResourceCosts.Zero;
+        if (BattlePracticeAffixRules.IsAuraActivationSkill(skillDefinition))
+            return BattlePracticeAffixRules.ResolveAuraActivationCosts(activeUnit);
         CombatSkillResourceCosts costs = GetEffectiveCombatDefinition(
             context,
             skillDefinition,
@@ -1288,9 +1294,9 @@ internal static class BattleHudSkillMatrixProjector
                         ?? 0
                 ),
             };
-        return entry != null && entry.EntryRef.SourceKind != BattleSkillEntrySourceKind.KnownSkill
-            ? costs
-            : BattleProfessionSkillRules.ApplyStartupDiscount(activeUnit, skillDefinition, costs);
+        if (entry == null || entry.EntryRef.SourceKind == BattleSkillEntrySourceKind.KnownSkill)
+            costs = BattleProfessionSkillRules.ApplyStartupDiscount(activeUnit, skillDefinition, costs);
+        return BattlePracticeAffixRules.ApplyPracticeCostModifiers(activeUnit, skillDefinition, costs);
     }
 
     private static SkillEffectiveCombatDefinition GetEffectiveCombatDefinition(

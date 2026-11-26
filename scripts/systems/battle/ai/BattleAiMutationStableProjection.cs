@@ -6,6 +6,67 @@ using Godot;
 
 internal static class BattleAiMutationStableProjection
 {
+    internal static StableValue StablePracticeStateRaw(BattleUnitPracticeSnapshot snapshot)
+    {
+        var map = new StableMap();
+        map.Set("owner_present", StableValue.FromBool(snapshot.OwnerPresent));
+        BattlePracticeFrozenHeader header = snapshot.Header;
+        map.Set("meditation", StableNullableStringName(header.ActiveMeditationId));
+        map.Set("aura", StableNullableStringName(header.ActiveAuraId));
+        map.Set("meditation_attuning", StableValue.FromBool(header.MeditationAttuning));
+        map.Set("aura_attuning", StableValue.FromBool(header.AuraAttuning));
+        map.Set("affix_mask", StableValue.FromInteger((long)header.EffectiveAffixMask));
+        map.Set("harmony_tier", StableValue.FromInteger(header.HarmonyResonanceTier));
+        map.Set("primal_aspect", StableValue.FromInteger((int)header.PrimalAspect));
+        BattlePracticeMutableValues values = snapshot.Values;
+        map.Set("mana_above_waterline", StableValue.FromBool(values.ManaAboveWaterline));
+        map.Set("mana_low_desperation", StableValue.FromBool(values.ManaLowDesperation));
+        map.Set("aura_active", StableValue.FromBool(values.AuraActive));
+        map.Set("aura_opened_once", StableValue.FromBool(values.AuraOpenedOnce));
+        map.Set("aura_suppressed_by_control", StableValue.FromBool(values.AuraSuppressedByControl));
+        map.Set("aura_suppressed_at_tu", StableValue.FromInteger(values.AuraSuppressedAtTu));
+        map.Set("next_aura_upkeep_at_tu", StableValue.FromInteger(values.NextAuraUpkeepAtTu));
+        map.Set("aura_cooldown_until_tu", StableValue.FromInteger(values.AuraCooldownUntilTu));
+        map.Set("aura_upkeep_credit", StableValue.FromInteger(values.AuraUpkeepCredit));
+        map.Set("furnace_heat_stacks", StableValue.FromInteger(values.FurnaceHeatStacks));
+        map.Set("staggered_damage_pool", StableValue.FromInteger(values.StaggeredDamagePool));
+        map.Set("next_stagger_tick_at_tu", StableValue.FromInteger(values.NextStaggerTickAtTu));
+        map.Set("stationary_stacks", StableValue.FromInteger(values.StationaryStacks));
+        map.Set("momentum_deflect_stacks", StableValue.FromInteger(values.MomentumDeflectStacks));
+        map.Set("moved_this_turn", StableValue.FromBool(values.MovedThisTurn));
+        map.Set("decree_spell_tag_mask", StableValue.FromInteger(values.DecreeSpellTagMask));
+        map.Set("decree_ready", StableValue.FromBool(values.DecreeReady));
+        map.Set("last_committed_track", StableValue.FromInteger((int)values.LastCommittedTrack));
+        map.Set("dual_fountain_next_martial_discount", StableValue.FromBool(values.DualFountainNextMartialDiscount));
+        map.Set("harmony_martial_spirit_ready", StableValue.FromBool(values.HarmonyMartialSpiritReady));
+        map.Set("harmony_spell_edge_ready", StableValue.FromBool(values.HarmonySpellEdgeReady));
+        map.Set("adaptive_film_damage_tag", StableNullableStringName(values.AdaptiveFilmDamageTag));
+        map.Set("adaptive_film_expires_at_tu", StableValue.FromInteger(values.AdaptiveFilmExpiresAtTu));
+        map.Set("dying_spark_triggered", StableValue.FromBool(values.DyingSparkTriggered));
+        map.Set("writeback_committed", StableValue.FromBool(values.PracticeWritebackCommitted));
+        map.Set("real_aura_spent", StableValue.FromInteger(values.RealAuraSpent));
+        map.Set("real_hp_damage_taken", StableValue.FromInteger(values.RealHpDamageTaken));
+        var cooldowns = new StableMap();
+        if (snapshot.CooldownUntilTu != null)
+        {
+            foreach (var cooldown in snapshot.CooldownUntilTu)
+                cooldowns.Set(cooldown.Key.ToString(), StableValue.FromInteger(cooldown.Value));
+        }
+        map.Set("cooldowns", StableValue.FromMap(cooldowns));
+        var triggers = new StableMap();
+        if (snapshot.TriggerLedger != null)
+        {
+            foreach (var trigger in snapshot.TriggerLedger)
+            {
+                string key = FormattableString.Invariant($"{trigger.RootCommandId}/{(int)trigger.Affix}/{trigger.TargetUnitId}");
+                triggers.Set(key, StableValue.FromBool(true));
+            }
+        }
+        map.Set("root_triggers", StableValue.FromMap(triggers));
+        return StableValue.FromMap(map);
+    }
+
+
     internal static StableValue RelicUsage(BattleRelicUsageState state)
     {
         StableMap result = new();

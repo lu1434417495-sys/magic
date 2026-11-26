@@ -24,6 +24,8 @@ public partial class run_settlement_practice_regression : LifecycleTestSceneTree
             _content = GameSessionTestFactory.GetProcessSnapshot();
             await TestProductionMenuAndFocus();
             await TestEligibilityAndLocation();
+            await TestSlotConfigurationTransaction();
+            await TestMethodSwitchTransactionAndGate();
             await TestFailedCommitRestoresWholeState();
             await TestInnUsesPostTimeEffectivePools();
         }
@@ -44,6 +46,7 @@ public partial class run_settlement_practice_regression : LifecycleTestSceneTree
             var mp = menu.Services.Single(s => s.ActionId == GameRuntimeSettlementCommandHandler.PracticeMpActionId);
             _test.True(mp.MemberAvailability["hero"].IsEnabled, "A learned living member can use the selected track.");
             _test.False(mp.MemberAvailability["ally"].IsEnabled, "The same service row disables an unlearned member.");
+            ConfigurePracticeDetailsPresentationFixture(runtime);
             var view = PartyManagementViewBuilder.Capture(runtime.GetPartyState(), runtime._character_management);
             _test.True(view.Members["hero"].MpPractice != null && view.Members["hero"].AuraPractice != null,
                 "Detached party details capture both formal practice snapshots.");
@@ -189,6 +192,106 @@ public partial class run_settlement_practice_regression : LifecycleTestSceneTree
         finally { fixture.Session.fail_payload_write = false; await DisposeFixture(fixture); }
     }
 
+    private async Task TestSlotConfigurationTransaction()
+    {
+        Fixture fixture = await CreateFixture();
+        try
+        {
+            PartyMemberState hero = fixture.Runtime.GetPartyState().GetMemberState("hero");
+            var learned = new UnitSkillProgress
+            {
+                skill_id = "meditation_deep_reservoir",
+                is_learned = true,
+                skill_level = 3,
+            };
+            hero.progression.SetSkillProgress(learned);
+            PracticeGrowthService.BindLearnedMethod(hero.progression,
+                _content.Skills[new StringName("meditation_deep_reservoir")]);
+            hero.progression.PracticeState.ComprehendedAffixIds.Add("af_gentle_slope");
+            hero.progression.PracticeState.ComprehendedAffixIds.Add("af_mind_reserve");
+
+            RuntimeCommandResult configured = fixture.Runtime.CommandConfigurePracticeSlotTyped(
+                SettlementId, "hero", "meditation_deep_reservoir", 1, "af_gentle_slope");
+            _test.True(configured.Ok, $"A comprehended same-track affix can be configured at the open settlement: {configured.Message}");
+            PracticeMethodState method = hero.progression.PracticeState.MethodStates["meditation_deep_reservoir"];
+            _test.Eq(method.GetCustomSlotAffix(1), (StringName)"af_gentle_slope",
+                "The configured override is stored in that method's independent slot state.");
+
+            string before = RuntimeState(fixture.Runtime);
+            fixture.Session.fail_payload_write = true;
+            RuntimeCommandResult failed = fixture.Runtime.CommandConfigurePracticeSlotTyped(
+                SettlementId, "hero", "meditation_deep_reservoir", 1, "af_mind_reserve");
+            _test.False(failed.Ok, "A slot change cannot report success when persistence fails.");
+            _test.Eq(failed.Code, RuntimeCommandCode.PersistenceFailure,
+                "Slot persistence failure remains a typed persistence error.");
+            _test.Eq(RuntimeState(fixture.Runtime), before,
+                "Slot persistence failure restores the complete party and world owner graph.");
+        }
+        finally
+        {
+            fixture.Session.fail_payload_write = false;
+            await DisposeFixture(fixture);
+        }
+    }
+
+    private async Task TestMethodSwitchTransactionAndGate()
+    {
+        Fixture fixture = await CreateFixture();
+        try
+        {
+            PartyMemberState hero = fixture.Runtime.GetPartyState().GetMemberState("hero");
+            hero.progression.SetSkillProgress(new UnitSkillProgress
+            {
+                skill_id = "meditation_deep_reservoir",
+                is_learned = true,
+                skill_level = 3,
+            });
+            PracticeGrowthService.BindLearnedMethod(
+                hero.progression,
+                _content.Skills[new StringName("meditation_deep_reservoir")]
+            );
+            _test.Eq(hero.progression.PracticeState.Mp.ActiveMethodId,
+                (StringName)"basic_meditation", "The fixture starts on its original meditation method.");
+            int threshold = fixture.Runtime._character_management.GetPracticeSnapshot("hero", PracticeGrowthResource.Mp).Threshold;
+            int focusAvailableAt = hero.progression.PracticeState.NextFocusStep;
+
+            string beforeGate = RuntimeState(fixture.Runtime);
+            RuntimeCommandResult remote = fixture.Runtime.CommandSwitchPracticeMethodTyped(
+                "other_village", "hero", PracticeGrowthResource.Mp, "meditation_deep_reservoir");
+            _test.False(remote.Ok, "A method switch is rejected outside the explicitly opened settlement.");
+            _test.Eq(RuntimeState(fixture.Runtime), beforeGate,
+                "A settlement-gate rejection does not mutate the runtime graph.");
+
+            RuntimeCommandResult switched = fixture.Runtime.CommandSwitchPracticeMethodTyped(
+                SettlementId, "hero", PracticeGrowthResource.Mp, "meditation_deep_reservoir");
+            _test.True(switched.Ok, $"A learned same-track method switches at the open settlement: {switched.Message}");
+            hero = fixture.Runtime.GetPartyState().GetMemberState("hero");
+            _test.Eq(hero.progression.PracticeState.Mp.ActiveMethodId,
+                (StringName)"meditation_deep_reservoir", "The selected method becomes the active MP practice owner.");
+            _test.Eq(hero.progression.PracticeState.Mp.AttunementRemainingSteps, 3,
+                "A human character attunes to the new method in three steps.");
+            _test.Eq(hero.progression.PracticeState.NextFocusStep, focusAvailableAt,
+                "Switching preserves the shared focus cooldown.");
+            _test.Eq(fixture.Runtime._character_management.GetPracticeSnapshot("hero", PracticeGrowthResource.Mp).Threshold,
+                threshold, "Changing the main method preserves the permanent horizon.");
+
+            string beforeFailure = RuntimeState(fixture.Runtime);
+            fixture.Session.fail_payload_write = true;
+            RuntimeCommandResult failed = fixture.Runtime.CommandSwitchPracticeMethodTyped(
+                SettlementId, "hero", PracticeGrowthResource.Mp, "basic_meditation");
+            _test.False(failed.Ok, "A method switch cannot report success when persistence fails.");
+            _test.Eq(failed.Code, RuntimeCommandCode.PersistenceFailure,
+                "Method-switch persistence failure remains a typed persistence error.");
+            _test.Eq(RuntimeState(fixture.Runtime), beforeFailure,
+                "Method-switch persistence failure restores the complete party and world owner graph.");
+        }
+        finally
+        {
+            fixture.Session.fail_payload_write = false;
+            await DisposeFixture(fixture);
+        }
+    }
+
     private async Task TestInnUsesPostTimeEffectivePools()
     {
         Fixture fixture = await CreateFixture();
@@ -196,6 +299,13 @@ public partial class run_settlement_practice_regression : LifecycleTestSceneTree
         {
             var runtime = fixture.Runtime;
             PartyMemberState hero = runtime.GetPartyState().GetMemberState("hero");
+            PartyMemberState ally = runtime.GetPartyState().GetMemberState("ally");
+            runtime.GetPartyState().active_member_ids.Remove("ally");
+            runtime.GetPartyState().reserve_member_ids.Add("ally");
+            hero.progression.PracticeState.PostBattleWeaknessSteps = 8;
+            ally.progression.PracticeState.PostBattleWeaknessSteps = 8;
+            hero.progression.PracticeState.Mp.AttunementRemainingSteps = 7;
+            ally.progression.PracticeState.Mp.AttunementRemainingSteps = 7;
             hero.progression.SetSkillProgress(new UnitSkillProgress { skill_id = "mage_chain_contingency", is_learned = true, skill_level = 5 });
             hero.progression.SetSkillProgress(new UnitSkillProgress { skill_id = "mage_mirror_image", is_learned = true, skill_level = 2 });
             var setup = ContingencyContentRules.BuildSetupStateFromTemplate(_content.ContingencyTemplates["hp_mirror_self"],
@@ -229,6 +339,15 @@ public partial class run_settlement_practice_regression : LifecycleTestSceneTree
             _test.Eq(hero.current_aura, after.GetValue(AttributeService.AURA_MAX), "Inn restores the actual aura pool.");
             _test.Eq(hero.progression.PracticeState.Mp.LastSettledWorldStep, 5,
                 "Inn time uses the canonical daily practice progression before restoration.");
+            _test.Eq(hero.progression.PracticeState.PostBattleWeaknessSteps, 0,
+                "Inn preparation clears post-battle weakness for a living active member.");
+            _test.Eq(hero.progression.PracticeState.Mp.AttunementRemainingSteps, 0,
+                "Inn preparation clears practice attunement for a living active member.");
+            ally = runtime.GetPartyState().GetMemberState("ally");
+            _test.Eq(ally.progression.PracticeState.PostBattleWeaknessSteps, 0,
+                "Inn preparation clears post-battle weakness for a living reserve member.");
+            _test.Eq(ally.progression.PracticeState.Mp.AttunementRemainingSteps, 0,
+                "Inn preparation clears practice attunement for a living reserve member.");
         }
         finally { await DisposeFixture(fixture); }
     }
@@ -320,6 +439,28 @@ public partial class run_settlement_practice_regression : LifecycleTestSceneTree
     private Task DisposeFixture(Fixture fixture) =>
         DisposeFixtureParts(fixture.Runtime, fixture.Session, fixture.Directory, verifyClear: true);
 
+    private void ConfigurePracticeDetailsPresentationFixture(GameRuntimeFacade runtime)
+    {
+        PartyMemberState hero = runtime.GetPartyState().GetMemberState("hero");
+        hero.progression.SetSkillProgress(new UnitSkillProgress
+        {
+            skill_id = "meditation_deep_reservoir",
+            is_learned = true,
+            skill_level = 3,
+        });
+        PracticeGrowthService.BindLearnedMethod(
+            hero.progression,
+            _content.Skills[new StringName("meditation_deep_reservoir")]
+        );
+        hero.progression.PracticeState.Mp.ActiveMethodId = "meditation_deep_reservoir";
+        hero.progression.PracticeState.Mp.AttunementRemainingSteps = 2;
+        hero.progression.PracticeState.PostBattleWeaknessSteps = 2;
+        hero.progression.PracticeState.ComprehendedAffixIds.Add("af_gentle_slope");
+        hero.progression.PracticeState.ComprehendedAffixIds.Add("af_mind_reserve");
+        hero.progression.PracticeState.MethodStates["meditation_deep_reservoir"]
+            .SetCustomSlotAffix(1, "af_gentle_slope");
+    }
+
     private async Task DisposeFixtureParts(GameRuntimeFacade runtime, GameSession session,
         string directory, bool verifyClear)
     {
@@ -355,34 +496,41 @@ public partial class run_settlement_practice_regression : LifecycleTestSceneTree
         PartyManagementViewData view)
     {
         string requested = OS.GetEnvironment("MAGIC_PRACTICE_CAPTURE_DIR");
-        if (DisplayServer.GetName() == "headless" || string.IsNullOrWhiteSpace(requested)) return;
-        if (!System.IO.Path.IsPathRooted(requested))
-            throw new InvalidOperationException("Practice captures require an explicit absolute temporary directory.");
-        string directory = System.IO.Path.GetFullPath(requested);
-        string temp = System.IO.Path.GetFullPath(System.IO.Path.GetTempPath())
-            .TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar)
-            + System.IO.Path.DirectorySeparatorChar;
-        if (!directory.StartsWith(temp, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Practice captures must stay inside the system temporary directory.");
-        System.IO.Directory.CreateDirectory(directory);
-        Root.Size = new Vector2I(1440, 900);
-        Root.ContentScaleSize = new Vector2I(1440, 900);
-        await Frames(2);
-        var servicesScroll = settlement.services_container.GetParent<ScrollContainer>();
-        Button meditationButton = PracticeButton(settlement, "冥想潜修");
-        Button auraButton = PracticeButton(settlement, "斗气潜修");
-        servicesScroll.ScrollVertical = (int)Math.Max(0, meditationButton.Position.Y);
-        await Frames(2);
-        await SaveNativeViewport(settlement.GetViewport(), directory, "settlement-practice-1440x900.png");
-        float buttonSpan = auraButton.Position.Y + auraButton.Size.Y - meditationButton.Position.Y;
-        GD.Print($"[practice-capture] settlement service viewport={servicesScroll.Size.Y} two-button-span={buttonSpan}");
-        if (buttonSpan > servicesScroll.Size.Y)
+        bool nativeCapture = DisplayServer.GetName() != "headless" && !string.IsNullOrWhiteSpace(requested);
+        string directory = "";
+        if (nativeCapture)
         {
-            // Preserve the real production layout; use another actual scroll position if both rows do not fit.
-            servicesScroll.EnsureControlVisible(auraButton);
+            if (!System.IO.Path.IsPathRooted(requested))
+                throw new InvalidOperationException("Practice captures require an explicit absolute temporary directory.");
+            directory = System.IO.Path.GetFullPath(requested);
+            string temp = System.IO.Path.GetFullPath(System.IO.Path.GetTempPath())
+                .TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar)
+                + System.IO.Path.DirectorySeparatorChar;
+            if (!directory.StartsWith(temp, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Practice captures must stay inside the system temporary directory.");
+            System.IO.Directory.CreateDirectory(directory);
+            Root.Size = new Vector2I(1440, 900);
+            Root.ContentScaleSize = new Vector2I(1440, 900);
             await Frames(2);
-            await SaveNativeViewport(settlement.GetViewport(), directory, "settlement-practice-aura-1440x900.png");
+
+            var servicesScroll = settlement.services_container.GetParent<ScrollContainer>();
+            Button meditationButton = PracticeButton(settlement, "冥想潜修");
+            Button auraButton = PracticeButton(settlement, "斗气潜修");
+            servicesScroll.ScrollVertical = (int)Math.Max(0, meditationButton.Position.Y);
+            await Frames(2);
+            await SaveNativeViewport(settlement.GetViewport(), directory, "settlement-practice-1440x900.png");
+            float buttonSpan = auraButton.Position.Y + auraButton.Size.Y - meditationButton.Position.Y;
+            GD.Print($"[practice-capture] settlement service viewport={servicesScroll.Size.Y} two-button-span={buttonSpan}");
+            if (buttonSpan > servicesScroll.Size.Y)
+            {
+                // Preserve the real production layout; use another actual scroll position if both rows do not fit.
+                servicesScroll.EnsureControlVisible(auraButton);
+                await Frames(2);
+                await SaveNativeViewport(settlement.GetViewport(), directory, "settlement-practice-aura-1440x900.png");
+            }
         }
+        else if (DisplayServer.GetName() == "headless")
+            GD.Print("[practice-capture] screenshot skipped: headless renderer.");
 
         PartyManagementWindow partyWindow = null;
         settlement.Visible = false;
@@ -404,14 +552,24 @@ public partial class run_settlement_practice_regression : LifecycleTestSceneTree
             var tabs = partyWindow.GetNode<TabContainer>("%DetailsTabs");
             tabs.CurrentTab = 1;
             await Frames(2);
-            _test.True(partyWindow.attributes_label.Text.Contains("冥想：")
-                && partyWindow.attributes_label.Text.Contains("斗气："),
-                "Native attributes page contains both formal practice snapshots.");
-            // Target the practice heading, rather than the bottom's unrelated fate block.
-            if (tabs.GetTabControl(1) is ScrollContainer scroll)
-                ScrollToParagraph(scroll, partyWindow.attributes_label, "修炼：");
-            await Frames(2);
-            await SaveNativeViewport(partyWindow.GetViewport(), directory, "party-practice-1440x900.png");
+            string details = partyWindow.attributes_label.Text;
+            _test.True(details.Contains("修炼（六维容器与拓印词条）："),
+                "Production party details include the practice section heading.");
+            _test.True(details.Contains("同轨已学 2 门"),
+                "Production party details render the typed same-track learned-method count.");
+            _test.True(details.Contains("自由槽2") && details.Contains("调息暂挂"),
+                "Production party details distinguish an imprinted free slot suspended by attunement.");
+            _test.True(details.Contains("残烛温养期") && details.Contains("剩余 2 世界步"),
+                "Production party details render the typed post-battle weakness countdown.");
+
+            if (nativeCapture)
+            {
+                // Target the practice heading, rather than the bottom's unrelated fate block.
+                if (tabs.GetTabControl(1) is ScrollContainer scroll)
+                    ScrollToParagraph(scroll, partyWindow.attributes_label, "修炼（六维容器与拓印词条）：");
+                await Frames(2);
+                await SaveNativeViewport(partyWindow.GetViewport(), directory, "party-practice-1440x900.png");
+            }
         }
         finally
         {

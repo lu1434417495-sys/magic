@@ -80,6 +80,7 @@ public sealed partial class ProgressionService
         _unit_progress.SyncActiveCoreSkillIds();
         _unit_progress.SyncDefaultCombatResourceUnlocks();
         NormalizeSkillLevelsToEffectiveMax();
+        PracticeGrowthService.SyncAuraActivationUnlock(_unit_progress, _skill_definitions);
         RecalculateCharacterLevel();
         _rule_service?.RefreshAllProfessionStates();
         SyncCombatResourceUnlocksFromLearnedSkills();
@@ -110,6 +111,7 @@ public sealed partial class ProgressionService
 
         skillProgress.is_learned = true;
         _unit_progress.SetSkillProgress(skillProgress);
+        PracticeGrowthService.BindLearnedMethod(_unit_progress, skillDefinition);
         RefreshRuntimeState();
         return true;
     }
@@ -210,13 +212,26 @@ public sealed partial class ProgressionService
     }
 
     public bool GrantSkillMastery(StringName skillId, int amount, StringName sourceType)
+        => GrantSkillMastery(skillId, amount, sourceType, false, out _);
+
+    internal int GrantPracticeMasteryUnits(StringName skillId, int amount)
     {
+        GrantSkillMastery(skillId, amount, "training", true, out int overflow);
+        return overflow;
+    }
+
+    private bool GrantSkillMastery(StringName skillId, int amount, StringName sourceType,
+        bool practiceUnits, out int overflow)
+    {
+        overflow = 0;
         if (_unit_progress == null || amount <= 0)
             return false;
 
         SkillDefinition skillDefinition = GetSkillDefinition(skillId);
         UnitSkillProgress skillProgress = _unit_progress.GetSkillProgress(skillId);
         if (skillDefinition == null || skillProgress == null || !skillProgress.is_learned)
+            return false;
+        if (practiceUnits && skillDefinition.PracticeTierKind == SkillPracticeTierKind.None)
             return false;
         if (
             skillDefinition.MasterySources.Count > 0
@@ -235,9 +250,19 @@ public sealed partial class ProgressionService
         }
 
         // Authored half-point costs keep integer state; source rewards remain whole points.
-        if (skillDefinition.PracticeTier != "" && skillProgress.skill_level >= effectiveMaxLevel)
-            return false;
-        amount = checked(amount * skillDefinition.MasteryUnitScale);
+        if (!practiceUnits)
+            amount = checked(amount * skillDefinition.MasteryUnitScale);
+        if (skillDefinition.PracticeTier != "")
+        {
+            int remaining = -skillProgress.current_mastery;
+            for (int level = skillProgress.skill_level; level < effectiveMaxLevel; level++)
+                remaining = checked(remaining + skillDefinition.GetMasteryRequiredForLevel(level));
+            int accepted = System.Math.Min(amount, System.Math.Max(0, remaining));
+            overflow = amount - accepted;
+            amount = accepted;
+            if (amount == 0)
+                return false;
+        }
         skillProgress.total_mastery_earned = checked(skillProgress.total_mastery_earned + amount);
         if (sourceType == "training")
             skillProgress.mastery_from_training += amount;

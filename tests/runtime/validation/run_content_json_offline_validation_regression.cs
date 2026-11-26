@@ -14,6 +14,7 @@ public partial class run_content_json_offline_validation_regression : LifecycleT
             TestEntryDiagnosticsAggregateWithStableProvenanceAndFailClosedPublication();
             TestSkillPilotDomainUsesSealedParserWithStableProvenance();
             TestSkillDomainSemanticsMatchProductionValidator();
+            TestMonsterPracticeIdentityOfflineDomainIsStrict();
             TestJsonAndNdjsonProtocolsAreByteStable();
         }
         catch (Exception exception)
@@ -245,6 +246,35 @@ public partial class run_content_json_offline_validation_regression : LifecycleT
             SkillJsonImportRules.NumberOutOfRange,
             "pilot_bad.json#mage_focus",
             "/entries/0/combat_profile/mp_cost"
+        );
+    }
+
+    private void TestMonsterPracticeIdentityOfflineDomainIsStrict()
+    {
+        IContentJsonOfflineValidationDomain domain =
+            ContentJsonOfflineValidationCatalog.Require("practice");
+        const string directory = "res://data/configs/json/practice";
+        var reader = new GodotContentJsonSourceReader();
+        ContentJsonOfflineValidationReport validReport = domain.Validate(directory, reader);
+        _test.True(validReport.Success, "The production practice catalog passes offline validation.");
+        _test.True(
+            validReport.ValidatedEntryCount > 0,
+            "The production practice catalog publishes validated entries."
+        );
+
+        ContentJsonSourceText monsterFile = reader.ReadUtf8Documents(directory)
+            .Single(source => source.FilePath.EndsWith("/monster_identities.json", StringComparison.Ordinal));
+        var invalidDocument = System.Text.Json.Nodes.JsonNode.Parse(monsterFile.Utf8Json);
+        invalidDocument["monster_identities"][0]["stages"][0]["unexpected"] = true;
+        ContentJsonOfflineValidationReport invalidReport = domain.Validate(
+            directory,
+            new FakeSourceReader(new ContentJsonSourceText(monsterFile.FilePath, invalidDocument.ToJsonString())));
+        _test.False(invalidReport.Success, "unknown monster identity fields fail offline validation.");
+        AssertDiagnostic(
+            invalidReport,
+            "practice.monster_identity.unknown_member",
+            monsterFile.FilePath,
+            "/monster_identities/0/stages/0/unexpected"
         );
     }
 

@@ -92,7 +92,8 @@ internal static class EnemyContentDefinitionProjector
             source.TargetRank, drops,
             projectedFacts.Weapon,
             projectedFacts.DerivedHpMax,
-            projectedFacts.DerivedAttackBonus
+            projectedFacts.DerivedAttackBonus,
+            ProjectPracticeProfile(source.PracticeProfile)
         )
         {
             MindReadFacts = source.MindReadFacts?.Project(),
@@ -100,6 +101,27 @@ internal static class EnemyContentDefinitionProjector
                 source.Regeneration.Amount, source.Regeneration.TickIntervalTu),
             NonSilverPhysicalResistance = DamageTagContentRules.ToMitigationTierKind(source.NonSilverPhysicalResistance ?? ""),
         };
+    }
+
+    private static EnemyPracticeProfileDefinition? ProjectPracticeProfile(EnemyPracticeProfileJsonDto? source)
+    {
+        if (source == null)
+            return null;
+        PrimalAspectKind aspect = source.PrimalAspect switch
+        {
+            "" => PrimalAspectKind.None,
+            "judgement_blade" => PrimalAspectKind.JudgementBlade,
+            "adamant_bastion" => PrimalAspectKind.AdamantBastion,
+            "eternal_spring" => PrimalAspectKind.EternalSpring,
+            "starfire_cataclysm" => PrimalAspectKind.StarfireCataclysm,
+            _ => PrimalAspectKind.None,
+        };
+        return new EnemyPracticeProfileDefinition(
+            source.IdentityOrSubraceId, source.StageId,
+            source.MpFillRatioPercent, source.AuraFillRatioPercent,
+            source.StartWithAuraActive, source.HarmonyResonanceTier,
+            aspect, Names(source.SignatureAffixIds)
+        );
     }
 
     internal static WildEncounterRosterDefinition ProjectRoster(EncounterRosterJsonDto source)

@@ -247,6 +247,7 @@ internal static class SkillRootCombatImportValueRules
             case "black_star_brand": result = SkillRuntimeBehaviorImportKind.BlackStarBrand; return true;
             case "crown_break": result = SkillRuntimeBehaviorImportKind.CrownBreak; return true;
             case "doom_sentence": result = SkillRuntimeBehaviorImportKind.DoomSentence; return true;
+            case "practice_aura_activation": result = SkillRuntimeBehaviorImportKind.PracticeAuraActivation; return true;
             case "misstep_to_scheme": result = SkillRuntimeBehaviorImportKind.MisstepToScheme; return true;
             default: result = default; return false;
         }
@@ -499,6 +500,7 @@ internal static class SkillRootCombatImportValueRules
         SkillRuntimeBehaviorImportKind.BlackStarBrand => "black_star_brand",
         SkillRuntimeBehaviorImportKind.CrownBreak => "crown_break",
         SkillRuntimeBehaviorImportKind.DoomSentence => "doom_sentence",
+        SkillRuntimeBehaviorImportKind.PracticeAuraActivation => "practice_aura_activation",
         SkillRuntimeBehaviorImportKind.MisstepToScheme => "misstep_to_scheme",
         _ => throw Unknown(value),
     };
@@ -741,7 +743,7 @@ internal sealed class SkillRuntimeBehaviorSchemaValues : IContentJsonSchemaStabl
 {
     public IReadOnlyList<string> Values { get; } = SkillRootCombatSchemaValues.Of(
         "black_contract_push", "doom_shift", "black_crown_seal", "black_star_brand",
-        "crown_break", "doom_sentence", "misstep_to_scheme"
+        "crown_break", "doom_sentence", "misstep_to_scheme", "practice_aura_activation"
     );
 }
 

@@ -6,52 +6,36 @@ public sealed class PracticeSkillLearnStatus
     public readonly bool IsPracticeSkill;
     public readonly StringName TrackType;
     public readonly bool CanLearn;
-    public readonly bool NeedsReplacement;
+    public bool NeedsReplacement => false;
     public readonly StringName ExistingSkillId;
-    public readonly int PredictedLevel;
+    public int PredictedLevel => 0;
     public readonly string ErrorCode;
 
     private PracticeSkillLearnStatus(
         bool isPracticeSkill,
         StringName trackType,
         bool canLearn,
-        bool needsReplacement,
         StringName existingSkillId,
-        int predictedLevel,
         string errorCode
     )
     {
         IsPracticeSkill = isPracticeSkill;
         TrackType = trackType;
         CanLearn = canLearn;
-        NeedsReplacement = needsReplacement;
         ExistingSkillId = existingSkillId;
-        PredictedLevel = predictedLevel;
         ErrorCode = errorCode ?? "";
     }
 
     public static PracticeSkillLearnStatus NonPractice() =>
-        new(false, "", false, false, "", 0, "");
+        new(false, "", false, "", "");
 
     public static PracticeSkillLearnStatus Practice(
         StringName trackType,
         bool canLearn,
-        bool needsReplacement,
         StringName existingSkillId,
         string errorCode = ""
     ) =>
-        new(true, trackType, canLearn, needsReplacement, existingSkillId, 0, errorCode);
-
-    public PracticeSkillLearnStatus WithPredictedLevel(int predictedLevel) =>
-        new(
-            IsPracticeSkill,
-            TrackType,
-            CanLearn,
-            NeedsReplacement,
-            ExistingSkillId,
-            predictedLevel,
-            ErrorCode
-        );
+        new(true, trackType, canLearn, existingSkillId, errorCode);
 
     public GDictionary ToCanLearnDictionary()
     {
@@ -84,8 +68,8 @@ public sealed class PracticeSkillLearnStatus
         var result = ToCanLearnDictionary();
         result["is_practice_skill"] = true;
         result["track_type"] = TrackType;
-        if (NeedsReplacement)
-            result["predicted_level"] = PredictedLevel;
+        result["is_learned_direct"] = ErrorCode == "practice_already_learned";
+        result["predicted_level"] = PredictedLevel;
         return result;
     }
 }

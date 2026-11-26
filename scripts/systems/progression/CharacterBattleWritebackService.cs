@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using Godot;
 
 public sealed class ContingencyConsumedCommitResult
@@ -34,22 +35,31 @@ public sealed class ContingencyConsumedCommitResult
 
 internal sealed class CharacterBattleWritebackService
 {
+    private const int DyingSparkWeaknessSteps = 15;
+    private const int BattleTemperMaxPerDay = 3;
+
     private PartyState _partyState;
     private Func<StringName, AttributeSnapshot> _attributeSnapshotProvider;
+    private Func<StringName, PracticeGrowthResource, PracticeTrackSnapshot>
+        _practiceSnapshotProvider;
 
     internal void Setup(
         PartyState partyState,
-        Func<StringName, AttributeSnapshot> attributeSnapshotProvider
+        Func<StringName, AttributeSnapshot> attributeSnapshotProvider,
+        Func<StringName, PracticeGrowthResource, PracticeTrackSnapshot>
+            practiceSnapshotProvider = null
     )
     {
         _partyState = partyState;
         _attributeSnapshotProvider = attributeSnapshotProvider;
+        _practiceSnapshotProvider = practiceSnapshotProvider;
     }
 
     internal void Clear()
     {
         _partyState = null;
         _attributeSnapshotProvider = null;
+        _practiceSnapshotProvider = null;
     }
 
     internal BattleResourceCommitResult CommitResources(
@@ -57,6 +67,14 @@ internal sealed class CharacterBattleWritebackService
         int currentHp,
         int currentMp,
         int currentAura
+    ) => CommitResources(memberId, currentHp, currentMp, currentAura, default);
+
+    internal BattleResourceCommitResult CommitResources(
+        StringName memberId,
+        int currentHp,
+        int currentMp,
+        int currentAura,
+        BattlePracticeWritebackSummary practiceSummary
     )
     {
         StringName normalizedMemberId = ProgressionDataUtils.to_string_name(memberId);
@@ -74,24 +92,81 @@ internal sealed class CharacterBattleWritebackService
                 normalizedMemberId
             );
 
-        memberState.SetVitals(
-            Mathf.Clamp(
-                currentHp,
-                0,
-                Mathf.Max(snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.HpMax)), 1)
-            ),
-            Mathf.Clamp(
-                currentMp,
-                0,
-                Mathf.Max(snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.MpMax)), 0)
-            ),
-            Mathf.Clamp(
-                currentAura,
-                0,
-                Mathf.Max(snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.AuraMax)), 0)
-            )
+        int hpMax = Mathf.Max(
+            snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.HpMax)),
+            1
         );
+        int mpMax = Mathf.Max(
+            snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.MpMax)),
+            0
+        );
+        int auraMax = Mathf.Max(
+            snapshot.GetValue(AttributeService.ToStringName(AttributeIdKind.AuraMax)),
+            0
+        );
+        int committedHp = Mathf.Clamp(currentHp, 0, hpMax);
+        memberState.SetVitals(
+            committedHp,
+            Mathf.Clamp(currentMp, 0, mpMax),
+            Mathf.Clamp(currentAura, 0, auraMax)
+        );
+        if (committedHp > 0 && memberState.progression != null)
+            ApplyPostBattlePracticeEffects(memberState, hpMax, auraMax, practiceSummary);
         return BattleResourceCommitResult.Success(normalizedMemberId);
+    }
+
+    private void ApplyPostBattlePracticeEffects(
+        PartyMemberState member,
+        int hpMax,
+        int auraMax,
+        BattlePracticeWritebackSummary summary
+    )
+    {
+        CharacterPracticeState practiceState = member.progression.PracticeState;
+        if (summary.DyingSparkTriggered)
+        {
+            practiceState.PostBattleWeaknessSteps = Math.Max(
+                practiceState.PostBattleWeaknessSteps,
+                DyingSparkWeaknessSteps
+            );
+        }
+
+        if (!summary.BattleWon || !summary.HasBattleTemper || _practiceSnapshotProvider == null)
+            return;
+
+        bool arduousAura = auraMax > 0
+            && (long)Math.Max(summary.RealAuraSpent, 0) * 100 >= (long)auraMax * 30;
+        bool arduousInjury = hpMax > 0
+            && (long)Math.Max(summary.RealHpDamageTaken, 0) * 100 >= (long)hpMax * 25;
+        if (!arduousAura && !arduousInjury)
+            return;
+
+        int dayIndex = WorldTimeSystem.StepToDay(Math.Max(summary.WorldStep, 0));
+        PracticeTrackState auraTrack = practiceState.Aura;
+        if (auraTrack.TemperDayIndex != dayIndex)
+        {
+            auraTrack.TemperDayIndex = dayIndex;
+            auraTrack.TemperCountToday = 0;
+        }
+        if (auraTrack.TemperCountToday >= BattleTemperMaxPerDay)
+            return;
+
+        PracticeTrackSnapshot auraSnapshot = _practiceSnapshotProvider(
+            member.member_id,
+            PracticeGrowthResource.Aura
+        );
+        if (auraSnapshot == null)
+            return;
+
+        BigInteger temperWork = auraSnapshot.WorkFine * 35 / 100;
+        PracticeGrowthService.ApplyWork(
+            member,
+            PracticeGrowthResource.Aura,
+            auraSnapshot.Threshold,
+            auraSnapshot.CurveFlags,
+            temperWork
+        );
+        auraTrack.TemperCountToday++;
     }
 
     internal ContingencyConsumedCommitResult ValidateContingencyConsumedSetups(

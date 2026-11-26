@@ -616,6 +616,11 @@ public partial class GameSession
                     );
                     continue;
                 }
+                if (!ValidateDecodedPartyPractice(decodeResult.PartyState, out string practiceError))
+                {
+                    RecordSaveIndexRebuildSkip(savePath, "party_practice_invalid", practiceError);
+                    continue;
+                }
                 rebuiltById[ReadPlainString(saveMeta, "save_id")] =
                     RuntimePlainPayload.CloneDictionary(saveMeta);
             }
@@ -647,6 +652,27 @@ public partial class GameSession
         }
         SortSaveMetaNewestFirstPlain(merged);
         return merged;
+    }
+
+    private bool ValidateDecodedPartyPractice(PartyState party, out string reason)
+    {
+        reason = string.Empty;
+        var snapshot = RequireContentSnapshot();
+        if (snapshot.Practice == null)
+            return true;
+
+        var service = new PracticeGrowthService();
+        service.Setup(snapshot.Skills, snapshot.Professions);
+        foreach (string memberId in party.member_states.GetSortedIdStrings())
+        {
+            var progress = party.GetMemberState(new StringName(memberId)).progression;
+            if (!service.ValidateSavedMethods(progress, snapshot.Practice, out reason))
+            {
+                reason = $"{memberId}: {reason}";
+                return false;
+            }
+        }
+        return true;
     }
 
     private int ValidateDecodedPartyIdentityForSave(

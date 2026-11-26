@@ -311,7 +311,8 @@ public sealed partial class GameRuntimeFacade
             _content_catalog
                 .GetGameplayConfigurationTyped()
                 .BattleSkillRoles
-                .BasicAttackSkillId
+                .BasicAttackSkillId,
+            _content_catalog.GetPracticeDefinitionsTyped()
         );
         _party_state = _game_session.GetPartyState();
         _player_coord = _game_session.GetPlayerCoord();

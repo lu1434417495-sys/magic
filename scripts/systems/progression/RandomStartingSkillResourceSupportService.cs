@@ -54,7 +54,7 @@ internal sealed class RandomStartingSkillResourceSupportService
         if (mpPractice.SeedGranted)
             return memberState.GetCurrentMp();
 
-        ResolveBasicMeditationDefinition();
+        SkillDefinition meditationDefinition = ResolveBasicMeditationDefinition();
         UnitBaseAttributes baseAttributes =
             progression.unit_base_attributes
             ?? throw new InvalidOperationException(
@@ -84,6 +84,7 @@ internal sealed class RandomStartingSkillResourceSupportService
             meditationProgress.is_learned = true;
         }
 
+        PracticeGrowthService.BindLearnedMethod(progression, meditationDefinition);
         progression.UnlockCombatResource(
             CombatResourceIds.ToStringName(CombatResourceIdKind.Mp)
         );

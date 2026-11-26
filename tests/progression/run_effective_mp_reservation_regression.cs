@@ -14,12 +14,22 @@ public partial class run_effective_mp_reservation_regression : LifecycleTestScen
 
     private void Run()
     {
-        TestAttributeSnapshotProjectsReservedMp();
-        TestCharacterManagementUsesEffectiveMpForClampAndRelease();
-        TestDailyPracticeGrowthClampsToEffectiveMp();
-        TestBattleUnitFactoryUsesEffectiveMp();
-        TestBattleWritebackUsesCurrentEffectiveMpAfterSetupStateChanges();
-        RequestTestExit(_test.Finish("Effective MP reservation regression"));
+        try
+        {
+            TestAttributeSnapshotProjectsReservedMp();
+            TestCharacterManagementUsesEffectiveMpForClampAndRelease();
+            TestDailyPracticeGrowthClampsToEffectiveMp();
+            TestBattleUnitFactoryUsesEffectiveMp();
+            TestBattleWritebackUsesCurrentEffectiveMpAfterSetupStateChanges();
+        }
+        catch (System.Exception exception)
+        {
+            _test.Fail(exception.ToString());
+        }
+        finally
+        {
+            RequestTestExit(_test.Finish("Effective MP reservation regression"));
+        }
     }
 
     private void TestAttributeSnapshotProjectsReservedMp()
@@ -193,10 +203,6 @@ public partial class run_effective_mp_reservation_regression : LifecycleTestScen
             "hero", creation, content.IdentityCatalog, creationWorldStep: 0);
         _test.True(member != null, "Practice reservation fixture creates a production human identity.");
         if (member == null) return;
-        member.progression.unit_base_attributes.SetAttributeValue("mp_max", 30);
-        member.progression.UnlockCombatResource("mp");
-        LearnSkillProgress(member.progression, "basic_meditation", 0);
-        member.SetCurrentMp(25);
         member = member.WithContingencySetupsForMutation(new[] { ChargedSetup("daily_practice_charge", 12) });
         var partyState = new PartyState { leader_member_id = "hero", main_character_member_id = "hero",
             active_member_ids = new StringNameList { "hero" } };
@@ -205,6 +211,13 @@ public partial class run_effective_mp_reservation_regression : LifecycleTestScen
         manager.setup(partyState, content.Skills, content.Professions, content.Achievements,
             content.Items, content.Quests, content.Traits, null, content.IdentityCatalog);
         manager.ConfigurePractice(content.Practice);
+        if (!manager.LearnSkillTyped("hero", "basic_meditation"))
+        {
+            _test.Fail("Practice reservation fixture learns and binds its initial main method.");
+            return;
+        }
+        member.progression.unit_base_attributes.SetAttributeValue("mp_max", 30);
+        member.SetCurrentMp(25);
         manager.AdvancePracticeAndNaturalProgression(0, 1);
         AttributeSnapshot snapshot = manager.GetMemberAttributeSnapshot("hero");
         _test.Eq(snapshot.GetValue("mp_max_unreserved"), 30, "A fraction of a point does not force a whole-point gain.");
@@ -212,7 +225,8 @@ public partial class run_effective_mp_reservation_regression : LifecycleTestScen
         _test.Eq(snapshot.GetValue("mp_max"), 18, "Reservation still reduces available MP.");
         _test.Eq(member.current_mp, 18, "Practice recovery clamps current MP to the available maximum.");
         var track = member.progression.PracticeState.Mp;
-        track.InvestedWork = PracticeGrowthRules.Price(30, track.PricingThreshold) - 1;
+        track.InvestedWork = PracticeGrowthRules.Price(30, track.PricingThreshold,
+            (PracticeCurveFlags)track.PricingCurveFlags) - 1;
         manager.AdvancePracticeAndNaturalProgression(1, 2);
         snapshot = manager.GetMemberAttributeSnapshot("hero");
         _test.Eq(snapshot.GetValue("mp_max_unreserved"), 31, "Enough accumulated work increases base capacity by one.");
@@ -337,22 +351,6 @@ public partial class run_effective_mp_reservation_regression : LifecycleTestScen
     private static void SetReservedMpMax(AttributeSourceContext context, int reservedMpMax)
     {
         context.reserved_mp_max = reservedMpMax;
-    }
-
-    private static void LearnSkillProgress(
-        UnitProgress progression,
-        StringName skillId,
-        int skillLevel
-    )
-    {
-        progression?.SetSkillProgress(
-            new UnitSkillProgress
-            {
-                skill_id = skillId,
-                is_learned = true,
-                skill_level = skillLevel,
-            }
-        );
     }
 
     private static GArray ChargedMaterialCosts() =>

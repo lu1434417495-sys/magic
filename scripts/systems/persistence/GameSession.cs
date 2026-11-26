@@ -1629,6 +1629,12 @@ public partial class GameSession : Node, IApplicationShutdownParticipant, IDispo
         );
         if (identityError != (int)Error.Ok)
             return identityError;
+        if (!ValidateDecodedPartyPractice(decodedPartyState, out string practiceError))
+        {
+            _pending_load_error_reason = "practice_content_validation";
+            PushSessionError("session.save.load.practice_content_invalid", "存档中的修炼配置不合法。", practiceError);
+            return (int)Error.InvalidData;
+        }
         if (!ValidateStartingBoonReceipts(decodedPartyState))
         {
             _pending_load_error_reason = "starting_boon_content_validation";

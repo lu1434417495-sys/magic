@@ -484,6 +484,33 @@ internal sealed partial class BattleSkillExecutionOrchestrator
         return Runtime.SortCoords(target_coords);
     }
 
+    private void HandlePracticeAuraActivation(
+        BattleUnitState unit,
+        BattleCommand command,
+        SkillDefinition skill,
+        BattleEventBatch batch
+    )
+    {
+        string blocked = BattlePracticeAffixRules.AuraActivationTargetBlock(unit, command);
+        if (blocked.Length == 0)
+            blocked = _get_skill_command_block_reason(unit, skill, null);
+        if (blocked.Length != 0)
+        {
+            batch?.AddLogLine(blocked);
+            return;
+        }
+
+        int ap = _get_effective_skill_resource_costs(unit, skill).ApCost;
+        if (!_consume_skill_costs(unit, skill, batch: batch))
+            return;
+        BattlePracticeAffixRules.ToggleAura(unit, Runtime.GetState()?.timeline?.current_tu ?? 0);
+        _record_action_issued(unit, BattleTypedNames.ToStringName(BattleCommandKind.Skill), ap);
+        batch?.AddChangedUnitId(unit.unit_id);
+        batch?.AddLogLine(unit.PracticeState.Values.AuraActive
+            ? $"{unit.display_name} 开启斗气激发。"
+            : $"{unit.display_name} 主动收功。");
+    }
+
     internal string _get_skill_command_block_reason(
         BattleUnitState active_unit,
         SkillDefinition skillDefinition,
@@ -668,6 +695,12 @@ internal sealed partial class BattleSkillExecutionOrchestrator
             skillDefinition.SkillId,
             commandSkillLevel
         );
+        if (BattlePracticeAffixRules.IsAuraActivationSkill(skillDefinition))
+        {
+            HandlePracticeAuraActivation(active_unit, command, skillDefinition, batch);
+            return;
+        }
+
         bool allowRepeat = skillDefinition.CombatProfile.AllowRepeatTarget;
         BattleSkillResolutionPolicy policy = Runtime?.GetSkillResolutionRules()
             ?.BuildSkillResolutionPolicy(

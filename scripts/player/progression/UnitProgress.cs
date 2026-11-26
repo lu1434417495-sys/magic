@@ -36,7 +36,8 @@ public partial class UnitProgress
     private readonly List<StringName> _unlockedCombatResourceIds =
         new(CombatResourceIds.DefaultUnlocked);
 
-    public int version = 3;
+    public const int CurrentVersion = 4;
+    public int version = CurrentVersion;
     public int PersistentHpMaxPenalty { get; set; }
     public StringName unit_id = "";
     public string display_name = "";
@@ -563,6 +564,11 @@ public partial class UnitProgress
         failureReason = "invalid progression fields or values";
         if (!_hef(data, TO_DICT_FIELDS))
             return null;
+        if (!TryGetStrictInt(data, "version", out int versionValue) || versionValue != CurrentVersion)
+        {
+            failureReason = $"version: expected {CurrentVersion}";
+            return null;
+        }
         if (!TryGetDictionary(data, "practice_state", out var practiceData))
             return null;
         CharacterPracticeState practiceState = CharacterPracticeState.FromDictionary(practiceData, out string practiceFailure);
@@ -649,12 +655,6 @@ public partial class UnitProgress
             )
         )
             return null;
-        if (!TryGetStrictInt(data, "version", out int versionValue) || versionValue != 3)
-        {
-            failureReason = "version: expected 3";
-            return null;
-        }
-
         var parsedUnitId = _parse_required_string_name(data, "unit_id", out bool unitIdOk);
         if (!unitIdOk)
             return null;
@@ -708,9 +708,9 @@ public partial class UnitProgress
         if (unitBaseAttributes == null || reputationState == null)
             return null;
         if ((practiceState.Mp.PricingThreshold > 0
-                && practiceState.Mp.InvestedWork >= PracticeGrowthRules.Price(unitBaseAttributes.GetAttributeValue("mp_max"), practiceState.Mp.PricingThreshold))
+                && practiceState.Mp.InvestedWork >= PracticeGrowthRules.Price(unitBaseAttributes.GetAttributeValue("mp_max"), practiceState.Mp.PricingThreshold, (PracticeCurveFlags)practiceState.Mp.PricingCurveFlags))
             || (practiceState.Aura.PricingThreshold > 0
-                && practiceState.Aura.InvestedWork >= PracticeGrowthRules.Price(unitBaseAttributes.GetAttributeValue("aura_max"), practiceState.Aura.PricingThreshold)))
+                && practiceState.Aura.InvestedWork >= PracticeGrowthRules.Price(unitBaseAttributes.GetAttributeValue("aura_max"), practiceState.Aura.PricingThreshold, (PracticeCurveFlags)practiceState.Aura.PricingCurveFlags)))
         {
             failureReason = "practice_state: unfinished work must be below the saved point price";
             return null;
@@ -758,6 +758,14 @@ public partial class UnitProgress
                     skillProgress.skill_id,
                     skillProgress.merged_from_skill_ids
                 );
+        }
+        foreach (StringName methodId in practiceState.MethodStates.Keys)
+        {
+            if (progress.GetSkillProgress(methodId) is not { is_learned: true, skill_level: >= 0 and <= 5 })
+            {
+                failureReason = $"practice_state: missing learned skill progress for '{methodId}'";
+                return null;
+            }
         }
 
 

@@ -10,6 +10,7 @@ public partial class run_enemy_template_schema_boundary_regression : LifecycleTe
     public override void _Initialize()
     {
         TestLocalSchemaAcceptsValidJsonDto();
+        TestPracticeProfileImportsAndProjects();
         TestProjectedGraphAcceptsTypedReferenceTables();
         TestProjectedGraphRejectsMissingItemReferences();
         TestCognitionKindIsRequiredAndClosed();
@@ -56,6 +57,49 @@ public partial class run_enemy_template_schema_boundary_regression : LifecycleTe
             0,
             $"immutable Definition graph 应接受 typed 引用表。 errors={FormatErrors(errors)}"
         );
+    }
+
+    private void TestPracticeProfileImportsAndProjects()
+    {
+        TemplateDtoBuilder template = BuildValidTemplate(
+            "practice_profile_schema_template",
+            "practice_profile_schema_weapon"
+        );
+        template.PracticeProfile = new EnemyPracticeProfileJsonDto
+        {
+            IdentityOrSubraceId = "monster_martial_brute",
+            StageId = "adult",
+            MpFillRatioPercent = 75,
+            AuraFillRatioPercent = 80,
+            StartWithAuraActive = true,
+            HarmonyResonanceTier = 4,
+            PrimalAspect = "adamant_bastion",
+            SignatureAffixIds = new[] { "af_root_stance", "af_turtle_pulse" },
+        };
+        _test.Eq(ValidateLocal(template).Count, 0,
+            "合法敌方修炼 profile 应通过本地域 schema 校验。");
+        EnemyTemplateDefinition definition = Project(template,
+            new Dictionary<StringName, ItemDefinition>
+            {
+                ["practice_profile_schema_weapon"] = MakeWeapon(
+                    "practice_profile_schema_weapon", "practice_profile_schema_weapon_type"),
+            });
+        _test.True(definition.PracticeProfile != null,
+            "敌方修炼 profile 应投影到不可变模板定义。");
+        var profile = definition.PracticeProfile;
+        _test.True(profile != null
+            && profile.IdentityOrSubraceId == "monster_martial_brute"
+            && profile.StageId == "adult"
+            && profile.MpFillRatioPercent == 75
+            && profile.AuraFillRatioPercent == 80
+            && profile.StartWithAuraActive
+            && profile.HarmonyResonanceTier == 4
+            && profile.PrimalAspect == PrimalAspectKind.AdamantBastion
+            && profile.SignatureAffixMask != 0UL
+            && profile.SignatureAffixIds.Count == 2
+            && profile.SignatureAffixIds[0] == "af_root_stance"
+            && profile.SignatureAffixIds[1] == "af_turtle_pulse",
+            "投影应保留修炼 profile 的资源比例、阶段、签名词条和四阶法相。");
     }
 
     private void TestProjectedGraphRejectsMissingItemReferences()
@@ -617,6 +661,7 @@ public partial class run_enemy_template_schema_boundary_regression : LifecycleTe
         internal List<string> SkillIds { get; } = new();
         internal Dictionary<string, int> SkillLevelMap { get; } = new();
         internal int GeneratedCoreSkillCount { get; set; }
+        internal EnemyPracticeProfileJsonDto PracticeProfile { get; set; }
         internal Dictionary<string, int> AttributeOverrides { get; } = new();
         internal string TargetRank { get; set; } = "normal";
         internal List<EnemyDropEntryJsonDto> DropEntries { get; } = new();
@@ -647,6 +692,7 @@ public partial class run_enemy_template_schema_boundary_regression : LifecycleTe
                 SkillIds = SkillIds,
                 SkillLevelMap = SkillLevelMap,
                 GeneratedCoreSkillCount = GeneratedCoreSkillCount,
+                PracticeProfile = PracticeProfile,
                 AttributeOverrides = AttributeOverrides,
                 TargetRank = TargetRank,
                 DropEntries = DropEntries,

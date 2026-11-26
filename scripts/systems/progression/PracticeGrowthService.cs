@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Godot;
 
 internal enum PracticeTrackKind
@@ -10,8 +10,9 @@ internal enum PracticeTrackKind
 
 public sealed partial class PracticeGrowthService
 {
-    private static readonly StringName TrackMeditation = "meditation";
-    private static readonly StringName TrackCultivation = "cultivation";
+    internal static readonly StringName TrackMeditation = "meditation";
+    internal static readonly StringName TrackCultivation = "cultivation";
+    private static readonly StringName AuraActivationSkillId = "aura_activation";
     private static readonly HashSet<StringName> PracticeTracks = new()
     {
         TrackMeditation,
@@ -95,123 +96,56 @@ public sealed partial class PracticeGrowthService
 
     public StringName GetActivePracticeSkill(UnitProgress unitProgress, StringName trackType)
     {
-        List<StringName> activeSkillIds = GetActivePracticeSkillIds(unitProgress, trackType);
-        return activeSkillIds.Count == 1 ? activeSkillIds[0] : "";
-    }
-
-    public PracticeSkillLearnStatus CanLearnPracticeSkillTyped(
-        StringName skillId,
-        UnitProgress unitProgress
-    )
-    {
-        StringName trackType = GetTrackTypeForSkill(skillId);
-        if (trackType == "")
-            return PracticeSkillLearnStatus.NonPractice();
-        if (!HasValidPracticeTier(skillId))
-            return PracticeSkillLearnStatus.Practice(trackType, false, false, "");
-
-        List<StringName> existingSkillIds = GetActivePracticeSkillIds(unitProgress, trackType);
-        if (existingSkillIds.Count > 1)
+        var state = unitProgress?.PracticeState;
+        StringName active = ToTrackKind(trackType) switch
         {
-            return PracticeSkillLearnStatus.Practice(
-                trackType,
-                false,
-                false,
-                "",
-                "ambiguous_existing_practice_track"
-            );
-        }
-
-        StringName existingSkillId = existingSkillIds.Count == 1 ? existingSkillIds[0] : "";
-        if (existingSkillId == "")
-            return GetPracticeTier(skillId) == 0
-                ? PracticeSkillLearnStatus.Practice(trackType, true, false, "")
-                : PracticeSkillLearnStatus.Practice(trackType, false, false, "", "basic_practice_required");
-        if (existingSkillId == skillId)
-            return PracticeSkillLearnStatus.Practice(trackType, false, false, existingSkillId);
-        int requiredLevels = GetPracticeTier(skillId) - GetPracticeTier(existingSkillId);
-        if (requiredLevels > (unitProgress.GetSkillProgress(existingSkillId)?.skill_level ?? 0))
-            return PracticeSkillLearnStatus.Practice(trackType, false, false, existingSkillId, "insufficient_practice_depth");
-        return PracticeSkillLearnStatus.Practice(trackType, false, true, existingSkillId);
-    }
-
-    public int CalculateReplacementLevel(
-        StringName oldSkillId,
-        StringName newSkillId,
-        UnitProgress unitProgress
-    )
-    {
-        int oldTier = GetPracticeTier(oldSkillId);
-        int newTier = GetPracticeTier(newSkillId);
-        if (oldTier < 0 || newTier < 0)
-            return -1;
-
-        UnitSkillProgress oldSkillProgress = unitProgress?.GetSkillProgress(oldSkillId);
-        int oldLevel = oldSkillProgress?.skill_level ?? 0;
-        SkillDefinition newSkillDefinition = GetSkillDefinition(newSkillId);
-        if (newSkillDefinition == null)
-            return 0;
-
-        int rawNewLevel = oldLevel + (oldTier - newTier);
-        int maxLevel =
-            newSkillDefinition.MaxLevel >= 0
-                ? Mathf.Max(newSkillDefinition.MaxLevel, 0)
-                : 999;
-        if (newSkillDefinition.DynamicMaxLevelStatId != "")
-        {
-            int absoluteMax = SkillEffectiveMaxLevelRules.GetEffectiveAbsoluteMaxLevel(
-                newSkillDefinition,
-                unitProgress
-            );
-            if (absoluteMax > 0)
-                maxLevel = Mathf.Min(maxLevel, absoluteMax);
-        }
-        return Mathf.Clamp(rawNewLevel, 0, maxLevel);
-    }
-
-    public bool ApplyReplacement(StringName newSkillId, UnitProgress unitProgress)
-    {
-        return ApplyReplacement(newSkillId, unitProgress, false);
-    }
-
-    public bool ApplyReplacement(
-        StringName newSkillId,
-        UnitProgress unitProgress,
-        bool formalLearningVerified
-    )
-    {
-        if (!formalLearningVerified)
-            return false;
-
-        StringName trackType = GetTrackTypeForSkill(newSkillId);
-        if (trackType == "")
-            return false;
-
-        PracticeSkillLearnStatus learnResult = CanLearnPracticeSkillTyped(
-            newSkillId,
-            unitProgress
-        );
-        if (!learnResult.NeedsReplacement)
-            return false;
-
-        StringName oldSkillId = learnResult.ExistingSkillId;
-        if (oldSkillId == "")
-            return false;
-
-        int predictedLevel = CalculateReplacementLevel(oldSkillId, newSkillId, unitProgress);
-        if (predictedLevel < 0)
-            return false;
-
-        ClearReplacedSkillReferences(unitProgress, oldSkillId);
-        unitProgress.RemoveSkillProgress(oldSkillId);
-
-        UnitSkillProgress newSkillProgress = new()
-        {
-            skill_id = newSkillId,
-            is_learned = true,
-            skill_level = predictedLevel,
+            PracticeTrackKind.Meditation => state?.Mp.ActiveMethodId ?? "",
+            PracticeTrackKind.Cultivation => state?.Aura.ActiveMethodId ?? "",
+            _ => "",
         };
-        unitProgress.SetSkillProgress(newSkillProgress);
+        return active != "" && unitProgress.GetSkillProgress(active)?.is_learned == true
+            && GetTrackTypeForSkill(active) == trackType ? active : "";
+    }
+
+    internal IReadOnlyList<StringName> GetLearnedPracticeSkills(UnitProgress progress, StringName track)
+    {
+        var result = new List<StringName>();
+        foreach (StringName id in progress.GetSortedSkillIdsTyped())
+        {
+            if (progress.GetSkillProgress(id)?.is_learned == true && GetTrackTypeForSkill(id) == track)
+                result.Add(id);
+        }
+        return result.AsReadOnly();
+    }
+
+    internal static bool SyncAuraActivationUnlock(UnitProgress progress, IReadOnlyDictionary<StringName, SkillDefinition> skills)
+    {
+        if (!skills.ContainsKey(AuraActivationSkillId)
+            || progress.GetSkillProgress(AuraActivationSkillId)?.is_learned == true
+            || progress.PracticeState.Aura.ActiveMethodId == "")
+            return false;
+        bool qualified = progress.unit_base_attributes.GetAttributeValue(AuraMaxAttr) >= 120;
+        foreach (StringName id in progress.GetSortedSkillIdsTyped())
+        {
+            if (qualified)
+                break;
+            if (progress.GetSkillProgress(id) is not { is_learned: true } learned
+                || !skills.TryGetValue(id, out SkillDefinition definition)
+                || GetExclusivePracticeTrack(definition) != TrackCultivation)
+                continue;
+            int tier = ResolveTierValue(definition.PracticeTier);
+            qualified = tier > TierBasic || (tier == TierBasic && learned.skill_level >= 3);
+        }
+        if (!qualified)
+            return false;
+        progress.SetSkillProgress(new UnitSkillProgress
+        {
+            skill_id = AuraActivationSkillId,
+            is_learned = true,
+            skill_level = 1,
+            granted_source_type = UnitSkillProgress.ToStringName(UnitSkillGrantSourceType.Player),
+        });
+        progress.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura));
         return true;
     }
 
@@ -220,16 +154,100 @@ public sealed partial class PracticeGrowthService
         UnitProgress unitProgress
     )
     {
-        StringName trackType = GetTrackTypeForSkill(skillId);
-        if (trackType == "")
+        StringName track = GetTrackTypeForSkill(skillId);
+        if (track == "")
             return PracticeSkillLearnStatus.NonPractice();
 
-        PracticeSkillLearnStatus result = CanLearnPracticeSkillTyped(skillId, unitProgress);
-        return result.NeedsReplacement
-            ? result.WithPredictedLevel(
-                CalculateReplacementLevel(result.ExistingSkillId, skillId, unitProgress)
-            )
-            : result;
+        StringName active = GetActivePracticeSkill(unitProgress, track);
+        if (unitProgress == null || !HasValidPracticeTier(skillId))
+            return PracticeSkillLearnStatus.Practice(track, false, active);
+        if (unitProgress.GetSkillProgress(skillId)?.is_learned == true)
+            return PracticeSkillLearnStatus.Practice(track, false, active, "practice_already_learned");
+
+        int tier = GetPracticeTier(skillId);
+        if (tier == TierBasic)
+            return PracticeSkillLearnStatus.Practice(track, true, active);
+
+        bool hasFoundation = false;
+        foreach (StringName knownId in GetLearnedPracticeSkills(unitProgress, track))
+        {
+            hasFoundation = true;
+            if (GetPracticeTier(knownId) == tier - 1 && unitProgress.GetSkillProgress(knownId).skill_level >= 3)
+                return PracticeSkillLearnStatus.Practice(track, true, active);
+        }
+
+        return PracticeSkillLearnStatus.Practice(track, false, active,
+            hasFoundation ? "insufficient_practice_depth" : "basic_practice_required");
+    }
+
+    internal static void BindLearnedMethod(UnitProgress progress, SkillDefinition skill)
+    {
+        PracticeTrackState track = ToTrackKind(GetExclusivePracticeTrack(skill)) switch
+        {
+            PracticeTrackKind.Meditation => progress.PracticeState.Mp,
+            PracticeTrackKind.Cultivation => progress.PracticeState.Aura,
+            _ => null,
+        };
+        if (track == null)
+            return;
+
+        progress.PracticeState.GetOrCreateMethodState(skill.SkillId);
+        if (track.ActiveMethodId == "")
+            track.ActiveMethodId = skill.SkillId;
+    }
+
+    internal bool ValidateSavedMethods(UnitProgress progress, PracticeCatalogDefinition catalog, out string reason)
+    {
+        reason = string.Empty;
+        var state = progress.PracticeState;
+        foreach (StringName skillId in progress.GetSortedSkillIdsTyped())
+        {
+            var skill = progress.GetSkillProgress(skillId);
+            if (!skill.is_learned || !catalog.Methods.TryGetValue(skillId, out var method))
+                continue;
+
+            StringName trackName = GetTrackTypeForSkill(skillId);
+            if (!state.MethodStates.TryGetValue(skillId, out var methodState)
+                || GetActivePracticeSkill(progress, trackName) == "")
+            {
+                reason = $"Learned practice '{skillId}' requires a method state and a main method for its track.";
+                return false;
+            }
+
+            var resource = trackName == TrackMeditation ? PracticeGrowthResource.Mp : PracticeGrowthResource.Aura;
+            for (int slot = 1; slot < PracticeMethodState.MaxSlotCount; slot++)
+            {
+                StringName affixId = methodState.GetCustomSlotAffix(slot);
+                if (affixId != "" && !PracticeSlotRules.ValidateSlotOverride(method, GetPracticeTier(skillId),
+                    skill.skill_level, methodState, state.ComprehendedAffixIds, catalog.Affixes,
+                    resource, slot, affixId, out string error))
+                {
+                    reason = $"Practice '{skillId}' slot {slot}: {error}";
+                    return false;
+                }
+            }
+        }
+        foreach (StringName methodId in state.MethodStates.Keys)
+        {
+            if (!catalog.Methods.ContainsKey(methodId))
+            {
+                reason = $"Unknown practice method '{methodId}'.";
+                return false;
+            }
+        }
+        if ((state.Mp.ActiveMethodId != "" && GetTrackTypeForSkill(state.Mp.ActiveMethodId) != TrackMeditation)
+            || (state.Aura.ActiveMethodId != "" && GetTrackTypeForSkill(state.Aura.ActiveMethodId) != TrackCultivation))
+        {
+            reason = "Practice main method is assigned to the wrong track.";
+            return false;
+        }
+        if (state.Focus is { } focus && (!state.MethodStates.ContainsKey(focus.SkillId)
+            || GetTrackTypeForSkill(focus.SkillId) != (focus.Resource == PracticeGrowthResource.Mp ? TrackMeditation : TrackCultivation)))
+        {
+            reason = "Practice focus references a method outside its learned track.";
+            return false;
+        }
+        return true;
     }
 
     public bool InjectFirstUnlockStartingValues(PartyMemberState memberState, StringName trackType)
@@ -309,49 +327,6 @@ public sealed partial class PracticeGrowthService
             SkillPracticeTierKind.Ultimate => TierUltimate,
             _ => -1,
         };
-    }
-
-    private List<StringName> GetActivePracticeSkillIds(
-        UnitProgress unitProgress,
-        StringName trackType
-    )
-    {
-        List<StringName> activeSkillIds = new();
-        if (unitProgress == null || !PracticeTracks.Contains(trackType))
-            return activeSkillIds;
-
-        foreach (StringName skillId in unitProgress.GetSortedSkillIdsTyped())
-        {
-            UnitSkillProgress skillProgress = unitProgress.GetSkillProgress(skillId);
-            if (skillProgress == null || !skillProgress.is_learned)
-                continue;
-            if (GetTrackTypeForSkill(skillId) == trackType)
-                activeSkillIds.Add(skillId);
-        }
-        return activeSkillIds;
-    }
-
-    private static void ClearReplacedSkillReferences(
-        UnitProgress unitProgress,
-        StringName oldSkillId
-    )
-    {
-        if (unitProgress == null || oldSkillId == "")
-            return;
-
-        foreach (StringName professionId in unitProgress.GetSortedProfessionIdsTyped())
-        {
-            UnitProfessionProgress professionProgress = unitProgress.GetProfessionProgress(
-                professionId
-            );
-            if (professionProgress == null)
-                continue;
-            if (professionProgress.core_skill_ids.Contains(oldSkillId))
-            {
-                professionProgress.RemoveCoreSkill(oldSkillId);
-                unitProgress.SetProfessionProgress(professionProgress);
-            }
-        }
     }
 
 }

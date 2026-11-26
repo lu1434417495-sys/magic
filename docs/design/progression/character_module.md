@@ -42,7 +42,7 @@ PartyMemberState 包含 member id、display name、identity（race/subrace/age/b
 
 `PartyMemberState.age_year_boundary_world_step` 是独立年龄年度游标；建卡初始化、复制、canonical payload 与 plain save snapshot 均保留它。只有完整年被消费，余步保留；重复／较早的世界步不再发放年龄。G 奖励不改变年龄、星界记忆或年龄游标；G 达上限后仍继续老化。年龄推进不重发出生／晋升属性、不回满当前资源；角色模块刷新有效年龄阶段并保留既有阶段修正来源，再按实际属性上限裁剪资源。
 
-年龄游标从 SaveVersion 32 起严格保存；当前 SaveVersion 33 同时保存修炼游标、定点投入与潜修快照，不读取旧版本，不提供迁移。现有 `max_natural_age` 仍不是寿终执行入口。2026-10-29 的软阈值资源接入见[修炼资源闭环](practice_growth.md)；世界时间按步先结修炼、再推进年龄/G，新阶段不追溯到前面的时间。
+当前 SaveVersion 34 严格保存年龄游标、修炼主修与配槽、定点投入和潜修快照。旧版本读取会被拒绝。世界时间按步先结修炼、再推进年龄/G，新阶段从下一步生效。详见[修炼资源闭环](practice_growth.md)。
 
 聚焦验证入口：`tests/progression/core/run_natural_age_progression_regression.cs`、`tests/progression/identity/run_age_identity_without_growth_regression.cs`、`tests/progression/core/run_racial_growth_acquisition_regression.cs`。
 

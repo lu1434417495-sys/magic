@@ -98,6 +98,22 @@ internal sealed partial class BattleSkillPreviewService
             preview.AddLogLine("技能或目标无效。");
             return;
         }
+        if (BattlePracticeAffixRules.IsAuraActivationSkill(skillDefinition))
+        {
+            string block = BattlePracticeAffixRules.AuraActivationTargetBlock(active_unit, command);
+            if (block.Length == 0)
+                block = Runtime.GetSkillCommandBlockReason(active_unit, skillDefinition, null);
+            if (block.Length != 0)
+            {
+                preview.AddLogLine(block);
+                return;
+            }
+            preview.allowed = true;
+            preview.AddTargetUnitId(active_unit.UnitId);
+            preview.AddLogLine(active_unit.Practice.Values.AuraActive ? "主动收功。" : "开启斗气激发。");
+            return;
+        }
+
         IBattleSkillPreviewRuntimePort runtime = _runtime;
         bool isMeteorSwarm =
             skillDefinition.CombatProfile.SpecialResolutionProfileId

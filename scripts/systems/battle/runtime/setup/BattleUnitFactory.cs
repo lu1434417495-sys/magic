@@ -527,6 +527,17 @@ internal sealed class BattleUnitFactory
             unit.GetEquipmentView(),
             _runtime.GetItemDefIndexTyped()
         );
+        if (unit.PracticeState.IsInitialized && previousSnapshot != null
+            && template.PracticeProfile is { } practiceProfile)
+        {
+            if (practiceProfile.MpFillRatioPercent > 0)
+            {
+                snapshot.SetValue(AttributeService.MP_MAX, previousSnapshot.GetValue(AttributeService.MP_MAX));
+                snapshot.SetValue(AttributeService.MP_MAX_UNRESERVED, previousSnapshot.GetValue(AttributeService.MP_MAX_UNRESERVED));
+            }
+            if (practiceProfile.AuraFillRatioPercent > 0)
+                snapshot.SetValue(AttributeService.AURA_MAX, previousSnapshot.GetValue(AttributeService.AURA_MAX));
+        }
         unit.attribute_snapshot = snapshot;
         unit.CharacterLevel = template.CreatureLevel;
         unit.ChallengeRating = template.ChallengeRating;
@@ -803,6 +814,7 @@ internal sealed class BattleUnitFactory
             ap,
             us.GetMovePointCapacity()
         );
+        FreezeAllyPracticeState(us, ms);
         us.SetActionThresholdTyped(
             _resolve_action_threshold_from_snapshot(snap, defaults.ActionThreshold)
         );
@@ -834,6 +846,39 @@ internal sealed class BattleUnitFactory
             }
         _ensure_basic_attack_skill(us);
         return us;
+    }
+
+    private void FreezeAllyPracticeState(BattleUnitState unit, PartyMemberState member)
+    {
+        if (unit == null || member?.progression == null)
+            return;
+
+        IBattleRuntimeCharacterGateway characterGateway = GetCharacterGateway();
+        PracticeTrackSnapshot mp = characterGateway?.GetPracticeSnapshot(
+            member.member_id,
+            PracticeGrowthResource.Mp
+        );
+        PracticeTrackSnapshot aura = characterGateway?.GetPracticeSnapshot(
+            member.member_id,
+            PracticeGrowthResource.Aura
+        );
+        ulong affixMask = (mp?.EffectiveAffixMask ?? 0UL)
+            | (aura?.EffectiveAffixMask ?? 0UL);
+        PracticeHarmonySnapshot harmony = mp?.Harmony ?? aura?.Harmony;
+        var header = new BattlePracticeFrozenHeader(
+            mp?.SkillId ?? new StringName(""),
+            aura?.SkillId ?? new StringName(""),
+            mp?.IsAttuning == true,
+            aura?.IsAttuning == true,
+            affixMask,
+            harmony?.Tier ?? 0,
+            harmony?.PrimalAspect ?? PrimalAspectKind.None
+        );
+
+        unit.PracticeState.InitializeFrozen(header, startAuraActive: false);
+        BattlePracticeAffixRules.RefreshManaWaterline(unit);
+        if (header.HasAffix(PracticeAffixKind.ImmovablePeak))
+            unit.ClampCurrentMovePointsToCapacity();
     }
 
     private BattleUnitState _build_runtime_enemy_unit(

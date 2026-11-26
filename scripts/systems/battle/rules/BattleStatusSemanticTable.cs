@@ -356,6 +356,9 @@ public static class BattleStatusSemanticTable
         return IsDispellableBeneficialStatus(statusEntry.status_id);
     }
 
+    internal static bool IsHardControlStatus(StringName statusId) =>
+        Array.IndexOf(HardControlStatusIds, statusId) >= 0;
+
     public static bool IsHardControlled(BattleUnitState unitState)
     {
         if (unitState == null)

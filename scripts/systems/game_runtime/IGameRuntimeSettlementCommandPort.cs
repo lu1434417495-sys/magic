@@ -20,6 +20,20 @@ internal interface IGameRuntimeSettlementStatePort
     PartyState GetPartyState();
     PracticeTrackSnapshot GetPracticeSnapshot(StringName memberId, PracticeGrowthResource resource);
     bool TryStartPracticeFocus(IReadOnlyDictionary<StringName, PracticeGrowthResource> selections, out string reason);
+    bool TryConfigurePracticeSlot(
+        StringName memberId,
+        StringName skillId,
+        int slotIndex,
+        StringName affixId,
+        out string reason
+    );
+    bool TrySwitchActivePracticeMethod(
+        StringName memberId,
+        PracticeGrowthResource resource,
+        StringName targetMethodId,
+        out string reason
+    );
+    bool ClearPracticeAttunement(StringName memberId);
     StringName GetWorldGenerationId();
     StringName AllocateEquipmentInstanceId();
     GodotProjectionLease<GDictionary> GetSettlementRecordLease(string settlementId);

@@ -9,25 +9,76 @@ public partial class PartyManagementWindow
     private string BuildPracticeDetailsText(StringName memberId)
     {
         PartyManagementMemberView view = GetMemberView(memberId);
-        var lines = new List<string> { "修炼：" };
-        void Append(string label, PracticeTrackSnapshot practice)
+        var lines = new List<string> { "修炼（六维容器与拓印词条）：" };
+
+        PracticeTrackSnapshot mp = view?.MpPractice;
+        PracticeTrackSnapshot aura = view?.AuraPractice;
+        PracticeTrackSnapshot availablePractice = mp ?? aura;
+        PracticeHarmonySnapshot harmony = mp?.Harmony ?? aura?.Harmony;
+        if (harmony != null && harmony.Tier > 0)
+        {
+            string skewNote = harmony.IsSkewedFallback ? "（双池偏盛降阶）" : "";
+            string aspectText = harmony.PrimalAspect switch
+            {
+                PrimalAspectKind.JudgementBlade => " · 混元【裁决剑罡相】",
+                PrimalAspectKind.AdamantBastion => " · 混元【不动金刚相】",
+                PrimalAspectKind.EternalSpring => " · 混元【生生济世相】",
+                PrimalAspectKind.StarfireCataclysm => " · 混元【焚星狂澜相】",
+                _ => "",
+            };
+            lines.Add($"  心气相通：第 {harmony.Tier} 重{skewNote}{aspectText}");
+        }
+        else
+            lines.Add("  心气相通：尚未形成");
+        if (availablePractice is { PostBattleWeaknessSteps: > 0 })
+        {
+            lines.Add($"  残烛温养期：剩余 {availablePractice.PostBattleWeaknessSteps} 世界步（旅店整备可立即平复）");
+        }
+
+        void AppendTrack(string label, PracticeTrackSnapshot practice)
         {
             if (practice == null)
             {
-                lines.Add($"{label}：尚未学习功法。");
+                lines.Add($"{label}：尚未装备主修功法。");
                 return;
             }
-            lines.Add($"{label}：{practice.DisplayName} · {practice.Level} 级");
-            lines.Add($"  已练成容量 {practice.Capacity}；增长骤降容量 {practice.Threshold}");
-            lines.Add($"  当前资源 {practice.Current} / {practice.EffectiveMaximum}；日回复能力 {practice.DailyRecovery:0.###############}");
-            lines.Add($"  每日训练投入 {practice.DailyWork:0.###############}；起始增长效率 {PracticeGrowthRules.Efficiency(practice.Capacity, practice.Threshold):0.####%}");
+
+            string tierLabel = PracticeGrowthService.GetTierDisplayName(practice.Tier);
+            string attunement = practice.IsAttuning
+                ? $" [经脉调息剩余 {practice.AttunementRemainingSteps} 步 · 自由槽暂挂]"
+                : "";
+            lines.Add($"{label}：{practice.DisplayName}（{tierLabel} · {practice.Level} 级，同轨已学 {practice.LearnedMethodIds.Count} 门）{attunement}");
+            lines.Add($"  永久基础容量 {practice.Capacity} / 软阈值标尺 {practice.Threshold}");
+            lines.Add($"  当前可用池 {practice.Current} / {practice.EffectiveMaximum}；自然日回复 {practice.DailyRecovery:0.##}");
+            double efficiency = PracticeGrowthRules.Efficiency(
+                practice.Capacity, practice.Threshold, practice.CurveFlags);
+            lines.Add($"  每日基础功量 {practice.DailyWork:0.####}；当前吸收效率 {efficiency:0.##%}");
             lines.Add(practice.MasteryRequired > 0
-                ? $"  熟练度 {practice.Mastery:0.##} / {practice.MasteryRequired:0.##}"
-                : "  功法已满级，仍可继续扩充容量。");
-            lines.Add($"  共享潜修下次可用世界步：{practice.NextFocusStep}；安全据点可选择一轨潜修 3 步。");
+                ? $"  功法熟练度 {practice.Mastery:0.##} / {practice.MasteryRequired:0.##}"
+                : "  功法已臻 5 级圆满。");
+            foreach (PracticeSlotSnapshot slot in practice.Slots)
+            {
+                string prefix = slot.SlotIndex == 0 ? "本命槽①" : $"自由槽{slot.SlotIndex + 1}";
+                if (!slot.IsUnlocked)
+                {
+                    lines.Add($"    · {prefix}：需本功法达 {slot.UnlockLevel} 级解锁（原配：{slot.DisplayName}）");
+                    continue;
+                }
+
+                string source = slot.SlotIndex == 0
+                    ? "锁死本命"
+                    : slot.IsOverride ? "拓印覆写" : "功法原配";
+                string suspended = slot.IsEffective ? "" : "（调息暂挂）";
+                lines.Add($"    · {prefix}：{slot.DisplayName} [{source}]{suspended}");
+            }
         }
-        Append("冥想", view?.MpPractice);
-        Append("斗气", view?.AuraPractice);
+
+        AppendTrack("冥想", mp);
+        AppendTrack("斗气", aura);
+        if (availablePractice != null)
+        {
+            lines.Add($"  个人已领悟词条库：{availablePractice.ComprehendedAffixIds.Count} 项；共享潜修下次可用步：{availablePractice.NextFocusStep}。");
+        }
         return string.Join("\n", lines);
     }
 

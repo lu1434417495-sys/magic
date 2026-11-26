@@ -31,6 +31,7 @@
     <Compile Include="../../scripts/systems/content/skills/CombatUnitTargetSlotRules.cs" Link="Shared/CombatUnitTargetSlotRules.cs" />
     <Compile Include="../../scripts/systems/content/skills/CombatWeaponRangePolicy.cs" Link="Shared/CombatWeaponRangePolicy.cs" />
     <Compile Include="../../scripts/player/progression/definitions/AuthoredMindReadFactsDefinition.cs" Link="Shared/AuthoredMindReadFactsDefinition.cs" />
+    <Compile Include="../../scripts/player/progression/definitions/PracticeAffixCatalogDefinition.cs" Link="Shared/PracticeAffixCatalogDefinition.cs" />
     <Compile Include="../../scripts/player/progression/CombatChainDamageDefinition.cs" Link="Shared/CombatChainDamageDefinition.cs" />
     <Compile Include="../../scripts/player/progression/CombatSkillResourceCosts.cs" Link="Shared/CombatSkillResourceCosts.cs" />
     <Compile Include="../../scripts/player/progression/CombatCastVariantDef.cs" Link="Shared/CombatCastVariantDef.cs" />
@@ -87,6 +88,8 @@
     <Compile Include="../../scripts/systems/content/json/ContentJsonSchemaContracts.cs" Link="Shared/ContentJsonSchemaContracts.cs" />
     <Compile Include="../../scripts/systems/content/json/ContentJsonSchemaSampleDomain.cs" Link="Shared/ContentJsonSchemaSampleDomain.cs" />
     <Compile Include="../../scripts/systems/content/json/ContentJsonOfflineValidationSampleDomain.cs" Link="Shared/ContentJsonOfflineValidationSampleDomain.cs" />
+    <Compile Include="../../scripts/systems/content/practice/PracticeOfflineValidation.cs" Link="Shared/PracticeOfflineValidation.cs" />
+    <Compile Include="../../scripts/systems/content/practice/PracticeJsonContracts.cs" Link="Shared/PracticeJsonContracts.cs" />
     <Compile Include="../../scripts/systems/content/skills/PendingCastBindingModeKind.cs" Link="Shared/PendingCastBindingModeKind.cs" />
     <Compile Include="../../scripts/systems/content/skills/BattleBlinkStrikePresentationStyle.cs" Link="Shared/BattleBlinkStrikePresentationStyle.cs" />
     <Compile Include="../../scripts/systems/content/skills/CombatStatusReapplicationPolicy.cs" Link="Shared/CombatStatusReapplicationPolicy.cs" />
@@ -126,6 +129,7 @@
     <Compile Include="../../scripts/systems/content/enemies/EnemyContentJsonImportParser.cs" Link="Shared/EnemyContentJsonImportParser.cs" />
     <Compile Include="../../scripts/systems/content/enemies/EnemyContentJsonAuthoringDomains.cs" Link="Shared/EnemyContentJsonAuthoringDomains.cs" />
     <Compile Include="../../scripts/systems/content/enemies/EnemyContentImportValidator.Rules.cs" Link="Shared/EnemyContentImportValidator.Rules.cs" />
+    <Compile Include="../../scripts/enemies/definitions/EnemyPracticeProfileDefinition.cs" Link="Shared/EnemyPracticeProfileDefinition.cs" />
     <Compile Include="../../scripts/systems/battle/core/BattleTimeRules.cs" Link="Shared/BattleTimeRules.cs" />
     <Compile Include="../../scripts/systems/battle/content/BattleEncounterJsonContracts.cs" Link="Shared/BattleEncounterJsonContracts.cs" />
     <Compile Include="../../scripts/systems/battle/content/BattleEncounterJsonImportParser.cs" Link="Shared/BattleEncounterJsonImportParser.cs" />

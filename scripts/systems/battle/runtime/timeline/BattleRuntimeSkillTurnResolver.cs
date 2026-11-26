@@ -329,12 +329,15 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         {
             return BattleSkillCastBlockReasonKind.InvalidSkillOrTarget;
         }
+        if (BattlePracticeAffixRules.IsAuraActivationSkill(skillDefinition)
+            && (!active_unit.Practice.OwnerPresent || BattlePracticeAffixRules.GetAuraMax(active_unit) <= 0))
+            return BattleSkillCastBlockReasonKind.AuraLocked;
         CombatSkillResourceCosts costs = GetEffectiveSkillResourceCosts(
             active_unit,
             skillDefinition,
             skillLevelOverride: skillLevel
         );
-        int cooldown = active_unit.GetCooldown(skillDefinition.SkillId);
+        int cooldown = GetSkillCooldownRemaining(active_unit, skillDefinition);
         if (cooldown > 0)
         {
             return BattleSkillCastBlockReasonKind.Cooldown;
@@ -445,6 +448,11 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
             castVariant
         );
 
+    private int GetSkillCooldownRemaining(BattleUnitReadView unit, SkillDefinition skill) =>
+        BattlePracticeAffixRules.IsAuraActivationSkill(skill)
+            ? BattlePracticeAffixRules.GetAuraActivationCooldown(unit, _runtime?.GetState()?.timeline?.current_tu ?? 0)
+            : unit.GetCooldown(skill?.SkillId ?? Empty);
+
     internal string FormatSkillCastBlockReason(
         BattleUnitReadView active_unit,
         SkillDefinition skillDefinition,
@@ -463,7 +471,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
                 "正式技能检查未绑定，无法施放该技能。",
             BattleSkillCastBlockReasonKind.InvalidCaster => "技能施放者无效。",
             BattleSkillCastBlockReasonKind.Cooldown =>
-                $"{DisplayName(skillDefinition)} 仍在冷却中（{active_unit.GetCooldown(skillDefinition?.SkillId ?? Empty)}）。",
+                $"{DisplayName(skillDefinition)} 仍在冷却中（{GetSkillCooldownRemaining(active_unit, skillDefinition)}）。",
             BattleSkillCastBlockReasonKind.MpLocked => "法力尚未解锁，无法施放该技能。",
             BattleSkillCastBlockReasonKind.StaminaLocked => "体力尚未解锁，无法施放该技能。",
             BattleSkillCastBlockReasonKind.AuraLocked => "斗气尚未解锁，无法施放该技能。",
@@ -732,8 +740,9 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         active_unit.SetCurrentMp(active_unit.GetCurrentMp() - costs.MpCost);
         active_unit.SetCurrentStamina(active_unit.GetCurrentStamina() - costs.StaminaCost);
         active_unit.SetCurrentAura(active_unit.GetCurrentAura() - costs.AuraCost);
+        BattlePracticeAffixRules.OnSkillResourcesPaid(active_unit, skillDefinition, costs);
         int cooldown = Math.Max(costs.CooldownTu, 0);
-        if (cooldown > 0)
+        if (cooldown > 0 && !BattlePracticeAffixRules.IsAuraActivationSkill(skillDefinition))
         {
             active_unit.SetCooldownTyped(skillDefinition.SkillId, cooldown);
         }
@@ -836,6 +845,7 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         }
         active_unit.SetCurrentStamina(active_unit.GetCurrentStamina() - totalStaminaCost);
         active_unit.SetCurrentAura(active_unit.GetCurrentAura() - costs.AuraCost);
+        BattlePracticeAffixRules.OnSkillResourcesPaid(active_unit, skillDefinition, costs);
         _runtime?.CaptureCommittedTemporarySkillObservations(active_unit, skillDefinition);
         transaction.EquipmentSpellCast = active_unit.EquipmentSpellCast?.Clone();
         _runtime?.CommitTemporarySkillCost(active_unit, skillDefinition);
@@ -915,7 +925,11 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         }
         if (auraRefund > 0)
         {
-            active_unit.SetCurrentAura(Math.Min(active_unit.GetCurrentAura() + auraRefund, GetUnitAuraMax(active_unit)));
+            int before = active_unit.GetCurrentAura();
+            active_unit.SetCurrentAura(Math.Min(
+                BattlePracticeAffixRules.SaturatingAdd(before, auraRefund), GetUnitAuraMax(active_unit)));
+            ref BattlePracticeMutableValues practice = ref active_unit.PracticeState.Values;
+            practice.RealAuraSpent = Math.Max(0, practice.RealAuraSpent - Math.Max(0, active_unit.GetCurrentAura() - before));
             changed = true;
         }
         if (changed)
@@ -1165,6 +1179,8 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         BattleState battleStateOverride = null
     )
     {
+        if (BattlePracticeAffixRules.IsAuraActivationSkill(skillDefinition))
+            return BattlePracticeAffixRules.ResolveAuraActivationCosts(active_unit);
         CombatSkillResourceCosts costs = GetEffectiveSkillResourceCosts(
             skillDefinition,
             ResolveSkillRuleLevel(active_unit, skillDefinition),
@@ -1181,7 +1197,8 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         CombatDirectionalPiercingDefinition piercing =
             skillDefinition?.CombatProfile?.DirectionalPiercing;
         if (active_unit == null || piercing == null)
-            return BattleProfessionSkillRules.ApplyStartupDiscount(active_unit, skillDefinition, costs);
+            return BattlePracticeAffixRules.ApplyPracticeCostModifiers(active_unit, skillDefinition,
+                BattleProfessionSkillRules.ApplyStartupDiscount(active_unit, skillDefinition, costs));
         int effectiveRange = BattleRangeService.GetEffectiveSkillRange(
             active_unit,
             skillDefinition
@@ -1197,7 +1214,8 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
                 strengthModifier
             ),
         };
-        return BattleProfessionSkillRules.ApplyStartupDiscount(active_unit, skillDefinition, costs);
+        return BattlePracticeAffixRules.ApplyPracticeCostModifiers(active_unit, skillDefinition,
+                BattleProfessionSkillRules.ApplyStartupDiscount(active_unit, skillDefinition, costs));
     }
 
     internal CombatSkillResourceCosts GetEffectiveSkillResourceCosts(
@@ -1208,6 +1226,8 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         int? skillLevelOverride = null
     )
     {
+        if (BattlePracticeAffixRules.IsAuraActivationSkill(skillDefinition))
+            return BattlePracticeAffixRules.ResolveAuraActivationCosts(active_unit);
         CombatSkillResourceCosts costs = GetEffectiveSkillResourceCosts(
             skillDefinition,
             skillLevelOverride ?? ResolveSkillRuleLevel(active_unit, skillDefinition),
@@ -1224,7 +1244,8 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
         CombatDirectionalPiercingDefinition piercing =
             skillDefinition?.CombatProfile?.DirectionalPiercing;
         if (!active_unit.IsValid || piercing == null)
-            return BattleProfessionSkillRules.ApplyStartupDiscount(spellSource, skillDefinition, costs);
+            return BattlePracticeAffixRules.ApplyPracticeCostModifiers(active_unit, skillDefinition,
+                BattleProfessionSkillRules.ApplyStartupDiscount(spellSource, skillDefinition, costs));
         int effectiveRange = BattleRangeService.GetEffectiveSkillRange(
             active_unit,
             skillDefinition
@@ -1237,7 +1258,8 @@ internal sealed partial class BattleRuntimeSkillTurnResolver : IBattleStatusDura
                 active_unit.GetAttributeValue(new StringName("strength_modifier"))
             ),
         };
-        return BattleProfessionSkillRules.ApplyStartupDiscount(spellSource, skillDefinition, costs);
+        return BattlePracticeAffixRules.ApplyPracticeCostModifiers(active_unit, skillDefinition,
+                BattleProfessionSkillRules.ApplyStartupDiscount(spellSource, skillDefinition, costs));
     }
 
     private static CombatSkillResourceCosts GetEffectiveSkillResourceCosts(

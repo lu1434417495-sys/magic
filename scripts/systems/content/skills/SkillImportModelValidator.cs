@@ -136,6 +136,18 @@ internal sealed class SkillImportModelValidator
     )
     {
         StringName skillId = skill.SkillId;
+        if (skill.RuntimeBehaviorKind == SkillRuntimeBehaviorKind.PracticeAuraActivation
+            && (skill.LearnSource != "internal"
+                || skill.CombatProfile is not { } aura
+                || aura.TargetSelectionModeKind != BattleTargetSelectionMode.Self
+                || aura.TargetTeamFilter != "self"
+                || aura.EffectDefinitions.Count != 0
+                || aura.CastVariants.Count != 0
+                || aura.GetEffectiveCastingTimeTu(1) > 0
+                || aura.Windup != null))
+        {
+            errors.Add($"Skill {skillId} practice_aura_activation requires an internal, immediate self skill with no effects or variants.");
+        }
         if ((skill.DisplayName ?? "").Trim().Length == 0)
             errors.Add($"Skill {skillId} is missing display_name.");
         if (skill.MaxLevel < 0 && skill.DynamicMaxLevelStatId == "")
