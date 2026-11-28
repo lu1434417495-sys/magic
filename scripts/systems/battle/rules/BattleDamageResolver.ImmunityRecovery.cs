@@ -12,7 +12,7 @@ public partial class BattleDamageResolver
     {
         if (state == null || _equipment_ability_damage_query == null) return false;
         var targets = targetIds == null ? null : new HashSet<StringName>(targetIds);
-        return state.GetUnitsTyped().Any(unit => unit.IsAlive() && (targets == null || targets.Contains(unit.unit_id))
+        return state.EnumerateUnitsReadOnly().Any(unit => unit.IsAlive() && (targets == null || targets.Contains(unit.unit_id))
             && _equipment_ability_damage_query.CollectImmunityRecoveries(unit).Count > 0);
     }
 

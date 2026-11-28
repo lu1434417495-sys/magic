@@ -25,17 +25,20 @@ internal static partial class BattleEquipmentHuntRules
     internal static void ReconcileProgress(BattleState state)
     {
         if (state == null) return;
-        foreach (var owner in state.GetUnitsTyped())
+        foreach (var owner in state.EnumerateUnitsReadOnly())
         {
             var profiles = GetActiveProfiles(state, owner);
+            if (profiles.Count == 0 && owner.EquipmentTemporalState.HuntProgress.Count == 0)
+                continue;
             var groups = profiles.Select(p => p.Profile.LogicalGroupId)
                 .Concat(owner.EquipmentTemporalState.HuntProgress.Keys).Distinct().ToArray();
+            BattleUnitState writable = state.GetUnitForWrite(owner.unit_id);
             foreach (var group in groups)
             {
-                var mark = GetActiveMark(state, owner, group);
+                var mark = GetActiveMark(state, writable, group);
                 bool enabled = profiles.Any(p => p.Profile.LogicalGroupId == group && p.Profile.ProgressCapacity > 0);
-                if (!owner.EquipmentTemporalState.HuntProgress.TryGetValue(group, out var ledger))
-                    owner.EquipmentTemporalState.HuntProgress.Add(group, ledger = new());
+                if (!writable.EquipmentTemporalState.HuntProgress.TryGetValue(group, out var ledger))
+                    writable.EquipmentTemporalState.HuntProgress.Add(group, ledger = new());
                 bool preserve = ledger.TargetUnitId == (mark?.TargetUnitId ?? new StringName(""))
                     && (mark == null || ledger.MarkExpiresAtTu > BattleObservationRules.Now(state));
                 ledger.Reconcile(mark?.TargetUnitId ?? "", mark?.ExpiresAtTu ?? 0, enabled, preserve);

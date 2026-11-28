@@ -204,7 +204,10 @@ internal sealed partial class BattleRootDamageCommandState
     {
         RegisterAmbushPlan(ambushActorId, ambushPlan);
         if (state == null) return;
-        foreach (BattleUnitState unit in state.GetUnitsTyped())
+        // A root-command snapshot only reads these initial facts. In a detached preview,
+        // GetUnitsTyped() routes through Units() and materializes every borrowed unit for
+        // write; the read-only enumeration keeps unrelated units borrowed.
+        foreach (BattleUnitState unit in state.EnumerateUnitsReadOnly())
         {
             if (unit == null) continue;
             CaptureProfessionInitialDeathSequence(unit);

@@ -98,7 +98,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
         var activeBindings = new List<ActiveEquipmentAbilityBinding>();
         foreach (StringName sourceId in state.GetUnitIdsTyped(sorted: true))
         {
-            if (!state.TryGetUnitTyped(sourceId, out BattleUnitState source)
+            if (!state.TryResolveUnitReadOnly(sourceId, out BattleUnitState source)
                 || source?.IsAlive() != true
                 || !BattleTargetTeamRules.IsUnitValidForFilter(source, attacker, "enemy"))
             {
@@ -143,7 +143,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
         var activeBindings = new List<ActiveEquipmentAbilityBinding>();
         foreach (StringName sourceId in state.GetUnitIdsTyped(sorted: true))
         {
-            if (!state.TryGetUnitTyped(sourceId, out BattleUnitState source)
+            if (!state.TryResolveUnitReadOnly(sourceId, out BattleUnitState source)
                 || source?.IsAlive() != true
                 || !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "enemy"))
             {
@@ -189,7 +189,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
         var activeBindings = new List<ActiveEquipmentAbilityBinding>();
         foreach (StringName sourceId in state.GetUnitIdsTyped(sorted: true))
         {
-            if (!state.TryGetUnitTyped(sourceId, out BattleUnitState source) || source?.IsAlive() != true
+            if (!state.TryResolveUnitReadOnly(sourceId, out BattleUnitState source) || source?.IsAlive() != true
                 || !BattleTargetTeamRules.IsUnitValidForFilter(source, beneficiary, "ally")) continue;
             _collectActiveBindings(source, BindingCapability.CheckAura, destination: activeBindings);
             foreach (ActiveEquipmentAbilityBinding active in activeBindings)

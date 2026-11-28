@@ -62,7 +62,7 @@ public partial class BattleDamageResolver
             || BattleSkillSpellClassificationRules.IsNormalSpell(skill)) return null;
         using var grid = new BattleGridService();
         var unseen = new Dictionary<StringName, bool>();
-        foreach (var unit in state.GetUnitsTyped())
+        foreach (var unit in state.EnumerateUnitsReadOnly())
             unseen[unit.unit_id] = BattleConcealmentRules.CaptureQualification(state, grid, actor, unit).HasUnseenQualification;
         return _equipment_ability_damage_query?.CaptureAmbushPlan(state, actor, unseen, ownNormalAction)
             ?.Clone(ordinaryMeleeCommand);

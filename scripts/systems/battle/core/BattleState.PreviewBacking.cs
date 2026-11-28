@@ -440,21 +440,20 @@ public partial class BattleState
     internal bool TryResolveUnitReadOnly(StringName unitId, out BattleUnitState unitState)
     {
         unitState = null;
-        StringName normalized = NormalizeUnitId(unitId);
-        if (normalized == "")
+        if (unitId?.IsEmpty != false)
             return false;
         if (_previewBacking == null)
         {
-            return _unitsById.TryGetValue(normalized, out unitState) && unitState != null;
+            return _unitsById.TryGetValue(unitId, out unitState) && unitState != null;
         }
-        if (_previewBacking.RemovedUnitIds.Contains(normalized))
+        if (_previewBacking.RemovedUnitIds.Contains(unitId))
             return false;
-        if (_unitsById.TryGetValue(normalized, out unitState))
+        if (_unitsById.TryGetValue(unitId, out unitState))
             return unitState != null;
         if (_previewBacking.UnitsClearedFromRoot || _previewBacking.RootState == null)
             return false;
         _previewBacking.VerifyBorrowEpoch();
-        return _previewBacking.RootState._unitsById.TryGetValue(normalized, out unitState)
+        return _previewBacking.RootState._unitsById.TryGetValue(unitId, out unitState)
             && unitState != null;
     }
 

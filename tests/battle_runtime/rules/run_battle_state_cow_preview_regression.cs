@@ -24,6 +24,7 @@ public partial class run_battle_state_cow_preview_regression : LifecycleTestScen
             TestNoReadTimeMutationOnNullEquipmentViewAndPartyBackpack();
             TestTemporaryEdgeSourceDeathInvalidatesPreviewEdgesWithoutTouchingRoot();
             TestTwoPassBranchSignatureMergesRestoredAndSeparatesSideStateDiffs();
+            TestLargeRosterRedirectAndThresholdPathsOnlyOwnAffectedUnits();
             TestPostPreviewLiveMutationDoesNotAffectReturnedDamagePreview();
 
             RequestTestExit(_test.Finish("BattleState CoW preview regression"));
@@ -629,6 +630,160 @@ public partial class run_battle_state_cow_preview_regression : LifecycleTestScen
         {
             BattleTestFixture.DisposeBattleState(root);
         }
+    }
+
+    private void TestLargeRosterRedirectAndThresholdPathsOnlyOwnAffectedUnits()
+    {
+        var attacker = BattleTestFixture.BuildUnit("cow_attacker", "player", new(0, 0));
+        var target = BattleTestFixture.BuildUnit("cow_target", "enemy", new(1, 0), currentHp: 25);
+        var protector = BattleTestFixture.BuildUnit("cow_protector", "enemy", new(1, 1), currentHp: 40);
+        var enemies = new List<BattleUnitState> { target, protector };
+        for (int i = 0; i < 10; i++)
+            enemies.Add(BattleTestFixture.BuildUnit($"cow_bystander_{i}", "enemy", new(3 + i % 5, i / 5)));
+
+        using var fixture = BattleTestFixture.CreateFlatBattle(
+            "cow_large_equipment_preview", new(8, 3), new[] { attacker }, enemies);
+        BattleState root = fixture.State;
+        BattleDamageResolver resolver = fixture.Runtime.GetDamageResolver();
+        CombatEffectDefinition effect = TestSkillDefinitionProjection.BuildEffect(
+            "damage", damageTag: "physical_blunt", power: 6);
+        var context = new BattleAiContext { unit_state = attacker };
+        var guard = new BattleAiMutationGuard();
+
+        var canonical = BattleDamagePreviewWorkingSet.CreateDetached(attacker, target, root);
+        try
+        {
+            _test.True(guard.Capture(context, root), "Capture the root before canonical preview.");
+            var result = resolver.PreviewDamageEffectOnWorkingSetTyped(
+                canonical,
+                effect,
+                DamageResolutionContext.Empty()
+                    .WithBattleState(canonical.BattleState)
+                    .WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect)
+                    .WithDetachedPreviewMode());
+            _test.Eq(result.HpDamage, 6, "Canonical preview must resolve damage on the large roster.");
+            _test.Eq(canonical.BattleState.OwnedUnitOverlayCount, 2,
+                "Canonical damage preview must own only attacker and target.");
+            AssertRootUnchanged(guard, context, "Canonical damage preview");
+        }
+        finally { BattleTestFixture.DisposeBattleState(canonical.BattleState); }
+
+        const string redirectSourceKey = "cow_redirect_source";
+        protector.EquipmentDefenseState.Sources = new[]
+        {
+            new BattleEquipmentDefenseSource(
+                redirectSourceKey,
+                "cow_redirect_binding",
+                new EquipmentDamageRedirectDefenseDefinition
+                {
+                    ProfileId = "cow_redirect_profile",
+                    ReplacementGroupId = "cow_redirect_group",
+                    ActivationSkillId = "cow_redirect_prepare",
+                    TargetRadius = 1,
+                },
+                "cow_redirect_instance"),
+        };
+        protector.EquipmentDefenseState.Preparations[redirectSourceKey] =
+            new BattleEquipmentDefensePreparation("cow_redirect_prepare", target.unit_id);
+
+        var redirect = BattleDetachedPreviewState.Create(root, target);
+        BattleUnitState detachedAttacker = attacker.DuplicateForPreview();
+        try
+        {
+            _test.True(guard.Capture(context, root), "Capture the root before entering the redirect path.");
+            _test.Eq(redirect.State.OwnedUnitOverlayCount, 1, "Protector must start borrowed.");
+            resolver.ResolveEffects(
+                detachedAttacker,
+                redirect.GetUnit(target.unit_id),
+                new[] { effect },
+                DamageResolutionContext.Empty()
+                    .WithBattleState(redirect.State)
+                    .WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect)
+                    .WithDetachedPreviewMode());
+            _test.Eq(redirect.State.OwnedUnitOverlayCount, 2,
+                "Redirect must materialize only the protector in addition to the target.");
+            _test.Eq(redirect.GetUnit(protector.unit_id).GetCurrentHp(), 34,
+                "Redirect must apply damage to the private protector.");
+            AssertRootUnchanged(guard, context, "Redirect preview");
+        }
+        finally
+        {
+            BattleTestFixture.DisposeBattleUnit(detachedAttacker);
+            BattleTestFixture.DisposeBattleState(redirect.State);
+        }
+
+        var thresholdProfile = new EquipmentTemporaryHitPointDefinition
+        {
+            ProfileId = "cow_threshold_pool",
+            Trigger = EquipmentTemporaryHitPointTriggerKind.DamageThreshold,
+            Radius = 1,
+            MaxTargets = 1,
+            ThresholdPercent = 50,
+            Minimum = 7,
+            Maximum = 7,
+            DurationTu = 100,
+            ReplacementGroupId = "cow_threshold_group",
+            UsageKey = "cow_threshold_usage",
+            UsagePeriod = EquipmentAbilityUsagePeriodKind.PerBattle,
+            MaxUses = 1,
+            PerBattleScopeId = "cow_threshold_scope",
+        };
+        BattleTestFixture.PublishEquipmentAbilityBinding(fixture.Runtime, new EquipmentAbilityBindingDefinition
+        {
+            BindingId = "cow_threshold_binding",
+            Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { thresholdProfile }),
+        });
+        protector.ReplaceEquipmentAbilityProjectionTyped(
+            new[]
+            {
+                new BattleEquipmentAbilitySourceState
+                {
+                    EffectiveInstanceKey = "cow_threshold_source",
+                    EquipmentDefId = "cow_threshold_item",
+                    SourceEquipmentInstanceId = "cow_threshold_instance",
+                    SourceKind = EquipmentAbilitySourceKind.PlayerPersistentEquipment,
+                    AbilityIds = new List<StringName> { "cow_threshold_binding" },
+                },
+            },
+            Array.Empty<BattleTemporalProgressModifierState>());
+
+        var threshold = BattleDetachedPreviewState.Create(root, target);
+        try
+        {
+            _test.True(guard.Capture(context, root), "Capture the root before the threshold reaction.");
+            _test.Eq(threshold.State.OwnedUnitOverlayCount, 1, "Threshold holder must start borrowed.");
+            BattleUnitState hurt = threshold.GetUnit(target.unit_id);
+            hurt.SetCurrentHp(12);
+            fixture.Runtime.GetEquipmentAbilityRuntimeService().ResolveDamageTakenFinalized(
+                new BattleEquipmentAbilityDamageAppliedContext
+                {
+                    SourceUnit = hurt,
+                    TargetUnit = attacker,
+                    BattleState = threshold.State,
+                    RawDamage = 1,
+                    HpDamage = 1,
+                    HpBefore = 13,
+                    DamageTag = "physical_blunt",
+                    IsPreview = true,
+                    IsBranchLocalProjection = true,
+                });
+            _test.Eq(threshold.State.OwnedUnitOverlayCount, 2,
+                "The threshold reaction must materialize only the protector in addition to the target.");
+            _test.Eq(BattleTemporaryHitPointService.Read(hurt, 0).Remaining, 7,
+                "The threshold reaction must grant temporary HP on the private target.");
+            _test.Eq(threshold.GetUnit(protector.unit_id).GetPerBattleChargeTyped(
+                    "equipment_scope::cow_threshold_scope::cow_threshold_usage", 1),
+                0, "Threshold reaction must consume the private protector's allowance.");
+            AssertRootUnchanged(guard, context, "Threshold preview");
+        }
+        finally { BattleTestFixture.DisposeBattleState(threshold.State); }
+    }
+
+    private void AssertRootUnchanged(BattleAiMutationGuard guard, BattleAiContext context, string operation)
+    {
+        List<string> violations = guard.ValidateTyped(context);
+        _test.Eq(violations.Count, 0, $"{operation} mutated the root: {string.Join(" | ", violations)}");
+        guard.Clear();
     }
 
     private static BattleState BuildBoardWithUnits(

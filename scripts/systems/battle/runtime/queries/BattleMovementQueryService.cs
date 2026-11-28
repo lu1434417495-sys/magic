@@ -1304,7 +1304,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             return;
         }
 
-        foreach (BattleUnitState unitObject in _state.Units())
+        foreach (BattleUnitState unitObject in _state.EnumerateUnitsReadOnly())
         {
             UnitInfo unit = BuildUnitInfo(unitObject);
             if (unit != null && unit.UnitId != EmptyStringName)
@@ -2399,7 +2399,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         {
             return 0;
         }
-        return _state.TryGetUnitTyped(unitId, out BattleUnitState unitState)
+        return _state.TryResolveUnitReadOnly(unitId, out BattleUnitState unitState)
             ? Math.Max(unitState.GetCurrentMovePoints(), 0)
             : 0;
     }

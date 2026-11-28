@@ -37,8 +37,9 @@ internal static partial class BattleEquipmentHuntRules
 
     internal static IReadOnlyList<BattleHuntProfileSource> GetActiveProfiles(BattleState state, BattleUnitState owner)
     {
+        if (owner?.IsAlive() != true || owner.EquipmentTemporalState.HuntBindings.Count == 0)
+            return Array.Empty<BattleHuntProfileSource>();
         var result = new List<BattleHuntProfileSource>();
-        if (owner?.IsAlive() != true) return result;
         foreach (var b in owner.EquipmentTemporalState.HuntBindings)
         {
             bool traits = true;
@@ -77,7 +78,8 @@ internal static partial class BattleEquipmentHuntRules
         foreach (var mark in state.GetEquipmentTargetMarksTyped())
             if (mark.SourceUnitId == owner.unit_id && mark.LogicalGroupId == logicalGroupId
                 && mark.ExpiresAtTu > BattleObservationRules.Now(state)
-                && state.GetUnit(mark.TargetUnitId)?.IsAlive() == true) return mark;
+                && state.TryResolveUnitReadOnly(mark.TargetUnitId, out BattleUnitState target)
+                && target?.IsAlive() == true) return mark;
         return null;
     }
 

@@ -213,7 +213,7 @@ internal static class EquipmentAbilitySharedFacts
         if (state == null)
             return EquipmentFactRead<int>.Unavailable(ReasonBattleStateMissing);
         long total = 0;
-        foreach (BattleUnitState unit in state.GetUnitsTyped())
+        foreach (BattleUnitState unit in state.EnumerateUnitsReadOnly())
         {
             BattleStatusEffectState status = unit?.GetStatusEffect(normalizedStatusId);
             if (status == null || status.stacks <= 0)
@@ -251,7 +251,7 @@ internal static class EquipmentAbilitySharedFacts
         if (query.HasRadius && anchor == null)
             return EquipmentFactRead<int>.Unavailable(ReasonSummonAnchorMissing);
         int count = 0;
-        foreach (BattleUnitState unit in state.GetUnitsTyped())
+        foreach (BattleUnitState unit in state.EnumerateUnitsReadOnly())
         {
             if (!SummonedUnitMatches(unit, owner.unit_id, sourceEquipmentInstanceId, bindingId, query.StateKey))
                 continue;

@@ -102,8 +102,9 @@ internal static class BattleEquipmentDefenseRuntime
                     unit.EquipmentDefenseState.Preparations[source.Key] = new(context.SkillId, context.TargetUnit?.unit_id ?? new StringName(""));
                     break;
                 case EquipmentTemporaryAllyDefenseDefinition aura:
-                    foreach (var target in BattleEquipmentDefenseRules.TemporaryDefenseTargets(state, grid, unit, context.TargetUnit, aura))
+                    foreach (var candidate in BattleEquipmentDefenseRules.TemporaryDefenseTargets(state, grid, unit, context.TargetUnit, aura))
                     {
+                        var target = state.GetUnitForWrite(candidate.unit_id);
                         // Use the same protected-entry selection as canonical cleanse_harmful.
                         if (aura.ClearStatusIds.Count > 0)
                             foreach (StringName statusId in BattleHealingRules.SelectCleanseStatuses(target, aura.ClearStatusIds))
@@ -130,10 +131,11 @@ internal static class BattleEquipmentDefenseRuntime
             context.Batch?.AddChangedUnitId(unit.unit_id);
             void Grant(StringName statusId, int radius, int duration, int ac, int attack, int save, bool move, bool prone, bool shove)
             {
-                foreach (var target in state.GetUnitsTyped())
+                foreach (var candidate in state.EnumerateUnitsReadOnly())
                 {
-                    if (target?.unit_id == unit.unit_id || !BattleTargetTeamRules.IsUnitValidForFilter(unit, target, "ally")
-                        || !BattleEquipmentDefenseRules.InReach(state, grid, unit, target, radius)) continue;
+                    if (candidate.unit_id == unit.unit_id || !BattleTargetTeamRules.IsUnitValidForFilter(unit, candidate, "ally")
+                        || !BattleEquipmentDefenseRules.InReach(state, grid, unit, candidate, radius)) continue;
+                    var target = state.GetUnitForWrite(candidate.unit_id);
                     target.EquipmentDefenseState.TimedGrants[$"{unit.unit_id}\u001f{source.Key}"] =
                         new(BattleEquipmentDefenseRules.BudgetKey(source), checked(now + duration), ac, attack, save, move, prone, shove, statusId)
                         { SourceUnitId = unit.unit_id };

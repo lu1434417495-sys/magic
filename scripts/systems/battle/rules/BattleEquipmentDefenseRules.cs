@@ -27,8 +27,8 @@ internal static class BattleEquipmentDefenseRules
         // Read-only scoring can supply a detached actor with a projected skill level or position.
         // The mutating OnGrantedSkill entry point separately enforces source ownership.
         if (state == null || source?.IsAlive() != true || profile == null
-            || !state.TryGetUnitTyped(source.unit_id, out _)) yield break;
-        foreach (var target in state.GetUnitsTyped())
+            || !state.TryResolveUnitReadOnly(source.unit_id, out _)) yield break;
+        foreach (var target in state.EnumerateUnitsReadOnly())
         {
             if (target?.IsAlive() != true || (profile.SingleTarget && target.unit_id != selected?.unit_id)) continue;
             bool self = target.unit_id == source.unit_id;
@@ -126,7 +126,7 @@ internal static class BattleEquipmentDefenseRules
             if (source.Profile is EquipmentAdjacentArmorClassDefenseDefinition adjacent && state != null)
             {
                 string filter = adjacent.TeamFilter == EquipmentDefenseTeamFilterKind.Ally ? "ally" : "enemy";
-                int count = state.GetUnitsTyped().Count(other => other?.IsAlive() == true && other.unit_id != unit.unit_id
+                int count = state.EnumerateUnitsReadOnly().Count(other => other?.IsAlive() == true && other.unit_id != unit.unit_id
                     && BattleTargetTeamRules.IsUnitValidForFilter(unit, other, filter)
                     && BattleGridDistanceService.GetDistanceBetweenUnits(unit, other) <= adjacent.Radius);
                 if (count >= adjacent.MinUnitCount)
@@ -189,7 +189,7 @@ internal static class BattleEquipmentDefenseRules
         FortressAuras(BattleState state, BattleUnitState target, BattleGridService grid)
     {
         if (state == null || target?.IsAlive() != true) yield break;
-        foreach (var unit in state.GetUnitsTyped())
+        foreach (var unit in state.EnumerateUnitsReadOnly())
         {
             if (unit?.IsAlive() != true || unit.unit_id == target.unit_id
                 || !BattleTargetTeamRules.IsUnitValidForFilter(unit, target, "ally")) continue;
@@ -203,20 +203,22 @@ internal static class BattleEquipmentDefenseRules
         BattleEventBatch batch = null)
     {
         if (state == null) return;
-        foreach (var unit in state.GetUnitsTyped())
+        foreach (var unit in state.EnumerateUnitsReadOnly())
         {
-            bool previousForcedMove = unit.EquipmentDefenseState.AuraForcedMoveImmune;
-            bool previousProne = unit.EquipmentDefenseState.AuraProneImmune;
-            unit.EquipmentDefenseState.AuraForcedMoveImmune = false;
-            unit.EquipmentDefenseState.AuraProneImmune = false;
+            bool forcedMove = false;
+            bool prone = false;
             foreach (var aura in FortressAuras(state, unit, grid))
             {
-                unit.EquipmentDefenseState.AuraForcedMoveImmune |= aura.Form.ForcedMoveImmune;
-                unit.EquipmentDefenseState.AuraProneImmune |= aura.Form.ProneImmune;
+                forcedMove |= aura.Form.ForcedMoveImmune;
+                prone |= aura.Form.ProneImmune;
             }
-            if (previousForcedMove != unit.EquipmentDefenseState.AuraForcedMoveImmune
-                || previousProne != unit.EquipmentDefenseState.AuraProneImmune)
-                batch?.AddChangedUnitId(unit.unit_id);
+            if (forcedMove == unit.EquipmentDefenseState.AuraForcedMoveImmune
+                && prone == unit.EquipmentDefenseState.AuraProneImmune)
+                continue;
+            var defense = state.GetUnitForWrite(unit.unit_id).EquipmentDefenseState;
+            defense.AuraForcedMoveImmune = forcedMove;
+            defense.AuraProneImmune = prone;
+            batch?.AddChangedUnitId(unit.unit_id);
         }
     }
 

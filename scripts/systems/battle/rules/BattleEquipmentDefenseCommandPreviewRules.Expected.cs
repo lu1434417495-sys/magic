@@ -44,7 +44,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
             State = detached.State,
             Action = new(new BattleAttackActionId(1), 1, BattleEffectOrigin.PlayerCommand(), delivery,
                 BuildPreviewDamageRoot(detached.State, actor, skill, ambushPlan)),
-            Rows = detached.State.GetUnitsTyped().ToDictionary(u => u.unit_id,
+            Rows = detached.State.EnumerateUnitsReadOnly().ToDictionary(u => u.unit_id,
                 u => new BattleEquipmentDefenseUnitProjection { UnitId = u.unit_id, HpBefore = u.GetCurrentHp(), HpAfter = u.GetCurrentHp() }),
         };
         BattleEquipmentHuntRules.PreparePreviewRoot(detached.State, actor, initial.Action.RootDamageState);
@@ -85,7 +85,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
             foreach (var branch in branches)
             {
                 var row = branch.Rows[id];
-                int after = branch.State.GetUnit(id).GetCurrentHp();
+                int after = branch.State.GetUnitView(id).CurrentHp;
                 statusProbability += (long)row.EquipmentHarmfulStatusProbabilityBasisPoints * branch.Weight;
                 direct += (long)row.DirectHpDamage * branch.Weight;
                 redirected += (long)row.RedirectedHpDamage * branch.Weight;
@@ -317,7 +317,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         // Cross-unit equipment reactions, shared guard plans and transfers can make
         // one target's outcome observable by a later target. Keep those commands joint.
         var recoveryBudgetOwners = new Dictionary<string, StringName>(StringComparer.Ordinal);
-        foreach (var unit in state.GetUnitsTyped())
+        foreach (var unit in state.EnumerateUnitsReadOnly())
         {
             if (!resolver.SupportsIndependentDefensePreview(unit)) return false;
             foreach (var defense in unit.EquipmentDefenseState.Sources)
@@ -340,14 +340,17 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         var context = DamageResolutionContext.ForSkill(skill.SkillId).WithBattleState(state)
             .WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect).WithDetachedPreviewMode();
         foreach (var id in targetIds)
-        foreach (var effect in effects.Where(e => e.EffectKind == BattleEffectKind.Damage))
-        foreach (var choice in resolver.BuildDefenseSavePreviewBranches(source, state.GetUnit(id), effect, context))
-        foreach (var candidate in new[] { choice.ConsumedAdvantage, choice.ConsumedReroll })
         {
-            if (candidate == null) continue;
-            string key = candidate.EquipmentInstanceId + ":" + candidate.Definition.ModifierId;
-            if (saveBudgetOwners.TryGetValue(key, out var owner) && owner != id) return false;
-            saveBudgetOwners[key] = id;
+            state.TryResolveUnitReadOnly(id, out BattleUnitState target);
+            foreach (var effect in effects.Where(e => e.EffectKind == BattleEffectKind.Damage))
+            foreach (var choice in resolver.BuildDefenseSavePreviewBranches(source, target, effect, context))
+            foreach (var candidate in new[] { choice.ConsumedAdvantage, choice.ConsumedReroll })
+            {
+                if (candidate == null) continue;
+                string key = candidate.EquipmentInstanceId + ":" + candidate.Definition.ModifierId;
+                if (saveBudgetOwners.TryGetValue(key, out var owner) && owner != id) return false;
+                saveBudgetOwners[key] = id;
+            }
         }
         return true;
     }
@@ -357,9 +360,12 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         BattleDamageResolver resolver, BattleGridService grid, int repeatStages, bool hasAttackCheck,
         IReadOnlyDictionary<StringName, IReadOnlyList<CombatEffectDefinition>> plannedEffects)
     {
-        var targets = targetIds.Select(state.GetUnit).Where(t => t?.IsAlive() == true).ToArray();
+        var targets = new List<BattleUnitState>();
+        foreach (StringName id in targetIds)
+            if (state.TryResolveUnitReadOnly(id, out BattleUnitState target) && target?.IsAlive() == true)
+                targets.Add(target);
         var plan = BattleSkillTargetPlanRules.BuildUnitEffectTargetPlan(source, skill, effects, targets);
-        var rows = state.GetUnitsTyped().ToDictionary(u => u.unit_id,
+        var rows = state.EnumerateUnitsReadOnly().ToDictionary(u => u.unit_id,
             u => new BattleEquipmentDefenseUnitProjection { UnitId = u.unit_id, HpBefore = u.GetCurrentHp(), HpAfter = u.GetCurrentHp() });
         int peak = 1, packets = 0;
         foreach (var target in targets)

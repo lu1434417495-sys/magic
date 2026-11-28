@@ -56,7 +56,7 @@ internal static class BattleEquipmentCommandSupportRules
         if (
             state == null
             || preparation == null
-            || !state.TryGetUnitTyped(
+            || !state.TryResolveUnitReadOnly(
                 preparation.SourceUnitId,
                 out BattleUnitState sourceUnit
             )
@@ -90,17 +90,16 @@ internal static class BattleEquipmentCommandSupportRules
         if (state == null)
             return;
         int currentTu = Math.Max(state.timeline?.current_tu ?? 0, 0);
-        foreach (BattleUnitState owner in state.GetUnitsTyped())
+        foreach (BattleUnitState owner in state.EnumerateUnitsReadOnly())
         {
             if (owner == null)
                 continue;
-            foreach (
-                string key in owner.EquipmentTemporalState
-                    .CommandSupportPreparations.Keys.ToArray()
-            )
+            var preparations = owner.EquipmentTemporalState.CommandSupportPreparations;
+            if (preparations.Count == 0)
+                continue;
+            foreach (string key in preparations.Keys.ToArray())
             {
-                BattleEquipmentCommandSupportPreparation preparation =
-                    owner.EquipmentTemporalState.CommandSupportPreparations[key];
+                BattleEquipmentCommandSupportPreparation preparation = preparations[key];
                 if (
                     preparation == null
                     || owner.unit_id != preparation.TargetUnitId
@@ -109,7 +108,8 @@ internal static class BattleEquipmentCommandSupportRules
                     || !IsPreparationSourceActive(state, preparation)
                 )
                 {
-                    owner.EquipmentTemporalState.CommandSupportPreparations.Remove(key);
+                    state.GetUnitForWrite(owner.unit_id).EquipmentTemporalState
+                        .CommandSupportPreparations.Remove(key);
                 }
             }
         }

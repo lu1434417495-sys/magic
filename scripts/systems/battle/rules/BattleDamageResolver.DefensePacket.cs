@@ -70,7 +70,7 @@ public partial class BattleDamageResolver
         BattleUnitState attacker, BattleUnitState target)
     {
         if (state == null || target?.IsAlive() != true || attacker?.unit_id == target.unit_id) return null;
-        foreach (var protector in state.GetUnitsTyped().Where(u => u?.IsAlive() == true && u.unit_id != target.unit_id)
+        foreach (var protector in state.EnumerateUnitsReadOnly().Where(u => u?.IsAlive() == true && u.unit_id != target.unit_id)
             .OrderBy(u => u.unit_id.ToString(), StringComparer.Ordinal))
         {
             if (!BattleTargetTeamRules.IsUnitValidForFilter(protector, target, "ally")) continue;
@@ -206,9 +206,15 @@ public partial class BattleDamageResolver
             }
         }
         var redirect = FindRedirect(packet.Context?.BattleState, packet.Attacker, packet.Target);
-        BattleUnitState receiver = redirect?.Unit ?? packet.Target;
         bool transferring = redirect.HasValue;
-        if (transferring) receiver.EquipmentDefenseState.Preparations.Remove(redirect.Value.Source.Key);
+        BattleUnitState receiver = packet.Target;
+        if (transferring)
+        {
+            receiver = packet.Context?.BattleState?.GetUnitForWrite(redirect.Value.Unit.unit_id);
+            if (receiver == null)
+                throw new InvalidOperationException("redirect protector disappeared before defense-packet commit");
+            receiver.EquipmentDefenseState.Preparations.Remove(redirect.Value.Source.Key);
+        }
         var damageEvent = packet.FirstEvent;
         damageEvent.DamagePacketId = packet.Id;
         damageEvent.RedirectedFromUnitId = transferring ? packet.Target.unit_id : new StringName("");
