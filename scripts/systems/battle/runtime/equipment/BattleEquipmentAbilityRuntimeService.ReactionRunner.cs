@@ -93,7 +93,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         where TPhase : struct, IEquipmentReactionPhase
     {
         int accepted = 0;
-        foreach (ActiveEquipmentAbilityBinding activeBinding in CollectActiveBindings(reactionEvent.Owner))
+        foreach (ActiveEquipmentAbilityBinding activeBinding in QueryActiveBindings(
+            reactionEvent.Owner, trigger: reactionEvent.Trigger))
             accepted += RunBindingReactions(activeBinding, reactionEvent, ref phase);
         return accepted;
     }

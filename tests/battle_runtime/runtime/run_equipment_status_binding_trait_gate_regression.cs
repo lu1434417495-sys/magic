@@ -9,9 +9,58 @@ public partial class run_equipment_status_binding_trait_gate_regression : Lifecy
     public override void _Initialize() => RunAfterProcessStartup(Run);
     private void Run()
     {
-        try { StatusDerivedBindingsFollowCurrentEffectiveTraitGates(); }
+        try
+        {
+            StatusDerivedBindingsFollowCurrentEffectiveTraitGates();
+            PublishedIndexRebuildsOrderingAndCapabilities();
+        }
         catch (Exception ex) { _test.Fail($"Status binding trait gate regression crashed: {ex}"); }
         RequestTestExit(_test.Finish("Equipment status binding trait gates regression"));
+    }
+
+    private void PublishedIndexRebuildsOrderingAndCapabilities()
+    {
+        const string statusId = "status.test.binding_index";
+        BattleUnitState source = BattleTestFixture.BuildUnit("index_source", "player", new(1, 1));
+        using var fixture = BattleTestFixture.CreateFlatBattle(
+            "published_binding_index", new(4, 4), new[] { source }, Array.Empty<BattleUnitState>());
+        var sharedStatus = new BattleStatusEffectState { status_id = statusId, stacks = 1, duration = 120 };
+        source.SetStatusEffect(sharedStatus);
+
+        var later = Binding("binding.a", statusId);
+        var earlier = Binding("binding.Z", statusId);
+        var priority = Binding("binding.priority", statusId) with
+        {
+            Reactions = new[]
+            {
+                new EquipmentAbilityReactionDefinition { Priority = 5 },
+                new EquipmentAbilityReactionDefinition { Priority = -2 },
+            },
+        };
+        var bindings = new Dictionary<StringName, EquipmentAbilityBindingDefinition>
+        {
+            [later.BindingId] = later,
+            [earlier.BindingId] = earlier,
+            [priority.BindingId] = priority,
+        };
+        fixture.Runtime.ReplaceEquipmentAbilityBindingsTyped(bindings);
+        var service = fixture.Runtime.GetEquipmentAbilityRuntimeService();
+        var active = new List<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>();
+        service.CollectActiveBindings(source, active, BattleEquipmentAbilityRuntimeService.BindingCapability.CheckAura);
+        _test.True(active.Select(entry => entry.Binding.BindingId).SequenceEqual(new[]
+            { priority.BindingId, earlier.BindingId, later.BindingId }),
+            "Collection must sort by minimum reaction priority and then by ordinal binding ID.");
+
+        bindings[priority.BindingId] = priority with { Profiles = EquipmentAbilityBindingProfileSet.Empty };
+        bindings[earlier.BindingId] = earlier with { ActivationStatusId = "status.test.other" };
+        fixture.Runtime.ReplaceEquipmentAbilityBindingsTyped(bindings);
+        service.CollectActiveBindings(source, active, BattleEquipmentAbilityRuntimeService.BindingCapability.CheckAura);
+        _test.True(active.Count == 1 && active[0].Binding == later,
+            "Same-size catalog replacement must refresh capability and status activation metadata and clear the destination.");
+
+        fixture.Runtime.ReplaceEquipmentAbilityBindingsTyped(null);
+        service.CollectActiveBindings(source, active, BattleEquipmentAbilityRuntimeService.BindingCapability.CheckAura);
+        _test.Eq(active.Count, 0, "Publishing an empty catalog must clear all active binding metadata.");
     }
 
     private void StatusDerivedBindingsFollowCurrentEffectiveTraitGates()

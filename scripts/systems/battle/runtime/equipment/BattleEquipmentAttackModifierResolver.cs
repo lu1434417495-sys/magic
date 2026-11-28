@@ -2,16 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using ActiveEquipmentAbilityBinding = BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding;
+using BindingCapability = BattleEquipmentAbilityRuntimeService.BindingCapability;
 
 internal sealed partial class BattleEquipmentAttackModifierResolver
     : IBattleEquipmentAttackCheckQuery,
       IBattleEquipmentDamageQuery
 {
+    private static readonly StringName EmptyId = new();
+
     private BattleGridService _gridService;
     private BattleEquipmentAbilityConditionEvaluator _conditionEvaluator;
     private BattleEquipmentSummonResolver _summonResolver;
     private BattleEquipmentDirectEffectActionResolver _directEffectActionResolver;
-    private Func<BattleUnitState, IEnumerable<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>>
+    private BattleEquipmentAbilityRuntimeService.ActiveBindingQuery
         _collectActiveBindings;
     private Func<StringName, ItemDefinition> _resolveItemDef;
     private BattleEquipmentTargetMarkResolver.RollGatePasses _rollGatePasses;
@@ -35,7 +39,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         BattleEquipmentAbilityConditionEvaluator conditionEvaluator,
         BattleEquipmentSummonResolver summonResolver,
         BattleEquipmentDirectEffectActionResolver directEffectActionResolver,
-        Func<BattleUnitState, IEnumerable<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>> collectActiveBindings,
+        BattleEquipmentAbilityRuntimeService.ActiveBindingQuery collectActiveBindings,
         Func<StringName, ItemDefinition> resolveItemDef,
         BattleEquipmentTargetMarkResolver.RollGatePasses rollGatePasses,
         Func<BattleUnitState, bool> supportsIndependentDefensePreview,
@@ -360,7 +364,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                     {
                         ForceCriticalOnHit = true,
                         SourceEquipmentInstanceId =
-                            activeBinding.Source?.SourceEquipmentInstanceId ?? new StringName(""),
+                            activeBinding.Source?.SourceEquipmentInstanceId ?? EmptyId,
                         BindingId = binding.BindingId,
                         ActionId = action.ActionId,
                     };
@@ -410,7 +414,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                     || (payload.RequireWeaponDamage && !ContextIncludesWeaponDamage(context))
                     || (payload.MeleeOnly && context.delivery_kind != BattleAttackDeliveryKind.MeleeWeapon)
                     || (payload.RequireActiveCommand && !IsActiveCommandAttackCheck(context, sourceUnit, targetUnit))
-                    || (payload.RequiredTargetStatusAtCommandStart != ""
+                    || (payload.RequiredTargetStatusAtCommandStart?.IsEmpty == false
                         && !TargetHadStatusAtCommandStart(context, targetUnit, payload.RequiredTargetStatusAtCommandStart))
                     || !AttackRollPayloadSelectorMatches(payload.TargetSelector, defensiveSource)
                     || !_conditionEvaluator.ConditionGroupPasses(
@@ -447,10 +451,10 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                             activeBinding.Source?.SourceEquipmentInstanceId.ToString() ?? "",
                         label = BattleEquipmentAbilityRuntimeService.ResolveActionLabel(binding, payload.Label),
                         modifier_delta = modifierDelta,
-                        stack_key = action.ActionId != ""
+                        stack_key = action.ActionId?.IsEmpty == false
                             ? action.ActionId
                             : binding.BindingId,
-                        stack_mode = payload.StackMode == "" ? BattleEquipmentAbilityRuntimeService.StackModeMax : payload.StackMode,
+                        stack_mode = payload.StackMode?.IsEmpty != false ? BattleEquipmentAbilityRuntimeService.StackModeMax : payload.StackMode,
                         target_team_filter = defensiveSource ? "any" : "enemy",
                         endpoint_mode = "target",
                         footprint_mode = "any_cell",
@@ -471,7 +475,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         int result = payload.Bonus;
         StringName attributeModifierId =
             ProgressionDataUtils.to_string_name(payload.AttributeModifierId);
-        if (attributeModifierId != "" && sourceUnit?.attribute_snapshot != null)
+        if (attributeModifierId?.IsEmpty == false && sourceUnit?.attribute_snapshot != null)
         {
             result += sourceUnit.attribute_snapshot.GetValue(attributeModifierId);
         }
@@ -563,10 +567,10 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                             activeBinding.Source?.SourceEquipmentInstanceId.ToString() ?? "",
                         label = BattleEquipmentAbilityRuntimeService.ResolveActionLabel(binding, payload.Label),
                         modifier_delta = 0,
-                        stack_key = action.ActionId != ""
+                        stack_key = action.ActionId?.IsEmpty == false
                             ? action.ActionId
                             : binding.BindingId,
-                        stack_mode = payload.StackMode == "" ? BattleEquipmentAbilityRuntimeService.StackModeMax : payload.StackMode,
+                        stack_mode = payload.StackMode?.IsEmpty != false ? BattleEquipmentAbilityRuntimeService.StackModeMax : payload.StackMode,
                         target_team_filter = defensiveSource ? "any" : "enemy",
                         endpoint_mode = "target",
                         footprint_mode = "any_cell",
@@ -670,14 +674,14 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             && payload.RequiredTargetItemTags.Count > 0;
         bool hasTypeFilter = payload.RequiredTargetEquipmentTypeIds != null
             && payload.RequiredTargetEquipmentTypeIds.Count > 0;
-        if (!hasTagFilter && !hasTypeFilter && selector == "")
+        if (!hasTagFilter && !hasTypeFilter && selector?.IsEmpty != false)
             return true;
         StringName slotId = "";
         if (selector == "target_armor")
             slotId = "body";
         else if (selector == "target_shield")
             slotId = "off_hand";
-        if (slotId == "" || targetUnit == null)
+        if (slotId?.IsEmpty != false || targetUnit == null)
             return false;
         StringName itemId = ProgressionDataUtils.to_string_name(
             targetUnit.GetEquipmentView()?.GetEquippedItemId(slotId) ?? ""
@@ -712,7 +716,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     {
         StringName selector = ProgressionDataUtils.to_string_name(targetSelector);
         if (!defensiveSource)
-            return selector == "" || selector == "target" || selector == "attack_target";
+            return selector?.IsEmpty != false || selector == "target" || selector == "attack_target";
         return selector == "attacker" || selector == "source_attacker";
     }
 
@@ -751,7 +755,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             ) == BattleAttackDeliveryKind.RangedWeapon;
         if (
             sourceUnit == null
-            || weaponProjection.ItemId == ""
+            || weaponProjection.ItemId?.IsEmpty != false
             || weaponProjection.RangeType != "ranged"
             || (
                 !EffectsIncludeWeaponDamage(normalizedEffects)
@@ -797,7 +801,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 )
                 {
                     StringName normalized = ProgressionDataUtils.to_string_name(category);
-                    if (normalized != "" && seen.Add(normalized))
+                    if (normalized?.IsEmpty == false && seen.Add(normalized))
                         categories.Add(normalized);
                 }
             }
@@ -851,7 +855,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             return result;
         }
 
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(context.SourceUnit))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(context.SourceUnit, trigger: EquipmentAbilityTriggerKind.OnHit))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
             if (binding?.Reactions == null)
@@ -923,7 +927,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
 
         EquipmentAbilityFactContext factContext =
             EquipmentAbilityFactContext.FromDirectDamage(context);
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(context.SourceUnit))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(context.SourceUnit, trigger: EquipmentAbilityTriggerKind.OnDamageRoll))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
             if (binding?.Reactions == null)
@@ -982,12 +986,12 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     )
     {
         StringName rollMode = ProgressionDataUtils.to_string_name(
-            context?.CurrentRollMode ?? new StringName("")
+            context?.CurrentRollMode ?? EmptyId
         );
         if (context == null || context.SourceUnit == null || context.TargetUnit == null)
             return rollMode;
 
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(context.SourceUnit))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(context.SourceUnit, trigger: EquipmentAbilityTriggerKind.OnDamageRoll))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
             if (binding?.Reactions == null)
@@ -1048,7 +1052,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                     }
 
                     StringName nextMode = ProgressionDataUtils.to_string_name(payload.RollMode);
-                    if (nextMode != "")
+                    if (nextMode?.IsEmpty == false)
                         rollMode = nextMode;
                 }
             }
@@ -1062,15 +1066,15 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     )
     {
         var result = new List<BattleEquipmentAbilityDamageReductionResult>();
-        StringName damageTag = ProgressionDataUtils.to_string_name(context?.DamageTag ?? new StringName(""));
-        if (context == null || context.SourceUnit == null || context.TargetUnit == null || damageTag == "")
+        StringName damageTag = ProgressionDataUtils.to_string_name(context?.DamageTag ?? EmptyId);
+        if (context == null || context.SourceUnit == null || context.TargetUnit == null || damageTag?.IsEmpty != false)
             return result;
 
         EquipmentAbilityFactContext factContext =
             EquipmentAbilityFactContext.FromDamageReduction(context);
         BattleUnitState holder = context.TargetUnit;
         BattleUnitState attacker = context.SourceUnit;
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(holder))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(holder, trigger: EquipmentAbilityTriggerKind.OnDamageRoll))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
             if (binding?.Reactions == null)
@@ -1144,14 +1148,14 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     {
         var result = new List<BattleEquipmentAbilityMitigationTierResult>();
         StringName damageTag = ProgressionDataUtils.to_string_name(
-            context?.DamageTag ?? new StringName("")
+            context?.DamageTag ?? EmptyId
         );
         if (
             context == null
             || context.SourceUnit == null
             || context.TargetUnit == null
             || context.BattleState == null
-            || damageTag == ""
+            || damageTag?.IsEmpty != false
             || DamageTagContentRules.ToDamageTagKind(damageTag) == DamageTagKind.Unknown
         )
         {
@@ -1162,7 +1166,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
             EquipmentAbilityFactContext.FromMitigationTier(context);
         BattleUnitState holder = context.TargetUnit;
         BattleUnitState attacker = context.SourceUnit;
-        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(holder))
+        foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding in _collectActiveBindings(holder, trigger: EquipmentAbilityTriggerKind.OnDamageRoll))
         {
             EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
             if (binding?.Reactions == null)
@@ -1257,7 +1261,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         BattleState state = context?.BattleState;
         BattleUnitState targetUnit = context?.TargetUnit;
         StringName damageTag = ProgressionDataUtils.to_string_name(
-            context?.DamageTag ?? new StringName("")
+            context?.DamageTag ?? EmptyId
         );
         if (
             _collectActiveBindings == null
@@ -1271,6 +1275,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         }
 
         var seen = new HashSet<(StringName SourceUnitId, StringName BindingId, StringName AuraId)>();
+        var activeBindings = new List<ActiveEquipmentAbilityBinding>();
         foreach (StringName sourceUnitId in state.GetUnitIdsTyped(sorted: true))
         {
             if (
@@ -1282,10 +1287,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 continue;
             }
 
-            foreach (
-                BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding activeBinding
-                    in _collectActiveBindings(sourceUnit)
-            )
+            _collectActiveBindings(sourceUnit, BindingCapability.MitigationAura, destination: activeBindings);
+            foreach (ActiveEquipmentAbilityBinding activeBinding in activeBindings)
             {
                 EquipmentAbilityBindingDefinition binding = activeBinding.Binding;
                 foreach (
@@ -1295,16 +1298,16 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
                 )
                 {
                     StringName auraDamageTag = ProgressionDataUtils.to_string_name(
-                        aura?.DamageTag ?? new StringName("")
+                        aura?.DamageTag ?? EmptyId
                     );
                     StringName mitigationTier = ProgressionDataUtils.to_string_name(
-                        aura?.MitigationTier ?? new StringName("")
+                        aura?.MitigationTier ?? EmptyId
                     );
                     DamageMitigationTierKind mitigationTierKind =
                         DamageTagContentRules.ToMitigationTierKind(mitigationTier);
                     if (
                         aura == null
-                        || aura.AuraId == ""
+                        || aura.AuraId?.IsEmpty != false
                         || aura.Radius < 0
                         || auraDamageTag != damageTag
                         || mitigationTierKind
@@ -1380,7 +1383,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     private static bool DamageReductionPayloadSelectorMatches(StringName targetSelector)
     {
         StringName selector = ProgressionDataUtils.to_string_name(targetSelector);
-        return selector == ""
+        return selector?.IsEmpty != false
             || selector == "self"
             || selector == "holder"
             || selector == "defender"
@@ -1397,7 +1400,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         StringName damageTag
     )
     {
-        if (damageTags == null || damageTags.Count == 0 || damageTag == "")
+        if (damageTags == null || damageTags.Count == 0 || damageTag?.IsEmpty != false)
             return false;
         foreach (StringName value in damageTags)
         {
@@ -1410,7 +1413,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
     private static bool DamageRollModePayloadSelectorMatches(StringName targetSelector)
     {
         StringName selector = ProgressionDataUtils.to_string_name(targetSelector);
-        return selector == "" || selector == "source" || selector == "attacker" || selector == "owner";
+        return selector?.IsEmpty != false || selector == "source" || selector == "attacker" || selector == "owner";
     }
 
     internal List<BattleLootEntry> ApplyLootQuantityMultipliers(

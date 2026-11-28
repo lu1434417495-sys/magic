@@ -1,18 +1,19 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using BindingCapability = BattleEquipmentAbilityRuntimeService.BindingCapability;
 using ActiveEquipmentAbilityBinding = BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding;
 
 internal sealed class BattleEquipmentTemporaryHitPointResolver
 {
     private const string EquipmentTemporaryHpSourcePrefix = "equipment_temporary_hp::";
-    private readonly Func<BattleUnitState, IEnumerable<ActiveEquipmentAbilityBinding>> _collectActiveBindings;
+    private readonly BattleEquipmentAbilityRuntimeService.ActiveBindingQuery _collectActiveBindings;
     private sealed record TemporaryHpTarget(BattleUnitState Unit, int Amount);
     private sealed record TemporaryHpCandidate(BattleUnitState Holder, ActiveEquipmentAbilityBinding Active,
         EquipmentTemporaryHitPointDefinition Profile, IReadOnlyList<TemporaryHpTarget> Targets, int ExpiresTu);
 
     internal BattleEquipmentTemporaryHitPointResolver(
-        Func<BattleUnitState, IEnumerable<ActiveEquipmentAbilityBinding>> collectActiveBindings
+        BattleEquipmentAbilityRuntimeService.ActiveBindingQuery collectActiveBindings
     ) => _collectActiveBindings = collectActiveBindings;
 
     internal bool ResolveDamageThreshold(BattleEquipmentAbilityDamageAppliedContext context)
@@ -25,11 +26,13 @@ internal sealed class BattleEquipmentTemporaryHitPointResolver
 
         int maxHp = MaxHp(hurt);
         var groups = new SortedDictionary<string, TemporaryHpCandidate>(StringComparer.Ordinal);
+        var activeBindings = new List<ActiveEquipmentAbilityBinding>();
         foreach (StringName id in state.GetUnitIdsTyped(sorted: true))
         {
             if (!state.TryGetUnitTyped(id, out BattleUnitState holder) || holder?.IsAlive() != true
                 || !BattleTargetTeamRules.IsUnitValidForFilter(holder, hurt, "ally")) continue;
-            foreach (var active in _collectActiveBindings(holder))
+            _collectActiveBindings(holder, BindingCapability.TemporaryHp, destination: activeBindings);
+            foreach (var active in activeBindings)
             foreach (var profile in active.Binding.GetProfiles<EquipmentTemporaryHitPointDefinition>())
             {
                 if (profile.Trigger != EquipmentTemporaryHitPointTriggerKind.DamageThreshold
@@ -66,7 +69,7 @@ internal sealed class BattleEquipmentTemporaryHitPointResolver
             || !context.BattleState.TryGetUnitTyped(context.SourceUnit.unit_id, out BattleUnitState ownedSource)
             || !ReferenceEquals(ownedSource, context.SourceUnit)) return false;
         bool changed = false;
-        foreach (var active in _collectActiveBindings(context.SourceUnit))
+        foreach (var active in _collectActiveBindings(context.SourceUnit, BindingCapability.TemporaryHp))
         {
             if (active.Binding.BindingId != context.BindingId) continue;
             foreach (var profile in active.Binding.GetProfiles<EquipmentTemporaryHitPointDefinition>())
@@ -296,7 +299,7 @@ internal sealed class BattleEquipmentTemporaryHitPointResolver
         foreach (var holder in state.GetUnitsTyped())
         {
             if (holder?.IsAlive() != true) continue;
-            foreach (var active in _collectActiveBindings(holder))
+            foreach (var active in _collectActiveBindings(holder, BindingCapability.TemporaryHp))
                 foreach (var profile in active.Binding.GetProfiles<EquipmentTemporaryHitPointDefinition>())
                     if (profile.SourceBound)
                         activeIdentities.Add(TemporaryHpIdentity(holder, active, profile));

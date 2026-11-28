@@ -13,7 +13,7 @@ internal static class ProgressionDataUtils
         }
         if (rawValue is StringName stringName)
         {
-            return string.IsNullOrEmpty(stringName.ToString()) ? "" : stringName;
+            return stringName;
         }
         if (rawValue is not Variant value)
         {
@@ -40,6 +40,14 @@ internal static class ProgressionDataUtils
     internal static Godot.Collections.Array<StringName> to_string_name_array(object rawValues)
     {
         var result = new Godot.Collections.Array<StringName>();
+        if (rawValues is IEnumerable<StringName> typedValues)
+        {
+            foreach (StringName value in typedValues)
+                if (value?.IsEmpty == false)
+                    result.Add(value);
+            return result;
+        }
+
         Godot.Collections.Array values = null;
         if (rawValues is Variant variantValues && variantValues.VariantType == Variant.Type.Array)
         {
@@ -56,7 +64,7 @@ internal static class ProgressionDataUtils
                 foreach (object value in enumerableValues)
                 {
                     StringName normalized = to_string_name(value);
-                    if (normalized != (StringName)"")
+                    if (normalized?.IsEmpty == false)
                         result.Add(normalized);
                 }
             }
@@ -66,7 +74,7 @@ internal static class ProgressionDataUtils
         foreach (var value in values)
         {
             StringName normalized = to_string_name(value);
-            if (normalized != (StringName)"")
+            if (normalized?.IsEmpty == false)
             {
                 result.Add(normalized);
             }
@@ -112,7 +120,7 @@ internal static class ProgressionDataUtils
         foreach (var key in values.Keys)
         {
             StringName normalizedKey = to_string_name(key);
-            if (normalizedKey == "")
+            if (normalizedKey?.IsEmpty != false)
             {
                 continue;
             }
@@ -163,7 +171,7 @@ internal static class ProgressionDataUtils
             return result;
         foreach (KeyValuePair<StringName, List<StringName>> pair in values)
         {
-            if (pair.Key == "")
+            if (pair.Key?.IsEmpty != false)
                 continue;
             result[pair.Key.ToString()] = string_name_array_to_string_array(pair.Value);
         }
@@ -193,7 +201,7 @@ internal static class ProgressionDataUtils
         foreach (var entry in values)
         {
             StringName normalized = to_string_name(entry);
-            if (normalized != (StringName)"")
+            if (normalized?.IsEmpty == false)
             {
                 result.Add(normalized.ToString());
             }

@@ -4,14 +4,8 @@ using Godot;
 
 internal sealed partial class BattleEquipmentAbilityRuntimeService
 {
-    internal bool HasIncomingDamageConversionSource(BattleUnitState targetUnit)
-    {
-        if (targetUnit == null) return false;
-        foreach (ActiveEquipmentAbilityBinding active in CollectActiveBindings(targetUnit))
-            if ((active.Binding.GetProfiles<EquipmentIncomingDamageConversionDefinition>()?.Count ?? 0) > 0)
-                return true;
-        return false;
-    }
+    internal bool HasIncomingDamageConversionSource(BattleUnitState targetUnit) =>
+        HasActiveBinding(targetUnit, BindingCapability.IncomingConversion);
 
     internal IReadOnlyList<BattleIncomingDamageConversionCandidate> CollectIncomingDamageConversions(
         BattleIncomingDamageConversionContext context)
@@ -20,7 +14,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         if (context?.TargetUnit == null || !context.TargetUnit.IsAlive())
             return result;
         int worldStep = context.BattleState?.GetEnvironmentSnapshot()?.WorldStep ?? -1;
-        foreach (ActiveEquipmentAbilityBinding active in CollectActiveBindings(context.TargetUnit))
+        foreach (ActiveEquipmentAbilityBinding active in QueryActiveBindings(context.TargetUnit, BindingCapability.IncomingConversion))
         {
             foreach (EquipmentIncomingDamageConversionDefinition definition in active.Binding.GetProfiles<EquipmentIncomingDamageConversionDefinition>())
             {

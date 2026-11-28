@@ -279,11 +279,16 @@ internal sealed class BattleEquipmentAbilityIdReadView :
 
 internal sealed class BattleEquipmentAbilitySourceReadView
 {
+    private static readonly StringName EmptyId = new();
+    private readonly StringName _statusUnitId;
+    private readonly string _statusBindingId;
+    private StringName _effectiveInstanceKey;
+
     internal BattleEquipmentAbilitySourceReadView(
         BattleEquipmentAbilitySourceState source
     )
     {
-        EffectiveInstanceKey = source.EffectiveInstanceKey;
+        _effectiveInstanceKey = source.EffectiveInstanceKey;
         EquipmentDefId = source.EquipmentDefId;
         SourceEquipmentInstanceId =
             source.SourceEquipmentInstanceId;
@@ -296,7 +301,27 @@ internal sealed class BattleEquipmentAbilitySourceReadView
             );
     }
 
-    internal StringName EffectiveInstanceKey { get; }
+    internal BattleEquipmentAbilitySourceReadView(
+        StringName statusUnitId,
+        string statusBindingId,
+        StringName statusEquipmentId,
+        BattleEquipmentAbilityIdReadView abilityIds
+    )
+    {
+        _statusUnitId = statusUnitId;
+        _statusBindingId = statusBindingId;
+        EquipmentDefId = statusEquipmentId;
+        SourceEquipmentInstanceId = EmptyId;
+        GearSetId = EmptyId;
+        SourceKind = EquipmentAbilitySourceKind.BattleStatusDerived;
+        AbilityIds = abilityIds;
+    }
+
+    // Most profile queries only need the binding and source kind.
+    // Build the status identity when a consumer needs its effective key.
+    internal StringName EffectiveInstanceKey => _statusBindingId == null
+        ? _effectiveInstanceKey
+        : _effectiveInstanceKey ??= new StringName($"battle_status:{_statusUnitId}:{_statusBindingId}");
     internal StringName EquipmentDefId { get; }
     internal StringName SourceEquipmentInstanceId { get; }
     internal StringName GearSetId { get; }

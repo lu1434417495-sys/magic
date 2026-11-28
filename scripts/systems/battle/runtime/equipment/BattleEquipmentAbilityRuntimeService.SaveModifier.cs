@@ -15,14 +15,14 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         var result = new List<BattleEquipmentSaveModifierCandidate>();
         if (
             context?.TargetUnit?.IsAlive() != true
-            || context.TargetUnit.faction_id == ""
+            || context.TargetUnit.faction_id?.IsEmpty != false
         )
         {
             return result;
         }
 
         int worldStep = context.BattleState?.GetEnvironmentSnapshot()?.WorldStep ?? -1;
-        foreach (ActiveEquipmentAbilityBinding active in CollectActiveBindings(context.TargetUnit))
+        foreach (ActiveEquipmentAbilityBinding active in QueryActiveBindings(context.TargetUnit, BindingCapability.SaveModifier))
         {
             foreach (
                 EquipmentSaveModifierDefinition definition in
@@ -31,7 +31,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
             {
                 if (
                     definition == null
-                    || definition.ModifierId == ""
+                    || definition.ModifierId?.IsEmpty != false
                     || (!definition.GrantAdvantage && !definition.RerollOnFailure)
                     || !SourceTeamFilterMatches(context, definition.SourceTeamFilter)
                     || !ContainsAllDamageTags(

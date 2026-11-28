@@ -278,7 +278,7 @@ public partial class run_actor_navigation_grid_equivalence_regression : Lifecycl
         {
             [exemptionBinding.BindingId] = exemptionBinding,
         };
-        runtime._equipmentAbilityBindingIndex[exemptionBinding.BindingId] = exemptionBinding;
+        BattleTestFixture.PublishEquipmentAbilityBinding(runtime, exemptionBinding);
 
         BattleUnitState actor = BuildUnit("exempt_mover", "player", new Vector2I(0, 0), Vector2I.One, movePoints: 10);
         actor.ReplaceEquipmentAbilityProjectionTyped(
@@ -354,7 +354,7 @@ public partial class run_actor_navigation_grid_equivalence_regression : Lifecycl
         {
             [auraBinding.BindingId] = auraBinding,
         };
-        runtime._equipmentAbilityBindingIndex[auraBinding.BindingId] = auraBinding;
+        BattleTestFixture.PublishEquipmentAbilityBinding(runtime, auraBinding);
 
         BattleUnitState source = BuildUnit("aura_source", "player", new Vector2I(1, 1), Vector2I.One, movePoints: 4);
         source.ReplaceEquipmentAbilityProjectionTyped(

@@ -344,6 +344,7 @@ internal sealed class BattleRuntimeServices : IDisposable
         Exception accumulatedFailure = null;
         RunTeardownStep(ref accumulatedFailure, AiDecisionContext.ClearCatalogBindings);
         RunTeardownStep(ref accumulatedFailure, AiQuery.ClearCatalogBindings);
+        RunTeardownStep(ref accumulatedFailure, () => AiMovementQuery.SetEquipmentAbilityBindings(null));
         Rethrow(accumulatedFailure);
     }
 

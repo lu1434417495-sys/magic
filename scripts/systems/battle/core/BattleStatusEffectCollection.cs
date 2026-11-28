@@ -12,8 +12,7 @@ internal sealed class BattleStatusEffectCollection
 
     public BattleStatusEffectState Get(StringName id)
     {
-        StringName normalized = ProgressionDataUtils.to_string_name(id);
-        return normalized != "" && _effects.TryGetValue(normalized, out var effect)
+        return id?.IsEmpty == false && _effects.TryGetValue(id, out var effect)
             ? effect
             : null;
     }

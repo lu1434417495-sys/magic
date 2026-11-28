@@ -19,11 +19,10 @@ public sealed partial class BattleRuntimeModule
 
     internal SkillDefinition GetSkillDefinitionTyped(StringName skillId)
     {
-        StringName normalizedSkillId = ProgressionDataUtils.to_string_name(skillId);
-        return normalizedSkillId != ""
+        return !IsEmpty(skillId)
             && _skillDefinitionIndex != null
             && _skillDefinitionIndex.TryGetValue(
-                normalizedSkillId,
+                skillId,
                 out SkillDefinition skillDefinition
             )
             ? skillDefinition
@@ -188,7 +187,7 @@ public sealed partial class BattleRuntimeModule
         _skillDefinitionIndex.Clear();
         _traitDefIndex.Clear();
         _barrierProfileIndex.Clear();
-        _equipmentAbilityBindingIndex.Clear();
+        _activeEquipmentBindingIndex = BattleEquipmentAbilityRuntimeService.ActiveBindingIndex.Empty;
         _itemDefIndex.Clear();
         _enemyTemplateIndex.Clear();
         _enemyAiBrainIndex.Clear();
@@ -282,19 +281,18 @@ public sealed partial class BattleRuntimeModule
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings
     )
     {
-        _equipmentAbilityBindingIndex.Clear();
-        if (bindings == null || bindings.Count == 0)
-        {
-            return;
-        }
-        foreach ((StringName bindingId, EquipmentAbilityBindingDefinition binding) in bindings)
-        {
-            if (bindingId == "" || binding == null || binding.BindingId == "")
-            {
-                continue;
-            }
-            _equipmentAbilityBindingIndex[binding.BindingId] = binding;
-        }
+        _activeEquipmentBindingIndex = bindings?.Count > 0
+            ? new BattleEquipmentAbilityRuntimeService.ActiveBindingIndex(bindings)
+            : BattleEquipmentAbilityRuntimeService.ActiveBindingIndex.Empty;
+    }
+
+    internal void ReplaceEquipmentAbilityBindingsTyped(
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindings
+    )
+    {
+        BeginContentCatalogRebind();
+        ApplyEquipmentAbilityBindingsTyped(bindings);
+        CompleteContentCatalogRebind();
     }
 
     internal EnemyAiBrainDefinition GetEnemyAiBrainTyped(StringName brainId)
@@ -321,6 +319,9 @@ public sealed partial class BattleRuntimeModule
 
     internal IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> GetEquipmentAbilityBindingIndexTyped() =>
         _equipmentAbilityBindingIndex;
+
+    internal BattleEquipmentAbilityRuntimeService.ActiveBindingIndex GetActiveEquipmentBindingIndexTyped() =>
+        _activeEquipmentBindingIndex;
 
     internal void _append_special_profile_gate_block(
         BattleEventBatch batch,

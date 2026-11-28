@@ -55,7 +55,7 @@ public partial class run_granted_skill_settlement_regression : LifecycleTestScen
         var enemy = BattleTestFixture.BuildUnit("enemy", "enemy", new(2, 1), currentHp: 100);
         using var fixture = BattleTestFixture.CreateFlatBattle("settlement", new(5, 5), new[] { owner }, new[] { enemy });
         var runtime = fixture.Runtime;
-        runtime._equipmentAbilityBindingIndex["settlement_probe"] = Binding();
+        BattleTestFixture.PublishEquipmentAbilityBinding(runtime, Binding());
         Equip(owner);
         var service = runtime.GetEquipmentAbilityRuntimeService();
         var original = runtime._attackActionCoordinator.RootCompleted;
@@ -99,7 +99,7 @@ public partial class run_granted_skill_settlement_regression : LifecycleTestScen
         var owner = BattleTestFixture.BuildUnit("wearer", "player", new(1, 1), currentHp: 100);
         var enemy = BattleTestFixture.BuildUnit("enemy", "enemy", new(2, 1), currentHp: 100);
         using var fixture = BattleTestFixture.CreateFlatBattle("settlement_preview", new(5, 5), new[] { owner }, new[] { enemy });
-        fixture.Runtime._equipmentAbilityBindingIndex["settlement_probe"] = Binding();
+        BattleTestFixture.PublishEquipmentAbilityBinding(fixture.Runtime, Binding());
         Equip(owner);
         var actions = new List<BattleEquipmentAbilityActionPreviewResult>();
         fixture.Runtime.GetEquipmentAbilityRuntimeService().ResolveGrantedSkillUsed(new BattleEquipmentAbilityGrantedSkillUsedContext

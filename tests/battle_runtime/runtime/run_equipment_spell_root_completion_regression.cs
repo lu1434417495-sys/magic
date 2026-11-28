@@ -34,8 +34,8 @@ public partial class run_equipment_spell_root_completion_regression : LifecycleT
             RefundPaidMpPercent = 20, RefundCapKind = EquipmentSpellRefundCapKind.PaidCostPercentOnly,
             RefundCooldownTu = 60, RefundMaxUsesPerBattle = 3,
         };
-        runtime._equipmentAbilityBindingIndex["binding"] = new EquipmentAbilityBindingDefinition
-        { BindingId = "binding", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { insight, refund })};
+        BattleTestFixture.PublishEquipmentAbilityBinding(runtime, new EquipmentAbilityBindingDefinition
+        { BindingId = "binding", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { insight, refund })});
         wearer.ReplaceEquipmentAbilityProjectionTyped(new[] { new BattleEquipmentAbilitySourceState
         {
             EffectiveInstanceKey = "source", SourceEquipmentInstanceId = "instance",

@@ -116,6 +116,9 @@
 
 ## 当前所有权
 
+- `BattleRuntimeModule` 应用绑定目录时发布不可变活动绑定索引，预计算每条绑定的最小反应优先级、ordinal ID、能力和触发器掩码。战斗查询按单位投影中的绑定 ID 查普通装备来源，只在单位持有状态时检查单独的状态激活绑定列表。状态绑定的必需及排斥 trait 仍读取单位当下的有效 trait。
+- 检定光环、减伤光环和阈值临时生命扫描复用绑定结果列表。
+
 ### 2026-10-16 充能、时限与探索扩展
 
 - `charge_profiles`、`melee_bursts`、`damage_resonances`、`temporal_profiles`、`save_modifiers`、`exploration_modifiers` 经 strict JSON/import/immutable definition 接入真实消费者。`BattleEquipmentChargeState` 与 `BattleEquipmentTemporalState` 是单位战斗状态 owner；克隆、plain 诊断和 AI mutation snapshot 同时包含它们，战斗退出清空，实例日次数仍由原装备 usage 账本保存。

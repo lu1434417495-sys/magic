@@ -1224,6 +1224,8 @@ public partial class BattleUnitState
         return GetStatusEffect(status_id) != null;
     }
 
+    internal int GetStatusEffectCountTyped() => _statusEffects.Count;
+
     public bool HasShield()
     {
         return ShieldState.HasActiveShield();

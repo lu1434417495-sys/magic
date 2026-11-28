@@ -151,7 +151,10 @@ public sealed partial class BattleRuntimeModule : IDisposable
     internal readonly Dictionary<StringName, ItemDefinition> _itemDefIndex = new();
     private readonly Dictionary<StringName, TraitDefinition> _traitDefIndex = new();
     internal readonly Dictionary<StringName, BarrierProfileDefinition> _barrierProfileIndex = new();
-    internal readonly Dictionary<StringName, EquipmentAbilityBindingDefinition> _equipmentAbilityBindingIndex = new();
+    private BattleEquipmentAbilityRuntimeService.ActiveBindingIndex _activeEquipmentBindingIndex =
+        BattleEquipmentAbilityRuntimeService.ActiveBindingIndex.Empty;
+    internal IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> _equipmentAbilityBindingIndex =>
+        _activeEquipmentBindingIndex.Definitions;
     internal EncounterRosterBuilder _encounter_builder = new EncounterRosterBuilder();
     public BattleState _state;
     public BattleGridService _grid_service = new();
@@ -3567,6 +3570,6 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _damage_resolver?.SetStatusCompletionHealingService(null);
     }
 
-    internal static bool IsEmpty(StringName value) => value == default || value == (StringName)"";
+    internal static bool IsEmpty(StringName value) => value?.IsEmpty != false;
 
 }
