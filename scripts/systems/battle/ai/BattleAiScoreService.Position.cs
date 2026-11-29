@@ -678,6 +678,7 @@ public partial class BattleAiScoreService
         {
             return;
         }
+        using var sample = BattleAiDecisionProbe.BeginThreatProjection();
         int actorHpBudget = ResolveActorSurvivalBudget(actor);
         Vector2I projectedCoord = ResolveProjectedActorCoord(scoreInput, context, metadata);
         HashSet<StringName> suppressedThreatIds = BuildSuppressedThreatUnitIds(scoreInput);

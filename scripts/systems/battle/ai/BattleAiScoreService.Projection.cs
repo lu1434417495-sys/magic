@@ -15,23 +15,26 @@ public partial class BattleAiScoreService
         public int Count => UnitIds.Count;
     }
 
-    private sealed class ThreatSkillEntry
+    private readonly record struct ThreatSkillReach(
+        StringName SkillId,
+        int SkillRange,
+        bool HasDamageEffect,
+        IReadOnlyList<CombatEffectDefinition> Effects
+    );
+
+    private sealed class UnitThreatReach
     {
-        public int Range;
-        public int Damage;
-        public int UnguardedDamage;
-        public readonly List<int> UnguardedPhysicalDamageByInstance = new();
+        public readonly List<ThreatSkillReach> Skills = new();
+        public int MaxRange;
+        public int WeaponRange;
     }
 
     private sealed class ThreatProfile
     {
-        public readonly List<ThreatSkillEntry> SkillEntries = new();
-        public int Range;
-        public int WeaponRange;
+        public readonly Dictionary<StringName, int> DamageBySkill = new();
         public int WeaponDamage;
-        public int UnguardedWeaponDamage;
-        public readonly List<int> UnguardedWeaponPhysicalDamageByInstance = new();
-        public bool GuardAwareWeaponInitialized;
+        public Dictionary<StringName, GuardThreatDamage> UnguardedSkills;
+        public GuardThreatDamage? UnguardedWeapon;
     }
 
     private static bool ShouldPopulateSurvivalProjection(
@@ -311,19 +314,23 @@ public partial class BattleAiScoreService
             {
                 continue;
             }
-            ThreatProfile threatProfile = GetUnitThreatProfile(context, threatUnit);
-            if (threatProfile.Range <= 0)
+            UnitThreatReach reach = GetUnitThreatReach(context, threatUnit);
+            if (reach.MaxRange <= 0)
             {
                 continue;
             }
             int distanceToActor = DistanceFromAnchorToUnitCached(context, actorCoord, threatUnit);
-            if (distanceToActor < 0 || distanceToActor > threatProfile.Range)
+            if (distanceToActor < 0 || distanceToActor > reach.MaxRange)
             {
+                BattleAiDecisionProbe.CountThreat(BattleAiDecisionProbe.ThreatCounter.RangeRejects);
                 continue;
             }
             projection.UnitIds.Add(threatUnit.unit_id);
             int threatDamage = EstimateThreatProfileDamageAtDistance(
-                threatProfile,
+                context,
+                threatUnit,
+                actor,
+                reach,
                 distanceToActor
             );
             projection.ExpectedDamageByUnitId[threatUnit.unit_id] = threatDamage;
@@ -387,30 +394,21 @@ public partial class BattleAiScoreService
     }
 
     private ThreatProfile GetUnitThreatProfile(
-        IBattleAiScoreContext context,
         BattleUnitState threatUnit,
-        BattleUnitState defenderUnit = null
+        BattleUnitState targetDefender
     )
     {
-        BattleUnitState targetDefender = defenderUnit ?? ContextUnitState(context);
-        if (targetDefender == null || threatUnit == null)
-        {
-            return new ThreatProfile();
-        }
         StringName threatUnitId = ProgressionDataUtils.to_string_name(threatUnit.unit_id);
         StringName defenderUnitId = ProgressionDataUtils.to_string_name(targetDefender.unit_id);
         ThreatProfileCacheKey cacheKey = new(threatUnitId, defenderUnitId);
-        if (
-            _decisionScopeActive
-            && !IsEmpty(threatUnitId)
-            && !IsEmpty(defenderUnitId)
-            && _threatProfileCache.TryGetValue(cacheKey, out ThreatProfile cachedProfile)
-        )
+        bool cacheable = _decisionScopeActive && !IsEmpty(threatUnitId) && !IsEmpty(defenderUnitId);
+        if (cacheable && _threatProfileCache.TryGetValue(cacheKey, out ThreatProfile cachedProfile))
         {
             return cachedProfile;
         }
-        ThreatProfile profile = BuildUnitThreatProfile(context, threatUnit, targetDefender);
-        if (_decisionScopeActive && !IsEmpty(threatUnitId) && !IsEmpty(defenderUnitId))
+        BattleAiDecisionProbe.CountThreat(BattleAiDecisionProbe.ThreatCounter.ProfileBuilds);
+        var profile = new ThreatProfile { WeaponDamage = EstimateWeaponAverageDamage(threatUnit) };
+        if (cacheable)
         {
             _threatProfileCache[cacheKey] = profile;
         }
@@ -436,19 +434,19 @@ public partial class BattleAiScoreService
         );
     }
 
-    private ThreatProfile BuildUnitThreatProfile(
+    private UnitThreatReach GetUnitThreatReach(
         IBattleAiScoreContext context,
-        BattleUnitState threatUnit,
-        BattleUnitState defenderUnit = null
+        BattleUnitState threatUnit
     )
     {
-        var profile = new ThreatProfile();
-        BattleUnitState targetDefender = defenderUnit ?? ContextUnitState(context);
-        if (targetDefender == null || threatUnit == null)
+        StringName threatId = threatUnit.unit_id;
+        bool cacheable = _decisionScopeActive && !IsEmpty(threatId);
+        if (cacheable && _threatReachCache.TryGetValue(threatId, out UnitThreatReach cached))
         {
-            return profile;
+            return cached;
         }
-        BattleUnitState unguardedDefender = BuildUnguardedThreatProjectionTarget(targetDefender);
+        int weaponRange = BattleRangeService.GetWeaponAttackRange(threatUnit);
+        var reach = new UnitThreatReach { WeaponRange = weaponRange, MaxRange = Math.Max(weaponRange, 0) };
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions =
             ContextSkillDefinitions(context);
         foreach (
@@ -493,69 +491,67 @@ public partial class BattleAiScoreService
             {
                 continue;
             }
-            DamageEstimateResult damageEstimate = EstimateDamageForTargetResult(
-                threatUnit,
-                effectDefinitions,
-                targetDefender,
-                normalizedSkillId,
-                ContextView(context)
+            // Execute, status-tick and control effects can extend reach even when the
+            // incoming damage estimator has no direct damage segment to evaluate.
+            bool hasDamageEffect = effectDefinitions.Exists(
+                effect => effect.EffectKind == BattleEffectKind.Damage
             );
-            DamageEstimateResult unguardedDamageEstimate =
-                ReferenceEquals(unguardedDefender, targetDefender)
-                    ? damageEstimate
-                    : EstimateDamageForTargetResult(
-                        threatUnit,
-                        effectDefinitions,
-                        unguardedDefender,
-                        normalizedSkillId,
-                        ContextView(context)
-                    );
-            var threatEntry = new ThreatSkillEntry
-            {
-                Range = skillRange,
-                Damage = damageEstimate.IncomingBudgetDamage,
-                UnguardedDamage = unguardedDamageEstimate.IncomingBudgetDamage,
-            };
-            threatEntry.UnguardedPhysicalDamageByInstance.AddRange(
-                CollectPhysicalDamageInstances(
-                    threatUnit,
-                    effectDefinitions,
-                    unguardedDamageEstimate
-                )
-            );
-            profile.SkillEntries.Add(threatEntry);
-            profile.Range = Math.Max(profile.Range, skillRange);
+            reach.Skills.Add(new ThreatSkillReach(
+                normalizedSkillId, skillRange, hasDamageEffect, effectDefinitions
+            ));
+            reach.MaxRange = Math.Max(reach.MaxRange, skillRange);
         }
-        profile.WeaponRange = BattleRangeService.GetWeaponAttackRange(threatUnit);
-        profile.WeaponDamage = EstimateWeaponAverageDamage(threatUnit);
-        if (profile.WeaponRange > 0)
-        {
-            profile.Range = Math.Max(profile.Range, profile.WeaponRange);
-        }
-        return profile;
+        if (cacheable)
+            _threatReachCache[threatId] = reach;
+        return reach;
     }
 
-    private static int EstimateThreatProfileDamageAtDistance(
-        ThreatProfile threatProfile,
-        int distanceToActor
+    private int EstimateThreatProfileDamageAtDistance(
+        IBattleAiScoreContext context,
+        BattleUnitState threatUnit,
+        BattleUnitState defender,
+        UnitThreatReach reach,
+        int distance,
+        BattleUnitState unguardedDefender = null,
+        int guardPower = 0
     )
     {
+        ThreatProfile profile = GetUnitThreatProfile(threatUnit, defender);
         int bestDamage = 0;
-        if (threatProfile == null)
+        foreach (ThreatSkillReach skill in reach.Skills)
         {
-            return 0;
-        }
-        foreach (ThreatSkillEntry entry in threatProfile.SkillEntries)
-        {
-            if (entry == null || (distanceToActor >= 0 && entry.Range < distanceToActor))
+            if (distance > skill.SkillRange)
             {
+                BattleAiDecisionProbe.CountThreat(BattleAiDecisionProbe.ThreatCounter.SkillRangeSkips);
                 continue;
             }
-            bestDamage = Math.Max(bestDamage, entry.Damage);
+            if (!skill.HasDamageEffect)
+            {
+                BattleAiDecisionProbe.CountThreat(BattleAiDecisionProbe.ThreatCounter.NonDamageSkips);
+                continue;
+            }
+            int damage;
+            if (unguardedDefender != null)
+            {
+                damage = GetUnguardedSkillDamage(context, profile, threatUnit, unguardedDefender, skill)
+                    .AfterMitigation(guardPower);
+            }
+            else if (!profile.DamageBySkill.TryGetValue(skill.SkillId, out damage))
+            {
+                BattleAiDecisionProbe.CountThreat(BattleAiDecisionProbe.ThreatCounter.BudgetEstimates);
+                damage = EstimateIncomingBudgetDamage(
+                    threatUnit, skill.Effects, defender, skill.SkillId, ContextView(context)
+                );
+                profile.DamageBySkill[skill.SkillId] = damage;
+            }
+            bestDamage = Math.Max(bestDamage, damage);
         }
-        if (distanceToActor < 0 || threatProfile.WeaponRange >= distanceToActor)
+        if (distance <= reach.WeaponRange)
         {
-            bestDamage = Math.Max(bestDamage, threatProfile.WeaponDamage);
+            int weaponDamage = unguardedDefender == null
+                ? profile.WeaponDamage
+                : GetUnguardedWeaponDamage(context, profile, threatUnit, unguardedDefender).AfterMitigation(guardPower);
+            bestDamage = Math.Max(bestDamage, weaponDamage);
         }
         return bestDamage;
     }
@@ -656,11 +652,11 @@ public partial class BattleAiScoreService
                 continue;
             if (actor != null && !BattleAiSanitizedScoreBridge.CanTarget(view, gridService, actor, threatUnit))
                 continue;
-            ThreatProfile profile = GetUnitThreatProfile(context, threatUnit, targetUnit);
+            UnitThreatReach reach = GetUnitThreatReach(context, threatUnit);
             int distance = gridService.GetDistanceFromUnitToCoord(threatUnit, targetCoord);
-            if (distance < 0 || distance > profile.Range)
+            if (distance < 0 || distance > reach.MaxRange)
                 continue;
-            total += Math.Max(EstimateThreatProfileDamageAtDistance(profile, distance), 1);
+            total += Math.Max(EstimateThreatProfileDamageAtDistance(context, threatUnit, targetUnit, reach, distance), 1);
         }
         return total;
     }

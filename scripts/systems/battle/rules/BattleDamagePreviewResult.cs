@@ -7,6 +7,11 @@ using Godot;
 internal sealed class BattleDamagePreviewWorkingSet
 {
     private readonly List<BattleFatalInterceptPreviewBranch> _continuationBranches = new();
+    private bool _continuationBranchesNeedNormalization;
+    private BattleUnitState _sourcePreview;
+    private BattleUnitState _targetPreview;
+    private BattleState _battleState;
+    private BattleRootDamageCommandState _rootDamageState;
 
     private BattleDamagePreviewWorkingSet(
         BattleUnitState sourcePreview,
@@ -15,18 +20,52 @@ internal sealed class BattleDamagePreviewWorkingSet
         BattleRootDamageCommandState rootDamageState = null
     )
     {
-        SourcePreview = sourcePreview;
-        TargetPreview = targetPreview;
-        BattleState = battleState;
-        RootDamageState = rootDamageState ?? new BattleRootDamageCommandState(battleState);
+        _sourcePreview = sourcePreview;
+        _targetPreview = targetPreview;
+        _battleState = battleState;
+        _rootDamageState = rootDamageState ?? new BattleRootDamageCommandState(battleState);
     }
 
-    internal BattleUnitState SourcePreview { get; private set; }
-    internal BattleUnitState TargetPreview { get; private set; }
-    internal BattleState BattleState { get; private set; }
-    internal BattleRootDamageCommandState RootDamageState { get; private set; }
-    internal IReadOnlyList<BattleFatalInterceptPreviewBranch> ContinuationBranches =>
-        _continuationBranches;
+    internal BattleUnitState SourcePreview
+    {
+        get
+        {
+            EnsureDeterministicContinuationStateResolved();
+            return _sourcePreview;
+        }
+    }
+    internal BattleUnitState TargetPreview
+    {
+        get
+        {
+            EnsureDeterministicContinuationStateResolved();
+            return _targetPreview;
+        }
+    }
+    internal BattleState BattleState
+    {
+        get
+        {
+            EnsureDeterministicContinuationStateResolved();
+            return _battleState;
+        }
+    }
+    internal BattleRootDamageCommandState RootDamageState
+    {
+        get
+        {
+            EnsureDeterministicContinuationStateResolved();
+            return _rootDamageState;
+        }
+    }
+    internal IReadOnlyList<BattleFatalInterceptPreviewBranch> ContinuationBranches
+    {
+        get
+        {
+            EnsureContinuationBranchesNormalized();
+            return _continuationBranches;
+        }
+    }
     internal bool HasContinuationState => _continuationBranches.Count > 0;
 
     internal static BattleDamagePreviewWorkingSet CreateDetached(
@@ -114,7 +153,7 @@ internal sealed class BattleDamagePreviewWorkingSet
     )
     {
         _continuationBranches.Clear();
-        var validBranches = new List<(BattleFatalInterceptPreviewBranch Branch, int Probability)>();
+        _continuationBranchesNeedNormalization = false;
         foreach (
             BattleFatalInterceptPreviewBranch branch
             in branches ?? Array.Empty<BattleFatalInterceptPreviewBranch>()
@@ -123,24 +162,41 @@ internal sealed class BattleDamagePreviewWorkingSet
             int probability = Math.Clamp(branch?.ProbabilityBasisPoints ?? 0, 0, 10000);
             if (probability <= 0 || branch?.TargetUnit == null || branch.BattleState == null)
                 continue;
-            validBranches.Add((branch, probability));
+            _continuationBranches.Add(CopyBranchWithProbability(branch, probability));
         }
 
-        BattleDamagePreviewBranchSignature.SignatureScope signatureScope =
-            BattleDamagePreviewBranchSignature.BuildScope(validBranches);
+        if (_continuationBranches.Count <= 1)
+        {
+            NormalizeContinuationProbabilitiesAndApplyDeterministicState();
+            return;
+        }
 
+        _continuationBranchesNeedNormalization = true;
+    }
+
+    private void EnsureContinuationBranchesNormalized()
+    {
+        if (!_continuationBranchesNeedNormalization)
+            return;
+
+        BattleDamagePreviewBranchSignature.SignatureScope signatureScope =
+            BattleDamagePreviewBranchSignature.BuildScope(_continuationBranches);
+
+        var normalizedBranches = new List<BattleFatalInterceptPreviewBranch>(
+            _continuationBranches.Count
+        );
         var indexBySignature = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach ((BattleFatalInterceptPreviewBranch branch, int probability) in validBranches)
+        foreach (BattleFatalInterceptPreviewBranch branch in _continuationBranches)
         {
             string signature = BattleDamagePreviewBranchSignature.Build(branch, signatureScope);
             if (indexBySignature.TryGetValue(signature, out int existingIndex))
             {
                 BattleFatalInterceptPreviewBranch existing =
-                    _continuationBranches[existingIndex];
-                _continuationBranches[existingIndex] = CopyBranchWithProbability(
+                    normalizedBranches[existingIndex];
+                normalizedBranches[existingIndex] = CopyBranchWithProbability(
                     existing,
                     Math.Clamp(
-                        existing.ProbabilityBasisPoints + probability,
+                        existing.ProbabilityBasisPoints + branch.ProbabilityBasisPoints,
                         0,
                         10000
                     )
@@ -148,12 +204,76 @@ internal sealed class BattleDamagePreviewWorkingSet
                 continue;
             }
 
-            indexBySignature[signature] = _continuationBranches.Count;
-            _continuationBranches.Add(CopyBranchWithProbability(branch, probability));
+            indexBySignature[signature] = normalizedBranches.Count;
+            normalizedBranches.Add(branch);
         }
 
+        NormalizeContinuationProbabilities(normalizedBranches);
+        _continuationBranches.Clear();
+        _continuationBranches.AddRange(normalizedBranches);
+        _continuationBranchesNeedNormalization = false;
+        ApplyDeterministicContinuationState();
+    }
+
+    private void EnsureDeterministicContinuationStateResolved()
+    {
+        if (!_continuationBranchesNeedNormalization)
+            return;
+
+        BattleFatalInterceptPreviewBranch first = _continuationBranches[0];
+        for (int i = 1; i < _continuationBranches.Count; i++)
+        {
+            BattleFatalInterceptPreviewBranch branch = _continuationBranches[i];
+            // These fields are part of the full signature and their reads are side-effect free.
+            // A difference proves the branches cannot collapse, so summary owners stay unchanged.
+            if (
+                first.BattleState.battle_id != branch.BattleState.battle_id
+                || UnitStateProvesBranchesDistinct(
+                    first.BattleState,
+                    branch.BattleState,
+                    first.SourceUnit?.unit_id ?? default
+                )
+                || UnitStateProvesBranchesDistinct(
+                    first.BattleState,
+                    branch.BattleState,
+                    first.TargetUnit?.unit_id ?? default
+                )
+            )
+            {
+                return;
+            }
+        }
+
+        EnsureContinuationBranchesNormalized();
+    }
+
+    private static bool UnitStateProvesBranchesDistinct(
+        BattleState firstState,
+        BattleState otherState,
+        StringName unitId
+    ) =>
+        unitId != default
+        && firstState.TryResolveUnitReadOnly(unitId, out BattleUnitState first)
+        && otherState.TryResolveUnitReadOnly(unitId, out BattleUnitState other)
+        && first != null
+        && other != null
+        && (
+            first.GetCurrentHp() != other.GetCurrentHp()
+            || first.IsAlive() != other.IsAlive()
+        );
+
+    private void NormalizeContinuationProbabilitiesAndApplyDeterministicState()
+    {
+        NormalizeContinuationProbabilities(_continuationBranches);
+        ApplyDeterministicContinuationState();
+    }
+
+    private static void NormalizeContinuationProbabilities(
+        List<BattleFatalInterceptPreviewBranch> branches
+    )
+    {
         int totalProbability = 0;
-        foreach (BattleFatalInterceptPreviewBranch branch in _continuationBranches)
+        foreach (BattleFatalInterceptPreviewBranch branch in branches)
         {
             totalProbability = Math.Clamp(
                 totalProbability + branch.ProbabilityBasisPoints,
@@ -164,26 +284,29 @@ internal sealed class BattleDamagePreviewWorkingSet
         if (totalProbability < 10000)
         {
             int remainder = 10000 - totalProbability;
-            if (_continuationBranches.Count > 0)
+            if (branches.Count > 0)
             {
-                BattleFatalInterceptPreviewBranch first = _continuationBranches[0];
-                _continuationBranches[0] = CopyBranchWithProbability(
+                BattleFatalInterceptPreviewBranch first = branches[0];
+                branches[0] = CopyBranchWithProbability(
                     first,
                     Math.Clamp(first.ProbabilityBasisPoints + remainder, 0, 10000)
                 );
             }
         }
+    }
 
+    private void ApplyDeterministicContinuationState()
+    {
         if (
             _continuationBranches.Count == 1
             && _continuationBranches[0].ProbabilityBasisPoints >= 10000
         )
         {
             BattleFatalInterceptPreviewBranch deterministic = _continuationBranches[0];
-            BattleState = deterministic.BattleState;
-            SourcePreview = deterministic.SourceUnit ?? SourcePreview;
-            TargetPreview = deterministic.TargetUnit;
-            RootDamageState = deterministic.RootDamageState ?? RootDamageState;
+            _battleState = deterministic.BattleState;
+            _sourcePreview = deterministic.SourceUnit ?? _sourcePreview;
+            _targetPreview = deterministic.TargetUnit;
+            _rootDamageState = deterministic.RootDamageState ?? _rootDamageState;
         }
     }
 
@@ -217,19 +340,19 @@ internal static class BattleDamagePreviewBranchSignature
     }
 
     internal static SignatureScope BuildScope(
-        IReadOnlyList<(BattleFatalInterceptPreviewBranch Branch, int Probability)> branches
+        IReadOnlyList<BattleFatalInterceptPreviewBranch> branches
     )
     {
         var scope = new SignatureScope();
         if (branches == null || branches.Count == 0)
             return scope;
 
-        BattleState commonRoot = branches[0].Branch?.BattleState?.PreviewRootState;
+        BattleState commonRoot = branches[0]?.BattleState?.PreviewRootState;
         bool canUseSharedRootDelta = commonRoot != null;
         var unitKeySet = new HashSet<StringName>();
         var cellKeySet = new HashSet<Vector2I>();
 
-        foreach ((BattleFatalInterceptPreviewBranch branch, int _) in branches)
+        foreach (BattleFatalInterceptPreviewBranch branch in branches)
         {
             BattleState state = branch?.BattleState;
             if (state == null)
@@ -257,7 +380,7 @@ internal static class BattleDamagePreviewBranchSignature
         {
             scope.UseSharedRootDelta = false;
             // Collect modified cells if any branch has cells so differences are never collapsed.
-            foreach ((BattleFatalInterceptPreviewBranch branch, int _) in branches)
+            foreach (BattleFatalInterceptPreviewBranch branch in branches)
             {
                 BattleState state = branch?.BattleState;
                 if (state == null)
@@ -274,7 +397,7 @@ internal static class BattleDamagePreviewBranchSignature
             return scope;
         }
 
-        foreach ((BattleFatalInterceptPreviewBranch branch, int _) in branches)
+        foreach (BattleFatalInterceptPreviewBranch branch in branches)
         {
             BattleState state = branch?.BattleState;
             if (state == null)

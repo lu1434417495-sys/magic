@@ -24,6 +24,10 @@ public partial class BattleDamageResolver
     private bool HasSequentialEquipmentSource(BattleUnitState source) =>
         _equipment_ability_damage_query is IBattleEquipmentChargeDamagePort port && port.HasSequentialDamageSource(source);
 
+    private bool HasPotentialSequentialEquipmentSource(BattleUnitState source) =>
+        _equipment_ability_damage_query is IBattleEquipmentChargeDamagePort port
+        && port.HasPotentialSequentialDamageSource(source);
+
     private static bool IsPrimaryMeleeSegment(BattleUnitState source, CombatEffectDefinition effect,
         DamageResolutionContext context) => source != null && effect?.AddWeaponDice == true
         && context?.DamageOriginKind == BattleDamageOriginKind.MainDirectEffect

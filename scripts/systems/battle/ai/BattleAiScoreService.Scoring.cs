@@ -632,6 +632,41 @@ public partial class BattleAiScoreService
         return maxLevel < 0 || skillLevel <= maxLevel;
     }
 
+    private int EstimateIncomingBudgetDamage(
+        BattleUnitState sourceUnit,
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        BattleUnitState targetUnit,
+        StringName skillId = default,
+        SanitizedBattleView view = default
+    )
+    {
+        if (
+            BattleAiSanitizedScoreBridge.TryEstimateIncomingBudgetDamageForTarget(
+                _damageResolver,
+                sourceUnit,
+                effectDefinitions,
+                targetUnit,
+                skillId,
+                view,
+                out int incomingBudgetDamage
+            )
+        )
+        {
+            BattleAiDecisionProbe.CountThreat(
+                BattleAiDecisionProbe.ThreatCounter.FastBudgetEstimates
+            );
+            return incomingBudgetDamage;
+        }
+        return BattleAiSanitizedScoreBridge.EstimateDamageForTarget(
+            _damageResolver,
+            sourceUnit,
+            effectDefinitions,
+            targetUnit,
+            skillId,
+            view
+        ).IncomingBudgetDamage;
+    }
+
     private DamageEstimateResult EstimateDamageForTargetResult(
         BattleUnitState sourceUnit,
         IReadOnlyList<CombatEffectDefinition> effectDefinitions,

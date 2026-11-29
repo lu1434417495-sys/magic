@@ -25,6 +25,7 @@ public partial class run_battle_ai_score_input_metrics_regression : LifecycleTes
             TestMultiHitDamageScoreConsumesPreviewShieldSequentially();
             TestLayeredBarrierProjectionTracksLayersAndLifetime();
             TestLayeredBarrierProjectionRequiresNearbyBoundaryThreat();
+            TestThreatProjectionEvaluatesDamageOnlyWithinSkillReach();
             TestGuardScoreAppliesPerHitPhysicalMitigationInsideWindow();
             TestGuardScoreIncludesFormalWeaponThreat();
             TestGuardScoreRespectsExpiryMagicFallbackAndRedundancy();
@@ -1128,6 +1129,68 @@ public partial class run_battle_ai_score_input_metrics_regression : LifecycleTes
         _test.Eq(score.layered_barrier_projection.utility_control_count, 0, "没有近距离边界威胁时不应奖励施放法球。");
         _test.Eq(score.layered_barrier_projection.reason, "no_nearby_outside_enemy", "投影应解释无收益原因。");
         _test.Eq(score.hit_payoff_score, 0, "无边界威胁时法球效果收益应为零。");
+    }
+
+    private void TestThreatProjectionEvaluatesDamageOnlyWithinSkillReach()
+    {
+        using Fixture fixture = BuildFixture("threat_skill_reach", new Vector2I(16, 3));
+        fixture.ScoreService.Setup(new BattleDamageResolver());
+        var damage = TestSkillDefinitionProjection.BuildEffect(
+            "damage", effectTargetTeamFilter: "enemy", power: 9, damageTag: "physical_slash"
+        );
+        SkillDefinition strike = TestSkillDefinitionProjection.BuildSkill(
+            "short_strike", "Strike", TestSkillDefinitionProjection.BuildCombatProfile(
+                "short_strike", effects: new[] { damage }, targetTeamFilter: "enemy", rangeValue: 2
+            )
+        );
+        SkillDefinition control = BuildThreatDamageSkill("long_control",
+            TestSkillDefinitionProjection.BuildEffect("status", effectTargetTeamFilter: "enemy",
+                statusId: BattleStatusSemanticTable.STATUS_TAUNTED, power: 1, durationTu: 40));
+        fixture.AddSkill(strike);
+        fixture.AddSkill(control);
+        BattleUnitState actor = BuildUnit("actor", "hostile", new Vector2I(1, 1));
+        BattleUnitState nearby = BuildUnit("nearby", "player", new Vector2I(7, 1));
+        BattleUnitState distant = BuildUnit("distant", "player", new Vector2I(14, 1));
+        nearby.AddKnownActiveSkill(control.SkillId);
+        nearby.AddKnownActiveSkill(strike.SkillId);
+        distant.AddKnownActiveSkill(strike.SkillId);
+        fixture.AddUnit(actor);
+        fixture.AddUnit(nearby);
+        fixture.AddUnit(distant);
+        BattleAiContext context = fixture.BuildContext(actor);
+        BattleAiScoreInput Project(int x) => fixture.ScoreService.BuildActionScoreInput(
+            context, "move", "Move", "archer_survival", null,
+            new BattlePreview { resolved_anchor_coord = new Vector2I(x, 1) }
+        );
+
+        var probe = new BattleAiDecisionProbe();
+        using var attachment = BattleAiDecisionProbe.Attach(probe);
+        using var decision = BattleAiDecisionProbe.BeginDecision();
+        fixture.ScoreService.BeginDecisionScope(fixture.State, actor);
+        BattleAiScoreInput controlOnly = Project(2);
+        _test.Eq(controlOnly.pre_action_threat_count, 0, "Beyond maximum reach the enemy is absent.");
+        _test.Eq(controlOnly.post_action_remaining_threat_count, 1, "A control-only reach still counts.");
+        _test.True(controlOnly.post_action_remaining_threat_unit_ids.Contains(nearby.unit_id),
+            "Keep the reachable threat ID.");
+        _test.Eq(controlOnly.post_action_remaining_threat_expected_damage, 0, "Control alone contributes zero budget.");
+        _test.Eq(probe.GetThreatCount(BattleAiDecisionProbe.ThreatCounter.BudgetEstimates), 0L,
+            "Neither control nor an out-of-range strike needs a damage estimate.");
+        _test.Eq(Project(5).post_action_remaining_threat_expected_damage, 9, "Include the strike at its exact range.");
+        _test.Eq(Project(6).post_action_remaining_threat_expected_damage, 9, "The same strike remains reachable.");
+        _test.Eq(probe.GetThreatCount(BattleAiDecisionProbe.ThreatCounter.BudgetEstimates), 1L,
+            "Two reachable landing points share one defender-specific estimate.");
+        _test.Eq(probe.GetThreatCount(BattleAiDecisionProbe.ThreatCounter.ProfileBuilds), 1L,
+            "The distant enemy never needs a damage profile.");
+        fixture.ScoreService.EndDecisionScope();
+
+        SkillDefinition newAttack = BuildThreatDamageSkill("long_attack", damage);
+        fixture.AddSkill(newAttack);
+        nearby.AddKnownActiveSkill(newAttack.SkillId);
+        context = fixture.BuildContext(actor);
+        fixture.ScoreService.BeginDecisionScope(fixture.State, actor);
+        _test.Eq(Project(2).post_action_remaining_threat_expected_damage, 9,
+            "A later decision sees the newly learned long-range attack.");
+        fixture.ScoreService.EndDecisionScope();
     }
 
     private void TestGuardScoreAppliesPerHitPhysicalMitigationInsideWindow()

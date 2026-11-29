@@ -1068,53 +1068,56 @@ public sealed partial class BattleRuntimeModule : IDisposable
                     if (madnessCommand != null)
                         return IssueCommand(madnessCommand);
                 }
-                using (new BattleAiTraceSpan("advance:ensure_ai_action_plan"))
-                {
-                    _aiDecisionBindingService._ensure_ai_action_plan_for_unit(activeUnit);
-                }
-
-                BattleAiContext aiContext = null;
                 BattleAiDecision decision = null;
                 try
                 {
-                    SanitizedBattleView sanitizedView = BattleObservationRules.CreateSanitizedView(
-                        _state,
-                        _grid_service,
-                        activeUnit
-                    );
-                    using (new BattleAiTraceSpan("advance:create_ai_context"))
-                    {
-                        aiContext = _aiDecisionBindingService._prepare_ai_context_for_decision(
-                            activeUnit,
-                            sanitizedView
-                        );
-                    }
-                    using (new BattleAiTraceSpan("advance:bind_ai_helpers"))
-                    {
-                        _aiDecisionBindingService._bind_ai_helper_services_for_decision(activeUnit, aiContext);
-                    }
-
                     BattleAiDecisionResult decisionResult;
-                    using (new BattleAiTraceSpan("advance:choose_command"))
+                    using (BattleAiDecisionProbe.BeginDecision())
                     {
-                        BattleAiMutationGuard mutationGuard = null;
-#if MAGIC_AI_MUTATION_DIAGNOSTICS
-                        if (
-                            _ai_service.MutationGuardMode == BattleAiMutationGuardMode.FullSnapshotDiagnostic
-                        )
+                        using (new BattleAiTraceSpan("advance:ensure_ai_action_plan"))
                         {
-                            mutationGuard = new BattleAiMutationGuard();
-                            using (new BattleAiTraceSpan("choose:mutation_guard_capture"))
-                                mutationGuard.Capture(aiContext, _state);
+                            _aiDecisionBindingService._ensure_ai_action_plan_for_unit(activeUnit);
                         }
-#endif
-                        decisionResult = _ai_service.ChooseCommand(
-                            aiContext,
-                            _ai_trace_enabled,
-                            mutationGuard
+
+                        SanitizedBattleView sanitizedView = BattleObservationRules.CreateSanitizedView(
+                            _state,
+                            _grid_service,
+                            activeUnit
                         );
+                        BattleAiContext aiContext;
+                        using (new BattleAiTraceSpan("advance:create_ai_context"))
+                        {
+                            aiContext = _aiDecisionBindingService._prepare_ai_context_for_decision(
+                                activeUnit,
+                                sanitizedView
+                            );
+                        }
+                        using (new BattleAiTraceSpan("advance:bind_ai_helpers"))
+                        {
+                            _aiDecisionBindingService._bind_ai_helper_services_for_decision(activeUnit, aiContext);
+                        }
+
+                        using (new BattleAiTraceSpan("advance:choose_command"))
+                        {
+                            BattleAiMutationGuard mutationGuard = null;
+#if MAGIC_AI_MUTATION_DIAGNOSTICS
+                            if (
+                                _ai_service.MutationGuardMode == BattleAiMutationGuardMode.FullSnapshotDiagnostic
+                            )
+                            {
+                                mutationGuard = new BattleAiMutationGuard();
+                                using (new BattleAiTraceSpan("choose:mutation_guard_capture"))
+                                    mutationGuard.Capture(aiContext, _state);
+                            }
+#endif
+                            decisionResult = _ai_service.ChooseCommand(
+                                aiContext,
+                                _ai_trace_enabled,
+                                mutationGuard
+                            );
+                        }
+                        decision = decisionResult?.Decision;
                     }
-                    decision = decisionResult?.Decision;
                     if (decision != null && decision.command != null)
                     {
                         string aiLine =

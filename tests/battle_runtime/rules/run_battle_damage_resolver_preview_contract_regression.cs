@@ -22,6 +22,8 @@ public partial class run_battle_damage_resolver_preview_contract_regression : Li
             TestPreviewWorkingSetReusesDetachedUnitsAcrossDamageSequence();
             TestPreviewWorkingSetCopiesAttributeSnapshotExactly();
             TestCompactScorePreviewMatchesFullPreview();
+            TestIncomingBudgetFastPathMatchesFullEstimate();
+            TestIncomingBudgetFastPathRejectsMultipleDamageSegments();
             TestPreviewDamageEffectUsesSaveProbabilityWithoutRolling();
             TestAttributeScaledRecoveryDiceUseFormalFields();
             TestHealFatalUsesTypedEffectParams();
@@ -454,6 +456,103 @@ public partial class run_battle_damage_resolver_preview_contract_regression : Li
         _test.Eq(saveEstimate?.Dc ?? -1, 10, $"{label} should retain the configured save DC.");
         _test.Eq(saveEstimate?.Ability ?? "", "agility", $"{label} should retain the configured save ability.");
         _test.Eq(saveEstimate?.SaveTag ?? "", "magic", $"{label} should retain the configured save tag.");
+    }
+
+    private void TestIncomingBudgetFastPathMatchesFullEstimate()
+    {
+        var resolver = new BattleDamageResolver();
+        BattleUnitState source = MakeUnit("budget_fast_source", "player");
+        BattleUnitState target = MakeUnit("budget_fast_target", "enemy");
+        target.SetDamageResistanceTyped("fire", "half");
+        target.ReplaceShieldStateTyped(
+            6,
+            6,
+            100,
+            "budget_fast_shield",
+            source.unit_id,
+            "budget_fast_skill"
+        );
+        CombatEffectDefinition effect = MakeDamageEffect(
+            "fire",
+            20,
+            saveDc: 10,
+            saveAbility: "agility",
+            saveTag: BattleSaveContentRules.ToStringName(BattleSaveTagKind.Magic),
+            savePartialOnSuccess: true
+        );
+
+        bool usedFastPath =
+            BattleSkillExpectedOutcomeCalculator.TryEstimateIncomingBudgetDamageForTarget(
+                resolver,
+                source,
+                new[] { effect },
+                target,
+                "budget_fast_skill",
+                null,
+                out int fastBudget
+            );
+        BattleSkillExpectedOutcomeCalculator.DamageEstimateInternal full =
+            BattleSkillExpectedOutcomeCalculator.EstimateDamageForTarget(
+                resolver,
+                source,
+                new[] { effect },
+                target,
+                "budget_fast_skill",
+                null
+            );
+
+        _test.True(usedFastPath, "A single ordinary damage segment should use the incoming-budget fast path.");
+        _test.Eq(
+            fastBudget,
+            full.IncomingBudgetDamage,
+            "The fast incoming budget must match the complete target estimate exactly."
+        );
+        _test.True(
+            fastBudget > full.HpDamage,
+            "Incoming budget should remain pre-application and must not subtract shield interception."
+        );
+        _test.Eq(source.GetCurrentHp(), 30, "Incoming-budget estimation must not mutate the live source.");
+        _test.Eq(target.GetCurrentHp(), 30, "Incoming-budget estimation must not mutate the live target.");
+        _test.Eq(
+            target.GetShieldStateTyped().CurrentHp,
+            6,
+            "Incoming-budget estimation must not mutate the live shield."
+        );
+    }
+
+    private void TestIncomingBudgetFastPathRejectsMultipleDamageSegments()
+    {
+        var resolver = new BattleDamageResolver();
+        BattleUnitState source = MakeUnit("budget_fallback_source", "player");
+        BattleUnitState target = MakeUnit("budget_fallback_target", "enemy");
+        CombatEffectDefinition[] effects =
+        {
+            MakeDamageEffect("fire", 4),
+            MakeDamageEffect("freeze", 6),
+        };
+
+        bool usedFastPath =
+            BattleSkillExpectedOutcomeCalculator.TryEstimateIncomingBudgetDamageForTarget(
+                resolver,
+                source,
+                effects,
+                target,
+                "budget_fallback_skill",
+                null,
+                out _
+            );
+        int fallbackBudget =
+            BattleSkillExpectedOutcomeCalculator.EstimateDamageForTarget(
+                resolver,
+                source,
+                effects,
+                target,
+                "budget_fallback_skill",
+                null
+            ).IncomingBudgetDamage;
+
+        _test.False(usedFastPath, "Multiple damage segments must fall back to the complete estimate path.");
+        _test.Eq(fallbackBudget, 10, "The complete fallback should preserve both damage segments.");
     }
 
     private void TestAttributeScaledRecoveryDiceUseFormalFields()

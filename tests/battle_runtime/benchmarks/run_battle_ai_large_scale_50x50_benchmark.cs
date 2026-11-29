@@ -118,8 +118,19 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
 
     private void RunDeferred()
     {
-        int exitCode = Run();
-        RequestTestExit(_test.Finish("AI large-scale 50x50 benchmark", exitCode));
+        int exitCode = 1;
+        try
+        {
+            exitCode = Run();
+        }
+        catch (Exception exception)
+        {
+            _test.Fail(exception.ToString());
+        }
+        finally
+        {
+            RequestTestExit(_test.Finish("AI large-scale 50x50 benchmark", exitCode));
+        }
     }
 
     private int Run()
@@ -159,6 +170,9 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             aiMutationGuardAbortProcess
         );
         string outputPath = ResolveOptionalOutputPath();
+        GDictionary assembly = string.IsNullOrEmpty(outputPath)
+            ? null
+            : AiBenchmarkDecisionEvidence.DescribeAssembly(AiBenchmarkDecisionEvidence.FullMode);
 
         ConsoleProcessOutput.WriteStandard(
             $"[AiLargeBench] config scenario={ScenarioId} map={MapWidth}x{MapHeight} ({MapWidth * MapHeight} cells) "
@@ -171,6 +185,7 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
 
         if (warmupAiTurns > 0)
         {
+            using var probeAttachment = BattleAiDecisionProbe.Attach(new BattleAiDecisionProbe());
             RunResult warmupResult = RunPass(
                 maxAiTurns: warmupAiTurns,
                 maxIterations: maxIterations,
@@ -189,8 +204,10 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
         }
 
         var measuredResults = new List<RunResult>(measuredRuns);
+        var probe = new BattleAiDecisionProbe();
         for (int runIndex = 0; runIndex < measuredRuns; runIndex++)
         {
+            using var probeAttachment = BattleAiDecisionProbe.Attach(probe);
             RunResult runResult = RunPass(
                 maxAiTurns: maxAiTurns,
                 maxIterations: maxIterations,
@@ -241,7 +258,9 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
                 maxIterations,
                 aiMutationGuardEnabled,
                 aiMutationGuardAbortProcess,
-                topHotspots
+                topHotspots,
+                probe,
+                assembly
             );
             if (!AiBaselineDiff.WriteBaseline(outputPath, reportDoc))
             {
@@ -2006,7 +2025,9 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
         int maxIterations,
         bool aiMutationGuardEnabled,
         bool aiMutationGuardAbortProcess,
-        int topHotspots
+        int topHotspots,
+        BattleAiDecisionProbe probe,
+        GDictionary assembly
     )
     {
         var trackedLayersDoc = new GDictionary();
@@ -2119,6 +2140,7 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             ["layers"] = trackedLayersDoc,
             ["hotspots"] = hotspotsArray,
             ["runs_meta"] = runsMeta,
+            ["decision_probe"] = AiBenchmarkDecisionEvidence.DescribeSamples(probe),
         };
 
         var scenariosDoc = new GDictionary
@@ -2131,6 +2153,7 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             AiProfileCapture.ResolveGitCommit()
         );
         doc["fixture_version"] = FixtureVersion;
+        doc["assembly"] = assembly;
         doc["completion_policy"] = "bounded_ai_turns_diagnostic";
         doc["ai_mutation_guard_enabled"] = aiMutationGuardEnabled;
         doc["ai_mutation_guard_abort_process"] = aiMutationGuardAbortProcess;

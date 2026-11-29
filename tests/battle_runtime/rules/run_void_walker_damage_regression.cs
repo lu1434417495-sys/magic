@@ -390,6 +390,14 @@ public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
 
             BattleUnitState lifeTarget = MakeUnit("life_target", "enemy", 100);
             lifeTarget.attribute_snapshot.SetValue(AttributeService.MP_MAX, 0);
+            bool usedBudgetPath = BattleSkillExpectedOutcomeCalculator.TryEstimateIncomingBudgetDamageForTarget(
+                resolver, source, new[] { siphon }, lifeTarget, "test.siphon.life", null, out int lifeBudget
+            );
+            _test.True(usedBudgetPath, "The HP branch of a siphon uses ordinary incoming damage.");
+            int fullBudget = BattleSkillExpectedOutcomeCalculator.EstimateDamageForTarget(
+                resolver, source, new[] { siphon }, lifeTarget, "test.siphon.life", null
+            ).IncomingBudgetDamage;
+            _test.Eq(lifeBudget, fullBudget, "Healing the attacker does not change the target's damage budget.");
             AttackEffectResolutionResult lifeResult = resolver.ResolveEffects(
                 source,
                 lifeTarget,
@@ -436,6 +444,32 @@ public partial class run_void_walker_damage_regression : LifecycleTestSceneTree
             _test.Eq(target.GetCurrentMp(), 4, "detached preview must not mutate live target MP.");
             _test.Eq(source.GetCurrentMp(), 0, "detached preview must not mutate live source MP.");
             CombatEffectDefinition siphon = ResourceSiphonDamage(10);
+            bool usedBudgetFastPath =
+                BattleSkillExpectedOutcomeCalculator.TryEstimateIncomingBudgetDamageForTarget(
+                    resolver,
+                    source,
+                    new[] { siphon },
+                    target,
+                    "test.siphon.preview",
+                    state,
+                    out _
+                );
+            _test.False(
+                usedBudgetFastPath,
+                "MP siphon must fall back to the complete incoming-budget estimate path."
+            );
+            _test.Eq(
+                BattleSkillExpectedOutcomeCalculator.EstimateDamageForTarget(
+                    resolver,
+                    source,
+                    new[] { siphon },
+                    target,
+                    "test.siphon.preview",
+                    state
+                ).IncomingBudgetDamage,
+                preview.IncomingBudgetDamage,
+                "MP siphon fallback must preserve the complete preview incoming budget."
+            );
             var skill = TestSkillDefinitionProjection.BuildSkill("test.siphon.scenario", combatProfile:
                 TestSkillDefinitionProjection.BuildCombatProfile("test.siphon.scenario", effects: new[] { siphon },
                     targetMode: "unit", targetTeamFilter: "enemy", rangeValue: 4));

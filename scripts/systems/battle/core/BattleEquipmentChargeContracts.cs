@@ -7,6 +7,7 @@ internal interface IBattleEquipmentChargeDamagePort
 {
     bool HasAbsorptionSource(BattleUnitState target);
     bool HasSequentialDamageSource(BattleUnitState source);
+    bool HasPotentialSequentialDamageSource(BattleUnitState source) => true;
     bool TryAbsorb(BattleUnitState source, BattleUnitState target, DamageResolutionContext context,
         StringName damageTag, int hpDamage);
     void OnPrimaryHpDamage(BattleUnitState source, BattleUnitState target, DamageResolutionContext context,

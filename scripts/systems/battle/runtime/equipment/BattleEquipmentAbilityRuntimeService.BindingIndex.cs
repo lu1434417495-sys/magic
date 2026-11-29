@@ -56,12 +56,19 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
                 if (indexed.StatusEquipmentId == null)
                     _equipmentBindings.Add(binding.BindingId, indexed);
                 else
+                {
                     statusBindings.Add(indexed);
+                    HasStatusActivatedSequentialDamageCapability |= indexed.Matches(
+                        BindingCapability.SequentialDamage,
+                        0
+                    );
+                }
             }
             _statusActivatedBindings = statusBindings.ToArray();
         }
 
         internal IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> Definitions { get; }
+        internal bool HasStatusActivatedSequentialDamageCapability { get; }
 
         internal bool Collect(
             BattleUnitState unit,

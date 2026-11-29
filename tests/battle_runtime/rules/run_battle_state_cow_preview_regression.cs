@@ -23,6 +23,7 @@ public partial class run_battle_state_cow_preview_regression : LifecycleTestScen
             TestRootClassificationAutoForkEmptyRootAndFullCopy();
             TestNoReadTimeMutationOnNullEquipmentViewAndPartyBackpack();
             TestTemporaryEdgeSourceDeathInvalidatesPreviewEdgesWithoutTouchingRoot();
+            TestContinuationBranchNormalizationIsLazyAndKeepsContracts();
             TestTwoPassBranchSignatureMergesRestoredAndSeparatesSideStateDiffs();
             TestLargeRosterRedirectAndThresholdPathsOnlyOwnAffectedUnits();
             TestPostPreviewLiveMutationDoesNotAffectReturnedDamagePreview();
@@ -503,6 +504,305 @@ public partial class run_battle_state_cow_preview_regression : LifecycleTestScen
         finally
         {
             BattleTestFixture.DisposeBattleState(preview?.State);
+            BattleTestFixture.DisposeBattleState(root);
+        }
+    }
+
+    private void TestContinuationBranchNormalizationIsLazyAndKeepsContracts()
+    {
+        BattleState root = BuildBoardWithUnits(
+            out BattleUnitState hero,
+            out BattleUnitState foe,
+            out _
+        );
+        BattleDamagePreviewWorkingSet workingSet = null;
+        BattleState initialWorkingState = null;
+        BattleDetachedPreviewState deterministic = null;
+        BattleDetachedPreviewState first = null;
+        BattleDetachedPreviewState second = null;
+        BattleDetachedPreviewState equivalentFirst = null;
+        BattleDetachedPreviewState equivalentSecond = null;
+        try
+        {
+            workingSet = BattleDamagePreviewWorkingSet.CreateDetached(hero, foe, root);
+            initialWorkingState = workingSet.BattleState;
+            BattlePreviewCopyDiagnostics.Reset();
+            workingSet.ReplaceContinuationBranches(
+                new BattleFatalInterceptPreviewBranch[]
+                {
+                    null,
+                    new()
+                    {
+                        ProbabilityBasisPoints = 0,
+                        BattleState = workingSet.BattleState,
+                        SourceUnit = workingSet.SourcePreview,
+                        TargetUnit = workingSet.TargetPreview,
+                    },
+                }
+            );
+            _test.False(
+                workingSet.HasContinuationState,
+                "Zero valid continuations must clear continuation state."
+            );
+            _test.Eq(
+                workingSet.ContinuationBranches.Count,
+                0,
+                "Zero valid continuations must remain empty when consumed."
+            );
+            if (BattlePreviewCopyDiagnostics.IsEnabled)
+            {
+                _test.Eq(
+                    BattlePreviewCopyDiagnostics.Capture().SignatureUnitsSerialized,
+                    0L,
+                    "Replacing and reading zero valid continuations must not build a signature."
+                );
+            }
+
+            deterministic = BattleDetachedPreviewState.Fork(
+                workingSet.BattleState,
+                hero,
+                foe
+            );
+            var deterministicInput = new BattleFatalInterceptPreviewBranch
+            {
+                ProbabilityBasisPoints = 2500,
+                BattleState = deterministic.State,
+                SourceUnit = deterministic.GetUnit(hero.unit_id),
+                TargetUnit = deterministic.GetUnit(foe.unit_id),
+                Intercepted = true,
+                WinningBindingId = "lazy_deterministic_binding",
+            };
+
+            BattlePreviewCopyDiagnostics.Reset();
+            workingSet.ReplaceContinuationBranches(new[] { deterministicInput });
+            BattlePreviewCopyDiagnosticsSnapshot afterSingleReplace =
+                BattlePreviewCopyDiagnostics.Capture();
+            IReadOnlyList<BattleFatalInterceptPreviewBranch> deterministicBranches =
+                workingSet.ContinuationBranches;
+            BattlePreviewCopyDiagnosticsSnapshot afterSingleRead =
+                BattlePreviewCopyDiagnostics.Capture();
+
+            if (BattlePreviewCopyDiagnostics.IsEnabled)
+            {
+                _test.Eq(
+                    afterSingleReplace.SignatureUnitsSerialized,
+                    0L,
+                    "Replacing one valid continuation must not build a branch signature."
+                );
+                _test.Eq(
+                    afterSingleRead.SignatureUnitsSerialized,
+                    0L,
+                    "Reading one valid continuation must not build a branch signature."
+                );
+            }
+            _test.Eq(
+                deterministicBranches.Count,
+                1,
+                "One valid continuation must remain one continuation."
+            );
+            _test.False(
+                ReferenceEquals(deterministicBranches[0], deterministicInput),
+                "Continuation replacement must retain its defensive branch copy."
+            );
+            _test.Eq(
+                deterministicBranches[0].ProbabilityBasisPoints,
+                10000,
+                "One valid continuation must receive the missing probability remainder."
+            );
+            _test.True(
+                ReferenceEquals(workingSet.BattleState, deterministic.State)
+                    && ReferenceEquals(
+                        workingSet.SourcePreview,
+                        deterministicInput.SourceUnit
+                    )
+                    && ReferenceEquals(
+                        workingSet.TargetPreview,
+                        deterministicInput.TargetUnit
+                    ),
+                "A deterministic continuation must still advance the mutable working state."
+            );
+
+            first = BattleDetachedPreviewState.Fork(
+                workingSet.BattleState,
+                workingSet.SourcePreview,
+                workingSet.TargetPreview
+            );
+            second = BattleDetachedPreviewState.Fork(
+                workingSet.BattleState,
+                workingSet.SourcePreview,
+                workingSet.TargetPreview
+            );
+            var firstInput = new BattleFatalInterceptPreviewBranch
+            {
+                ProbabilityBasisPoints = 3000,
+                BattleState = first.State,
+                SourceUnit = first.GetUnit(hero.unit_id),
+                TargetUnit = first.GetUnit(foe.unit_id),
+                WinningBindingId = "lazy_first_binding",
+            };
+            var secondInput = new BattleFatalInterceptPreviewBranch
+            {
+                ProbabilityBasisPoints = 7000,
+                BattleState = second.State,
+                SourceUnit = second.GetUnit(hero.unit_id),
+                TargetUnit = second.GetUnit(foe.unit_id),
+                WinningBindingId = "lazy_second_binding",
+            };
+
+            BattlePreviewCopyDiagnostics.Reset();
+            workingSet.ReplaceContinuationBranches(new[] { firstInput, secondInput });
+            BattlePreviewCopyDiagnosticsSnapshot afterMultipleReplace =
+                BattlePreviewCopyDiagnostics.Capture();
+            _test.True(
+                workingSet.HasContinuationState,
+                "Pending lazy continuations must remain observable without forcing signatures."
+            );
+            BattlePreviewCopyDiagnosticsSnapshot afterHasStateRead =
+                BattlePreviewCopyDiagnostics.Capture();
+            if (BattlePreviewCopyDiagnostics.IsEnabled)
+            {
+                _test.Eq(
+                    afterMultipleReplace.SignatureUnitsSerialized,
+                    0L,
+                    "Replacing multiple continuations must defer branch signatures."
+                );
+                _test.Eq(
+                    afterHasStateRead.SignatureUnitsSerialized,
+                    0L,
+                    "HasContinuationState must not consume pending branch signatures."
+                );
+            }
+
+            // Pending copies retain branch-local state references until the next segment consumes them.
+            first.GetUnit(foe.unit_id).SetCurrentHp(13);
+            BattleState distinctSummaryState = workingSet.BattleState;
+            BattlePreviewCopyDiagnosticsSnapshot afterDistinctStateRead =
+                BattlePreviewCopyDiagnostics.Capture();
+            _test.True(
+                ReferenceEquals(distinctSummaryState, deterministic.State),
+                "A cheap proof of distinct branches must retain the existing summary owner."
+            );
+            if (BattlePreviewCopyDiagnostics.IsEnabled)
+            {
+                _test.Eq(
+                    afterDistinctStateRead.SignatureUnitsSerialized,
+                    0L,
+                    "Reading summary state must skip signatures when target HP proves branches distinct."
+                );
+            }
+
+            IReadOnlyList<BattleFatalInterceptPreviewBranch> normalized =
+                workingSet.ContinuationBranches;
+            BattlePreviewCopyDiagnosticsSnapshot afterMultipleRead =
+                BattlePreviewCopyDiagnostics.Capture();
+            if (BattlePreviewCopyDiagnostics.IsEnabled)
+            {
+                _test.True(
+                    afterMultipleRead.SignatureUnitsSerialized > 0,
+                    "The first continuation consumer must build deferred branch signatures."
+                );
+            }
+            _test.Eq(normalized.Count, 2, "Distinct lazy continuations must remain distinct.");
+            _test.True(
+                ReferenceEquals(normalized[0].BattleState, first.State)
+                    && ReferenceEquals(normalized[1].BattleState, second.State),
+                "Lazy normalization must preserve first-seen branch order and mutable states."
+            );
+            _test.False(
+                ReferenceEquals(normalized[0], firstInput)
+                    || ReferenceEquals(normalized[1], secondInput),
+                "Lazy normalization must not expose caller-owned branch containers."
+            );
+            _test.Eq(
+                normalized[0].ProbabilityBasisPoints,
+                3000,
+                "Lazy normalization must preserve the first branch probability."
+            );
+            _test.Eq(
+                normalized[1].ProbabilityBasisPoints,
+                7000,
+                "Lazy normalization must preserve the second branch probability."
+            );
+
+            BattleRootDamageCommandState promotedRootDamage =
+                workingSet.RootDamageState.Clone();
+            equivalentFirst = BattleDetachedPreviewState.Fork(
+                workingSet.BattleState,
+                workingSet.SourcePreview,
+                workingSet.TargetPreview
+            );
+            equivalentSecond = BattleDetachedPreviewState.Fork(
+                workingSet.BattleState,
+                workingSet.SourcePreview,
+                workingSet.TargetPreview
+            );
+            var equivalentFirstInput = new BattleFatalInterceptPreviewBranch
+            {
+                ProbabilityBasisPoints = 4500,
+                BattleState = equivalentFirst.State,
+                SourceUnit = equivalentFirst.GetUnit(hero.unit_id),
+                TargetUnit = equivalentFirst.GetUnit(foe.unit_id),
+                RootDamageState = promotedRootDamage,
+            };
+            var equivalentSecondInput = new BattleFatalInterceptPreviewBranch
+            {
+                ProbabilityBasisPoints = 5500,
+                BattleState = equivalentSecond.State,
+                SourceUnit = equivalentSecond.GetUnit(hero.unit_id),
+                TargetUnit = equivalentSecond.GetUnit(foe.unit_id),
+                RootDamageState = promotedRootDamage,
+            };
+
+            BattlePreviewCopyDiagnostics.Reset();
+            workingSet.ReplaceContinuationBranches(
+                new[] { equivalentFirstInput, equivalentSecondInput }
+            );
+            BattlePreviewCopyDiagnosticsSnapshot afterEquivalentReplace =
+                BattlePreviewCopyDiagnostics.Capture();
+            BattleUnitState promotedSource = workingSet.SourcePreview;
+            BattlePreviewCopyDiagnosticsSnapshot afterPromotedSourceRead =
+                BattlePreviewCopyDiagnostics.Capture();
+            if (BattlePreviewCopyDiagnostics.IsEnabled)
+            {
+                _test.Eq(
+                    afterEquivalentReplace.SignatureUnitsSerialized,
+                    0L,
+                    "Equivalent branches must remain lazy until summary state is consumed."
+                );
+                _test.True(
+                    afterPromotedSourceRead.SignatureUnitsSerialized > 0,
+                    "An uncertain summary-state read must resolve deferred equivalence."
+                );
+            }
+            _test.True(
+                ReferenceEquals(promotedSource, equivalentFirstInput.SourceUnit)
+                    && ReferenceEquals(
+                        workingSet.TargetPreview,
+                        equivalentFirstInput.TargetUnit
+                    )
+                    && ReferenceEquals(workingSet.BattleState, equivalentFirst.State)
+                    && ReferenceEquals(workingSet.RootDamageState, promotedRootDamage),
+                "Equivalent branches must promote the first merged branch before summary fields are returned."
+            );
+            _test.Eq(
+                workingSet.ContinuationBranches.Count,
+                1,
+                "Equivalent branches consumed through summary state must remain one continuation."
+            );
+            _test.Eq(
+                workingSet.ContinuationBranches[0].ProbabilityBasisPoints,
+                10000,
+                "Equivalent summary branches must conserve their merged probability."
+            );
+        }
+        finally
+        {
+            BattleTestFixture.DisposeBattleState(equivalentSecond?.State);
+            BattleTestFixture.DisposeBattleState(equivalentFirst?.State);
+            BattleTestFixture.DisposeBattleState(second?.State);
+            BattleTestFixture.DisposeBattleState(first?.State);
+            BattleTestFixture.DisposeBattleState(deterministic?.State);
+            BattleTestFixture.DisposeBattleState(initialWorkingState);
             BattleTestFixture.DisposeBattleState(root);
         }
     }

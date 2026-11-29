@@ -14,10 +14,13 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
     private const int DefaultMaxIterations = 100000;
     private const int MaxIdleLoops = 25;
     private const int FixtureVersion = 2;
+    private const ulong AllocationSeedBase = 16810;
     private const string BaselinePath = "res://tests/battle_runtime/benchmarks/baselines/ai_baseline.json";
     private const string MutationGuardAbortProcessSetting = "battle_ai/fail_loud_abort_process";
 
     private readonly TestHarness _test = new();
+    private readonly bool _decisionAllocationOnly =
+        System.Environment.GetEnvironmentVariable("AI_BASELINE_DECISION_ALLOCATION_ONLY") == "1";
     private readonly Dictionary<string, ScenarioSpec> _scenarios =
         new()
         {
@@ -33,8 +36,19 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
 
     private void RunDeferred()
     {
-        int exitCode = Run();
-        RequestTestExit(_test.Finish("AI performance baseline", exitCode));
+        int exitCode = 1;
+        try
+        {
+            exitCode = Run();
+        }
+        catch (Exception exception)
+        {
+            _test.Fail(exception.ToString());
+        }
+        finally
+        {
+            RequestTestExit(_test.Finish("AI performance baseline", exitCode));
+        }
     }
 
     private int Run()
@@ -92,6 +106,11 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
         string outputPath = ResolveOutputPath(updateBaseline);
         List<string> scenarioIds = ResolveScenarioFilter();
         List<string> compareMetrics = ResolveCompareMetrics();
+        GDictionary assembly = AiBenchmarkDecisionEvidence.DescribeAssembly(
+            _decisionAllocationOnly
+                ? AiBenchmarkDecisionEvidence.AllocationMode
+                : AiBenchmarkDecisionEvidence.FullMode
+        );
 
         ConsoleProcessOutput.WriteStandard(
             $"[AiBaseline] config update={updateBaseline} repeat={repeatCount} measured={repeatCount - 1} completion=battle_ended max_iterations={maxIterations} require_completed={requireCompleted} ai_mutation_guard={aiMutationGuardEnabled} ai_mutation_guard_abort_process={aiMutationGuardAbortProcess} tolerance_pct={tolerancePct:F1} absolute_tolerance_usec={absoluteToleranceUsec} min_metric_call_count={minMetricCallCount} min_percentile_call_count={minPercentileCallCount} compare_metrics={string.Join(",", compareMetrics)} output={outputPath}"
@@ -138,6 +157,10 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
         currentDoc["baseline_aggregation_policy"] =
             "The first run is warmup-only. Profiler samples from every measured run are merged before avg/p50/p95 are calculated.";
         currentDoc["fixture_version"] = FixtureVersion;
+        currentDoc["assembly"] = assembly;
+        currentDoc["seed_policy"] = _decisionAllocationOnly
+            ? $"Godot global seed {AllocationSeedBase} + zero-based run index"
+            : "Godot default process seed";
         currentDoc["fixture_contract"] =
             "Manual allies wait. Melee AI uses a steel_longsword-equivalent equipped weapon; ranged AI uses an ash_longbow-equivalent equipped weapon. warrior_heavy_strike and archer_pinning_shot must pass their runtime weapon/cast preflight before measurement.";
         currentDoc["ai_mutation_guard_enabled"] = aiMutationGuardEnabled;
@@ -163,7 +186,7 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
             return 0;
         }
 
-        GDictionary baseline = AiBaselineDiff.ReadBaseline(BaselinePath);
+        GDictionary baseline = _decisionAllocationOnly ? new() : AiBaselineDiff.ReadBaseline(BaselinePath);
         if (baseline.Count > 0)
         {
             GArray diffs = AiBaselineDiff.Compare(
@@ -189,7 +212,9 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
         }
         else
         {
-            currentDoc["baseline_diff_report"] = $"[AiBaseline] no baseline found at {BaselinePath}.";
+            currentDoc["baseline_diff_report"] = _decisionAllocationOnly
+                ? "[AiBaseline] relative timing comparison disabled for allocation-only capture."
+                : $"[AiBaseline] no baseline found at {BaselinePath}.";
             currentDoc["baseline_regressions"] = 0;
         }
 
@@ -223,10 +248,16 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
         var perRunMovementDistanceBand = new GArray();
         var perRunMovementSnapshotRebuild = new GArray();
         var perRunMeta = new GArray();
+        var probe = new BattleAiDecisionProbe(profilePaths: !_decisionAllocationOnly);
 
         for (int runIndex = 0; runIndex < repeatCount; runIndex++)
         {
+            if (_decisionAllocationOnly)
+                GD.Seed(AllocationSeedBase + (ulong)runIndex);
             bool measured = runIndex > 0;
+            using var probeAttachment = BattleAiDecisionProbe.Attach(
+                measured ? probe : new BattleAiDecisionProbe(probe.ProfilePaths)
+            );
             RunResult runResult = RunPass(
                 scenarioId,
                 spec,
@@ -343,6 +374,7 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
             ["ai_turns_total"] = aiTurnsTotal,
             ["ai_turns_per_run"] = aiTurnsPerRun,
             ["runs_meta"] = perRunMeta,
+            ["decision_probe"] = AiBenchmarkDecisionEvidence.DescribeSamples(probe),
             ["layers"] = new GDictionary
             {
                 ["choose_command"] = summaryChoose,
@@ -407,7 +439,7 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
             state.ModalStateKind = BattleModalStateKind.None;
             state.attack_roll_nonce = 0;
 
-            if (measured)
+            if (measured && !_decisionAllocationOnly)
             {
                 recorder = new AiTraceRecorder();
                 recorder.SetEventCaptureEnabled(false);

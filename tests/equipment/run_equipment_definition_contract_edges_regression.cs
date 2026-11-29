@@ -9,7 +9,11 @@ public partial class run_equipment_definition_contract_edges_regression : Lifecy
 
     private void Run()
     {
-        try { TestTypedProfileSetAndBindingMatcherContracts(); }
+        try
+        {
+            TestTypedProfileSetAndBindingMatcherContracts();
+            TestStatusActivatedSequentialDamageCapabilityIndex();
+        }
         catch (Exception exception) { _test.Fail($"Unhandled exception: {exception}"); }
         RequestTestExit(_test.Finish("Equipment definition edge-contract regression"));
     }
@@ -39,6 +43,54 @@ public partial class run_equipment_definition_contract_edges_regression : Lifecy
             "Matcher rejects a binding from an unauthorized source kind.");
         _test.Eq(Find(new[] { allowed }, "trait.main", TraitSourceKind.EquipmentFixed, Set("armor")).Count, 0,
             "Matcher rejects a binding when its required category is absent.");
+    }
+
+    private void TestStatusActivatedSequentialDamageCapabilityIndex()
+    {
+        var statusSequential = new EquipmentAbilityBindingDefinition
+        {
+            BindingId = "status_sequential",
+            ActivationStatusId = "status.test.sequential",
+            Profiles = EquipmentAbilityBindingProfileSet.Of(
+                new EquipmentChargeProfileDefinition
+                {
+                    ProfileId = "status_discharge",
+                    PoolId = "status_pool",
+                    Capacity = 1,
+                    AllowsDischarge = true,
+                    DischargeDiceCount = 1,
+                    DischargeDiceSides = 4,
+                    DischargeDamageTag = "lightning",
+                }
+            ),
+        };
+        var equipmentSequential = new EquipmentAbilityBindingDefinition
+        {
+            BindingId = "equipment_sequential",
+            Profiles = statusSequential.Profiles,
+        };
+
+        var statusIndex = new BattleEquipmentAbilityRuntimeService.ActiveBindingIndex(
+            new Dictionary<StringName, EquipmentAbilityBindingDefinition>
+            {
+                [statusSequential.BindingId] = statusSequential,
+            }
+        );
+        var equipmentIndex = new BattleEquipmentAbilityRuntimeService.ActiveBindingIndex(
+            new Dictionary<StringName, EquipmentAbilityBindingDefinition>
+            {
+                [equipmentSequential.BindingId] = equipmentSequential,
+            }
+        );
+
+        _test.True(
+            statusIndex.HasStatusActivatedSequentialDamageCapability,
+            "The binding index publishes potential status-activated sequential damage before that status is active."
+        );
+        _test.False(
+            equipmentIndex.HasStatusActivatedSequentialDamageCapability,
+            "Ordinary equipment bindings do not masquerade as status-activated sequential damage capability."
+        );
     }
 
     private static IReadOnlyList<EquipmentAbilityBindingDefinition> Find(

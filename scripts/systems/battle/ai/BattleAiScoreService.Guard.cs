@@ -90,24 +90,44 @@ public partial class BattleAiScoreService
         );
     }
 
-    private void PopulateGuardAwareWeaponThreat(
+    private readonly record struct GuardThreatDamage(int Damage, IReadOnlyList<int> PhysicalInstances)
+    {
+        public int AfterMitigation(int power) =>
+            ApplyPerInstancePhysicalMitigation(Damage, PhysicalInstances, power);
+    }
+
+    private GuardThreatDamage GetUnguardedSkillDamage(
         IBattleAiScoreContext context,
         ThreatProfile profile,
         BattleUnitState threatUnit,
-        BattleUnitState actor,
+        BattleUnitState unguardedDefender,
+        ThreatSkillReach skill
+    )
+    {
+        profile.UnguardedSkills ??= new Dictionary<StringName, GuardThreatDamage>();
+        if (profile.UnguardedSkills.TryGetValue(skill.SkillId, out GuardThreatDamage cached))
+            return cached;
+
+        BattleAiDecisionProbe.CountThreat(BattleAiDecisionProbe.ThreatCounter.GuardEstimates);
+        DamageEstimateResult estimate = EstimateDamageForTargetResult(
+            threatUnit, skill.Effects, unguardedDefender, skill.SkillId, ContextView(context)
+        );
+        var damage = new GuardThreatDamage(
+            estimate.IncomingBudgetDamage, CollectPhysicalDamageInstances(threatUnit, skill.Effects, estimate)
+        );
+        profile.UnguardedSkills[skill.SkillId] = damage;
+        return damage;
+    }
+
+    private GuardThreatDamage GetUnguardedWeaponDamage(
+        IBattleAiScoreContext context,
+        ThreatProfile profile,
+        BattleUnitState threatUnit,
         BattleUnitState unguardedActor
     )
     {
-        if (
-            profile == null
-            || profile.GuardAwareWeaponInitialized
-            || threatUnit == null
-            || actor == null
-        )
-        {
-            return;
-        }
-        profile.GuardAwareWeaponInitialized = true;
+        if (profile.UnguardedWeapon is GuardThreatDamage cached)
+            return cached;
         BattleWeaponProjectionValues weapon =
             threatUnit.GetWeaponProjectionReadViewTyped().Values;
         BattleWeaponDiceValues dice = weapon.ActiveDice;
@@ -118,8 +138,9 @@ public partial class BattleAiScoreService
             )
         )
         {
-            profile.UnguardedWeaponDamage = profile.WeaponDamage;
-            return;
+            var weaponDamage = new GuardThreatDamage(profile.WeaponDamage, Array.Empty<int>());
+            profile.UnguardedWeapon = weaponDamage;
+            return weaponDamage;
         }
         CombatEffectDefinition weaponEffect = BattleRuntimeEffectDefinitions.Damage(
             weapon.PhysicalDamageTag,
@@ -127,20 +148,19 @@ public partial class BattleAiScoreService
             Math.Max(dice.DiceSides, 0),
             Math.Max(dice.FlatBonus, 0)
         );
+        var effects = new[] { weaponEffect };
+        BattleAiDecisionProbe.CountThreat(BattleAiDecisionProbe.ThreatCounter.GuardEstimates);
         DamageEstimateResult unguardedEstimate = EstimateDamageForTargetResult(
             threatUnit,
-            new[] { weaponEffect },
+            effects,
             unguardedActor,
             view: ContextView(context)
         );
-        profile.UnguardedWeaponDamage = unguardedEstimate.IncomingBudgetDamage;
-        profile.UnguardedWeaponPhysicalDamageByInstance.AddRange(
-            CollectPhysicalDamageInstances(
-                threatUnit,
-                new[] { weaponEffect },
-                unguardedEstimate
-            )
+        var damage = new GuardThreatDamage(
+            unguardedEstimate.IncomingBudgetDamage, CollectPhysicalDamageInstances(threatUnit, effects, unguardedEstimate)
         );
+        profile.UnguardedWeapon = damage;
+        return damage;
     }
 
     private void ApplyTimedPhysicalMitigationProjection(
@@ -193,7 +213,7 @@ public partial class BattleAiScoreService
         {
             return projection;
         }
-        BattleUnitState unguardedActor = BuildUnguardedThreatProjectionTarget(actor);
+        BattleUnitState unguardedActor = null;
         foreach (BattleUnitState threatUnit in GetHostileThreatUnitsForActor(context))
         {
             if (
@@ -206,31 +226,29 @@ public partial class BattleAiScoreService
             {
                 continue;
             }
-            ThreatProfile profile = GetUnitThreatProfile(context, threatUnit);
-            PopulateGuardAwareWeaponThreat(
-                context,
-                profile,
-                threatUnit,
-                actor,
-                unguardedActor
-            );
-            if (profile.Range <= 0)
+            UnitThreatReach reach = GetUnitThreatReach(context, threatUnit);
+            if (reach.MaxRange <= 0)
             {
                 continue;
             }
             int distance = DistanceFromAnchorToUnitCached(context, actorCoord, threatUnit);
-            if (distance < 0 || distance > profile.Range)
+            if (distance < 0 || distance > reach.MaxRange)
             {
                 continue;
             }
+            unguardedActor ??= BuildUnguardedThreatProjectionTarget(actor);
             int readyInTu = ResolveThreatReadyInTu(view, threatUnit);
             int activePower =
                 mitigation.IsActive && readyInTu < mitigation.DurationTu
                     ? mitigation.Power
                     : 0;
-            int damage = EstimateThreatProfileDamageAtDistanceWithGuard(
-                profile,
+            int damage = EstimateThreatProfileDamageAtDistance(
+                context,
+                threatUnit,
+                actor,
+                reach,
                 distance,
+                unguardedActor,
                 activePower
             );
             projection.UnitIds.Add(threatUnit.unit_id);
@@ -329,46 +347,6 @@ public partial class BattleAiScoreService
         );
         int remainingProgress = Math.Max(threshold - progress, 0);
         return (remainingProgress * 100 + ratePercent - 1) / ratePercent;
-    }
-
-    private static int EstimateThreatProfileDamageAtDistanceWithGuard(
-        ThreatProfile profile,
-        int distance,
-        int guardPower
-    )
-    {
-        if (profile == null)
-        {
-            return 0;
-        }
-        int bestDamage = 0;
-        foreach (ThreatSkillEntry entry in profile.SkillEntries)
-        {
-            if (entry == null || (distance >= 0 && entry.Range < distance))
-            {
-                continue;
-            }
-            bestDamage = Math.Max(
-                bestDamage,
-                ApplyPerInstancePhysicalMitigation(
-                    entry.UnguardedDamage,
-                    entry.UnguardedPhysicalDamageByInstance,
-                    guardPower
-                )
-            );
-        }
-        if (distance < 0 || profile.WeaponRange >= distance)
-        {
-            bestDamage = Math.Max(
-                bestDamage,
-                ApplyPerInstancePhysicalMitigation(
-                    profile.UnguardedWeaponDamage,
-                    profile.UnguardedWeaponPhysicalDamageByInstance,
-                    guardPower
-                )
-            );
-        }
-        return bestDamage;
     }
 
     private static int ApplyPerInstancePhysicalMitigation(
