@@ -47,6 +47,7 @@ When changing detached storage, borrowed views or forks, follow the [detached pr
 - A decision result owns its command and trace payload; it does not borrow evaluator context.
 - A cached candidate never retains a mutable `BattleUnitState`, `BattleState`, Resource, or transient preview result across its valid scope.
 - Rebinding or disposing the runtime disconnects callback consumers before providers/owners.
+- When deferring continuation-branch merging, check readers of the working set's source, target, board and root damage state. Equivalent branches can collapse to one and replace those owners before anyone enumerates the branches. Test a direct owner read after replacement.
 - Reusing a definition or score profile means borrowing an immutable process-snapshot value, not retaining authored Resources.
 
 ## Regression Shape

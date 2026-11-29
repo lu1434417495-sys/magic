@@ -11,6 +11,8 @@ Record these facts before comparing results:
 - warmup policy, repetitions, sample size, median or percentile, and variance
 - total user-visible cost plus the suspected subsystem metric
 
+If a probe is installed separately on the two revisions, compare its start and end locations relative to early returns. Check that each counter uses the same enclosing scope on both sides before interpreting its delta.
+
 Do not compare a cold single process with a warmed repeated process or a bounded diagnostic with a formal baseline.
 
 ## Diagnosis Order
