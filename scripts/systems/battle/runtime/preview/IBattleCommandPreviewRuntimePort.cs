@@ -1,6 +1,24 @@
 using System.Collections.Generic;
 using Godot;
 
+internal sealed class BattleSkillPreviewAvailabilityCache
+{
+    private readonly Dictionary<StringName, BattleSkillAvailabilityView> _viewsByUnit = new();
+
+    internal bool TryGet(StringName unitId, out BattleSkillAvailabilityView view) =>
+        _viewsByUnit.TryGetValue(unitId, out view);
+
+    internal void Set(StringName unitId, BattleSkillAvailabilityView view)
+    {
+        if (unitId != "" && view != null)
+        {
+            _viewsByUnit[unitId] = view;
+        }
+    }
+
+    internal void Clear() => _viewsByUnit.Clear();
+}
+
 /// <see cref="BattleCommandPreviewService"/> 需要的运行时能力面。
 ///
 /// 与 <see cref="IBattleTimelineRuntimePort"/> / <see cref="IBattleChargeRuntimePort"/> 同一套模式。
@@ -46,7 +64,8 @@ internal interface IBattleCommandPreviewRuntimePort
         BattleUnitReadView activeUnit,
         BattleCommand command,
         BattlePreview preview,
-        BattleAvailableSkillEntry skillEntry
+        BattleAvailableSkillEntry skillEntry,
+        bool includePostPreviewAugments
     );
 
     BattleEquipmentSkillUseOutcomePreview PreviewEquipmentGrantedSkillOutcome(
@@ -60,7 +79,8 @@ internal interface IBattleCommandPreviewRuntimePort
 
     BattleSkillAccessResult ValidateSkillCommandEntryAccess(
         BattleCommand command,
-        BattleSkillAvailabilityConsumer consumer
+        BattleSkillAvailabilityConsumer consumer,
+        BattleSkillPreviewAvailabilityCache skillAvailabilityCache
     );
 
     void PreviewChangeEquipmentCommand(

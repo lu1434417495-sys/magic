@@ -284,6 +284,9 @@ internal sealed partial class BattleSkillPreviewService
         BattleAvailableSkillEntry skillEntry = null
     )
     {
+        using var detail = BattleAiDecisionProbe.BeginDetail(
+            BattleAiDecisionProbe.Detail.UnitSkill
+        );
         if (preview == null)
         {
             return;
@@ -717,6 +720,9 @@ internal sealed partial class BattleSkillPreviewService
             preview.ClearSaveBranchPreview();
             if (hasPreviewImpactTargets)
             {
+                using var hitDetail = BattleAiDecisionProbe.BeginDetail(
+                    BattleAiDecisionProbe.Detail.HitPreview
+                );
                 BattleUnitReadView resolutionSource = active_unit;
                 IReadOnlyList<BattleUnitReadView> resolutionTargets = previewTargetUnits;
                 BattleState resolutionState = null;
@@ -730,6 +736,13 @@ internal sealed partial class BattleSkillPreviewService
                             skillDefinition,
                             previewEffectDefinitions
                         ) == true
+                    && (
+                        rearAttackPlan != null
+                        || Runtime.HasQualifiedRangedHitPreviewState(active_unit)
+                        || Runtime.HasIncomingAttackSpatialReactionBinding(
+                            previewTargetUnits[0]
+                        )
+                    )
                 )
                 {
                     BattleDetachedPreviewState detachedAttack =
@@ -1458,6 +1471,9 @@ internal sealed partial class BattleSkillPreviewService
         CombatCastVariantDefinition castVariantDefinition
     )
     {
+        using var detail = BattleAiDecisionProbe.BeginDetail(
+            BattleAiDecisionProbe.Detail.GroundSkill
+        );
         if (preview == null)
         {
             return;

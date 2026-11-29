@@ -131,7 +131,9 @@ internal sealed class BattleAiDecisionBindingService
             activeUnit.unit_id,
             out BattleAiRuntimeActionPlan actionPlan
         );
-        return Runtime?.PrepareAiContextForDecision(activeUnit, actionPlan);
+        BattleAiContext context = Runtime?.PrepareAiContextForDecision(activeUnit, actionPlan);
+        BattleAiMoveToRangeActionEvaluator.BindDecisionCache(context);
+        return context;
     }
 
     internal BattleAiContext _prepare_ai_context_for_decision(
@@ -143,7 +145,13 @@ internal sealed class BattleAiDecisionBindingService
             activeUnit.unit_id,
             out BattleAiRuntimeActionPlan actionPlan
         );
-        return Runtime?.PrepareAiContextForDecision(activeUnit, actionPlan, sanitizedView);
+        BattleAiContext context = Runtime?.PrepareAiContextForDecision(
+            activeUnit,
+            actionPlan,
+            sanitizedView
+        );
+        BattleAiMoveToRangeActionEvaluator.BindDecisionCache(context);
+        return context;
     }
 
     internal BattleAiScoreInput BuildAiSkillScoreInput(
@@ -256,5 +264,5 @@ internal sealed class BattleAiDecisionBindingService
         Runtime?.ClearTurnAiOverride(unit_state);
     }
 
-    private static bool IsEmpty(StringName value) => value == default || value == (StringName)"";
+    private static bool IsEmpty(StringName value) => value?.IsEmpty != false;
 }

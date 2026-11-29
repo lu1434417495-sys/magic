@@ -169,6 +169,8 @@ public partial class BattleAiContext : IBattleAiScoreContext
     }
 
     internal IBattleAiDecisionCache GroundFieldDecisionCache { get; set; }
+    // The container is reused, but ClearDecisionState removes every entry and live-unit borrow.
+    internal IBattleAiDecisionCache ScreeningDecisionCache { get; set; }
 
     private readonly BattleAiSkillAvailabilityCache _availabilityViewCache = new();
 
@@ -672,6 +674,7 @@ public partial class BattleAiContext : IBattleAiScoreContext
     internal void DisposeRuntime()
     {
         ClearRuntimeBindings();
+        ScreeningDecisionCache = null;
         ClearCatalogBindings();
     }
 
@@ -738,6 +741,7 @@ public partial class BattleAiContext : IBattleAiScoreContext
         _availabilityViewCache.Clear();
         GroundFieldDecisionCache?.Clear();
         GroundFieldDecisionCache = null;
+        ScreeningDecisionCache?.Clear();
     }
 
     internal bool TryGetSortedTargetUnits(
@@ -1050,6 +1054,10 @@ public partial class BattleAiContext : IBattleAiScoreContext
         {
             return false;
         }
+        if (runtime_action_plan.CanUseSourceRevision(unit_state, brain))
+        {
+            return false;
+        }
         SanitizedBattleView view = ResolveEffectiveSanitizedView();
         return runtime_action_plan.IsStaleFor(
             unit_state,
@@ -1060,7 +1068,8 @@ public partial class BattleAiContext : IBattleAiScoreContext
             _itemDefinitions,
             view,
             view.IsValid ? view.WorldStep : -1,
-            GetActorSkillAvailabilityView(BattleSkillAvailabilityConsumer.AiPlanning)
+            GetActorSkillAvailabilityView(BattleSkillAvailabilityConsumer.AiPlanning),
+            availabilityMatchesUnitState: true
         );
     }
 

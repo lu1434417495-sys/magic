@@ -84,6 +84,26 @@ internal static class AiBenchmarkDecisionEvidence
         projection["non_damage_skips"] = probe.GetThreatCount(AiProbe.ThreatCounter.NonDamageSkips);
         projection["fast_budget_estimates"] = probe.GetThreatCount(AiProbe.ThreatCounter.FastBudgetEstimates);
         result["threat_projection"] = projection;
+        if (probe.ProfileDetails)
+        {
+            var stages = new GDictionary();
+            foreach (AiProbe.Detail stage in Enum.GetValues<AiProbe.Detail>())
+                stages[System.Text.Json.JsonNamingPolicy.SnakeCaseLower.ConvertName(stage.ToString())] =
+                    ToDetail(probe.GetDetail(stage));
+            var actions = new GDictionary();
+            foreach (EnemyAiActionKind kind in Enum.GetValues<EnemyAiActionKind>())
+            {
+                AiProbe.DetailMetric metric = probe.GetAction(kind);
+                GDictionary action = ToDetail(metric);
+                action["candidates"] = metric.Candidates;
+                action["selected"] = metric.Selected;
+                action["projection_usec"] = metric.ProjectionTicks * (1_000_000.0 / Stopwatch.Frequency);
+                action["projection_bytes"] = metric.ProjectionBytes;
+                actions[kind.ToString()] = action;
+            }
+            result["detail_stages"] = stages;
+            result["action_buckets"] = actions;
+        }
         if (!probe.ProfilePaths)
             return result;
 
@@ -115,6 +135,16 @@ internal static class AiBenchmarkDecisionEvidence
             ["call_count"] = timing.Count,
             ["total_usec"] = timing.Ticks * (1_000_000.0 / Stopwatch.Frequency),
             ["max_usec"] = timing.MaxTicks * (1_000_000.0 / Stopwatch.Frequency),
+        };
+
+    private static GDictionary ToDetail(AiProbe.DetailMetric metric) =>
+        new()
+        {
+            ["calls"] = metric.Calls,
+            ["total_usec"] = metric.TotalTicks * (1_000_000.0 / Stopwatch.Frequency),
+            ["self_usec"] = metric.SelfTicks * (1_000_000.0 / Stopwatch.Frequency),
+            ["total_bytes"] = metric.TotalBytes,
+            ["self_bytes"] = metric.SelfBytes,
         };
 
     private static GDictionary ToCacheCounts(AiProbe.CacheCounts counts) =>

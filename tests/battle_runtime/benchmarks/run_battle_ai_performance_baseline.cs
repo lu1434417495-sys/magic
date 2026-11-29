@@ -21,6 +21,8 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
     private readonly TestHarness _test = new();
     private readonly bool _decisionAllocationOnly =
         System.Environment.GetEnvironmentVariable("AI_BASELINE_DECISION_ALLOCATION_ONLY") == "1";
+    private readonly bool _decisionDetails =
+        System.Environment.GetEnvironmentVariable("AI_BASELINE_DECISION_DETAILS") == "1";
     private readonly Dictionary<string, ScenarioSpec> _scenarios =
         new()
         {
@@ -159,7 +161,7 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
         currentDoc["fixture_version"] = FixtureVersion;
         currentDoc["assembly"] = assembly;
         currentDoc["seed_policy"] = _decisionAllocationOnly
-            ? $"Godot global seed {AllocationSeedBase} + zero-based run index"
+            ? $"Godot and TrueRandomSeedService use {AllocationSeedBase} + zero-based run index"
             : "Godot default process seed";
         currentDoc["fixture_contract"] =
             "Manual allies wait. Melee AI uses a steel_longsword-equivalent equipped weapon; ranged AI uses an ash_longbow-equivalent equipped weapon. warrior_heavy_strike and archer_pinning_shot must pass their runtime weapon/cast preflight before measurement.";
@@ -248,23 +250,33 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
         var perRunMovementDistanceBand = new GArray();
         var perRunMovementSnapshotRebuild = new GArray();
         var perRunMeta = new GArray();
-        var probe = new BattleAiDecisionProbe(profilePaths: !_decisionAllocationOnly);
+        var probe = new BattleAiDecisionProbe(
+            profilePaths: !_decisionAllocationOnly,
+            profileDetails: _decisionDetails
+        );
 
         for (int runIndex = 0; runIndex < repeatCount; runIndex++)
         {
-            if (_decisionAllocationOnly)
-                GD.Seed(AllocationSeedBase + (ulong)runIndex);
             bool measured = runIndex > 0;
             using var probeAttachment = BattleAiDecisionProbe.Attach(
-                measured ? probe : new BattleAiDecisionProbe(probe.ProfilePaths)
+                measured ? probe : new BattleAiDecisionProbe(probe.ProfilePaths, probe.ProfileDetails)
             );
-            RunResult runResult = RunPass(
-                scenarioId,
-                spec,
-                maxIterations,
-                measured,
-                aiMutationGuardEnabled
-            );
+            long seed = (long)AllocationSeedBase + runIndex;
+            if (_decisionAllocationOnly)
+            {
+                GD.Seed((ulong)seed);
+                TrueRandomSeedService.ConfigureDeterministicForTests(seed);
+            }
+            RunResult runResult;
+            try
+            {
+                runResult = RunPass(scenarioId, spec, maxIterations, measured, aiMutationGuardEnabled);
+            }
+            finally
+            {
+                if (_decisionAllocationOnly)
+                    TrueRandomSeedService.ClearDeterministicForTests();
+            }
             string phase = measured ? "measured" : "warmup";
             ConsoleProcessOutput.WriteStandard(
                 $"[AiBaseline]   run {runIndex + 1}/{repeatCount} ({phase}): ai_turns={runResult.AiTurns} manual_turns={runResult.ManualTurns} final_tu={runResult.FinalTu} iterations={runResult.Iterations} ended={runResult.BattleEnded} termination={runResult.TerminationReason} winner={runResult.WinnerFactionId} movement_rebuilds={runResult.MovementCacheDiagnostics.SnapshotRebuildCount} path_cache={runResult.MovementCacheDiagnostics.PathTargetCacheHitCount}/{runResult.MovementCacheDiagnostics.PathTargetCacheMissCount} actor_workspace={runResult.MovementCacheDiagnostics.ActorPathWorkspaceBuildCount}/{runResult.MovementCacheDiagnostics.ActorPathWorkspaceReuseCount}/{runResult.MovementCacheDiagnostics.ActorPathWorkspaceEntryCount} elapsed={runResult.ElapsedSeconds:F2}s"
@@ -294,6 +306,7 @@ public partial class run_battle_ai_performance_baseline : LifecycleTestSceneTree
                 new GDictionary
                 {
                     ["ai_turns"] = runResult.AiTurns,
+                    ["seed"] = _decisionAllocationOnly ? seed : 0,
                     ["manual_turns"] = runResult.ManualTurns,
                     ["iterations"] = runResult.Iterations,
                     ["timeline_steps"] = runResult.TimelineSteps,

@@ -22,7 +22,14 @@ internal sealed class BattleCommandPreviewService
         _runtimeRef = null;
     }
 
-    public BattlePreview PreviewCommand(BattleCommand command)
+    public BattlePreview PreviewCommand(BattleCommand command) =>
+        PreviewCommand(command, null);
+
+    internal BattlePreview PreviewCommand(
+        BattleCommand command,
+        BattleSkillPreviewAvailabilityCache skillAvailabilityCache,
+        bool includePostPreviewAugments = true
+    )
     {
         Runtime.EnsureSidecarsReady();
         var preview = new BattlePreview();
@@ -98,7 +105,13 @@ internal sealed class BattleCommandPreviewService
         else if (command.IsMove())
             PreviewMoveCommand(activeUnit, command, preview);
         else if (command.IsSkill())
-            PreviewSkillCommand(activeUnit, command, preview);
+            PreviewSkillCommand(
+                activeUnit,
+                command,
+                preview,
+                skillAvailabilityCache,
+                includePostPreviewAugments
+            );
         else if (command.IsWait())
             PreviewWaitCommand(activeUnit, preview);
         else if (command.CommandKind == BattleCommandKind.Search)
@@ -195,25 +208,45 @@ internal sealed class BattleCommandPreviewService
     private void PreviewSkillCommand(
         BattleUnitReadView activeUnit,
         BattleCommand command,
-        BattlePreview preview
+        BattlePreview preview,
+        BattleSkillPreviewAvailabilityCache skillAvailabilityCache,
+        bool includePostPreviewAugments
     )
     {
+        using var detail = BattleAiDecisionProbe.BeginDetail(
+            BattleAiDecisionProbe.Detail.PreviewSkill
+        );
         using BattleAiTraceSpan trace = new("preview:skill");
         if (activeUnit.TurnCastingExhausted)
         {
             preview.AddLogLine("本次施法准备失败后只能移动、等待或取消读条。");
             return;
         }
-        BattleSkillAccessResult accessResult = ValidateSkillCommandEntryAccess(
-            command,
-            BattleSkillAvailabilityConsumer.PreviewExecution
-        );
+        BattleSkillAccessResult accessResult;
+        using (
+            BattleAiDecisionProbe.BeginDetail(
+                BattleAiDecisionProbe.Detail.ValidateSkillAccess
+            )
+        )
+        {
+            accessResult = ValidateSkillCommandEntryAccess(
+                command,
+                BattleSkillAvailabilityConsumer.PreviewExecution,
+                skillAvailabilityCache
+            );
+        }
         if (!accessResult.Allowed)
         {
             preview.AddLogLine(accessResult.Message);
             return;
         }
-        Runtime.PreviewSkillCommand(activeUnit, command, preview, accessResult.Entry);
+        Runtime.PreviewSkillCommand(
+            activeUnit,
+            command,
+            preview,
+            accessResult.Entry,
+            includePostPreviewAugments
+        );
         if (preview.allowed)
             ProjectEquipmentGrantedSkillReaction(command, accessResult.Entry, preview);
     }
@@ -343,10 +376,15 @@ internal sealed class BattleCommandPreviewService
 
     private BattleSkillAccessResult ValidateSkillCommandEntryAccess(
         BattleCommand command,
-        BattleSkillAvailabilityConsumer consumer
+        BattleSkillAvailabilityConsumer consumer,
+        BattleSkillPreviewAvailabilityCache skillAvailabilityCache = null
     )
     {
-        return Runtime.ValidateSkillCommandEntryAccess(command, consumer);
+        return Runtime.ValidateSkillCommandEntryAccess(
+            command,
+            consumer,
+            skillAvailabilityCache
+        );
     }
 
     private static void PreviewWaitCommand(BattleUnitReadView activeUnit, BattlePreview preview)
@@ -394,7 +432,11 @@ internal sealed class BattleCommandPreviewService
         BattleEventBatch batch
     )
     {
-        BattlePreview preview = PreviewCommand(command);
+        BattlePreview preview = PreviewCommand(
+            command,
+            skillAvailabilityCache: null,
+            includePostPreviewAugments: false
+        );
         try
         {
             if (preview != null && preview.allowed)

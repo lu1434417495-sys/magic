@@ -1,0 +1,1381 @@
+{
+  "decomposition": {
+    "baseline_to_pre": {
+      "mix": 4904.474125602177,
+      "total_change": -732270.9041018663,
+      "unit_cost": -737175.3782274682
+    },
+    "pre_to_post": {
+      "mix": 0.0,
+      "total_change": -418397.70129361004,
+      "unit_cost": -418397.70129361027
+    }
+  },
+  "environment_sha256": "d15946a890b632daf3e0f1c9b509a25196e4db7dd9ea53b18936c7453920c03c",
+  "fixture": {
+    "contract": "Manual allies wait. Melee AI uses a steel_longsword-equivalent equipped weapon; ranged AI uses an ash_longbow-equivalent equipped weapon. warrior_heavy_strike and archer_pinning_shot must pass their runtime weapon/cast preflight before measurement.",
+    "version": 2
+  },
+  "mode": "decision_allocation_only",
+  "ok": true,
+  "paired_outcome_divergence": {
+    "baseline_vs_pre": [
+      16811,
+      16812
+    ],
+    "pre_vs_post": []
+  },
+  "probe_contract": {
+    "candidates": "runtime action entries that return a command before the final safety gate",
+    "exclusive_scope": "self subtracts measured direct child spans",
+    "hit_preview": "single-target spatial reaction preparation plus hit, damage-range and save previews",
+    "projection": "post-action threat projection only",
+    "selected": "winning action kind, including synthesized Wait exits",
+    "warmup_seed": 16810
+  },
+  "runs": {
+    "baseline": {
+      "assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "05148f27-fbef-41d9-890b-92656ad12170",
+        "assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p3-15e18382\\baseline\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "assembly_sha256": "d8b5bc925c009ac9dc48d4bace29646e75cd44cfc07229b4919862b67ba9ba88",
+        "configuration": "Debug",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_allocation_only",
+        "probe_schema": 1,
+        "processor_count": 16,
+        "runtime": ".NET 8.0.34"
+      },
+      "assembly_provenance": {
+        "assembly_sha256_after": "d8b5bc925c009ac9dc48d4bace29646e75cd44cfc07229b4919862b67ba9ba88",
+        "assembly_sha256_before": "d8b5bc925c009ac9dc48d4bace29646e75cd44cfc07229b4919862b67ba9ba88",
+        "expected_assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p3-15e18382\\baseline\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "output_sha256": "4268868a6d606e3ebd450c4c676ebb9d126dd330bd0ac2a433825db14f766fb8",
+        "source_revision": "3621abd1385b4540fc0cb23720b16c55c2898d71"
+      },
+      "outcomes": {
+        "16811": {
+          "ai_turns": 1670,
+          "elapsed_seconds": 81.393,
+          "final_tu": 3000,
+          "iterations": 3511,
+          "manual_turns": 101,
+          "termination_reason": "battle_ended",
+          "timeline_steps": 600,
+          "winner": "hostile"
+        },
+        "16812": {
+          "ai_turns": 1573,
+          "elapsed_seconds": 86.765,
+          "final_tu": 2760,
+          "iterations": 3265,
+          "manual_turns": 93,
+          "termination_reason": "battle_ended",
+          "timeline_steps": 552,
+          "winner": "hostile"
+        }
+      },
+      "path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p3-15e18382\\reference.json",
+      "process_exit_code": 0,
+      "samples": {
+        "action_buckets": {
+          "MoveToAdvantagePosition": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "MoveToMultiUnitSkillPosition": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "MoveToRange": {
+            "calls": 4709,
+            "calls_per_decision": 1.452050570459451,
+            "candidates": 1404,
+            "non_projection_bytes": 1365472448,
+            "non_projection_bytes_per_call": 289970.78955192183,
+            "projection_bytes": 19815928,
+            "projection_usec": 75039.6,
+            "selected": 706,
+            "self_bytes": 946542920,
+            "self_bytes_per_call": 201007.20322786155,
+            "self_usec": 3901849.6,
+            "total_bytes": 1385288376,
+            "total_bytes_per_call": 294178.8863877681,
+            "total_usec": 5696339.1
+          },
+          "Retreat": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseCharge": {
+            "calls": 1112,
+            "calls_per_decision": 0.34289238359543633,
+            "candidates": 316,
+            "non_projection_bytes": 539938488,
+            "non_projection_bytes_per_call": 485556.1942446043,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 316,
+            "self_bytes": 112648536,
+            "self_bytes_per_call": 101302.64028776978,
+            "self_usec": 472261.2,
+            "total_bytes": 539938488,
+            "total_bytes_per_call": 485556.1942446043,
+            "total_usec": 1692602.0
+          },
+          "UseChargePathAoe": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseGroundRepositionSkill": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseGroundSkill": {
+            "calls": 1466,
+            "calls_per_decision": 0.45205057045945113,
+            "candidates": 39,
+            "non_projection_bytes": 1286847896,
+            "non_projection_bytes_per_call": 877795.2905866302,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 39,
+            "self_bytes": 301528872,
+            "self_bytes_per_call": 205681.3587994543,
+            "self_usec": 1359357.8,
+            "total_bytes": 1286847896,
+            "total_bytes_per_call": 877795.2905866302,
+            "total_usec": 3983493.7
+          },
+          "UseMultiUnitSkill": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseRandomChainSkill": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseUnitSkill": {
+            "calls": 4355,
+            "calls_per_decision": 1.3428923835954363,
+            "candidates": 462,
+            "non_projection_bytes": 6071070112,
+            "non_projection_bytes_per_call": 1394045.9499425946,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 423,
+            "self_bytes": 413424584,
+            "self_bytes_per_call": 94931.01814006889,
+            "self_usec": 2030892.4,
+            "total_bytes": 6071070112,
+            "total_bytes_per_call": 1394045.9499425946,
+            "total_usec": 16981855.0
+          },
+          "Wait": {
+            "calls": 3243,
+            "calls_per_decision": 1.0,
+            "candidates": 3243,
+            "non_projection_bytes": 148834472,
+            "non_projection_bytes_per_call": 45894.07092198582,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 1759,
+            "self_bytes": 148834472,
+            "self_bytes_per_call": 45894.07092198582,
+            "self_usec": 642958.2,
+            "total_bytes": 148834472,
+            "total_bytes_per_call": 45894.07092198582,
+            "total_usec": 642958.2
+          }
+        },
+        "action_non_projection_bytes": 9412163416,
+        "action_non_projection_bytes_per_decision": 2902301.3925377736,
+        "average_usec": 9650.806968855997,
+        "bytes_per_decision": 3177724.5760098672,
+        "candidate_total": 5464,
+        "decision_allocated_bytes": 10305360800,
+        "decisions": 3243,
+        "detail_stages": {
+          "bind_ai_helpers": {
+            "calls": 3243,
+            "self_bytes": 64265368,
+            "self_usec": 307051.1,
+            "total_bytes": 64265368,
+            "total_usec": 307051.1
+          },
+          "build_screening_context": {
+            "calls": 925,
+            "self_bytes": 418929528,
+            "self_usec": 1719449.9,
+            "total_bytes": 418929528,
+            "total_usec": 1719449.9
+          },
+          "choose_command": {
+            "calls": 3243,
+            "self_bytes": 432578720,
+            "self_usec": 1061504.3,
+            "total_bytes": 9864558064,
+            "total_usec": 30058752.3
+          },
+          "create_ai_context": {
+            "calls": 3243,
+            "self_bytes": 6638664,
+            "self_usec": 41239.0,
+            "total_bytes": 6638664,
+            "total_usec": 41239.0
+          },
+          "create_sanitized_view": {
+            "calls": 3243,
+            "self_bytes": 1530696,
+            "self_usec": 97472.6,
+            "total_bytes": 1530696,
+            "total_usec": 97472.6
+          },
+          "decision_wall": {
+            "calls": 3243,
+            "self_bytes": 0,
+            "self_usec": 5073.7,
+            "total_bytes": 10305360800,
+            "total_usec": 31295425.4
+          },
+          "detached_unit_scope": {
+            "calls": 1798,
+            "self_bytes": 50398024,
+            "self_usec": 180249.1,
+            "total_bytes": 50398024,
+            "total_usec": 180249.1
+          },
+          "ensure_ai_action_plan": {
+            "calls": 3243,
+            "self_bytes": 368368008,
+            "self_usec": 785836.7,
+            "total_bytes": 368368008,
+            "total_usec": 785836.7
+          },
+          "expected_outcome": {
+            "calls": 1798,
+            "self_bytes": 1295935776,
+            "self_usec": 3590998.8,
+            "total_bytes": 1295935776,
+            "total_usec": 3590998.8
+          },
+          "ground_skill": {
+            "calls": 1162,
+            "self_bytes": 239797952,
+            "self_usec": 644856.2,
+            "total_bytes": 239797952,
+            "total_usec": 644856.2
+          },
+          "hit_preview": {
+            "calls": 636,
+            "self_bytes": 1437731616,
+            "self_usec": 3822978.8,
+            "total_bytes": 1437731616,
+            "total_usec": 3822978.8
+          },
+          "issue_ai_command": {
+            "calls": 3243,
+            "self_bytes": 30896919944,
+            "self_usec": 104866708.1,
+            "total_bytes": 30896919944,
+            "total_usec": 104866708.1
+          },
+          "post_preview_augments": {
+            "calls": 1798,
+            "self_bytes": 62009152,
+            "self_usec": 258068.0,
+            "total_bytes": 1357944928,
+            "total_usec": 3849066.8
+          },
+          "preview_skill": {
+            "calls": 1798,
+            "self_bytes": 3719785328,
+            "self_usec": 9400579.6,
+            "total_bytes": 7070254504,
+            "total_usec": 18795439.3
+          },
+          "threat_projection": {
+            "calls": 1888,
+            "self_bytes": 19815928,
+            "self_usec": 75039.6,
+            "total_bytes": 19815928,
+            "total_usec": 75039.6
+          },
+          "unit_skill": {
+            "calls": 636,
+            "self_bytes": 250583696,
+            "self_usec": 853542.9,
+            "total_bytes": 1688315312,
+            "total_usec": 4676521.7
+          },
+          "validate_skill_access": {
+            "calls": 1798,
+            "self_bytes": 14012960,
+            "self_usec": 44165.9,
+            "total_bytes": 14012960,
+            "total_usec": 44165.9
+          }
+        },
+        "non_projection_bytes": 10285544872,
+        "non_projection_bytes_per_decision": 3171614.206598828,
+        "residual_non_projection_bytes": 873381456,
+        "threat_projection": {
+          "allocated_bytes": 19815928,
+          "budget_estimates": 0,
+          "call_count": 1888,
+          "fast_budget_estimates": 0,
+          "guard_estimates": 0,
+          "max_usec": 17827.0,
+          "non_damage_skips": 0,
+          "profile_builds": 0,
+          "range_rejects": 0,
+          "skill_range_skips": 0,
+          "total_usec": 74842.0
+        }
+      },
+      "source_revision": "3621abd"
+    },
+    "post": {
+      "assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "3fc30842-4d08-4c25-80a7-affb216057a0",
+        "assembly_path": "E:\\game\\magic\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "assembly_sha256": "386b3c50b2cdab8a1f22c410893d12aa35f49cd9a7bd60087f4dc07332ec50fe",
+        "configuration": "Debug",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_allocation_only",
+        "probe_schema": 1,
+        "processor_count": 16,
+        "runtime": ".NET 8.0.34"
+      },
+      "assembly_provenance": {
+        "assembly_sha256_after": "386b3c50b2cdab8a1f22c410893d12aa35f49cd9a7bd60087f4dc07332ec50fe",
+        "assembly_sha256_before": "386b3c50b2cdab8a1f22c410893d12aa35f49cd9a7bd60087f4dc07332ec50fe",
+        "expected_assembly_path": "E:\\game\\magic\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "output_sha256": "93bca032361cec4e1206cbd675ab434058f9942a78201c72ea661d943e0af271",
+        "source_revision": "591bcc5700d40b558d34261883ad941a935d0c33"
+      },
+      "outcomes": {
+        "16811": {
+          "ai_turns": 1341,
+          "elapsed_seconds": 60.703,
+          "final_tu": 2160,
+          "iterations": 2705,
+          "manual_turns": 88,
+          "termination_reason": "battle_ended",
+          "timeline_steps": 432,
+          "winner": "hostile"
+        },
+        "16812": {
+          "ai_turns": 1210,
+          "elapsed_seconds": 59.779,
+          "final_tu": 1920,
+          "iterations": 2456,
+          "manual_turns": 88,
+          "termination_reason": "battle_ended",
+          "timeline_steps": 384,
+          "winner": "hostile"
+        }
+      },
+      "path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p3-15e18382\\post.json",
+      "process_exit_code": 0,
+      "samples": {
+        "action_buckets": {
+          "MoveToAdvantagePosition": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "MoveToMultiUnitSkillPosition": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "MoveToRange": {
+            "calls": 3792,
+            "calls_per_decision": 1.4864758918071344,
+            "candidates": 1439,
+            "non_projection_bytes": 812710184,
+            "non_projection_bytes_per_call": 214322.305907173,
+            "projection_bytes": 6637216,
+            "projection_usec": 45285.5,
+            "selected": 579,
+            "self_bytes": 567187080,
+            "self_bytes_per_call": 149574.65189873418,
+            "self_usec": 2494963.2,
+            "total_bytes": 819347400,
+            "total_bytes_per_call": 216072.6265822785,
+            "total_usec": 3481885.9
+          },
+          "Retreat": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseCharge": {
+            "calls": 832,
+            "calls_per_decision": 0.32614660917287336,
+            "candidates": 285,
+            "non_projection_bytes": 454632704,
+            "non_projection_bytes_per_call": 546433.5384615385,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 285,
+            "self_bytes": 79857088,
+            "self_bytes_per_call": 95982.07692307692,
+            "self_usec": 435224.3,
+            "total_bytes": 454632704,
+            "total_bytes_per_call": 546433.5384615385,
+            "total_usec": 1624923.1
+          },
+          "UseChargePathAoe": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseGroundRepositionSkill": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseGroundSkill": {
+            "calls": 1241,
+            "calls_per_decision": 0.48647589180713446,
+            "candidates": 51,
+            "non_projection_bytes": 717130264,
+            "non_projection_bytes_per_call": 577864.8380338437,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 51,
+            "self_bytes": 239135856,
+            "self_bytes_per_call": 192696.09669621274,
+            "self_usec": 1034865.0,
+            "total_bytes": 717130264,
+            "total_bytes_per_call": 577864.8380338437,
+            "total_usec": 2516176.3
+          },
+          "UseMultiUnitSkill": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseRandomChainSkill": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseUnitSkill": {
+            "calls": 3383,
+            "calls_per_decision": 1.3261466091728733,
+            "candidates": 497,
+            "non_projection_bytes": 2369463136,
+            "non_projection_bytes_per_call": 700402.9370381319,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 446,
+            "self_bytes": 338390360,
+            "self_bytes_per_call": 100026.7100206917,
+            "self_usec": 1691798.7,
+            "total_bytes": 2369463136,
+            "total_bytes_per_call": 700402.9370381319,
+            "total_usec": 7866806.6
+          },
+          "Wait": {
+            "calls": 2551,
+            "calls_per_decision": 1.0,
+            "candidates": 2551,
+            "non_projection_bytes": 114478952,
+            "non_projection_bytes_per_call": 44876.10819286554,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 1190,
+            "self_bytes": 114478952,
+            "self_bytes_per_call": 44876.10819286554,
+            "self_usec": 481836.7,
+            "total_bytes": 114478952,
+            "total_bytes_per_call": 44876.10819286554,
+            "total_usec": 481836.7
+          }
+        },
+        "action_non_projection_bytes": 4468415240,
+        "action_non_projection_bytes_per_decision": 1751632.7871422973,
+        "average_usec": 6522.172598980792,
+        "bytes_per_decision": 1791004.1489611918,
+        "candidate_total": 4823,
+        "decision_allocated_bytes": 4568851584,
+        "decisions": 2551,
+        "detail_stages": {
+          "bind_ai_helpers": {
+            "calls": 2551,
+            "self_bytes": 38232456,
+            "self_usec": 226775.1,
+            "total_bytes": 38232456,
+            "total_usec": 226775.1
+          },
+          "build_screening_context": {
+            "calls": 650,
+            "self_bytes": 245523104,
+            "self_usec": 941637.2,
+            "total_bytes": 245523104,
+            "total_usec": 941637.2
+          },
+          "choose_command": {
+            "calls": 2551,
+            "self_bytes": 50878704,
+            "self_usec": 329045.5,
+            "total_bytes": 4525931160,
+            "total_usec": 16300674.1
+          },
+          "create_ai_context": {
+            "calls": 2551,
+            "self_bytes": 3239000,
+            "self_usec": 27339.9,
+            "total_bytes": 3239000,
+            "total_usec": 27339.9
+          },
+          "create_sanitized_view": {
+            "calls": 2551,
+            "self_bytes": 1204072,
+            "self_usec": 50999.0,
+            "total_bytes": 1204072,
+            "total_usec": 50999.0
+          },
+          "decision_wall": {
+            "calls": 2551,
+            "self_bytes": 0,
+            "self_usec": 3287.9,
+            "total_bytes": 4568851584,
+            "total_usec": 16636275.3
+          },
+          "detached_unit_scope": {
+            "calls": 1936,
+            "self_bytes": 49679056,
+            "self_usec": 145205.4,
+            "total_bytes": 49679056,
+            "total_usec": 145205.4
+          },
+          "ensure_ai_action_plan": {
+            "calls": 2551,
+            "self_bytes": 244896,
+            "self_usec": 27199.3,
+            "total_bytes": 244896,
+            "total_usec": 27199.3
+          },
+          "expected_outcome": {
+            "calls": 1936,
+            "self_bytes": 382074328,
+            "self_usec": 1353044.7,
+            "total_bytes": 382074328,
+            "total_usec": 1353044.7
+          },
+          "ground_skill": {
+            "calls": 1223,
+            "self_bytes": 234340480,
+            "self_usec": 713519.6,
+            "total_bytes": 234340480,
+            "total_usec": 713519.6
+          },
+          "hit_preview": {
+            "calls": 713,
+            "self_bytes": 299502480,
+            "self_usec": 937524.0,
+            "total_bytes": 299502480,
+            "total_usec": 937524.0
+          },
+          "issue_ai_command": {
+            "calls": 2551,
+            "self_bytes": 22939036552,
+            "self_usec": 82569860.7,
+            "total_bytes": 22939036552,
+            "total_usec": 82569860.7
+          },
+          "post_preview_augments": {
+            "calls": 1936,
+            "self_bytes": 29459008,
+            "self_usec": 164484.0,
+            "total_bytes": 411533336,
+            "total_usec": 1517528.7
+          },
+          "preview_skill": {
+            "calls": 1936,
+            "self_bytes": 1639407584,
+            "self_usec": 4817558.4,
+            "total_bytes": 2883842800,
+            "total_usec": 8846018.0
+          },
+          "threat_projection": {
+            "calls": 1931,
+            "self_bytes": 6637216,
+            "self_usec": 45285.5,
+            "total_bytes": 6637216,
+            "total_usec": 45285.5
+          },
+          "unit_skill": {
+            "calls": 713,
+            "self_bytes": 243899640,
+            "self_usec": 698220.1,
+            "total_bytes": 543402120,
+            "total_usec": 1635744.1
+          },
+          "validate_skill_access": {
+            "calls": 1936,
+            "self_bytes": 5480224,
+            "self_usec": 16461.8,
+            "total_bytes": 5480224,
+            "total_usec": 16461.8
+          }
+        },
+        "non_projection_bytes": 4562214368,
+        "non_projection_bytes_per_decision": 1788402.3394747158,
+        "residual_non_projection_bytes": 93799128,
+        "threat_projection": {
+          "allocated_bytes": 6637216,
+          "budget_estimates": 0,
+          "call_count": 1931,
+          "fast_budget_estimates": 0,
+          "guard_estimates": 0,
+          "max_usec": 14265.7,
+          "non_damage_skips": 0,
+          "profile_builds": 0,
+          "range_rejects": 0,
+          "skill_range_skips": 0,
+          "total_usec": 45091.1
+        }
+      },
+      "source_revision": "591bcc5"
+    },
+    "pre": {
+      "assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "eb412980-6e7d-49b5-a7f3-31d59155bc66",
+        "assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p3-15e18382\\pre\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "assembly_sha256": "9582d62ba5b7eb9c91af52ac1560bb5743695c5c92a04dea16d9c888c869e71f",
+        "configuration": "Debug",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_allocation_only",
+        "probe_schema": 1,
+        "processor_count": 16,
+        "runtime": ".NET 8.0.34"
+      },
+      "assembly_provenance": {
+        "assembly_sha256_after": "9582d62ba5b7eb9c91af52ac1560bb5743695c5c92a04dea16d9c888c869e71f",
+        "assembly_sha256_before": "9582d62ba5b7eb9c91af52ac1560bb5743695c5c92a04dea16d9c888c869e71f",
+        "expected_assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p3-15e18382\\pre\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "output_sha256": "cd5a0e676b36f5ebc35aa28e5a028a999ded3211f872b31d58b03b33615fe829",
+        "source_revision": "591bcc5700d40b558d34261883ad941a935d0c33"
+      },
+      "outcomes": {
+        "16811": {
+          "ai_turns": 1341,
+          "elapsed_seconds": 66.001,
+          "final_tu": 2160,
+          "iterations": 2705,
+          "manual_turns": 88,
+          "termination_reason": "battle_ended",
+          "timeline_steps": 432,
+          "winner": "hostile"
+        },
+        "16812": {
+          "ai_turns": 1210,
+          "elapsed_seconds": 65.529,
+          "final_tu": 1920,
+          "iterations": 2456,
+          "manual_turns": 88,
+          "termination_reason": "battle_ended",
+          "timeline_steps": 384,
+          "winner": "hostile"
+        }
+      },
+      "path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p3-15e18382\\pre.json",
+      "process_exit_code": 0,
+      "samples": {
+        "action_buckets": {
+          "MoveToAdvantagePosition": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "MoveToMultiUnitSkillPosition": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "MoveToRange": {
+            "calls": 3792,
+            "calls_per_decision": 1.4864758918071344,
+            "candidates": 1439,
+            "non_projection_bytes": 816291712,
+            "non_projection_bytes_per_call": 215266.8016877637,
+            "projection_bytes": 6637216,
+            "projection_usec": 46033.3,
+            "selected": 579,
+            "self_bytes": 570796696,
+            "self_bytes_per_call": 150526.55485232067,
+            "self_usec": 2698605.8,
+            "total_bytes": 822928928,
+            "total_bytes_per_call": 217017.1223628692,
+            "total_usec": 3769936.9
+          },
+          "Retreat": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseCharge": {
+            "calls": 832,
+            "calls_per_decision": 0.32614660917287336,
+            "candidates": 285,
+            "non_projection_bytes": 459659976,
+            "non_projection_bytes_per_call": 552475.9326923077,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 285,
+            "self_bytes": 80820912,
+            "self_bytes_per_call": 97140.51923076923,
+            "self_usec": 400608.6,
+            "total_bytes": 459659976,
+            "total_bytes_per_call": 552475.9326923077,
+            "total_usec": 1457470.1
+          },
+          "UseChargePathAoe": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseGroundRepositionSkill": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseGroundSkill": {
+            "calls": 1241,
+            "calls_per_decision": 0.48647589180713446,
+            "candidates": 51,
+            "non_projection_bytes": 717169368,
+            "non_projection_bytes_per_call": 577896.3481063659,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 51,
+            "self_bytes": 239217304,
+            "self_bytes_per_call": 192761.7276390008,
+            "self_usec": 1039974.8,
+            "total_bytes": 717169368,
+            "total_bytes_per_call": 577896.3481063659,
+            "total_usec": 2605709.8
+          },
+          "UseMultiUnitSkill": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseRandomChainSkill": {
+            "calls": 0,
+            "calls_per_decision": 0.0,
+            "candidates": 0,
+            "non_projection_bytes": 0,
+            "non_projection_bytes_per_call": null,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_bytes_per_call": null,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_bytes_per_call": null,
+            "total_usec": 0.0
+          },
+          "UseUnitSkill": {
+            "calls": 3383,
+            "calls_per_decision": 1.3261466091728733,
+            "candidates": 497,
+            "non_projection_bytes": 3428225528,
+            "non_projection_bytes_per_call": 1013368.4682234703,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 446,
+            "self_bytes": 342072232,
+            "self_bytes_per_call": 101115.05527638191,
+            "self_usec": 1669326.1,
+            "total_bytes": 3428225528,
+            "total_bytes_per_call": 1013368.4682234703,
+            "total_usec": 10783571.1
+          },
+          "Wait": {
+            "calls": 2551,
+            "calls_per_decision": 1.0,
+            "candidates": 2551,
+            "non_projection_bytes": 114401192,
+            "non_projection_bytes_per_call": 44845.626029008235,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 1190,
+            "self_bytes": 114401192,
+            "self_bytes_per_call": 44845.626029008235,
+            "self_usec": 429159.7,
+            "total_bytes": 114401192,
+            "total_bytes_per_call": 44845.626029008235,
+            "total_usec": 429159.7
+          }
+        },
+        "action_non_projection_bytes": 5535747776,
+        "action_non_projection_bytes_per_decision": 2170030.4884359073,
+        "average_usec": 8148.64515876127,
+        "bytes_per_decision": 2428017.455115641,
+        "candidate_total": 4823,
+        "decision_allocated_bytes": 6193872528,
+        "decisions": 2551,
+        "detail_stages": {
+          "bind_ai_helpers": {
+            "calls": 2551,
+            "self_bytes": 38237016,
+            "self_usec": 203309.4,
+            "total_bytes": 38237016,
+            "total_usec": 203309.4
+          },
+          "build_screening_context": {
+            "calls": 650,
+            "self_bytes": 245495016,
+            "self_usec": 1025297.8,
+            "total_bytes": 245495016,
+            "total_usec": 1025297.8
+          },
+          "choose_command": {
+            "calls": 2551,
+            "self_bytes": 324491336,
+            "self_usec": 838215.5,
+            "total_bytes": 5866876328,
+            "total_usec": 19884063.1
+          },
+          "create_ai_context": {
+            "calls": 2551,
+            "self_bytes": 3238792,
+            "self_usec": 28395.8,
+            "total_bytes": 3238792,
+            "total_usec": 28395.8
+          },
+          "create_sanitized_view": {
+            "calls": 2551,
+            "self_bytes": 1204072,
+            "self_usec": 147980.8,
+            "total_bytes": 1204072,
+            "total_usec": 147980.8
+          },
+          "decision_wall": {
+            "calls": 2551,
+            "self_bytes": 0,
+            "self_usec": 4072.6,
+            "total_bytes": 6193872528,
+            "total_usec": 20785123.9
+          },
+          "detached_unit_scope": {
+            "calls": 1936,
+            "self_bytes": 49586824,
+            "self_usec": 134761.9,
+            "total_bytes": 49586824,
+            "total_usec": 134761.9
+          },
+          "ensure_ai_action_plan": {
+            "calls": 2551,
+            "self_bytes": 284316320,
+            "self_usec": 517302.2,
+            "total_bytes": 284316320,
+            "total_usec": 517302.2
+          },
+          "expected_outcome": {
+            "calls": 1936,
+            "self_bytes": 381857136,
+            "self_usec": 1360296.7,
+            "total_bytes": 381857136,
+            "total_usec": 1360296.7
+          },
+          "ground_skill": {
+            "calls": 1223,
+            "self_bytes": 233968712,
+            "self_usec": 693893.7,
+            "total_bytes": 233968712,
+            "total_usec": 693893.7
+          },
+          "hit_preview": {
+            "calls": 713,
+            "self_bytes": 1353708944,
+            "self_usec": 3673536.8,
+            "total_bytes": 1353708944,
+            "total_usec": 3673536.8
+          },
+          "issue_ai_command": {
+            "calls": 2551,
+            "self_bytes": 23843534352,
+            "self_usec": 88566496.3,
+            "total_bytes": 23843534352,
+            "total_usec": 88566496.3
+          },
+          "post_preview_augments": {
+            "calls": 1936,
+            "self_bytes": 29943032,
+            "self_usec": 160223.0,
+            "total_bytes": 411800168,
+            "total_usec": 1520519.7
+          },
+          "preview_skill": {
+            "calls": 1936,
+            "self_bytes": 1638764256,
+            "self_usec": 4889723.6,
+            "total_bytes": 3942944424,
+            "total_usec": 11736841.5
+          },
+          "threat_projection": {
+            "calls": 1931,
+            "self_bytes": 6637216,
+            "self_usec": 46033.3,
+            "total_bytes": 6637216,
+            "total_usec": 46033.3
+          },
+          "unit_skill": {
+            "calls": 713,
+            "self_bytes": 243523640,
+            "self_usec": 796530.2,
+            "total_bytes": 1597232584,
+            "total_usec": 4470067.0
+          },
+          "validate_skill_access": {
+            "calls": 1936,
+            "self_bytes": 11591880,
+            "self_usec": 27875.6,
+            "total_bytes": 11591880,
+            "total_usec": 27875.6
+          }
+        },
+        "non_projection_bytes": 6187235312,
+        "non_projection_bytes_per_decision": 2425415.645629165,
+        "residual_non_projection_bytes": 651487536,
+        "threat_projection": {
+          "allocated_bytes": 6637216,
+          "budget_estimates": 0,
+          "call_count": 1931,
+          "fast_budget_estimates": 0,
+          "guard_estimates": 0,
+          "max_usec": 13541.7,
+          "non_damage_skips": 0,
+          "profile_builds": 0,
+          "range_rejects": 0,
+          "skill_range_skips": 0,
+          "total_usec": 45856.7
+        }
+      },
+      "source_revision": "591bcc5"
+    }
+  },
+  "scenario": "large_6v40",
+  "seeds": [
+    16811,
+    16812
+  ],
+  "source_manifest": {
+    "baseline": {
+      "files": 3259,
+      "sha256": "a65513f1729b72a67f059d09f9e8a2499514cd2700595ed9f783eb37279fb8c9"
+    },
+    "baseline_to_pre": {
+      "added": [
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.BindingIndex.cs",
+        "scripts/systems/game_runtime/EquipmentDisplayProjection.cs",
+        "scripts/ui/PartyManagementWindow.VisualTabs.GearAndRecords.cs",
+        "scripts/ui/PartyManagementWindow.VisualTabs.Professions.cs",
+        "scripts/ui/PartyManagementWindow.VisualTabs.cs",
+        "scripts/ui/StartingBoonReceiptOverlay.cs",
+        "scripts/ui/components/PartyUiStyleFactory.cs"
+      ],
+      "modified": [
+        "data/configs/engine_assets/engine_asset_catalog.tres",
+        "data/configs/json/skills/practice_methods.json",
+        "scripts/player/progression/ProgressionDataUtils.cs",
+        "scripts/systems/battle/ai/BattleAiMoveToRangeCandidateEvaluator.cs",
+        "scripts/systems/battle/ai/BattleAiScoreService.BattleResources.cs",
+        "scripts/systems/battle/ai/BattleAiScoreService.EquipmentDefense.cs",
+        "scripts/systems/battle/ai/BattleAiScoreService.Guard.cs",
+        "scripts/systems/battle/ai/BattleAiScoreService.Projection.cs",
+        "scripts/systems/battle/ai/BattleAiScoreService.Scoring.cs",
+        "scripts/systems/battle/ai/BattleAiScoreService.cs",
+        "scripts/systems/battle/ai/_sanitized_bridge/BattleAiSanitizedNavBridge.cs",
+        "scripts/systems/battle/ai/_sanitized_bridge/BattleAiSanitizedScoreBridge.cs",
+        "scripts/systems/battle/core/BattleAttackActionContext.cs",
+        "scripts/systems/battle/core/BattleConcealmentState.cs",
+        "scripts/systems/battle/core/BattleEquipmentAbilitySourceState.cs",
+        "scripts/systems/battle/core/BattleEquipmentChargeContracts.cs",
+        "scripts/systems/battle/core/BattleState.PreviewBacking.cs",
+        "scripts/systems/battle/core/BattleStateReadView.cs",
+        "scripts/systems/battle/core/BattleStatusEffectCollection.cs",
+        "scripts/systems/battle/core/BattleUnitState.Codec.cs",
+        "scripts/systems/battle/core/BattleUnitState.cs",
+        "scripts/systems/battle/core/BattleUnitStatePlainSnapshot.cs",
+        "scripts/systems/battle/core/WeaponProjection.cs",
+        "scripts/systems/battle/rules/BattleDamagePreviewResult.cs",
+        "scripts/systems/battle/rules/BattleDamageResolver.Ambush.cs",
+        "scripts/systems/battle/rules/BattleDamageResolver.Charges.cs",
+        "scripts/systems/battle/rules/BattleDamageResolver.CommandDamage.cs",
+        "scripts/systems/battle/rules/BattleDamageResolver.DefensePacket.cs",
+        "scripts/systems/battle/rules/BattleDamageResolver.ImmunityRecovery.cs",
+        "scripts/systems/battle/rules/BattleDamageResolver.Preview.cs",
+        "scripts/systems/battle/rules/BattleDetachedPreviewState.cs",
+        "scripts/systems/battle/rules/BattleEquipmentCommandSupportRules.cs",
+        "scripts/systems/battle/rules/BattleEquipmentDefenseCommandPreviewRules.Expected.cs",
+        "scripts/systems/battle/rules/BattleEquipmentDefenseCommandPreviewRules.cs",
+        "scripts/systems/battle/rules/BattleEquipmentDefenseEventRules.cs",
+        "scripts/systems/battle/rules/BattleEquipmentDefenseRules.cs",
+        "scripts/systems/battle/rules/BattleEquipmentHuntRules.Capture.cs",
+        "scripts/systems/battle/rules/BattleEquipmentHuntRules.cs",
+        "scripts/systems/battle/rules/BattleObservationRules.cs",
+        "scripts/systems/battle/rules/BattleSkillExpectedOutcomeCalculator.TargetMetrics.cs",
+        "scripts/systems/battle/rules/EquipmentAbilitySharedFacts.cs",
+        "scripts/systems/battle/runtime/bridges/BattleEquipmentAbilityBridgeService.cs",
+        "scripts/systems/battle/runtime/composition/BattleRuntimeModule.ContentSync.cs",
+        "scripts/systems/battle/runtime/composition/BattleRuntimeModule.StatusWeaponOverlays.cs",
+        "scripts/systems/battle/runtime/composition/BattleRuntimeModule.cs",
+        "scripts/systems/battle/runtime/composition/BattleRuntimeServices.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityConditionEvaluator.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.Charges.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.ImmunityRecovery.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.IncomingConversion.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.QueryPorts.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.ReactionRunner.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.SaveModifier.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAttackModifierResolver.CheckAura.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAttackModifierResolver.Movement.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentAttackModifierResolver.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentDefenseRuntime.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentSpellAbsorptionResolver.cs",
+        "scripts/systems/battle/runtime/equipment/BattleEquipmentTemporaryHitPointResolver.cs",
+        "scripts/systems/battle/runtime/equipment/IBattleEquipmentAbilityRuntimePort.cs",
+        "scripts/systems/battle/runtime/movement/BattleMovementService.Opportunity.cs",
+        "scripts/systems/battle/runtime/movement/BattleMovementService.cs",
+        "scripts/systems/battle/runtime/queries/ActorNavigationGrid.cs",
+        "scripts/systems/battle/runtime/queries/BattleMovementQueryService.cs",
+        "scripts/systems/battle/runtime/queries/MacroNavigationField.cs",
+        "scripts/systems/battle/runtime/setup/BattleUnitFactory.cs",
+        "scripts/systems/game_runtime/GameRuntimeFacade.Practice.cs",
+        "scripts/systems/game_runtime/GameRuntimeFacade.WarehousePort.cs",
+        "scripts/systems/game_runtime/GameRuntimeSettlementCommandHandler.cs",
+        "scripts/systems/game_runtime/IGameRuntimeWarehousePort.cs",
+        "scripts/systems/game_runtime/PartyManagementViewData.cs",
+        "scripts/systems/game_runtime/WarehouseWindowData.cs",
+        "scripts/systems/game_runtime/WorldMapRuntimeProxy.cs",
+        "scripts/systems/game_runtime/WorldMapSystem.cs",
+        "scripts/systems/inventory/PartyWarehouseService.cs",
+        "scripts/systems/inventory/WarehouseInventoryEntry.cs",
+        "scripts/systems/progression/CharacterManagementModule.PartyPresentation.cs",
+        "scripts/systems/progression/CharacterManagementModule.Practice.cs",
+        "scripts/systems/progression/CharacterManagementModule.cs",
+        "scripts/systems/progression/PracticeGrowthService.Settlement.cs",
+        "scripts/ui/BattleLootSettlementWindow.cs",
+        "scripts/ui/CharacterCreationWindow.Appearance.cs",
+        "scripts/ui/CharacterCreationWindow.Layout.cs",
+        "scripts/ui/CharacterCreationWindow.cs",
+        "scripts/ui/LoginScreen.cs",
+        "scripts/ui/PartyManagementWindow.Exploration.cs",
+        "scripts/ui/PartyManagementWindow.cs",
+        "scripts/ui/PartyWarehouseItemTooltipPanel.cs",
+        "scripts/ui/PartyWarehouseWindow.cs",
+        "scripts/ui/ShopWindow.cs",
+        "scripts/ui/UiDisplayLabels.cs",
+        "scripts/ui/WorldPresetPickerWindow.cs",
+        "scripts/ui/components/ItemSlotVisualData.cs",
+        "scripts/ui/components/ItemTooltipPanel.cs",
+        "tests/battle_runtime/ai/run_battle_ai_sanitized_view_regression.cs",
+        "tests/battle_runtime/ai/run_battle_ai_score_input_metrics_regression.cs",
+        "tests/battle_runtime/ai/run_ground_aoe_positioning_ai_scenario_regression.cs",
+        "tests/battle_runtime/ai/run_move_to_range_progress_regression.cs",
+        "tests/battle_runtime/ai/run_prepared_spell_ai_regression.cs",
+        "tests/battle_runtime/benchmarks/run_battle_ai_large_scale_50x50_benchmark.cs",
+        "tests/battle_runtime/rules/run_battle_damage_resolver_preview_contract_regression.cs",
+        "tests/battle_runtime/rules/run_battle_state_cow_preview_regression.cs",
+        "tests/battle_runtime/rules/run_equipment_insight_regression.cs",
+        "tests/battle_runtime/rules/run_equipment_spell_modifiers_regression.cs",
+        "tests/battle_runtime/rules/run_void_walker_damage_regression.cs",
+        "tests/battle_runtime/runtime/run_actor_navigation_grid_equivalence_regression.cs",
+        "tests/battle_runtime/runtime/run_battle_concealment_regression.cs",
+        "tests/battle_runtime/runtime/run_equipment_spell_completion_guard_regression.cs",
+        "tests/battle_runtime/runtime/run_equipment_spell_root_completion_regression.cs",
+        "tests/battle_runtime/runtime/run_equipment_status_binding_trait_gate_regression.cs",
+        "tests/battle_runtime/runtime/run_eternal_apprentice_actions_regression.cs",
+        "tests/battle_runtime/runtime/run_granted_skill_settlement_regression.cs",
+        "tests/battle_runtime/runtime/run_movement_query_contract_matrix_regression.cs",
+        "tests/shared/BattleTestFixture.cs"
+      ],
+      "removed": []
+    },
+    "post": {
+      "files": 3267,
+      "sha256": "dd8b7e3b0543883a6e8e89970c00e54b8aca924bc56936197f4101257bd8ebba"
+    },
+    "pre": {
+      "files": 3266,
+      "sha256": "891612baae094d937eadf8ead30303a3c287114a726e41de7c323ee67396d8d7"
+    },
+    "pre_to_post": {
+      "added": [
+        "scripts/systems/battle/core/BattleUnitState.ActionPlanRevision.cs"
+      ],
+      "modified": [
+        "scripts/systems/battle/ai/BattleAiActionAssembler.cs",
+        "scripts/systems/battle/ai/BattleAiContext.cs",
+        "scripts/systems/battle/ai/BattleAiMoveToRangeActionEvaluator.cs",
+        "scripts/systems/battle/ai/BattleAiRuntimeActionPlan.cs",
+        "scripts/systems/battle/core/BattleTemporarySkillState.cs",
+        "scripts/systems/battle/core/BattleUnitEquipmentAbilityProjectionState.cs",
+        "scripts/systems/battle/core/BattleUnitKnownSkillState.cs",
+        "scripts/systems/battle/runtime/ai/BattleAiDecisionBindingService.cs",
+        "scripts/systems/battle/runtime/bridges/BattleAiPreviewPortBridgeService.cs",
+        "scripts/systems/battle/runtime/bridges/BattleCommandPreviewBridgeService.cs",
+        "scripts/systems/battle/runtime/bridges/BattleSkillPreviewBridgeService.cs",
+        "scripts/systems/battle/runtime/composition/BattleRuntimeModule.cs",
+        "scripts/systems/battle/runtime/preview/BattleCommandPreviewService.cs",
+        "scripts/systems/battle/runtime/preview/BattleSkillPreviewService.Augments.cs",
+        "scripts/systems/battle/runtime/preview/BattleSkillPreviewService.cs",
+        "scripts/systems/battle/runtime/preview/IBattleCommandPreviewRuntimePort.cs",
+        "scripts/systems/battle/runtime/preview/IBattleSkillPreviewRuntimePort.cs",
+        "scripts/systems/battle/runtime/queries/BattleSkillAvailabilityService.cs",
+        "tests/battle_runtime/ai/run_battle_ai_runtime_action_plan_regression.cs",
+        "tests/battle_runtime/runtime/run_highland_eagle_first_use_cost_regression.cs"
+      ],
+      "removed": []
+    }
+  }
+}

@@ -55,6 +55,41 @@ public partial class run_highland_eagle_first_use_cost_regression : LifecycleTes
                 EffectiveInstanceKey = id, EquipmentDefId = itemId,
                 SourceKind = EquipmentAbilitySourceKind.PlayerPersistentEquipment,
                 AbilityIds = new System.Collections.Generic.List<StringName> { "highland_eagle_feet" } };
+            EnemyAiBrainDefinition planBrain = TestEnemyDefinitionFactory.Brain(
+                "first_use_plan_brain",
+                "engage",
+                new WaitActionDefinition(
+                    "first_use_wait",
+                    "",
+                    BattleAiActionIntent.Wait,
+                    0,
+                    0
+                )
+            );
+            using var actionPlan = new BattleAiRuntimeActionPlan();
+            actionPlan.SetSource(
+                actor,
+                planBrain,
+                runtime._skillCatalog,
+                runtime.GetSkillDefinitionIndexTyped(),
+                runtime.GetEquipmentAbilityBindingIndexTyped(),
+                runtime.GetItemDefIndexTyped(),
+                state,
+                0
+            );
+            _test.False(
+                actionPlan.IsStaleFor(
+                    actor,
+                    planBrain,
+                    runtime._skillCatalog,
+                    runtime.GetSkillDefinitionIndexTyped(),
+                    runtime.GetEquipmentAbilityBindingIndexTyped(),
+                    runtime.GetItemDefIndexTyped(),
+                    state,
+                    0
+                ),
+                "The initial first-use quote does not stale the equipment action-plan shape."
+            );
 
             _test.Eq(Cost(), 0, "First quote uses the real unused instance ledger.");
             _test.True(runtime.PreviewCommand(Command(new(4, 2))).allowed, "The first legal jump previews successfully.");
@@ -69,6 +104,19 @@ public partial class run_highland_eagle_first_use_cost_regression : LifecycleTes
             _test.Eq(actor.GetAnchorCoord(), new Vector2I(4, 2), "The first production command actually moves the wearer.");
             _test.Eq(actor.GetCurrentAp(), apBefore, "The first successful jump costs zero AP.");
             _test.Eq(Used(), 1, "The successful jump records one use against the equipment instance.");
+            _test.False(
+                actionPlan.IsStaleFor(
+                    actor,
+                    planBrain,
+                    runtime._skillCatalog,
+                    runtime.GetSkillDefinitionIndexTyped(),
+                    runtime.GetEquipmentAbilityBindingIndexTyped(),
+                    runtime.GetItemDefIndexTyped(),
+                    state,
+                    0
+                ),
+                "Spending the first-use discount changes cost, not the action-plan entry signature."
+            );
             enemy.ReplaceEquipmentAbilityProjectionTyped(new[] { Source(instanceId) }, null);
             _test.Eq(runtime._get_effective_skill_resource_costs(enemy, snapshot.Skills[skillId]).ApCost, 1,
                 "Transferring the same spent instance cannot renew its first-use discount.");

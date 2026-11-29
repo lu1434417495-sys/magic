@@ -1073,18 +1073,23 @@ public sealed partial class BattleRuntimeModule : IDisposable
                 {
                     BattleAiDecisionResult decisionResult;
                     using (BattleAiDecisionProbe.BeginDecision())
+                    using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.DecisionWall))
                     {
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.EnsureAiActionPlan))
                         using (new BattleAiTraceSpan("advance:ensure_ai_action_plan"))
                         {
                             _aiDecisionBindingService._ensure_ai_action_plan_for_unit(activeUnit);
                         }
 
-                        SanitizedBattleView sanitizedView = BattleObservationRules.CreateSanitizedView(
-                            _state,
-                            _grid_service,
-                            activeUnit
-                        );
+                        SanitizedBattleView sanitizedView;
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.CreateSanitizedView))
+                            sanitizedView = BattleObservationRules.CreateSanitizedView(
+                                _state,
+                                _grid_service,
+                                activeUnit
+                            );
                         BattleAiContext aiContext;
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.CreateAiContext))
                         using (new BattleAiTraceSpan("advance:create_ai_context"))
                         {
                             aiContext = _aiDecisionBindingService._prepare_ai_context_for_decision(
@@ -1092,11 +1097,13 @@ public sealed partial class BattleRuntimeModule : IDisposable
                                 sanitizedView
                             );
                         }
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.BindAiHelpers))
                         using (new BattleAiTraceSpan("advance:bind_ai_helpers"))
                         {
                             _aiDecisionBindingService._bind_ai_helper_services_for_decision(activeUnit, aiContext);
                         }
 
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.ChooseCommand))
                         using (new BattleAiTraceSpan("advance:choose_command"))
                         {
                             BattleAiMutationGuard mutationGuard = null;
@@ -1152,6 +1159,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
                             }
                         }
                         BattleEventBatch decisionBatch;
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.IssueAiCommand))
                         using (new BattleAiTraceSpan("advance:issue_ai_command"))
                         {
                             decisionBatch = IssueCommand(decision.command);
@@ -2665,7 +2673,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
 
     internal BattlePreview PreviewCommandOnSanitizedView(
         SanitizedBattleView view,
-        BattleCommand command
+        BattleCommand command,
+        BattleSkillPreviewAvailabilityCache skillAvailabilityCache = null
     )
     {
         if (!view.IsValid)
@@ -2685,12 +2694,12 @@ public sealed partial class BattleRuntimeModule : IDisposable
 
         BattleState authoritative = _state;
         if (ReferenceEquals(sanitizedState, authoritative))
-            return _commandPreviewService.PreviewCommand(command);
+            return _commandPreviewService.PreviewCommand(command, skillAvailabilityCache);
 
         try
         {
             _state = sanitizedState;
-            return _commandPreviewService.PreviewCommand(command);
+            return _commandPreviewService.PreviewCommand(command, skillAvailabilityCache);
         }
         finally
         {
@@ -2982,11 +2991,18 @@ public sealed partial class BattleRuntimeModule : IDisposable
         BattleUnitReadView active_unit,
         BattleCommand command,
         BattlePreview preview,
-        BattleAvailableSkillEntry skillEntry = null
+        BattleAvailableSkillEntry skillEntry = null,
+        bool includePostPreviewAugments = true
     )
     {
         AssertRuntimeAvailable();
-        _skill_preview_service.PreviewSkillCommand(active_unit, command, preview, skillEntry);
+        _skill_preview_service.PreviewSkillCommand(
+            active_unit,
+            command,
+            preview,
+            skillEntry,
+            includePostPreviewAugments
+        );
     }
 
     internal void AppendDamageResultLogLines(

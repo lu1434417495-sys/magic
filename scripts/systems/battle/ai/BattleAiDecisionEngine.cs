@@ -77,6 +77,7 @@ internal sealed class BattleAiDecisionEngine
                 $"{unitState.display_name} 缺少正式 AI brain，改为待机。"
             );
             AttachPatchAndMark(context, missingBrainDecision);
+            BattleAiDecisionProbe.RecordActionSelection(EnemyAiActionKind.Wait);
             return missingBrainDecision;
         }
 
@@ -103,6 +104,7 @@ internal sealed class BattleAiDecisionEngine
             );
             PrepareDecision(missingStateDecision, brainId, nextStateId, transitionResult, null);
             AttachPatchAndMark(context, missingStateDecision);
+            BattleAiDecisionProbe.RecordActionSelection(EnemyAiActionKind.Wait);
             return missingStateDecision;
         }
 
@@ -124,6 +126,7 @@ internal sealed class BattleAiDecisionEngine
             );
             PrepareDecision(runtimeWaitDecision, brainId, nextStateId, transitionResult, null);
             AttachPatchAndMark(context, runtimeWaitDecision);
+            BattleAiDecisionProbe.RecordActionSelection(EnemyAiActionKind.Wait);
             return runtimeWaitDecision;
         }
 
@@ -141,7 +144,9 @@ internal sealed class BattleAiDecisionEngine
         if (bestScoredDecision != null)
             PrepareDecision(bestScoredDecision, brainId, nextStateId, transitionResult, null);
         int bestScoredActionIndex = int.MaxValue;
+        EnemyAiActionKind? bestScoredActionKind = null;
         BattleAiDecision fallbackDecision = null;
+        EnemyAiActionKind? fallbackActionKind = null;
         IReadOnlyList<BattleAiRuntimeActionEntry> actions = actionResolution.Actions;
         for (int actionIndex = 0; actionIndex < actions.Count; actionIndex++)
         {
@@ -151,6 +156,10 @@ internal sealed class BattleAiDecisionEngine
                 continue;
             }
 
+            EnemyAiActionKind? actionKind = actionEntry.Action?.Kind;
+            using var actionSample = actionKind.HasValue
+                ? BattleAiDecisionProbe.BeginAction(actionKind.Value)
+                : default;
             BattleAiRuntimeActionPlan.RuntimeActionMetadata actionMetadata =
                 actionEntry.Metadata?.Clone() ?? new BattleAiRuntimeActionPlan.RuntimeActionMetadata();
             context.PushActionMetadata(actionMetadata);
@@ -170,6 +179,7 @@ internal sealed class BattleAiDecisionEngine
                 continue;
             }
 
+            BattleAiDecisionProbe.RecordActionCandidate(actionKind.Value);
             PrepareDecision(decision, brainId, nextStateId, transitionResult, null);
             ApplyActionMetadataToDecision(decision, actionMetadata, scoreService);
 
@@ -197,6 +207,7 @@ internal sealed class BattleAiDecisionEngine
                         bestScoredDecision.ClearOwnedRuntimeReferences();
                     bestScoredDecision = decision;
                     bestScoredActionIndex = actionIndex;
+                    bestScoredActionKind = actionKind;
                 }
                 else
                 {
@@ -206,7 +217,10 @@ internal sealed class BattleAiDecisionEngine
             }
 
             if (fallbackDecision == null)
+            {
                 fallbackDecision = decision;
+                fallbackActionKind = actionKind;
+            }
             else
                 decision.ClearOwnedRuntimeReferences();
         }
@@ -225,6 +239,9 @@ internal sealed class BattleAiDecisionEngine
                 resolvedDecision
             );
             AttachPatchAndMark(context, resolvedDecision);
+            BattleAiDecisionProbe.RecordActionSelection(
+                bestScoredDecision != null ? bestScoredActionKind : fallbackActionKind
+            );
             return resolvedDecision;
         }
 
@@ -238,6 +255,7 @@ internal sealed class BattleAiDecisionEngine
         );
         PrepareDecision(waitDecision, brainId, nextStateId, transitionResult, null);
         AttachPatchAndMark(context, waitDecision);
+        BattleAiDecisionProbe.RecordActionSelection(EnemyAiActionKind.Wait);
         return waitDecision;
     }
 

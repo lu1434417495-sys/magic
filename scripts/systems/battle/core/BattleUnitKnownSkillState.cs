@@ -106,6 +106,9 @@ internal sealed class BattleUnitKnownSkillState
     private StringNameList _activeSkillIds = new();
     private BattleStringNameIntMap _skillLevels = new();
     private BattleStringNameIntMap _lockHitBonuses = new();
+    private long _actionPlanRevision;
+
+    internal long ActionPlanRevision => _actionPlanRevision;
 
     internal BattleKnownActiveSkillReadView GetActiveSkillsView() =>
         new(_activeSkillIds);
@@ -132,7 +135,10 @@ internal sealed class BattleUnitKnownSkillState
     {
         _activeSkillIds = new StringNameList();
         if (skillIds == null)
+        {
+            MarkActionPlanChanged();
             return;
+        }
 
         HashSet<StringName> seen = new();
         foreach (StringName rawSkillId in skillIds)
@@ -142,6 +148,7 @@ internal sealed class BattleUnitKnownSkillState
                 continue;
             _activeSkillIds.Add(skillId);
         }
+        MarkActionPlanChanged();
     }
 
     internal void AddActiveSkillNormalized(StringName rawSkillId)
@@ -152,7 +159,10 @@ internal sealed class BattleUnitKnownSkillState
 
         _activeSkillIds ??= new StringNameList();
         if (!_activeSkillIds.Contains(skillId))
+        {
             _activeSkillIds.Add(skillId);
+            MarkActionPlanChanged();
+        }
     }
 
     internal int GetSkillLevel(StringName skillId, int fallback = 0) =>
@@ -174,10 +184,14 @@ internal sealed class BattleUnitKnownSkillState
     {
         _skillLevels = new BattleStringNameIntMap();
         if (values == null)
+        {
+            MarkActionPlanChanged();
             return;
+        }
 
         foreach (KeyValuePair<StringName, int> entry in values)
             SetSkillLevelNormalized(entry.Key, entry.Value, preserveZero);
+        MarkActionPlanChanged();
     }
 
     internal void SetSkillLevelNormalized(
@@ -192,18 +206,20 @@ internal sealed class BattleUnitKnownSkillState
         int normalizedLevel = Math.Max(level, 0);
         if (normalizedLevel <= 0 && !preserveZero)
         {
-            _skillLevels?.Remove(skillId);
+            if (_skillLevels?.Remove(skillId) == true)
+                MarkActionPlanChanged();
             return;
         }
 
         _skillLevels ??= new BattleStringNameIntMap();
         _skillLevels.Put(skillId, normalizedLevel);
+        MarkActionPlanChanged();
     }
 
     internal void RemoveSkillLevel(StringName skillId)
     {
-        if (!IsEmpty(skillId))
-            _skillLevels?.Remove(skillId);
+        if (!IsEmpty(skillId) && _skillLevels?.Remove(skillId) == true)
+            MarkActionPlanChanged();
     }
 
     internal void CopySkillLevelEntriesTo(
@@ -283,6 +299,7 @@ internal sealed class BattleUnitKnownSkillState
         _activeSkillIds = snapshot.ActiveSkillIds?.Duplicate();
         _skillLevels = snapshot.SkillLevels?.Clone();
         _lockHitBonuses = snapshot.LockHitBonuses?.Clone();
+        MarkActionPlanChanged();
     }
 
     internal BattleUnitKnownSkillState DuplicateState() =>
@@ -310,4 +327,7 @@ internal sealed class BattleUnitKnownSkillState
 
     private static bool IsEmpty(StringName value) =>
         value == null || string.IsNullOrEmpty(value.ToString());
+
+    private void MarkActionPlanChanged() =>
+        _actionPlanRevision = unchecked(_actionPlanRevision + 1);
 }

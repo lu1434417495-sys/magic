@@ -78,6 +78,11 @@ def build_parser() -> argparse.ArgumentParser:
 		action="store_true",
 		help="Capture decision allocations with the legacy trace recorder disabled.",
 	)
+	parser.add_argument(
+		"--decision-details",
+		action="store_true",
+		help="Capture nested stage timings, allocations and action counts.",
+	)
 	return parser
 
 
@@ -118,6 +123,7 @@ def main() -> int:
 	env["AI_BASELINE_REQUIRE_COMPLETED"] = "true"
 	env["AI_BASELINE_MUTATION_GUARD_ENABLED"] = "true" if args.guard_on else "false"
 	env["AI_BASELINE_DECISION_ALLOCATION_ONLY"] = "1" if args.allocation_only else "0"
+	env["AI_BASELINE_DECISION_DETAILS"] = "1" if args.decision_details else "0"
 	env["AI_BASELINE_TOLERANCE_PCT"] = f"{args.tolerance_pct:g}"
 	env["AI_BASELINE_ABSOLUTE_TOLERANCE_USEC"] = str(max(args.absolute_tolerance_usec, 0))
 	env["AI_BASELINE_COMPARE_METRICS"] = args.compare_metrics

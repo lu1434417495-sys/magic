@@ -6,6 +6,48 @@ using System.Threading;
 // so collecting stage timings does not allocate on each AI decision or path query.
 internal sealed class BattleAiDecisionProbe
 {
+    internal enum Detail
+    {
+        DecisionWall,
+        EnsureAiActionPlan,
+        CreateSanitizedView,
+        CreateAiContext,
+        BindAiHelpers,
+        ChooseCommand,
+        IssueAiCommand,
+        ThreatProjection,
+        BuildScreeningContext,
+        PreviewSkill,
+        ValidateSkillAccess,
+        DetachedUnitScope,
+        UnitSkill,
+        HitPreview,
+        GroundSkill,
+        PostPreviewAugments,
+        ExpectedOutcome,
+    }
+
+    internal struct DetailMetric
+    {
+        internal long Calls;
+        internal long TotalTicks;
+        internal long SelfTicks;
+        internal long TotalBytes;
+        internal long SelfBytes;
+        internal long ProjectionTicks;
+        internal long ProjectionBytes;
+        internal long Candidates;
+        internal long Selected;
+    }
+
+    private struct ChildCosts
+    {
+        internal long Ticks;
+        internal long Bytes;
+    }
+
+    private static readonly int ActionOffset = Enum.GetValues<Detail>().Length;
+
     internal enum Stage
     {
         DecisionWall,
@@ -70,21 +112,107 @@ internal sealed class BattleAiDecisionProbe
     private int _firstQuerySeenCaches;
     private bool _querySearched;
     private bool _inThreatProjection;
+    private readonly DetailMetric[] _details;
+    private readonly ChildCosts[] _detailStack;
+    private int _detailDepth;
+    private int _activeActionMetric = -1;
 
     internal long AllocatedBytes { get; private set; }
     internal long ThreatProjectionAllocatedBytes { get; private set; }
     internal long DecisionsWithDistanceBandQuery { get; private set; }
     internal long ExpandedNodes { get; private set; }
     internal bool ProfilePaths { get; }
+    internal bool ProfileDetails => _details != null;
 
     internal static long CurrentDecisionId => _active?._decisionId ?? 0;
     internal Timing GetTiming(Stage stage) => _timings[(int)stage];
     internal CacheCounts GetCacheCounts(Cache cache) => _caches[(int)cache];
     internal long GetThreatCount(ThreatCounter counter) => _threatCounts[(int)counter];
 
-    internal BattleAiDecisionProbe(bool profilePaths = true)
+    internal BattleAiDecisionProbe(bool profilePaths = true, bool profileDetails = false)
     {
         ProfilePaths = profilePaths;
+        if (profileDetails)
+        {
+            _details = new DetailMetric[ActionOffset + Enum.GetValues<EnemyAiActionKind>().Length];
+            _detailStack = new ChildCosts[32];
+        }
+    }
+
+    internal DetailMetric GetDetail(Detail detail) => _details[(int)detail];
+    internal DetailMetric GetAction(EnemyAiActionKind kind) => _details[ActionOffset + (int)kind];
+
+    internal static DetailSample BeginDetail(Detail detail) =>
+        _active is { ProfileDetails: true } probe
+        && (probe._decisionId != 0 || detail == Detail.IssueAiCommand)
+            ? new DetailSample(probe, (int)detail)
+            : default;
+
+    internal static DetailSample BeginAction(EnemyAiActionKind kind) =>
+        _active is { _detailDepth: > 0 } probe
+            ? new DetailSample(probe, ActionOffset + (int)kind)
+            : default;
+
+    internal static void RecordActionCandidate(EnemyAiActionKind kind)
+    {
+        if (_active is { _detailDepth: > 0 } probe)
+            probe._details[ActionOffset + (int)kind].Candidates++;
+    }
+
+    internal static void RecordActionSelection(EnemyAiActionKind? kind)
+    {
+        if (kind is { } actionKind && _active is { _detailDepth: > 0 } probe)
+            probe._details[ActionOffset + (int)actionKind].Selected++;
+    }
+
+    internal readonly struct DetailSample : IDisposable
+    {
+        private readonly BattleAiDecisionProbe _probe;
+        private readonly int _metric;
+        private readonly long _started;
+        private readonly long _allocatedBefore;
+        private readonly int _previousActionMetric;
+
+        internal DetailSample(BattleAiDecisionProbe probe, int metric)
+        {
+            _probe = probe;
+            _metric = metric;
+            _previousActionMetric = probe._activeActionMetric;
+            if (metric >= ActionOffset)
+                probe._activeActionMetric = metric;
+            probe._detailStack[probe._detailDepth++] = default;
+            _allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+            _started = Stopwatch.GetTimestamp();
+        }
+
+        public void Dispose()
+        {
+            if (_probe == null)
+                return;
+
+            long ticks = Stopwatch.GetTimestamp() - _started;
+            long bytes = GC.GetAllocatedBytesForCurrentThread() - _allocatedBefore;
+            int depth = --_probe._detailDepth;
+            ChildCosts children = _probe._detailStack[depth];
+            ref DetailMetric metric = ref _probe._details[_metric];
+            metric.Calls++;
+            metric.TotalTicks += ticks;
+            metric.SelfTicks += ticks - children.Ticks;
+            metric.TotalBytes += bytes;
+            metric.SelfBytes += bytes - children.Bytes;
+            if (_metric == (int)Detail.ThreatProjection && _previousActionMetric >= 0)
+            {
+                ref DetailMetric action = ref _probe._details[_previousActionMetric];
+                action.ProjectionTicks += ticks;
+                action.ProjectionBytes += bytes;
+            }
+            _probe._activeActionMetric = _previousActionMetric;
+            if (depth > 0)
+            {
+                _probe._detailStack[depth - 1].Ticks += ticks;
+                _probe._detailStack[depth - 1].Bytes += bytes;
+            }
+        }
     }
 
     internal static Attachment Attach(BattleAiDecisionProbe probe) => new(probe);
@@ -155,6 +283,7 @@ internal sealed class BattleAiDecisionProbe
         private readonly Stage _stage;
         private readonly long _started;
         private readonly long _allocatedBefore;
+        private readonly DetailSample _detailSample;
 
         internal Sample(BattleAiDecisionProbe probe, Stage stage)
         {
@@ -162,6 +291,7 @@ internal sealed class BattleAiDecisionProbe
             _stage = stage;
             _started = 0;
             _allocatedBefore = 0;
+            _detailSample = default;
             if (probe == null)
                 return;
 
@@ -174,6 +304,7 @@ internal sealed class BattleAiDecisionProbe
             }
             else if (stage == Stage.ThreatProjection)
             {
+                _detailSample = BeginDetail(Detail.ThreatProjection);
                 probe._inThreatProjection = true;
                 _allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
             }
@@ -197,6 +328,7 @@ internal sealed class BattleAiDecisionProbe
                 return;
 
             long elapsed = Stopwatch.GetTimestamp() - _started;
+            _detailSample.Dispose();
             if (_stage == Stage.DecisionWall)
             {
                 _probe.AllocatedBytes += GC.GetAllocatedBytesForCurrentThread() - _allocatedBefore;
