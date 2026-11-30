@@ -14,7 +14,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     private const ApplicationShutdownParticipantStage ApplicationShutdownStage =
         ApplicationShutdownParticipantStage.Runtime;
     private const int ApplicationShutdownOrder = 0;
-    private const float WORLD_MOVE_REPEAT_INTERVAL = 0.5f;
+    private const float WORLD_MOVE_REPEAT_INTERVAL = 0.16f;
     private const float BATTLE_CAMERA_PAN_VIEWPORT_SPEED = 0.65f;
     private const string STARTUP_SCENE_SETTING = "application/run/main_scene";
     private const string BATTLE_LOADING_LABEL_TEXT = "正在进入战场…";
@@ -51,17 +51,20 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         "res://scenes/ui/save_list_window.tscn";
     private const string WorldMapScenePath =
         "res://scenes/main/world_map.tscn";
-    private const float LOG_DOCK_DESIGN_TOP_MARGIN = 60.0f;
     private const float LOG_DOCK_DESIGN_BOTTOM_MARGIN = 60.0f;
     private const float LOG_DOCK_DESIGN_RIGHT_MARGIN = 12.0f;
     private const float LOG_DOCK_MIN_HEIGHT = 360.0f;
     private const float LOG_DOCK_MAX_HEIGHT = 520.0f;
     private const float LOG_DOCK_BATTLE_TOP_MARGIN = 96.0f;
     private const float LOG_DOCK_BATTLE_BOTTOM_MARGIN = 184.0f;
+    private const float WORLD_HUD_STATUS_GAP = 10.0f;
+    private const float STATUS_PANEL_FALLBACK_BOTTOM_Y = 44.0f;
+    private const float LEFT_HUD_COLUMN_RIGHT_EDGE = 356.0f;
+    private const float QUEST_TOAST_MAX_WIDTH = 560.0f;
+    private const float QUEST_TOAST_MIN_WIDTH = 280.0f;
 
     public WorldMapView world_map_view;
     public Control map_viewport;
-    public CanvasItem world_map_background;
     public BattleMapPanel battle_map_panel;
     public RuntimeLogDock runtime_log_dock;
     public Control status_panel;
@@ -87,12 +90,17 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     public SaveListWindow save_list_window;
     private readonly DisplaySettingsService _display_settings_service = new();
     private DisplaySettingsService.DisplaySettings _display_settings;
+    private VBoxContainer _left_hud_column;
     public Control submap_hint_panel;
     public Label submap_hint_label;
+    public Button submap_return_button;
     public Control bottom_action_bar;
     private Control _bottom_actions_container;
+    private Control _bottom_actions_spacer;
     public Button party_button;
     public Button promotion_reminder_button;
+    public Button menu_button;
+    private SystemMenuOverlay _world_system_menu;
     private Control _quest_tracker_panel;
     private Control _quest_tracker_body;
     private Label _quest_tracker_title;
@@ -103,7 +111,10 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     private bool _quest_tracker_collapsed;
     private Control _quest_toast_panel;
     private Label _quest_toast_label;
-    private string _last_quest_toast_status = "";
+    private long _last_consumed_world_notification_seq;
+    private readonly Queue<WorldNotificationEntry> _quest_toast_queue = new();
+    private bool _is_quest_toast_active;
+    private string _last_enqueued_toast_message = "";
     private Tween _quest_toast_tween;
     public Control battle_loading_overlay;
     public Label battle_loading_label;
@@ -112,10 +123,8 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     public Label battle_loading_percent_label;
     private StyleBoxFlat _battleLoadingBarBgStyle;
     private StyleBoxFlat _battleLoadingBarFillStyle;
-    private StyleBoxFlat _promotionBtnNormalStyle;
-    private StyleBoxFlat _promotionBtnHoverStyle;
-    private StyleBoxFlat _promotionBtnPressedStyle;
-    private StyleBoxFlat _promotionBtnDisabledStyle;
+    private Control _statusBarAccent;
+    private Control _bottomActionBarAccent;
 
     private enum BufferedBattleInputKind
     {
@@ -177,17 +186,22 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         }
 
         BindNodes();
+        EnsureWorldSystemMenu();
+        EnsureWorldNavigationWidgets();
         var runtime = new GameRuntimeFacade();
         runtime.Setup(_game_session);
         _runtime = runtime;
         var proxy = new WorldMapRuntimeProxy();
         _runtime_proxy = proxy;
         proxy.Setup(_runtime, this);
+        _last_consumed_world_notification_seq = _runtime_proxy.GetLatestWorldNotificationSequence();
         RegisterApplicationShutdownParticipant();
 
         battle_map_panel.SetupRuntimeContext(_runtime_proxy, _runtime);
 
         Resized += _update_responsive_log_layout;
+        if (status_panel != null)
+            status_panel.Resized += _update_responsive_log_layout;
         _signalsConnected = true;
         if (runtime_log_dock != null)
             runtime_log_dock.panel_layout_changed += _update_responsive_log_layout;
@@ -198,7 +212,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         battle_map_panel.HideBattle();
         runtime_log_dock?.ClearLogs();
         _apply_battle_loading_overlay_skin();
-        _apply_promotion_reminder_skin();
+        _apply_world_hud_skin();
         _set_battle_loading_overlay(false, 0.0f);
 
         GameContentCatalog contentCatalog = _game_session.GetContentCatalogTyped();
@@ -227,6 +241,13 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             _runtime_proxy.GetSelectedCoord(),
             _runtime_proxy.IsPlayerVisibleOnWorldMap(),
             _runtime_proxy.GetPlayerFactionId()
+        );
+        ConfigureWorldMinimapFromRuntime();
+        WorldRuntimeViewModel initialWorldViewModel = _runtime_proxy.GetWorldRuntimeViewModel(0);
+        world_map_view.SetWorldRenderMetadata(
+            initialWorldViewModel.WorldStep,
+            initialWorldViewModel.ActiveQuestEncounterAnchorIds,
+            initialWorldViewModel.EncounterRiskLevels
         );
         RenderFromRuntime(true);
     }
@@ -288,6 +309,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
                     runtime?.Dispose();
                 }
                 _clear_world_move_hold();
+                CancelWorldAutoWalk();
                 _clear_battle_camera_pan_hold();
                 ClearBufferedBattleInput(syncVisual: false);
                 KillQuestToastTween();
@@ -324,6 +346,74 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         coordinator.UnregisterParticipant(this);
     }
 
+    private float GetStatusPanelBottomY()
+    {
+        if (
+            status_panel != null
+            && GodotObject.IsInstanceValid(status_panel)
+            && status_panel.Size.Y > 0.0f
+        )
+        {
+            return status_panel.Position.Y + status_panel.Size.Y;
+        }
+        return STATUS_PANEL_FALLBACK_BOTTOM_Y;
+    }
+
+    private void LayoutQuestToastPanel(
+        Vector2 viewportSize,
+        float topY,
+        float rightDockOccupiedWidth
+    )
+    {
+        if (_quest_toast_panel == null || !GodotObject.IsInstanceValid(_quest_toast_panel))
+            return;
+        if (viewportSize.X <= 0.0f)
+            return;
+
+        float leftSafeEdge =
+            _left_hud_column != null
+            && GodotObject.IsInstanceValid(_left_hud_column)
+            && _left_hud_column.Visible
+                ? LEFT_HUD_COLUMN_RIGHT_EDGE + 12.0f
+                : 24.0f;
+        float rightSafeEdge = Mathf.Max(
+            leftSafeEdge + QUEST_TOAST_MIN_WIDTH,
+            viewportSize.X - rightDockOccupiedWidth - 12.0f
+        );
+        float availableWidth = Mathf.Max(rightSafeEdge - leftSafeEdge, QUEST_TOAST_MIN_WIDTH);
+        float toastWidth = Mathf.Clamp(
+            availableWidth,
+            Mathf.Min(QUEST_TOAST_MIN_WIDTH, availableWidth),
+            QUEST_TOAST_MAX_WIDTH
+        );
+        float centerX = viewportSize.X * 0.5f;
+        float leftX = centerX - toastWidth * 0.5f;
+        if (leftX < leftSafeEdge)
+            leftX = leftSafeEdge;
+        if (leftX + toastWidth > rightSafeEdge)
+            leftX = Mathf.Max(leftSafeEdge, rightSafeEdge - toastWidth);
+
+        _quest_toast_panel.AnchorLeft = 0.0f;
+        _quest_toast_panel.AnchorRight = 0.0f;
+        _quest_toast_panel.AnchorTop = 0.0f;
+        _quest_toast_panel.AnchorBottom = 0.0f;
+        if (_quest_toast_label != null && GodotObject.IsInstanceValid(_quest_toast_label))
+        {
+            _quest_toast_label.CustomMinimumSize = new Vector2(
+                Mathf.Max(toastWidth - 40.0f, 120.0f),
+                0.0f
+            );
+        }
+        _quest_toast_panel.CustomMinimumSize = new Vector2(toastWidth, 0.0f);
+        float panelHeight = Mathf.Max(_quest_toast_panel.GetCombinedMinimumSize().Y, 36.0f);
+        _quest_toast_panel.OffsetLeft = leftX;
+        _quest_toast_panel.OffsetRight = leftX + toastWidth;
+        _quest_toast_panel.OffsetTop = topY;
+        _quest_toast_panel.OffsetBottom = topY + panelHeight;
+        _quest_toast_panel.Size = new Vector2(toastWidth, panelHeight);
+        SyncQuestToastExclusionRect();
+    }
+
     public void _update_responsive_log_layout()
     {
         if (runtime_log_dock == null || map_viewport == null)
@@ -334,8 +424,12 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         float panelWidth = runtime_log_dock.GetResponsivePanelWidth(viewportSize.X);
         float rightMargin = LOG_DOCK_DESIGN_RIGHT_MARGIN;
         bool isBattleActive = _runtime_proxy != null && _runtime_proxy.IsBattleActive();
-        float topMargin = LOG_DOCK_DESIGN_TOP_MARGIN;
-        float bottomMargin = LOG_DOCK_DESIGN_BOTTOM_MARGIN;
+        float worldHudTopY = GetStatusPanelBottomY() + WORLD_HUD_STATUS_GAP;
+        float topMargin = worldHudTopY;
+        float bottomMargin = LayoutWorldMinimapAndComputeLogBottomMargin(
+            viewportSize,
+            isBattleActive
+        );
         if (isBattleActive && battle_map_panel != null)
         {
             topMargin = Mathf.Max(
@@ -375,6 +469,18 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         runtime_log_dock.OffsetBottom = topMargin + panelSize.Y;
         runtime_log_dock.ApplyLayoutScale(1.0f);
         map_viewport.OffsetRight = 0.0f;
+
+        if (!isBattleActive)
+        {
+            if (_left_hud_column != null && GodotObject.IsInstanceValid(_left_hud_column))
+            {
+                _left_hud_column.OffsetTop = worldHudTopY;
+                _left_hud_column.ResetSize();
+            }
+            LayoutQuestToastPanel(viewportSize, worldHudTopY, panelSize.X + rightMargin);
+            UpdateWorldCameraSafeInsets(viewportSize, isBattleActive, panelSize.X, rightMargin);
+            UpdateWorldCommandDockButtonActiveStates();
+        }
 
         if (isBattleActive && battle_map_panel != null)
         {
@@ -463,32 +569,35 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         bool isBattleActive = _runtime_proxy.IsBattleActive();
         if (status_label != null)
         {
-            string weatherSummary = _runtime_proxy.GetCurrentWorldWeatherSummaryText();
-            status_label.Text = string.IsNullOrEmpty(worldViewModel.StatusText)
-                ? weatherSummary
-                : $"{worldViewModel.StatusText}  |  {weatherSummary}";
+            status_label.Text = BuildWorldTelemetryStatusText(worldViewModel);
         }
         if (status_panel != null)
             status_panel.Visible = !isBattleActive;
         bool battlePanelWasVisible = battle_map_panel.Visible;
         UpdatePromotionReminder();
         UpdateQuestButtonBadge();
-        UpdateQuestToast(worldViewModel.StatusText, isBattleActive);
+        DrainAndDisplayWorldNotifications(isBattleActive);
         if (bottom_action_bar != null)
             bottom_action_bar.Visible = !isBattleActive;
+        bool isModalOpen = _runtime_proxy.IsModalWindowOpen();
+        UpdateWorldTelemetryBar(worldViewModel, isBattleActive, isModalOpen);
+        UpdateWorldCommandDock(worldViewModel, isBattleActive, isModalOpen);
         if (party_button != null)
-            party_button.Disabled =
-                isBattleActive || _runtime_proxy.IsModalWindowOpen();
+            party_button.Disabled = isBattleActive || isModalOpen;
         if (quest_button != null)
-            quest_button.Disabled = isBattleActive || _runtime_proxy.IsModalWindowOpen();
+            quest_button.Disabled = isBattleActive || isModalOpen;
+        if (menu_button != null)
+            menu_button.Disabled = isBattleActive || isModalOpen;
 
         if (isBattleActive)
         {
-            if (world_map_background != null)
-                world_map_background.Visible = false;
+            CloseWorldSystemMenu();
+            HideWorldNavigationOverlaysForBattle();
             world_map_view.Visible = false;
             if (submap_hint_panel != null)
                 submap_hint_panel.Visible = false;
+            if (_left_hud_column != null)
+                _left_hud_column.Visible = false;
             BattleState battleState = _runtime_proxy.GetBattleState();
             bool skipBattlePanelRefresh =
                 battle_map_panel.Visible
@@ -587,13 +696,28 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         }
         else
         {
-            if (world_map_background != null)
-                world_map_background.Visible = true;
+            if (isModalOpen)
+            {
+                CloseWorldSystemMenu();
+                CancelWorldAutoWalk();
+                HideWorldHoverTooltip();
+                CloseWorldLegendOverlay();
+                CloseWorldMinimapOverview();
+            }
+            ShowWorldMinimapForExploration();
             world_map_view.Visible = true;
             battle_map_panel.HideBattle();
             _set_battle_loading_overlay(modalId == BATTLE_LOADING_MODAL_ID, 0.0f);
+            world_map_view.SetWorldRenderMetadata(
+                worldViewModel.WorldStep,
+                worldViewModel.ActiveQuestEncounterAnchorIds,
+                worldViewModel.EncounterRiskLevels
+            );
             if (refresh_world)
+            {
                 world_map_view.RefreshWorld(_runtime_proxy.GetWorldRuntimeData());
+                ConfigureWorldMinimapFromRuntime();
+            }
             world_map_view.SetSettlementQuestBadges(_runtime_proxy.GetSettlementQuestBadgesTyped());
             world_map_view.SetRuntimeState(
                 worldViewModel.PlayerCoord,
@@ -604,6 +728,8 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
                 submap_hint_panel.Visible = _runtime_proxy.IsSubmapActive();
             if (submap_hint_label != null)
                 submap_hint_label.Text = worldViewModel.SubmapReturnHintText;
+            if (submap_return_button != null)
+                submap_return_button.Disabled = isBattleActive || isModalOpen;
             runtime_log_dock?.ShowWorldLogs(
                 _runtime_proxy.GetLogSnapshotPlain(120),
                 worldViewModel.ActiveMapDisplayName,
@@ -612,8 +738,20 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         }
 
         UpdateQuestTracker(isBattleActive, modalId);
+        if (_left_hud_column != null)
+        {
+            _left_hud_column.Visible =
+                !isBattleActive
+                && (
+                    (submap_hint_panel != null && submap_hint_panel.Visible)
+                    || (_quest_tracker_panel != null && _quest_tracker_panel.Visible)
+                );
+            _left_hud_column.ResetSize();
+        }
 
         _update_responsive_log_layout();
+        if (!isBattleActive)
+            RefreshWorldMinimapState(worldViewModel);
         if (battlePanelWasVisible != isBattleActive)
             CallDeferred(MethodName._update_responsive_log_layout);
 
@@ -660,6 +798,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         if (_runtime_proxy.IsBattleActive())
         {
             _clear_world_move_hold();
+            CancelWorldAutoWalk();
             if (_runtime_proxy.IsModalWindowOpen() || IsBattleOverlayBlockingInput())
             {
                 _clear_battle_camera_pan_hold();
@@ -671,12 +810,15 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             return;
         }
         _clear_battle_camera_pan_hold();
-        if (_runtime_proxy.IsModalWindowOpen())
+        if (_runtime_proxy.IsModalWindowOpen() || IsWorldOverlayBlockingInput())
         {
             _clear_world_move_hold();
+            CancelWorldAutoWalk();
             return;
         }
         _process_world_held_movement((float)delta);
+        if (_held_world_move_keys.Count == 0)
+            ProcessWorldAutoWalk((float)delta);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -685,14 +827,16 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             return;
         if (keyEvent.Pressed && !keyEvent.Echo && keyEvent.Keycode == Key.G
             && !_runtime_proxy.IsModalWindowOpen()
-            && (display_settings_window == null || !display_settings_window.Visible)
-            && (save_list_window == null || !save_list_window.Visible)
+            && !IsWorldOverlayBlockingInput()
             && (battle_map_panel == null
                 || (!battle_map_panel.IsLoadingBattle()
                     && !battle_map_panel.IsBattleEquipmentPanelOpen
                     && !battle_map_panel.IsBattleSystemMenuOpen)))
         {
             _clear_battle_camera_pan_hold();
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            HideWorldHoverTooltip();
             _runtime_proxy.OpenPromotion();
             GetViewport().SetInputAsHandled();
             return;
@@ -746,32 +890,117 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             _release_world_move_key(key_event.Keycode);
             return true;
         }
+        if (
+            (display_settings_window != null && display_settings_window.Visible)
+            || (save_list_window != null && save_list_window.Visible)
+        )
+        {
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            return false;
+        }
+        if (IsWorldSystemMenuOpen)
+        {
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            if (!key_event.Echo && key_event.Keycode == Key.Escape)
+                TryCloseWorldSystemMenu();
+            return true;
+        }
+        if (IsWorldLegendOverlayOpen)
+        {
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            if (!key_event.Echo && (key_event.Keycode == Key.Escape || key_event.Keycode == Key.H))
+                CloseWorldLegendOverlay();
+            return true;
+        }
+        if (IsWorldMinimapOverviewOpen)
+        {
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            if (!key_event.Echo && (key_event.Keycode == Key.Escape || key_event.Keycode == Key.M))
+                CloseWorldMinimapOverview();
+            return true;
+        }
         if (key_event.Echo)
             return movement != Vector2I.Zero;
         if (_runtime_proxy.IsModalWindowOpen())
             return false;
+        if (key_event.Keycode == Key.Escape)
+        {
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            HideWorldHoverTooltip();
+            OpenWorldSystemMenu();
+            return true;
+        }
+        if (key_event.Keycode == Key.L)
+        {
+            runtime_log_dock?.ToggleCollapsed();
+            UpdateWorldCommandDockButtonActiveStates();
+            return true;
+        }
+        if (key_event.Keycode == Key.H)
+        {
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            HideWorldHoverTooltip();
+            ToggleWorldLegendOverlay();
+            return true;
+        }
+        if (key_event.Keycode == Key.M)
+        {
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            HideWorldHoverTooltip();
+            ToggleWorldMinimapOverview();
+            return true;
+        }
+        if (key_event.Keycode == Key.Space || key_event.Keycode == Key.Home)
+        {
+            RecenterWorldCamera();
+            return true;
+        }
         if (movement != Vector2I.Zero)
         {
+            CancelWorldAutoWalk();
             _runtime_proxy.CommandWorldMove(movement, 1);
             _press_world_move_key(key_event.Keycode);
-            if (_runtime_proxy.IsBattleActive())
+            if (_runtime_proxy.IsBattleActive() || _runtime_proxy.IsModalWindowOpen())
                 _clear_world_move_hold();
             return true;
         }
         if (key_event.Keycode == Key.P)
         {
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            HideWorldHoverTooltip();
             _runtime_proxy.CommandOpenParty();
+            return true;
+        }
+        if (key_event.Keycode == Key.I)
+        {
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            HideWorldHoverTooltip();
+            _runtime_proxy.CommandOpenPartyWarehouse();
             return true;
         }
         if (key_event.Keycode == Key.J)
         {
             _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            HideWorldHoverTooltip();
             _runtime_proxy.CommandOpenQuestJournal();
             return true;
         }
         if (_is_world_settlement_confirm_key(key_event.Keycode))
         {
-            _runtime_proxy.CommandOpenSettlement(new Vector2I(-1, -1));
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            HideWorldHoverTooltip();
+            _runtime_proxy.CommandTriggerWorldContextAction();
             return true;
         }
         return false;
@@ -794,7 +1023,11 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
                 return;
             }
             _runtime_proxy.CommandWorldMove(movement, 1);
-            if (_runtime_proxy.IsBattleActive() || _runtime_proxy.IsModalWindowOpen())
+            if (
+                _runtime_proxy.IsBattleActive()
+                || _runtime_proxy.IsModalWindowOpen()
+                || IsWorldOverlayBlockingInput()
+            )
             {
                 _clear_world_move_hold();
                 return;
@@ -819,7 +1052,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     {
         _held_world_move_keys.Remove(keycode);
         _held_world_move_keys.Add(keycode);
-        _world_move_repeat_timer = WORLD_MOVE_REPEAT_INTERVAL;
+        _world_move_repeat_timer = WORLD_MOVE_INITIAL_HOLD_DELAY;
     }
 
     public void _release_world_move_key(Key keycode)
@@ -983,6 +1216,13 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
 
     private static bool _is_battle_camera_pan_key(Key keycode) =>
         keycode is Key.W or Key.A or Key.S or Key.D;
+
+    private bool IsWorldOverlayBlockingInput() =>
+        IsWorldSystemMenuOpen
+        || IsWorldLegendOverlayOpen
+        || IsWorldMinimapOverviewOpen
+        || (display_settings_window != null && display_settings_window.Visible)
+        || (save_list_window != null && save_list_window.Visible);
 
     private bool IsBattleOverlayBlockingInput() =>
         (display_settings_window != null && display_settings_window.Visible)
@@ -1252,6 +1492,17 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         {
             promotion_reminder_button.GetParent()?.RemoveChild(promotion_reminder_button);
             _bottom_actions_container.AddChild(promotion_reminder_button);
+            if (
+                _bottom_actions_spacer != null
+                && GodotObject.IsInstanceValid(_bottom_actions_spacer)
+                && _bottom_actions_spacer.GetParent() == _bottom_actions_container
+            )
+            {
+                _bottom_actions_container.MoveChild(
+                    promotion_reminder_button,
+                    _bottom_actions_spacer.GetIndex()
+                );
+            }
         }
     }
 
@@ -1262,12 +1513,12 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         int claimableCount = _runtime_proxy.GetClaimableQuestCount();
         if (claimableCount > 0)
         {
-            quest_button.Text = $"任务 · J ({claimableCount}待交)";
+            quest_button.Text = $"◈ 任务 · J ({claimableCount}待交)";
             quest_button.AddThemeColorOverride("font_color", QUEST_BADGE_GOLD_COLOR);
         }
         else
         {
-            quest_button.Text = "任务 · J";
+            quest_button.Text = "◈ 任务 · J";
             quest_button.RemoveThemeColorOverride("font_color");
         }
     }
@@ -1284,6 +1535,11 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         )
         {
             _quest_tracker_panel.Visible = false;
+            _tracked_quest_has_coord = false;
+            _tracked_quest_coord = new Vector2I(-1, -1);
+            _tracked_quest_title = "";
+            _tracked_quest_claimable = false;
+            world_map_view?.SetTrackedQuestTarget(null, "", false);
             return;
         }
 
@@ -1297,14 +1553,27 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         )
         {
             _quest_tracker_panel.Visible = false;
+            _tracked_quest_has_coord = false;
+            _tracked_quest_coord = new Vector2I(-1, -1);
+            _tracked_quest_title = "";
+            _tracked_quest_claimable = false;
+            world_map_view?.SetTrackedQuestTarget(null, "", false);
             return;
         }
 
         _quest_tracker_panel.Visible = true;
-        _quest_tracker_panel.OffsetTop =
-            submap_hint_panel != null && submap_hint_panel.Visible ? 96.0f : 60.0f;
 
         bool isClaimable = tracked.Stage == QuestJournalStage.Claimable;
+        _tracked_quest_has_coord = tracked.HasTargetCoord;
+        _tracked_quest_coord = tracked.HasTargetCoord ? tracked.TargetCoord : new Vector2I(-1, -1);
+        _tracked_quest_title = tracked.Title ?? "";
+        _tracked_quest_claimable = isClaimable;
+        world_map_view?.SetTrackedQuestTarget(
+            tracked.HasTargetCoord ? tracked.TargetCoord : null,
+            _tracked_quest_title,
+            isClaimable
+        );
+
         if (_quest_tracker_title != null)
         {
             string prefix = isClaimable
@@ -1325,13 +1594,12 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
 
         if (!_quest_tracker_collapsed)
         {
-            if (_quest_tracker_objectives != null)
-                _quest_tracker_objectives.Text = BuildQuestTrackerObjectivesText(tracked);
             if (_quest_tracker_hint != null)
             {
-                string hint = tracked.NextStep ?? "";
+                string hint = (tracked.NextStep ?? "").Trim();
                 if (
-                    tracked.HasTargetCoord
+                    _quest_tracker_location_row == null
+                    && tracked.HasTargetCoord
                     && !hint.Contains($"({tracked.TargetCoord.X}, {tracked.TargetCoord.Y})", StringComparison.Ordinal)
                 )
                 {
@@ -1341,6 +1609,25 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
                 }
                 _quest_tracker_hint.Text = hint;
                 _quest_tracker_hint.Visible = !string.IsNullOrEmpty(hint);
+            }
+            if (_quest_tracker_objectives != null)
+                _quest_tracker_objectives.Text = BuildQuestTrackerObjectivesText(tracked);
+            if (_quest_tracker_location_row != null)
+            {
+                _quest_tracker_location_row.Visible = tracked.HasTargetCoord;
+                if (tracked.HasTargetCoord)
+                {
+                    if (_quest_tracker_coord_label != null)
+                    {
+                        _quest_tracker_coord_label.Text =
+                            $"目标坐标：({tracked.TargetCoord.X}, {tracked.TargetCoord.Y})";
+                    }
+                    if (_quest_tracker_locate_button != null)
+                    {
+                        _quest_tracker_locate_button.Disabled =
+                            _runtime_proxy.IsModalWindowOpen() || IsWorldOverlayBlockingInput();
+                    }
+                }
             }
             if (_quest_tracker_open_button != null)
                 _quest_tracker_open_button.Disabled = _runtime_proxy.IsModalWindowOpen();
@@ -1392,69 +1679,212 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         return string.Join("\n", lines);
     }
 
-    private void UpdateQuestToast(string statusText, bool isBattleActive)
+    private string BuildWorldTelemetryStatusText(WorldRuntimeViewModel worldViewModel)
     {
-        if (_quest_toast_panel == null || _quest_toast_label == null)
+        var parts = new List<string>(4);
+        string mapName = (worldViewModel?.ActiveMapDisplayName ?? "").Trim();
+        if (!string.IsNullOrEmpty(mapName))
+            parts.Add($"◆ {mapName}");
+
+        Vector2I coord = worldViewModel?.PlayerCoord ?? Vector2I.Zero;
+        parts.Add($"坐标 ({coord.X}, {coord.Y})");
+
+        int worldStep = Math.Max(worldViewModel?.WorldStep ?? 0, 0);
+        int dayNumber = WorldTimeSystem.StepToDay(worldStep) + 1;
+        string phaseLabel = WorldTimeSystem.IsDawnStep(worldStep)
+            ? "黎明"
+            : WorldTimeSystem.IsNightStep(worldStep)
+                ? "夜晚"
+                : "白昼";
+        parts.Add($"第 {dayNumber} 天 · {phaseLabel} (第 {worldStep} 步)");
+
+        string weatherSummary = (_runtime_proxy?.GetCurrentWorldWeatherSummaryText() ?? "").Trim();
+        if (!string.IsNullOrEmpty(weatherSummary))
+            parts.Add(weatherSummary);
+
+        return string.Join("   │   ", parts);
+    }
+
+    private void DrainAndDisplayWorldNotifications(bool isBattleActive)
+    {
+        if (_quest_toast_panel == null || _quest_toast_label == null || _runtime_proxy == null)
             return;
         if (isBattleActive)
         {
+            _quest_toast_queue.Clear();
             HideQuestToast();
+            _last_consumed_world_notification_seq =
+                _runtime_proxy.GetLatestWorldNotificationSequence();
             return;
         }
-        string raw = statusText ?? "";
-        int newlineIndex = raw.IndexOf('\n');
-        string firstLine = (newlineIndex >= 0 ? raw[..newlineIndex] : raw).Trim();
-        if (!IsQuestToastMessage(firstLine))
+        IReadOnlyList<WorldNotificationEntry> notifications =
+            _runtime_proxy.GetWorldNotificationsSince(_last_consumed_world_notification_seq);
+        if (notifications != null && notifications.Count > 0)
         {
-            _last_quest_toast_status = "";
+            for (int index = 0; index < notifications.Count; index++)
+            {
+                WorldNotificationEntry entry = notifications[index];
+                if (entry.SequenceId > _last_consumed_world_notification_seq)
+                    _last_consumed_world_notification_seq = entry.SequenceId;
+                string message = (entry.Message ?? "").Trim();
+                if (string.IsNullOrEmpty(message))
+                    continue;
+                if (
+                    (_quest_toast_queue.Count > 0 || _is_quest_toast_active)
+                    && string.Equals(
+                        message,
+                        _last_enqueued_toast_message,
+                        StringComparison.Ordinal
+                    )
+                )
+                {
+                    continue;
+                }
+                _quest_toast_queue.Enqueue(
+                    new WorldNotificationEntry(entry.SequenceId, entry.Kind, message)
+                );
+                _last_enqueued_toast_message = message;
+            }
+        }
+        PumpQuestToastQueue();
+    }
+
+    public void ShowTransientToast(string message)
+    {
+        ShowTransientToast(message, WorldNotificationKind.System);
+    }
+
+    internal void ShowTransientToast(string message, WorldNotificationKind kind)
+    {
+        string trimmed = (message ?? "").Trim();
+        if (string.IsNullOrEmpty(trimmed))
+            return;
+        if (
+            (_quest_toast_queue.Count > 0 || _is_quest_toast_active)
+            && string.Equals(trimmed, _last_enqueued_toast_message, StringComparison.Ordinal)
+        )
+        {
             return;
         }
-        if (string.Equals(firstLine, _last_quest_toast_status, StringComparison.Ordinal))
-            return;
-
-        _last_quest_toast_status = firstLine;
-        ShowQuestToast(firstLine);
+        _quest_toast_queue.Enqueue(new WorldNotificationEntry(0, kind, trimmed));
+        _last_enqueued_toast_message = trimmed;
+        PumpQuestToastQueue();
     }
 
-    private static bool IsQuestToastMessage(string message)
+    private void PumpQuestToastQueue()
     {
-        if (string.IsNullOrEmpty(message))
-            return false;
-        return message.StartsWith("任务进度已更新：", StringComparison.Ordinal)
-            || message.StartsWith("已接取任务", StringComparison.Ordinal)
-            || message.StartsWith("已放弃任务", StringComparison.Ordinal)
-            || message.StartsWith("已领取任务", StringComparison.Ordinal);
+        if (_quest_toast_panel == null || _quest_toast_label == null || !IsInsideTree())
+            return;
+        if (_quest_toast_queue.Count == 0)
+            return;
+        if (string.Equals(DisplayServer.GetName(), "headless", StringComparison.OrdinalIgnoreCase))
+        {
+            WorldNotificationEntry latest = default;
+            while (_quest_toast_queue.Count > 0)
+                latest = _quest_toast_queue.Dequeue();
+            _is_quest_toast_active = false;
+            ShowQuestToastEntry(latest, isHeadless: true);
+            return;
+        }
+        if (_is_quest_toast_active)
+            return;
+        WorldNotificationEntry next = _quest_toast_queue.Dequeue();
+        _is_quest_toast_active = true;
+        ShowQuestToastEntry(next, isHeadless: false);
     }
 
-    private void ShowQuestToast(string message)
+    private void ShowQuestToastEntry(WorldNotificationEntry entry, bool isHeadless)
     {
         if (_quest_toast_panel == null || _quest_toast_label == null || !IsInsideTree())
             return;
         KillQuestToastTween();
-        _quest_toast_label.Text = message;
-        if (string.Equals(DisplayServer.GetName(), "headless", StringComparison.OrdinalIgnoreCase))
+        _quest_toast_label.Text = FormatQuestToastMessage(entry);
+        float rightDockOccupied =
+            runtime_log_dock != null && GodotObject.IsInstanceValid(runtime_log_dock)
+                ? runtime_log_dock.GetResponsivePanelWidth(Size.X) + LOG_DOCK_DESIGN_RIGHT_MARGIN
+                : 0.0f;
+        LayoutQuestToastPanel(
+            Size,
+            GetStatusPanelBottomY() + WORLD_HUD_STATUS_GAP,
+            rightDockOccupied
+        );
+        if (isHeadless)
         {
             _quest_toast_panel.Modulate = Colors.White;
             _quest_toast_panel.Visible = true;
+            SyncQuestToastExclusionRect();
             return;
         }
         _quest_toast_panel.Modulate = new Color(1.0f, 1.0f, 1.0f, 0.0f);
         _quest_toast_panel.Visible = true;
+        SyncQuestToastExclusionRect();
         _quest_toast_tween = CreateTween();
         _quest_toast_tween.TweenProperty(_quest_toast_panel, "modulate:a", 1.0f, 0.2f);
         _quest_toast_tween.TweenInterval(3.5f);
         _quest_toast_tween.TweenProperty(_quest_toast_panel, "modulate:a", 0.0f, 0.35f);
-        _quest_toast_tween.TweenCallback(Callable.From(HideQuestToast));
+        _quest_toast_tween.TweenCallback(Callable.From(OnQuestToastFinished));
+    }
+
+    private void OnQuestToastFinished()
+    {
+        _is_quest_toast_active = false;
+        _quest_toast_tween = null;
+        if (_quest_toast_queue.Count > 0 && IsInsideTree())
+        {
+            PumpQuestToastQueue();
+            return;
+        }
+        HideQuestToast();
+    }
+
+    private static string FormatQuestToastMessage(WorldNotificationEntry entry)
+    {
+        string message = (entry.Message ?? "").Trim();
+        if (string.IsNullOrEmpty(message))
+            return "";
+        string icon = entry.Kind switch
+        {
+            WorldNotificationKind.Quest or WorldNotificationKind.Reward => "✦",
+            WorldNotificationKind.Discovery => "◈",
+            WorldNotificationKind.Warning => "⚠",
+            _ => "◆",
+        };
+        if (message.StartsWith(icon, StringComparison.Ordinal))
+            return message;
+        return $"{icon}  {message}";
     }
 
     private void HideQuestToast()
     {
         KillQuestToastTween();
+        _is_quest_toast_active = false;
+        _last_enqueued_toast_message = "";
         if (_quest_toast_panel != null && GodotObject.IsInstanceValid(_quest_toast_panel))
         {
             _quest_toast_panel.Visible = false;
             _quest_toast_panel.Modulate = Colors.White;
         }
+        SyncQuestToastExclusionRect();
+    }
+
+    private void SyncQuestToastExclusionRect()
+    {
+        if (world_map_view == null || !GodotObject.IsInstanceValid(world_map_view))
+            return;
+        if (
+            _quest_toast_panel != null
+            && GodotObject.IsInstanceValid(_quest_toast_panel)
+            && _quest_toast_panel.Visible
+            && _quest_toast_panel.Size.X > 0.0f
+            && _quest_toast_panel.Size.Y > 0.0f
+        )
+        {
+            world_map_view.SetQuestToastExclusionRect(
+                new Rect2(_quest_toast_panel.Position, _quest_toast_panel.Size)
+            );
+            return;
+        }
+        world_map_view.SetQuestToastExclusionRect(null);
     }
 
     private void KillQuestToastTween()
@@ -1465,88 +1895,159 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             tween.Kill();
     }
 
-    private void _apply_promotion_reminder_skin()
+    private void _apply_world_hud_skin()
     {
-        if (promotion_reminder_button == null)
+        AttachBarAccent(
+            status_panel,
+            "StatusBarChronicleAccent",
+            ref _statusBarAccent,
+            OnStatusBarAccentDraw,
+            OnStatusBarAccentResized
+        );
+        AttachBarAccent(
+            bottom_action_bar,
+            "BottomActionBarChronicleAccent",
+            ref _bottomActionBarAccent,
+            OnBottomActionBarAccentDraw,
+            OnBottomActionBarAccentResized
+        );
+        ApplyWeatherBadgeStyle(hasForecast: false, force: true);
+    }
+
+    private static void AttachBarAccent(
+        Control bar,
+        string name,
+        ref Control accentField,
+        Action onDraw,
+        Action onResized
+    )
+    {
+        if (bar == null || !GodotObject.IsInstanceValid(bar) || accentField != null)
             return;
-        _promotionBtnNormalStyle = new StyleBoxFlat
+        var accent = new Control
         {
-            BgColor = new Color(0.24f, 0.17f, 0.08f, 0.92f),
-            BorderColor = new Color(0.77f, 0.63f, 0.40f, 0.95f),
-            BorderWidthLeft = 1,
-            BorderWidthTop = 1,
-            BorderWidthRight = 1,
-            BorderWidthBottom = 1,
-            CornerRadiusTopLeft = 2,
-            CornerRadiusTopRight = 2,
-            CornerRadiusBottomRight = 2,
-            CornerRadiusBottomLeft = 2,
-            ContentMarginLeft = 14f,
-            ContentMarginRight = 14f,
-            ContentMarginTop = 6f,
-            ContentMarginBottom = 6f,
+            Name = name,
+            MouseFilter = MouseFilterEnum.Ignore,
+            ClipContents = true,
         };
-        _promotionBtnHoverStyle = new StyleBoxFlat
-        {
-            BgColor = new Color(0.34f, 0.25f, 0.12f, 0.96f),
-            BorderColor = new Color(0.91f, 0.77f, 0.52f, 1.0f),
-            BorderWidthLeft = 1,
-            BorderWidthTop = 1,
-            BorderWidthRight = 1,
-            BorderWidthBottom = 1,
-            CornerRadiusTopLeft = 2,
-            CornerRadiusTopRight = 2,
-            CornerRadiusBottomRight = 2,
-            CornerRadiusBottomLeft = 2,
-            ContentMarginLeft = 14f,
-            ContentMarginRight = 14f,
-            ContentMarginTop = 6f,
-            ContentMarginBottom = 6f,
-        };
-        _promotionBtnPressedStyle = new StyleBoxFlat
-        {
-            BgColor = new Color(0.20f, 0.14f, 0.06f, 0.96f),
-            BorderColor = new Color(0.84f, 0.70f, 0.44f, 1.0f),
-            BorderWidthLeft = 1,
-            BorderWidthTop = 1,
-            BorderWidthRight = 1,
-            BorderWidthBottom = 1,
-            CornerRadiusTopLeft = 2,
-            CornerRadiusTopRight = 2,
-            CornerRadiusBottomRight = 2,
-            CornerRadiusBottomLeft = 2,
-            ContentMarginLeft = 14f,
-            ContentMarginRight = 14f,
-            ContentMarginTop = 6f,
-            ContentMarginBottom = 6f,
-        };
-        _promotionBtnDisabledStyle = new StyleBoxFlat
-        {
-            BgColor = new Color(0.08f, 0.085f, 0.095f, 0.65f),
-            BorderColor = new Color(0.45f, 0.38f, 0.28f, 0.35f),
-            BorderWidthLeft = 1,
-            BorderWidthTop = 1,
-            BorderWidthRight = 1,
-            BorderWidthBottom = 1,
-            CornerRadiusTopLeft = 2,
-            CornerRadiusTopRight = 2,
-            CornerRadiusBottomRight = 2,
-            CornerRadiusBottomLeft = 2,
-            ContentMarginLeft = 14f,
-            ContentMarginRight = 14f,
-            ContentMarginTop = 6f,
-            ContentMarginBottom = 6f,
-        };
-        promotion_reminder_button.AddThemeStyleboxOverride("normal", _promotionBtnNormalStyle);
-        promotion_reminder_button.AddThemeStyleboxOverride("hover", _promotionBtnHoverStyle);
-        promotion_reminder_button.AddThemeStyleboxOverride("pressed", _promotionBtnPressedStyle);
-        promotion_reminder_button.AddThemeStyleboxOverride("disabled", _promotionBtnDisabledStyle);
-        promotion_reminder_button.AddThemeStyleboxOverride("focus", _promotionBtnHoverStyle);
-        promotion_reminder_button.AddThemeColorOverride("font_color", new Color(0.95f, 0.84f, 0.56f, 1.0f));
-        promotion_reminder_button.AddThemeColorOverride("font_hover_color", new Color(1.0f, 0.92f, 0.72f, 1.0f));
-        promotion_reminder_button.AddThemeColorOverride("font_pressed_color", new Color(0.91f, 0.78f, 0.50f, 1.0f));
-        promotion_reminder_button.AddThemeColorOverride("font_disabled_color", new Color(0.55f, 0.53f, 0.48f, 0.72f));
-        promotion_reminder_button.AddThemeFontSizeOverride("font_size", 16);
+        bar.AddChild(accent);
+        bar.MoveChild(accent, 0);
+        accent.Draw += onDraw;
+        accent.Resized += onResized;
+        accentField = accent;
+        accent.QueueRedraw();
+    }
+
+    private void OnStatusBarAccentResized() => _statusBarAccent?.QueueRedraw();
+
+    private void OnStatusBarAccentDraw()
+    {
+        if (_statusBarAccent == null || !GodotObject.IsInstanceValid(_statusBarAccent))
+            return;
+        Vector2 size = _statusBarAccent.Size;
+        if (size.X <= 8.0f || size.Y <= 8.0f)
+            return;
+
+        // Subtle warm gilded top sheen so the bar reads as dark brushed obsidian-slate.
+        _statusBarAccent.DrawRect(
+            new Rect2(0.0f, 0.0f, size.X, Mathf.Min(10.0f, size.Y * 0.35f)),
+            new Color(0.78f, 0.63f, 0.37f, 0.045f),
+            true
+        );
+        _statusBarAccent.DrawLine(
+            new Vector2(0.0f, 0.5f),
+            new Vector2(size.X, 0.5f),
+            new Color(0.86f, 0.72f, 0.45f, 0.16f),
+            1.0f,
+            true
+        );
+
+        Color trimGold = new(0.80f, 0.65f, 0.39f, 0.52f);
+        Color innerHairline = new(0.72f, 0.57f, 0.34f, 0.22f);
+        float innerY = size.Y - 5.5f;
+        _statusBarAccent.DrawLine(
+            new Vector2(18.0f, innerY),
+            new Vector2(size.X - 18.0f, innerY),
+            innerHairline,
+            1.0f,
+            true
+        );
+
+        // Antique-gold corner brackets framing left & right edges.
+        const float insetX = 7.0f;
+        const float armX = 10.0f;
+        const float armY = 8.0f;
+        float yTop = 5.0f;
+        float yBot = size.Y - 6.0f;
+        DrawCornerBracket(_statusBarAccent, new Vector2(insetX, yTop), armX, armY, trimGold);
+        DrawCornerBracket(_statusBarAccent, new Vector2(insetX, yBot), armX, -armY, trimGold);
+        DrawCornerBracket(_statusBarAccent, new Vector2(size.X - insetX, yTop), -armX, armY, trimGold);
+        DrawCornerBracket(_statusBarAccent, new Vector2(size.X - insetX, yBot), -armX, -armY, trimGold);
+
+        // Subtle right-edge gilded diamond ornament balancing the left ◆ telemetry prefix.
+        float diamondX = size.X - 20.0f;
+        float diamondY = size.Y * 0.5f;
+        const float r = 3.5f;
+        _statusBarAccent.DrawPolyline(
+            new[]
+            {
+                new Vector2(diamondX, diamondY - r),
+                new Vector2(diamondX + r, diamondY),
+                new Vector2(diamondX, diamondY + r),
+                new Vector2(diamondX - r, diamondY),
+                new Vector2(diamondX, diamondY - r),
+            },
+            new Color(0.82f, 0.67f, 0.40f, 0.56f),
+            1.0f,
+            true
+        );
+    }
+
+    private void OnBottomActionBarAccentResized() => _bottomActionBarAccent?.QueueRedraw();
+
+    private void OnBottomActionBarAccentDraw()
+    {
+        if (_bottomActionBarAccent == null || !GodotObject.IsInstanceValid(_bottomActionBarAccent))
+            return;
+        Vector2 size = _bottomActionBarAccent.Size;
+        if (size.X <= 8.0f || size.Y <= 8.0f)
+            return;
+
+        _bottomActionBarAccent.DrawRect(
+            new Rect2(0.0f, 2.0f, size.X, Mathf.Min(12.0f, size.Y * 0.28f)),
+            new Color(0.78f, 0.63f, 0.37f, 0.04f),
+            true
+        );
+        _bottomActionBarAccent.DrawLine(
+            new Vector2(18.0f, 5.5f),
+            new Vector2(size.X - 18.0f, 5.5f),
+            new Color(0.72f, 0.57f, 0.34f, 0.22f),
+            1.0f,
+            true
+        );
+
+        Color trimGold = new(0.80f, 0.65f, 0.39f, 0.48f);
+        const float insetX = 7.0f;
+        const float armX = 10.0f;
+        const float armY = 9.0f;
+        float yTop = 6.0f;
+        float yBot = size.Y - 6.0f;
+        DrawCornerBracket(_bottomActionBarAccent, new Vector2(insetX, yTop), armX, armY, trimGold);
+        DrawCornerBracket(_bottomActionBarAccent, new Vector2(insetX, yBot), armX, -armY, trimGold);
+        DrawCornerBracket(_bottomActionBarAccent, new Vector2(size.X - insetX, yTop), -armX, armY, trimGold);
+        DrawCornerBracket(_bottomActionBarAccent, new Vector2(size.X - insetX, yBot), -armX, -armY, trimGold);
+    }
+
+    private static void DrawCornerBracket(
+        CanvasItem canvas,
+        Vector2 corner,
+        float dx,
+        float dy,
+        Color color
+    )
+    {
+        canvas.DrawLine(corner, corner + new Vector2(dx, 0.0f), color, 1.0f, true);
+        canvas.DrawLine(corner, corner + new Vector2(0.0f, dy), color, 1.0f, true);
     }
 
     public void _set_battle_loading_overlay(bool is_visible, float progress_value)
@@ -1630,14 +2131,16 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
 
     public void _on_world_map_cell_clicked(Vector2I coord)
     {
-        if (_runtime != null)
-            _runtime_proxy.SelectWorldCell(coord);
+        HandleWorldMapCellClicked(coord);
     }
 
     public void _on_world_map_cell_right_clicked(Vector2I coord)
     {
-        if (_runtime != null)
+        if (_runtime != null && !IsWorldOverlayBlockingInput())
+        {
+            CancelWorldAutoWalk();
             _runtime_proxy.InspectWorldCell(coord);
+        }
     }
 
     public void _on_battle_cell_clicked(Vector2I coord)
@@ -1955,6 +2458,8 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     {
         if (_runtime == null) return;
         _clear_world_move_hold();
+        CancelWorldAutoWalk();
+        HideWorldHoverTooltip();
         _runtime_proxy.CommandOpenQuestJournal();
     }
 
@@ -1977,14 +2482,11 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             return;
         OnQuestJournalClosed();
         world_map_view?.FocusOnCoord(coord);
+        RefreshWorldMinimapState();
         string targetLabel = string.IsNullOrWhiteSpace(label) ? "目标地点" : label.Trim();
         string locateMessage = $"已定位到：{targetLabel} ({coord.X}, {coord.Y})";
         _runtime.UpdateStatus(locateMessage);
-        if (status_label != null)
-        {
-            string weatherSummary = _runtime_proxy.GetCurrentWorldWeatherSummaryText();
-            status_label.Text = $"{locateMessage}  |  {weatherSummary}";
-        }
+        ShowTransientToast(locateMessage, WorldNotificationKind.Info);
     }
 
     private void OnQuestJournalAbandonRequested(StringName questId)
@@ -2004,6 +2506,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
                 _runtime_proxy.IsBattleActive(),
                 _runtime_proxy.GetActiveModalId()
             );
+            _left_hud_column?.ResetSize();
         }
     }
 
@@ -2088,6 +2591,54 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         RenderFromRuntime(true);
     }
 
+    public void _on_party_practice_method_switch_requested(
+        StringName member_id,
+        StringName track_id,
+        StringName target_method_id
+    )
+    {
+        if (_runtime == null)
+            return;
+        PracticeGrowthResource resource;
+        switch (PracticeGrowthService.ToTrackKind(track_id))
+        {
+            case PracticeTrackKind.Meditation:
+                resource = PracticeGrowthResource.Mp;
+                break;
+            case PracticeTrackKind.Cultivation:
+                resource = PracticeGrowthResource.Aura;
+                break;
+            default:
+                return;
+        }
+        RuntimeCommandResult result = _runtime_proxy.CommandPartySwitchPracticeMethod(
+            member_id,
+            resource,
+            target_method_id
+        );
+        RenderFromRuntime(true);
+        party_management_window?.SetPracticeFeedback(result.Message, !result.Ok);
+    }
+
+    public void _on_party_practice_slot_configure_requested(
+        StringName member_id,
+        StringName skill_id,
+        int slot_index,
+        StringName affix_id
+    )
+    {
+        if (_runtime == null)
+            return;
+        RuntimeCommandResult result = _runtime_proxy.CommandPartyConfigurePracticeSlot(
+            member_id,
+            skill_id,
+            slot_index,
+            affix_id
+        );
+        RenderFromRuntime(true);
+        party_management_window?.SetPracticeFeedback(result.Message, !result.Ok);
+    }
+
     public void _on_contingency_setup_save_requested(
         StringName member_id,
         StringName setup_payload_name
@@ -2146,8 +2697,14 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             _runtime != null
             && !_runtime_proxy.IsBattleActive()
             && !_runtime_proxy.IsModalWindowOpen()
+            && !IsWorldOverlayBlockingInput()
         )
+        {
+            _clear_world_move_hold();
+            CancelWorldAutoWalk();
+            HideWorldHoverTooltip();
             _runtime_proxy.CommandOpenParty();
+        }
     }
 
     public void _on_party_warehouse_discard_one_requested(
@@ -2293,6 +2850,11 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         }
         if (modalId == "game_over")
         {
+            if (_runtime_proxy.TryGetLatestSaveId(out string latestSaveId))
+            {
+                _load_save_and_reload_world(latestSaveId);
+                return;
+            }
             _return_to_startup_scene();
             return;
         }
@@ -2311,12 +2873,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         string modalId = _runtime_proxy.GetActiveModalId();
         if (modalId == "game_over")
         {
-            if (_runtime_proxy.TryGetLatestSaveId(out string latestSaveId))
-            {
-                _load_save_and_reload_world(latestSaveId);
-                return;
-            }
-            RenderFromRuntime(false);
+            _return_to_startup_scene();
             return;
         }
         if (modalId == "battle_start_confirm")
@@ -2337,17 +2894,19 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         if (modal_id == "submap_confirm")
         {
             using GDictionary raw = _runtime_proxy.GetPendingSubmapPrompt();
-            return RuntimePlainPayload.ProjectDictionaryLease(
+            GodotProjectionLease<GDictionary> lease = RuntimePlainPayload.ProjectDictionaryLease(
                 RuntimePlainPayload.NormalizeDictionary(raw, "WorldMapSystem.submap_prompt"),
                 "WorldMapSystem.submap_prompt",
                 LifetimeDomain.Request,
                 "WorldMapSystem.submap_prompt"
             );
+            lease.Value["prompt_scenario"] = "settlement_or_submap";
+            return lease;
         }
         if (modal_id == "resource_harvest_confirm")
         {
             using GDictionary raw = _runtime_proxy.GetPendingResourceHarvestPrompt();
-            return RuntimePlainPayload.ProjectDictionaryLease(
+            GodotProjectionLease<GDictionary> lease = RuntimePlainPayload.ProjectDictionaryLease(
                 RuntimePlainPayload.NormalizeDictionary(
                     raw,
                     "WorldMapSystem.resource_harvest_prompt"
@@ -2356,9 +2915,16 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
                 LifetimeDomain.Request,
                 "WorldMapSystem.resource_harvest_prompt"
             );
+            lease.Value["prompt_scenario"] = "resource_harvest";
+            return lease;
         }
         if (modal_id == "battle_start_confirm")
-            return _runtime_proxy.GetPendingBattleStartPromptLease();
+        {
+            GodotProjectionLease<GDictionary> lease =
+                _runtime_proxy.GetPendingBattleStartPromptLease();
+            lease.Value["prompt_scenario"] = "battle_start";
+            return lease;
+        }
         if (modal_id == "game_over")
         {
             GodotProjectionLease<GDictionary> lease =
@@ -2373,8 +2939,20 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             {
                 prompt["title"] = "战斗败北";
             }
-            prompt["cancel_visible"] = hasLatestSave;
-            prompt["cancel_text"] = "读取最近存档";
+            prompt["prompt_scenario"] = "game_over";
+            if (hasLatestSave)
+            {
+                prompt["confirm_text"] = "读取最近存档";
+                prompt["cancel_visible"] = true;
+                prompt["cancel_text"] = "返回标题";
+                prompt["shortcut_hint"] = "Enter / Space 读取最近存档";
+            }
+            else
+            {
+                prompt["confirm_text"] = "返回标题";
+                prompt["cancel_visible"] = false;
+                prompt["shortcut_hint"] = "Enter / Space 返回标题";
+            }
             prompt["cancel_button_min_size"] = new Vector2(220, 64);
             prompt["cancel_button_font_size"] = 22;
             prompt["dismiss_on_shade"] = false;
@@ -2445,7 +3023,6 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     {
         world_map_view = GetNode<WorldMapView>("MapViewport/WorldMapView");
         map_viewport = GetNode<Control>("MapViewport");
-        world_map_background = GetNodeOrNull<CanvasItem>("MapViewport/WorldMapBackground");
         battle_map_panel = GetNode<BattleMapPanel>("MapViewport/BattleMapPanel");
         runtime_log_dock = GetNode<RuntimeLogDock>("%RuntimeLogDock");
         status_panel = GetNodeOrNull<Control>("%StatusPanel");
@@ -2478,11 +3055,17 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         character_reward_window = GetNode<MasteryRewardWindow>("MasteryRewardWindow");
         battle_loot_settlement_window = GetNode<BattleLootSettlementWindow>("BattleLootSettlementWindow");
         submap_entry_window = GetNode<SubmapEntryWindow>("SubmapEntryWindow");
+        _left_hud_column = GetNodeOrNull<VBoxContainer>("%LeftHudColumn");
         submap_hint_panel = GetNode<Control>("%SubmapHintPanel");
         submap_hint_label = GetNode<Label>("%SubmapHintLabel");
+        submap_return_button = GetNodeOrNull<Button>("%SubmapReturnButton");
         bottom_action_bar = GetNode<Control>("%BottomActionBar");
         _bottom_actions_container = GetNodeOrNull<Control>("%Actions");
+        _bottom_actions_spacer =
+            GetNodeOrNull<Control>("%ActionsLeftSpacer")
+            ?? GetNodeOrNull<Control>("BottomActionBar/ActionMargin/Actions/ActionsSpacer");
         party_button = GetNode<Button>("%PartyButton");
+        menu_button = GetNodeOrNull<Button>("%MenuButton");
         _quest_tracker_panel = GetNodeOrNull<Control>("%QuestTrackerPanel");
         _quest_tracker_body = GetNodeOrNull<Control>("%QuestTrackerBody");
         _quest_tracker_title = GetNodeOrNull<Label>("%QuestTrackerTitle");
@@ -2497,6 +3080,7 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         battle_loading_status_label = GetNodeOrNull<Label>("%BattleLoadingStatusLabel");
         battle_loading_progress_bar = GetNode<ProgressBar>("%BattleLoadingProgressBar");
         battle_loading_percent_label = GetNode<Label>("%BattleLoadingPercentLabel");
+        BindWorldHudNodes();
     }
 
     private void ConnectSignals()
@@ -2535,6 +3119,10 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         party_management_window.promotion_requested += _on_party_promotion_requested;
         party_management_window.contingency_setup_requested += _on_party_contingency_setup_requested;
         party_management_window.unequip_requested += _on_party_unequip_requested;
+        party_management_window.practice_method_switch_requested +=
+            _on_party_practice_method_switch_requested;
+        party_management_window.practice_slot_configure_requested +=
+            _on_party_practice_slot_configure_requested;
         party_management_window.closed += _on_party_management_window_closed;
         if (contingency_setup_window != null)
         {
@@ -2557,6 +3145,10 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         submap_entry_window.cancelled += _on_submap_entry_cancelled;
         party_button.Pressed += _on_party_button_pressed;
         promotion_reminder_button.Pressed += OnPromotionReminderPressed;
+        if (menu_button != null)
+            menu_button.Pressed += OnWorldMenuButtonPressed;
+        if (submap_return_button != null)
+            submap_return_button.Pressed += OnSubmapReturnButtonPressed;
         world_map_view.cell_clicked += _on_world_map_cell_clicked;
         world_map_view.cell_right_clicked += _on_world_map_cell_right_clicked;
         battle_map_panel.battle_cell_clicked += _on_battle_cell_clicked;
@@ -2586,6 +3178,8 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         battle_map_panel.battle_load_save_requested += OnBattleLoadSaveRequested;
         battle_map_panel.battle_return_to_title_requested += OnBattleReturnToTitleRequested;
         battle_map_panel.PresentationSynchronizationRequested += OnBattlePresentationSynchronizationRequested;
+        ConnectWorldHudSignals();
+        ConnectWorldNavigationSignals();
     }
 
     private void OnBattleUnitFocusRequested(StringName unitId, Vector2I coord)
@@ -2632,10 +3226,202 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             battle_map_panel.hint_label.Text = result.Message;
     }
 
-    private void OnBattleDisplaySettingsRequested()
+    public bool IsWorldSystemMenuOpen =>
+        _world_system_menu != null
+        && GodotObject.IsInstanceValid(_world_system_menu)
+        && _world_system_menu.IsOpen;
+
+    public void OpenWorldSystemMenu()
+    {
+        if (
+            _runtime == null
+            || _runtime_proxy == null
+            || _runtime_proxy.IsBattleActive()
+            || _runtime_proxy.IsModalWindowOpen()
+        )
+        {
+            return;
+        }
+        if (
+            (display_settings_window != null && display_settings_window.Visible)
+            || (save_list_window != null && save_list_window.Visible)
+        )
+        {
+            return;
+        }
+        _clear_world_move_hold();
+        CancelWorldAutoWalk();
+        HideWorldHoverTooltip();
+        CloseWorldLegendOverlay();
+        CloseWorldMinimapOverview();
+        EnsureWorldSystemMenu();
+        _world_system_menu?.Open();
+    }
+
+    public void CloseWorldSystemMenu()
+    {
+        if (_world_system_menu != null && GodotObject.IsInstanceValid(_world_system_menu))
+            _world_system_menu.Close();
+    }
+
+    public bool TryCloseWorldSystemMenu() =>
+        _world_system_menu != null
+        && GodotObject.IsInstanceValid(_world_system_menu)
+        && _world_system_menu.TryClose();
+
+    public void ToggleWorldSystemMenu()
+    {
+        if (IsWorldSystemMenuOpen)
+            CloseWorldSystemMenu();
+        else
+            OpenWorldSystemMenu();
+    }
+
+    private void EnsureWorldSystemMenu()
+    {
+        if (_world_system_menu != null && GodotObject.IsInstanceValid(_world_system_menu))
+            return;
+        _world_system_menu = new SystemMenuOverlay();
+        _world_system_menu.Configure(
+            new SystemMenuConfig
+            {
+                OverlayName = "WorldSystemMenuOverlay",
+                NodeNamePrefix = "WorldSystemMenu",
+                CanvasLayerIndex = 25,
+                Title = "系统菜单",
+                Subtitle = "世界探索 · 存档与系统选项",
+                DefaultHint = "可保存进度、调整显示设置、读取存档或返回标题（Esc 关闭）。",
+                Actions = new[]
+                {
+                    new SystemMenuActionSpec
+                    {
+                        ActionId = "resume",
+                        NodeName = "WorldSystemMenuResumeButton",
+                        Label = "继续探索",
+                        ThemeTypeVariation = "ChroniclePrimary",
+                        CloseOnTrigger = true,
+                    },
+                    new SystemMenuActionSpec
+                    {
+                        ActionId = "save",
+                        NodeName = "WorldSystemMenuSaveButton",
+                        Label = "保存游戏",
+                        ThemeTypeVariation = "ChronicleQuiet",
+                        CloseOnTrigger = true,
+                        OnTriggered = OnWorldManualSaveRequested,
+                    },
+                    new SystemMenuActionSpec
+                    {
+                        ActionId = "display_settings",
+                        NodeName = "WorldSystemMenuDisplaySettingsButton",
+                        Label = "显示设置",
+                        ThemeTypeVariation = "ChronicleQuiet",
+                        CloseOnTrigger = true,
+                        OnTriggered = OnDisplaySettingsRequested,
+                    },
+                    new SystemMenuActionSpec
+                    {
+                        ActionId = "load_save",
+                        NodeName = "WorldSystemMenuLoadSaveButton",
+                        Label = "读取存档",
+                        ThemeTypeVariation = "ChronicleQuiet",
+                        CloseOnTrigger = true,
+                        OnTriggered = OnLoadSaveRequested,
+                    },
+                    new SystemMenuActionSpec
+                    {
+                        ActionId = "return_title",
+                        NodeName = "WorldSystemMenuReturnTitleButton",
+                        Label = "返回标题",
+                        ThemeTypeVariation = "ChronicleQuiet",
+                        RequiresDoubleConfirm = true,
+                        ConfirmLabel = "确认返回标题？",
+                        ConfirmHint = "再次点击“确认返回标题？”将保存当前进度并返回标题画面。",
+                        CloseOnTrigger = true,
+                        OnTriggered = OnWorldReturnToTitleRequested,
+                    },
+                },
+            }
+        );
+        AddChild(_world_system_menu);
+    }
+
+    private void OnWorldMenuButtonPressed()
+    {
+        if (
+            _runtime == null
+            || _runtime_proxy == null
+            || _runtime_proxy.IsBattleActive()
+            || _runtime_proxy.IsModalWindowOpen()
+        )
+        {
+            return;
+        }
+        ToggleWorldSystemMenu();
+    }
+
+    private void OnSubmapReturnButtonPressed()
+    {
+        if (
+            _runtime == null
+            || _runtime_proxy == null
+            || _runtime_proxy.IsBattleActive()
+            || _runtime_proxy.IsModalWindowOpen()
+            || IsWorldOverlayBlockingInput()
+        )
+        {
+            return;
+        }
+        _clear_world_move_hold();
+        CancelWorldAutoWalk();
+        HideWorldHoverTooltip();
+        _runtime_proxy.CommandReturnFromSubmap();
+    }
+
+    private void OnWorldManualSaveRequested()
     {
         if (_runtime == null)
             return;
+        int flushError = _runtime.FlushCanonicalRuntimeState("runtime.manual_save");
+        if (flushError == (int)Error.Ok)
+        {
+            _game_session?.RecordLogEvent(
+                GameLogLevel.Info,
+                "save",
+                "runtime.manual_save",
+                "存档已保存。"
+            );
+            _runtime.UpdateStatus("存档已保存。");
+            ShowTransientToast("存档已保存。");
+            RenderFromRuntime(false);
+        }
+        else
+        {
+            _game_session?.RecordLogEvent(
+                GameLogLevel.Warning,
+                "save",
+                "runtime.manual_save.failed",
+                $"手动保存失败，错误码 {flushError}。"
+            );
+            _runtime.UpdateStatus("保存失败，请查看运行日志。");
+            ShowTransientToast("保存失败，请查看运行日志。", WorldNotificationKind.Warning);
+            RenderFromRuntime(false);
+        }
+    }
+
+    private void OnWorldReturnToTitleRequested()
+    {
+        if (_runtime == null)
+            return;
+        CloseWorldSystemMenu();
+        _return_to_startup_scene();
+    }
+
+    private void OnDisplaySettingsRequested()
+    {
+        if (_runtime == null)
+            return;
+        CloseWorldSystemMenu();
         battle_map_panel?.TryCloseBattleSystemMenu();
         EnsureDisplaySettingsWindow();
         if (display_settings_window == null)
@@ -2650,10 +3436,11 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         display_settings_window.ShowWindow(_display_settings);
     }
 
-    private void OnBattleLoadSaveRequested()
+    private void OnLoadSaveRequested()
     {
         if (_runtime == null || _game_session == null)
             return;
+        CloseWorldSystemMenu();
         battle_map_panel?.TryCloseBattleSystemMenu();
         EnsureSaveListWindow();
         if (save_list_window == null)
@@ -2661,6 +3448,10 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         List<Dictionary<string, object>> saveSlots = _game_session.ListSaveSlotsPlain();
         save_list_window.ShowWindow(saveSlots);
     }
+
+    private void OnBattleDisplaySettingsRequested() => OnDisplaySettingsRequested();
+
+    private void OnBattleLoadSaveRequested() => OnLoadSaveRequested();
 
     private void OnBattleReturnToTitleRequested()
     {
@@ -2755,6 +3546,18 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
     private void DisconnectSignals()
     {
         Resized -= _update_responsive_log_layout;
+        if (status_panel != null)
+            status_panel.Resized -= _update_responsive_log_layout;
+        if (_statusBarAccent != null && GodotObject.IsInstanceValid(_statusBarAccent))
+        {
+            _statusBarAccent.Draw -= OnStatusBarAccentDraw;
+            _statusBarAccent.Resized -= OnStatusBarAccentResized;
+        }
+        if (_bottomActionBarAccent != null && GodotObject.IsInstanceValid(_bottomActionBarAccent))
+        {
+            _bottomActionBarAccent.Draw -= OnBottomActionBarAccentDraw;
+            _bottomActionBarAccent.Resized -= OnBottomActionBarAccentResized;
+        }
         if (runtime_log_dock != null)
             runtime_log_dock.panel_layout_changed -= _update_responsive_log_layout;
         if (battle_map_panel != null)
@@ -2817,6 +3620,10 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             party_management_window.promotion_requested -= _on_party_promotion_requested;
             party_management_window.contingency_setup_requested -= _on_party_contingency_setup_requested;
             party_management_window.unequip_requested -= _on_party_unequip_requested;
+            party_management_window.practice_method_switch_requested -=
+                _on_party_practice_method_switch_requested;
+            party_management_window.practice_slot_configure_requested -=
+                _on_party_practice_slot_configure_requested;
             party_management_window.closed -= _on_party_management_window_closed;
         }
         if (contingency_setup_window != null)
@@ -2855,6 +3662,10 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             party_button.Pressed -= _on_party_button_pressed;
         if (promotion_reminder_button != null)
             promotion_reminder_button.Pressed -= OnPromotionReminderPressed;
+        if (menu_button != null)
+            menu_button.Pressed -= OnWorldMenuButtonPressed;
+        if (submap_return_button != null)
+            submap_return_button.Pressed -= OnSubmapReturnButtonPressed;
         if (world_map_view != null)
         {
             world_map_view.cell_clicked -= _on_world_map_cell_clicked;
@@ -2900,25 +3711,18 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
             save_list_window.save_load_requested -= OnBattleSaveLoadSelected;
             save_list_window.closed -= OnBattleSaveListClosed;
         }
+        DisconnectWorldHudSignals();
+        DisconnectWorldNavigationSignals();
     }
 
     private void ClearNodeRefs()
     {
         world_map_view = null;
         map_viewport = null;
-        world_map_background = null;
         battle_map_panel = null;
         runtime_log_dock = null;
         status_panel = null;
         status_label = null;
-        if (promotion_reminder_button != null && GodotObject.IsInstanceValid(promotion_reminder_button))
-        {
-            promotion_reminder_button.RemoveThemeStyleboxOverride("normal");
-            promotion_reminder_button.RemoveThemeStyleboxOverride("hover");
-            promotion_reminder_button.RemoveThemeStyleboxOverride("pressed");
-            promotion_reminder_button.RemoveThemeStyleboxOverride("disabled");
-            promotion_reminder_button.RemoveThemeStyleboxOverride("focus");
-        }
         promotion_reminder_button = null;
         settlement_window = null;
         quest_board_window = null;
@@ -2940,11 +3744,16 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         submap_entry_window = null;
         display_settings_window = null;
         save_list_window = null;
+        _left_hud_column = null;
         submap_hint_panel = null;
         submap_hint_label = null;
+        submap_return_button = null;
         bottom_action_bar = null;
         _bottom_actions_container = null;
+        _bottom_actions_spacer = null;
         party_button = null;
+        menu_button = null;
+        _world_system_menu = null;
         KillQuestToastTween();
         if (_quest_tracker_title != null && GodotObject.IsInstanceValid(_quest_tracker_title))
             _quest_tracker_title.RemoveThemeColorOverride("font_color");
@@ -2957,7 +3766,10 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         _quest_tracker_open_button = null;
         _quest_toast_panel = null;
         _quest_toast_label = null;
-        _last_quest_toast_status = "";
+        _quest_toast_queue.Clear();
+        _is_quest_toast_active = false;
+        _last_consumed_world_notification_seq = 0;
+        _last_enqueued_toast_message = "";
         if (battle_loading_progress_bar != null && GodotObject.IsInstanceValid(battle_loading_progress_bar))
         {
             battle_loading_progress_bar.RemoveThemeStyleboxOverride("background");
@@ -2965,15 +3777,15 @@ public partial class WorldMapSystem : Control, IApplicationShutdownParticipant
         }
         _battleLoadingBarBgStyle = null;
         _battleLoadingBarFillStyle = null;
-        _promotionBtnNormalStyle = null;
-        _promotionBtnHoverStyle = null;
-        _promotionBtnPressedStyle = null;
-        _promotionBtnDisabledStyle = null;
+        _statusBarAccent = null;
+        _bottomActionBarAccent = null;
         battle_loading_overlay = null;
         battle_loading_label = null;
         battle_loading_status_label = null;
         battle_loading_progress_bar = null;
         battle_loading_percent_label = null;
+        ClearWorldHudNodeRefs();
+        ClearWorldNavigationRefs();
     }
 
     private void RenderWindows(string modalId, bool partySelectionOnly = false)

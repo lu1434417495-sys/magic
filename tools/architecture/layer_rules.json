@@ -28,6 +28,7 @@
     { "glob": "scripts/systems/content/ProcessContentHost.cs", "layer": "composition" },
     { "glob": "scripts/systems/content/GameRoot.cs", "layer": "composition" },
     { "glob": "scripts/systems/game_runtime/WorldMapSystem.cs", "layer": "composition" },
+    { "glob": "scripts/systems/game_runtime/WorldMapSystem.*.cs", "layer": "composition" },
     { "glob": "scripts/systems/game_runtime/GameRuntimeFacade.cs", "layer": "composition" },
     { "glob": "scripts/systems/game_runtime/GameRuntimeFacade.*.cs", "layer": "composition" },
     { "glob": "scripts/systems/game_runtime/WorldMapRuntimeProxy.cs", "layer": "composition" },

@@ -218,7 +218,7 @@ public sealed class WorldMapDataContext
         );
         return submap.ReturnHintText.Length > 0
             ? submap.ReturnHintText
-            : "点击任意地点返回原位置。";
+            : "当前位于子地图，可点击下方按钮返回大地图。";
     }
 
     public WorldMapContextSyncResult SyncActiveWorldContext(

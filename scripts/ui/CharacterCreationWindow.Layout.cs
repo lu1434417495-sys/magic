@@ -42,7 +42,7 @@ public partial class CharacterCreationWindow
         bool compact = Size.X < 1500;
         bool shortViewport = Size.Y < 820;
         frame.AnchorLeft = compact ? 0.38f : 0.46f;
-        frame.AnchorRight = 0.97f;
+        frame.AnchorRight = compact ? 0.97f : 0.96f;
         frame.AnchorTop = 0.015f;
         frame.AnchorBottom = 0.985f;
         if (shade?.Material is ShaderMaterial veil)
@@ -63,25 +63,28 @@ public partial class CharacterCreationWindow
         margin.AddThemeConstantOverride("margin_right", horizontalMargin);
         margin.AddThemeConstantOverride("margin_top", verticalMargin);
         margin.AddThemeConstantOverride("margin_bottom", verticalMargin);
-        content_root.AddThemeConstantOverride("separation", shortViewport ? 7 : 12);
+        content_root.AddThemeConstantOverride("separation", shortViewport ? 6 : 12);
 
         foreach (Control phase in new[]
         {
             name_phase, attribute_phase, race_phase, age_phase, identity_options_phase,
         })
         {
-            phase.AddThemeConstantOverride("separation", shortViewport ? 10 : 16);
+            phase.AddThemeConstantOverride("separation", shortViewport ? 8 : 16);
+            int bodySeparation = phase == attribute_phase
+                ? (shortViewport ? 6 : 10)
+                : (shortViewport ? 8 : 14);
             phase.GetNode<VBoxContainer>("BodyScroll/Body")
-                .AddThemeConstantOverride("separation", shortViewport ? 8 : 14);
+                .AddThemeConstantOverride("separation", bodySeparation);
         }
         attribute_phase.GetNode<VBoxContainer>("BodyScroll/Body/AttributeList")
             .AddThemeConstantOverride("separation", shortViewport ? 4 : 6);
         foreach (PanelContainer row in _attributeRowPanels.Values)
-            row.CustomMinimumSize = new Vector2(0, shortViewport ? 46 : 54);
+            row.CustomMinimumSize = new Vector2(0, shortViewport ? 44 : 52);
         foreach (SpinBox threshold in _attributeThresholdSpinboxes.Values)
-            threshold.CustomMinimumSize = new Vector2(104, shortViewport ? 34 : 42);
+            threshold.CustomMinimumSize = new Vector2(104, shortViewport ? 32 : 40);
         content_root.GetNode<Control>("ChapterRule").CustomMinimumSize =
-            new Vector2(0, shortViewport ? 12 : 18);
+            new Vector2(0, shortViewport ? 10 : 18);
         _creationPanel.ResetSize();
     }
 }

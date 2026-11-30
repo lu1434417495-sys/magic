@@ -61,6 +61,69 @@ internal sealed class WarehouseTargetMemberSnapshot
     public string RosterRole { get; }
 }
 
+internal sealed record WarehouseEquipmentTraitSnapshot(
+    StringName TraitId,
+    string DisplayName,
+    string Description
+);
+
+internal sealed record WarehouseEquipmentAffixSnapshot(
+    StringName TraitId,
+    string DisplayName,
+    string Description,
+    int Rank,
+    int Stacks,
+    string RollSummary
+);
+
+internal sealed class WarehouseEquipmentDetailsSnapshot
+{
+    public string EquipmentTypeLabel { get; init; } = "";
+    public IReadOnlyList<string> AllowedSlotLabels { get; init; } = Array.Empty<string>();
+    public int MaxDurability { get; init; }
+    public string WeaponDamageLabel { get; init; } = "";
+    public IReadOnlyList<string> WeaponPropertyLabels { get; init; } = Array.Empty<string>();
+    public bool IsArmor { get; init; }
+    public int MaxDexBonus { get; init; } = -1;
+    public IReadOnlyList<string> AttributeModifierLabels { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<WarehouseEquipmentTraitSnapshot> FixedTraits { get; init; } =
+        Array.Empty<WarehouseEquipmentTraitSnapshot>();
+    public IReadOnlyList<WarehouseEquipmentAffixSnapshot> RandomAffixes { get; init; } =
+        Array.Empty<WarehouseEquipmentAffixSnapshot>();
+    public string BaseDescription { get; init; } = "";
+}
+
+internal sealed record WarehouseGearSetMemberSnapshot(
+    StringName ItemId,
+    string DisplayName,
+    string SlotLabel,
+    bool IsCurrentItem,
+    bool IsOwnedInWarehouse
+);
+
+internal sealed record WarehouseGearSetThresholdSnapshot(
+    StringName ThresholdId,
+    int RequiredPieceCount,
+    string DisplayName,
+    string Description,
+    IReadOnlyList<string> MandatoryMemberDisplayNames,
+    IReadOnlyList<string> AttributeModifierLabels,
+    IReadOnlyList<string> GrantedTraitDescriptions
+);
+
+internal sealed class WarehouseGearSetSnapshot
+{
+    public StringName GearSetId { get; init; } = "";
+    public string DisplayName { get; init; } = "";
+    public string Description { get; init; } = "";
+    public int TotalPieceCount { get; init; }
+    public int OwnedInWarehousePieceCount { get; init; }
+    public IReadOnlyList<WarehouseGearSetMemberSnapshot> Members { get; init; } =
+        Array.Empty<WarehouseGearSetMemberSnapshot>();
+    public IReadOnlyList<WarehouseGearSetThresholdSnapshot> Thresholds { get; init; } =
+        Array.Empty<WarehouseGearSetThresholdSnapshot>();
+}
+
 internal sealed class WarehouseInventoryEntrySnapshot
 {
     public StringName ItemId { get; init; }
@@ -83,6 +146,9 @@ internal sealed class WarehouseInventoryEntrySnapshot
     public int CurrentDurability { get; init; }
     public bool HasEquipmentInstance { get; init; }
     public bool IsWorldUnique { get; init; }
+    public WarehouseEquipmentDetailsSnapshot EquipmentDetails { get; init; }
+    public IReadOnlyList<WarehouseGearSetSnapshot> GearSets { get; init; } =
+        Array.Empty<WarehouseGearSetSnapshot>();
 }
 
 internal sealed class WarehouseWindowSnapshot

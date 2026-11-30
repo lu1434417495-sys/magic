@@ -139,7 +139,6 @@ public partial class PartyWarehouseWindow : ModalWindowShell
             Name = "HoverTooltip",
             ZIndex = 50,
             Visible = false,
-            MouseFilter = MouseFilterEnum.Ignore,
         };
         AddChild(hover_tooltip);
 
@@ -739,7 +738,8 @@ public partial class PartyWarehouseWindow : ModalWindowShell
             tile.IconTexture,
             targetMemberName,
             tile.GetGlobalRect(),
-            GetViewportRect().Size
+            GetViewportRect().Size,
+            tile
         );
     }
 
@@ -876,7 +876,7 @@ public partial class PartyWarehouseWindow : ModalWindowShell
             return;
         _hoveredTile = null;
         _hoveredEntryIndex = -1;
-        hover_tooltip?.HideTooltip();
+        hover_tooltip?.RequestHideTooltip();
     }
 
     private void _on_filter_all_pressed() => SetCategoryFilter(FilterAll);

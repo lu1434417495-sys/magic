@@ -20,6 +20,7 @@ public partial class run_character_creation_window_payload_regression : Lifecycl
             await TestConfirmationPayloadIncludesRolledAttributesAndIdentity();
             await TestIdentityCardsPopulate();
             await TestHumanOriginSelectionContract();
+            await TestReversibleBackNavigationPreservesRoll();
             await TestResponsiveLayoutAcrossDisplaySizes();
         }
         catch (Exception ex)
@@ -273,6 +274,74 @@ public partial class run_character_creation_window_payload_regression : Lifecycl
 
         window.QueueFree();
         await ToSignal(this, SignalName.ProcessFrame);
+    }
+
+    private async Task TestReversibleBackNavigationPreservesRoll()
+    {
+        CharacterCreationWindow window = CharacterCreationScene.Instantiate<CharacterCreationWindow>();
+        Root.AddChild(window);
+        try
+        {
+            await ToSignal(this, SignalName.ProcessFrame);
+            GameSession gameSession = Root.GetNodeOrNull<GameSession>("GameSession");
+            GameContentCatalog contentCatalog = gameSession?.GetContentCatalogTyped();
+            if (contentCatalog != null)
+                window.SetContentCatalog(contentCatalog);
+
+            var draft = new CharacterCreationDraft();
+            window.BindDraft(draft);
+            window.ShowWindow();
+            window.name_input.Text = "初始旅者";
+            window._on_name_confirmed();
+
+            var initialRaw = new System.Collections.Generic.Dictionary<StringName, int>(window._rolled_attributes);
+            int initialRerollCount = window._reroll_count;
+            _test.Eq(initialRaw.Count, 6, "进入属性页后应具备六项基础属性。");
+            _test.Eq(initialRerollCount, 0, "首次进入属性页不应消耗重掷次数。");
+
+            window._enter_race_phase();
+            window._enter_age_phase();
+            window._enter_identity_options_phase();
+            _test.True(window.identity_options_phase.Visible, "应到达最终确认页。");
+
+            window.options_back_button.EmitSignal(Button.SignalName.Pressed);
+            await ToSignal(this, SignalName.ProcessFrame);
+            _test.True(window.age_phase.Visible, "options_back_button 应返回年龄阶段。");
+
+            window.age_back_button.EmitSignal(Button.SignalName.Pressed);
+            await ToSignal(this, SignalName.ProcessFrame);
+            _test.True(window.race_phase.Visible, "age_back_button 应返回种族阶段。");
+
+            window.race_back_button.EmitSignal(Button.SignalName.Pressed);
+            await ToSignal(this, SignalName.ProcessFrame);
+            _test.True(window.attribute_phase.Visible, "race_back_button 应返回属性阶段。");
+
+            window.attribute_back_button.EmitSignal(Button.SignalName.Pressed);
+            await ToSignal(this, SignalName.ProcessFrame);
+            _test.True(window.name_phase.Visible, "attribute_back_button 应返回姓名阶段。");
+            _test.Eq(window.name_input.Text, "初始旅者", "返回姓名阶段应保留原有角色名。");
+
+            window.name_input.Text = "改名旅者";
+            window._on_name_confirmed();
+            await ToSignal(this, SignalName.ProcessFrame);
+            _test.True(window.attribute_phase.Visible, "改名确认后应回到属性阶段。");
+            _test.Eq(window._player_name, "改名旅者", "改名确认后应更新角色名。");
+            _test.Eq(window._reroll_count, initialRerollCount, "返回修改姓名再确认不得消耗重掷次数。");
+            _test.Eq(draft.RerollCount, initialRerollCount, "draft 中的重掷次数应保持不变。");
+            foreach (var pair in initialRaw)
+            {
+                _test.Eq(
+                    window._rolled_attributes[pair.Key],
+                    pair.Value,
+                    $"返回修改姓名不得改变已掷属性 {pair.Key}。"
+                );
+            }
+        }
+        finally
+        {
+            window.QueueFree();
+            await ToSignal(this, SignalName.ProcessFrame);
+        }
     }
 
     private static int FindOptionIndex(OptionButton button, StringName id)

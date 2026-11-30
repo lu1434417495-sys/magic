@@ -1111,16 +1111,27 @@ public sealed class WorldMapSpawnSystem
     {
         if (settlement == null)
             return new Vector2I(-1, -1);
-        Vector2I center = settlement.Origin + settlement.FootprintSize / 2;
         Vector2I bestCoord = new(-1, -1);
         double bestScore = double.NegativeInfinity;
         int minDistanceToFootprint = Math.Max(minDistance, 1);
         int maxDistanceToFootprint = Math.Max(maxDistance, minDistanceToFootprint);
-        for (int y = -maxDistanceToFootprint; y <= maxDistanceToFootprint; y++)
+        int minX = settlement.Origin.X - maxDistanceToFootprint;
+        int maxX =
+            settlement.Origin.X
+            + Math.Max(settlement.FootprintSize.X, 1)
+            - 1
+            + maxDistanceToFootprint;
+        int minY = settlement.Origin.Y - maxDistanceToFootprint;
+        int maxY =
+            settlement.Origin.Y
+            + Math.Max(settlement.FootprintSize.Y, 1)
+            - 1
+            + maxDistanceToFootprint;
+        for (int y = minY; y <= maxY; y++)
         {
-            for (int x = -maxDistanceToFootprint; x <= maxDistanceToFootprint; x++)
+            for (int x = minX; x <= maxX; x++)
             {
-                Vector2I candidate = center + new Vector2I(x, y);
+                Vector2I candidate = new(x, y);
                 int distance = DistanceToSettlementFootprint(candidate, settlement);
                 if (distance < minDistanceToFootprint || distance > maxDistanceToFootprint)
                     continue;

@@ -21,6 +21,7 @@ public sealed class WarehouseInventoryEntry
     public int Rarity { get; }
     public int CurrentDurability { get; }
     public bool HasEquipmentInstance { get; }
+    public EquipmentInstanceState EquipmentInstance { get; }
 
     public WarehouseInventoryEntry(
         StringName itemId,
@@ -41,7 +42,8 @@ public sealed class WarehouseInventoryEntry
         StringName instanceId = default,
         int rarity = 0,
         int currentDurability = 0,
-        bool hasEquipmentInstance = false)
+        bool hasEquipmentInstance = false,
+        EquipmentInstanceState equipmentInstance = null)
     {
         ItemId = ProgressionDataUtils.to_string_name(itemId);
         ItemDefinition = itemDefinition;
@@ -62,5 +64,6 @@ public sealed class WarehouseInventoryEntry
         Rarity = rarity;
         CurrentDurability = currentDurability;
         HasEquipmentInstance = hasEquipmentInstance;
+        EquipmentInstance = equipmentInstance?.DuplicateState();
     }
 }

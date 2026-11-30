@@ -57,12 +57,12 @@ public sealed class SettlementDefinition
     public Vector2I GetFootprintSize() =>
         Tier switch
         {
-            (int)SettlementTierKind.Village => Vector2I.One,
-            (int)SettlementTierKind.Town => new Vector2I(2, 2),
-            (int)SettlementTierKind.City => new Vector2I(2, 2),
-            (int)SettlementTierKind.Capital => new Vector2I(3, 3),
-            (int)SettlementTierKind.WorldStronghold => new Vector2I(4, 4),
-            (int)SettlementTierKind.Metropolis => new Vector2I(5, 5),
+            (int)SettlementTierKind.Village => new Vector2I(2, 2),
+            (int)SettlementTierKind.Town => new Vector2I(3, 3),
+            (int)SettlementTierKind.City => new Vector2I(3, 3),
+            (int)SettlementTierKind.Capital => new Vector2I(4, 4),
+            (int)SettlementTierKind.WorldStronghold => new Vector2I(5, 5),
+            (int)SettlementTierKind.Metropolis => new Vector2I(6, 6),
             _ => Vector2I.One,
         };
 

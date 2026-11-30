@@ -43,6 +43,23 @@ public sealed class ItemSlotVisualData
     public Color? BottomLeftTagColor { get; init; }
 }
 
+public enum ItemTooltipEntryTone
+{
+    Stat = 0,
+    FixedTrait = 1,
+    RandomAffix = 2,
+    EffectNote = 3,
+    GearSet = 4,
+    GearSetThreshold = 5,
+}
+
+public readonly record struct ItemTooltipEntryData(
+    string CategoryTag,
+    string Title,
+    string Body = "",
+    ItemTooltipEntryTone Tone = ItemTooltipEntryTone.Stat
+);
+
 public readonly record struct ItemTooltipMetricData(
     string Title,
     string Value,
@@ -62,6 +79,8 @@ public sealed class ItemTooltipData
     public string MetaSummary { get; init; } = "";
     public string CalloutText { get; init; } = "";
     public ItemTooltipCalloutTone CalloutTone { get; init; } = ItemTooltipCalloutTone.Neutral;
+    public IReadOnlyList<ItemTooltipEntryData> Entries { get; init; } =
+        Array.Empty<ItemTooltipEntryData>();
     public string Description { get; init; } = "";
     public string FooterHint { get; init; } = "";
 }

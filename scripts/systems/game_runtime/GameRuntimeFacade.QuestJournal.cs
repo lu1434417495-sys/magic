@@ -4,8 +4,55 @@ using GDictionary = Godot.Collections.Dictionary;
 
 public sealed partial class GameRuntimeFacade
 {
+    private static readonly IReadOnlySet<StringName> EmptyActiveQuestEncounterAnchorIds =
+        new HashSet<StringName>();
+
     private StringName _tracked_quest_id = "";
     private bool _tracking_suppressed;
+
+    internal IReadOnlySet<StringName> GetActiveQuestEncounterAnchorIdsTyped()
+    {
+        if (_party_state == null)
+            return EmptyActiveQuestEncounterAnchorIds;
+
+        List<QuestState> activeQuests = _party_state.GetActiveQuestsTyped();
+        if (activeQuests == null || activeQuests.Count == 0)
+            return EmptyActiveQuestEncounterAnchorIds;
+
+        IReadOnlyList<EncounterAnchorData> anchors = GetActiveWorldRuntimeData()?.EncounterAnchors;
+        if (anchors == null || anchors.Count == 0)
+            return EmptyActiveQuestEncounterAnchorIds;
+
+        HashSet<StringName> matchedAnchorIds = null;
+        for (int anchorIndex = 0; anchorIndex < anchors.Count; anchorIndex++)
+        {
+            EncounterAnchorData anchor = anchors[anchorIndex];
+            if (
+                anchor == null
+                || anchor.is_cleared
+                || anchor.entity_id == null
+                || anchor.entity_id.IsEmpty
+            )
+            {
+                continue;
+            }
+
+            for (int questIndex = 0; questIndex < activeQuests.Count; questIndex++)
+            {
+                QuestState quest = activeQuests[questIndex];
+                if (quest == null || quest.quest_id == null || quest.quest_id.IsEmpty)
+                    continue;
+                if (QuestAcceptEncounterPlacement.IsAnchorForQuest(anchor.entity_id, quest.quest_id))
+                {
+                    matchedAnchorIds ??= new HashSet<StringName>();
+                    matchedAnchorIds.Add(anchor.entity_id);
+                    break;
+                }
+            }
+        }
+
+        return matchedAnchorIds ?? EmptyActiveQuestEncounterAnchorIds;
+    }
 
     internal QuestJournalWindowData GetQuestJournalWindowDataTyped() =>
         GameRuntimeQuestJournalBuilder.Build(
@@ -75,7 +122,7 @@ public sealed partial class GameRuntimeFacade
             if (IsBattleActive() || IsModalWindowOpenInternal())
                 return BuildCommandErrorResult("请先返回大地图，再查看任务日志。");
             SetRuntimeActiveModalKind(RuntimeModalKind.QuestJournal);
-            UpdateStatusInternal("已打开任务日志。");
+            UpdateStatusInternal("已打开任务日志。", enqueueToast: false);
             return BuildCommandOkResult();
         });
 

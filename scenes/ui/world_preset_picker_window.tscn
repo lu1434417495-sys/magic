@@ -73,14 +73,16 @@ text = "选择世界类型"
 [node name="CancelButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Header"]
 theme_type_variation = &"ChronicleQuiet"
 unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
-text = "取消"
+size_flags_vertical = 4
+text = "×"
 
 [node name="IntroLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 autowrap_mode = 3
-text = "开始游戏前先选择世界类型。开发验证默认推荐使用测试地图。"
+text = "为本次冒险选择世界尺度，确认后进入角色创建。"
 
 [node name="EmptyLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content"]
 unique_name_in_owner = true
@@ -120,9 +122,9 @@ theme_type_variation = &"ChroniclePrimary"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 44)
 layout_mode = 2
-text = "创建存档"
+text = "继续建卡"
 
 [node name="FooterCancelButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "关闭"
+text = "返回"

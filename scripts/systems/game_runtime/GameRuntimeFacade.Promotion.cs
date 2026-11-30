@@ -90,7 +90,10 @@ public sealed partial class GameRuntimeFacade
                 SetPendingWorldPromotionPromptState(prompt);
             _promotion_notifications.MarkPresented(prompt);
             SetRuntimeActiveModalKind(RuntimeModalKind.Promotion);
-            UpdateStatus($"请选择 {GetMemberDisplayName(member.member_id)} 的成长技能和职业。");
+            UpdateStatus(
+                $"请选择 {GetMemberDisplayName(member.member_id)} 的成长技能和职业。",
+                WorldNotificationKind.Reward
+            );
             return BuildCommandOkResult();
         }
         return BuildCommandErrorResult("当前没有可晋升方案。先将一个未用于成长的技能练到基础上限，并满足职业条件。");

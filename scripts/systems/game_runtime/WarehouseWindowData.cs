@@ -83,6 +83,92 @@ internal sealed record WarehouseWindowData(
             result["rarity"] = entry.Rarity;
             result["current_durability"] = entry.CurrentDurability;
         }
+        if (entry.GearSets != null && entry.GearSets.Count > 0)
+        {
+            var gearSets = new PlainList(entry.GearSets.Count);
+            foreach (WarehouseGearSetSnapshot gearSet in entry.GearSets)
+            {
+                if (gearSet == null)
+                    continue;
+                gearSets.Add(BuildGearSetSnapshotPlain(gearSet));
+            }
+            if (gearSets.Count > 0)
+                result["gear_sets"] = gearSets;
+        }
+        return result;
+    }
+
+    private static IReadOnlyDictionary<string, object> BuildGearSetSnapshotPlain(
+        WarehouseGearSetSnapshot gearSet
+    )
+    {
+        var members = new PlainList();
+        if (gearSet.Members != null)
+        {
+            foreach (WarehouseGearSetMemberSnapshot member in gearSet.Members)
+            {
+                if (member == null)
+                    continue;
+                members.Add(
+                    new PlainDictionary(StringComparer.Ordinal)
+                    {
+                        ["item_id"] = member.ItemId?.ToString() ?? "",
+                        ["display_name"] = member.DisplayName ?? "",
+                        ["slot_label"] = member.SlotLabel ?? "",
+                        ["is_current_item"] = member.IsCurrentItem,
+                        ["is_owned_in_warehouse"] = member.IsOwnedInWarehouse,
+                    }
+                );
+            }
+        }
+
+        var thresholds = new PlainList();
+        if (gearSet.Thresholds != null)
+        {
+            foreach (WarehouseGearSetThresholdSnapshot threshold in gearSet.Thresholds)
+            {
+                if (threshold == null)
+                    continue;
+                thresholds.Add(
+                    new PlainDictionary(StringComparer.Ordinal)
+                    {
+                        ["threshold_id"] = threshold.ThresholdId?.ToString() ?? "",
+                        ["required_piece_count"] = threshold.RequiredPieceCount,
+                        ["display_name"] = threshold.DisplayName ?? "",
+                        ["description"] = threshold.Description ?? "",
+                        ["mandatory_member_display_names"] = ToPlainStringList(
+                            threshold.MandatoryMemberDisplayNames
+                        ),
+                        ["attribute_modifier_labels"] = ToPlainStringList(
+                            threshold.AttributeModifierLabels
+                        ),
+                        ["granted_trait_descriptions"] = ToPlainStringList(
+                            threshold.GrantedTraitDescriptions
+                        ),
+                    }
+                );
+            }
+        }
+
+        return new PlainDictionary(StringComparer.Ordinal)
+        {
+            ["gear_set_id"] = gearSet.GearSetId?.ToString() ?? "",
+            ["display_name"] = gearSet.DisplayName ?? "",
+            ["description"] = gearSet.Description ?? "",
+            ["total_piece_count"] = gearSet.TotalPieceCount,
+            ["owned_in_warehouse_piece_count"] = gearSet.OwnedInWarehousePieceCount,
+            ["members"] = members,
+            ["thresholds"] = thresholds,
+        };
+    }
+
+    private static PlainList ToPlainStringList(IReadOnlyList<string> values)
+    {
+        var result = new PlainList();
+        if (values == null)
+            return result;
+        foreach (string value in values)
+            result.Add(value ?? "");
         return result;
     }
 }

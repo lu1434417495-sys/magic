@@ -1257,7 +1257,8 @@ public sealed class PartyWarehouseService : IDisposable
             equipmentInstance?.instance_id ?? new StringName(""),
             equipmentInstance?.rarity ?? 0,
             equipmentInstance?.current_durability ?? 0,
-            equipmentInstance != null
+            equipmentInstance != null,
+            equipmentInstance
         );
     }
 

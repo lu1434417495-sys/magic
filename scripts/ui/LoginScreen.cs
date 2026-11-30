@@ -25,7 +25,7 @@ public partial class LoginScreen : Control
     public DisplaySettingsWindow display_settings_window;
     public CharacterCreationWindow character_creation_window;
     private readonly SealedNewGameSubmission _newGameSubmission = new();
-    private AcceptDialog _startingBoonReceiptDialog;
+    private StartingBoonReceiptOverlay _startingBoonReceiptOverlay;
     private bool _receiptConfirmationHandled;
 
     public bool _is_transitioning;
@@ -53,18 +53,9 @@ public partial class LoginScreen : Control
         save_list_window = GetNode<SaveListWindow>("SaveListWindow");
         display_settings_window = GetNode<DisplaySettingsWindow>("DisplaySettingsWindow");
         character_creation_window = GetNode<CharacterCreationWindow>("CharacterCreationWindow");
-        _startingBoonReceiptDialog = new AcceptDialog
-        {
-            Title = "开局奇遇",
-            OkButtonText = "确认并进入世界",
-        };
-        AddChild(_startingBoonReceiptDialog);
-        Label receiptLabel = _startingBoonReceiptDialog.GetLabel();
-        receiptLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        receiptLabel.CustomMinimumSize = new Vector2(600, 0);
-        _startingBoonReceiptDialog.Confirmed += _on_starting_boon_receipt_confirmed;
-        _startingBoonReceiptDialog.Canceled += _on_starting_boon_receipt_confirmed;
-        _startingBoonReceiptDialog.CloseRequested += _on_starting_boon_receipt_confirmed;
+        _startingBoonReceiptOverlay = new StartingBoonReceiptOverlay();
+        AddChild(_startingBoonReceiptOverlay);
+        _startingBoonReceiptOverlay.confirmed += _on_starting_boon_receipt_confirmed;
 
         start_button.Pressed += _on_start_button_pressed;
         test_button.Pressed += _on_test_button_pressed;
@@ -221,6 +212,7 @@ public partial class LoginScreen : Control
     public void _on_world_preset_picker_cancelled()
     {
         _show_idle_status();
+        start_button.GrabFocus();
     }
 
     public void _open_character_creation_for(StringName start_type, StringName preset_id)
@@ -285,6 +277,7 @@ public partial class LoginScreen : Control
     public void _on_character_creation_cancelled()
     {
         _show_idle_status();
+        start_button.GrabFocus();
     }
 
     private void _start_preset_from_draft(StringName presetId)
@@ -338,7 +331,7 @@ public partial class LoginScreen : Control
         {
             _receiptConfirmationHandled = false;
             status_label.Text = "开局奇遇已写入新存档。确认后进入世界。";
-            ShowStartingBoonReceipt(_startingBoonReceiptDialog, _newGameSubmission);
+            ShowStartingBoonReceipt(_startingBoonReceiptOverlay, _newGameSubmission);
             return;
         }
 
@@ -361,21 +354,13 @@ public partial class LoginScreen : Control
     }
 
     internal static void ShowStartingBoonReceipt(
-        AcceptDialog dialog,
+        StartingBoonReceiptOverlay overlay,
         SealedNewGameSubmission submission
     )
     {
-        if (dialog == null || submission?.Receipt == null || !submission.IsPersisted)
+        if (overlay == null || submission?.Receipt == null || !submission.IsPersisted)
             throw new InvalidOperationException("Only a persisted starting boon can be shown as a receipt.");
-        dialog.Title = "开局奇遇";
-        dialog.OkButtonText = "确认并进入世界";
-        dialog.DialogText = string.IsNullOrWhiteSpace(submission.RewardDescription)
-            ? $"获得奇遇：{submission.RewardDisplayName}"
-            : $"获得奇遇：{submission.RewardDisplayName}\n\n{submission.RewardDescription}";
-        Label label = dialog.GetLabel();
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(600, 0);
-        dialog.PopupCentered();
+        overlay.ShowReceipt(submission);
     }
 
     public void _on_save_load_requested(string save_id)
@@ -543,13 +528,15 @@ public partial class LoginScreen : Control
             || save_list_window.Visible
             || display_settings_window.Visible
             || character_creation_window.Visible
-            || _startingBoonReceiptDialog?.Visible == true;
+            || _startingBoonReceiptOverlay?.Visible == true;
     }
 
     public void _show_idle_status()
     {
         status_label.Text =
-            "新建冒险或加载已有进度，也可以调整游戏设置。";
+            _characterCreationDraft.HasRolled && !_characterCreationDraft.IsConsumed
+                ? "新建冒险（已保留未完成的建卡进度，可随时继续）或加载已有进度，也可以调整游戏设置。"
+                : "新建冒险或加载已有进度，也可以调整游戏设置。";
     }
 
     public void _show_error(string message)

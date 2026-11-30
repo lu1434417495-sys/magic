@@ -7,6 +7,8 @@ public sealed class WorldMapFogFactionState
     private readonly HashSet<Vector2I> _explored = new();
 
     public IEnumerable<Vector2I> ExploredCoords => _explored;
+    public IReadOnlySet<Vector2I> VisibleCoords => _visibleNow;
+    public IReadOnlySet<Vector2I> ExploredCoordsSet => _explored;
 
     public void ClearVisible()
     {

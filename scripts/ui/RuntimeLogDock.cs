@@ -11,9 +11,16 @@ public partial class RuntimeLogDock : PanelContainer
 
     private static readonly Color TextPrimary = new(0.91f, 0.88f, 0.81f, 1.0f);
     private static readonly Color TextMuted = new(0.68f, 0.65f, 0.58f, 0.94f);
-    private static readonly Color PanelFill = new(0.043f, 0.050f, 0.060f, 0.88f);
-    private static readonly Color PanelBorder = new(0.57f, 0.46f, 0.29f, 0.78f);
+    private static readonly Color TitleGold = new(0.95f, 0.86f, 0.62f, 1.0f);
+    private static readonly Color PanelFill = new(0.038f, 0.045f, 0.056f, 0.92f);
+    private static readonly Color PanelBorderExpanded = new(0.76f, 0.61f, 0.36f, 0.88f);
+    private static readonly Color PanelBorderCollapsed = new(0.74f, 0.59f, 0.35f, 0.90f);
+    private static readonly Color HeaderDividerColor = new(0.74f, 0.60f, 0.36f, 0.34f);
     private static readonly Color LogTextShadow = new(0.0f, 0.0f, 0.0f, 0.75f);
+    private static readonly Color CapsuleFillNormal = new(0.070f, 0.077f, 0.090f, 0.45f);
+    private static readonly Color CapsuleFillHover = new(0.24f, 0.18f, 0.09f, 0.88f);
+    private static readonly Color CapsuleFillPressed = new(0.18f, 0.13f, 0.06f, 0.94f);
+    private static readonly Color CapsuleTextColor = new(0.95f, 0.89f, 0.76f, 1.0f);
     private static readonly Color FilterNormalFill = new(0.068f, 0.074f, 0.084f, 0.84f);
     private static readonly Color FilterNormalBorder = new(0.56f, 0.46f, 0.31f, 0.45f);
     private static readonly Color FilterHoverFill = new(0.22f, 0.17f, 0.10f, 0.88f);
@@ -75,11 +82,15 @@ public partial class RuntimeLogDock : PanelContainer
 
     private const int PanelCornerRadius = 4;
     private const int PanelBorderWidth = 1;
+    private const int PanelExpandedTopBorderWidth = 2;
+    private const int PanelExpandedShadowSize = 10;
+    private const int PanelCollapsedShadowSize = 8;
+    private const float PanelShadowBaseAlpha = 0.45f;
     private const float LockedPanelWidth = 412.0f;
     private const float DesignPanelHeight = 600.0f;
-    private const float CollapsedPanelHeight = 56.0f;
+    private const float CompactCollapsedHeight = 36.0f;
+    private const float CompactWorldCollapsedWidth = 92.0f;
     private const float CompactBattleCollapsedWidth = 72.0f;
-    private const float CompactBattleCollapsedHeight = 36.0f;
     private const float BattleResponsiveWidthRatio = 0.28f;
     private const float BattleResponsiveMinWidth = 260.0f;
     private const float WorldResponsiveMinWidth = 240.0f;
@@ -92,14 +103,15 @@ public partial class RuntimeLogDock : PanelContainer
     private const int DesignLayoutSeparation = 6;
     private const int DesignHeaderSeparation = 6;
     private const int DesignFilterSeparation = 4;
-    private const int DesignTitleFontSize = 18;
+    private const int DesignTitleFontSize = 15;
     private const int DesignMetaFontSize = 11;
     private const int DesignFilterFontSize = 11;
-    private const int DesignLogFontSize = 18;
+    private const int DesignLogFontSize = 15;
     private const int DesignButtonFontSize = 12;
-    private const int DesignLogLineSeparation = 4;
+    private const int DesignLogLineSeparation = 3;
     private const string CollapseButtonTextExpanded = "—";
-    private const string CollapseButtonTextCollapsed = "▢";
+    private const string CompactWorldCollapsedText = "日志 · L";
+    private const string CompactBattleCollapsedText = "日志";
     private const string WorldLogTitle = "运行日志";
     private const string BattleLogTitle = "战斗日志";
     private const string WorldLogEmptyText = "等待世界运行日志。";
@@ -128,11 +140,20 @@ public partial class RuntimeLogDock : PanelContainer
     public Button filter_status_button;
     public Button filter_action_button;
     public RichTextLabel log_output;
+    public Button timestamp_toggle_button;
     public Button opacity_button;
     public Button collapse_button;
     public Button jump_to_bottom_button;
 
     private StyleBoxFlat _panel_style;
+    private HSeparator _header_divider;
+    private StyleBoxFlat _header_divider_style;
+    private StyleBoxFlat _header_chip_normal_style;
+    private StyleBoxFlat _header_chip_hover_style;
+    private StyleBoxFlat _header_chip_pressed_style;
+    private StyleBoxFlat _capsule_btn_normal_style;
+    private StyleBoxFlat _capsule_btn_hover_style;
+    private StyleBoxFlat _capsule_btn_pressed_style;
     private VScrollBar _log_vscroll_bar;
     private string _feed_source_id = "";
     private int _feed_entry_count;
@@ -141,6 +162,39 @@ public partial class RuntimeLogDock : PanelContainer
     private readonly System.Text.StringBuilder _rendered_bbcode_buffer = new();
 
     internal string LastRenderedBbcode => _rendered_bbcode_buffer.ToString();
+
+    private bool _show_world_timestamps;
+
+    public bool ShowWorldTimestamps
+    {
+        get => _show_world_timestamps;
+        set
+        {
+            if (_show_world_timestamps == value)
+                return;
+            _show_world_timestamps = value;
+            _sync_timestamp_toggle_button();
+            if (!_battle_presentation && _has_cached_world_snapshot)
+                _render_cached_world_logs(force_replace: true);
+        }
+    }
+
+    private readonly record struct WorldRawLogEntry(
+        int Seq,
+        string EventId,
+        string TimeText,
+        string Message
+    );
+
+    private readonly List<WorldRawLogEntry> _cached_world_entries = new();
+    private string _cached_world_source_id = "";
+    private string _cached_world_scope_text = "世界地图";
+    private string _cached_world_status_text = "";
+    private string _cached_world_virtual_path = "";
+    private int _cached_world_entry_count;
+    private int _cached_world_buffer_limit = 1;
+    private bool _has_cached_world_snapshot;
+
     private string _battle_source_id = "";
     private BattlePhaseKind _battle_phase = BattlePhaseKind.Unknown;
     private IReadOnlyList<BattleObservedLogEntry> _battle_projection_entries =
@@ -170,6 +224,7 @@ public partial class RuntimeLogDock : PanelContainer
         filter_status_button = GetNodeOrNull<Button>("%FilterStatusButton");
         filter_action_button = GetNodeOrNull<Button>("%FilterActionButton");
         log_output = GetNode<RichTextLabel>("%LogOutput");
+        timestamp_toggle_button = GetNodeOrNull<Button>("%TimestampToggleButton");
         opacity_button = GetNode<Button>("%OpacityButton");
         collapse_button = GetNode<Button>("%CollapseButton");
         jump_to_bottom_button = GetNodeOrNull<Button>("%JumpToBottomButton");
@@ -177,6 +232,8 @@ public partial class RuntimeLogDock : PanelContainer
         _apply_static_skin();
         collapse_button.Pressed += _toggle_collapsed;
         opacity_button.Pressed += _cycle_opacity;
+        if (timestamp_toggle_button != null)
+            timestamp_toggle_button.Pressed += _on_timestamp_toggle_pressed;
         if (filter_all_button != null)
             filter_all_button.Pressed += _on_filter_all_pressed;
         if (filter_damage_button != null)
@@ -188,6 +245,7 @@ public partial class RuntimeLogDock : PanelContainer
         if (jump_to_bottom_button != null)
             jump_to_bottom_button.Pressed += _on_jump_to_bottom_pressed;
 
+        log_output.Resized += _on_log_output_resized;
         _log_vscroll_bar = log_output.GetVScrollBar();
         if (_log_vscroll_bar != null)
             _log_vscroll_bar.ValueChanged += _on_log_scroll_value_changed;
@@ -202,6 +260,8 @@ public partial class RuntimeLogDock : PanelContainer
             collapse_button.Pressed -= _toggle_collapsed;
         if (opacity_button != null && GodotObject.IsInstanceValid(opacity_button))
             opacity_button.Pressed -= _cycle_opacity;
+        if (timestamp_toggle_button != null && GodotObject.IsInstanceValid(timestamp_toggle_button))
+            timestamp_toggle_button.Pressed -= _on_timestamp_toggle_pressed;
         if (filter_all_button != null && GodotObject.IsInstanceValid(filter_all_button))
             filter_all_button.Pressed -= _on_filter_all_pressed;
         if (filter_damage_button != null && GodotObject.IsInstanceValid(filter_damage_button))
@@ -212,9 +272,19 @@ public partial class RuntimeLogDock : PanelContainer
             filter_action_button.Pressed -= _on_filter_action_pressed;
         if (jump_to_bottom_button != null && GodotObject.IsInstanceValid(jump_to_bottom_button))
             jump_to_bottom_button.Pressed -= _on_jump_to_bottom_pressed;
+        if (log_output != null && GodotObject.IsInstanceValid(log_output))
+            log_output.Resized -= _on_log_output_resized;
         if (_log_vscroll_bar != null && GodotObject.IsInstanceValid(_log_vscroll_bar))
             _log_vscroll_bar.ValueChanged -= _on_log_scroll_value_changed;
         _panel_style = null;
+        _header_divider = null;
+        _header_divider_style = null;
+        _header_chip_normal_style = null;
+        _header_chip_hover_style = null;
+        _header_chip_pressed_style = null;
+        _capsule_btn_normal_style = null;
+        _capsule_btn_hover_style = null;
+        _capsule_btn_pressed_style = null;
         _log_vscroll_bar = null;
         base._ExitTree();
     }
@@ -224,9 +294,14 @@ public partial class RuntimeLogDock : PanelContainer
         return _is_collapsed;
     }
 
+    public void ToggleCollapsed()
+    {
+        _toggle_collapsed();
+    }
+
     public float GetCollapsedHeight()
     {
-        return _battle_presentation ? CompactBattleCollapsedHeight : CollapsedPanelHeight;
+        return CompactCollapsedHeight;
     }
 
     public float GetPreferredHeight(float available_height, float min_height)
@@ -236,8 +311,12 @@ public partial class RuntimeLogDock : PanelContainer
 
     public float GetResponsivePanelWidth(float viewportWidth)
     {
-        if (_battle_presentation && _is_collapsed)
-            return CompactBattleCollapsedWidth;
+        if (_is_collapsed)
+        {
+            return _battle_presentation
+                ? CompactBattleCollapsedWidth
+                : CompactWorldCollapsedWidth;
+        }
         if (_battle_presentation)
             return Mathf.Clamp(
                 viewportWidth * BattleResponsiveWidthRatio,
@@ -260,7 +339,7 @@ public partial class RuntimeLogDock : PanelContainer
             _pending_restore_scroll_value = -1.0;
         }
         _refresh_collapsed_presentation();
-        if (!_is_collapsed && _feed_entry_count > 0)
+        if (!_is_collapsed)
         {
             _pending_scroll_to_bottom = true;
             CallDeferred(MethodName._scroll_to_bottom);
@@ -294,17 +373,27 @@ public partial class RuntimeLogDock : PanelContainer
 
     private void _refresh_collapsed_presentation()
     {
-        bool compact = _battle_presentation && _is_collapsed;
+        bool compact = _is_collapsed;
         meta_label.Visible = !_is_collapsed;
+        if (_header_divider != null && GodotObject.IsInstanceValid(_header_divider))
+            _header_divider.Visible = !_is_collapsed;
         if (filter_bar != null)
             filter_bar.Visible = _battle_presentation && !_is_collapsed;
+        if (timestamp_toggle_button != null)
+            timestamp_toggle_button.Visible = !_battle_presentation && !_is_collapsed;
         log_output.Visible = !_is_collapsed;
         title_label.Visible = !compact;
         opacity_button.Visible = !compact;
-        collapse_button.Text = compact ? "日志" : _is_collapsed
-            ? CollapseButtonTextCollapsed
+        collapse_button.SizeFlagsHorizontal = compact ? SizeFlags.ExpandFill : SizeFlags.Fill;
+        collapse_button.Text = compact
+            ? (_battle_presentation ? CompactBattleCollapsedText : CompactWorldCollapsedText)
             : CollapseButtonTextExpanded;
-        collapse_button.TooltipText = _is_collapsed ? "展开完整日志" : "收起日志";
+        collapse_button.TooltipText = _is_collapsed
+            ? (_battle_presentation ? "展开战斗日志" : "展开运行日志 (L)")
+            : "收起日志";
+        _sync_collapse_button_skin();
+        _apply_panel_opacity(OpacityLevels[_opacity_level_index]);
+        _sync_timestamp_toggle_button();
         _refresh_jump_to_bottom_button();
         ApplyLayoutScale(1.0f);
         // Container minimum sizes settle after visibility/theme changes. Ask the
@@ -324,9 +413,13 @@ public partial class RuntimeLogDock : PanelContainer
     {
         float clamped = Mathf.Clamp(level, 0.0f, 1.0f);
         Modulate = new Color(Modulate.R, Modulate.G, Modulate.B, 1.0f);
+        Color borderBase = _is_collapsed ? PanelBorderCollapsed : PanelBorderExpanded;
+        int topBorder = _is_collapsed ? PanelBorderWidth : PanelExpandedTopBorderWidth;
+        int shadowSize = _is_collapsed ? PanelCollapsedShadowSize : PanelExpandedShadowSize;
+        Vector2 shadowOffset = new(0.0f, _is_collapsed ? 3.0f : 4.0f);
         if (_panel_style == null)
         {
-            _panel_style = _build_log_panel_style(clamped);
+            _panel_style = _build_log_panel_style(clamped, _is_collapsed);
             AddThemeStyleboxOverride("panel", _panel_style);
         }
         else
@@ -338,10 +431,28 @@ public partial class RuntimeLogDock : PanelContainer
                 PanelFill.A * clamped
             );
             _panel_style.BorderColor = new Color(
-                PanelBorder.R,
-                PanelBorder.G,
-                PanelBorder.B,
-                PanelBorder.A * clamped
+                borderBase.R,
+                borderBase.G,
+                borderBase.B,
+                borderBase.A * clamped
+            );
+            _panel_style.BorderWidthTop = topBorder;
+            _panel_style.ShadowSize = shadowSize;
+            _panel_style.ShadowOffset = shadowOffset;
+            _panel_style.ShadowColor = new Color(
+                0.0f,
+                0.0f,
+                0.0f,
+                PanelShadowBaseAlpha * clamped
+            );
+        }
+        if (_header_divider_style != null)
+        {
+            _header_divider_style.BgColor = new Color(
+                HeaderDividerColor.R,
+                HeaderDividerColor.G,
+                HeaderDividerColor.B,
+                HeaderDividerColor.A * Mathf.Max(clamped, 0.35f)
             );
         }
         if (opacity_button != null)
@@ -356,28 +467,67 @@ public partial class RuntimeLogDock : PanelContainer
     {
         _set_battle_presentation(false);
         log_snapshot ??= new Dictionary<string, object>(StringComparer.Ordinal);
-        List<DisplayLogEntry> displayEntries = _build_runtime_log_entries(
-            PlainList(log_snapshot, "entries")
-        );
-        string virtualPath = PlainString(log_snapshot, "virtual_path", "");
-        string sourceId = $"runtime:{virtualPath}";
-        string scopeText = !string.IsNullOrEmpty(active_map_display_name)
+        _cached_world_entries.Clear();
+        foreach (
+            IReadOnlyDictionary<string, object> entry in ReadPlainDictionaryItems(
+                PlainList(log_snapshot, "entries")
+            )
+        )
+        {
+            string message = PlainString(entry, "message", "").StripEdges();
+            if (string.IsNullOrEmpty(message))
+                continue;
+            int seq = PlainInt(entry, "seq", 0);
+            string eventId = PlainString(entry, "event_id", "");
+            string timeText = _shorten_time_text(PlainString(entry, "time_text", ""));
+            _cached_world_entries.Add(new WorldRawLogEntry(seq, eventId, timeText, message));
+        }
+
+        _cached_world_virtual_path = PlainString(log_snapshot, "virtual_path", "");
+        _cached_world_source_id = $"runtime:{_cached_world_virtual_path}";
+        _cached_world_scope_text = !string.IsNullOrEmpty(active_map_display_name)
             ? active_map_display_name
             : "世界地图";
-        int entryCount = PlainInt(log_snapshot, "entry_count", displayEntries.Count);
-        int bufferLimit = Mathf.Max(
-            PlainInt(log_snapshot, "buffer_limit", displayEntries.Count),
+        _cached_world_status_text = status_text ?? "";
+        _cached_world_entry_count = PlainInt(
+            log_snapshot,
+            "entry_count",
+            _cached_world_entries.Count
+        );
+        _cached_world_buffer_limit = Mathf.Max(
+            PlainInt(log_snapshot, "buffer_limit", _cached_world_entries.Count),
             1
         );
-        string metaText = $"{scopeText}  ·  最近 {entryCount}/{bufferLimit} 条";
+        _has_cached_world_snapshot = true;
 
-        _sync_entries(sourceId, WorldLogTitle, metaText, WorldLogEmptyText, displayEntries);
+        _render_cached_world_logs(force_replace: false);
+    }
+
+    private void _render_cached_world_logs(bool force_replace)
+    {
+        List<DisplayLogEntry> displayEntries = _build_runtime_log_entries(
+            _cached_world_entries,
+            _show_world_timestamps
+        );
+        string metaText =
+            $"{_cached_world_scope_text}  ·  最近 {_cached_world_entry_count}/{_cached_world_buffer_limit} 条";
+
+        _sync_entries(
+            _cached_world_source_id,
+            WorldLogTitle,
+            metaText,
+            WorldLogEmptyText,
+            displayEntries,
+            replace_feed: force_replace,
+            preserve_scroll_if_not_following: true,
+            mark_unread_on_change: !force_replace
+        );
         meta_label.TooltipText = _build_runtime_log_meta_tooltip(
-            scopeText,
-            status_text,
-            virtualPath,
-            entryCount,
-            bufferLimit
+            _cached_world_scope_text,
+            _cached_world_status_text,
+            _cached_world_virtual_path,
+            _cached_world_entry_count,
+            _cached_world_buffer_limit
         );
     }
 
@@ -426,6 +576,8 @@ public partial class RuntimeLogDock : PanelContainer
 
     public void ClearLogs()
     {
+        _cached_world_entries.Clear();
+        _has_cached_world_snapshot = false;
         _battle_source_id = "";
         _battle_phase = BattlePhaseKind.Unknown;
         _battle_projection_entries = Array.Empty<BattleObservedLogEntry>();
@@ -441,32 +593,37 @@ public partial class RuntimeLogDock : PanelContainer
 
     public Vector2 GetDesignPanelSize()
     {
-        return _battle_presentation && _is_collapsed
-            ? new Vector2(CompactBattleCollapsedWidth, CompactBattleCollapsedHeight)
-            : new Vector2(LockedPanelWidth, DesignPanelHeight);
+        if (_is_collapsed)
+        {
+            return new Vector2(
+                _battle_presentation ? CompactBattleCollapsedWidth : CompactWorldCollapsedWidth,
+                CompactCollapsedHeight
+            );
+        }
+        return new Vector2(LockedPanelWidth, DesignPanelHeight);
     }
 
     public void ApplyLayoutScale(float layout_scale)
     {
         float safeScale = Mathf.Max(layout_scale, 0.25f);
-        bool compact = _battle_presentation && _is_collapsed;
+        bool compact = _is_collapsed;
         if (margin != null)
         {
             margin.AddThemeConstantOverride(
                 "margin_left",
-                Mathf.RoundToInt((compact ? 6 : DesignMarginLeft) * safeScale)
+                Mathf.RoundToInt((compact ? 4 : DesignMarginLeft) * safeScale)
             );
             margin.AddThemeConstantOverride(
                 "margin_top",
-                Mathf.RoundToInt((compact ? 4 : DesignMarginTop) * safeScale)
+                Mathf.RoundToInt((compact ? 3 : DesignMarginTop) * safeScale)
             );
             margin.AddThemeConstantOverride(
                 "margin_right",
-                Mathf.RoundToInt((compact ? 6 : DesignMarginRight) * safeScale)
+                Mathf.RoundToInt((compact ? 4 : DesignMarginRight) * safeScale)
             );
             margin.AddThemeConstantOverride(
                 "margin_bottom",
-                Mathf.RoundToInt((compact ? 4 : DesignMarginBottom) * safeScale)
+                Mathf.RoundToInt((compact ? 3 : DesignMarginBottom) * safeScale)
             );
         }
         if (layout != null)
@@ -508,6 +665,8 @@ public partial class RuntimeLogDock : PanelContainer
 
         int buttonFontSize = Mathf.Max(Mathf.RoundToInt(DesignButtonFontSize * safeScale), 9);
         int filterFontSize = Mathf.Max(Mathf.RoundToInt(DesignFilterFontSize * safeScale), 9);
+        if (timestamp_toggle_button != null)
+            timestamp_toggle_button.AddThemeFontSizeOverride("font_size", buttonFontSize);
         if (opacity_button != null)
             opacity_button.AddThemeFontSizeOverride("font_size", buttonFontSize);
         if (collapse_button != null)
@@ -515,6 +674,21 @@ public partial class RuntimeLogDock : PanelContainer
         if (jump_to_bottom_button != null)
             jump_to_bottom_button.AddThemeFontSizeOverride("font_size", filterFontSize);
         _apply_filter_button_font_size(filterFontSize);
+    }
+
+    private void _on_timestamp_toggle_pressed()
+    {
+        ShowWorldTimestamps = !ShowWorldTimestamps;
+    }
+
+    private void _sync_timestamp_toggle_button()
+    {
+        if (timestamp_toggle_button == null || !GodotObject.IsInstanceValid(timestamp_toggle_button))
+            return;
+        timestamp_toggle_button.SetPressedNoSignal(_show_world_timestamps);
+        timestamp_toggle_button.TooltipText = _show_world_timestamps
+            ? "隐藏世界日志时间戳"
+            : "显示世界日志时间戳（悬停日志可查看时间）";
     }
 
     private void _on_filter_all_pressed() => _select_battle_filter(BattleLogFilterKind.All);
@@ -652,29 +826,49 @@ public partial class RuntimeLogDock : PanelContainer
     }
 
     private static List<DisplayLogEntry> _build_runtime_log_entries(
-        IReadOnlyList<object> entries
+        IReadOnlyList<WorldRawLogEntry> entries,
+        bool showTimestamps
     )
     {
-        var displayEntries = new List<DisplayLogEntry>();
-        foreach (IReadOnlyDictionary<string, object> entry in ReadPlainDictionaryItems(entries))
+        var displayEntries = new List<DisplayLogEntry>(entries.Count);
+        for (int index = 0; index < entries.Count; index++)
         {
-            string message = PlainString(entry, "message", "").StripEdges();
-            if (string.IsNullOrEmpty(message))
-                continue;
-            int seq = PlainInt(entry, "seq", 0);
-            string eventId = PlainString(entry, "event_id", "");
-            string timeText = _shorten_time_text(PlainString(entry, "time_text", ""));
-            string timeBracket = $"[{timeText}]";
-            string plain = $"{timeBracket} {message}";
-            string bbcode =
-                $"[color={ColorHexTuPrefix}]{_escape_bbcode(timeBracket)}[/color] {_escape_bbcode(message)}";
+            WorldRawLogEntry entry = entries[index];
+            string plain;
+            string bbcode;
+            if (showTimestamps)
+            {
+                string timeBracket = $"[{entry.TimeText}]";
+                plain = $"{timeBracket} {entry.Message}";
+                bbcode =
+                    $"[color={ColorHexTuPrefix}]{_escape_bbcode(timeBracket)}[/color] {_escape_bbcode(entry.Message)}";
+            }
+            else
+            {
+                plain = entry.Message;
+                string hintTime = _sanitize_bbcode_attr(entry.TimeText);
+                bbcode = $"[hint=时间：{hintTime}]{_escape_bbcode(entry.Message)}[/hint]";
+            }
 
             displayEntries.Add(
-                new DisplayLogEntry($"{seq}:{eventId}:{message}", plain, bbcode)
+                new DisplayLogEntry(
+                    $"{entry.Seq}:{entry.EventId}:{entry.TimeText}:{(showTimestamps ? 1 : 0)}:{entry.Message}",
+                    plain,
+                    bbcode
+                )
             );
         }
 
         return displayEntries;
+    }
+
+    private static string _sanitize_bbcode_attr(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return "--:--:--";
+        if (value.IndexOf('[') < 0 && value.IndexOf(']') < 0)
+            return value;
+        return value.Replace('[', '(').Replace(']', ')');
     }
 
     private static List<DisplayLogEntry> _build_battle_log_entries(
@@ -1017,22 +1211,92 @@ public partial class RuntimeLogDock : PanelContainer
             _ => "战斗进行中",
         };
 
+    private void _on_log_output_resized()
+    {
+        if (_is_collapsed || log_output == null || !GodotObject.IsInstanceValid(log_output))
+            return;
+        if (_follow_bottom || _pending_scroll_to_bottom)
+        {
+            _pending_scroll_to_bottom = true;
+            CallDeferred(MethodName._scroll_to_bottom);
+            return;
+        }
+        if (
+            !_is_log_scrollable()
+            && _log_vscroll_bar != null
+            && GodotObject.IsInstanceValid(_log_vscroll_bar)
+        )
+        {
+            _suppress_scroll_tracking = true;
+            try
+            {
+                _log_vscroll_bar.Value = _log_vscroll_bar.MinValue;
+            }
+            finally
+            {
+                _suppress_scroll_tracking = false;
+            }
+            _follow_bottom = true;
+            _has_unread_below = false;
+            _refresh_jump_to_bottom_button();
+        }
+    }
+
     private void _scroll_to_bottom()
     {
         _pending_scroll_to_bottom = false;
         if (log_output == null || !GodotObject.IsInstanceValid(log_output))
             return;
+
+        float visibleHeight = log_output.Size.Y;
+        if (_is_collapsed || !log_output.IsVisibleInTree() || visibleHeight <= 1.0f)
+        {
+            if (_log_vscroll_bar != null && GodotObject.IsInstanceValid(_log_vscroll_bar))
+            {
+                _suppress_scroll_tracking = true;
+                try
+                {
+                    _log_vscroll_bar.Value = _log_vscroll_bar.MinValue;
+                }
+                finally
+                {
+                    _suppress_scroll_tracking = false;
+                }
+            }
+            return;
+        }
+
         _suppress_scroll_tracking = true;
         try
         {
-            log_output.ScrollToLine(Mathf.Max(log_output.GetLineCount() - 1, 0));
+            int contentHeight = log_output.GetContentHeight();
             if (_log_vscroll_bar != null && GodotObject.IsInstanceValid(_log_vscroll_bar))
             {
-                double maxScroll = Math.Max(
+                double barScrollableMax = Math.Max(
                     _log_vscroll_bar.MaxValue - _log_vscroll_bar.Page,
                     _log_vscroll_bar.MinValue
                 );
-                _log_vscroll_bar.Value = maxScroll;
+                bool barOverflows =
+                    _log_vscroll_bar.Visible
+                    && _log_vscroll_bar.Page > 1.0
+                    && barScrollableMax > _log_vscroll_bar.MinValue + 0.5;
+                bool contentOverflows = contentHeight > visibleHeight + 1.0f;
+
+                if (!barOverflows && !contentOverflows)
+                {
+                    _log_vscroll_bar.Value = _log_vscroll_bar.MinValue;
+                }
+                else
+                {
+                    double rawBottom = barOverflows
+                        ? barScrollableMax
+                        : Math.Max(contentHeight - visibleHeight, _log_vscroll_bar.MinValue);
+                    _log_vscroll_bar.Value = _snap_scroll_to_clean_top_line(
+                        rawBottom,
+                        barScrollableMax,
+                        visibleHeight
+                    );
+                }
             }
         }
         finally
@@ -1042,6 +1306,42 @@ public partial class RuntimeLogDock : PanelContainer
         _follow_bottom = true;
         _has_unread_below = false;
         _refresh_jump_to_bottom_button();
+    }
+
+    private double _snap_scroll_to_clean_top_line(
+        double rawBottomScroll,
+        double barScrollableMax,
+        float visibleHeight
+    )
+    {
+        if (log_output == null || _log_vscroll_bar == null)
+            return rawBottomScroll;
+        int lineCount = log_output.GetLineCount();
+        if (lineCount <= 1)
+            return rawBottomScroll;
+        int contentHeight = log_output.GetContentHeight();
+        double minScrollToKeepBottomVisible = Math.Max(
+            contentHeight - visibleHeight,
+            _log_vscroll_bar.MinValue
+        );
+        // Find the first line whose top offset sits at or just past the minimum scroll
+        // needed to keep the final line visible, so the top visible line is never sliced in half.
+        for (int line = 0; line < lineCount; line++)
+        {
+            double lineTop = log_output.GetLineOffset(line);
+            if (lineTop >= minScrollToKeepBottomVisible - 0.5)
+            {
+                double snapped = Math.Clamp(
+                    Math.Max(lineTop - 2.0, _log_vscroll_bar.MinValue),
+                    _log_vscroll_bar.MinValue,
+                    barScrollableMax
+                );
+                if (barScrollableMax - snapped <= StickyBottomThresholdPx - 1.0)
+                    return snapped;
+                break;
+            }
+        }
+        return rawBottomScroll;
     }
 
     private void _apply_pending_scroll_restore()
@@ -1079,13 +1379,27 @@ public partial class RuntimeLogDock : PanelContainer
 
     private void _apply_static_skin()
     {
+        _ensure_header_divider();
         _apply_panel_opacity(OpacityLevels[_opacity_level_index]);
-        title_label.AddThemeColorOverride("font_color", TextPrimary);
+        title_label.AddThemeColorOverride("font_color", TitleGold);
+        title_label.AddThemeColorOverride("font_shadow_color", LogTextShadow);
+        title_label.AddThemeConstantOverride("shadow_offset_x", 1);
+        title_label.AddThemeConstantOverride("shadow_offset_y", 1);
         meta_label.MouseFilter = MouseFilterEnum.Pass;
         meta_label.AddThemeColorOverride("font_color", TextMuted);
         _apply_header_button_skin();
         log_output.BbcodeEnabled = true;
+        log_output.HintUnderlined = false;
         log_output.FitContent = false;
+        var logAreaPadding = new StyleBoxEmpty
+        {
+            ContentMarginLeft = 2,
+            ContentMarginRight = 4,
+            ContentMarginTop = 4,
+            ContentMarginBottom = 22,
+        };
+        log_output.AddThemeStyleboxOverride("normal", logAreaPadding);
+        log_output.AddThemeStyleboxOverride("focus", logAreaPadding);
         log_output.AddThemeColorOverride("default_color", TextPrimary);
         log_output.AddThemeColorOverride("font_shadow_color", LogTextShadow);
         log_output.AddThemeConstantOverride("shadow_offset_x", 1);
@@ -1097,23 +1411,89 @@ public partial class RuntimeLogDock : PanelContainer
         ApplyLayoutScale(1.0f);
     }
 
+    private void _ensure_header_divider()
+    {
+        if (layout == null || log_output == null || _header_divider != null)
+            return;
+        _header_divider_style = new StyleBoxFlat
+        {
+            BgColor = HeaderDividerColor,
+            ContentMarginTop = 1.0f,
+            ContentMarginBottom = 0.0f,
+        };
+        _header_divider = new HSeparator
+        {
+            Name = "HeaderDivider",
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = !_is_collapsed,
+        };
+        _header_divider.AddThemeStyleboxOverride("separator", _header_divider_style);
+        layout.AddChild(_header_divider);
+        layout.MoveChild(_header_divider, log_output.GetIndex());
+    }
+
     private void _apply_header_button_skin()
     {
-        StyleBoxFlat normalStyle = _build_chip_style(FilterNormalFill, FilterNormalBorder, 7, 2);
-        StyleBoxFlat hoverStyle = _build_chip_style(FilterHoverFill, FilterHoverBorder, 7, 2);
-        StyleBoxFlat pressedStyle = _build_chip_style(FilterActiveFill, FilterActiveBorder, 7, 2);
-        foreach (Button button in new[] { opacity_button, collapse_button })
+        _header_chip_normal_style = _build_chip_style(FilterNormalFill, FilterNormalBorder, 7, 2);
+        _header_chip_hover_style = _build_chip_style(FilterHoverFill, FilterHoverBorder, 7, 2);
+        _header_chip_pressed_style = _build_chip_style(FilterActiveFill, FilterActiveBorder, 7, 2);
+
+        _capsule_btn_normal_style = _build_capsule_button_style(CapsuleFillNormal, Colors.Transparent, 6, 2);
+        _capsule_btn_hover_style = _build_capsule_button_style(CapsuleFillHover, FilterHoverBorder, 6, 2);
+        _capsule_btn_pressed_style = _build_capsule_button_style(CapsuleFillPressed, FilterActiveBorder, 6, 2);
+
+        foreach (Button button in new[] { timestamp_toggle_button, opacity_button, collapse_button })
         {
             if (button == null)
                 continue;
             button.FocusMode = FocusModeEnum.None;
             button.MouseDefaultCursorShape = CursorShape.PointingHand;
-            button.AddThemeStyleboxOverride("normal", normalStyle);
-            button.AddThemeStyleboxOverride("hover", hoverStyle);
-            button.AddThemeStyleboxOverride("pressed", pressedStyle);
+            button.AddThemeStyleboxOverride("normal", _header_chip_normal_style);
+            button.AddThemeStyleboxOverride("hover", _header_chip_hover_style);
+            button.AddThemeStyleboxOverride("pressed", _header_chip_pressed_style);
+            button.AddThemeStyleboxOverride("hover_pressed", _header_chip_pressed_style);
             button.AddThemeColorOverride("font_color", TextPrimary);
             button.AddThemeColorOverride("font_hover_color", JumpButtonAccentText);
             button.AddThemeColorOverride("font_pressed_color", JumpButtonAccentText);
+            button.AddThemeColorOverride("font_hover_pressed_color", JumpButtonAccentText);
+        }
+        _sync_collapse_button_skin();
+        if (timestamp_toggle_button != null)
+        {
+            timestamp_toggle_button.ToggleMode = true;
+            _sync_timestamp_toggle_button();
+        }
+    }
+
+    private void _sync_collapse_button_skin()
+    {
+        if (collapse_button == null || !GodotObject.IsInstanceValid(collapse_button))
+            return;
+        if (_is_collapsed)
+        {
+            if (_capsule_btn_normal_style != null)
+                collapse_button.AddThemeStyleboxOverride("normal", _capsule_btn_normal_style);
+            if (_capsule_btn_hover_style != null)
+                collapse_button.AddThemeStyleboxOverride("hover", _capsule_btn_hover_style);
+            if (_capsule_btn_pressed_style != null)
+            {
+                collapse_button.AddThemeStyleboxOverride("pressed", _capsule_btn_pressed_style);
+                collapse_button.AddThemeStyleboxOverride("hover_pressed", _capsule_btn_pressed_style);
+            }
+            collapse_button.AddThemeColorOverride("font_color", CapsuleTextColor);
+        }
+        else
+        {
+            if (_header_chip_normal_style != null)
+                collapse_button.AddThemeStyleboxOverride("normal", _header_chip_normal_style);
+            if (_header_chip_hover_style != null)
+                collapse_button.AddThemeStyleboxOverride("hover", _header_chip_hover_style);
+            if (_header_chip_pressed_style != null)
+            {
+                collapse_button.AddThemeStyleboxOverride("pressed", _header_chip_pressed_style);
+                collapse_button.AddThemeStyleboxOverride("hover_pressed", _header_chip_pressed_style);
+            }
+            collapse_button.AddThemeColorOverride("font_color", TextPrimary);
         }
     }
 
@@ -1184,9 +1564,10 @@ public partial class RuntimeLogDock : PanelContainer
         jump_to_bottom_button.AddThemeColorOverride("font_hover_color", JumpButtonAccentText);
     }
 
-    private static StyleBoxFlat _build_log_panel_style(float opacityLevel)
+    private static StyleBoxFlat _build_log_panel_style(float opacityLevel, bool collapsed)
     {
         float clamped = Mathf.Clamp(opacityLevel, 0.0f, 1.0f);
+        Color borderBase = collapsed ? PanelBorderCollapsed : PanelBorderExpanded;
         return new StyleBoxFlat
         {
             BgColor = new Color(
@@ -1196,19 +1577,50 @@ public partial class RuntimeLogDock : PanelContainer
                 PanelFill.A * clamped
             ),
             BorderColor = new Color(
-                PanelBorder.R,
-                PanelBorder.G,
-                PanelBorder.B,
-                PanelBorder.A * clamped
+                borderBase.R,
+                borderBase.G,
+                borderBase.B,
+                borderBase.A * clamped
             ),
             BorderWidthLeft = PanelBorderWidth,
             BorderWidthRight = PanelBorderWidth,
-            BorderWidthTop = PanelBorderWidth,
+            BorderWidthTop = collapsed ? PanelBorderWidth : PanelExpandedTopBorderWidth,
             BorderWidthBottom = PanelBorderWidth,
             CornerRadiusTopLeft = PanelCornerRadius,
             CornerRadiusTopRight = PanelCornerRadius,
             CornerRadiusBottomLeft = PanelCornerRadius,
             CornerRadiusBottomRight = PanelCornerRadius,
+            ShadowColor = new Color(0.0f, 0.0f, 0.0f, PanelShadowBaseAlpha * clamped),
+            ShadowSize = collapsed ? PanelCollapsedShadowSize : PanelExpandedShadowSize,
+            ShadowOffset = new Vector2(0.0f, collapsed ? 3.0f : 4.0f),
+            AntiAliasing = true,
+        };
+    }
+
+    private static StyleBoxFlat _build_capsule_button_style(
+        Color fill,
+        Color border,
+        int padHorizontal,
+        int padVertical
+    )
+    {
+        bool hasBorder = border.A > 0.01f;
+        return new StyleBoxFlat
+        {
+            BgColor = fill,
+            BorderColor = border,
+            BorderWidthLeft = hasBorder ? 1 : 0,
+            BorderWidthRight = hasBorder ? 1 : 0,
+            BorderWidthTop = hasBorder ? 1 : 0,
+            BorderWidthBottom = hasBorder ? 1 : 0,
+            CornerRadiusTopLeft = 3,
+            CornerRadiusTopRight = 3,
+            CornerRadiusBottomLeft = 3,
+            CornerRadiusBottomRight = 3,
+            ContentMarginLeft = padHorizontal,
+            ContentMarginRight = padHorizontal,
+            ContentMarginTop = padVertical,
+            ContentMarginBottom = padVertical,
             AntiAliasing = true,
         };
     }

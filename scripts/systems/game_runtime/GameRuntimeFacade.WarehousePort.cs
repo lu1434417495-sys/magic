@@ -39,14 +39,57 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
             "reserve"
         );
 
+        GameContentCatalog contentCatalog = GetContentCatalogTyped();
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefs =
+            contentCatalog?.GetItemDefsTyped()
+            ?? new Dictionary<StringName, ItemDefinition>();
         IReadOnlyDictionary<StringName, TraitDefinition> traitDefs =
-            GetContentCatalogTyped()?.GetTraitDefsTyped()
+            contentCatalog?.GetTraitDefsTyped()
             ?? new Dictionary<StringName, TraitDefinition>();
-        var entries = new List<WarehouseInventoryEntrySnapshot>();
-        foreach (
-            WarehouseInventoryEntry entry in _party_warehouse_service.GetInventoryEntriesTyped()
-        )
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefs =
+            contentCatalog?.GetGearSetDefinitionsTyped()
+            ?? new Dictionary<StringName, GearSetDefinition>();
+        IReadOnlyList<WarehouseInventoryEntry> inventoryEntries =
+            _party_warehouse_service.GetInventoryEntriesTyped();
+        var warehouseItemIds = new HashSet<StringName>();
+        foreach (WarehouseInventoryEntry entry in inventoryEntries)
         {
+            if (entry != null && entry.ItemId != "")
+                warehouseItemIds.Add(entry.ItemId);
+        }
+
+        var entries = new List<WarehouseInventoryEntrySnapshot>(inventoryEntries.Count);
+        foreach (WarehouseInventoryEntry entry in inventoryEntries)
+        {
+            if (entry == null)
+                continue;
+            ItemDefinition resolvedItemDef =
+                entry.ItemDefinition
+                ?? (
+                    entry.ItemId != ""
+                    && itemDefs.TryGetValue(entry.ItemId, out ItemDefinition catalogItemDef)
+                        ? catalogItemDef
+                        : null
+                );
+            bool isEquipment =
+                entry.HasEquipmentInstance || resolvedItemDef?.IsEquipment() == true;
+            WarehouseEquipmentDetailsSnapshot equipmentDetails = isEquipment
+                ? EquipmentDisplayProjection.BuildEquipmentDetailsSnapshot(
+                    resolvedItemDef,
+                    entry.EquipmentInstance,
+                    entry.Rarity,
+                    traitDefs
+                )
+                : null;
+            IReadOnlyList<WarehouseGearSetSnapshot> gearSets = isEquipment
+                ? EquipmentDisplayProjection.BuildGearSetSnapshotsForItem(
+                    entry.ItemId,
+                    warehouseItemIds,
+                    itemDefs,
+                    traitDefs,
+                    gearSetDefs
+                )
+                : Array.Empty<WarehouseGearSetSnapshot>();
             entries.Add(
                 new WarehouseInventoryEntrySnapshot
                 {
@@ -54,7 +97,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
                     DisplayName = entry.DisplayName,
                     Description = ItemTraitDetailText.Compose(
                         entry.Description,
-                        entry.ItemDefinition,
+                        resolvedItemDef,
                         traitDefs
                     ),
                     Icon = entry.Icon,
@@ -75,8 +118,10 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
                     HasEquipmentInstance = entry.HasEquipmentInstance,
                     IsWorldUnique =
                         WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(
-                            entry.ItemDefinition
+                            resolvedItemDef
                         ) || IsWorldUniqueEquipmentItem(entry.ItemId),
+                    EquipmentDetails = equipmentDetails,
+                    GearSets = gearSets,
                 }
             );
         }

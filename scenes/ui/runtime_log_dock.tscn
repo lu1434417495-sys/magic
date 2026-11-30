@@ -33,6 +33,14 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "运行日志"
 
+[node name="TimestampToggleButton" type="Button" parent="Margin/Layout/HeaderRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "时间"
+
 [node name="OpacityButton" type="Button" parent="Margin/Layout/HeaderRow"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -100,6 +108,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
+hint_underlined = false
 selection_enabled = true
 scroll_following = false
 autowrap_mode = 3

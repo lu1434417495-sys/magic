@@ -1323,29 +1323,7 @@ public sealed partial class CharacterManagementModule
     }
 
     private static WeaponProjection _build_unarmed_weapon_projection() =>
-        new()
-        {
-            weapon_profile_kind = BattleUnitState.ToStringName(BattleWeaponProfileKind.Unarmed),
-            weapon_item_id = "",
-            weapon_profile_type_id = "unarmed",
-            weapon_range_type = "melee",
-            weapon_family = "unarmed",
-            weapon_current_grip = BattleUnitState.ToStringName(BattleWeaponGripKind.OneHanded),
-            weapon_attack_range = 1,
-            weapon_one_handed_dice = new WeaponDice
-            {
-                dice_count = 1,
-                dice_sides = 4,
-                flat_bonus = 0,
-            },
-            weapon_two_handed_dice = new WeaponDice(),
-            weapon_is_versatile = false,
-            weapon_uses_two_hands = false,
-            weapon_physical_damage_tag = ItemDefinition.ToStringName(
-                WeaponPhysicalDamageTagKind.Blunt
-            ),
-            weapon_damage_nature = DamageNatureKind.Nonmagical,
-        };
+        WeaponProjection.CreateUnarmed();
 
     private bool _resolve_weapon_uses_two_hands(
         ItemDefinition itemDefinition,

@@ -1334,7 +1334,12 @@ public partial class BattleLootSettlementWindow : ModalWindowShell
                 : entry.Description,
             FooterHint = "单击选中 · 双击/Space 切换拿取/放弃 · A 全拿 · X 全弃",
         };
-        hover_tooltip.ShowTooltip(tooltipData, tile.GetGlobalRect(), GetViewportRect().Size);
+        hover_tooltip.ShowTooltip(
+            tooltipData,
+            tile.GetGlobalRect(),
+            GetViewportRect().Size,
+            tile
+        );
     }
 
     private void _show_hover_for_warehouse(ItemSlotTile tile, int row)
@@ -1469,7 +1474,12 @@ public partial class BattleLootSettlementWindow : ModalWindowShell
                 : entry.Description,
             FooterHint = "单击选中 · 双击或点击按钮切换保留/丢弃",
         };
-        hover_tooltip.ShowTooltip(tooltipData, tile.GetGlobalRect(), GetViewportRect().Size);
+        hover_tooltip.ShowTooltip(
+            tooltipData,
+            tile.GetGlobalRect(),
+            GetViewportRect().Size,
+            tile
+        );
     }
 
     private void _unhover_previous_tile(ItemSlotTile nextTile)
@@ -1654,7 +1664,7 @@ public partial class BattleLootSettlementWindow : ModalWindowShell
         _hoveredTile = null;
         _hoveredKind = PaneKind.None;
         _hoveredIndex = -1;
-        hover_tooltip?.HideTooltip();
+        hover_tooltip?.RequestHideTooltip();
     }
 
     private void _on_warehouse_tile_clicked(int row) => SelectWarehouseEntry(row);
@@ -1674,7 +1684,7 @@ public partial class BattleLootSettlementWindow : ModalWindowShell
         _hoveredTile = null;
         _hoveredKind = PaneKind.None;
         _hoveredIndex = -1;
-        hover_tooltip?.HideTooltip();
+        hover_tooltip?.RequestHideTooltip();
     }
 
     private void _on_toggle_loot_button_pressed()

@@ -926,7 +926,8 @@ public partial class ShopWindow : ModalWindowShell
         hover_tooltip.ShowTooltip(
             tooltipData,
             tile.GetGlobalRect(),
-            GetViewportRect().Size
+            GetViewportRect().Size,
+            tile
         );
     }
 
@@ -1448,7 +1449,7 @@ public partial class ShopWindow : ModalWindowShell
             return;
         _hoveredShopTile = null;
         _hoveredShopEntryIndex = -1;
-        hover_tooltip?.HideTooltip();
+        hover_tooltip?.RequestHideTooltip();
     }
 
     private void _on_shop_filter_all_pressed() => SetShopCategoryFilter(FilterAll);

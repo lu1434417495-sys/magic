@@ -26,7 +26,9 @@ public partial class run_human_starting_boon_creation_draft_regression : Lifecyc
             TestFreshDraftAndSealing();
             await TestResizeDoesNotRerollAttributes();
             await TestHideAndReopenStopsOldReroll();
+            await TestThresholdPreservationAndResetButton();
             await TestCancelReopenAndLuckBoundary();
+            await TestStartingBoonReceiptOverlayContract();
         }
         catch (Exception error)
         {
@@ -310,10 +312,166 @@ public partial class run_human_starting_boon_creation_draft_regression : Lifecyc
                     "奇遇卡应展示完整的正式经历描述。"
                 );
             }
+            var allCardTexts = cards.Cast<Node>()
+                .SelectMany(card => card.FindChildren("*", nameof(Label), true, false).OfType<Label>())
+                .Select(label => label.Text)
+                .ToList();
+            _test.True(
+                allCardTexts.Any(text => text.Contains("铁制匕首", StringComparison.Ordinal)),
+                "R=1 人类奇遇卡应使用中文武器显示名“铁制匕首”。"
+            );
+            _test.False(
+                allCardTexts.Any(text => text.Contains("Iron Dagger", StringComparison.Ordinal)),
+                "R=1 人类奇遇卡不得残留英文武器名 Iron Dagger。"
+            );
         }
         finally
         {
             window.QueueFree();
+            await ToSignal(this, SignalName.ProcessFrame);
+        }
+    }
+
+    private async Task TestThresholdPreservationAndResetButton()
+    {
+        CharacterCreationWindow window = CreationScene.Instantiate<CharacterCreationWindow>();
+        Root.AddChild(window);
+        try
+        {
+            await ToSignal(this, SignalName.ProcessFrame);
+            var draft = new CharacterCreationDraft();
+            window.BindDraft(draft);
+            window.ShowWindow();
+            window.name_input.Text = "Threshold Probe";
+            window._on_name_confirmed();
+
+            SpinBox strSpin = window.GetNode<SpinBox>("%StrengthThresholdSpinBox");
+            SpinBox agiSpin = window.GetNode<SpinBox>("%AgilityThresholdSpinBox");
+            strSpin.Value = 10;
+            agiSpin.Value = 9;
+            Button resetButton = window.FindChild("ResetThresholdsButton", true, false) as Button;
+            _test.True(resetButton != null, "属性阶段应提供重置下限按钮。");
+            if (resetButton != null)
+            {
+                _test.Eq(resetButton.Text, "重置下限", "重置按钮文案应为“重置下限”。");
+                _test.False(resetButton.Disabled, "存在高于下限 4 的阈值时重置按钮应可用。");
+            }
+
+            window.HideWindow();
+            window.BindDraft(draft);
+            window.ShowWindow();
+            await ToSignal(this, SignalName.ProcessFrame);
+
+            _test.Eq((int)strSpin.Value, 10, "活跃已掷 draft 在 HideWindow + ShowWindow 后应保留力量阈值。");
+            _test.Eq((int)agiSpin.Value, 9, "活跃已掷 draft 在 HideWindow + ShowWindow 后应保留敏捷阈值。");
+
+            resetButton?.EmitSignal(Button.SignalName.Pressed);
+            await ToSignal(this, SignalName.ProcessFrame);
+            foreach (string nodeName in new[]
+            {
+                "%StrengthThresholdSpinBox",
+                "%AgilityThresholdSpinBox",
+                "%ConstitutionThresholdSpinBox",
+                "%PerceptionThresholdSpinBox",
+                "%IntelligenceThresholdSpinBox",
+                "%WillpowerThresholdSpinBox",
+            })
+            {
+                _test.Eq(
+                    (int)window.GetNode<SpinBox>(nodeName).Value,
+                    4,
+                    $"点击“重置下限”后 {nodeName} 应重置回 4。"
+                );
+            }
+            if (resetButton != null)
+                _test.True(resetButton.Disabled, "全部阈值回到 4 后“重置下限”按钮应禁用。");
+        }
+        finally
+        {
+            window.QueueFree();
+            await ToSignal(this, SignalName.ProcessFrame);
+        }
+    }
+
+    private async Task TestStartingBoonReceiptOverlayContract()
+    {
+        using GameSession contentSession = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        GameContentCatalog catalog = contentSession.GetContentCatalogTyped();
+        _test.True(catalog != null, "奇遇收据回归应取得 process content catalog。");
+        if (catalog == null)
+            return;
+
+        IReadOnlyList<StartingBoonDefinition> legendaryBoons = StartingBoonRules.GetCandidates(
+            catalog.GetStartingBoonDefinitionsTyped(),
+            "human",
+            2
+        );
+        _test.True(legendaryBoons.Count > 0, "正式配置应包含至少一条人类传奇开局奇遇。");
+        if (legendaryBoons.Count == 0)
+            return;
+
+        StartingBoonDefinition boon = legendaryBoons[0];
+        var overlay = new StartingBoonReceiptOverlay();
+        Root.AddChild(overlay);
+        try
+        {
+            await ToSignal(this, SignalName.ProcessFrame);
+
+            var unpersisted = new SealedNewGameSubmission
+            {
+                IsPersisted = false,
+                Boon = boon,
+                Receipt = new StartingBoonReceipt("unpersisted-save", boon.TierId, boon.Id, 2),
+            };
+            bool rejected = false;
+            try
+            {
+                LoginScreen.ShowStartingBoonReceipt(overlay, unpersisted);
+            }
+            catch (InvalidOperationException)
+            {
+                rejected = true;
+            }
+            _test.True(rejected, "未持久化的提交必须被 StartingBoonReceiptOverlay 拒绝。");
+            _test.False(overlay.Visible, "拒绝未持久化提交后收据浮层不得显示。");
+
+            var persisted = new SealedNewGameSubmission
+            {
+                IsPersisted = true,
+                Boon = boon,
+                Receipt = new StartingBoonReceipt("persisted-save", boon.TierId, boon.Id, 2),
+            };
+            int confirmedCount = 0;
+            overlay.confirmed += () => confirmedCount++;
+
+            LoginScreen.ShowStartingBoonReceipt(overlay, persisted);
+            await ToSignal(this, SignalName.ProcessFrame);
+            _test.True(overlay.Visible, "已持久化提交应显示 StartingBoonReceiptOverlay。");
+            _test.Eq(overlay.GetTitleLabel().Text, persisted.RewardDisplayName, "收据标题应匹配奖励显示名。");
+            _test.Eq(overlay.GetDescriptionLabel().Text, persisted.RewardDescription, "收据描述应匹配奖励描述。");
+            Label effectLabel = overlay.FindChild("EffectSummaryLabel", true, false) as Label;
+            _test.True(
+                effectLabel != null && !string.IsNullOrWhiteSpace(effectLabel.Text),
+                "收据浮层应展示非空的效果说明。"
+            );
+
+            var enterEvent = new InputEventKey { Keycode = Key.Enter, Pressed = true };
+            overlay._UnhandledInput(enterEvent);
+            await ToSignal(this, SignalName.ProcessFrame);
+            _test.Eq(confirmedCount, 1, "按下 Enter 应触发一次 confirmed 信号。");
+            _test.False(overlay.Visible, "按下 Enter 确认后收据浮层应隐藏。");
+
+            LoginScreen.ShowStartingBoonReceipt(overlay, persisted);
+            await ToSignal(this, SignalName.ProcessFrame);
+            _test.True(overlay.Visible, "再次展示收据浮层应重新可见。");
+            overlay.ConfirmButton.EmitSignal(Button.SignalName.Pressed);
+            await ToSignal(this, SignalName.ProcessFrame);
+            _test.Eq(confirmedCount, 2, "点击确认按钮应再次触发 confirmed 信号。");
+            _test.False(overlay.Visible, "点击确认按钮后收据浮层应隐藏。");
+        }
+        finally
+        {
+            overlay.QueueFree();
             await ToSignal(this, SignalName.ProcessFrame);
         }
     }

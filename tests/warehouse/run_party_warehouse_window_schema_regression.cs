@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
@@ -45,10 +46,14 @@ public partial class run_party_warehouse_window_schema_regression : LifecycleTes
             await TestFormalFlameMageWarehouseProjectionAndIconIdentity();
             await TestPartyWarehouseWindowClearsStaleIcons();
             await TestPartyWarehouseWindowWorldUniqueIndicatorAndPlainProjection();
-            await TestPartyWarehouseWindowTooltipTruncationAndExpansion();
+            await TestPartyWarehouseWindowTooltipFullBodyScrolling();
             await TestPartyWarehouseWindowOutOfBattleEquipUi();
+            await TestSinglePieceGearSetWarehouseProjectionAndStructuredCards();
+            await TestEquipmentAffixesFixedTraitsAndNonSetWarehouseCards();
+            await TestGearSetTooltipOverflowScrollingAndPointerHandoff();
             await CaptureFormalFlameMageIconsIfRequested();
             await CaptureBg3WarehouseShowcaseIfRequested();
+            await CaptureWarehouseGearSetTooltipIfRequested();
         }
         catch (System.Exception exception)
         {
@@ -1285,7 +1290,7 @@ public partial class run_party_warehouse_window_schema_regression : LifecycleTes
         }
     }
 
-    private async Task TestPartyWarehouseWindowTooltipTruncationAndExpansion()
+    private async Task TestPartyWarehouseWindowTooltipFullBodyScrolling()
     {
         PartyWarehouseWindow window = await CreateWindow();
         try
@@ -1294,7 +1299,7 @@ public partial class run_party_warehouse_window_schema_regression : LifecycleTes
             Root.Size = new Vector2I(1280, 720);
             await ToSignal(this, SceneTree.SignalName.ProcessFrame);
 
-            // Medium-long description: >320px at default width, expands width and fits without truncation on 1280x720.
+            // Medium-long description: expands the card width but still fits without scrolling.
             var mediumBuilder = new System.Text.StringBuilder();
             for (int i = 0; i < 14; i++)
             {
@@ -1304,13 +1309,13 @@ public partial class run_party_warehouse_window_schema_regression : LifecycleTes
             }
             string mediumDescription = mediumBuilder.ToString();
 
-            // Ultra-long description: far taller than 1280x720 viewport height even at expanded width.
+            // Ultra-long description: far taller than the 720p viewport even at expanded width.
             var ultraBuilder = new System.Text.StringBuilder();
             for (int i = 0; i < 65; i++)
             {
                 if (i > 0)
                     ultraBuilder.Append('\n');
-                ultraBuilder.Append($"第 {i + 1} 段古卷记载：超长物品说明用于验证 720p 下不会静默裁切而应显示截断提示。");
+                ultraBuilder.Append($"第 {i + 1} 段古卷记载：超长物品说明用于验证 720p 下正文完整保留并可滚动阅读。");
             }
             string ultraDescription = ultraBuilder.ToString();
 
@@ -1325,43 +1330,104 @@ public partial class run_party_warehouse_window_schema_regression : LifecycleTes
 
             Rect2 viewportRect = new(Vector2.Zero, Root.GetVisibleRect().Size);
 
-            // 1. Medium-long description widens and fits WITHOUT truncation.
+            // 1. Medium-long description widens and fits without an unnecessary scroll range.
             _test.True(window.HoverEntry(0), "应能悬停中长说明条目。");
             await ToSignal(this, SceneTree.SignalName.ProcessFrame);
             _test.True(window.hover_tooltip.Visible, "中长说明悬浮卡片应可见。");
             _test.False(
-                window.hover_tooltip.IsDescriptionTruncated,
-                "中长说明经加宽后应在 720p 视口内完整展示，不得截断。"
+                window.hover_tooltip.IsBodyScrollable,
+                $"中长说明经加宽后应在 720p 视口内完整展示，不应产生正文滚动范围。"
+                    + $" tooltip={window.hover_tooltip.Size}, body={window.hover_tooltip.BodyScroll.Size},"
+                    + $" body_min={window.hover_tooltip.BodyScroll.GetCombinedMinimumSize()},"
+                    + $" description_min={window.hover_tooltip.DescriptionLabel.GetCombinedMinimumSize()},"
+                    + $" scroll_max={window.hover_tooltip.BodyScroll.GetVScrollBar().MaxValue},"
+                    + $" scroll_page={window.hover_tooltip.BodyScroll.GetVScrollBar().Page}。"
             );
             _test.True(
                 window.hover_tooltip.DescriptionLabel.FitContent,
-                "未截断时 DescriptionLabel.FitContent 应保持 true。"
+                "共享正文滚动由 BodyScroll 承担，DescriptionLabel 应保持 FitContent。"
             );
             _test.True(
                 viewportRect.Encloses(window.hover_tooltip.GetGlobalRect()),
                 $"中长说明悬浮卡片应完整留在 720p 视口内，actual={window.hover_tooltip.GetGlobalRect()}。"
             );
 
-            // 2. Ultra-long description triggers truncation + visible Chinese hint.
+            // 2. Ultra-long description keeps every source line and scrolls the whole shared body.
             _test.True(window.HoverEntry(1), "应能悬停超长说明条目。");
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
             await ToSignal(this, SceneTree.SignalName.ProcessFrame);
             _test.True(window.hover_tooltip.Visible, "超长说明悬浮卡片应可见。");
             _test.True(
-                window.hover_tooltip.IsDescriptionTruncated,
-                "超出 720p 视口高度的超长说明应标记 IsDescriptionTruncated = true。"
+                window.hover_tooltip.IsBodyScrollable,
+                "超出 720p 视口高度的超长说明应启用共享正文滚动。"
             );
-            _test.False(
-                window.hover_tooltip.DescriptionLabel.ScrollActive,
-                "截断模式下不得启用无法交互的 ScrollActive。"
+            _test.Eq(
+                window.hover_tooltip.DescriptionLabel.Text,
+                ultraDescription,
+                "共享悬浮卡片必须逐字保留超长说明，不得裁切或用摘要替换正文。"
             );
             _test.True(
                 window.hover_tooltip.FooterHintLabel.Visible
-                    && window.hover_tooltip.FooterHintLabel.Text.Contains("说明过长", StringComparison.Ordinal),
-                "截断模式下应在 FooterHintLabel 中展示可见的中文“说明过长”提示。"
+                    && window.hover_tooltip.FooterHintLabel.Text.Contains(
+                        ItemTooltipPanel.ScrollFooterHint,
+                        StringComparison.Ordinal
+                    ),
+                "可滚动悬浮卡片页脚应提示“滚轮查看完整内容”。"
             );
             _test.True(
                 viewportRect.Encloses(window.hover_tooltip.GetGlobalRect()),
                 $"超长说明悬浮卡片必须被约束在 720p 视口内，actual={window.hover_tooltip.GetGlobalRect()}。"
+            );
+            _test.True(
+                window.hover_tooltip.GetGlobalRect().Encloses(
+                    window.hover_tooltip.BodyScroll.GetGlobalRect()
+                ),
+                "BodyScroll 的可视区域应完整位于悬浮卡片边框内。"
+            );
+
+            VScrollBar bodyScrollBar = window.hover_tooltip.BodyScroll.GetVScrollBar();
+            int maxScroll = Math.Max(
+                0,
+                Mathf.CeilToInt((float)(bodyScrollBar.MaxValue - bodyScrollBar.Page))
+            );
+            _test.True(maxScroll > 0, "超长说明应产生可到达末尾的纵向滚动范围。");
+            window.hover_tooltip.BodyScroll.ScrollVertical = maxScroll;
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            _test.True(
+                window.hover_tooltip.DescriptionLabel.GetGlobalRect().End.Y
+                    <= window.hover_tooltip.BodyScroll.GetGlobalRect().End.Y + 1f,
+                "滚动到底部后超长说明的实际末尾应到达 BodyScroll 可视区域底边。"
+            );
+            _test.True(
+                window.hover_tooltip.GetGlobalRect().Encloses(
+                    window.hover_tooltip.FooterHintLabel.GetGlobalRect()
+                )
+                    && viewportRect.Encloses(
+                        window.hover_tooltip.FooterHintLabel.GetGlobalRect()
+                    )
+                    && window.hover_tooltip.FooterHintLabel.GetGlobalRect().Position.Y
+                        >= window.hover_tooltip.BodyScroll.GetGlobalRect().End.Y - 1f,
+                "固定页脚应位于 BodyScroll 下方，并完整保留在悬浮卡片与 720p 视口内。"
+            );
+
+            // 3. A new item cancels an old delayed hide and always starts at the top.
+            window.hover_tooltip.RequestHideTooltip();
+            _test.True(window.HoverEntry(0), "延迟隐藏期间应能直接切换到新的仓库条目。");
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            _test.Eq(
+                window.hover_tooltip.BodyScroll.ScrollVertical,
+                0,
+                "切换到新条目时共享正文滚动位置应重置到顶部。"
+            );
+            await ToSignal(CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);
+            _test.True(
+                window.hover_tooltip.Visible
+                    && window.hover_tooltip.TitleLabel.Text.Contains(
+                        "中长说明秘药",
+                        StringComparison.Ordinal
+                    ),
+                "新条目应取消旧条目遗留的延迟隐藏请求。"
             );
         }
         finally
@@ -1439,6 +1505,1009 @@ public partial class run_party_warehouse_window_schema_regression : LifecycleTes
         finally
         {
             await DisposeWindow(window);
+        }
+    }
+
+    private async Task TestSinglePieceGearSetWarehouseProjectionAndStructuredCards()
+    {
+        GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        GameRuntimeFacade runtime = null;
+        PartyWarehouseWindow window = null;
+        try
+        {
+            session.SetRandomStartingSkillSelectorForTests(_ => "mage_arcane_missile");
+            Error createError = (Error)session.CreateNewSave("test");
+            _test.Eq(createError, Error.Ok, "单件套装仓库投影回归应能创建隔离测试存档。");
+            if (createError != Error.Ok)
+                return;
+
+            PartyState partyState = session.GetPartyState();
+            ClearAllPartyEquipment(partyState);
+            partyState.warehouse_state = new WarehouseState();
+            SetWarehouseCapacity(partyState, 16);
+
+            runtime = new GameRuntimeFacade();
+            runtime.Setup(session);
+            PartyWarehouseService warehouse = runtime.GetPartyWarehouseService();
+
+            // Scenario A: ONLY 1 piece of phoenix_rebirth_set in warehouse, 0 equipped on any member.
+            EquipmentInstanceState phoenixBody = EquipmentInstanceState.CreateInstance(
+                "armor_phoenix_rebirth_body",
+                "test_single_phoenix_body"
+            );
+            phoenixBody.rarity = (int)EquipmentInstanceState.RarityTier.LEGENDARY;
+            _test.Eq(
+                warehouse.AddEquipmentInstanceTyped(phoenixBody).AddedQuantity,
+                1,
+                "仓库应能放入单件凤凰涅槃板甲。"
+            );
+
+            WarehouseWindowSnapshot phoenixSnapshot = ((IGameRuntimeWarehousePort)runtime)
+                .CaptureWarehouseWindowSnapshot();
+            _test.Eq(phoenixSnapshot.Entries.Count, 1, "仓库快照应仅包含 1 件凤凰涅槃板甲。");
+            WarehouseInventoryEntrySnapshot phoenixEntry = phoenixSnapshot.Entries[0];
+            _test.True(
+                phoenixEntry.EquipmentDetails != null,
+                "正式装备条目应投影分离的 EquipmentDetails。"
+            );
+            _test.Eq(
+                phoenixEntry.GearSets.Count,
+                1,
+                "即使仓库仅有 1 件且无人穿戴，单件凤凰涅槃板甲也应投影所属套装。"
+            );
+
+            WarehouseGearSetSnapshot phoenixSet = phoenixEntry.GearSets.FirstOrDefault();
+            _test.True(
+                phoenixSet != null
+                    && phoenixSet.GearSetId == new StringName("phoenix_rebirth_set")
+                    && phoenixSet.DisplayName == "凤凰重生"
+                    && phoenixSet.TotalPieceCount == 10
+                    && phoenixSet.OwnedInWarehousePieceCount == 1
+                    && phoenixSet.Members.Count == 10
+                    && phoenixSet.Thresholds.Count == 4,
+                "凤凰重生套装快照应完整投影 10 名成员、仓库 1/10 件与全部 4 档阈值。"
+            );
+            if (phoenixSet != null)
+            {
+                _test.Eq(
+                    phoenixSet.Members.Count(m => m.IsCurrentItem),
+                    1,
+                    "凤凰重生套装成员列表中应恰好有 1 件标记为当前物品。"
+                );
+                _test.True(
+                    phoenixSet.Members.Any(
+                        m =>
+                            m.ItemId == new StringName("armor_phoenix_rebirth_body")
+                            && m.IsCurrentItem
+                            && m.IsOwnedInWarehouse
+                    ),
+                    "凤凰涅槃板甲应在套装成员列表中标记为当前且在库。"
+                );
+                int[] actualCounts = phoenixSet.Thresholds.Select(t => t.RequiredPieceCount).ToArray();
+                _test.True(
+                    actualCounts.SequenceEqual(new[] { 3, 5, 7, 10 }),
+                    $"凤凰重生套装阈值件数应按升序完整投影为 3/5/7/10，实际 [{string.Join(",", actualCounts)}]。"
+                );
+                WarehouseGearSetThresholdSnapshot fivePiece = phoenixSet.Thresholds.FirstOrDefault(
+                    t => t.RequiredPieceCount == 5
+                );
+                _test.True(
+                    fivePiece != null && fivePiece.AttributeModifierLabels.Count > 0,
+                    "凤凰重生 5 件套阈值应投影属性加成标签。"
+                );
+            }
+
+            window = await CreateWindow();
+            window.ShowWarehouse(
+                new WarehouseWindowData(
+                    "共享仓库",
+                    "单件套装投影验证",
+                    $"已用 {phoenixSnapshot.UsedSlots}/{phoenixSnapshot.TotalCapacity} 格",
+                    "可用",
+                    phoenixSnapshot
+                )
+            );
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            await SelectAndHoverEntry(window, 0);
+
+            PartyWarehouseItemTooltipPanel tooltip = window.hover_tooltip;
+            _test.True(
+                tooltip.Visible
+                    && tooltip.EntriesSection != null
+                    && tooltip.EntriesSection.Visible
+                    && !tooltip.DescriptionLabel.Visible,
+                "悬停正式装备时应展示结构化词条区 EntriesSection 并隐藏纯文本 DescriptionLabel。"
+            );
+            VerifyEntryCardStructure(tooltip, "单件凤凰涅槃板甲");
+            _test.True(
+                HasRenderedEntryCard(tooltip.EntriesSection, "防具", "护甲敏捷上限：2")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "属性", "护甲 AC")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "属性", "生命上限 +20")
+                    && CountRenderedEntryCards(tooltip.EntriesSection, "固有特性") >= 1,
+                "单件凤凰涅槃板甲应渲染与人物装备页一致的防具、属性与固有特性结构化卡片。"
+            );
+            _test.True(
+                tooltip.DisplayedData.Entries.Any(
+                    e => e.CategoryTag == "套装" && e.Tone == ItemTooltipEntryTone.GearSet
+                )
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "套装", "凤凰重生", "凤凰涅槃板甲（当前）")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "套装", "共 10 件", "仓库 1/10"),
+                "单件凤凰涅槃板甲应渲染 GearSet 套装总览卡并标记当前部件与仓库 1/10 计数。"
+            );
+            if (phoenixSet != null)
+            {
+                ItemTooltipEntryData setHeaderEntry = tooltip.DisplayedData.Entries.FirstOrDefault(
+                    e => e.CategoryTag == "套装"
+                );
+                foreach (WarehouseGearSetMemberSnapshot member in phoenixSet.Members)
+                {
+                    _test.True(
+                        !string.IsNullOrEmpty(setHeaderEntry.Body)
+                            && setHeaderEntry.Body.Contains(member.DisplayName, StringComparison.Ordinal),
+                        $"套装总览卡正文应列出全部成员，缺失 {member.DisplayName}。"
+                    );
+                }
+            }
+            _test.Eq(
+                tooltip.DisplayedData.Entries.Count(
+                    e => e.Tone == ItemTooltipEntryTone.GearSetThreshold
+                ),
+                4,
+                "凤凰重生套装应完整展开全部 4 张 GearSetThreshold 阈值卡片，不得折叠高阶档位。"
+            );
+            _test.True(
+                HasRenderedEntryCard(tooltip.EntriesSection, "3件套", "凤凰血脉")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "5件套", "不灭心火")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "7件套", "余烬展翼")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "10件套", "太阳涅槃"),
+                "凤凰重生 3/5/7/10 件套阈值卡片应全部渲染在 EntriesSection 中。"
+            );
+
+            // Scenario B: ONLY 1 piece of plague_doctor_set (with mandatory_member_item_ids on 5/8/10 thresholds).
+            partyState.warehouse_state = new WarehouseState();
+            EquipmentInstanceState plagueHead = EquipmentInstanceState.CreateInstance(
+                "armor_plague_doctor_head",
+                "test_single_plague_head"
+            );
+            plagueHead.rarity = (int)EquipmentInstanceState.RarityTier.LEGENDARY;
+            _test.Eq(
+                warehouse.AddEquipmentInstanceTyped(plagueHead).AddedQuantity,
+                1,
+                "仓库应能放入单件瘟疫医生面具。"
+            );
+
+            WarehouseWindowSnapshot plagueSnapshot = ((IGameRuntimeWarehousePort)runtime)
+                .CaptureWarehouseWindowSnapshot();
+            _test.Eq(plagueSnapshot.Entries.Count, 1, "仓库快照应仅包含 1 件瘟疫医生面具。");
+            WarehouseGearSetSnapshot plagueSet = plagueSnapshot.Entries[0].GearSets.FirstOrDefault();
+            _test.True(
+                plagueSet != null
+                    && plagueSet.GearSetId == new StringName("plague_doctor_set")
+                    && plagueSet.TotalPieceCount == 10
+                    && plagueSet.OwnedInWarehousePieceCount == 1
+                    && plagueSet.Thresholds.Count == 4,
+                "瘟疫医生单件快照应完整投影 10 名成员与 4 档阈值。"
+            );
+            if (plagueSet != null)
+            {
+                foreach (int requiredCount in new[] { 5, 8, 10 })
+                {
+                    WarehouseGearSetThresholdSnapshot tier = plagueSet.Thresholds.FirstOrDefault(
+                        t => t.RequiredPieceCount == requiredCount
+                    );
+                    _test.True(
+                        tier != null
+                            && tier.MandatoryMemberDisplayNames.Contains("瘟疫医生烧瓶"),
+                        $"瘟疫医生 {requiredCount} 件套阈值快照应包含必需部件「瘟疫医生烧瓶」。"
+                    );
+                }
+            }
+
+            window.ShowWarehouse(
+                new WarehouseWindowData(
+                    "共享仓库",
+                    "单件瘟疫医生套装投影验证",
+                    $"已用 {plagueSnapshot.UsedSlots}/{plagueSnapshot.TotalCapacity} 格",
+                    "可用",
+                    plagueSnapshot
+                )
+            );
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            await SelectAndHoverEntry(window, 0);
+
+            VerifyEntryCardStructure(tooltip, "单件瘟疫医生面具");
+            _test.True(
+                HasRenderedEntryCard(tooltip.EntriesSection, "套装", "乌鸦面具·瘟疫医生", "瘟疫医生面具（当前）")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "2件套", "防疫学识")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "5件套", "医者之触", "必需：瘟疫医生烧瓶")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "8件套", "定向感染", "必需：瘟疫医生烧瓶")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "10件套", "瘟疫专精", "必需：瘟疫医生烧瓶"),
+                "单件瘟疫医生面具应渲染完整套装卡与 2/5/8/10 档阈值卡（含必需部件标注）。"
+            );
+        }
+        finally
+        {
+            if (window != null)
+                await DisposeWindow(window);
+            runtime?.Dispose();
+            session.ClearPersistedGame();
+            session.Dispose();
+        }
+    }
+
+    private async Task TestEquipmentAffixesFixedTraitsAndNonSetWarehouseCards()
+    {
+        GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        GameRuntimeFacade runtime = null;
+        PartyWarehouseWindow window = null;
+        try
+        {
+            session.SetRandomStartingSkillSelectorForTests(_ => "mage_arcane_missile");
+            Error createError = (Error)session.CreateNewSave("test");
+            _test.Eq(createError, Error.Ok, "词条与非套装装备回归应能创建隔离测试存档。");
+            if (createError != Error.Ok)
+                return;
+
+            PartyState partyState = session.GetPartyState();
+            ClearAllPartyEquipment(partyState);
+            partyState.warehouse_state = new WarehouseState();
+            SetWarehouseCapacity(partyState, 16);
+
+            runtime = new GameRuntimeFacade();
+            runtime.Setup(session);
+            PartyWarehouseService warehouse = runtime.GetPartyWarehouseService();
+
+            // 1. Dragon Scale Helmet (2 fixed traits + 4-piece set) + random affix in trait_instances
+            ContentSnapshot content = GameSessionTestFactory.GetProcessSnapshot();
+            StringName sampleTraitId = content.Traits.Keys.First();
+            EquipmentInstanceState dragonHead = EquipmentInstanceState.CreateInstance(
+                "armor_dragon_scale_head",
+                "test_dragon_head_affix"
+            );
+            dragonHead.rarity = (int)EquipmentInstanceState.RarityTier.LEGENDARY;
+            dragonHead.trait_instances.Add(
+                TraitInstanceState.Create(
+                    "wh_affix_roll_1",
+                    sampleTraitId,
+                    TraitSourceKind.EquipmentRoll,
+                    dragonHead.instance_id,
+                    rank: 2,
+                    stacks: 3,
+                    rollValues: new[] { TraitRollValueState.CreateInt("strength", 4) }
+                )
+            );
+            _test.Eq(
+                warehouse.AddEquipmentInstanceTyped(dragonHead).AddedQuantity,
+                1,
+                "仓库应能放入带随机词条的龙鳞头盔。"
+            );
+
+            // 2. Non-set formal weapon (ash_longbow)
+            EquipmentInstanceState ashLongbow = EquipmentInstanceState.CreateInstance(
+                "ash_longbow",
+                "test_non_set_ash_longbow"
+            );
+            ashLongbow.rarity = (int)EquipmentInstanceState.RarityTier.RARE;
+            _test.Eq(
+                warehouse.AddEquipmentInstanceTyped(ashLongbow).AddedQuantity,
+                1,
+                "仓库应能放入非套装正式武器 Ash Longbow。"
+            );
+
+            WarehouseWindowSnapshot snapshot = ((IGameRuntimeWarehousePort)runtime)
+                .CaptureWarehouseWindowSnapshot();
+            int dragonIndex = FindEntryIndex(snapshot.Entries, "armor_dragon_scale_head");
+            int bowIndex = FindEntryIndex(snapshot.Entries, "ash_longbow");
+            _test.True(dragonIndex >= 0 && bowIndex >= 0, "仓库快照应同时包含龙鳞头盔与非套装长弓。");
+            if (dragonIndex < 0 || bowIndex < 0)
+                return;
+
+            WarehouseInventoryEntrySnapshot dragonEntry = snapshot.Entries[dragonIndex];
+            WarehouseInventoryEntrySnapshot bowEntry = snapshot.Entries[bowIndex];
+            _test.True(
+                dragonEntry.EquipmentDetails != null
+                    && dragonEntry.EquipmentDetails.FixedTraits.Count >= 2
+                    && dragonEntry.EquipmentDetails.RandomAffixes.Count == 1
+                    && dragonEntry.EquipmentDetails.RandomAffixes[0].Rank == 2
+                    && dragonEntry.EquipmentDetails.RandomAffixes[0].Stacks == 3
+                    && dragonEntry.GearSets.Count == 1
+                    && dragonEntry.GearSets[0].GearSetId == new StringName("dragon_scale_set"),
+                "龙鳞头盔快照应包含 2 条固有特性、1 条随机词条（rank=2, stacks=3）与龙鳞铠甲套装。"
+            );
+            _test.True(
+                bowEntry.EquipmentDetails != null
+                    && !string.IsNullOrWhiteSpace(bowEntry.EquipmentDetails.WeaponDamageLabel)
+                    && bowEntry.GearSets.Count == 0,
+                "非套装正式武器快照应投影武器详情且 GearSets 为空。"
+            );
+
+            window = await CreateWindow();
+            window.ShowWarehouse(
+                new WarehouseWindowData(
+                    "共享仓库",
+                    "词条与非套装装备卡片验证",
+                    $"已用 {snapshot.UsedSlots}/{snapshot.TotalCapacity} 格",
+                    "可用",
+                    snapshot
+                )
+            );
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+
+            // Hover dragon scale helmet
+            await SelectAndHoverEntry(window, dragonIndex);
+            PartyWarehouseItemTooltipPanel tooltip = window.hover_tooltip;
+            VerifyEntryCardStructure(tooltip, "带随机词条龙鳞头盔");
+            _test.True(
+                HasRenderedEntryCard(tooltip.EntriesSection, "防具", "护甲敏捷上限：1")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "属性", "护甲 AC +2")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "固有特性", "龙鳞头盔火焰抗性")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "固有特性", "屠龙专注")
+                    && CountRenderedEntryCards(tooltip.EntriesSection, "固有特性") >= 2,
+                "龙鳞头盔应渲染独立的防具、属性与 2 张固有特性卡片。"
+            );
+            _test.True(
+                CountRenderedEntryCards(tooltip.EntriesSection, "随机词条") == 1
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "随机词条", "等级 2 · 层数 3", "4"),
+                "龙鳞头盔应将 trait_instances 渲染为独立的随机词条卡片（含等级、层数与掷骰结果）。"
+            );
+            _test.True(
+                HasRenderedEntryCard(tooltip.EntriesSection, "套装", "龙鳞铠甲", "龙鳞头盔（当前）")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "2件套", "龙之威慑")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "4件套", "屠龙者之誓"),
+                "龙鳞头盔应渲染完整龙鳞铠甲 4 件套总览与 2/4 件套阈值卡片。"
+            );
+
+            // Hover non-set ash_longbow
+            await SelectAndHoverEntry(window, bowIndex);
+            VerifyEntryCardStructure(tooltip, "非套装 Ash Longbow");
+            _test.True(
+                tooltip.EntriesSection.Visible
+                    && !tooltip.DescriptionLabel.Visible
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "武器伤害", "")
+                    && HasRenderedEntryCard(tooltip.EntriesSection, "武器特性", "双手"),
+                "非套装武器应渲染武器伤害与双手特性卡片，并隐藏纯文本 DescriptionLabel。"
+            );
+            _test.Eq(
+                CountRenderedEntryCards(tooltip.EntriesSection, "套装"),
+                0,
+                "非套装武器不得渲染伪造的套装总览卡片。"
+            );
+            _test.False(
+                tooltip.DisplayedData.Entries.Any(
+                    e =>
+                        e.Tone == ItemTooltipEntryTone.GearSet
+                        || e.Tone == ItemTooltipEntryTone.GearSetThreshold
+                ),
+                "非套装武器不得包含任何 GearSet 或 GearSetThreshold 词条。"
+            );
+        }
+        finally
+        {
+            if (window != null)
+                await DisposeWindow(window);
+            runtime?.Dispose();
+            session.ClearPersistedGame();
+            session.Dispose();
+        }
+    }
+
+    private async Task TestGearSetTooltipOverflowScrollingAndPointerHandoff()
+    {
+        GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        GameRuntimeFacade runtime = null;
+        PartyWarehouseWindow window = null;
+        var wait = new E2eWait(this);
+        var input = new E2eInputDriver(this, wait);
+        try
+        {
+            session.SetRandomStartingSkillSelectorForTests(_ => "mage_arcane_missile");
+            Error createError = (Error)session.CreateNewSave("test");
+            _test.Eq(createError, Error.Ok, "套装弹窗溢出滚动回归应能创建隔离测试存档。");
+            if (createError != Error.Ok)
+                return;
+
+            PartyState partyState = session.GetPartyState();
+            ClearAllPartyEquipment(partyState);
+            partyState.warehouse_state = new WarehouseState();
+            SetWarehouseCapacity(partyState, 120);
+
+            runtime = new GameRuntimeFacade();
+            runtime.Setup(session);
+            PartyWarehouseService warehouse = runtime.GetPartyWarehouseService();
+
+            EquipmentInstanceState phoenixBody = EquipmentInstanceState.CreateInstance(
+                "armor_phoenix_rebirth_body",
+                "test_overflow_phoenix_body"
+            );
+            phoenixBody.rarity = (int)EquipmentInstanceState.RarityTier.LEGENDARY;
+            _test.Eq(
+                warehouse.AddEquipmentInstanceTyped(phoenixBody).AddedQuantity,
+                1,
+                "溢出滚动回归应能放入单件凤凰涅槃板甲。"
+            );
+
+            WarehouseWindowSnapshot snapshot = ((IGameRuntimeWarehousePort)runtime)
+                .CaptureWarehouseWindowSnapshot();
+            var windowData = new WarehouseWindowData(
+                "共享仓库",
+                "套装超长详情滚动与指针交接回归",
+                $"已用 {snapshot.UsedSlots}/{snapshot.TotalCapacity} 格",
+                "可用",
+                snapshot
+            );
+
+            var displaySettings = new DisplaySettingsService();
+            Root.ContentScaleMode = Window.ContentScaleModeEnum.CanvasItems;
+            displaySettings.ApplySettings(new(new Vector2I(1280, 720), false), Root);
+
+            window = await CreateWindow();
+            window.ShowWarehouse(windowData);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+
+            // 1. 720p overflow, viewport enclosure, and programmatic scroll to bottom
+            Rect2 viewport720 = new(Vector2.Zero, Root.GetVisibleRect().Size);
+            _test.True(window.HoverEntry(0), "720p 下应能悬停凤凰涅槃板甲槽位。");
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+
+            PartyWarehouseItemTooltipPanel tooltip = window.hover_tooltip;
+            _test.True(
+                tooltip.Visible && tooltip.IsBodyScrollable,
+                "720p 下十件套凤凰涅槃板甲长卡片应启用共享正文滚动。"
+            );
+            _test.True(
+                tooltip.FooterHintLabel.Visible
+                    && tooltip.FooterHintLabel.Text.Contains(
+                        ItemTooltipPanel.ScrollFooterHint,
+                        StringComparison.Ordinal
+                    ),
+                "720p 下可滚动套装卡片页脚应提示“滚轮查看完整内容”。"
+            );
+            _test.True(
+                viewport720.Encloses(tooltip.GetGlobalRect())
+                    && tooltip.GetGlobalRect().Encloses(tooltip.BodyScroll.GetGlobalRect()),
+                $"720p 下套装悬浮卡片与 BodyScroll 必须完整留在视口与边框内，tooltip={tooltip.GetGlobalRect()}。"
+            );
+            await ScrollTooltipToBottomAndAssertFinalEntry(tooltip, "720p 凤凰涅槃板甲", "太阳涅槃");
+
+            // 2. Real mouse hover handoff + wheel scrolling on hover_tooltip without scrolling slot_scroll
+            window.ClearHover();
+            window.slot_scroll.ScrollVertical = 0;
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+
+            VScrollBar slotScrollBar = window.slot_scroll.GetVScrollBar();
+            _test.True(
+                slotScrollBar.MaxValue > slotScrollBar.Page,
+                "120 格仓库在 720p 下应具备可滚动的下层 slot_scroll，用于验证滚轮不穿透。"
+            );
+
+            await VerifyNativePointerHandoffAndWheelScroll(
+                window,
+                entryIndex: 0,
+                input,
+                contextLabel: "720p 仓库指针交接",
+                expectedTitleNeedle: "凤凰涅槃板甲",
+                expectedFinalEntryNeedle: "太阳涅槃",
+                requireScrollable: true
+            );
+
+            // 3. 4K (3840x2160 -> 1920x1080 logical @ 2x UI scale) enclosure & reachability
+            displaySettings.ApplySettings(new(new Vector2I(3840, 2160), false), Root);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+
+            Rect2 viewport4K = new(Vector2.Zero, Root.GetVisibleRect().Size);
+            _test.True(window.HoverEntry(0), "4K 下应能悬停凤凰涅槃板甲槽位。");
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+
+            _test.True(
+                tooltip.Visible
+                    && viewport4K.Encloses(tooltip.GetGlobalRect())
+                    && tooltip.GetGlobalRect().Encloses(tooltip.BodyScroll.GetGlobalRect()),
+                $"4K 下套装悬浮卡片与 BodyScroll 必须完整留在逻辑视口与边框内，tooltip={tooltip.GetGlobalRect()}, viewport={viewport4K}。"
+            );
+            if (tooltip.IsBodyScrollable)
+            {
+                await ScrollTooltipToBottomAndAssertFinalEntry(tooltip, "4K 凤凰涅槃板甲", "太阳涅槃");
+            }
+            else
+            {
+                int finalIndex = tooltip.EntriesSection.GetChildCount() - 1;
+                Control finalEntry = finalIndex >= 0
+                    ? tooltip.EntriesSection.GetChildOrNull<Control>(finalIndex)
+                    : null;
+                _test.True(
+                    finalEntry != null
+                        && tooltip.BodyScroll.GetGlobalRect().Encloses(finalEntry.GetGlobalRect()),
+                    "4K 下若套装卡片未溢出，末张 10 件套卡片应直接完整位于 BodyScroll 内。"
+                );
+            }
+        }
+        finally
+        {
+            await input.ReleaseAllAsync();
+            if (window != null)
+                await DisposeWindow(window);
+            runtime?.Dispose();
+            session.ClearPersistedGame();
+            session.Dispose();
+            Root.ContentScaleSize = new Vector2I(1280, 720);
+            Root.Size = new Vector2I(1280, 720);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+        }
+    }
+
+    private async Task CaptureWarehouseGearSetTooltipIfRequested()
+    {
+        string configuredDirectory = OS.GetEnvironment("MAGIC_WAREHOUSE_GEARSET_CAPTURE_DIR");
+        if (string.IsNullOrWhiteSpace(configuredDirectory))
+            return;
+
+        if (DisplayServer.GetName() == "headless")
+        {
+            _test.Fail("仓库套装悬浮卡原生截图需要原生显示环境。");
+            return;
+        }
+        string captureDirectory = ValidateExternalCaptureDirectory(
+            configuredDirectory,
+            "仓库套装悬浮卡原生截图目录必须位于仓库之外。"
+        );
+        Directory.CreateDirectory(captureDirectory);
+
+        GameSession session = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
+        GameRuntimeFacade runtime = null;
+        PartyWarehouseWindow window = null;
+        var wait = new E2eWait(this);
+        var input = new E2eInputDriver(this, wait);
+        try
+        {
+            session.SetRandomStartingSkillSelectorForTests(_ => "mage_arcane_missile");
+            Error createError = (Error)session.CreateNewSave("test");
+            _test.Eq(createError, Error.Ok, "仓库套装原生截图应能创建隔离测试存档。");
+            if (createError != Error.Ok)
+                return;
+
+            PartyState partyState = session.GetPartyState();
+            ClearAllPartyEquipment(partyState);
+            partyState.warehouse_state = new WarehouseState();
+            SetWarehouseCapacity(partyState, 96);
+
+            runtime = new GameRuntimeFacade();
+            runtime.Setup(session);
+            PartyWarehouseService warehouse = runtime.GetPartyWarehouseService();
+
+            EquipmentInstanceState phoenixBody = EquipmentInstanceState.CreateInstance(
+                "armor_phoenix_rebirth_body",
+                "native_gearset_phoenix_body"
+            );
+            phoenixBody.rarity = (int)EquipmentInstanceState.RarityTier.LEGENDARY;
+            warehouse.AddEquipmentInstanceTyped(phoenixBody);
+
+            EquipmentInstanceState plagueHead = EquipmentInstanceState.CreateInstance(
+                "armor_plague_doctor_head",
+                "native_gearset_plague_head"
+            );
+            plagueHead.rarity = (int)EquipmentInstanceState.RarityTier.LEGENDARY;
+            warehouse.AddEquipmentInstanceTyped(plagueHead);
+
+            ContentSnapshot content = GameSessionTestFactory.GetProcessSnapshot();
+            EquipmentInstanceState dragonHead = EquipmentInstanceState.CreateInstance(
+                "armor_dragon_scale_head",
+                "native_gearset_dragon_head"
+            );
+            dragonHead.rarity = (int)EquipmentInstanceState.RarityTier.LEGENDARY;
+            dragonHead.trait_instances.Add(
+                TraitInstanceState.Create(
+                    "native_wh_affix_1",
+                    content.Traits.Keys.First(),
+                    TraitSourceKind.EquipmentRoll,
+                    dragonHead.instance_id,
+                    rank: 2,
+                    stacks: 2,
+                    rollValues: new[] { TraitRollValueState.CreateInt("strength", 4) }
+                )
+            );
+            warehouse.AddEquipmentInstanceTyped(dragonHead);
+
+            EquipmentInstanceState ashLongbow = EquipmentInstanceState.CreateInstance(
+                "ash_longbow",
+                "native_gearset_ash_longbow"
+            );
+            ashLongbow.rarity = (int)EquipmentInstanceState.RarityTier.RARE;
+            warehouse.AddEquipmentInstanceTyped(ashLongbow);
+
+            WarehouseWindowSnapshot snapshot = ((IGameRuntimeWarehousePort)runtime)
+                .CaptureWarehouseWindowSnapshot();
+            int phoenixIndex = FindEntryIndex(snapshot.Entries, "armor_phoenix_rebirth_body");
+            int plagueIndex = FindEntryIndex(snapshot.Entries, "armor_plague_doctor_head");
+            _test.True(phoenixIndex >= 0 && plagueIndex >= 0, "原生截图仓库应包含凤凰涅槃板甲与瘟疫医生面具。");
+            if (phoenixIndex < 0 || plagueIndex < 0)
+                return;
+
+            var displaySettings = new DisplaySettingsService();
+            Root.ContentScaleMode = Window.ContentScaleModeEnum.CanvasItems;
+            Root.ContentScaleAspect = Window.ContentScaleAspectEnum.Keep;
+            displaySettings.ApplySettings(new(new Vector2I(1280, 720), false), Root);
+
+            window = await CreateWindow();
+            window.ShowWarehouse(
+                new WarehouseWindowData(
+                    "共享仓库",
+                    "单件套装完整信息与滚轮原生验收",
+                    $"已用 {snapshot.UsedSlots}/{snapshot.TotalCapacity} 格",
+                    "可用",
+                    snapshot
+                )
+            );
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            await ToSignal(CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);
+
+            // 720p: native pointer hover top + handoff wheel scroll bottom
+            await VerifyNativePointerHandoffAndWheelScroll(
+                window,
+                phoenixIndex,
+                input,
+                contextLabel: "720p 原生凤凰涅槃板甲",
+                expectedTitleNeedle: "凤凰涅槃板甲",
+                expectedFinalEntryNeedle: "太阳涅槃",
+                requireScrollable: true,
+                captureDirectory: captureDirectory,
+                topCaptureFileName: "warehouse-gearset-phoenix-top-720.png",
+                bottomCaptureFileName: "warehouse-gearset-phoenix-bottom-720.png"
+            );
+
+            // 720p: plague doctor single piece (mandatory piece requirements)
+            await SelectAndHoverEntry(window, plagueIndex);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            SaveGearSetCaptureImage(window, captureDirectory, "warehouse-gearset-plague-720.png");
+            window.ClearHover();
+
+            // 4K (3840x2160, logical 1920x1080)
+            displaySettings.ApplySettings(new(new Vector2I(3840, 2160), false), Root);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+            await ToSignal(CreateTimer(0.35), SceneTreeTimer.SignalName.Timeout);
+
+            await VerifyNativePointerHandoffAndWheelScroll(
+                window,
+                phoenixIndex,
+                input,
+                contextLabel: "4K 原生凤凰涅槃板甲",
+                expectedTitleNeedle: "凤凰涅槃板甲",
+                expectedFinalEntryNeedle: "太阳涅槃",
+                requireScrollable: false,
+                captureDirectory: captureDirectory,
+                topCaptureFileName: "warehouse-gearset-phoenix-top-2160.png",
+                bottomCaptureFileName: "warehouse-gearset-phoenix-bottom-2160.png"
+            );
+        }
+        finally
+        {
+            await input.ReleaseAllAsync();
+            if (window != null)
+                await DisposeWindow(window);
+            runtime?.Dispose();
+            session.ClearPersistedGame();
+            session.Dispose();
+            Root.ContentScaleSize = new Vector2I(1280, 720);
+            Root.Size = new Vector2I(1280, 720);
+            await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+        }
+    }
+
+    private async Task VerifyNativePointerHandoffAndWheelScroll(
+        PartyWarehouseWindow window,
+        int entryIndex,
+        E2eInputDriver input,
+        string contextLabel,
+        string expectedTitleNeedle,
+        string expectedFinalEntryNeedle,
+        bool requireScrollable,
+        string captureDirectory = null,
+        string topCaptureFileName = null,
+        string bottomCaptureFileName = null
+    )
+    {
+        PartyWarehouseSlotTile tile = window.GetSlotTileForEntry(entryIndex);
+        _test.True(tile != null, $"{contextLabel}：应存在对应仓库槽位瓦片。");
+        if (tile == null)
+            return;
+
+        window.slot_scroll.EnsureControlVisible(tile);
+        await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+        await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+
+        await input.ClickAtAsync(tile, tile.Size * 0.5f, MouseButton.WheelUp);
+        await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+        await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+
+        PartyWarehouseItemTooltipPanel tooltip = window.hover_tooltip;
+        _test.True(
+            tooltip != null
+                && tooltip.Visible
+                && tooltip.TitleLabel.Text.Contains(expectedTitleNeedle, StringComparison.Ordinal),
+            $"{contextLabel}：真实指针移入仓库槽位后应显示 {expectedTitleNeedle} 悬浮卡片。"
+        );
+        if (tooltip == null || !tooltip.Visible)
+            return;
+
+        if (requireScrollable)
+        {
+            _test.True(
+                tooltip.IsBodyScrollable,
+                $"{contextLabel}：超长套装卡片应产生正文滚动范围。"
+            );
+        }
+
+        if (!string.IsNullOrEmpty(captureDirectory) && !string.IsNullOrEmpty(topCaptureFileName))
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            SaveGearSetCaptureImage(window, captureDirectory, topCaptureFileName);
+        }
+
+        int slotScrollBeforeTransfer = window.slot_scroll.ScrollVertical;
+        int tooltipScrollBeforeTransfer = tooltip.BodyScroll.ScrollVertical;
+
+        // Move real pointer from warehouse tile onto tooltip.BodyScroll and wheel down.
+        await input.ClickAtAsync(
+            tooltip.BodyScroll,
+            tooltip.BodyScroll.Size * 0.5f,
+            MouseButton.WheelDown
+        );
+        await ToSignal(CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);
+        _test.True(
+            tooltip.Visible,
+            $"{contextLabel}：指针从槽位移入 hover_tooltip 后，超过 exit grace 仍应保持可见。"
+        );
+
+        if (tooltip.IsBodyScrollable)
+        {
+            for (int attempt = 0; attempt < 64; attempt++)
+            {
+                VScrollBar scrollBar = tooltip.BodyScroll.GetVScrollBar();
+                int maxScroll = Math.Max(
+                    0,
+                    Mathf.CeilToInt((float)(scrollBar.MaxValue - scrollBar.Page))
+                );
+                if (tooltip.BodyScroll.ScrollVertical >= maxScroll - 1)
+                    break;
+                await input.ClickAtAsync(
+                    tooltip.BodyScroll,
+                    tooltip.BodyScroll.Size * 0.5f,
+                    MouseButton.WheelDown
+                );
+            }
+
+            _test.True(
+                tooltip.BodyScroll.ScrollVertical > tooltipScrollBeforeTransfer,
+                $"{contextLabel}：指针位于 hover_tooltip 时，真实滚轮输入应向下滚动 BodyScroll。"
+            );
+
+            int bottomScroll = tooltip.BodyScroll.ScrollVertical;
+            int slotScrollBeforeBottomEdge = window.slot_scroll.ScrollVertical;
+            await input.ClickAtAsync(
+                tooltip.BodyScroll,
+                tooltip.BodyScroll.Size * 0.5f,
+                MouseButton.WheelDown
+            );
+            _test.Eq(
+                tooltip.BodyScroll.ScrollVertical,
+                bottomScroll,
+                $"{contextLabel}：滚动到底部后继续滚轮应停留在底部。"
+            );
+            _test.Eq(
+                window.slot_scroll.ScrollVertical,
+                slotScrollBeforeBottomEdge,
+                $"{contextLabel}：滚动到底部后额外滚轮不得穿透滚动下层 slot_scroll。"
+            );
+        }
+
+        int finalIndex = tooltip.EntriesSection.GetChildCount() - 1;
+        Control finalEntry = finalIndex >= 0
+            ? tooltip.EntriesSection.GetChildOrNull<Control>(finalIndex)
+            : null;
+        Label finalTitle = finalEntry?.FindChild("EntryTitle", recursive: true, owned: false) as Label;
+        _test.True(
+            finalEntry != null
+                && tooltip.BodyScroll.GetGlobalRect().Encloses(finalEntry.GetGlobalRect())
+                && (
+                    string.IsNullOrEmpty(expectedFinalEntryNeedle)
+                    || (finalTitle?.Text ?? "").Contains(
+                        expectedFinalEntryNeedle,
+                        StringComparison.Ordinal
+                    )
+                ),
+            $"{contextLabel}：底部状态应在 BodyScroll 内完整展示末张词条卡（期望含 {expectedFinalEntryNeedle}）。"
+        );
+        _test.Eq(
+            window.slot_scroll.ScrollVertical,
+            slotScrollBeforeTransfer,
+            $"{contextLabel}：hover_tooltip 滚轮交互全程不得带动下层 slot_scroll 滚动。"
+        );
+
+        if (!string.IsNullOrEmpty(captureDirectory) && !string.IsNullOrEmpty(bottomCaptureFileName))
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            SaveGearSetCaptureImage(window, captureDirectory, bottomCaptureFileName);
+        }
+
+        await input.ClickAtAsync(window, new Vector2(8f, 8f), MouseButton.WheelUp);
+        await ToSignal(CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);
+        _test.False(
+            tooltip.Visible,
+            $"{contextLabel}：指针离开 hover_tooltip 与来源槽位后，超过 exit grace 应自动隐藏。"
+        );
+        window.ClearHover();
+        await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+    }
+
+    private void SaveGearSetCaptureImage(
+        PartyWarehouseWindow window,
+        string directory,
+        string fileName
+    )
+    {
+        using Image image = window.GetViewport().GetTexture().GetImage();
+        string path = Path.Combine(directory, fileName);
+        _test.Eq(image.SavePng(path), Error.Ok, $"应保存仓库套装原生截图 {fileName}。");
+        ConsoleProcessOutput.WriteStandard($"WAREHOUSE_GEARSET_CAPTURE={path}");
+    }
+
+    private void VerifyEntryCardStructure(ItemTooltipPanel tooltip, string contextLabel)
+    {
+        _test.True(
+            tooltip != null
+                && tooltip.DisplayedData != null
+                && tooltip.DisplayedData.Entries != null
+                && tooltip.EntriesSection != null,
+            $"{contextLabel}：弹窗应包含有效的 DisplayedData.Entries 与 EntriesSection。"
+        );
+        if (tooltip?.DisplayedData?.Entries == null || tooltip.EntriesSection == null)
+            return;
+
+        int expectedCount = tooltip.DisplayedData.Entries.Count;
+        _test.Eq(
+            tooltip.EntriesSection.GetChildCount(),
+            expectedCount,
+            $"{contextLabel}：EntriesSection 渲染的词条卡片数量应与 DisplayedData.Entries 一致。"
+        );
+        for (int i = 0; i < Math.Min(expectedCount, tooltip.EntriesSection.GetChildCount()); i++)
+        {
+            Node child = tooltip.EntriesSection.GetChild(i);
+            _test.Eq(
+                child.Name.ToString(),
+                $"TooltipEntry_{i}",
+                $"{contextLabel}：第 {i} 张词条卡片节点名应为 TooltipEntry_{i}。"
+            );
+            _test.True(
+                child is PanelContainer,
+                $"{contextLabel}：TooltipEntry_{i} 应为独立的 PanelContainer 卡片。"
+            );
+            Label entryTitle = child.FindChild("EntryTitle", recursive: true, owned: false) as Label;
+            _test.True(
+                entryTitle != null && !string.IsNullOrWhiteSpace(entryTitle.Text),
+                $"{contextLabel}：TooltipEntry_{i} 应包含非空 EntryTitle 标签。"
+            );
+        }
+    }
+
+    private async Task ScrollTooltipToBottomAndAssertFinalEntry(
+        ItemTooltipPanel tooltip,
+        string contextLabel,
+        string expectedFinalTitleNeedle = ""
+    )
+    {
+        if (tooltip?.BodyScroll == null || tooltip.EntriesSection == null)
+        {
+            _test.Fail($"{contextLabel}：共享正文滚动容器与词条区必须存在。");
+            return;
+        }
+
+        VScrollBar scrollBar = tooltip.BodyScroll.GetVScrollBar();
+        int maxScroll = Math.Max(
+            0,
+            Mathf.CeilToInt((float)(scrollBar.MaxValue - scrollBar.Page))
+        );
+        _test.True(maxScroll > 0, $"{contextLabel}：长词条应产生可到达末尾的滚动范围。");
+        tooltip.BodyScroll.ScrollVertical = maxScroll;
+        await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+        await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+
+        int finalIndex = tooltip.EntriesSection.GetChildCount() - 1;
+        Control finalEntry = finalIndex >= 0
+            ? tooltip.EntriesSection.GetChildOrNull<Control>(finalIndex)
+            : null;
+        Label finalTitle = finalEntry?.FindChild("EntryTitle", recursive: true, owned: false) as Label;
+        _test.True(
+            finalEntry != null
+                && tooltip.BodyScroll.GetGlobalRect().Encloses(finalEntry.GetGlobalRect())
+                && (
+                    string.IsNullOrEmpty(expectedFinalTitleNeedle)
+                    || (finalTitle?.Text ?? "").Contains(
+                        expectedFinalTitleNeedle,
+                        StringComparison.Ordinal
+                    )
+                ),
+            $"{contextLabel}：滚动到底部后末张词条卡应完整进入 BodyScroll 可视区域。"
+        );
+        _test.True(
+            tooltip.GetGlobalRect().Encloses(tooltip.FooterHintLabel.GetGlobalRect())
+                && tooltip.FooterHintLabel.GetGlobalRect().Position.Y
+                    >= tooltip.BodyScroll.GetGlobalRect().End.Y - 1f,
+            $"{contextLabel}：固定页脚应完整位于悬浮卡片内和 BodyScroll 下方。"
+        );
+    }
+
+    private static bool HasRenderedEntryCard(
+        VBoxContainer entriesSection,
+        string categoryTag,
+        string titleNeedle,
+        string bodyNeedle = null
+    )
+    {
+        if (entriesSection == null)
+            return false;
+        int count = entriesSection.GetChildCount();
+        for (int i = 0; i < count; i++)
+        {
+            Node card = entriesSection.GetChild(i);
+            if (!card.Name.ToString().StartsWith("TooltipEntry_", StringComparison.Ordinal))
+                continue;
+            Label catLabel = card.FindChild("CategoryLabel", recursive: true, owned: false) as Label;
+            Label titleLabel = card.FindChild("EntryTitle", recursive: true, owned: false) as Label;
+            Label bodyLabel = card.FindChild("EntryBody", recursive: true, owned: false) as Label;
+
+            string catText = catLabel?.Text ?? "";
+            string titleText = titleLabel?.Text ?? "";
+            string bodyText = bodyLabel?.Text ?? "";
+
+            if (!string.Equals(catText, categoryTag, StringComparison.Ordinal))
+                continue;
+            if (
+                !string.IsNullOrEmpty(titleNeedle)
+                && !titleText.Contains(titleNeedle, StringComparison.Ordinal)
+            )
+                continue;
+            if (
+                !string.IsNullOrEmpty(bodyNeedle)
+                && !bodyText.Contains(bodyNeedle, StringComparison.Ordinal)
+                && !titleText.Contains(bodyNeedle, StringComparison.Ordinal)
+            )
+                continue;
+            return true;
+        }
+        return false;
+    }
+
+    private static int CountRenderedEntryCards(VBoxContainer entriesSection, string categoryTag)
+    {
+        if (entriesSection == null)
+            return 0;
+        int matched = 0;
+        int count = entriesSection.GetChildCount();
+        for (int i = 0; i < count; i++)
+        {
+            Node card = entriesSection.GetChild(i);
+            if (!card.Name.ToString().StartsWith("TooltipEntry_", StringComparison.Ordinal))
+                continue;
+            Label catLabel = card.FindChild("CategoryLabel", recursive: true, owned: false) as Label;
+            if (string.Equals(catLabel?.Text ?? "", categoryTag, StringComparison.Ordinal))
+                matched++;
+        }
+        return matched;
+    }
+
+    private static void ClearAllPartyEquipment(PartyState partyState)
+    {
+        foreach (
+            PartyMemberState memberState in partyState?.GetMemberStates()
+                ?? new List<PartyMemberState>()
+        )
+        {
+            if (memberState != null)
+                memberState.equipment_state = new EquipmentState();
         }
     }
 

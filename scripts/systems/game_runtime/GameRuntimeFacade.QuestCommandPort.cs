@@ -411,7 +411,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeQuestCommandPort
         (Error)PersistPartyStateInternal();
 
     void IGameRuntimeQuestCommandPort.UpdateStatus(string message) =>
-        UpdateStatusInternal(message);
+        UpdateStatusInternal(message, WorldNotificationKind.Quest);
 }
 
 internal static class QuestAcceptEncounterPlacement

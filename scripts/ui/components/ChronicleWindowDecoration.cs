@@ -6,30 +6,68 @@ public partial class ChronicleWindowDecoration : Control
     public Texture2D Artwork { get; set; }
     private TextureRect _vignette;
 
+    public bool IsArtworkVisible =>
+        _vignette != null
+        && GodotObject.IsInstanceValid(_vignette)
+        && _vignette.Visible
+        && _vignette.Texture != null;
+
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
         ClipContents = true;
         if (Artwork != null)
         {
-            _vignette = new TextureRect
-            {
-                Name = "HeaderVignette",
-                Texture = Artwork,
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-                MouseFilter = MouseFilterEnum.Ignore,
-                Material = GD.Load<ShaderMaterial>("res://scenes/ui/styles/chronicle_header_material.tres"),
-            };
-            AddChild(_vignette);
+            TextureRect vignette = EnsureVignette();
+            vignette.Texture = Artwork;
+            vignette.Visible = true;
         }
         Resized += UpdateDecoration;
         UpdateDecoration();
     }
 
+    public void SetArtwork(Texture2D artwork)
+    {
+        Artwork = artwork;
+        if (artwork != null)
+        {
+            TextureRect vignette = EnsureVignette();
+            vignette.Texture = artwork;
+            vignette.Visible = true;
+            UpdateDecoration();
+            return;
+        }
+
+        if (_vignette != null && GodotObject.IsInstanceValid(_vignette))
+        {
+            _vignette.Visible = false;
+            _vignette.Texture = null;
+        }
+        QueueRedraw();
+    }
+
+    private TextureRect EnsureVignette()
+    {
+        if (_vignette != null && GodotObject.IsInstanceValid(_vignette))
+            return _vignette;
+
+        _vignette = new TextureRect
+        {
+            Name = "HeaderVignette",
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Material = GD.Load<ShaderMaterial>(
+                "res://scenes/ui/styles/chronicle_header_material.tres"
+            ),
+        };
+        AddChild(_vignette);
+        return _vignette;
+    }
+
     private void UpdateDecoration()
     {
-        if (_vignette != null)
+        if (_vignette != null && GodotObject.IsInstanceValid(_vignette))
         {
             float width = Mathf.Min(320, Size.X * 0.42f);
             _vignette.Position = new Vector2(Size.X - width - 10, 3);

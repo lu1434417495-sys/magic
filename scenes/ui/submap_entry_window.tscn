@@ -1,10 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 ; Scene purpose: Reusable confirmation modal scene for submap entry, battle start, and game-over return flows.
 
 [ext_resource type="Script" path="res://scripts/ui/SubmapEntryWindow.cs" id="1_window"]
 
 [ext_resource type="Theme" path="res://scenes/ui/styles/chronicle_theme.tres" id="90_chronicle"]
 [ext_resource type="Texture2D" path="res://assets/ui/windows/settlement_vignette.png" id="91_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/windows/travel_kit_vignette.png" id="92_harvest_art"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_briefing"]
 content_margin_left = 16.0
@@ -33,6 +34,7 @@ grow_vertical = 2
 visible = false
 script = ExtResource("1_window")
 HeaderArtwork = ExtResource("91_art")
+ResourceHarvestHeaderArtwork = ExtResource("92_harvest_art")
 
 [node name="Shade" type="ColorRect" parent="."]
 color = Color(0.018, 0.023, 0.03, 0.48)
