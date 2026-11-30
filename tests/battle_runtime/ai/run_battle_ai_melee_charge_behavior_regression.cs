@@ -26,6 +26,13 @@ public partial class run_battle_ai_melee_charge_behavior_regression : LifecycleT
             TestChargeActionScoresWithResolvedStopAnchor();
             TestChargeBlockedAtStartClosesLogicalAttack();
             TestChargeTraceBalancesWhenPreviewThrows();
+            TestThreeUnitMeleeChargeEngagesNearTargetWithoutOscillatingSouth();
+            TestZeroMovePointsWithNearAndFarTargetsStillChargesFarTarget();
+            TestBlockedNearTargetByTerrainOrBarrierStillAllowsChargeToFarTarget();
+            TestDamagingChargeSkillNotSuppressedWhenNearTargetWithinMinDistance();
+            TestChargeStateWithoutMoveToRangeIsNotSuppressed();
+            TestFrontlineBulwarkAndPackLeaderCloseInAtDistanceTwoWithoutSafetyGateRejection();
+            TestSuppressedChargeFallbackPassesMutationGuardAndReleasesBindings();
         }
         catch (Exception exception)
         {
@@ -671,6 +678,701 @@ public partial class run_battle_ai_melee_charge_behavior_regression : LifecycleT
         );
     }
 
+    private void TestThreeUnitMeleeChargeEngagesNearTargetWithoutOscillatingSouth()
+    {
+        using BattleRuntimeScope runtimeScope = BuildRuntimeWithEnemyContent();
+        BattleRuntimeModule runtime = runtimeScope.Runtime;
+        BattleState state = BuildFlatState(new Vector2I(24, 46));
+        BattleUnitState wolf = BuildAiUnit(
+            "oscillation_repro_wolf",
+            "防震荡荒狼",
+            "hostile",
+            new Vector2I(21, 37),
+            "melee_aggressor",
+            "engage",
+            new[] { "charge", "basic_attack" },
+            36,
+            2
+        );
+        ApplyDefaultNaturalMeleeWeapon(wolf);
+        wolf.SetCurrentMovePoints(4);
+        wolf.SetCurrentStamina(80);
+        wolf.attribute_snapshot.SetValue("stamina_max", 80);
+
+        BattleUnitState northTarget = BuildManualUnit(
+            "north_target",
+            "北方目标",
+            "player",
+            new Vector2I(21, 31),
+            new[] { "basic_attack" }
+        );
+        ApplyDefaultNaturalMeleeWeapon(northTarget);
+        BattleUnitState southTarget = BuildManualUnit(
+            "south_target",
+            "南方目标",
+            "player",
+            new Vector2I(21, 43),
+            new[] { "basic_attack" }
+        );
+        ApplyDefaultNaturalMeleeWeapon(southTarget);
+
+        AddUnitToState(runtime, state, wolf, isEnemy: true);
+        AddUnitToState(runtime, state, northTarget, isEnemy: false);
+        AddUnitToState(runtime, state, southTarget, isEnemy: false);
+        state.phase = "unit_acting";
+        state.active_unit_id = wolf.unit_id;
+        runtime.SetupStateForTests(state);
+
+        BattleAiDecision openDecision = runtime._ai_service
+            .ChooseCommand(BuildProductionAiContext(runtime, wolf), captureTrace: false)
+            ?.Decision;
+        _test.Eq(
+            openDecision?.action_id ?? (StringName)"",
+            (StringName)"wolf_charge_open",
+            "三单位开局距离均为 6 时，荒狼应先用 wolf_charge_open 冲锋接敌。"
+        );
+        _test.Eq(
+            openDecision?.command?.skill_id ?? (StringName)"",
+            (StringName)"charge",
+            "开局冲锋应产出 charge 技能命令。"
+        );
+        using (BattleEventBatch openBatch = runtime.IssueCommand(openDecision.command))
+        {
+            _test.True(openBatch != null, "开局冲锋应成功结算。");
+        }
+        _test.Eq(
+            wolf.GetAnchorCoord(),
+            new Vector2I(21, 33),
+            "开局向北冲锋 4 格后应停在 (21,33)，距离北方目标 2 格。"
+        );
+
+        wolf.ResetTurnStateForTurnStartTyped();
+        wolf.SetCurrentAp(2);
+        wolf.SetCurrentMovePoints(4);
+        wolf.SetCurrentStamina(80);
+        wolf.SetCooldownTyped("charge", 0);
+        wolf.ai_state_id = "engage";
+
+        BattleAiContext closeContext = BuildProductionAiContext(runtime, wolf);
+        closeContext.trace_enabled = true;
+        BattleAiDecisionResult closeResult = runtime._ai_service.ChooseCommand(
+            closeContext,
+            captureTrace: true
+        );
+        BattleAiDecision closeDecision = closeResult?.Decision;
+        string closeTrace = FormatActionTraces(closeResult?.TurnTrace?.ActionTraces);
+        _test.Eq(
+            closeDecision?.action_id ?? (StringName)"",
+            (StringName)"wolf_close_in",
+            $"已贴近北方目标(距离 2)且普通移动可接敌攻击时，不得再向南方远敌冲锋震荡。 trace={closeTrace}"
+        );
+        _test.Eq(
+            closeDecision?.command?.command_type ?? (StringName)"",
+            BattleTypedNames.ToStringName(BattleCommandKind.Move),
+            $"防震荡决策应输出普通移动指令。 trace={closeTrace}"
+        );
+        _test.Eq(
+            closeDecision?.command?.target_coord ?? new Vector2I(-1, -1),
+            new Vector2I(21, 32),
+            $"应从 (21,33) 走到贴身格 (21,32) 接敌北方目标。 trace={closeTrace}"
+        );
+        using (BattleEventBatch moveBatch = runtime.IssueCommand(closeDecision.command))
+        {
+            _test.True(moveBatch != null, "向北方目标贴身的普通移动应成功执行。");
+        }
+        _test.Eq(
+            wolf.GetAnchorCoord(),
+            new Vector2I(21, 32),
+            "普通移动后荒狼应落位在 (21,32)。"
+        );
+
+        int northHpBefore = northTarget.GetCurrentHp();
+        BattleAiDecision attackDecision = runtime._ai_service
+            .ChooseCommand(BuildProductionAiContext(runtime, wolf), captureTrace: false)
+            ?.Decision;
+        _test.True(
+            attackDecision?.command?.IsSkill() == true
+                && attackDecision.command.target_unit_id == northTarget.unit_id,
+            $"贴身到 (21,32) 后，本回合剩余 AP 应直接攻击北方目标。 actual={attackDecision?.action_id}"
+        );
+        using (BattleEventBatch attackBatch = runtime.IssueCommand(attackDecision.command))
+        {
+            _test.True(attackBatch != null, "贴身攻击应成功结算。");
+        }
+        _test.True(
+            northTarget.GetCurrentHp() < northHpBefore,
+            $"贴身攻击应对北方目标造成真实伤害。 before={northHpBefore} after={northTarget.GetCurrentHp()}"
+        );
+    }
+
+    private void TestZeroMovePointsWithNearAndFarTargetsStillChargesFarTarget()
+    {
+        using BattleRuntimeScope runtimeScope = BuildRuntimeWithEnemyContent();
+        BattleRuntimeModule runtime = runtimeScope.Runtime;
+        BattleState state = BuildFlatState(new Vector2I(8, 5));
+        BattleUnitState wolf = BuildAiUnit(
+            "zero_mp_charge_wolf",
+            "零移动力冲锋狼",
+            "hostile",
+            new Vector2I(0, 1),
+            "melee_aggressor",
+            "engage",
+            new[] { "charge", "basic_attack" },
+            36,
+            2
+        );
+        ApplyDefaultNaturalMeleeWeapon(wolf);
+        wolf.SetCurrentMovePoints(0);
+        wolf.SetCurrentStamina(80);
+        wolf.attribute_snapshot.SetValue("stamina_max", 80);
+
+        BattleUnitState nearTarget = BuildManualUnit(
+            "zero_mp_near_target",
+            "近处目标",
+            "player",
+            new Vector2I(0, 3),
+            new[] { "basic_attack" }
+        );
+        BattleUnitState farTarget = BuildManualUnit(
+            "zero_mp_far_target",
+            "远处目标",
+            "player",
+            new Vector2I(6, 1),
+            new[] { "basic_attack" }
+        );
+        AddUnitToState(runtime, state, wolf, isEnemy: true);
+        AddUnitToState(runtime, state, nearTarget, isEnemy: false);
+        AddUnitToState(runtime, state, farTarget, isEnemy: false);
+        state.phase = "unit_acting";
+        state.active_unit_id = wolf.unit_id;
+        runtime.SetupStateForTests(state);
+
+        BattleAiDecision decision = runtime._ai_service
+            .ChooseCommand(BuildProductionAiContext(runtime, wolf), captureTrace: false)
+            ?.Decision;
+        _test.Eq(
+            decision?.action_id ?? (StringName)"",
+            (StringName)"wolf_charge_open",
+            "移动力为 0 时无法用普通移动接敌，应允许回退评估并冲锋远距目标。"
+        );
+        _test.Eq(
+            decision?.command?.skill_id ?? (StringName)"",
+            (StringName)"charge",
+            "零移动力时仍应产出 charge 指令。"
+        );
+    }
+
+    private void TestBlockedNearTargetByTerrainOrBarrierStillAllowsChargeToFarTarget()
+    {
+        // Case A: impassable DeepWater wall blocks all normal movement paths to near target.
+        using (BattleRuntimeScope terrainScope = BuildRuntimeWithEnemyContent())
+        {
+            BattleRuntimeModule runtime = terrainScope.Runtime;
+            BattleState state = BuildFlatState(new Vector2I(10, 5));
+            for (int x = 0; x < 10; x++)
+            {
+                BattleCellState waterCell = state.GetCell(new Vector2I(x, 1));
+                waterCell.base_terrain = BattleTerrainRules.ToStringName(BattleTerrainKind.DeepWater);
+                waterCell.RecalculateRuntimeValues();
+            }
+            state.RebuildCellColumns();
+
+            BattleUnitState wolf = BuildAiUnit(
+                "terrain_blocked_wolf",
+                "地形阻断狼",
+                "hostile",
+                new Vector2I(4, 2),
+                "melee_aggressor",
+                "engage",
+                new[] { "charge", "basic_attack" },
+                36,
+                2
+            );
+            ApplyDefaultNaturalMeleeWeapon(wolf);
+            wolf.SetCurrentMovePoints(4);
+            wolf.SetCurrentStamina(80);
+            wolf.attribute_snapshot.SetValue("stamina_max", 80);
+
+            BattleUnitState nearTarget = BuildManualUnit(
+                "terrain_blocked_near",
+                "隔水近敌",
+                "player",
+                new Vector2I(4, 0),
+                new[] { "basic_attack" }
+            );
+            BattleUnitState farTarget = BuildManualUnit(
+                "terrain_open_far",
+                "同侧远敌",
+                "player",
+                new Vector2I(9, 2),
+                new[] { "basic_attack" }
+            );
+            AddUnitToState(runtime, state, wolf, isEnemy: true);
+            AddUnitToState(runtime, state, nearTarget, isEnemy: false);
+            AddUnitToState(runtime, state, farTarget, isEnemy: false);
+            state.phase = "unit_acting";
+            state.active_unit_id = wolf.unit_id;
+            runtime.SetupStateForTests(state);
+
+            BattleAiDecisionResult result = runtime._ai_service.ChooseCommand(
+                BuildProductionAiContext(runtime, wolf),
+                captureTrace: true
+            );
+            BattleAiDecision decision = result?.Decision;
+            string trace = FormatActionTraces(result?.TurnTrace?.ActionTraces);
+            _test.Eq(
+                decision?.action_id ?? (StringName)"",
+                (StringName)"wolf_charge_open",
+                $"近敌被不可通行地形阻断且普通移动不可达时，应允许冲锋同侧远敌。 winner={FormatDecisionScore(decision)} trace={trace}"
+            );
+            _test.Eq(
+                decision?.command?.skill_id ?? (StringName)"",
+                (StringName)"charge",
+                $"地形阻断近敌场景下应产出 charge 技能指令。 winner={FormatDecisionScore(decision)} trace={trace}"
+            );
+        }
+
+        // Case B: layered barrier enclosing near target blocks post-move attack against near target.
+        using (BattleRuntimeScope barrierScope = BuildRuntimeWithEnemyContent())
+        {
+            BattleRuntimeModule runtime = barrierScope.Runtime;
+            BattleState state = BuildFlatState(new Vector2I(10, 5));
+            BattleUnitState wolf = BuildAiUnit(
+                "barrier_blocked_wolf",
+                "屏障阻断狼",
+                "hostile",
+                new Vector2I(4, 2),
+                "melee_aggressor",
+                "engage",
+                new[] { "charge", "basic_attack" },
+                36,
+                2
+            );
+            ApplyDefaultNaturalMeleeWeapon(wolf);
+            wolf.SetCurrentMovePoints(4);
+            wolf.SetCurrentStamina(80);
+            wolf.attribute_snapshot.SetValue("stamina_max", 80);
+
+            BattleUnitState nearTarget = BuildManualUnit(
+                "barrier_blocked_near",
+                "屏障内近敌",
+                "player",
+                new Vector2I(4, 0),
+                new[] { "basic_attack" }
+            );
+            BattleUnitState farTarget = BuildManualUnit(
+                "barrier_open_far",
+                "无屏障远敌",
+                "player",
+                new Vector2I(9, 2),
+                new[] { "basic_attack" }
+            );
+            AddUnitToState(runtime, state, wolf, isEnemy: true);
+            AddUnitToState(runtime, state, nearTarget, isEnemy: false);
+            AddUnitToState(runtime, state, farTarget, isEnemy: false);
+
+            var barrierLayer = new BattleBarrierLayerState
+            {
+                LayerId = "wall",
+                DisplayName = "阻断屏障层",
+                Order = 1,
+                Broken = false,
+            };
+            barrierLayer.SetBlockedCategories(
+                new[] { new StringName("physical"), new StringName("magic") }
+            );
+            var barrier = new BattleBarrierInstanceState
+            {
+                BarrierInstanceId = "charge_near_target_barrier",
+                ProfileId = "charge_near_target_barrier",
+                DisplayName = "隔绝法球",
+                SourceUnitId = nearTarget.unit_id,
+                SourceSkillId = "barrier_probe",
+                AnchorCoord = nearTarget.GetAnchorCoord(),
+                RadiusCells = 0,
+                AreaPattern = "single",
+                RemainingTu = 60,
+                CreatedTu = 0,
+                SaveDc = 15,
+                CatchAllProjectedEffects = true,
+            };
+            barrier.SetLayers(new[] { barrierLayer });
+            state.PutLayeredBarrierField(barrier.BarrierInstanceId, barrier);
+
+            state.phase = "unit_acting";
+            state.active_unit_id = wolf.unit_id;
+            runtime.SetupStateForTests(state);
+
+            BattleAiDecisionResult result = runtime._ai_service.ChooseCommand(
+                BuildProductionAiContext(runtime, wolf),
+                captureTrace: true
+            );
+            BattleAiDecision decision = result?.Decision;
+            string trace = FormatActionTraces(result?.TurnTrace?.ActionTraces);
+            _test.Eq(
+                decision?.action_id ?? (StringName)"",
+                (StringName)"wolf_charge_open",
+                $"近敌被多层屏障隔绝且移动后无法攻击时，应允许冲锋无屏障远敌。 winner={FormatDecisionScore(decision)} trace={trace}"
+            );
+            _test.Eq(
+                decision?.command?.skill_id ?? (StringName)"",
+                (StringName)"charge",
+                $"屏障阻断近敌场景下应产出 charge 技能指令。 winner={FormatDecisionScore(decision)} trace={trace}"
+            );
+        }
+    }
+
+    private void TestDamagingChargeSkillNotSuppressedWhenNearTargetWithinMinDistance()
+    {
+        using BattleRuntimeScope runtimeScope = BuildRuntimeWithEnemyContent();
+        BattleRuntimeModule runtime = runtimeScope.Runtime;
+        BattleState state = BuildFlatState(new Vector2I(8, 5));
+        BattleUnitState charger = BuildAiUnit(
+            "damaging_charge_unit",
+            "旋风冲锋测试者",
+            "hostile",
+            new Vector2I(0, 1),
+            "melee_aggressor",
+            "engage",
+            new[] { "warrior_whirlwind_slash", "basic_attack" },
+            36,
+            2
+        );
+        charger.ApplyWeaponProjectionTyped(
+            new WeaponProjection
+            {
+                weapon_profile_kind = "equipped",
+                weapon_item_id = "test_greatsword",
+                weapon_profile_type_id = "greatsword",
+                weapon_range_type = "melee",
+                weapon_family = "sword",
+                weapon_current_grip = "two_handed",
+                weapon_attack_range = 1,
+                weapon_two_handed_dice = new WeaponDice { dice_count = 1, dice_sides = 10 },
+                weapon_uses_two_hands = true,
+                weapon_physical_damage_tag = "physical_slash",
+            }
+        );
+        charger.SetCurrentMovePoints(4);
+        charger.SetCurrentStamina(80);
+        charger.attribute_snapshot.SetValue("stamina_max", 80);
+        charger.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura));
+        charger.SetCurrentAura(120);
+        charger.attribute_snapshot.SetValue("aura_max", 120);
+
+        BattleUnitState nearTarget = BuildManualUnit(
+            "damaging_charge_near",
+            "近处目标",
+            "player",
+            new Vector2I(0, 3),
+            new[] { "basic_attack" }
+        );
+        BattleUnitState farTarget = BuildManualUnit(
+            "damaging_charge_far",
+            "远处目标",
+            "player",
+            new Vector2I(6, 1),
+            new[] { "basic_attack" }
+        );
+        AddUnitToState(runtime, state, charger, isEnemy: true);
+        AddUnitToState(runtime, state, nearTarget, isEnemy: false);
+        AddUnitToState(runtime, state, farTarget, isEnemy: false);
+        state.phase = "unit_acting";
+        state.active_unit_id = charger.unit_id;
+        runtime.SetupStateForTests(state);
+
+        UseChargeActionDefinition action = TestEnemyDefinitionFactory.UseCharge(
+            "damaging_charge_probe",
+            "warrior_whirlwind_slash",
+            scoreBucketId: "charge_open",
+            targetSelector: "nearest_enemy",
+            minimumChargeMoveDistance: 3
+        );
+        BattleAiContext context = BuildProductionAiContext(runtime, charger);
+        context.trace_enabled = true;
+        BattleAiDecision decision = null;
+        try
+        {
+            decision = new BattleAiChargeActionEvaluator().Evaluate(action, context);
+            string trace = FormatActionTraces(context.GetActionTracesTyped());
+            _test.True(
+                decision?.command != null,
+                $"包含伤害/路径攻击效果的冲锋技能在近敌 <= 3 时不应被纯位移防震荡门槛提前截断。 block={runtime.GetSkillCastBlockReason(charger, runtime.GetSkillDefinitionTyped("warrior_whirlwind_slash"))} trace={trace}"
+            );
+            _test.Eq(
+                decision?.command?.skill_id ?? (StringName)"",
+                (StringName)"warrior_whirlwind_slash",
+                $"非纯位移冲锋应继续评估并产出 warrior_whirlwind_slash 冲锋指令。 trace={trace}"
+            );
+            _test.False(
+                trace.Contains("primary_target_engageable_by_normal_move", StringComparison.Ordinal),
+                $"非纯位移冲锋不应触发纯位移防震荡早退。 trace={trace}"
+            );
+        }
+        finally
+        {
+            decision?.ClearOwnedRuntimeReferences();
+            context.ClearRuntimeBindings();
+        }
+    }
+
+    private void TestChargeStateWithoutMoveToRangeIsNotSuppressed()
+    {
+        using BattleRuntimeScope runtimeScope = BuildRuntimeWithEnemyContent();
+        BattleRuntimeModule runtime = runtimeScope.Runtime;
+        BattleState state = BuildFlatState(new Vector2I(8, 5));
+        BattleUnitState wolf = BuildAiUnit(
+            "charge_only_state_wolf",
+            "无移动动作状态狼",
+            "hostile",
+            new Vector2I(0, 1),
+            "melee_aggressor",
+            "engage",
+            new[] { "charge", "basic_attack" },
+            36,
+            2
+        );
+        ApplyDefaultNaturalMeleeWeapon(wolf);
+        wolf.SetCurrentMovePoints(4);
+        wolf.SetCurrentStamina(80);
+        wolf.attribute_snapshot.SetValue("stamina_max", 80);
+
+        BattleUnitState nearTarget = BuildManualUnit(
+            "charge_only_near",
+            "近处目标",
+            "player",
+            new Vector2I(0, 3),
+            new[] { "basic_attack" }
+        );
+        BattleUnitState farTarget = BuildManualUnit(
+            "charge_only_far",
+            "远处目标",
+            "player",
+            new Vector2I(6, 1),
+            new[] { "basic_attack" }
+        );
+        AddUnitToState(runtime, state, wolf, isEnemy: true);
+        AddUnitToState(runtime, state, nearTarget, isEnemy: false);
+        AddUnitToState(runtime, state, farTarget, isEnemy: false);
+        state.phase = "unit_acting";
+        state.active_unit_id = wolf.unit_id;
+        runtime.SetupStateForTests(state);
+
+        UseChargeActionDefinition chargeAction = TestEnemyDefinitionFactory.UseCharge(
+            "charge_only_open",
+            "charge",
+            scoreBucketId: "charge_open",
+            targetSelector: "nearest_enemy",
+            minimumChargeMoveDistance: 3
+        );
+        using var customPlan = new BattleAiRuntimeActionPlan();
+        customPlan.AddStateActions(
+            "engage",
+            new EnemyAiActionDefinition[]
+            {
+                chargeAction,
+                TestEnemyDefinitionFactory.Wait("charge_only_wait"),
+            }
+        );
+
+        BattleAiContext context = BuildProductionAiContext(runtime, wolf);
+        context.runtime_action_plan = customPlan;
+        BattleAiDecision decision = null;
+        try
+        {
+            decision = new BattleAiChargeActionEvaluator().Evaluate(chargeAction, context);
+            _test.True(
+                decision?.command != null,
+                "当前状态仅包含 use_charge + wait（无 move_to_range）时，不应抑制冲锋次选目标。"
+            );
+            _test.Eq(
+                decision?.command?.skill_id ?? (StringName)"",
+                (StringName)"charge",
+                "无 move_to_range 状态下应正常产出 charge 指令。"
+            );
+        }
+        finally
+        {
+            decision?.ClearOwnedRuntimeReferences();
+            context.ClearRuntimeBindings();
+        }
+    }
+
+    private void TestFrontlineBulwarkAndPackLeaderCloseInAtDistanceTwoWithoutSafetyGateRejection()
+    {
+        (string BrainId, string StateId, string ExpectedCloseInActionId)[] cases =
+        {
+            ("frontline_bulwark", "engage", "vanguard_close_in"),
+            ("pack_leader", "hunt", "pack_leader_close_in"),
+        };
+
+        foreach ((string brainId, string stateId, string expectedActionId) in cases)
+        {
+            using BattleRuntimeScope runtimeScope = BuildRuntimeWithEnemyContent();
+            BattleRuntimeModule runtime = runtimeScope.Runtime;
+            BattleState state = BuildFlatState(new Vector2I(8, 8));
+            BattleUnitState actor = BuildAiUnit(
+                $"{brainId}_close_in_actor",
+                $"{brainId} 贴身测试单位",
+                "hostile",
+                new Vector2I(0, 1),
+                brainId,
+                stateId,
+                new[] { "charge", "basic_attack" },
+                42,
+                2
+            );
+            ApplyDefaultNaturalMeleeWeapon(actor);
+            actor.SetCurrentMovePoints(4);
+            actor.SetCurrentStamina(80);
+            actor.attribute_snapshot.SetValue("stamina_max", 80);
+
+            BattleUnitState nearTarget = BuildManualUnit(
+                $"{brainId}_near_target",
+                "近处威胁目标",
+                "player",
+                new Vector2I(2, 1),
+                new[] { "basic_attack" }
+            );
+            ApplyDefaultNaturalMeleeWeapon(nearTarget);
+            BattleUnitState farTarget = BuildManualUnit(
+                $"{brainId}_far_target",
+                "远处目标",
+                "player",
+                new Vector2I(0, 6),
+                new[] { "basic_attack" }
+            );
+            ApplyDefaultNaturalMeleeWeapon(farTarget);
+
+            AddUnitToState(runtime, state, actor, isEnemy: true);
+            AddUnitToState(runtime, state, nearTarget, isEnemy: false);
+            AddUnitToState(runtime, state, farTarget, isEnemy: false);
+            state.phase = "unit_acting";
+            state.active_unit_id = actor.unit_id;
+            runtime.SetupStateForTests(state);
+
+            BattleAiContext context = BuildProductionAiContext(runtime, actor);
+            context.trace_enabled = true;
+            BattleAiDecisionResult result = runtime._ai_service.ChooseCommand(
+                context,
+                captureTrace: true
+            );
+            BattleAiDecision decision = result?.Decision;
+            string trace = FormatActionTraces(result?.TurnTrace?.ActionTraces);
+            _test.Eq(
+                decision?.action_id ?? (StringName)"",
+                new StringName(expectedActionId),
+                $"{brainId} 在距离 2 时应通过 {expectedActionId} 贴身，不得被 SafetyGate 拒绝或转去冲锋远敌。 trace={trace}"
+            );
+            _test.Eq(
+                decision?.command?.command_type ?? (StringName)"",
+                BattleTypedNames.ToStringName(BattleCommandKind.Move),
+                $"{brainId} 在距离 2 应选择普通移动贴身。 trace={trace}"
+            );
+            _test.Eq(
+                decision?.command?.target_coord ?? new Vector2I(-1, -1),
+                new Vector2I(1, 1),
+                $"{brainId} 应移动到 (1,1) 贴身近敌。 trace={trace}"
+            );
+        }
+    }
+
+    private void TestSuppressedChargeFallbackPassesMutationGuardAndReleasesBindings()
+    {
+        using BattleRuntimeScope runtimeScope = BuildRuntimeWithEnemyContent();
+        BattleRuntimeModule runtime = runtimeScope.Runtime;
+#if MAGIC_AI_MUTATION_DIAGNOSTICS
+        runtime._ai_service.MutationGuardMode = BattleAiMutationGuardMode.FullSnapshotDiagnostic;
+#endif
+        BattleState state = BuildFlatState(new Vector2I(8, 5));
+        BattleUnitState wolf = BuildAiUnit(
+            "mutation_guard_charge_wolf",
+            "变异守卫冲锋狼",
+            "hostile",
+            new Vector2I(0, 1),
+            "melee_aggressor",
+            "engage",
+            new[] { "charge", "basic_attack" },
+            36,
+            2
+        );
+        ApplyDefaultNaturalMeleeWeapon(wolf);
+        wolf.SetCurrentMovePoints(4);
+        wolf.SetCurrentStamina(80);
+        wolf.attribute_snapshot.SetValue("stamina_max", 80);
+
+        BattleUnitState nearTarget = BuildManualUnit(
+            "mutation_guard_near",
+            "守卫近处目标",
+            "player",
+            new Vector2I(0, 3),
+            new[] { "basic_attack" }
+        );
+        BattleUnitState farTarget = BuildManualUnit(
+            "mutation_guard_far",
+            "守卫远处目标",
+            "player",
+            new Vector2I(6, 1),
+            new[] { "basic_attack" }
+        );
+        AddUnitToState(runtime, state, wolf, isEnemy: true);
+        AddUnitToState(runtime, state, nearTarget, isEnemy: false);
+        AddUnitToState(runtime, state, farTarget, isEnemy: false);
+        state.phase = "unit_acting";
+        state.active_unit_id = wolf.unit_id;
+        runtime.SetupStateForTests(state);
+
+        BattleAiContext context = BuildProductionAiContext(runtime, wolf);
+        context.trace_enabled = true;
+        BattleAiDecisionResult result = runtime._ai_service.ChooseCommand(
+            context,
+            captureTrace: true
+        );
+        BattleAiDecision decision = result?.Decision;
+        string trace = FormatActionTraces(result?.TurnTrace?.ActionTraces);
+
+        _test.Eq(
+            decision?.action_id ?? (StringName)"",
+            (StringName)"wolf_close_in",
+            $"变异守卫下纯位移冲锋防震荡应让位于 wolf_close_in。 trace={trace}"
+        );
+        _test.Eq(
+            decision?.command?.command_type ?? (StringName)"",
+            BattleTypedNames.ToStringName(BattleCommandKind.Move),
+            $"防震荡结果应为合法移动命令。 trace={trace}"
+        );
+        _test.False(
+            context.HasRuntimeBindings,
+            "ChooseCommand 结束后 BattleAiContext 不得残留任何 runtime bindings。"
+        );
+    }
+
+    private static BattleAiContext BuildProductionAiContext(
+        BattleRuntimeModule runtime,
+        BattleUnitState unitState
+    )
+    {
+        runtime._ensure_ai_action_plan_for_unit(unitState);
+        BattleAiContext context = runtime._prepare_ai_context_for_decision(unitState);
+        runtime._bind_ai_helper_services_for_decision(unitState, context);
+        return context;
+    }
+
+    private static void ApplyDefaultNaturalMeleeWeapon(BattleUnitState unit)
+    {
+        unit?.SetNaturalWeaponProjectionTyped(
+            "natural_weapon",
+            "physical_pierce",
+            1,
+            new WeaponDice
+            {
+                dice_count = 1,
+                dice_sides = 6,
+                flat_bonus = 0,
+            }
+        );
+    }
+
     private static BattleRuntimeScope BuildRuntimeWithEnemyContent(
         bool useFormalDamageEstimates = false
     )
@@ -822,17 +1524,56 @@ public partial class run_battle_ai_melee_charge_behavior_regression : LifecycleT
             var candidateScores = new List<string>();
             foreach (AiCandidateSummary candidate in trace.TopCandidates)
             {
-                candidateScores.Add($"{candidate.Label}:{candidate.TotalScore}");
+                candidateScores.Add(
+                    $"{candidate.Label}:total={candidate.TotalScore},"
+                        + $"cmd={candidate.Command?.CommandType}/{candidate.Command?.SkillId},"
+                        + FormatScoreFacts(candidate.ScoreInput)
+                );
             }
+            string opportunity = trace.Metadata.TryGetValue(
+                "combat_opportunity",
+                out object opportunityValue
+            )
+                ? opportunityValue?.ToString() ?? ""
+                : "";
             parts.Add(
                 $"{trace.ActionId}[eval={trace.EvaluationCount},candidates={trace.CandidateCount},"
                     + $"blocked={trace.BlockedCount},preview_reject={trace.PreviewRejectCount},"
-                    + $"chosen={trace.Chosen},scores={string.Join(",", candidateScores)},"
+                    + $"chosen={trace.Chosen},opportunity={opportunity},"
+                    + $"best={FormatScoreFacts(trace.BestScoreInput)},"
+                    + $"scores={string.Join(",", candidateScores)},"
                     + $"reasons={string.Join(",", blockReasons)}]"
             );
         }
         return string.Join(";", parts);
     }
+
+    private static string FormatDecisionScore(BattleAiDecision decision) =>
+        decision?.command == null
+            ? "none"
+            : $"action={decision.action_id},cmd={decision.command.command_type},"
+                + $"skill={decision.command.skill_id},{FormatScoreFacts(decision.score_input?.ToTraceDictionary())}";
+
+    private static string FormatScoreFacts(IReadOnlyDictionary<string, object> score)
+    {
+        if (score == null || score.Count == 0)
+            return "score=none";
+        return $"kind={ReadScoreFact(score, "action_kind")},"
+            + $"intent={ReadScoreFact(score, "action_intent")},"
+            + $"hit={ReadScoreFact(score, "estimated_hit_rate_percent")},"
+            + $"enemy_damage={ReadScoreFact(score, "estimated_enemy_damage")},"
+            + $"ally_damage={ReadScoreFact(score, "estimated_ally_damage")},"
+            + $"move_cost={ReadScoreFact(score, "move_cost")},"
+            + $"bucket={ReadScoreFact(score, "score_bucket_id")}/"
+            + ReadScoreFact(score, "score_bucket_priority");
+    }
+
+    private static string ReadScoreFact(
+        IReadOnlyDictionary<string, object> score,
+        string key
+    ) => score != null && score.TryGetValue(key, out object value)
+        ? value?.ToString() ?? ""
+        : "";
 
     private static BattleUnitState BuildManualUnit(
         StringName unitId,

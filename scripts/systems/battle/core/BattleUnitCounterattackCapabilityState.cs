@@ -125,6 +125,8 @@ internal sealed class BattleUnitCounterattackCapabilityState
     internal BattleUnitCounterattackCapabilitySnapshot CaptureRaw() =>
         new(true, Array.AsReadOnly(_ordered.ToArray()));
 
+    internal System.ReadOnlySpan<BattleCounterattackCapability> ReadOrdered() => _ordered;
+
     internal void RestoreRaw(
         BattleUnitCounterattackCapabilitySnapshot snapshot
     )

@@ -95,11 +95,11 @@ public partial class run_prepared_spell_ai_regression : LifecycleTestSceneTree
 
     private static void InstallPreparation(FlameMageSpellCommandFixture fixture)
     {
-        fixture.Runtime._equipmentAbilityBindingIndex["binding.prepared-probe"] = new EquipmentAbilityBindingDefinition
+        BattleTestFixture.PublishEquipmentAbilityBinding(fixture.Runtime, new EquipmentAbilityBindingDefinition
         {
             BindingId = "binding.prepared-probe", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { new EquipmentSpellModifierDefinition
             { ModifierId = "prepared-probe", PreparedMpCostReductionPercent = 50, PreparedMaxUsesPerBattle = 2, PreparedUsageKey = "prepared-usage" } }),
-        };
+        });
         var sources = fixture.Actor.GetEquipmentAbilitySourcesReadViewTyped().Select(source => new BattleEquipmentAbilitySourceState
         {
             EffectiveInstanceKey = source.EffectiveInstanceKey, EquipmentDefId = source.EquipmentDefId,

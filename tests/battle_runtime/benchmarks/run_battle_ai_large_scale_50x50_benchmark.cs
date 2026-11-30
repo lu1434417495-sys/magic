@@ -24,7 +24,7 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
     private const int DefaultMaxIterations = 20000;
     private const int DefaultTopHotspots = 20;
     private const int MaxIdleLoops = 25;
-    private const int FixtureVersion = 1;
+    private const int FixtureVersion = 3;
     private const string MutationGuardAbortProcessSetting = "battle_ai/fail_loud_abort_process";
 
     private static readonly int[] SectorBaseYs = { 5, 20, 35 };
@@ -36,6 +36,7 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
     private static readonly StringName BrainHealerController = "healer_controller";
 
     private static readonly StringName SkillBasicAttack = "basic_attack";
+    private static readonly StringName SkillBasicMeditation = "basic_meditation";
     private static readonly StringName SkillCharge = "charge";
     private static readonly StringName SkillHeavyStrike = "warrior_heavy_strike";
     private static readonly StringName SkillArmorBreakSlash = "warrior_armor_break_slash";
@@ -118,12 +119,31 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
 
     private void RunDeferred()
     {
-        int exitCode = Run();
-        RequestTestExit(_test.Finish("AI large-scale 50x50 benchmark", exitCode));
+        int exitCode = 1;
+        try
+        {
+            exitCode = Run();
+        }
+        catch (Exception exception)
+        {
+            _test.Fail(exception.ToString());
+        }
+        finally
+        {
+            RequestTestExit(_test.Finish("AI large-scale 50x50 benchmark", exitCode));
+        }
     }
 
     private int Run()
     {
+        string seedText = ReadStringEnvironment("AI_LARGE_BENCH_FIXED_SEED", "");
+        long? fixedSeed = null;
+        if (seedText.Length > 0)
+        {
+            if (!long.TryParse(seedText, out long seed) || seed <= 0)
+                throw new ArgumentException("AI_LARGE_BENCH_FIXED_SEED must be a positive integer.");
+            fixedSeed = seed;
+        }
         int warmupAiTurns = Math.Max(
             ReadIntEnvironment("AI_LARGE_BENCH_WARMUP_AI_TURNS", DefaultWarmupAiTurns),
             0
@@ -159,6 +179,9 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             aiMutationGuardAbortProcess
         );
         string outputPath = ResolveOptionalOutputPath();
+        GDictionary assembly = string.IsNullOrEmpty(outputPath)
+            ? null
+            : AiBenchmarkDecisionEvidence.DescribeAssembly(AiBenchmarkDecisionEvidence.FullMode);
 
         ConsoleProcessOutput.WriteStandard(
             $"[AiLargeBench] config scenario={ScenarioId} map={MapWidth}x{MapHeight} ({MapWidth * MapHeight} cells) "
@@ -171,11 +194,13 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
 
         if (warmupAiTurns > 0)
         {
+            using var probeAttachment = BattleAiDecisionProbe.Attach(new BattleAiDecisionProbe());
             RunResult warmupResult = RunPass(
                 maxAiTurns: warmupAiTurns,
                 maxIterations: maxIterations,
                 measured: false,
-                aiMutationGuardEnabled: aiMutationGuardEnabled
+                aiMutationGuardEnabled: aiMutationGuardEnabled,
+                fixedSeed: fixedSeed
             );
             ConsoleProcessOutput.WriteStandard(
                 $"[AiLargeBench]   warmup: ai_decisions={warmupResult.AiDecisions} "
@@ -189,13 +214,16 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
         }
 
         var measuredResults = new List<RunResult>(measuredRuns);
+        var probe = new BattleAiDecisionProbe();
         for (int runIndex = 0; runIndex < measuredRuns; runIndex++)
         {
+            using var probeAttachment = BattleAiDecisionProbe.Attach(probe);
             RunResult runResult = RunPass(
                 maxAiTurns: maxAiTurns,
                 maxIterations: maxIterations,
                 measured: true,
-                aiMutationGuardEnabled: aiMutationGuardEnabled
+                aiMutationGuardEnabled: aiMutationGuardEnabled,
+                fixedSeed: fixedSeed
             );
             measuredResults.Add(runResult);
             ConsoleProcessOutput.WriteStandard(
@@ -203,7 +231,8 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
                     + $"(regular={runResult.RegularDecisionCount}, complex={runResult.ComplexDecisionCount}) "
                     + $"barriers={runResult.ActiveBarrierCount} terrain_cells={runResult.ActiveTerrainFieldCells} "
                     + $"final_tu={runResult.FinalTu} iterations={runResult.Iterations} "
-                    + $"termination={runResult.TerminationReason} "
+                    + $"termination={runResult.TerminationReason} winner={runResult.WinnerFactionId} "
+                    + $"factions={FormatFactionTerminalMetrics(runResult.FactionTerminalMetrics)} "
                     + $"gc_gen0/1/2={runResult.GcGen0Delta}/{runResult.GcGen1Delta}/{runResult.GcGen2Delta} "
                     + $"movement_rebuilds={runResult.MovementCacheDiagnostics.SnapshotRebuildCount} "
                     + $"path_cache={runResult.MovementCacheDiagnostics.PathTargetCacheHitCount}/{runResult.MovementCacheDiagnostics.PathTargetCacheMissCount} "
@@ -241,7 +270,10 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
                 maxIterations,
                 aiMutationGuardEnabled,
                 aiMutationGuardAbortProcess,
-                topHotspots
+                topHotspots,
+                probe,
+                assembly,
+                fixedSeed
             );
             if (!AiBaselineDiff.WriteBaseline(outputPath, reportDoc))
             {
@@ -262,7 +294,8 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
         int maxAiTurns,
         int maxIterations,
         bool measured,
-        bool aiMutationGuardEnabled
+        bool aiMutationGuardEnabled,
+        long? fixedSeed
     )
     {
         ulong startMsec = Time.GetTicksMsec();
@@ -274,6 +307,11 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
 
         try
         {
+            if (fixedSeed is long seed)
+            {
+                GD.Seed((ulong)seed);
+                TrueRandomSeedService.ConfigureDeterministicForTests(seed);
+            }
             gameSession = GameSessionTestFactory.CreateBorrowingProcessSnapshot();
             GameContentCatalog catalog = gameSession.GetContentCatalogTyped();
             runtime = new BattleRuntimeModule();
@@ -346,6 +384,15 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             }
 
             var executionLoop = new BattleSimExecutionLoop();
+            string journalPath = measured
+                ? ReadStringEnvironment("AI_LARGE_BENCH_JOURNAL_FILE", "")
+                : "";
+            using var journal = string.IsNullOrEmpty(journalPath)
+                ? null
+                : new BattleLargeScaleJournal(
+                    journalPath, state, runtime.GetBattleMetricsTyped(),
+                    Math.Max(1, ReadIntEnvironment("AI_LARGE_BENCH_STALEMATE_TU", 2000)),
+                    Math.Max(1, ReadIntEnvironment("AI_LARGE_BENCH_STALEMATE_DECISIONS", 1024)));
             var regularStepUsecSamples = new List<long>();
             var complexStepUsecSamples = new List<long>();
             var regularAllocSamples = new List<long>();
@@ -362,6 +409,8 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             int aiDecisions = 0;
             int regularDecisions = 0;
             int complexDecisions = 0;
+            int progressInterval = measured ? ReadIntEnvironment("AI_LARGE_BENCH_PROGRESS_EVERY", 0) : 0;
+            int lastReportedDecision = 0;
 
             while (iterations < maxIterations && aiDecisions < maxAiTurns)
             {
@@ -452,6 +501,30 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
                 if (state.timeline.current_tu != previousTu)
                     timelineSteps++;
 
+                if (progressInterval > 0 && aiDecisions - lastReportedDecision >= progressInterval)
+                {
+                    lastReportedDecision = aiDecisions;
+                    var factions = CaptureFactionTerminalMetrics(state, runtime.GetBattleMetricsTyped());
+                    ConsoleProcessOutput.WriteStandard($"[AiLargeBench] progress decisions={aiDecisions} "
+                        + $"tu={state.timeline.current_tu} factions={FormatFactionTerminalMetrics(factions)}");
+                }
+
+                if (journal != null)
+                {
+                    bool wasTracing = journal.TraceActive;
+                    journal.RecordStep(iterations, aiDecisions, batch, runtime.GetAiTurnTracesTyped());
+                    runtime.ClearAiTurnTraces();
+                    if (wasTracing != journal.TraceActive)
+                    {
+                        runtime.SetAiTraceEnabled(journal.TraceActive);
+                        runtime.AiCommandSubmissionObserver = journal.TraceActive
+                            ? journal.RecordSubmission
+                            : null;
+                    }
+                    if (journal.HasDetailedSample)
+                        break;
+                }
+
                 bool madeProgress =
                     state.timeline.current_tu != previousTu
                     || state.PhaseKind != previousPhase
@@ -489,11 +562,16 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             bool battleEnded = state.PhaseKind == BattlePhaseKind.BattleEnded;
             string terminationReason = battleEnded
                 ? "battle_ended"
+                : journal?.HasDetailedSample == true
+                    ? "stalemate_detailed_sample_complete"
                 : idleLoops >= MaxIdleLoops
                     ? "idle_stall"
                     : aiDecisions >= maxAiTurns
                         ? "bounded_ai_turns_reached"
                         : "iteration_budget";
+            journal?.Finish(iterations, aiDecisions, terminationReason);
+            IReadOnlyList<FactionTerminalMetrics> factionTerminalMetrics =
+                CaptureFactionTerminalMetrics(state, runtime.GetBattleMetricsTyped());
 
             return new RunResult
             {
@@ -517,6 +595,8 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
                 FinalTu = state.timeline.current_tu,
                 BattleEnded = battleEnded,
                 TerminationReason = terminationReason,
+                WinnerFactionId = state.winner_faction_id.ToString(),
+                FactionTerminalMetrics = factionTerminalMetrics,
                 MovementCacheDiagnostics = runtime.GetAiMovementQueryCacheDiagnostics(),
                 TraceBalanced =
                     (regularRecorder == null || regularRecorder.AssertBalanced())
@@ -529,6 +609,8 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
         }
         finally
         {
+            if (fixedSeed.HasValue)
+                TrueRandomSeedService.ClearDeterministicForTests();
             AiTraceRecorder.SetInstance(null);
             BattleTestFixture.DisposeBattleFixture(runtime, state);
             gameSession?.Dispose();
@@ -541,6 +623,50 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             && batch.LogLinesTyped.Count > 0
             && batch.LogLinesTyped[0].StartsWith("AI[", StringComparison.Ordinal);
     }
+
+    private static IReadOnlyList<FactionTerminalMetrics> CaptureFactionTerminalMetrics(
+        BattleState state,
+        BattleMetricsState metrics
+    )
+    {
+        var aliveByFaction = new Dictionary<string, int>(StringComparer.Ordinal);
+        var factionIds = new HashSet<string>(StringComparer.Ordinal);
+        if (metrics != null)
+        {
+            foreach (string factionId in metrics.Factions.Keys)
+                factionIds.Add(factionId);
+        }
+        foreach (BattleUnitState unit in state.Units())
+        {
+            string factionId = unit.faction_id.ToString();
+            factionIds.Add(factionId);
+            if (unit.IsAlive())
+                aliveByFaction[factionId] = aliveByFaction.GetValueOrDefault(factionId) + 1;
+        }
+
+        return factionIds
+            .OrderBy(factionId => factionId, StringComparer.Ordinal)
+            .Select(factionId =>
+            {
+                BattleMetricEntry entry = metrics?.Factions.GetValueOrDefault(factionId);
+                return new FactionTerminalMetrics(
+                    factionId,
+                    entry?.TotalDamageTaken ?? 0,
+                    entry?.DeathCount ?? 0,
+                    aliveByFaction.GetValueOrDefault(factionId)
+                );
+            })
+            .ToArray();
+    }
+
+    private static string FormatFactionTerminalMetrics(
+        IReadOnlyList<FactionTerminalMetrics> factionTerminalMetrics
+    ) => string.Join(
+        ",",
+        factionTerminalMetrics.Select(metrics =>
+            $"{metrics.FactionId}(actual_damage_taken={metrics.ActualDamageTaken},deaths={metrics.DeathCount},alive={metrics.AliveCount})"
+        )
+    );
 
     private static RunResult InvalidFixtureResult(ulong startMsec) =>
         new()
@@ -773,6 +899,9 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
         int regularCount = 0;
         int complexCount = 0;
         var validatedArchetypes = new HashSet<string>(StringComparer.Ordinal);
+        BattlePracticeFrozenHeader meditation = ResolveRosterMeditation(catalog.GetPracticeDefinitionsTyped());
+        if (meditation == null)
+            return false;
 
         for (int sector = 0; sector < SectorCount; sector++)
         {
@@ -800,10 +929,11 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
                         isLarge,
                         hasPermafrostAura
                     );
-                    contractsValid &= ValidateArchetypeOnce(
+                    contractsValid &= ConfigureAndValidateArchetype(
                         runtime,
                         bulwark,
                         "complex_bulwark",
+                        meditation,
                         validatedArchetypes,
                         expectedWeaponFamily: "sword"
                     );
@@ -822,10 +952,11 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
                         factionId,
                         coord
                     );
-                    contractsValid &= ValidateArchetypeOnce(
+                    contractsValid &= ConfigureAndValidateArchetype(
                         runtime,
                         archmage,
                         "complex_archmage",
+                        meditation,
                         validatedArchetypes
                     );
                     AddUnitToState(runtime, state, archmage, isEnemy);
@@ -854,10 +985,11 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
                         factionId,
                         coord
                     );
-                    contractsValid &= ValidateArchetypeOnce(
+                    contractsValid &= ConfigureAndValidateArchetype(
                         runtime,
                         weaver,
                         "complex_weaver",
+                        meditation,
                         validatedArchetypes
                     );
                     AddUnitToState(runtime, state, weaver, isEnemy);
@@ -880,10 +1012,11 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
                         factionId,
                         coord
                     );
-                    contractsValid &= ValidateArchetypeOnce(
+                    contractsValid &= ConfigureAndValidateArchetype(
                         runtime,
                         melee,
                         "regular_melee",
+                        meditation,
                         validatedArchetypes,
                         expectedWeaponFamily: "sword"
                     );
@@ -902,10 +1035,11 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
                         factionId,
                         coord
                     );
-                    contractsValid &= ValidateArchetypeOnce(
+                    contractsValid &= ConfigureAndValidateArchetype(
                         runtime,
                         ranged,
                         "regular_ranged",
+                        meditation,
                         validatedArchetypes,
                         expectedWeaponFamily: "bow"
                     );
@@ -924,6 +1058,21 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             "Total placed dynamic entities must be 120."
         );
         return contractsValid && _test.Failures.Count == failuresBefore;
+    }
+
+    private BattlePracticeFrozenHeader ResolveRosterMeditation(PracticeCatalogDefinition catalog)
+    {
+        if (catalog == null || !catalog.Methods.TryGetValue(SkillBasicMeditation, out var method)
+            || method.DefaultSlotAffixIds.Count == 0 || method.UnlockLevels.FirstOrDefault(-1) != 0
+            || !catalog.Affixes.TryGetValue(method.DefaultSlotAffixIds[0], out var affix))
+        {
+            _test.Fail("The benchmark requires the production basic meditation method and its level-zero affix.");
+            return null;
+        }
+
+        return new BattlePracticeFrozenHeader(
+            method.SkillId, "", false, false, 1UL << (int)affix.Kind, 0, PrimalAspectKind.None,
+            method.RecoveryPercent);
     }
 
     private bool InstallActiveBarriersAndTerrainFields(
@@ -1524,7 +1673,6 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
         unit.SetBaseCognitionKindTyped(BattleCognitionKind.Sapient);
         unit.SetActionThresholdTyped(ActionThreshold);
         unit.SetAnchorCoord(coord);
-        unit.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Mp));
         unit.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Aura));
 
         int modifier = (baseStat - 10) / 2;
@@ -1605,14 +1753,21 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
         );
     }
 
-    private bool ValidateArchetypeOnce(
+    private bool ConfigureAndValidateArchetype(
         BattleRuntimeModule runtime,
         BattleUnitState unit,
         string archetypeKey,
+        BattlePracticeFrozenHeader meditation,
         HashSet<string> validatedArchetypes,
         StringName expectedWeaponFamily = default
     )
     {
+        if (unit.attribute_snapshot.GetValue(AttributeService.MP_MAX) > 0)
+        {
+            unit.PracticeState.InitializeFrozen(meditation, startAuraActive: false);
+            unit.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Mp));
+            BattlePracticeAffixRules.RefreshManaWaterline(unit);
+        }
         if (!validatedArchetypes.Add(archetypeKey))
             return true;
 
@@ -2006,7 +2161,10 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
         int maxIterations,
         bool aiMutationGuardEnabled,
         bool aiMutationGuardAbortProcess,
-        int topHotspots
+        int topHotspots,
+        BattleAiDecisionProbe probe,
+        GDictionary assembly,
+        long? fixedSeed
     )
     {
         var trackedLayersDoc = new GDictionary();
@@ -2046,6 +2204,10 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
                     ["final_tu"] = run.FinalTu,
                     ["battle_ended"] = run.BattleEnded,
                     ["termination_reason"] = run.TerminationReason,
+                    ["winner_faction_id"] = run.WinnerFactionId,
+                    ["faction_terminal_metrics"] = ToFactionTerminalMetricsDict(
+                        run.FactionTerminalMetrics
+                    ),
                     ["elapsed_seconds"] = run.ElapsedSeconds,
                     ["gc_gen0_delta"] = run.GcGen0Delta,
                     ["gc_gen1_delta"] = run.GcGen1Delta,
@@ -2119,6 +2281,7 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             ["layers"] = trackedLayersDoc,
             ["hotspots"] = hotspotsArray,
             ["runs_meta"] = runsMeta,
+            ["decision_probe"] = AiBenchmarkDecisionEvidence.DescribeSamples(probe),
         };
 
         var scenariosDoc = new GDictionary
@@ -2131,6 +2294,11 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             AiProfileCapture.ResolveGitCommit()
         );
         doc["fixture_version"] = FixtureVersion;
+        doc["seed_policy"] = fixedSeed.HasValue ? "fixed_godot_and_battle_per_pass" : "default_random";
+        if (fixedSeed is long seed)
+            doc["fixed_seed"] = seed;
+        doc["mp_meditation_method_id"] = SkillBasicMeditation.ToString();
+        doc["assembly"] = assembly;
         doc["completion_policy"] = "bounded_ai_turns_diagnostic";
         doc["ai_mutation_guard_enabled"] = aiMutationGuardEnabled;
         doc["ai_mutation_guard_abort_process"] = aiMutationGuardAbortProcess;
@@ -2149,6 +2317,23 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
             ["p95_usec"] = stats.P95,
             ["max_usec"] = stats.Max,
         };
+
+    private static GDictionary ToFactionTerminalMetricsDict(
+        IReadOnlyList<FactionTerminalMetrics> factionTerminalMetrics
+    )
+    {
+        var result = new GDictionary();
+        foreach (FactionTerminalMetrics metrics in factionTerminalMetrics)
+        {
+            result[metrics.FactionId] = new GDictionary
+            {
+                ["actual_damage_taken"] = metrics.ActualDamageTaken,
+                ["death_count"] = metrics.DeathCount,
+                ["alive_count"] = metrics.AliveCount,
+            };
+        }
+        return result;
+    }
 
     private static GDictionary ToAllocDict(DistributionStats stats) =>
         new()
@@ -2246,11 +2431,21 @@ public partial class run_battle_ai_large_scale_50x50_benchmark : LifecycleTestSc
         public int FinalTu { get; init; }
         public bool BattleEnded { get; init; }
         public string TerminationReason { get; init; } = "invalid_runtime";
+        public string WinnerFactionId { get; init; } = "";
+        public IReadOnlyList<FactionTerminalMetrics> FactionTerminalMetrics { get; init; } =
+            Array.Empty<FactionTerminalMetrics>();
         public BattleMovementQueryService.CacheDiagnostics MovementCacheDiagnostics { get; init; }
         public bool TraceBalanced { get; init; }
         public bool TraceTruncated { get; init; }
         public double ElapsedSeconds { get; init; }
     }
+
+    private readonly record struct FactionTerminalMetrics(
+        string FactionId,
+        int ActualDamageTaken,
+        int DeathCount,
+        int AliveCount
+    );
 
     private sealed class AggregateSummary
     {

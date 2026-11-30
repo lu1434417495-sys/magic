@@ -2,14 +2,16 @@ using Godot;
 
 internal class BattleAiBlackboard
 {
-    public StringName last_brain_id = "";
-    public StringName last_state_id = "";
-    public StringName last_action_id = "";
-    public StringName last_reason_text = "";
-    public StringName last_transition_previous_state_id = "";
-    public StringName last_transition_state_id = "";
-    public StringName last_transition_rule_id = "";
-    public StringName last_transition_reason = "";
+    private static readonly StringName EmptyStringName = new("");
+
+    public StringName last_brain_id = EmptyStringName;
+    public StringName last_state_id = EmptyStringName;
+    public StringName last_action_id = EmptyStringName;
+    public StringName last_reason_text = EmptyStringName;
+    public StringName last_transition_previous_state_id = EmptyStringName;
+    public StringName last_transition_state_id = EmptyStringName;
+    public StringName last_transition_rule_id = EmptyStringName;
+    public StringName last_transition_reason = EmptyStringName;
 
     public int turn_started_tu = 0;
     public int turn_decision_count = 0;
@@ -75,7 +77,10 @@ internal class BattleAiBlackboard
 
     public void SetText(string key, string value)
     {
-        WriteStringNameValue(NormalizeKey(key), new StringName(value ?? ""));
+        WriteStringNameValue(
+            NormalizeKey(key),
+            string.IsNullOrEmpty(value) ? EmptyStringName : new StringName(value)
+        );
     }
 
     public void SetInt(string key, int value)
@@ -92,17 +97,19 @@ internal class BattleAiBlackboard
 
     private static string NormalizeKey(StringName key) => key.ToString();
 
+    private static bool IsNonEmpty(StringName value) => value != null && !value.IsEmpty;
+
     private bool HasKey(string key) =>
         key switch
         {
-            "last_brain_id" => last_brain_id != "",
-            "last_state_id" => last_state_id != "",
-            "last_action_id" => last_action_id != "",
-            "last_reason_text" => last_reason_text != "",
-            "last_transition_previous_state_id" => last_transition_previous_state_id != "",
-            "last_transition_state_id" => last_transition_state_id != "",
-            "last_transition_rule_id" => last_transition_rule_id != "",
-            "last_transition_reason" => last_transition_reason != "",
+            "last_brain_id" => IsNonEmpty(last_brain_id),
+            "last_state_id" => IsNonEmpty(last_state_id),
+            "last_action_id" => IsNonEmpty(last_action_id),
+            "last_reason_text" => IsNonEmpty(last_reason_text),
+            "last_transition_previous_state_id" => IsNonEmpty(last_transition_previous_state_id),
+            "last_transition_state_id" => IsNonEmpty(last_transition_state_id),
+            "last_transition_rule_id" => IsNonEmpty(last_transition_rule_id),
+            "last_transition_reason" => IsNonEmpty(last_transition_reason),
             "turn_started_tu" => _hasTurnStartedTu,
             "turn_decision_count" => _hasTurnDecisionCount,
             "madness_ai_control" => madness_ai_control,
@@ -132,7 +139,19 @@ internal class BattleAiBlackboard
             _ => "",
         };
 
-    private StringName ReadStringNameValue(string key) => new(ReadTextValue(key));
+    private StringName ReadStringNameValue(string key) =>
+        key switch
+        {
+            "last_brain_id" => last_brain_id ?? EmptyStringName,
+            "last_state_id" => last_state_id ?? EmptyStringName,
+            "last_action_id" => last_action_id ?? EmptyStringName,
+            "last_reason_text" => last_reason_text ?? EmptyStringName,
+            "last_transition_previous_state_id" => last_transition_previous_state_id ?? EmptyStringName,
+            "last_transition_state_id" => last_transition_state_id ?? EmptyStringName,
+            "last_transition_rule_id" => last_transition_rule_id ?? EmptyStringName,
+            "last_transition_reason" => last_transition_reason ?? EmptyStringName,
+            _ => new(ReadTextValue(key)),
+        };
 
     private int ReadIntValue(string key) =>
         key switch

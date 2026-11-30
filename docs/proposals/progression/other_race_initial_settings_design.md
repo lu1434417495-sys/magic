@@ -37,7 +37,7 @@
 | 视觉、熟练、文化魔法等 | 部分只有 trait／标签和投影；并非都已形成完整玩法 | 背景与实效分开，未授予技能不写成“开局已会施放” |
 | 自然年度、事件 G 奖励 | 绑定profile成员的共享自然年度入口与任务奖励领取事务已接通 | 当前没有正式任务配置发放G；无G成员也不会沿该入口自动增龄 |
 
-核对入口：[races](../../../data/configs/json/races/content.json)、[subraces](../../../data/configs/json/subraces/content.json)、[年龄](../../../data/configs/json/age_profiles/content.json)、[trait](../../../data/configs/json/traits/traits.json)、[成长解析](../../../scripts/systems/progression/RacialGrowthRules.cs)、[种族战斗投影](../../../scripts/systems/battle/runtime/RaceTraitResolver.cs)、[触发特性](../../../scripts/systems/battle/rules/TraitTriggerHooks.cs)。这里的“已有消费者”属于本次静态追踪，没有重新执行战斗或完整创建回归。
+核对入口：[races](../../../data/configs/json/races/content.json)、[subraces](../../../data/configs/json/subraces/content.json)、[年龄](../../../data/configs/json/age_profiles/content.json)、[trait](../../../data/configs/json/traits/traits.json)、[成长解析](../../../scripts/systems/progression/RacialGrowthRules.cs)、[种族战斗投影](../../../scripts/systems/battle/runtime/setup/RaceTraitResolver.cs)、[触发特性](../../../scripts/systems/battle/rules/TraitTriggerHooks.cs)。这里的“已有消费者”属于本次静态追踪，没有重新执行战斗或完整创建回归。
 
 ## 3. 共同建卡与成长规则
 

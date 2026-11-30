@@ -6,8 +6,8 @@ using GDictionary = Godot.Collections.Dictionary;
 
 public partial class BattleUnitState
 {
-    // This codec owns wire layout only. Gameplay owners and mutation-exact capture
-    // keep their independent state and normalization contracts.
+    // Wire layout and preview equivalence share a field registry. Gameplay owners
+    // and mutation-exact capture keep their independent state contracts.
     private static partial class UnitCodec
     {
         private enum Scope { Shared, DetachedOnly }
@@ -29,6 +29,7 @@ public partial class BattleUnitState
             }
 
             internal abstract object Encode(EncodeContext context, Projection projection);
+            internal abstract void AppendPreviewSignature(EncodeContext context, BattlePreviewSignatureWriter writer);
             internal abstract bool TryDecode(Variant raw, out object value);
         }
 
@@ -36,17 +37,28 @@ public partial class BattleUnitState
         {
             private readonly Func<EncodeContext, Projection, object> _encode;
             private readonly ValueReader<T> _read;
+            private readonly Action<EncodeContext, BattlePreviewSignatureWriter> _signature;
 
             internal Field(string key, Scope scope,
-                Func<EncodeContext, Projection, object> encode, ValueReader<T> read)
+                Func<EncodeContext, Projection, object> encode, ValueReader<T> read,
+                Action<EncodeContext, BattlePreviewSignatureWriter> signature)
                 : base(key, scope)
             {
                 _encode = encode;
                 _read = read;
+                _signature = signature;
             }
 
             internal override object Encode(EncodeContext context, Projection projection) =>
                 _encode(context, projection);
+
+            internal override void AppendPreviewSignature(EncodeContext context, BattlePreviewSignatureWriter writer)
+            {
+                if (_signature != null)
+                    _signature(context, writer);
+                else
+                    writer.AppendValue(Encode(context, Projection.Detached));
+            }
 
             internal override bool TryDecode(Variant raw, out object value)
             {
@@ -65,70 +77,82 @@ public partial class BattleUnitState
 
         private static Field<TValue> Shared<TSource, TValue>(string key,
             Func<EncodeContext, TSource> accessor,
-            Func<TSource, Projection, object> encode, ValueReader<TValue> read) =>
-            new(key, Scope.Shared, (context, mode) => encode(accessor(context), mode), read);
+            Func<TSource, Projection, object> encode, ValueReader<TValue> read,
+            Action<BattlePreviewSignatureWriter, TSource> signature = null) =>
+            new(key, Scope.Shared, (context, mode) => encode(accessor(context), mode), read,
+                signature == null ? null : (context, writer) => signature(writer, accessor(context)));
 
         private static Field<T> Detached<T>(string key, Func<EncodeContext, T> accessor,
-            Func<T, Projection, object> encode) =>
-            new(key, Scope.DetachedOnly, (context, mode) => encode(accessor(context), mode), null);
+            Func<T, Projection, object> encode, Action<BattlePreviewSignatureWriter, T> signature = null) =>
+            new(key, Scope.DetachedOnly, (context, mode) => encode(accessor(context), mode), null,
+                signature == null ? null : (context, writer) => signature(writer, accessor(context)));
 
-        private static Field<T> DetachedComponent<T>(string key, Func<EncodeContext, T> accessor)
+        private static Field<T> DetachedComponent<T>(string key, Func<EncodeContext, T> accessor,
+            Action<BattlePreviewSignatureWriter, T> signature = null)
             where T : class, IBattleUnitStateComponent =>
-            Detached(key, accessor, (v, _) => v?.CaptureMutationStableValue());
+            Detached(key, accessor, (v, _) => v?.CaptureMutationStableValue(), signature);
 
         // Declaration order is wire order; there is no second root-key list.
         // Canonical payloads are unit seeds; battle-local ledgers are detached only.
         private static readonly Field<BattleRelicUsageState> RelicUsage =
             Detached<BattleRelicUsageState>("relic_usage",
-                c => c.Unit.RelicUsage, (v, _) => v.ToPlainSnapshot());
+                c => c.Unit.RelicUsage, (v, _) => v.ToPlainSnapshot(), WriteRelicUsage);
         private static readonly Field<BattleSummonState> SummonState =
             Detached<BattleSummonState>("summon_state",
-                c => c.Unit.SummonState, (v, _) => v.ToPlainSnapshot());
+                c => c.Unit.SummonState, (v, _) => v.ToPlainSnapshot(), WriteSummon);
         private static readonly Field<AuthoredMindReadFactsDefinition> MindReadFacts =
             Detached<AuthoredMindReadFactsDefinition>("mind_read_facts",
                 c => c.Unit.MindReadFacts, (v, _) => v?.ToPlainSnapshot());
         private static readonly Field<BattleEquipmentChargeState> EquipmentChargeState =
-            DetachedComponent("equipment_charge_state", c => c.Unit.EquipmentChargeState);
+            DetachedComponent("equipment_charge_state", c => c.Unit.EquipmentChargeState,
+                static (writer, value) => { if (value == null) writer.AppendNull(); else value.AppendPreviewSignature(writer); });
         private static readonly Field<BattleEquipmentTemporalState> EquipmentTemporalState =
-            DetachedComponent("equipment_temporal_state", c => c.Unit.EquipmentTemporalState);
+            DetachedComponent("equipment_temporal_state", c => c.Unit.EquipmentTemporalState,
+                static (writer, value) => { if (value == null) writer.AppendNull(); else value.AppendPreviewSignature(writer); });
         private static readonly Field<BattleEquipmentInsightState> EquipmentInsightState =
-            DetachedComponent("equipment_insight_state", c => c.Unit.EquipmentInsightState);
+            DetachedComponent("equipment_insight_state", c => c.Unit.EquipmentInsightState, WriteInsight);
         private static readonly Field<BattleEquipmentRitualState> EquipmentRitualState =
-            DetachedComponent("equipment_ritual_state", c => c.Unit.EquipmentRitualState);
+            DetachedComponent("equipment_ritual_state", c => c.Unit.EquipmentRitualState, WriteRitual);
         private static readonly Field<BattleEquipmentSpatialState> EquipmentSpatialState =
-            DetachedComponent("equipment_spatial_state", c => c.Unit.EquipmentSpatialState);
+            DetachedComponent("equipment_spatial_state", c => c.Unit.EquipmentSpatialState, WriteSpatial);
         private static readonly Field<BattleEquipmentSpellAbsorptionState> EquipmentSpellAbsorptionState =
-            DetachedComponent("equipment_spell_absorption_state", c => c.Unit.EquipmentSpellAbsorptionState);
+            DetachedComponent("equipment_spell_absorption_state", c => c.Unit.EquipmentSpellAbsorptionState, WriteSpellAbsorption);
         private static readonly Field<BattleTemporarySkillState> TemporarySkillState =
             Shared<BattleTemporarySkillState, BattleTemporarySkillState>("temporary_skills",
-                c => c.Unit.TemporarySkills, (v, _) => ((IBattleUnitStateComponent)v).CaptureMutationStableValue(), ReadTemporarySkillState);
+                c => c.Unit.TemporarySkills, (v, _) => ((IBattleUnitStateComponent)v).CaptureMutationStableValue(),
+                ReadTemporarySkillState, static (w, v) => v.AppendPreviewSignature(w));
         private static readonly Field<BattleUnitPredeterminedRollState> PredeterminedRollState =
             Shared<BattleUnitPredeterminedRollState, BattleUnitPredeterminedRollState>("predetermined_rolls",
-                c => c.Unit.PredeterminedRolls, (v, _) => ((IBattleUnitStateComponent)v).CaptureMutationStableValue(), ReadPredeterminedRollState);
+                c => c.Unit.PredeterminedRolls, (v, _) => ((IBattleUnitStateComponent)v).CaptureMutationStableValue(),
+                ReadPredeterminedRollState, WritePredeterminedRolls);
         private static readonly Field<BattleEquipmentDefenseState> EquipmentDefenseState =
-            DetachedComponent("equipment_defense_state", c => c.Unit.EquipmentDefenseState);
+            DetachedComponent("equipment_defense_state", c => c.Unit.EquipmentDefenseState,
+                static (writer, value) => { if (value == null) writer.AppendNull(); else value.AppendPreviewSignature(writer); });
         private static readonly Field<StringName> UnitId =
             Shared<StringName, StringName>("unit_id",
-                c => c.Unit.unit_id, EncodeName, ReadRequiredName);
-        private static readonly Field<BattleConcealmentState> ConcealmentState =
-            DetachedComponent("concealment_state", c => c.Unit.ConcealmentState);
+                c => c.Unit.unit_id, EncodeName, ReadRequiredName, WriteName);
+        private static readonly Field<EncodeContext> ConcealmentState =
+            Detached("concealment_state", c => c, (c, _) => c.Unit.ConcealmentState?.ToPlainSnapshot(
+                c.ObservationState?.GetFrozenObservationProjection(c.Unit)), WriteConcealment);
         private static readonly Field<int> CharacterLevel =
             Shared<int, int>("character_level",
-                c => c.Unit.CharacterLevel, Scalar, ReadInt);
+                c => c.Unit.CharacterLevel, Scalar, ReadInt, WriteInt);
         private static readonly Field<int> HighestProfessionRank =
-            Shared<int, int>("highest_profession_rank", c => c.Unit.HighestProfessionRank, Scalar, ReadInt);
+            Shared<int, int>("highest_profession_rank", c => c.Unit.HighestProfessionRank, Scalar, ReadInt, WriteInt);
         private static readonly Field<BattleProfessionFeatureState> ProfessionFeatures =
             Shared<BattleProfessionFeatureState, BattleProfessionFeatureState>("profession_features",
-                c => c.Unit.ProfessionFeatureState, (v, _) => ((IBattleUnitStateComponent)v).CaptureMutationStableValue(), ReadProfessionFeatures);
+                c => c.Unit.ProfessionFeatureState, (v, _) => ((IBattleUnitStateComponent)v).CaptureMutationStableValue(),
+                ReadProfessionFeatures, WriteProfessionFeatures);
         private static readonly Field<int> PersistentHpMaxPenalty =
-            Shared<int, int>("persistent_hp_max_penalty", c => c.Unit.PersistentHpMaxPenalty, Scalar, ReadInt);
+            Shared<int, int>("persistent_hp_max_penalty", c => c.Unit.PersistentHpMaxPenalty, Scalar, ReadInt, WriteInt);
         private static readonly Field<double?> ChallengeRating =
             Shared<double?, double?>("challenge_rating",
-                c => c.Unit.ChallengeRating, Scalar, ReadChallengeRating);
+                c => c.Unit.ChallengeRating, Scalar, ReadChallengeRating, WriteChallengeRating);
         private static readonly Field<BattleEquipmentStealthState> EquipmentStealthState =
-            DetachedComponent("equipment_stealth_state", c => c.Unit.EquipmentStealthState);
+            DetachedComponent("equipment_stealth_state", c => c.Unit.EquipmentStealthState, WriteStealth);
         private static readonly Field<BattleAmbushUsageState> AmbushUsage =
-            DetachedComponent("ambush_usage", c => c.Unit.AmbushUsage);
+            DetachedComponent("ambush_usage", c => c.Unit.AmbushUsage,
+                static (w, v) => { if (v == null) w.AppendNull(); else v.AppendPreviewSignature(w); });
         private static readonly Field<BattleAmbushCommandPlan> PendingAmbushPlan =
             Detached<BattleAmbushCommandPlan>("pending_ambush_plan",
                 c => c.Unit.pending_cast?.CostTransaction?.AmbushPlan, (v, _) => v?.ToPlainSnapshot());
@@ -148,230 +172,231 @@ public partial class BattleUnitState
                 c => c.Unit.pending_cast?.CostTransaction?.TemporarySkillOrigin, (v, _) => v?.ToPlainSnapshot());
         private static readonly Field<StringName> SourceMemberId =
             Shared<StringName, StringName>("source_member_id",
-                c => c.Unit.source_member_id, EncodeName, ReadName);
+                c => c.Unit.source_member_id, EncodeName, ReadName, WriteName);
         private static readonly Field<StringName> EnemyTemplateId =
             Shared<StringName, StringName>("enemy_template_id",
-                c => c.Unit.enemy_template_id, EncodeName, ReadName);
+                c => c.Unit.enemy_template_id, EncodeName, ReadName, WriteName);
         private static readonly Field<StringName> EncounterActorId =
             Shared<StringName, StringName>("encounter_actor_id",
-                c => c.Unit.encounter_actor_id, EncodeName, ReadName);
+                c => c.Unit.encounter_actor_id, EncodeName, ReadName, WriteName);
         private static readonly Field<string> DisplayName =
             Shared<string, string>("display_name",
-                c => c.Unit.display_name, EncodeDisplayName, ReadDisplayName);
+                c => c.Unit.display_name, EncodeDisplayName, ReadDisplayName, static (w, v) => w.Append(v ?? ""));
         private static readonly Field<StringName> BattleSpriteAssetId =
             Shared<StringName, StringName>("battle_sprite_asset_id",
-                c => c.Unit.battle_sprite_asset_id, EncodeName, ReadConvertedName);
+                c => c.Unit.battle_sprite_asset_id, EncodeName, ReadConvertedName, WriteName);
         private static readonly Field<StringName> FactionId =
             Shared<StringName, StringName>("faction_id",
-                c => c.Unit.faction_id, EncodeName, ReadRequiredName);
+                c => c.Unit.faction_id, EncodeName, ReadRequiredName, WriteName);
         private static readonly Field<StringName> ControlMode =
             Shared<StringName, StringName>("control_mode",
-                c => c.Unit.control_mode, EncodeName, ReadRequiredName);
+                c => c.Unit.control_mode, EncodeName, ReadRequiredName, WriteName);
         private static readonly Field<StringName> AiBrainId =
             Shared<StringName, StringName>("ai_brain_id",
-                c => c.Unit.ai_brain_id, EncodeName, ReadName);
+                c => c.Unit.ai_brain_id, EncodeName, ReadName, WriteName);
         private static readonly Field<StringName> AiStateId =
             Shared<StringName, StringName>("ai_state_id",
-                c => c.Unit.ai_state_id, EncodeName, ReadName);
+                c => c.Unit.ai_state_id, EncodeName, ReadName, WriteName);
         private static readonly Field<BattleCognitionKind> CognitionKind =
             Shared<BattleCognitionKind, BattleCognitionKind>("cognition_kind",
-                c => c.Unit._baseCognitionKind, EncodeCognition, ReadCognition);
+                c => c.Unit._baseCognitionKind, EncodeCognition, ReadCognition,
+                static (w, v) => w.Append((int)(BattleCognitionContentRules.IsKnown(v) ? v : BattleCognitionKind.Unknown)));
         private static readonly Field<Vector2I> Coord =
             Shared<Vector2I, Vector2I>("coord",
-                c => c.geometry.AnchorCoord, Scalar, ReadVector);
+                c => c.geometry.AnchorCoord, Scalar, ReadVector, WriteCoord);
         private static readonly Field<BattleFacing> Facing =
             Shared<BattleFacing, BattleFacing>("facing",
-                c => c.Unit._facing, (v, _) => (int)v, ReadFacing);
+                c => c.Unit._facing, (v, _) => (int)v, ReadFacing, static (w, v) => w.Append((int)v));
         private static readonly Field<int> BodySize =
             Shared<int, int>("body_size",
-                c => c.geometry.BodySize, Scalar, ReadPositiveInt);
+                c => c.geometry.BodySize, Scalar, ReadPositiveInt, WriteInt);
         private static readonly Field<StringName> BodySizeCategory =
             Shared<StringName, StringName>("body_size_category",
-                c => c.geometry.BodySizeCategory, EncodeName, ReadBodySizeCategory);
+                c => c.geometry.BodySizeCategory, EncodeName, ReadBodySizeCategory, WriteName);
         private static readonly Field<Vector2I> FootprintSize =
             Shared<Vector2I, Vector2I>("footprint_size",
-                c => c.geometry.FootprintSize, Scalar, ReadVector);
+                c => c.geometry.FootprintSize, Scalar, ReadVector, WriteCoord);
         private static readonly Field<Vector2IList> OccupiedCoords =
-            Shared<IEnumerable<Vector2I>, Vector2IList>("occupied_coords",
-                c => c.geometry.OccupiedCoords, (v, _) => ProjectVector2IListPlain(v), ReadOccupiedCoords);
+            Shared<BattleOccupiedCoordReadView, Vector2IList>("occupied_coords",
+                c => c.geometry.OccupiedCoords, (v, _) => ProjectVector2IListPlain(v), ReadOccupiedCoords, WriteCoords);
         private static readonly Field<bool> IsAlive =
             Shared<bool, bool>("is_alive",
-                c => c.combatResources.IsAlive, Scalar, ReadBoolValue);
+                c => c.combatResources.IsAlive, Scalar, ReadBoolValue, WriteBool);
         private static readonly Field<AttributeSnapshot> AttributeSnapshot =
             Shared<AttributeSnapshot, AttributeSnapshot>("attribute_snapshot",
-                c => c.Unit.attribute_snapshot, (v, _) => AttributeSnapshotToPlain(v), ReadAttributes);
+                c => c.Unit.attribute_snapshot, (v, _) => AttributeSnapshotToPlain(v), ReadAttributes, WriteAttributes);
         private static readonly Field<EquipmentState> EquipmentView =
             Shared<EquipmentState, EquipmentState>("equipment_view",
-                c => c.Unit.GetEquipmentView(), (v, _) => EquipmentViewToPlain(v), ReadEquipment);
+                c => c.Equipment, (v, _) => EquipmentViewToPlain(v), ReadEquipment, WriteEquipment);
         private static readonly Field<int> CurrentHp =
             Shared<int, int>("current_hp",
-                c => c.combatResources.Hp, Scalar, ReadInt);
+                c => c.combatResources.Hp, Scalar, ReadInt, WriteInt);
         private static readonly Field<int> CurrentMp =
             Shared<int, int>("current_mp",
-                c => c.combatResources.Mp, Scalar, ReadInt);
+                c => c.combatResources.Mp, Scalar, ReadInt, WriteInt);
         private static readonly Field<int> CurrentStamina =
             Shared<int, int>("current_stamina",
-                c => c.combatResources.Stamina, Scalar, ReadInt);
+                c => c.combatResources.Stamina, Scalar, ReadInt, WriteInt);
         private static readonly Field<int> CurrentAura =
             Shared<int, int>("current_aura",
-                c => c.combatResources.Aura, Scalar, ReadInt);
+                c => c.combatResources.Aura, Scalar, ReadInt, WriteInt);
         private static readonly Field<int> AuraMax =
             Shared<int, int>("aura_max",
-                c => c.Unit.GetAuraMax(), Scalar, ReadInt);
+                c => c.Unit.GetAuraMax(), Scalar, ReadInt, WriteInt);
         private static readonly Field<int> CurrentAp =
             Shared<int, int>("current_ap",
-                c => c.combatResources.Ap, Scalar, ReadInt);
+                c => c.combatResources.Ap, Scalar, ReadInt, WriteInt);
         private static readonly Field<int> CurrentMovePoints =
             Shared<int, int>("current_move_points",
-                c => c.combatResources.MovePoints, Scalar, ReadNonnegativeInt);
+                c => c.combatResources.MovePoints, Scalar, ReadNonnegativeInt, WriteInt);
         private static readonly Field<StringNameList> UnlockedCombatResourceIds =
             Shared<BattleCombatResourceUnlockReadView, StringNameList>("unlocked_combat_resource_ids",
-                c => c.combatResourceUnlockState.ResourceIds, (v, _) => CombatResourceUnlockViewToPlain(v), ReadResourceIds);
+                c => c.combatResourceUnlockState.ResourceIds, (v, _) => CombatResourceUnlockViewToPlain(v), ReadResourceIds, WriteUnlockedResources);
         private static readonly Field<int> StaminaRecoveryProgress =
             Shared<int, int>("stamina_recovery_progress",
-                c => c.combatResources.StaminaRecoveryProgress, Scalar, ReadInt);
+                c => c.combatResources.StaminaRecoveryProgress, Scalar, ReadInt, WriteInt);
         private static readonly Field<bool> IsResting =
             Shared<bool, bool>("is_resting",
-                c => c.Unit.IsRestingTyped(), Scalar, ReadBoolValue);
+                c => c.IsResting, Scalar, ReadBoolValue, WriteBool);
         private static readonly Field<bool> HasTakenActionThisTurn =
             Shared<bool, bool>("has_taken_action_this_turn",
-                c => c.turnState.HasTakenActionThisTurn, Scalar, ReadBoolValue);
+                c => c.turnState.HasTakenActionThisTurn, Scalar, ReadBoolValue, WriteBool);
         private static readonly Field<bool> CanUseLockedMovePointsThisTurn =
             Shared<bool, bool>("can_use_locked_move_points_this_turn",
-                c => c.turnState.CanUseLockedMovePointsThisTurn, Scalar, ReadBoolValue);
+                c => c.turnState.CanUseLockedMovePointsThisTurn, Scalar, ReadBoolValue, WriteBool);
         private static readonly Field<int> CurrentShieldHp =
             Shared<int, int>("current_shield_hp",
-                c => c.shieldState.CurrentHp, Scalar, ReadInt);
+                c => c.shieldState.CurrentHp, Scalar, ReadInt, WriteInt);
         private static readonly Field<int> ShieldMaxHp =
             Shared<int, int>("shield_max_hp",
-                c => c.shieldState.MaxHp, Scalar, ReadInt);
+                c => c.shieldState.MaxHp, Scalar, ReadInt, WriteInt);
         private static readonly Field<int> ShieldDuration =
             Shared<int, int>("shield_duration",
-                c => c.shieldState.Duration, Scalar, ReadInt);
+                c => c.shieldState.Duration, Scalar, ReadInt, WriteInt);
         private static readonly Field<StringName> ShieldFamily =
             Shared<StringName, StringName>("shield_family",
-                c => c.shieldState.Family, EncodeName, ReadName);
+                c => c.shieldState.Family, EncodeName, ReadName, WriteName);
         private static readonly Field<StringName> ShieldSourceUnitId =
             Shared<StringName, StringName>("shield_source_unit_id",
-                c => c.shieldState.SourceUnitId, EncodeName, ReadName);
+                c => c.shieldState.SourceUnitId, EncodeName, ReadName, WriteName);
         private static readonly Field<StringName> ShieldSourceSkillId =
             Shared<StringName, StringName>("shield_source_skill_id",
-                c => c.shieldState.SourceSkillId, EncodeName, ReadName);
+                c => c.shieldState.SourceSkillId, EncodeName, ReadName, WriteName);
         private static readonly Field<int> ActionProgress =
             Shared<int, int>("action_progress",
-                c => c.actionClockState.ActionProgress, Scalar, ReadInt);
+                c => c.actionClockState.ActionProgress, Scalar, ReadInt, WriteInt);
         private static readonly Field<int> ActionThreshold =
             Shared<int, int>("action_threshold",
-                c => c.actionClockState.ActionThreshold, Scalar, ReadInt);
+                c => c.actionClockState.ActionThreshold, Scalar, ReadInt, WriteInt);
         private static readonly Field<StringNameList> KnownActiveSkillIds =
             Shared<BattleKnownActiveSkillReadView, StringNameList>("known_active_skill_ids",
-                c => c.knownSkillState.ActiveSkills, (v, _) => KnownActiveSkillViewToPlain(v), ReadUniqueNames);
+                c => c.knownSkillState.ActiveSkills, (v, _) => KnownActiveSkillViewToPlain(v), ReadUniqueNames, WriteActiveSkills);
         private static readonly Field<BattleStringNameIntMap> KnownSkillLevelMap =
             Shared<BattleKnownSkillLevelReadView, BattleStringNameIntMap>("known_skill_level_map",
-                c => c.knownSkillState.SkillLevels, (v, _) => KnownSkillLevelViewToPlain(v), ReadSkillMap);
+                c => c.knownSkillState.SkillLevels, (v, _) => KnownSkillLevelViewToPlain(v), ReadSkillMap, WriteIntMap);
         private static readonly Field<BattleStringNameIntMap> KnownSkillLockHitBonusMap =
             Shared<BattleKnownSkillLevelReadView, BattleStringNameIntMap>("known_skill_lock_hit_bonus_map",
-                c => c.knownSkillState.LockHitBonuses, (v, _) => KnownSkillLevelViewToPlain(v), ReadLockHitMap);
+                c => c.knownSkillState.LockHitBonuses, (v, _) => KnownSkillLevelViewToPlain(v), ReadLockHitMap, WriteIntMap);
         private static readonly Field<StringNameList> MovementTags =
-            Shared<IEnumerable<StringName>, StringNameList>("movement_tags",
-                c => c.Unit.GetMovementTagsReadViewTyped().Tags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+            Shared<BattleMovementTagReadView, StringNameList>("movement_tags",
+                c => c.Unit.GetMovementTagsReadViewTyped().Tags, (v, _) => StringNameListToPlain(v), ReadUniqueNames, WriteNames);
         private static readonly Field<StringNameList> VisionTags =
-            Shared<IEnumerable<StringName>, StringNameList>("vision_tags",
-                c => c.Unit.GetVisionProficiencyReadViewTyped().VisionTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+            Shared<BattleVisionProficiencyTagReadView, StringNameList>("vision_tags",
+                c => c.Unit.GetVisionProficiencyReadViewTyped().VisionTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames, WriteNames);
         private static readonly Field<StringNameList> ProficiencyTags =
-            Shared<IEnumerable<StringName>, StringNameList>("proficiency_tags",
-                c => c.Unit.GetVisionProficiencyReadViewTyped().ProficiencyTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+            Shared<BattleVisionProficiencyTagReadView, StringNameList>("proficiency_tags",
+                c => c.Unit.GetVisionProficiencyReadViewTyped().ProficiencyTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames, WriteNames);
         private static readonly Field<StringNameList> SaveAdvantageTags =
-            Shared<IEnumerable<StringName>, StringNameList>("save_advantage_tags",
-                c => c.saveModifiers.AdvantageTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+            Shared<BattleSaveModifierTagReadView, StringNameList>("save_advantage_tags",
+                c => c.saveModifiers.AdvantageTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames, WriteNames);
         private static readonly Field<StringNameList> SaveDisadvantageTags =
-            Shared<IEnumerable<StringName>, StringNameList>("save_disadvantage_tags",
-                c => c.saveModifiers.DisadvantageTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+            Shared<BattleSaveModifierTagReadView, StringNameList>("save_disadvantage_tags",
+                c => c.saveModifiers.DisadvantageTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames, WriteNames);
         private static readonly Field<StringNameList> SaveImmunityTags =
-            Shared<IEnumerable<StringName>, StringNameList>("save_immunity_tags",
-                c => c.saveModifiers.ImmunityTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+            Shared<BattleSaveModifierTagReadView, StringNameList>("save_immunity_tags",
+                c => c.saveModifiers.ImmunityTags, (v, _) => StringNameListToPlain(v), ReadUniqueNames, WriteNames);
         private static readonly Field<BattleStringNameMap> DamageResistances =
             Shared<BattleDamageResistanceReadView, BattleStringNameMap>("damage_resistances",
-                c => c.damageResistances.Resistances, (v, _) => DamageResistanceViewToPlain(v), ReadResistances);
+                c => c.damageResistances.Resistances, (v, _) => DamageResistanceViewToPlain(v), ReadResistances, WriteResistances);
         private static readonly Field<BattleStringNameIntMap> SaveBonusByAbility =
             Shared<BattleSaveAbilityBonusReadView, BattleStringNameIntMap>("save_bonus_by_ability",
-                c => c.saveModifiers.BonusByAbility, (v, _) => SaveAbilityBonusViewToPlain(v), ReadSaveBonus);
+                c => c.saveModifiers.BonusByAbility, (v, _) => SaveAbilityBonusViewToPlain(v), ReadSaveBonus, WriteIntMap);
         private static readonly Field<BattleStringNameIntMap> SaveBonusByTag =
             Shared<BattleSaveAbilityBonusReadView, BattleStringNameIntMap>("save_bonus_by_tag",
-                c => c.saveModifiers.BonusByTag, (v, _) => SaveAbilityBonusViewToPlain(v), ReadSaveBonus);
+                c => c.saveModifiers.BonusByTag, (v, _) => SaveAbilityBonusViewToPlain(v), ReadSaveBonus, WriteIntMap);
         private static readonly Field<List<BattleEffectiveTraitInstanceState>> EffectiveTraitInstances =
-            Shared<IEnumerable<BattleEffectiveTraitInstanceReadView>, List<BattleEffectiveTraitInstanceState>>("effective_trait_instances",
-                c => c.effectiveTraits.Instances, (v, _) => EffectiveTraitInstancesToPlain(v), ReadEffectiveTraits);
+            Shared<BattleEffectiveTraitInstanceListReadView, List<BattleEffectiveTraitInstanceState>>("effective_trait_instances",
+                c => c.effectiveTraits.Instances, (v, _) => EffectiveTraitInstancesToPlain(v), ReadEffectiveTraits, WriteEffectiveTraits);
         private static readonly Field<StringNameList> EffectiveTraitIds =
-            Shared<IEnumerable<StringName>, StringNameList>("effective_trait_ids",
-                c => c.Unit.GetCanonicalEffectiveTraitIdsReadViewTyped(), (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+            Shared<BattleEffectiveTraitIdReadView, StringNameList>("effective_trait_ids",
+                c => c.Unit.GetCanonicalEffectiveTraitIdsReadViewTyped(), (v, _) => StringNameListToPlain(v), ReadUniqueNames, WriteNames);
         private static readonly Field<List<BattleEquipmentAbilitySourceState>> EquipmentAbilitySources =
-            Shared<IEnumerable<BattleEquipmentAbilitySourceReadView>, List<BattleEquipmentAbilitySourceState>>("equipment_ability_sources",
-                c => c.equipmentAbilityProjection.Sources, (v, _) => EquipmentAbilitySourcesToPlain(v), ReadEquipmentSources);
+            Shared<BattleEquipmentAbilitySourceListReadView, List<BattleEquipmentAbilitySourceState>>("equipment_ability_sources",
+                c => c.equipmentAbilityProjection.Sources, (v, _) => EquipmentAbilitySourcesToPlain(v), ReadEquipmentSources, WriteEquipmentAbilitySources);
         private static readonly Field<StringNameList> CreatureTypeTags =
-            Shared<IEnumerable<StringName>, StringNameList>("creature_type_tags",
-                c => c.Unit.GetCreatureTypeTagsReadViewTyped().Tags, (v, _) => StringNameListToPlain(v), ReadUniqueNames);
+            Shared<BattleCreatureTypeTagReadView, StringNameList>("creature_type_tags",
+                c => c.Unit.GetCreatureTypeTagsReadViewTyped().Tags, (v, _) => StringNameListToPlain(v), ReadUniqueNames, WriteNames);
         private static readonly Field<StringName> VersatilityPick =
             Shared<StringName, StringName>("versatility_pick",
-                c => c.Unit.versatility_pick, EncodeName, ReadName);
+                c => c.Unit.versatility_pick, EncodeName, ReadName, WriteName);
         private static readonly Field<StringName> WeaponProfileKind =
             Shared<StringName, StringName>("weapon_profile_kind",
-                c => c.weaponProjection.ProfileKind, EncodeName, ReadWeaponProfileKind);
+                c => c.weaponProjection.ProfileKind, EncodeName, ReadWeaponProfileKind, WriteName);
         private static readonly Field<StringName> WeaponItemId =
             Shared<StringName, StringName>("weapon_item_id",
-                c => c.weaponProjection.ItemId, EncodeName, ReadName);
+                c => c.weaponProjection.ItemId, EncodeName, ReadName, WriteName);
         private static readonly Field<StringName> WeaponProfileTypeId =
             Shared<StringName, StringName>("weapon_profile_type_id",
-                c => c.weaponProjection.ProfileTypeId, EncodeName, ReadName);
+                c => c.weaponProjection.ProfileTypeId, EncodeName, ReadName, WriteName);
         private static readonly Field<StringName> WeaponRangeType =
             Shared<StringName, StringName>("weapon_range_type",
-                c => c.weaponProjection.RangeType, EncodeName, ReadName);
+                c => c.weaponProjection.RangeType, EncodeName, ReadName, WriteName);
         private static readonly Field<StringName> WeaponFamily =
             Shared<StringName, StringName>("weapon_family",
-                c => c.weaponProjection.Family, EncodeName, ReadName);
+                c => c.weaponProjection.Family, EncodeName, ReadName, WriteName);
         private static readonly Field<StringName> WeaponCurrentGrip =
             Shared<StringName, StringName>("weapon_current_grip",
-                c => c.weaponProjection.CurrentGrip, EncodeName, ReadWeaponGrip);
+                c => c.weaponProjection.CurrentGrip, EncodeName, ReadWeaponGrip, WriteName);
         private static readonly Field<int> WeaponAttackRange =
             Shared<int, int>("weapon_attack_range",
-                c => c.weaponProjection.AttackRange, Scalar, ReadInt);
+                c => c.weaponProjection.AttackRange, Scalar, ReadInt, WriteInt);
         private static readonly Field<WeaponDice> WeaponOneHandedDice =
             Shared<BattleWeaponDiceValues, WeaponDice>("weapon_one_handed_dice",
-                c => c.weaponProjection.OneHandedDice, (v, _) => WeaponDiceToPlain(v), ReadWeaponDice);
+                c => c.weaponProjection.OneHandedDice, (v, _) => WeaponDiceToPlain(v), ReadWeaponDice, WriteDice);
         private static readonly Field<WeaponDice> WeaponTwoHandedDice =
             Shared<BattleWeaponDiceValues, WeaponDice>("weapon_two_handed_dice",
-                c => c.weaponProjection.TwoHandedDice, (v, _) => WeaponDiceToPlain(v), ReadWeaponDice);
+                c => c.weaponProjection.TwoHandedDice, (v, _) => WeaponDiceToPlain(v), ReadWeaponDice, WriteDice);
         private static readonly Field<bool> WeaponIsVersatile =
             Shared<bool, bool>("weapon_is_versatile",
-                c => c.weaponProjection.IsVersatile, Scalar, ReadBoolValue);
+                c => c.weaponProjection.IsVersatile, Scalar, ReadBoolValue, WriteBool);
         private static readonly Field<bool> WeaponUsesTwoHands =
             Shared<bool, bool>("weapon_uses_two_hands",
-                c => c.weaponProjection.UsesTwoHands, Scalar, ReadBoolValue);
+                c => c.weaponProjection.UsesTwoHands, Scalar, ReadBoolValue, WriteBool);
         private static readonly Field<StringName> WeaponPhysicalDamageTag =
             Shared<StringName, StringName>("weapon_physical_damage_tag",
-                c => c.weaponProjection.PhysicalDamageTag, EncodeName, ReadName);
+                c => c.weaponProjection.PhysicalDamageTag, EncodeName, ReadName, WriteName);
         private static readonly Field<DamageNatureKind> WeaponDamageNature =
             Shared<DamageNatureKind, DamageNatureKind>("weapon_damage_nature",
                 c => c.weaponProjection.DamageNature,
-                (v, mode) => EncodeName(DamageNatureContentRules.ToStringName(v), mode), ReadDamageNature);
+                (v, mode) => EncodeName(DamageNatureContentRules.ToStringName(v), mode), ReadDamageNature, static (w, v) => w.Append((int)v));
         private static readonly Field<WeaponMaterialKind> WeaponMaterial =
             Shared<WeaponMaterialKind, WeaponMaterialKind>("weapon_material", c => c.weaponProjection.Material,
-                (v, mode) => EncodeName(WeaponMaterialContentRules.ToStringName(v), mode), ReadWeaponMaterial);
+                (v, mode) => EncodeName(WeaponMaterialContentRules.ToStringName(v), mode), ReadWeaponMaterial, static (w, v) => w.Append((int)v));
         private static readonly Field<BattleStringNameIntMap> Cooldowns =
             Shared<BattleStringNameIntMap, BattleStringNameIntMap>("cooldowns",
-                c => c.cooldownState.Cooldowns, (v, _) => StringNameIntMapToStringNameKeyPlain(v), ReadCooldowns);
+                c => c.cooldownState.Cooldowns, (v, _) => StringNameIntMapToStringNameKeyPlain(v), ReadCooldowns, WriteNameIntMap);
         private static readonly Field<int> LastTurnTu =
             Shared<int, int>("last_turn_tu",
-                c => c.cooldownState.LastTurnTu, Scalar, ReadInt);
+                c => c.cooldownState.LastTurnTu, Scalar, ReadInt, WriteInt);
         private static readonly Field<BattleStatusEffectCollection> StatusEffects =
             Shared<BattleStatusEffectCollection, BattleStatusEffectCollection>("status_effects",
-                c => c.Unit._statusEffects, (v, _) => v.BuildSnapshotPlain(), ReadStatuses);
+                c => c.Unit._statusEffects, (v, _) => v.BuildSnapshotPlain(), ReadStatuses, WriteStatuses);
         private static readonly Field<BattleUnitReactionSnapshot> ReactionState =
             Shared<BattleUnitState, BattleUnitReactionSnapshot>("reaction_state",
-                c => c.Unit, (v, _) => v.BuildReactionStatePlain(), ReadReaction);
+                c => c.Unit, (v, _) => v.BuildReactionStatePlain(), ReadReaction, WriteReaction);
         private static readonly Field<BattleUnitCounterattackCapabilitySnapshot> CounterattackCapabilityState =
             Shared<BattleUnitState, BattleUnitCounterattackCapabilitySnapshot>("counterattack_capability_state",
-                c => c.Unit, (v, _) => v.BuildCounterattackCapabilityStatePlain(), ReadCounterattack);
+                c => c.Unit, (v, _) => v.BuildCounterattackCapabilityStatePlain(), ReadCounterattack, WriteCounterattack);
 
         private static readonly Field[] Fields = FreezeFields();
         private static readonly HashSet<string> SharedKeys = BuildSharedKeys();
@@ -400,6 +425,10 @@ public partial class BattleUnitState
         private sealed class EncodeContext
         {
             internal readonly BattleUnitState Unit;
+            private readonly bool _forSignature;
+            internal bool IsResting => _forSignature ? Unit._restState?.IsResting() == true : Unit.IsRestingTyped();
+            internal EquipmentState Equipment => _forSignature ? Unit.equipment_view : Unit.GetEquipmentView();
+            internal readonly BattleState ObservationState;
             internal readonly BattleUnitTurnSnapshot turnState;
             internal readonly BattleUnitShieldSnapshot shieldState;
             internal readonly BattleUnitCooldownSnapshot cooldownState;
@@ -414,15 +443,24 @@ public partial class BattleUnitState
             internal readonly BattleUnitEquipmentAbilityProjectionReadView equipmentAbilityProjection;
             internal readonly BattleWeaponProjectionValues weaponProjection;
 
-            internal EncodeContext(BattleUnitState unit)
+            internal EncodeContext(BattleUnitState unit, BattleState observationState, bool forSignature = false)
             {
                 Unit = unit;
+                ObservationState = observationState;
+                _forSignature = forSignature;
                 unit.EnsureBodySizeProjectionInvariant();
-                unit.SyncDefaultCombatResourceUnlocks();
-                turnState = unit.GetTurnStateTyped();
-                shieldState = unit.CaptureShieldStateCanonical();
-                cooldownState = unit.GetCooldownStateTyped();
-                actionClockState = unit.GetActionClockStateTyped();
+                if (!forSignature)
+                    unit.SyncDefaultCombatResourceUnlocks();
+                turnState = forSignature ? unit.CaptureTurnForMutationSnapshotExact() : unit.GetTurnStateTyped();
+                shieldState = forSignature
+                    ? unit._shieldState?.ReadCanonical() ?? BattleUnitShieldState.EmptySnapshot
+                    : unit.CaptureShieldStateCanonical();
+                cooldownState = forSignature
+                    ? unit._cooldownState?.ReadForPreviewSignature() ?? new BattleUnitCooldownSnapshot(null, -1)
+                    : unit.GetCooldownStateTyped();
+                actionClockState = forSignature
+                    ? unit._actionClockState?.CaptureRaw() ?? BattleUnitActionClockSnapshot.Present(0, DefaultActionThreshold, 0)
+                    : unit.GetActionClockStateTyped();
                 knownSkillState = unit.GetKnownSkillsReadViewTyped();
                 combatResourceUnlockState = unit.GetCombatResourceUnlocksReadViewTyped();
                 combatResources = unit.GetCombatResourcesReadViewTyped().Values;
@@ -431,19 +469,31 @@ public partial class BattleUnitState
                 damageResistances = unit.GetDamageResistancesReadViewTyped();
                 effectiveTraits = unit.GetEffectiveTraitsReadViewTyped();
                 equipmentAbilityProjection = unit.GetEquipmentAbilityProjectionReadViewTyped();
-                unit.NormalizeWeaponProjection();
-                weaponProjection = unit.GetWeaponProjectionReadViewTyped().Values;
+                if (!forSignature)
+                    unit.NormalizeWeaponProjection();
+                weaponProjection = forSignature
+                    ? unit._weaponProjectionState?.ReadCanonical() ?? BattleWeaponProjectionValues.Clear
+                    : unit.GetWeaponProjectionReadViewTyped().Values;
             }
         }
 
-        internal static Dictionary<string, object> Write(BattleUnitState unit, Projection projection)
+        internal static Dictionary<string, object> Write(
+            BattleUnitState unit, Projection projection, BattleState observationState = null)
         {
-            var context = new EncodeContext(unit);
+            var context = new EncodeContext(unit, observationState);
             var result = new Dictionary<string, object>(StringComparer.Ordinal);
             foreach (Field field in Fields)
                 if (projection == Projection.Detached || field.Scope == Scope.Shared)
                     result.Add(field.Key, field.Encode(context, projection));
             return result;
+        }
+
+        internal static void AppendPreviewSignature(BattleUnitState unit, BattleState observationState,
+            BattlePreviewSignatureWriter writer)
+        {
+            var context = new EncodeContext(unit, observationState, forSignature: true);
+            foreach (Field field in Fields)
+                field.AppendPreviewSignature(context, writer);
         }
 
         // This temporary typed lookup exists only for one strict parse. A failed

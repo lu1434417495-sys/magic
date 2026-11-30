@@ -19,6 +19,7 @@ public enum SkillRuntimeBehaviorKind
     CrownBreak,
     DoomSentence,
     MisstepToScheme,
+    PracticeAuraActivation,
 }
 
 internal static class SkillDefinitionCollectionFreeze
@@ -182,7 +183,7 @@ public sealed class SkillDefinition
     internal SkillPracticeTierKind PracticeTierKind =>
         SkillContentRules.ToPracticeTier(PracticeTier);
 
-    public bool CanUseInCombat() => CombatProfile != null;
+    public bool CanUseInCombat() => CombatProfile != null && !HasTag("combat_profile_pending");
 
     internal SkillDefinition WithCombatProfile(CombatSkillDefinition combatProfile) =>
         new(

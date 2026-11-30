@@ -10,7 +10,8 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeRewardFlowPort
 
     bool IGameRuntimeRewardFlowPort.IsBattleActive() => IsBattleActive();
 
-    void IGameRuntimeRewardFlowPort.UpdateStatus(string message) => UpdateStatus(message);
+    void IGameRuntimeRewardFlowPort.UpdateStatus(string message) =>
+        UpdateStatus(message, WorldNotificationKind.Reward);
 
     void IGameRuntimeRewardFlowPort.CloseDismissibleModal(RuntimeModalKind modalKind)
     {
@@ -42,7 +43,11 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeRewardFlowPort
                 break;
             case RuntimeModalKind.QuestJournal:
                 SetRuntimeActiveModalKind(RuntimeModalKind.None);
-                UpdateStatusInternal("已收起任务日志，返回大地图。");
+                UpdateStatusInternal(
+                    "已收起任务日志，返回大地图。",
+                    WorldNotificationKind.Info,
+                    enqueueToast: false
+                );
                 break;
             case RuntimeModalKind.Warehouse:
                 ClosePartyWarehouseModal();

@@ -2,7 +2,7 @@
 
 状态：Current / Implemented。核对日期：2026-09-15。
 
-本文记录当前通用机制。幻身术的作者参数、60–100 场培养目标及算术前提见[内容设计记录](../../proposals/battle/skills/mage_blur.md)；验证结果见[本次回归记录](../../reviews/2026-09-15-mage-blur-landing.md)。
+本文记录当前通用机制。幻身术的作者参数、60–100 场培养目标及算术前提见[内容设计记录](../../archive/implementation-plans/landed/mage_blur.md)；验证结果见[本次回归记录](../../reviews/2026-09-15-mage-blur-landing.md)。
 
 ## 内容与状态合同
 

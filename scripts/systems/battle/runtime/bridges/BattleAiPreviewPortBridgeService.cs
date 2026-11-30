@@ -8,6 +8,7 @@ internal sealed class BattleAiPreviewPortBridgeService
         IBattleAiPreviewPort
 {
     private SanitizedBattleView _activeSanitizedView;
+    private readonly BattleSkillPreviewAvailabilityCache _previewAvailabilityCache = new();
 
     internal bool HasDecisionScope => _activeSanitizedView.IsValid;
     internal SanitizedBattleView ActiveSanitizedView => _activeSanitizedView;
@@ -15,11 +16,13 @@ internal sealed class BattleAiPreviewPortBridgeService
     internal void BindDecisionScope(SanitizedBattleView sanitizedView)
     {
         _activeSanitizedView = sanitizedView;
+        _previewAvailabilityCache.Clear();
     }
 
     internal void ClearDecisionScope()
     {
         _activeSanitizedView = default;
+        _previewAvailabilityCache.Clear();
     }
 
     internal override void DisposeRuntime()
@@ -34,7 +37,11 @@ internal sealed class BattleAiPreviewPortBridgeService
         if (runtime == null)
             return null;
         return _activeSanitizedView.IsValid
-            ? runtime.PreviewCommandOnSanitizedView(_activeSanitizedView, command)
+            ? runtime.PreviewCommandOnSanitizedView(
+                _activeSanitizedView,
+                command,
+                _previewAvailabilityCache
+            )
             : runtime.PreviewCommand(command);
     }
 

@@ -18,6 +18,12 @@ internal sealed class BattleMovementAttackState
     private Vector2I? _expectedStep;
     private Vector2I _expectedDirection;
 
+    internal bool HasPreviewSignatureState => Sources.Count != 0 || Steps != 0
+        || StraightSteps != 0 || LastDirection != Vector2I.Zero
+        || NormalActionSerial != -1 || _expectedStep.HasValue
+        || _expectedDirection != Vector2I.Zero || ConsumedActions.Count != 0
+        || BleedReadyAtTu.Count != 0;
+
     internal void BeginNormalAction(long serial)
     {
         if (NormalActionSerial == serial) return;

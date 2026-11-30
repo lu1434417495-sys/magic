@@ -5338,6 +5338,9 @@
         "mark_damage_tag": {
           "type": "string"
         },
+        "mark_display_label": {
+          "type": "string"
+        },
         "mark_duration_tu": {
           "type": "integer"
         },
@@ -5358,6 +5361,9 @@
         },
         "scatter_radius": {
           "type": "integer"
+        },
+        "volley_display_label": {
+          "type": "string"
         },
         "volley_usage_key": {
           "type": "string"

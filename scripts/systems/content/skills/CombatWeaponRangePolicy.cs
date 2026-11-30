@@ -14,6 +14,7 @@ internal enum CombatWeaponRangePolicy
 
 internal static class CombatWeaponRangePolicyRules
 {
+    private static readonly StringName EmptyStringName = "";
     private static readonly StringName CurrentWeapon = "current_weapon";
     private static readonly StringName Configured = "configured";
     private static readonly StringName CurrentWeaponPlusConfigured =
@@ -21,7 +22,7 @@ internal static class CombatWeaponRangePolicyRules
 
     internal static CombatWeaponRangePolicy ToPolicy(StringName value)
     {
-        if (value == "" || value == CurrentWeapon)
+        if (IsEmpty(value) || value == CurrentWeapon)
             return CombatWeaponRangePolicy.CurrentWeapon;
         if (value == Configured)
             return CombatWeaponRangePolicy.Configured;
@@ -38,7 +39,16 @@ internal static class CombatWeaponRangePolicyRules
             CombatWeaponRangePolicy.Configured => Configured,
             CombatWeaponRangePolicy.CurrentWeaponPlusConfigured =>
                 CurrentWeaponPlusConfigured,
-            _ => "",
+            _ => EmptyStringName,
         };
+    }
+
+    private static bool IsEmpty(StringName value)
+    {
+#if CONTENT_JSON_OFFLINE
+        return value is null || value == EmptyStringName;
+#else
+        return value == null || value.IsEmpty;
+#endif
     }
 }

@@ -159,6 +159,8 @@ internal sealed class BattleEquipmentRangedRuntimeState : IBattleUnitStateCompon
     internal IEnumerable<KeyValuePair<StringName, BattleEquipmentRangedSourceRuntimeState>> Sources =>
         _sources;
 
+    internal int SourceCount => _sources.Count;
+
     internal BattleEquipmentRangedRuntimeState Clone()
     {
         var clone = new BattleEquipmentRangedRuntimeState();

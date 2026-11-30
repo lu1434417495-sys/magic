@@ -19,6 +19,8 @@ public sealed partial class GameRuntimeFacade
     private const BattleChangeFlags BattleAutoFastForwardIgnorableFlags =
         BattleChangeFlags.UnitState | BattleChangeFlags.Timeline;
     private const int MaxCommandWorldMoveCount = 256;
+    private const int MaxWorldNotificationEntries = 32;
+    private static readonly char[] NotificationLineBreakChars = { '\r', '\n' };
     private const string PartyWarehouseInteractionId = "party_warehouse";
 
     private static void ReplacePlainPayload(
@@ -181,6 +183,9 @@ public sealed partial class GameRuntimeFacade
     private SettlementServiceWindowData _active_stagecoach_context =
         SettlementServiceWindowData.Empty;
     private string _current_status_message = "";
+    private readonly List<WorldNotificationEntry> _world_notifications = new();
+    private long _next_world_notification_seq = 1;
+    private long _latest_world_notification_seq;
     private BattleRefreshMode _last_advance_battle_refresh_mode = BattleRefreshMode.None;
     private BattlePresentationDelta _last_advance_battle_presentation_delta =
         BattlePresentationDelta.None;
@@ -197,6 +202,7 @@ public sealed partial class GameRuntimeFacade
         ContingencySetupMutationResult.Failure("", "", "");
     private readonly Dictionary<StringName, WildEncounterRosterDefinition> _wild_encounter_roster_definitions = new();
     private readonly Dictionary<StringName, BattleEncounterDefinition> _battle_encounter_definitions = new();
+    private EncounterChallengeCatalog _encounter_challenge_catalog;
     private bool _disposed;
 
     internal Vector2I _battle_selected_coord
@@ -211,6 +217,7 @@ public sealed partial class GameRuntimeFacade
     {
         ArgumentNullException.ThrowIfNull(roster);
         _wild_encounter_roster_definitions[roster.ProfileId] = roster;
+        _encounter_challenge_catalog = null;
     }
 
     internal void SetBattleEncounterDefinitionForTests(
@@ -219,6 +226,7 @@ public sealed partial class GameRuntimeFacade
     {
         ArgumentNullException.ThrowIfNull(encounter);
         _battle_encounter_definitions[encounter.EncounterId] = encounter;
+        _encounter_challenge_catalog = null;
     }
 
     internal BattleObjectiveDefinition ResolveBattleObjectiveDefinition(
@@ -293,11 +301,12 @@ public sealed partial class GameRuntimeFacade
         using GodotProjectionLease<GDictionary> worldDataLease =
             _game_session.GetWorldDataLease();
         _world_map_data_context.BindRootWorldData(worldDataLease.Value);
-        _world_map_data_context.ConfigureEncounterChallenges(new EncounterChallengeCatalog(
+        _encounter_challenge_catalog = new EncounterChallengeCatalog(
             _content_catalog.GetBattleEncounterDefinitions(),
             _content_catalog.GetEncounterRosterDefinitions(),
             _content_catalog.GetEnemyTemplateDefinitions()
-        ));
+        );
+        _world_map_data_context.ConfigureEncounterChallenges(_encounter_challenge_catalog);
         RebuildWildEncounterRosterDefinitionIndex(
             _content_catalog.GetEncounterRosterDefinitions()
         );
@@ -311,7 +320,8 @@ public sealed partial class GameRuntimeFacade
             _content_catalog
                 .GetGameplayConfigurationTyped()
                 .BattleSkillRoles
-                .BasicAttackSkillId
+                .BasicAttackSkillId,
+            _content_catalog.GetPracticeDefinitionsTyped()
         );
         _party_state = _game_session.GetPartyState();
         _player_coord = _game_session.GetPlayerCoord();
@@ -410,20 +420,25 @@ public sealed partial class GameRuntimeFacade
         _pending_submap_prompt.Clear();
         _pending_battle_start_prompt.Clear();
         _pending_battle_generation_request.Clear();
+        ClearWorldNotifications();
 
         if (IsMainCharacterDead())
         {
             ActivateGameOver(BuildMainCharacterGameOverContext());
             UpdateStatusInternal(
                 _active_game_over_context?.Description
-                ?? "主角已阵亡，本次旅程结束。"
+                ?? "主角已阵亡，本次旅程结束。",
+                WorldNotificationKind.Warning,
+                enqueueToast: false
             );
             return;
         }
         if (IsSubmapActive())
         {
             UpdateStatusInternal(
-                $"已载入 {GetActiveMapDisplayName()}。{GetSubmapReturnHintText()}"
+                $"已载入 {GetActiveMapDisplayName()}。{GetSubmapReturnHintText()}",
+                WorldNotificationKind.System,
+                enqueueToast: false
             );
             return;
         }
@@ -431,7 +446,9 @@ public sealed partial class GameRuntimeFacade
         UpdateStatusInternal(
             startSettlementName.Length == 0
                 ? "大地图已载入。方向键/WASD 可按住持续移动，点击可见据点或按 Enter 打开据点窗口，按 P 打开队伍管理，右键人物可查看信息。"
-                : $"大地图已载入，初始村庄为 {startSettlementName}。方向键/WASD 可按住持续移动，点击可见据点或按 Enter 打开据点窗口，按 P 打开队伍管理，右键人物可查看信息。"
+                : $"大地图已载入，初始村庄为 {startSettlementName}。方向键/WASD 可按住持续移动，点击可见据点或按 Enter 打开据点窗口，按 P 打开队伍管理，右键人物可查看信息。",
+            WorldNotificationKind.System,
+            enqueueToast: false
         );
     }
 
@@ -548,8 +565,10 @@ public sealed partial class GameRuntimeFacade
         _pending_submap_prompt.Clear();
         _pending_battle_start_prompt.Clear();
         _pending_battle_generation_request.Clear();
+        ClearWorldNotifications();
         _battle_encounter_definitions.Clear();
         _wild_encounter_roster_definitions.Clear();
+        _encounter_challenge_catalog = null;
         _party_state = null;
         ClearRuntimeBattleStateReference();
         _pending_promotion_prompt = GameRuntimePromotionPromptContext.Empty;
@@ -585,6 +604,65 @@ public sealed partial class GameRuntimeFacade
     public string GetStatusText() => string.IsNullOrEmpty(_promotion_notifications.Hint)
         ? _current_status_message
         : $"{_current_status_message}\n{_promotion_notifications.Hint}";
+
+    internal long GetLatestWorldNotificationSequence() => _latest_world_notification_seq;
+
+    internal IReadOnlyList<WorldNotificationEntry> GetWorldNotificationsSince(long afterSequenceId)
+    {
+        if (_world_notifications.Count == 0 || _latest_world_notification_seq <= afterSequenceId)
+            return Array.Empty<WorldNotificationEntry>();
+        var entries = new List<WorldNotificationEntry>(_world_notifications.Count);
+        for (int i = 0; i < _world_notifications.Count; i++)
+        {
+            WorldNotificationEntry entry = _world_notifications[i];
+            if (entry.SequenceId > afterSequenceId)
+                entries.Add(entry);
+        }
+        return entries.Count > 0 ? entries : Array.Empty<WorldNotificationEntry>();
+    }
+
+    internal void EnqueueWorldNotification(WorldNotificationKind kind, string message)
+    {
+        string firstLine = ExtractFirstNonEmptyLine(message);
+        if (string.IsNullOrEmpty(firstLine))
+            return;
+        long sequenceId = _next_world_notification_seq++;
+        _latest_world_notification_seq = sequenceId;
+        _world_notifications.Add(new WorldNotificationEntry(sequenceId, kind, firstLine));
+        if (_world_notifications.Count > MaxWorldNotificationEntries)
+        {
+            _world_notifications.RemoveRange(
+                0,
+                _world_notifications.Count - MaxWorldNotificationEntries
+            );
+        }
+    }
+
+    private void ClearWorldNotifications()
+    {
+        _world_notifications.Clear();
+        _next_world_notification_seq = 1;
+        _latest_world_notification_seq = 0;
+    }
+
+    private static string ExtractFirstNonEmptyLine(string message)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+            return "";
+        int index = 0;
+        int length = message.Length;
+        while (index < length)
+        {
+            int lineEnd = message.IndexOfAny(NotificationLineBreakChars, index);
+            if (lineEnd < 0)
+                lineEnd = length;
+            ReadOnlySpan<char> line = message.AsSpan(index, lineEnd - index).Trim();
+            if (!line.IsEmpty)
+                return line.ToString();
+            index = lineEnd + 1;
+        }
+        return "";
+    }
 
     public IReadOnlyDictionary<string, object> GetLogSnapshotPlain(int limit = 30) =>
         _game_session != null
@@ -973,8 +1051,14 @@ public sealed partial class GameRuntimeFacade
 
     internal string GetPlayerFactionId() => _player_faction_id;
 
-    internal WorldRuntimeViewModel GetWorldRuntimeViewModel(int nearbyLimit = 8) =>
-        new()
+    internal WorldRuntimeViewModel GetWorldRuntimeViewModel(int nearbyLimit = 8)
+    {
+        int worldStep = GetWorldStep();
+        ResolvePartyWeatherForecast(
+            out bool hasPartyWeatherForecast,
+            out StringName weatherForecastMemberId
+        );
+        return new WorldRuntimeViewModel
         {
             StatusText = GetStatusText(),
             ActiveModalKind = GetActiveModalKind(),
@@ -986,9 +1070,25 @@ public sealed partial class GameRuntimeFacade
             ActiveMapId = GetActiveMapId(),
             ActiveMapDisplayName = GetActiveMapDisplayName(),
             SubmapReturnHintText = GetSubmapReturnHintText(),
+            WorldStep = worldStep,
+            WorldDay = Math.Max(WorldTimeSystem.StepToDay(worldStep) + 1, 1),
+            DayStep = Math.Max(WorldTimeSystem.StepToDayStep(worldStep), 0),
+            IsNight = WorldTimeSystem.IsNightStep(worldStep),
+            IsDawn = WorldTimeSystem.IsDawnStep(worldStep),
+            PartyGold = _party_state?.gold ?? 0,
+            PartyMembers = BuildWorldPartyMemberSummaryViewModels(),
+            CurrentCellSummary = BuildCurrentCellSummary(),
+            CurrentWeather = GetCurrentWorldWeather(),
+            HasPartyWeatherForecast = hasPartyWeatherForecast,
+            WeatherForecastMemberId = weatherForecastMemberId,
+            ContextAction = ResolveCurrentWorldContextAction(),
+            ActiveQuestEncounterAnchorIds = GetActiveQuestEncounterAnchorIdsTyped(),
+            EncounterRiskLevels = BuildVisibleEncounterRiskLevelsTyped(),
             NearbyEncounters = BuildNearbyEncounterViewModels(nearbyLimit),
             NearbyWorldEvents = BuildNearbyWorldEventViewModels(nearbyLimit),
+            LatestWorldNotificationSequence = _latest_world_notification_seq,
         };
+    }
 
     public PartyState GetPartyState() => _party_state;
 
@@ -1773,7 +1873,11 @@ public sealed partial class GameRuntimeFacade
     internal bool TryOpenCharacterInfoAtBattleCoord(Vector2I coord) =>
         _try_open_character_info_at_battle_coord(coord);
 
-    internal void UpdateStatus(string message) => UpdateStatusInternal(message);
+    internal void UpdateStatus(
+        string message,
+        WorldNotificationKind notificationKind = WorldNotificationKind.Info,
+        bool enqueueToast = true
+    ) => UpdateStatusInternal(message, notificationKind, enqueueToast);
 
     private void CloseSettlementModal() =>
         _settlement_command_handler.OnSettlementWindowClosed();
@@ -2389,7 +2493,7 @@ public sealed partial class GameRuntimeFacade
     {
         if (_game_session == null)
         {
-            UpdateStatusInternal("游戏会话不可用，无法移动。");
+            UpdateStatusInternal("游戏会话不可用，无法移动。", WorldNotificationKind.Warning);
             return;
         }
         var sourceCoord = _player_coord;
@@ -2398,7 +2502,7 @@ public sealed partial class GameRuntimeFacade
         var targetCoord = sourceCoord + direction;
         if (!_grid_system.IsCellWalkable(targetCoord))
         {
-            UpdateStatusInternal("已到达大地图边界。");
+            UpdateStatusInternal("已到达大地图边界。", WorldNotificationKind.Warning);
             return;
         }
 
@@ -2420,7 +2524,7 @@ public sealed partial class GameRuntimeFacade
             }
             _ClearSettlementEntryContext();
             if (string.IsNullOrEmpty(_current_status_message))
-                UpdateStatusInternal("进入据点失败。");
+                UpdateStatusInternal("进入据点失败。", WorldNotificationKind.Warning);
             return;
         }
 
@@ -2437,7 +2541,8 @@ public sealed partial class GameRuntimeFacade
             OpenWorldEventPrompt(triggeredEvent);
             if (playerPersistError != (int)Error.Ok)
                 UpdateStatusInternal(
-                    $"{ResolveWorldEventDisplayName(triggeredEvent, "事件入口")} 已显现，但当前位置持久化失败。"
+                    $"{ResolveWorldEventDisplayName(triggeredEvent, "事件入口")} 已显现，但当前位置持久化失败。",
+                    WorldNotificationKind.Warning
                 );
             return;
         }
@@ -2457,7 +2562,8 @@ public sealed partial class GameRuntimeFacade
                 UpdateStatusInternal(
                     playerPersistError != (int)Error.Ok || flushError != (int)Error.Ok
                         ? "遭遇战未能开始，且玩家位置或世界时间持久化失败。"
-                        : "遭遇战未能开始，已保留玩家当前位置与世界时间。"
+                        : "遭遇战未能开始，已保留玩家当前位置与世界时间。",
+                    WorldNotificationKind.Warning
                 );
             }
             return;
@@ -2471,7 +2577,10 @@ public sealed partial class GameRuntimeFacade
         UpdateStatusInternal(
             playerError == (int)Error.Ok
                 ? $"玩家移动到 {FormatCoordInternal(_player_coord)}，视野与世界时间已刷新。"
-                : $"玩家移动到 {FormatCoordInternal(_player_coord)}，但大地图位置持久化失败。"
+                : $"玩家移动到 {FormatCoordInternal(_player_coord)}，但大地图位置持久化失败。",
+            playerError == (int)Error.Ok
+                ? WorldNotificationKind.Info
+                : WorldNotificationKind.Warning
         );
     }
 
@@ -2600,13 +2709,6 @@ public sealed partial class GameRuntimeFacade
     {
         if (IsBattleActive() || IsModalWindowOpenInternal())
             return;
-        if (IsSubmapActive())
-        {
-            var result = ReturnFromActiveSubmapTyped();
-            if (!result.Ok && string.IsNullOrEmpty(_current_status_message))
-                UpdateStatusInternal(string.IsNullOrEmpty(result.Message) ? "返回主地图失败。" : result.Message);
-            return;
-        }
         _selected_coord = coord;
         if (_fog_system.IsVisible(coord, _player_faction_id) && _try_open_settlement_at(coord))
             return;
@@ -2620,7 +2722,11 @@ public sealed partial class GameRuntimeFacade
             UpdateStatusInternal(encounterDescription);
             return;
         }
-        UpdateStatusInternal($"已选中格子 {FormatCoordInternal(coord)}。");
+        UpdateStatusInternal(
+            $"已选中格子 {FormatCoordInternal(coord)}。",
+            WorldNotificationKind.Info,
+            enqueueToast: false
+        );
     }
 
     private void _on_world_map_cell_right_clicked(Vector2I coord)
@@ -2629,7 +2735,7 @@ public sealed partial class GameRuntimeFacade
             return;
         if (!_fog_system.IsVisible(coord, _player_faction_id))
         {
-            UpdateStatusInternal("该格当前不在视野中。");
+            UpdateStatusInternal("该格当前不在视野中。", WorldNotificationKind.Warning);
             return;
         }
         if (_try_open_character_info_at_world_coord(coord))
@@ -2639,7 +2745,7 @@ public sealed partial class GameRuntimeFacade
             UpdateStatusInternal(encounterDescription);
             return;
         }
-        UpdateStatusInternal("当前格没有可查看人物。");
+        UpdateStatusInternal("当前格没有可查看人物。", WorldNotificationKind.Warning);
     }
 
     private bool TryDescribeWorldEncounterAt(Vector2I coord, out string description)
@@ -2735,14 +2841,14 @@ public sealed partial class GameRuntimeFacade
         if (!_fog_system.IsVisible(coord, _player_faction_id))
         {
             if (announce_failure)
-                UpdateStatusInternal("该格当前不在视野中。");
+                UpdateStatusInternal("该格当前不在视野中。", WorldNotificationKind.Warning);
             return false;
         }
         WorldMapSettlementData settlement = _world_map_data_context.GetSettlementAt(coord);
         if (settlement.IsEmpty)
         {
             if (announce_failure)
-                UpdateStatusInternal("当前格没有可交互据点。");
+                UpdateStatusInternal("当前格没有可交互据点。", WorldNotificationKind.Warning);
             return false;
         }
         _active_settlement_id = settlement.SettlementId;
@@ -2769,7 +2875,10 @@ public sealed partial class GameRuntimeFacade
             return false;
         if (node.RemainingCharges <= 0)
         {
-            UpdateStatusInternal($"{node.DisplayName} 的资源已经采集殆尽。");
+            UpdateStatusInternal(
+                $"{node.DisplayName} 的资源已经采集殆尽。",
+                WorldNotificationKind.Warning
+            );
             return true;
         }
         int distance = Mathf.Max(
@@ -2778,7 +2887,10 @@ public sealed partial class GameRuntimeFacade
         );
         if (distance > 1)
         {
-            UpdateStatusInternal($"距离 {node.DisplayName} 太远，靠近后才能采集。");
+            UpdateStatusInternal(
+                $"距离 {node.DisplayName} 太远，靠近后才能采集。",
+                WorldNotificationKind.Warning
+            );
             return true;
         }
         _pending_harvest_coord = coord;
@@ -2847,8 +2959,11 @@ public sealed partial class GameRuntimeFacade
         {
             transaction.Rollback(this, rollbackState);
             _clear_pending_resource_harvest();
-            UpdateStatusInternal("采集失败：存档提交失败，操作已回滚。");
-            return BuildCommandErrorResult(_current_status_message);
+            UpdateStatusInternal(
+                "采集失败：存档提交失败，操作已回滚。",
+                WorldNotificationKind.Warning
+            );
+            return BuildCommandErrorResult(_current_status_message, updateStatus: false);
         }
 
         WorldMapResourceNodeData afterNode = _world_map_data_context.GetResourceNodeAt(coord);
@@ -2856,7 +2971,10 @@ public sealed partial class GameRuntimeFacade
         _clear_pending_resource_harvest();
 
         string tail = remaining <= 0 ? "，采集点已耗尽。" : $"，剩余可采集 {remaining} 次。";
-        UpdateStatusInternal($"已采集 1 个【{itemName}】{tail}");
+        UpdateStatusInternal(
+            $"已采集 1 个【{itemName}】{tail}",
+            WorldNotificationKind.Reward
+        );
         return BuildCommandOkResult();
     }
 
@@ -3036,7 +3154,16 @@ public sealed partial class GameRuntimeFacade
 
     private string _format_optional_text(string value) => string.IsNullOrEmpty(value) ? "无" : value;
 
-    private void UpdateStatusInternal(string message) => _current_status_message = message;
+    private void UpdateStatusInternal(
+        string message,
+        WorldNotificationKind notificationKind = WorldNotificationKind.Info,
+        bool enqueueToast = true
+    )
+    {
+        _current_status_message = message;
+        if (enqueueToast && !IsBattleActive() && !string.IsNullOrWhiteSpace(message))
+            EnqueueWorldNotification(notificationKind, message);
+    }
 
     private bool IsModalWindowOpenInternal() => _active_modal_kind != RuntimeModalKind.None;
 

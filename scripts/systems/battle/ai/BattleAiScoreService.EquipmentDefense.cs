@@ -227,9 +227,9 @@ public partial class BattleAiScoreService
             {
                 continue;
             }
-            ThreatProfile profile = GetUnitThreatProfile(context, threat, target);
+            UnitThreatReach reach = GetUnitThreatReach(context, threat);
             int distance = BattleGridDistanceService.GetDistanceBetweenUnits(threat, target);
-            if (distance < 0 || distance > profile.Range)
+            if (distance < 0 || distance > reach.MaxRange)
             {
                 continue;
             }
@@ -240,8 +240,8 @@ public partial class BattleAiScoreService
                 && (
                     BattleWeaponRangeTypeNames.Parse(weapon.RangeType)
                         != BattleWeaponRangeTypeKind.Melee
-                    || profile.WeaponRange <= 0
-                    || distance > profile.WeaponRange
+                    || reach.WeaponRange <= 0
+                    || distance > reach.WeaponRange
                 )
             )
             {
@@ -249,7 +249,7 @@ public partial class BattleAiScoreService
             }
             bestThreat = Math.Max(
                 bestThreat,
-                EstimateThreatProfileDamageAtDistance(profile, distance)
+                EstimateThreatProfileDamageAtDistance(context, threat, target, reach, distance)
             );
         }
         return bestThreat;

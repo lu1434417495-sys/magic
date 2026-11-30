@@ -280,7 +280,7 @@ public partial class BattleStatusEffectState
 
     public bool IsEmpty()
     {
-        return status_id == "";
+        return status_id?.IsEmpty == true;
     }
 
     public bool HasDuration()
@@ -713,106 +713,155 @@ public partial class BattleStatusEffectState
 
     internal Dictionary<string, object> BuildSnapshotPlain()
     {
-        Dictionary<string, object> payload = new(System.StringComparer.Ordinal)
-        {
-            ["status_id"] = status_id.ToString(),
-            ["source_unit_id"] = source_unit_id.ToString(),
-            ["power"] = power,
-            ["params"] = BuildParamsPlainProjection(),
-            ["stacks"] = stacks,
-            ["skill_progression_eligibility"] = (int)ProgressionEligibility,
-            ["skill_progression_remaining_tu"] = ProgressionEligibleRemainingTu,
-        };
+        var payload = new Dictionary<string, object>(System.StringComparer.Ordinal);
+        WriteSnapshot(new StatusSnapshotOutput(payload, null));
+        return payload;
+    }
+
+    internal void AppendPreviewSignature(BattlePreviewSignatureWriter writer)
+    {
+        writer.BeginSequence();
+        WriteSnapshot(new StatusSnapshotOutput(null, writer));
+        writer.EndSequence();
+    }
+
+    private void WriteSnapshot(StatusSnapshotOutput output)
+    {
+        output.Write("status_id", status_id);
+        output.Write("source_unit_id", source_unit_id);
+        output.Write("power", power);
+        output.Write("params", BuildParamsPlainProjection(output.IsSignature));
+        output.Write("stacks", stacks);
+        output.Write("skill_progression_eligibility", (int)ProgressionEligibility);
+        output.Write("skill_progression_remaining_tu", ProgressionEligibleRemainingTu);
         if (HasDuration())
         {
-            payload["duration"] = duration;
+            output.Write("duration", duration);
         }
         if (!string.IsNullOrWhiteSpace(display_label))
         {
-            payload["display_label"] = display_label;
+            output.Write("display_label", display_label);
         }
         if (tick_interval_tu > 0)
         {
-            payload["tick_interval_tu"] = tick_interval_tu;
+            output.Write("tick_interval_tu", tick_interval_tu);
         }
         if (next_tick_at_tu > 0)
         {
-            payload["next_tick_at_tu"] = next_tick_at_tu;
+            output.Write("next_tick_at_tu", next_tick_at_tu);
         }
         if (_sourceContributions.Count > 0)
         {
-            payload["source_contributions"] = BuildSourceContributionSnapshotsPlain();
+            output.Write("source_contributions", BuildSourceContributionSnapshotsPlain());
         }
         if (timeline_damage_dice_count > 0 || timeline_damage_dice_sides > 0)
         {
-            payload["timeline_damage_dice_count"] = timeline_damage_dice_count;
-            payload["timeline_damage_dice_sides"] = timeline_damage_dice_sides;
+            output.Write("timeline_damage_dice_count", timeline_damage_dice_count);
+            output.Write("timeline_damage_dice_sides", timeline_damage_dice_sides);
         }
         if (timeline_damage_flat_bonus > 0)
         {
-            payload["timeline_damage_flat_bonus"] = timeline_damage_flat_bonus;
+            output.Write("timeline_damage_flat_bonus", timeline_damage_flat_bonus);
         }
         if (skip_next_turn_end_decay)
         {
-            payload["skip_next_turn_end_decay"] = true;
+            output.Write("skip_next_turn_end_decay", true);
         }
         if (counts_as_debuff_override)
         {
-            payload["counts_as_debuff_override"] = true;
-            payload["counts_as_debuff"] = counts_as_debuff;
+            output.Write("counts_as_debuff_override", true);
+            output.Write("counts_as_debuff", counts_as_debuff);
         }
         if (lock_counterattack)
         {
-            payload["lock_counterattack"] = true;
+            output.Write("lock_counterattack", true);
         }
         if (lock_guard)
         {
-            payload["lock_guard"] = true;
+            output.Write("lock_guard", true);
         }
         if (CommandLockCategory != BattleCommandCategory.None)
-            payload["command_lock_category"] = BattleCommandCategoryContentRules.ToWire(CommandLockCategory);
+            output.Write("command_lock_category", BattleCommandCategoryContentRules.ToWire(CommandLockCategory));
         if (lock_dodge_bonus)
         {
-            payload["lock_dodge_bonus"] = true;
+            output.Write("lock_dodge_bonus", true);
         }
         if (incoming_attack_roll_disadvantage)
         {
-            payload["incoming_attack_roll_disadvantage"] = true;
+            output.Write("incoming_attack_roll_disadvantage", true);
         }
         if (lock_crit)
         {
-            payload["lock_crit"] = true;
+            output.Write("lock_crit", true);
         }
         if (main_skill_lock_other_debuff_count > 0)
         {
-            payload["main_skill_lock_other_debuff_count"] = main_skill_lock_other_debuff_count;
+            output.Write("main_skill_lock_other_debuff_count", main_skill_lock_other_debuff_count);
         }
         if (!string.IsNullOrWhiteSpace(completion_activation_key))
         {
-            payload["completion_activation_key"] = completion_activation_key;
+            output.Write("completion_activation_key", completion_activation_key);
         }
         if (completion_due_tu >= 0)
         {
-            payload["completion_due_tu"] = completion_due_tu;
+            output.Write("completion_due_tu", completion_due_tu);
         }
         if (completion_claimed)
         {
-            payload["completion_claimed"] = true;
+            output.Write("completion_claimed", true);
         }
         if (completion_heal_dice_count > 0 || completion_heal_dice_sides > 0)
         {
-            payload["completion_heal_dice_count"] = completion_heal_dice_count;
-            payload["completion_heal_dice_sides"] = completion_heal_dice_sides;
+            output.Write("completion_heal_dice_count", completion_heal_dice_count);
+            output.Write("completion_heal_dice_sides", completion_heal_dice_sides);
         }
         if (completion_heal_flat_bonus > 0)
         {
-            payload["completion_heal_flat_bonus"] = completion_heal_flat_bonus;
+            output.Write("completion_heal_flat_bonus", completion_heal_flat_bonus);
         }
-        foreach (var entry in BuildHealingSnapshotPlain())
-            payload[entry.Key] = entry.Value;
+        if (PeriodicHealing.HasValue || _periodicHealingSuppressions.Count > 0)
+            foreach (var entry in BuildHealingSnapshotPlain())
+                output.Write(entry.Key, entry.Value);
         if (MitigationBypassWeaponMaterial.HasValue)
-            payload["mitigation_bypass_weapon_material"] = WeaponMaterialContentRules.ToStringName(MitigationBypassWeaponMaterial.Value).ToString();
-        return payload;
+            output.Write("mitigation_bypass_weapon_material", WeaponMaterialContentRules.ToStringName(MitigationBypassWeaponMaterial.Value));
+    }
+
+    private readonly struct StatusSnapshotOutput(
+        Dictionary<string, object> payload,
+        BattlePreviewSignatureWriter writer
+    )
+    {
+        internal bool IsSignature => writer != null;
+
+        internal void Write(string key, StringName value)
+        {
+            if (writer == null) payload[key] = value.ToString();
+            else { writer.Append(key); writer.Append(value); }
+        }
+
+        internal void Write(string key, int value)
+        {
+            if (writer == null) payload[key] = value;
+            else { writer.Append(key); writer.Append(value); }
+        }
+
+        internal void Write(string key, bool value)
+        {
+            if (writer == null) payload[key] = value;
+            else { writer.Append(key); writer.Append(value); }
+        }
+
+        internal void Write(string key, string value)
+        {
+            if (writer == null) payload[key] = value;
+            else { writer.Append(key); writer.Append(value); }
+        }
+
+        internal void Write(string key, object value)
+        {
+            if (writer == null) payload[key] = value;
+            else { writer.Append(key); writer.AppendValue(value); }
+        }
     }
 
     internal GodotProjectionLease<GDictionary> ToDictionaryLease() =>
@@ -1493,7 +1542,8 @@ public partial class BattleStatusEffectState
         {
             projected["attack_roll_bonus"] = attack_roll_bonus;
         }
-        AppendMaintainedStatusParams(projected);
+        var maintainedParams = new StatusParamProjection(projected, borrow: false);
+        AppendMaintainedStatusParams(ref maintainedParams);
         if (attack_roll_advantage)
         {
             projected["attack_roll_advantage"] = true;
@@ -1639,20 +1689,23 @@ public partial class BattleStatusEffectState
         return projected;
     }
 
-    private Dictionary<string, object> BuildParamsPlainProjection()
+    private Dictionary<string, object> BuildParamsPlainProjection(bool forSignature = false)
     {
-        Dictionary<string, object> projected = RuntimePlainPayload.CloneDictionary(_params);
+        var projected = new StatusParamProjection(
+            forSignature ? _params : RuntimePlainPayload.CloneDictionary(_params),
+            borrow: forSignature
+        );
         if (incoming_damage_multiplier.HasValue)
             projected["incoming_damage_multiplier"] = incoming_damage_multiplier.Value;
         if (outgoing_damage_multiplier.HasValue)
             projected["outgoing_damage_multiplier"] = outgoing_damage_multiplier.Value;
-        if (source_profile_id != "")
+        if (source_profile_id?.IsEmpty != true)
             projected["source"] = source_profile_id;
-        if (source_layer_id != "")
+        if (source_layer_id?.IsEmpty != true)
             projected["layer_id"] = source_layer_id;
-        if (source_skill_id != "")
+        if (source_skill_id?.IsEmpty != true)
             projected["source_skill_id"] = source_skill_id;
-        if (stack_behavior != "")
+        if (stack_behavior?.IsEmpty != true)
             projected["stack_behavior"] = stack_behavior;
         if (stack_limit > 0)
             projected["stack_limit"] = stack_limit;
@@ -1691,7 +1744,7 @@ public partial class BattleStatusEffectState
         }
         if (attack_roll_bonus != 0)
             projected["attack_roll_bonus"] = attack_roll_bonus;
-        AppendMaintainedStatusParams(projected);
+        AppendMaintainedStatusParams(ref projected);
         if (attack_roll_advantage)
             projected["attack_roll_advantage"] = true;
         if (consume_on_next_attack_check)
@@ -1708,15 +1761,15 @@ public partial class BattleStatusEffectState
             projected["dispellable_harmful_magic"] = true;
         if (dispellable_beneficial_magic)
             projected["dispellable_beneficial_magic"] = true;
-        if (damage_tag != "")
+        if (damage_tag?.IsEmpty != true)
             projected["damage_tag"] = damage_tag;
         if ((damage_tags?.Count ?? 0) > 0)
             projected["damage_tags"] = BuildPlainStringList(damage_tags);
-        if (damage_category != "")
+        if (damage_category?.IsEmpty != true)
             projected["damage_category"] = damage_category;
-        if (body_size_category_override != "")
+        if (body_size_category_override?.IsEmpty != true)
             projected["body_size_category_override"] = body_size_category_override;
-        if (previous_body_size_category != "")
+        if (previous_body_size_category?.IsEmpty != true)
             projected["previous_body_size_category"] = previous_body_size_category;
         if (self_save_before_timeline_tick) projected["self_save_before_timeline_tick"] = true;
         if (timeline_equipment_generated) projected["timeline_equipment_generated"] = true;
@@ -1724,9 +1777,9 @@ public partial class BattleStatusEffectState
         if (timeline_spell_damage_percent_bonus > 0) projected["timeline_spell_damage_percent_bonus"] = timeline_spell_damage_percent_bonus;
         if (self_save_dc > 0)
             projected["self_save_dc"] = self_save_dc;
-        if (self_save_ability != "")
+        if (self_save_ability?.IsEmpty != true)
             projected["self_save_ability"] = self_save_ability;
-        if (self_save_tag != "")
+        if (self_save_tag?.IsEmpty != true)
             projected["self_save_tag"] = self_save_tag;
         if (self_save_roll_override.HasValue)
             projected["self_save_roll_override"] = self_save_roll_override.Value;
@@ -1734,9 +1787,9 @@ public partial class BattleStatusEffectState
             projected["skill_level"] = source_skill_level.Value;
         if (death_prevention_priority > 0)
             projected["death_prevention_priority"] = death_prevention_priority;
-        if (mitigation_tier != "")
+        if (mitigation_tier?.IsEmpty != true)
             projected["mitigation_tier"] = mitigation_tier;
-        if (dr_bypass_tag != "")
+        if (dr_bypass_tag?.IsEmpty != true)
             projected["dr_bypass_tag"] = dr_bypass_tag;
         if (save_bonus != 0)
             projected["save_bonus"] = save_bonus;
@@ -1764,7 +1817,7 @@ public partial class BattleStatusEffectState
             projected["lock_facing"] = true;
         if (break_on_positive_damage)
             projected["break_on_positive_damage"] = true;
-        if (on_removed_status_id != "")
+        if (on_removed_status_id?.IsEmpty != true)
             projected["on_removed_status_id"] = on_removed_status_id;
         if (on_removed_status_duration_tu > 0)
             projected["on_removed_status_duration_tu"] = on_removed_status_duration_tu;
@@ -1804,18 +1857,39 @@ public partial class BattleStatusEffectState
                 projectedBonusByTag[key] = value;
             projected["save_bonus_by_tag"] = projectedBonusByTag;
         }
-        return projected;
+        return projected.Values;
     }
 
-    private void AppendMaintainedStatusParams(Dictionary<string, object> projected)
+    // The signature reads these facts synchronously. Keep the existing value
+    // graph borrowed until a typed field has to override a residual parameter.
+    private struct StatusParamProjection
+    {
+        private readonly Dictionary<string, object> _values;
+        private Dictionary<string, object> _projected;
+
+        internal StatusParamProjection(Dictionary<string, object> values, bool borrow)
+        {
+            _values = values;
+            _projected = borrow ? null : values;
+        }
+
+        internal readonly Dictionary<string, object> Values => _projected ?? _values;
+
+        internal object this[string key]
+        {
+            set => (_projected ??= new(_values, System.StringComparer.Ordinal))[key] = value;
+        }
+    }
+
+    private void AppendMaintainedStatusParams(ref StatusParamProjection projected)
     {
         if (melee_combo_stack_gain_bonus > 0)
             projected["melee_combo_stack_gain_bonus"] = melee_combo_stack_gain_bonus;
-        if (combo_attack_bonus_status_id != "")
+        if (combo_attack_bonus_status_id?.IsEmpty != true)
             projected["combo_attack_bonus_status_id"] = combo_attack_bonus_status_id;
         if (combo_attack_bonus_stack_divisor > 0)
             projected["combo_attack_bonus_stack_divisor"] = combo_attack_bonus_stack_divisor;
-        if (upkeep_resource != "")
+        if (upkeep_resource?.IsEmpty != true)
             projected["upkeep_resource"] = upkeep_resource;
         if (upkeep_interval_tu > 0)
             projected["upkeep_interval_tu"] = upkeep_interval_tu;
@@ -1829,7 +1903,7 @@ public partial class BattleStatusEffectState
             projected["upkeep_elapsed_tu"] = upkeep_elapsed_tu;
         if (break_on_hard_control)
             projected["break_on_hard_control"] = true;
-        if (termination_status_id != "")
+        if (termination_status_id?.IsEmpty != true)
             projected["termination_status_id"] = termination_status_id;
         if (termination_status_duration_tu > 0)
             projected["termination_status_duration_tu"] = termination_status_duration_tu;

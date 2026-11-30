@@ -2,14 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using BindingCapability = BattleEquipmentAbilityRuntimeService.BindingCapability;
 using ActiveEquipmentAbilityBinding = BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding;
 
 internal sealed class BattleEquipmentSpellAbsorptionResolver : IBattleEquipmentPreShieldSpellAbsorptionPort
 {
-    private readonly Func<BattleUnitState, IEnumerable<ActiveEquipmentAbilityBinding>> _collectActiveBindings;
+    private readonly BattleEquipmentAbilityRuntimeService.ActiveBindingQuery _collectActiveBindings;
 
     internal BattleEquipmentSpellAbsorptionResolver(
-        Func<BattleUnitState, IEnumerable<ActiveEquipmentAbilityBinding>> collectActiveBindings
+        BattleEquipmentAbilityRuntimeService.ActiveBindingQuery collectActiveBindings
     ) => _collectActiveBindings = collectActiveBindings ?? throw new ArgumentNullException(nameof(collectActiveBindings));
 
     internal static void Reset(BattleUnitState unit)
@@ -35,7 +36,7 @@ internal sealed class BattleEquipmentSpellAbsorptionResolver : IBattleEquipmentP
         var sources = new List<BattleEquipmentSpellAbsorptionSource>();
         if (unit.IsAlive())
         {
-            foreach (ActiveEquipmentAbilityBinding active in _collectActiveBindings(unit))
+            foreach (ActiveEquipmentAbilityBinding active in _collectActiveBindings(unit, BindingCapability.SpellAbsorption))
             {
                 foreach (
                     EquipmentSpellAbsorptionProfileDefinition profile in
@@ -253,7 +254,7 @@ internal sealed class BattleEquipmentSpellAbsorptionResolver : IBattleEquipmentP
         );
         if (preparedSource == null || preparedSource.Profile.Capacity <= 0)
             return null;
-        if (_collectActiveBindings(sourceUnit).Any(active =>
+        if (_collectActiveBindings(sourceUnit, BindingCapability.SpellAbsorption).Any(active =>
             (active.Binding?.GetProfiles<EquipmentSpellAbsorptionProfileDefinition>()
                 ?? Array.Empty<EquipmentSpellAbsorptionProfileDefinition>())
             .Any(profile => profile?.ReleaseSkillId == context.SkillId)))

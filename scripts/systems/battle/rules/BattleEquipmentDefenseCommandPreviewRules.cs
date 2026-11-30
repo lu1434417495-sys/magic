@@ -64,7 +64,7 @@ internal readonly record struct BattleDefenseResourceTransfer(
 // explicit inputs; all targets share the same detached state and frozen guard plan.
 internal static partial class BattleEquipmentDefenseCommandPreviewRules
 {
-    internal static bool HasRelevantDefense(BattleState state) => state?.GetUnitsTyped().Any(unit =>
+    internal static bool HasRelevantDefense(BattleState state) => state?.EnumerateUnitsReadOnly().Any(unit =>
         unit?.IsAlive() == true && (unit.EquipmentDefenseState.Preparations.Count > 0
             || BattleProfessionDefenseRules.HasRelevantFeature(unit)
             || unit.EquipmentDefenseState.FormExpiresAtTu.Count > 0
@@ -73,7 +73,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
     internal static bool HasRelevantDefense(BattleState state, IEnumerable<StringName> targets)
     {
         var ids = new HashSet<StringName>(targets ?? Array.Empty<StringName>());
-        return state?.GetUnitsTyped().Any(unit => unit?.IsAlive() == true &&
+        return state?.EnumerateUnitsReadOnly().Any(unit => unit?.IsAlive() == true &&
             (ids.Contains(unit.unit_id) && (unit.EquipmentDefenseState.Preparations.Count > 0
                 || BattleProfessionDefenseRules.HasRelevantFeature(unit)
                 || unit.EquipmentDefenseState.FormExpiresAtTu.Count > 0
@@ -104,7 +104,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         var detached = BattleDetachedPreviewState.Create(state, source);
         var actor = detached.GetUnit(source.unit_id);
         var candidates = targetIds.Select(detached.GetUnit).Where(t => t?.IsAlive() == true).ToArray();
-        var rows = detached.State.GetUnitsTyped().ToDictionary(t => t.unit_id,
+        var rows = detached.State.EnumerateUnitsReadOnly().ToDictionary(t => t.unit_id,
             t => new BattleEquipmentDefenseUnitProjection { UnitId = t.unit_id, HpBefore = t.GetCurrentHp(), HpAfter = t.GetCurrentHp() });
         var delivery = BattleAttackDeliveryRules.Resolve(skill, effects, actor);
         if (delivery == BattleAttackDeliveryKind.Unknown) delivery = BattleAttackDeliveryKind.NonWeapon;
@@ -173,7 +173,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
             }
         }
         BattleProfessionDefenseRules.CompleteRoot(detached.State, action.RootDamageState);
-        foreach (var unit in detached.State.GetUnitsTyped())
+        foreach (var unit in detached.State.EnumerateUnitsReadOnly())
         {
             var row = rows[unit.unit_id];
             row.HpAfter = unit.GetCurrentHp();

@@ -77,4 +77,4 @@
 
 原生 Godot 4.6.2 Vulkan / Forward+另行运行并检查了两张生产 HUD 场景截图：1280×720的独立预习开关与额外伤害选项并存，1920×1080的临时幻身术提示显示5级、1AP/40MP、160TU冷却、剩余1发、300TU有效期和免费弃置。两个原生 runner均PASS、退出0。它们使用受控fixture，不等同自然获取旅程。临时目录清理及缩小范围后的逐文件删除均被自动审批拒绝，工具仅返回 `blocked by policy`；本轮截图、日志和临时脚本仍留在 `%TEMP%\magic-animation\eternal-apprentice-v2-20261029\`，未进入仓库。
 
-未运行全量 routine suite、独立 lifecycle-correctness 模式、BattleSim平衡或自然 rank12–20旅程。职业设计上限20与当前自然等级配置缺口仍须区分；本轮证明正式内容与所列运行合同，不能据此声称完整胜率或长期资源平衡已验收。
+未运行全量 routine suite、独立 lifecycle-correctness 模式、BattleSim平衡或自然 rank12–20旅程。当前生产职业配置与设计上限均为20；本轮证明正式内容与所列运行合同，不能据此声称完整胜率、自然收集或长期资源平衡已验收。

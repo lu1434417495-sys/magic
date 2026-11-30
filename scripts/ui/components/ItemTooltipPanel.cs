@@ -7,7 +7,7 @@ public partial class ItemTooltipPanel : Control
     public const float DefaultWidth = 364f;
     public const float WideViewportWidth = 420f;
     public const float MaxExpandedWidth = 460f;
-    public const string TruncationFooterHint = "说明过长，选中物品可在详情区查看完整内容";
+    public const string ScrollFooterHint = "滚轮查看完整内容";
 
     private const float WideViewportThresholdX = 1600f;
     private const float ViewportMargin = 16f;
@@ -16,7 +16,9 @@ public partial class ItemTooltipPanel : Control
     private const float VerticalPadding = 16f;
     private const float ContentWidth = DefaultWidth - HorizontalPadding * 2f;
     private const float MinCardHeight = 120f;
-    private const float MinDescriptionHeight = 80f;
+    private const double HoverExitGraceSeconds = 0.15;
+    private const float EntryContentHorizontalReserve = 22f;
+    private const float EntryTitleWithTagReserve = 88f;
 
     public static readonly Color InkColor = new("ece6d6");
     public static readonly Color MutedColor = new("a6afa9");
@@ -27,6 +29,38 @@ public partial class ItemTooltipPanel : Control
 
     private static readonly Color RuleColor = new(0.65f, 0.55f, 0.35f, 0.32f);
     private static readonly Color IconRecessColor = new("121921");
+
+    private static readonly Color EntryBodyTextColor = new("ded8c8");
+
+    private static readonly Color StatEntryAccentColor = new("c9ad75");
+    private static readonly Color StatEntryBgColor = new(0.085f, 0.098f, 0.118f, 0.90f);
+    private static readonly Color StatEntryBadgeTextColor = new("e8d2a2");
+    private static readonly Color StatEntryTitleTextColor = new("f4eedf");
+
+    private static readonly Color FixedTraitEntryAccentColor = new("5da4df");
+    private static readonly Color FixedTraitEntryBgColor = new(0.065f, 0.105f, 0.150f, 0.92f);
+    private static readonly Color FixedTraitEntryBadgeTextColor = new("b8dcfa");
+    private static readonly Color FixedTraitEntryTitleTextColor = new("e1effc");
+
+    private static readonly Color RandomAffixEntryAccentColor = new("6cc982");
+    private static readonly Color RandomAffixEntryBgColor = new(0.065f, 0.125f, 0.095f, 0.92f);
+    private static readonly Color RandomAffixEntryBadgeTextColor = new("b4efc1");
+    private static readonly Color RandomAffixEntryTitleTextColor = new("e2f7e7");
+
+    private static readonly Color EffectNoteEntryAccentColor = new("e0a458");
+    private static readonly Color EffectNoteEntryBgColor = new(0.130f, 0.098f, 0.058f, 0.90f);
+    private static readonly Color EffectNoteEntryBadgeTextColor = new("f6d4a2");
+    private static readonly Color EffectNoteEntryTitleTextColor = new("faf0df");
+
+    private static readonly Color GearSetEntryAccentColor = new("e5be67");
+    private static readonly Color GearSetEntryBgColor = new(0.145f, 0.115f, 0.055f, 0.94f);
+    private static readonly Color GearSetEntryBadgeTextColor = new("fae3a4");
+    private static readonly Color GearSetEntryTitleTextColor = new("fdf1cf");
+
+    private static readonly Color GearSetThresholdEntryAccentColor = new("c996dc");
+    private static readonly Color GearSetThresholdEntryBgColor = new(0.112f, 0.082f, 0.136f, 0.93f);
+    private static readonly Color GearSetThresholdEntryBadgeTextColor = new("f2d59e");
+    private static readonly Color GearSetThresholdEntryTitleTextColor = new("f4e7fa");
 
     private static readonly Color NeutralCalloutBgColor = new(0.08f, 0.10f, 0.13f, 0.90f);
     private static readonly Color NeutralCalloutBorderColor = new(0.55f, 0.50f, 0.38f, 0.65f);
@@ -53,14 +87,25 @@ public partial class ItemTooltipPanel : Control
     public RichTextLabel DescriptionLabel { get; private set; }
     public Label MetaSummaryLabel { get; private set; }
     public Label CalloutLabel => _calloutLabel;
+    public VBoxContainer EntriesSection => _entriesSection;
     public Label FooterHintLabel => _footerHintLabel;
-    public bool IsDescriptionTruncated { get; private set; }
+    public ScrollContainer BodyScroll { get; private set; }
+    public bool IsBodyScrollable { get; private set; }
     public ItemTooltipData DisplayedData { get; private set; }
+
+    private readonly record struct EntryWrapBinding(
+        Label Label,
+        float HorizontalReserve,
+        Control LeadingBadge = null
+    );
 
     private bool _initialized;
     private float _activeCardWidth = DefaultWidth;
     private ItemTooltipFrame _frameBackdrop;
     private MarginContainer _contentMargin;
+    private VBoxContainer _scrollContent;
+    private Control _anchorControl;
+    private double _pendingHideSeconds = -1;
     private StyleBoxFlat _iconFrameStyle;
     private VBoxContainer _metricsSection;
     private HBoxContainer _metricsRow;
@@ -71,6 +116,9 @@ public partial class ItemTooltipPanel : Control
     private StyleBoxFlat _calloutStyle;
     private Label _calloutLabel;
     private ColorRect _bodyRule;
+    private VBoxContainer _entriesSection;
+    private ColorRect _entriesDescriptionRule;
+    private readonly List<EntryWrapBinding> _entryWrapLabels = new();
     private Label _footerHintLabel;
 
     public override void _Ready()
@@ -81,10 +129,13 @@ public partial class ItemTooltipPanel : Control
 
     public override void _ExitTree()
     {
+        _anchorControl = null;
+        _pendingHideSeconds = -1;
         if (IsQueuedForDeletion())
         {
+            ClearEntriesSection();
             DisplayedData = null;
-            IsDescriptionTruncated = false;
+            IsBodyScrollable = false;
             _activeCardWidth = DefaultWidth;
             if (IconRect != null && GodotObject.IsInstanceValid(IconRect))
                 IconRect.Texture = null;
@@ -92,10 +143,60 @@ public partial class ItemTooltipPanel : Control
         base._ExitTree();
     }
 
+    public override void _Process(double delta)
+    {
+        if (!Visible)
+            return;
+
+        if (
+            _anchorControl != null
+            && (
+                !GodotObject.IsInstanceValid(_anchorControl)
+                || _anchorControl.IsQueuedForDeletion()
+                || !_anchorControl.IsVisibleInTree()
+            )
+        )
+        {
+            HideTooltip();
+            return;
+        }
+
+        if (_pendingHideSeconds < 0)
+            return;
+
+        // Use GUI hit testing so viewport scaling, clipped anchors and child scrollbars
+        // share the same hover ownership as the input event that requested the hide.
+        Control hovered = GetViewport().GuiGetHoveredControl();
+        if (
+            hovered != null
+            && (
+                hovered == this
+                || IsAncestorOf(hovered)
+                || (_anchorControl != null && (
+                    hovered == _anchorControl || _anchorControl.IsAncestorOf(hovered)))
+            )
+        )
+        {
+            _pendingHideSeconds = -1;
+            return;
+        }
+
+        _pendingHideSeconds -= delta;
+        if (_pendingHideSeconds <= 0)
+            HideTooltip();
+    }
+
+    public void RequestHideTooltip()
+    {
+        if (Visible)
+            _pendingHideSeconds = HoverExitGraceSeconds;
+    }
+
     public void ShowTooltip(
         ItemTooltipData data,
         Rect2 anchorGlobalRect,
-        Vector2 viewportSize
+        Vector2 viewportSize,
+        Control anchorControl = null
     )
     {
         EnsureInitialized();
@@ -106,7 +207,10 @@ public partial class ItemTooltipPanel : Control
         }
 
         DisplayedData = data;
-        IsDescriptionTruncated = false;
+        _anchorControl = anchorControl;
+        _pendingHideSeconds = -1;
+        BodyScroll.ScrollVertical = 0;
+        IsBodyScrollable = false;
         Color accent = data.AccentColor;
         _frameBackdrop.AccentColor = accent;
         _frameBackdrop.QueueRedraw();
@@ -177,25 +281,36 @@ public partial class ItemTooltipPanel : Control
             _calloutPanel.Visible = false;
         }
 
+        ClearEntriesSection();
+        bool hasEntries = data.Entries != null && data.Entries.Count > 0;
+        if (hasEntries)
+        {
+            for (int i = 0; i < data.Entries.Count; i++)
+                _entriesSection.AddChild(BuildEntryCard(i, data.Entries[i]));
+            _entriesSection.Visible = true;
+        }
+
+        bool hasDescriptionText = !string.IsNullOrWhiteSpace(data.Description);
+        bool showDescription = !hasEntries || hasDescriptionText;
+        string descriptionText = showDescription
+            ? (hasDescriptionText ? data.Description : "暂无说明。")
+            : "";
+        DescriptionLabel.Visible = showDescription;
+        if (!showDescription)
+            DescriptionLabel.Text = "";
+
         _bodyRule.Visible = _metricsSection.Visible || _calloutPanel.Visible;
+        _entriesDescriptionRule.Visible = hasEntries && showDescription;
 
         bool hasFooter = !string.IsNullOrWhiteSpace(data.FooterHint);
         _footerHintLabel.Text = hasFooter ? data.FooterHint : "";
         _footerHintLabel.Visible = hasFooter;
         _footerHintLabel.AddThemeColorOverride("font_color", SubtleFooterColor);
 
-        string descriptionText = string.IsNullOrWhiteSpace(data.Description)
-            ? "暂无说明。"
-            : data.Description;
         ApplyCardWidthLayout(baseCardWidth, hasIcon, descriptionText);
 
         float maxCardHeight = ResolveMaxCardHeight(viewportSize);
-        float availableDescriptionHeight = MeasureAvailableDescriptionHeight(
-            maxCardHeight,
-            out float descriptionContentHeight
-        );
-
-        if (descriptionContentHeight > availableDescriptionHeight)
+        if (MeasureNaturalCardHeight() > maxCardHeight)
         {
             float maxAllowedWidth = viewportSize.X > ViewportMargin * 2f
                 ? viewportSize.X - ViewportMargin * 2f
@@ -208,57 +323,54 @@ public partial class ItemTooltipPanel : Control
             {
                 _activeCardWidth = expandedWidth;
                 ApplyCardWidthLayout(expandedWidth, hasIcon, descriptionText);
-                availableDescriptionHeight = MeasureAvailableDescriptionHeight(
-                    maxCardHeight,
-                    out descriptionContentHeight
-                );
             }
         }
 
-        if (descriptionContentHeight > availableDescriptionHeight)
+        IsBodyScrollable = MeasureNaturalCardHeight() > maxCardHeight;
+        if (IsBodyScrollable)
         {
-            IsDescriptionTruncated = true;
             _footerHintLabel.Text = hasFooter
-                ? $"{data.FooterHint}\n{TruncationFooterHint}"
-                : TruncationFooterHint;
+                ? $"{data.FooterHint}\n{ScrollFooterHint}"
+                : ScrollFooterHint;
             _footerHintLabel.Visible = true;
             _footerHintLabel.AddThemeColorOverride("font_color", GoldColor);
-            _contentMargin.ResetSize();
-
-            availableDescriptionHeight = MeasureAvailableDescriptionHeight(
-                maxCardHeight,
-                out _
-            );
-            float activeContentWidth = Mathf.Max(
-                80f,
-                _activeCardWidth - HorizontalPadding * 2f
-            );
-            DescriptionLabel.FitContent = false;
-            DescriptionLabel.ScrollActive = false;
-            DescriptionLabel.ClipContents = true;
-            DescriptionLabel.CustomMinimumSize = new Vector2(
-                activeContentWidth,
-                availableDescriptionHeight
-            );
-            _contentMargin.ResetSize();
+            // Account for both the fixed footer and the scrollbar before measuring wrapped text.
+            ApplyCardWidthLayout(_activeCardWidth, hasIcon, descriptionText, true);
         }
 
+        float scrollBaseMinHeight = BodyScroll.GetCombinedMinimumSize().Y;
+        float fixedHeight = _contentMargin.GetCombinedMinimumSize().Y - scrollBaseMinHeight;
+        float naturalBodyHeight = _scrollContent.GetCombinedMinimumSize().Y;
+        BodyScroll.CustomMinimumSize = new Vector2(
+            0f,
+            Mathf.Min(naturalBodyHeight, Mathf.Max(0f, maxCardHeight - fixedHeight))
+        );
         ApplyMeasuredCardSize(viewportSize);
         Visible = true;
+        // GUI hit testing follows sibling order, independently of the visual ZIndex.
+        Node parent = GetParent();
+        if (parent != null)
+            parent.MoveChild(this, parent.GetChildCount() - 1);
+        SetProcess(true);
         PositionNear(anchorGlobalRect, viewportSize);
     }
 
     public virtual void HideTooltip()
     {
         EnsureInitialized();
+        ClearEntriesSection();
         DisplayedData = null;
-        IsDescriptionTruncated = false;
+        IsBodyScrollable = false;
+        _anchorControl = null;
+        _pendingHideSeconds = -1;
+        BodyScroll.ScrollVertical = 0;
         _activeCardWidth = DefaultWidth;
         if (IconRect != null && GodotObject.IsInstanceValid(IconRect))
             IconRect.Texture = null;
         if (IconFrame != null && GodotObject.IsInstanceValid(IconFrame))
             IconFrame.Visible = false;
         Visible = false;
+        SetProcess(false);
     }
 
     public void PositionNear(Rect2 anchorGlobalRect, Vector2 viewportSize)
@@ -306,46 +418,276 @@ public partial class ItemTooltipPanel : Control
             ? viewportSize.Y - ViewportMargin * 2f
             : float.MaxValue;
 
-    private void ApplyCardWidthLayout(float cardWidth, bool hasIcon, string descriptionText)
+    private void ApplyCardWidthLayout(
+        float cardWidth,
+        bool hasIcon,
+        string descriptionText,
+        bool reserveScrollbar = false
+    )
     {
         float contentWidth = Mathf.Max(80f, cardWidth - HorizontalPadding * 2f);
+        BodyScroll.CustomMinimumSize = Vector2.Zero;
+        BodyScroll.VerticalScrollMode = reserveScrollbar
+            ? ScrollContainer.ScrollMode.ShowAlways
+            : ScrollContainer.ScrollMode.ShowNever;
+        float bodyWidth = contentWidth;
+        if (reserveScrollbar)
+            bodyWidth -= BodyScroll.GetVScrollBar().GetCombinedMinimumSize().X
+                + BodyScroll.GetThemeConstant("scrollbar_v_separation");
         float headerTextWidth = hasIcon ? contentWidth - 76f : contentWidth;
         ApplyWrappedLabelWidth(TitleLabel, headerTextWidth);
         ApplyWrappedLabelWidth(SubtitleLabel, headerTextWidth);
-        ApplyWrappedLabelWidth(MetaSummaryLabel, contentWidth);
-        ApplyWrappedLabelWidth(_calloutLabel, contentWidth - 24f);
+        ApplyWrappedLabelWidth(MetaSummaryLabel, bodyWidth);
+        ApplyWrappedLabelWidth(_calloutLabel, bodyWidth - 24f);
         ApplyWrappedLabelWidth(_footerHintLabel, contentWidth);
 
-        DescriptionLabel.BbcodeEnabled = false;
-        DescriptionLabel.FitContent = true;
-        DescriptionLabel.ScrollActive = false;
-        DescriptionLabel.ClipContents = false;
-        DescriptionLabel.CustomMinimumSize = new Vector2(contentWidth, 0f);
-        DescriptionLabel.Size = new Vector2(contentWidth, 0f);
-        DescriptionLabel.Text = descriptionText;
+        foreach (EntryWrapBinding binding in _entryWrapLabels)
+        {
+            if (binding.Label == null || !GodotObject.IsInstanceValid(binding.Label))
+                continue;
+            float horizontalReserve = binding.HorizontalReserve;
+            if (binding.LeadingBadge != null && GodotObject.IsInstanceValid(binding.LeadingBadge))
+            {
+                float badgeWidth = binding.LeadingBadge.GetCombinedMinimumSize().X;
+                if (badgeWidth > 0f)
+                {
+                    horizontalReserve =
+                        EntryContentHorizontalReserve + Mathf.Ceil(badgeWidth) + 6f;
+                }
+            }
+            ApplyWrappedLabelWidth(binding.Label, bodyWidth - horizontalReserve);
+        }
 
+        if (_entriesSection != null && GodotObject.IsInstanceValid(_entriesSection))
+        {
+            if (_entriesSection.Visible)
+            {
+                _entriesSection.CustomMinimumSize = new Vector2(bodyWidth, 0f);
+                _entriesSection.Size = new Vector2(bodyWidth, 0f);
+            }
+            else
+            {
+                _entriesSection.CustomMinimumSize = Vector2.Zero;
+                _entriesSection.Size = Vector2.Zero;
+            }
+        }
+
+        if (DescriptionLabel.Visible)
+        {
+            DescriptionLabel.BbcodeEnabled = false;
+            DescriptionLabel.FitContent = true;
+            DescriptionLabel.ScrollActive = false;
+            DescriptionLabel.ClipContents = false;
+            DescriptionLabel.CustomMinimumSize = new Vector2(bodyWidth, 0f);
+            DescriptionLabel.Size = new Vector2(bodyWidth, 0f);
+            DescriptionLabel.Text = descriptionText;
+            // RichTextLabel shapes lazily. Refresh its height at this width before the
+            // containers measure it, including the second pass after widening the card.
+            _ = DescriptionLabel.GetContentHeight();
+            DescriptionLabel.UpdateMinimumSize();
+        }
+        else
+        {
+            DescriptionLabel.FitContent = true;
+            DescriptionLabel.ScrollActive = false;
+            DescriptionLabel.ClipContents = false;
+            DescriptionLabel.CustomMinimumSize = Vector2.Zero;
+            DescriptionLabel.Size = Vector2.Zero;
+            DescriptionLabel.Text = "";
+        }
+
+        _scrollContent.CustomMinimumSize = new Vector2(bodyWidth, 0f);
+        _scrollContent.Size = new Vector2(bodyWidth, 0f);
+        _scrollContent.ResetSize();
         _contentMargin.CustomMinimumSize = new Vector2(cardWidth, 0f);
         _contentMargin.Size = new Vector2(cardWidth, 0f);
         _contentMargin.ResetSize();
     }
 
-    private float MeasureAvailableDescriptionHeight(
-        float maxCardHeight,
-        out float descriptionContentHeight
-    )
-    {
-        float descriptionMinY = DescriptionLabel.GetCombinedMinimumSize().Y;
-        descriptionContentHeight = Mathf.Max(
-            DescriptionLabel.GetContentHeight(),
-            descriptionMinY
-        );
-        if (maxCardHeight >= float.MaxValue)
-            return float.MaxValue;
+    private float MeasureNaturalCardHeight() =>
+        (_contentMargin.GetCombinedMinimumSize().Y - BodyScroll.GetCombinedMinimumSize().Y)
+        + _scrollContent.GetCombinedMinimumSize().Y;
 
-        float totalMinHeight = _contentMargin.GetCombinedMinimumSize().Y;
-        float nonDescriptionHeight = Mathf.Max(0f, totalMinHeight - descriptionMinY);
-        return Mathf.Max(MinDescriptionHeight, maxCardHeight - nonDescriptionHeight);
+    private void ClearEntriesSection()
+    {
+        _entryWrapLabels.Clear();
+        if (_entriesSection != null && GodotObject.IsInstanceValid(_entriesSection))
+        {
+            for (int i = _entriesSection.GetChildCount() - 1; i >= 0; i--)
+            {
+                Node child = _entriesSection.GetChild(i);
+                _entriesSection.RemoveChild(child);
+                if (GodotObject.IsInstanceValid(child))
+                    child.Free();
+            }
+            _entriesSection.Visible = false;
+        }
+        if (
+            _entriesDescriptionRule != null
+            && GodotObject.IsInstanceValid(_entriesDescriptionRule)
+        )
+        {
+            _entriesDescriptionRule.Visible = false;
+        }
     }
+
+    private PanelContainer BuildEntryCard(int index, ItemTooltipEntryData entry)
+    {
+        (Color accent, Color bg, Color badgeTextColor, Color titleTextColor) = ResolveEntryPalette(
+            entry.Tone
+        );
+
+        var entryCard = new PanelContainer
+        {
+            Name = $"TooltipEntry_{index}",
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        var cardStyle = new StyleBoxFlat
+        {
+            BgColor = bg,
+            BorderColor = new Color(accent.R, accent.G, accent.B, 0.82f),
+            BorderWidthLeft = 3,
+            BorderWidthTop = 1,
+            BorderWidthRight = 1,
+            BorderWidthBottom = 1,
+            CornerRadiusTopLeft = 2,
+            CornerRadiusTopRight = 2,
+            CornerRadiusBottomRight = 2,
+            CornerRadiusBottomLeft = 2,
+            ContentMarginLeft = 9,
+            ContentMarginRight = 9,
+            ContentMarginTop = 5,
+            ContentMarginBottom = 5,
+        };
+        entryCard.AddThemeStyleboxOverride("panel", cardStyle);
+
+        var entryContent = new VBoxContainer
+        {
+            Name = "EntryContent",
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        entryContent.AddThemeConstantOverride("separation", 3);
+        entryCard.AddChild(entryContent);
+
+        var headerRow = new HBoxContainer
+        {
+            Name = "EntryHeader",
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        headerRow.AddThemeConstantOverride("separation", 6);
+        entryContent.AddChild(headerRow);
+
+        bool hasTag = !string.IsNullOrWhiteSpace(entry.CategoryTag);
+        PanelContainer badge = null;
+        if (hasTag)
+        {
+            badge = new PanelContainer
+            {
+                Name = "CategoryBadge",
+                SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
+                SizeFlagsVertical = SizeFlags.ShrinkBegin,
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            var badgeStyle = new StyleBoxFlat
+            {
+                BgColor = new Color(accent.R, accent.G, accent.B, 0.18f),
+                BorderColor = new Color(accent.R, accent.G, accent.B, 0.62f),
+                BorderWidthLeft = 1,
+                BorderWidthTop = 1,
+                BorderWidthRight = 1,
+                BorderWidthBottom = 1,
+                CornerRadiusTopLeft = 2,
+                CornerRadiusTopRight = 2,
+                CornerRadiusBottomRight = 2,
+                CornerRadiusBottomLeft = 2,
+                ContentMarginLeft = 5,
+                ContentMarginRight = 5,
+                ContentMarginTop = 1,
+                ContentMarginBottom = 1,
+            };
+            badge.AddThemeStyleboxOverride("panel", badgeStyle);
+
+            Label badgeLabel = CreateLabel("CategoryLabel", 10, badgeTextColor, false);
+            badgeLabel.Text = entry.CategoryTag.Trim();
+            badge.AddChild(badgeLabel);
+            headerRow.AddChild(badge);
+        }
+
+        Label titleLabel = CreateLabel("EntryTitle", 13, titleTextColor, true);
+        titleLabel.Text = (entry.Title ?? "").Trim();
+        titleLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        headerRow.AddChild(titleLabel);
+        _entryWrapLabels.Add(
+            new EntryWrapBinding(
+                titleLabel,
+                hasTag ? EntryTitleWithTagReserve : EntryContentHorizontalReserve,
+                badge
+            )
+        );
+
+        if (!string.IsNullOrWhiteSpace(entry.Body))
+        {
+            Label bodyLabel = CreateLabel("EntryBody", 12, EntryBodyTextColor, true);
+            bodyLabel.Text = entry.Body.Trim();
+            bodyLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            entryContent.AddChild(bodyLabel);
+            _entryWrapLabels.Add(
+                new EntryWrapBinding(bodyLabel, EntryContentHorizontalReserve)
+            );
+        }
+
+        IgnoreMouseRecursive(entryCard);
+        return entryCard;
+    }
+
+    private static (
+        Color Accent,
+        Color Bg,
+        Color BadgeText,
+        Color TitleText
+    ) ResolveEntryPalette(ItemTooltipEntryTone tone) =>
+        tone switch
+        {
+            ItemTooltipEntryTone.FixedTrait => (
+                FixedTraitEntryAccentColor,
+                FixedTraitEntryBgColor,
+                FixedTraitEntryBadgeTextColor,
+                FixedTraitEntryTitleTextColor
+            ),
+            ItemTooltipEntryTone.RandomAffix => (
+                RandomAffixEntryAccentColor,
+                RandomAffixEntryBgColor,
+                RandomAffixEntryBadgeTextColor,
+                RandomAffixEntryTitleTextColor
+            ),
+            ItemTooltipEntryTone.EffectNote => (
+                EffectNoteEntryAccentColor,
+                EffectNoteEntryBgColor,
+                EffectNoteEntryBadgeTextColor,
+                EffectNoteEntryTitleTextColor
+            ),
+            ItemTooltipEntryTone.GearSet => (
+                GearSetEntryAccentColor,
+                GearSetEntryBgColor,
+                GearSetEntryBadgeTextColor,
+                GearSetEntryTitleTextColor
+            ),
+            ItemTooltipEntryTone.GearSetThreshold => (
+                GearSetThresholdEntryAccentColor,
+                GearSetThresholdEntryBgColor,
+                GearSetThresholdEntryBadgeTextColor,
+                GearSetThresholdEntryTitleTextColor
+            ),
+            _ => (
+                StatEntryAccentColor,
+                StatEntryBgColor,
+                StatEntryBadgeTextColor,
+                StatEntryTitleTextColor
+            ),
+        };
 
     private void ApplyCalloutTone(ItemTooltipCalloutTone tone)
     {
@@ -380,8 +722,12 @@ public partial class ItemTooltipPanel : Control
         _initialized = true;
 
         Name = string.IsNullOrEmpty(Name) ? GetType().Name : Name;
-        MouseFilter = MouseFilterEnum.Ignore;
+        MouseFilter = MouseFilterEnum.Stop;
+        MouseForcePassScrollEvents = false;
         Visible = false;
+        SetProcess(false);
+        MouseEntered += () => _pendingHideSeconds = -1;
+        MouseExited += RequestHideTooltip;
         ZIndex = 60;
         CustomMinimumSize = new Vector2(DefaultWidth, 0f);
         Size = new Vector2(DefaultWidth, 0f);
@@ -481,10 +827,38 @@ public partial class ItemTooltipPanel : Control
         // 2. Gold Hairline Rule
         body.AddChild(CreateRule());
 
+        BodyScroll = new ScrollContainer
+        {
+            Name = "BodyScroll",
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Stop,
+            MouseForcePassScrollEvents = false,
+        };
+        body.AddChild(BodyScroll);
+        BodyScroll.MouseEntered += () => _pendingHideSeconds = -1;
+        BodyScroll.MouseExited += RequestHideTooltip;
+        VScrollBar bodyVScrollBar = BodyScroll.GetVScrollBar();
+        if (bodyVScrollBar != null)
+        {
+            bodyVScrollBar.MouseEntered += () => _pendingHideSeconds = -1;
+            bodyVScrollBar.MouseExited += RequestHideTooltip;
+        }
+        _scrollContent = new VBoxContainer
+        {
+            Name = "ScrollContent",
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _scrollContent.AddThemeConstantOverride("separation", 10);
+        BodyScroll.AddChild(_scrollContent);
+
         // 3. Compact 3-Column Stats Strip + MetaSummaryLabel
         _metricsSection = new VBoxContainer { Name = "MetricsSection" };
         _metricsSection.AddThemeConstantOverride("separation", 6);
-        body.AddChild(_metricsSection);
+        _scrollContent.AddChild(_metricsSection);
 
         _metricsRow = new HBoxContainer { Name = "MetricsRow" };
         _metricsRow.AddThemeConstantOverride("separation", 12);
@@ -542,11 +916,26 @@ public partial class ItemTooltipPanel : Control
         _calloutLabel = CreateLabel("CalloutLabel", 13, InkColor, true);
         ApplyWrappedLabelWidth(_calloutLabel, ContentWidth - 24f);
         _calloutPanel.AddChild(_calloutLabel);
-        body.AddChild(_calloutPanel);
+        _scrollContent.AddChild(_calloutPanel);
 
         // 5. Gold Hairline Rule
         _bodyRule = CreateRule();
-        body.AddChild(_bodyRule);
+        _scrollContent.AddChild(_bodyRule);
+
+        // 5b. Structured Per-Trait / Per-Affix Entry Cards
+        _entriesSection = new VBoxContainer
+        {
+            Name = "EntriesSection",
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        _entriesSection.AddThemeConstantOverride("separation", 6);
+        _scrollContent.AddChild(_entriesSection);
+
+        _entriesDescriptionRule = CreateRule();
+        _entriesDescriptionRule.Visible = false;
+        _scrollContent.AddChild(_entriesDescriptionRule);
 
         // 6. Description Body (strictly plain text: BbcodeEnabled = false)
         DescriptionLabel = new RichTextLabel
@@ -566,14 +955,15 @@ public partial class ItemTooltipPanel : Control
         VScrollBar descriptionScroll = DescriptionLabel.GetVScrollBar();
         if (descriptionScroll != null)
             descriptionScroll.MouseFilter = MouseFilterEnum.Ignore;
-        body.AddChild(DescriptionLabel);
+        _scrollContent.AddChild(DescriptionLabel);
 
         // 7. Footer Hint
         _footerHintLabel = CreateLabel("FooterHintLabel", 12, SubtleFooterColor, true);
         ApplyWrappedLabelWidth(_footerHintLabel, ContentWidth);
         body.AddChild(_footerHintLabel);
 
-        IgnoreMouseRecursive(this);
+        IgnoreMouseRecursive(header);
+        IgnoreMouseRecursive(_scrollContent);
     }
 
     private static void ApplyWrappedLabelWidth(Label label, float width)
@@ -583,6 +973,7 @@ public partial class ItemTooltipPanel : Control
         float clampedWidth = Mathf.Max(40f, width);
         label.CustomMinimumSize = new Vector2(clampedWidth, 0f);
         label.Size = new Vector2(clampedWidth, 0f);
+        label.UpdateMinimumSize();
     }
 
     private static Label CreateLabel(string name, int fontSize, Color color, bool wrap)

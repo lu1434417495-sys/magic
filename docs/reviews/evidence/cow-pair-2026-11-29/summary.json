@@ -1,0 +1,499 @@
+{
+  "6v40": {
+    "fixture": {
+      "fixture_version": 2,
+      "completion_policy": "battle_ended",
+      "max_iterations": 2147483647,
+      "repeat_total": 3,
+      "repeat_measured": 2
+    },
+    "before": {
+      "source_revision": "3621abd1385b4540fc0cb23720b16c55c2898d71",
+      "environment_sha256": "abe4dee48e71705d9004a3be2eda801a3ae1802e6f5cb2a38bc63b485304cc89",
+      "raw_report_sha256": "6b02d2ac3f129b5c9cb909415c34bbe0ad37fbc91f6c61cf685a5efde5c2191c",
+      "exit_code": 0,
+      "assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "ca523f2f-8897-402d-96d1-0328a7318f88",
+        "assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\mgc-cow-pair-20261129-a1\\before-preopt-v2\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "assembly_sha256": "b190b8473522ae8827ce855778842bf50c060d844ebeb797138b0d923008d3e8",
+        "configuration": "Debug",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_allocation_only",
+        "probe_schema": 1,
+        "processor_count": 16,
+        "runtime": ".NET 8.0.34"
+      },
+      "seed_policy": "Godot + TrueRandomSeedService seed 16810 + zero-based run index",
+      "decision_wall": {
+        "call_count": 2551,
+        "max_usec": 366179.5,
+        "total_usec": 43213514.1,
+        "total_bytes": 13169039232,
+        "usec_per_call": 16939.83304586437,
+        "bytes_per_call": 5162304.677381419
+      },
+      "timings": {
+        "preview:skill": {
+          "call_count": 1936,
+          "max_usec": 118490.3,
+          "total_bytes": 10556318112,
+          "total_usec": 31857281.4,
+          "usec_per_call": 16455.207334710743,
+          "bytes_per_call": 5452643.652892562
+        },
+        "BoardFork": {
+          "call_count": 0,
+          "max_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0,
+          "usec_per_call": null,
+          "bytes_per_call": null
+        },
+        "BranchSignature": {
+          "call_count": 0,
+          "max_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0,
+          "usec_per_call": null,
+          "bytes_per_call": null
+        },
+        "board_fork_inside_preview_skill": {
+          "call_count": 0,
+          "max_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0,
+          "usec_per_call": null,
+          "bytes_per_call": null
+        },
+        "branch_signature_inside_preview_skill": {
+          "call_count": 0,
+          "max_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0,
+          "usec_per_call": null,
+          "bytes_per_call": null
+        }
+      },
+      "counts": {
+        "fork_backed_samples": 0,
+        "fork_input_owned_counts": {},
+        "fork_result_owned_counts": {},
+        "signature_owned_counts": {},
+        "signature_serialized_counts": {},
+        "signature_shared_root_delta_samples": 0
+      },
+      "runs": [
+        {
+          "ai_turns": 1341,
+          "battle_ended": true,
+          "elapsed_seconds": 93.13,
+          "final_tu": 2160,
+          "iterations": 2705,
+          "manual_turns": 88,
+          "movement_actor_workspace_build_count": 0,
+          "movement_actor_workspace_entry_count": 0,
+          "movement_actor_workspace_reuse_count": 0,
+          "movement_path_cache_entry_count": 3,
+          "movement_path_cache_hit_count": 0,
+          "movement_path_cache_miss_count": 1189,
+          "movement_snapshot_rebuild_count": 419,
+          "termination_reason": "battle_ended",
+          "timeline_steps": 432,
+          "trace_balanced": true,
+          "trace_truncated": false,
+          "winner": "hostile"
+        },
+        {
+          "ai_turns": 1210,
+          "battle_ended": true,
+          "elapsed_seconds": 92.924,
+          "final_tu": 1920,
+          "iterations": 2456,
+          "manual_turns": 88,
+          "movement_actor_workspace_build_count": 0,
+          "movement_actor_workspace_entry_count": 0,
+          "movement_actor_workspace_reuse_count": 0,
+          "movement_path_cache_entry_count": 2,
+          "movement_path_cache_hit_count": 0,
+          "movement_path_cache_miss_count": 1122,
+          "movement_snapshot_rebuild_count": 374,
+          "termination_reason": "battle_ended",
+          "timeline_steps": 384,
+          "trace_balanced": true,
+          "trace_truncated": false,
+          "winner": "hostile"
+        }
+      ]
+    },
+    "after": {
+      "source_revision": "3621abd1385b4540fc0cb23720b16c55c2898d71",
+      "environment_sha256": "abe4dee48e71705d9004a3be2eda801a3ae1802e6f5cb2a38bc63b485304cc89",
+      "raw_report_sha256": "d4faa58fa3f632732a29c397651f650b6a3ff407ddb331ffc91669cdd1f0a184",
+      "exit_code": 0,
+      "assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "30fbe0e9-57f5-4e87-bba8-8d910ff52dd1",
+        "assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\mgc-cow-pair-20261129-a1\\after-current-v2\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "assembly_sha256": "1f4e70b0f4313f2d32a5637f7dec5fac4bd30be0d321cac034c62f5311c3c1eb",
+        "configuration": "Debug",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_allocation_only",
+        "probe_schema": 1,
+        "processor_count": 16,
+        "runtime": ".NET 8.0.34"
+      },
+      "seed_policy": "Godot + TrueRandomSeedService seed 16810 + zero-based run index",
+      "decision_wall": {
+        "call_count": 2551,
+        "max_usec": 191318.8,
+        "total_usec": 25026427.7,
+        "total_bytes": 6198437312,
+        "usec_per_call": 9810.438141905135,
+        "bytes_per_call": 2429806.864758918
+      },
+      "timings": {
+        "preview:skill": {
+          "call_count": 1936,
+          "max_usec": 58544.9,
+          "total_bytes": 3942916512,
+          "total_usec": 14272301.2,
+          "usec_per_call": 7372.056404958677,
+          "bytes_per_call": 2036630.429752066
+        },
+        "BoardFork": {
+          "call_count": 0,
+          "max_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0,
+          "usec_per_call": null,
+          "bytes_per_call": null
+        },
+        "BranchSignature": {
+          "call_count": 0,
+          "max_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0,
+          "usec_per_call": null,
+          "bytes_per_call": null
+        },
+        "board_fork_inside_preview_skill": {
+          "call_count": 0,
+          "max_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0,
+          "usec_per_call": null,
+          "bytes_per_call": null
+        },
+        "branch_signature_inside_preview_skill": {
+          "call_count": 0,
+          "max_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0,
+          "usec_per_call": null,
+          "bytes_per_call": null
+        }
+      },
+      "counts": {
+        "fork_backed_samples": 0,
+        "fork_input_owned_counts": {},
+        "fork_result_owned_counts": {},
+        "signature_owned_counts": {},
+        "signature_serialized_counts": {},
+        "signature_shared_root_delta_samples": 0
+      },
+      "runs": [
+        {
+          "ai_turns": 1341,
+          "battle_ended": true,
+          "elapsed_seconds": 75.566,
+          "final_tu": 2160,
+          "iterations": 2705,
+          "manual_turns": 88,
+          "movement_actor_workspace_build_count": 0,
+          "movement_actor_workspace_entry_count": 0,
+          "movement_actor_workspace_reuse_count": 0,
+          "movement_path_cache_entry_count": 3,
+          "movement_path_cache_hit_count": 0,
+          "movement_path_cache_miss_count": 1189,
+          "movement_snapshot_rebuild_count": 419,
+          "termination_reason": "battle_ended",
+          "timeline_steps": 432,
+          "trace_balanced": true,
+          "trace_truncated": false,
+          "winner": "hostile"
+        },
+        {
+          "ai_turns": 1210,
+          "battle_ended": true,
+          "elapsed_seconds": 76.824,
+          "final_tu": 1920,
+          "iterations": 2456,
+          "manual_turns": 88,
+          "movement_actor_workspace_build_count": 0,
+          "movement_actor_workspace_entry_count": 0,
+          "movement_actor_workspace_reuse_count": 0,
+          "movement_path_cache_entry_count": 2,
+          "movement_path_cache_hit_count": 0,
+          "movement_path_cache_miss_count": 1122,
+          "movement_snapshot_rebuild_count": 374,
+          "termination_reason": "battle_ended",
+          "timeline_steps": 384,
+          "trace_balanced": true,
+          "trace_truncated": false,
+          "winner": "hostile"
+        }
+      ]
+    }
+  },
+  "50x50": {
+    "fixture": {
+      "fixture_version": 1,
+      "completion_policy": "bounded_ai_turns_diagnostic",
+      "entity_count": 120,
+      "regular_entity_count": 72,
+      "complex_entity_count": 48,
+      "preview_comparison_seeded_prefix": true,
+      "warmup_ai_turns": 0,
+      "max_ai_turns": 12,
+      "max_iterations": 3000,
+      "measured_runs": 1
+    },
+    "before": {
+      "source_revision": "3621abd1385b4540fc0cb23720b16c55c2898d71",
+      "environment_sha256": "abe4dee48e71705d9004a3be2eda801a3ae1802e6f5cb2a38bc63b485304cc89",
+      "raw_report_sha256": "502464369e2d5c39144503ef72c058586ef96cc697a314aea114f733cc453e44",
+      "exit_code": 0,
+      "assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "ca523f2f-8897-402d-96d1-0328a7318f88",
+        "assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\mgc-cow-pair-20261129-a1\\before-preopt-v2\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "assembly_sha256": "b190b8473522ae8827ce855778842bf50c060d844ebeb797138b0d923008d3e8",
+        "configuration": "Debug",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_and_distance_band",
+        "probe_schema": 1,
+        "processor_count": 16,
+        "runtime": ".NET 8.0.34"
+      },
+      "seed_policy": "Godot + TrueRandomSeedService seed 16810 + zero-based measured run index",
+      "decision_wall": {
+        "call_count": 12,
+        "max_usec": 38934283.9,
+        "total_usec": 315838691.2,
+        "total_bytes": 84044164912,
+        "usec_per_call": 26319890.933333334,
+        "bytes_per_call": 7003680409.333333
+      },
+      "timings": {
+        "preview:skill": {
+          "call_count": 1303,
+          "max_usec": 762059.4,
+          "total_bytes": 20945884056,
+          "total_usec": 78646674.0,
+          "usec_per_call": 60358.15349194167,
+          "bytes_per_call": 16075122.069071373
+        },
+        "BoardFork": {
+          "call_count": 1356,
+          "max_usec": 63451.4,
+          "total_bytes": 5154830680,
+          "total_usec": 16727195.5,
+          "usec_per_call": 12335.689896755162,
+          "bytes_per_call": 3801497.5516224187
+        },
+        "BranchSignature": {
+          "call_count": 1356,
+          "max_usec": 101548.9,
+          "total_bytes": 18807313424,
+          "total_usec": 48945435.5,
+          "usec_per_call": 36095.45390855457,
+          "bytes_per_call": 13869700.16519174
+        },
+        "board_fork_inside_preview_skill": {
+          "call_count": 396,
+          "max_usec": 62349.4,
+          "total_bytes": 1505369176,
+          "total_usec": 5126847.0,
+          "usec_per_call": 12946.583333333334,
+          "bytes_per_call": 3801437.3131313133
+        },
+        "branch_signature_inside_preview_skill": {
+          "call_count": 396,
+          "max_usec": 85372.8,
+          "total_bytes": 5482170520,
+          "total_usec": 13529567.6,
+          "usec_per_call": 34165.57474747475,
+          "bytes_per_call": 13843864.949494949
+        }
+      },
+      "counts": {
+        "fork_backed_samples": 1356,
+        "fork_input_owned_counts": {
+          "120": 1356
+        },
+        "fork_result_owned_counts": {
+          "120": 1356
+        },
+        "signature_owned_counts": {
+          "120": 1356
+        },
+        "signature_serialized_counts": {
+          "120": 1356
+        },
+        "signature_shared_root_delta_samples": 1356
+      },
+      "runs": [
+        {
+          "active_barrier_count": 3,
+          "active_terrain_field_cells": 98,
+          "ai_decisions": 12,
+          "battle_ended": false,
+          "complex_decisions": 12,
+          "elapsed_seconds": 372.596,
+          "final_tu": 5,
+          "gc_gen0_delta": 5898,
+          "gc_gen1_delta": 5352,
+          "gc_gen2_delta": 238,
+          "iterations": 20,
+          "movement_actor_workspace_build_count": 0,
+          "movement_actor_workspace_entry_count": 0,
+          "movement_actor_workspace_reuse_count": 0,
+          "movement_path_cache_hit_count": 0,
+          "movement_path_cache_miss_count": 8,
+          "movement_snapshot_rebuild_count": 6,
+          "regular_decisions": 0,
+          "termination_reason": "bounded_ai_turns_reached",
+          "timeline_steps": 1,
+          "total_allocated_bytes": 97780064720
+        }
+      ]
+    },
+    "after": {
+      "source_revision": "3621abd1385b4540fc0cb23720b16c55c2898d71",
+      "environment_sha256": "abe4dee48e71705d9004a3be2eda801a3ae1802e6f5cb2a38bc63b485304cc89",
+      "raw_report_sha256": "e74fb294d80eeaa6f49fb4d49758c71c5fcb8104390f2759f3bc3e9aafb36ed7",
+      "exit_code": 0,
+      "assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "30fbe0e9-57f5-4e87-bba8-8d910ff52dd1",
+        "assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\mgc-cow-pair-20261129-a1\\after-current-v2\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "assembly_sha256": "1f4e70b0f4313f2d32a5637f7dec5fac4bd30be0d321cac034c62f5311c3c1eb",
+        "configuration": "Debug",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_and_distance_band",
+        "probe_schema": 1,
+        "processor_count": 16,
+        "runtime": ".NET 8.0.34"
+      },
+      "seed_policy": "Godot + TrueRandomSeedService seed 16810 + zero-based measured run index",
+      "decision_wall": {
+        "call_count": 12,
+        "max_usec": 3537105.9,
+        "total_usec": 25182552.3,
+        "total_bytes": 7268286784,
+        "usec_per_call": 2098546.025,
+        "bytes_per_call": 605690565.3333334
+      },
+      "timings": {
+        "preview:skill": {
+          "call_count": 1303,
+          "max_usec": 91341.2,
+          "total_bytes": 1460355136,
+          "total_usec": 5082527.8,
+          "usec_per_call": 3900.6353031465846,
+          "bytes_per_call": 1120763.7267843438
+        },
+        "BoardFork": {
+          "call_count": 1356,
+          "max_usec": 10892.5,
+          "total_bytes": 104305688,
+          "total_usec": 250481.1,
+          "usec_per_call": 184.72057522123893,
+          "bytes_per_call": 76921.59882005899
+        },
+        "BranchSignature": {
+          "call_count": 1356,
+          "max_usec": 52851.4,
+          "total_bytes": 581831504,
+          "total_usec": 1322420.3,
+          "usec_per_call": 975.236209439528,
+          "bytes_per_call": 429079.2802359882
+        },
+        "board_fork_inside_preview_skill": {
+          "call_count": 396,
+          "max_usec": 10892.5,
+          "total_bytes": 27734944,
+          "total_usec": 73659.5,
+          "usec_per_call": 186.0088383838384,
+          "bytes_per_call": 70037.73737373737
+        },
+        "branch_signature_inside_preview_skill": {
+          "call_count": 396,
+          "max_usec": 13117.5,
+          "total_bytes": 148216896,
+          "total_usec": 366215.0,
+          "usec_per_call": 924.7853535353536,
+          "bytes_per_call": 374285.0909090909
+        }
+      },
+      "counts": {
+        "fork_backed_samples": 1356,
+        "fork_input_owned_counts": {
+          "1": 60,
+          "2": 1296
+        },
+        "fork_result_owned_counts": {
+          "1": 60,
+          "2": 1296
+        },
+        "signature_owned_counts": {
+          "1": 60,
+          "2": 1296
+        },
+        "signature_serialized_counts": {
+          "1": 60,
+          "2": 1296
+        },
+        "signature_shared_root_delta_samples": 1356
+      },
+      "runs": [
+        {
+          "active_barrier_count": 3,
+          "active_terrain_field_cells": 98,
+          "ai_decisions": 12,
+          "battle_ended": false,
+          "complex_decisions": 12,
+          "elapsed_seconds": 55.318,
+          "final_tu": 5,
+          "gc_gen0_delta": 877,
+          "gc_gen1_delta": 791,
+          "gc_gen2_delta": 2,
+          "iterations": 20,
+          "movement_actor_workspace_build_count": 0,
+          "movement_actor_workspace_entry_count": 0,
+          "movement_actor_workspace_reuse_count": 0,
+          "movement_path_cache_hit_count": 0,
+          "movement_path_cache_miss_count": 8,
+          "movement_snapshot_rebuild_count": 6,
+          "regular_decisions": 0,
+          "termination_reason": "bounded_ai_turns_reached",
+          "timeline_steps": 1,
+          "total_allocated_bytes": 14643016664
+        }
+      ]
+    }
+  }
+}

@@ -21,12 +21,14 @@ internal readonly record struct BattleUnitShieldDrainResult(
 
 internal sealed class BattleUnitShieldState
 {
+    private static readonly StringName EmptyStringName = new("");
+    internal static BattleUnitShieldSnapshot EmptySnapshot => new(0, 0, -1, null, null, null);
     private int _currentHp;
     private int _maxHp;
     private int _duration = -1;
-    private StringName _family = "";
-    private StringName _sourceUnitId = "";
-    private StringName _sourceSkillId = "";
+    private StringName _family = EmptyStringName;
+    private StringName _sourceUnitId = EmptyStringName;
+    private StringName _sourceSkillId = EmptyStringName;
 
     internal BattleUnitShieldSnapshot CaptureRaw() =>
         new(
@@ -43,6 +45,10 @@ internal sealed class BattleUnitShieldState
         Normalize();
         return CaptureRaw();
     }
+
+    internal BattleUnitShieldSnapshot ReadCanonical() => HasActiveShield()
+        ? CaptureRaw() with { CurrentHp = Math.Min(_currentHp, _maxHp) }
+        : EmptySnapshot;
 
     internal bool HasActiveShield() =>
         _currentHp > 0 && _maxHp > 0 && _duration > 0;
@@ -96,24 +102,19 @@ internal sealed class BattleUnitShieldState
         _currentHp = 0;
         _maxHp = 0;
         _duration = -1;
-        _family = "";
-        _sourceUnitId = "";
-        _sourceSkillId = "";
+        _family = EmptyStringName;
+        _sourceUnitId = EmptyStringName;
+        _sourceSkillId = EmptyStringName;
     }
 
     internal void Normalize()
     {
-        if (_currentHp <= 0 || _maxHp <= 0 || _duration <= 0)
+        if (!HasActiveShield())
         {
             Clear();
             return;
         }
-        _maxHp = Math.Max(_maxHp, 1);
-        _currentHp = Math.Clamp(_currentHp, 0, _maxHp);
-        if (_currentHp <= 0)
-        {
-            Clear();
-        }
+        _currentHp = Math.Min(_currentHp, _maxHp);
     }
 
     internal BattleUnitShieldState DuplicateState()

@@ -1,0 +1,19 @@
+{
+  "thread": "Thread (31564)",
+  "duration_ms": 45003.421875,
+  "intervals": 7485,
+  "shares_pct": {
+    "issue": 58.1805,
+    "refresh": 46.1967,
+    "refresh_los": 40.6561,
+    "choose": 38.7911,
+    "choose_native": 21.8887,
+    "native": 25.9586,
+    "native_native": 25.9586,
+    "issue_native": 3.1599,
+    "preview": 15.9715,
+    "preview_native": 6.7646,
+    "ground_ray": 5.5527,
+    "ground_ray_native": 4.9506
+  }
+}

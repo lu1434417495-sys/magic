@@ -70,6 +70,8 @@ internal sealed class BattleCastingTimeService
         {
             return false;
         }
+        castingTimeTu = Math.Max(1, BattlePracticeAffixRules.ApplyTimelineTempoModifiers(
+            activeUnit, skillDefinition, castingTimeTu, 0).CastingTu);
 
         if (activeUnit.HasPendingCast())
         {

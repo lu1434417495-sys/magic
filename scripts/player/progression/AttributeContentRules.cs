@@ -21,6 +21,11 @@ internal static class AttributeContentRules
     internal static readonly StringName NaturalArmorAcBonus = "natural_armor_ac_bonus";
     internal static readonly StringName MovePointCapacityBonus = "move_point_capacity_bonus";
 
+    internal static readonly StringName PracticeMpHorizonPermilBonus = "practice_mp_horizon_bonus_permil";
+    internal static readonly StringName PracticeAuraHorizonPermilBonus = "practice_aura_horizon_bonus_permil";
+    internal static readonly StringName PracticeMpGrowthPermilBonus = "practice_mp_growth_bonus_permil";
+    internal static readonly StringName PracticeAuraGrowthPermilBonus = "practice_aura_growth_bonus_permil";
+
     private static readonly StringName[] ResourceAttributeIds =
     {
         "hp_max",
@@ -32,6 +37,10 @@ internal static class AttributeContentRules
         "action_points",
         "action_threshold",
         MovePointCapacityBonus,
+        PracticeMpHorizonPermilBonus,
+        PracticeAuraHorizonPermilBonus,
+        PracticeMpGrowthPermilBonus,
+        PracticeAuraGrowthPermilBonus,
     };
 
     private static readonly StringName[] CombatAttributeIds =

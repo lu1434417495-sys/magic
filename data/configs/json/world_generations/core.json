@@ -727,8 +727,8 @@
         {
           "settlement_id": "embershrine_nexus",
           "preferred_origin": {
-            "x": 48,
-            "y": 48
+            "x": 47,
+            "y": 47
           },
           "faction_id": "player",
           "country_id": ""
@@ -763,8 +763,8 @@
         {
           "settlement_id": "silverlight_metropolis",
           "preferred_origin": {
-            "x": 66,
-            "y": 18
+            "x": 64,
+            "y": 16
           },
           "faction_id": "neutral",
           "country_id": ""
@@ -959,7 +959,7 @@
           "submap_id": "ashen_ashlands",
           "display_name": "灰烬地图",
           "generation_id": "ashen_wastes",
-          "return_hint_text": "灰烬地图中，点击任意地点返回原位置。"
+          "return_hint_text": "当前位于灰烬地图，可点击下方按钮返回大地图。"
         }
       ],
       "world_events": [

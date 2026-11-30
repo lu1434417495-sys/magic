@@ -1,0 +1,350 @@
+{
+  "method": {
+    "scenario": "large_scale_50x50_120u",
+    "map_size": [
+      50,
+      50
+    ],
+    "units_at_start": 120,
+    "source_revision": "d1049c03ab5c387157f33eae897028680fe31256",
+    "before_uninstrumented_source_manifest_sha256": "781cfc1f8ed1073125d5f6254cd1650d065bcd649825d02b53ba414fc552ca97",
+    "settings": {
+      "AI_LARGE_BENCH_ISSUE_MAX_SECONDS": "840",
+      "AI_LARGE_BENCH_MAX_AI_TURNS": "128",
+      "AI_LARGE_BENCH_MAX_ITERATIONS": "12000",
+      "AI_LARGE_BENCH_MEASURED_RUNS": "1",
+      "AI_LARGE_BENCH_MUTATION_GUARD_ABORT_PROCESS": "false",
+      "AI_LARGE_BENCH_MUTATION_GUARD_ENABLED": "false",
+      "AI_LARGE_BENCH_TOP_HOTSPOTS": "20",
+      "AI_LARGE_BENCH_WARMUP_AI_TURNS": "0",
+      "configuration": "Debug",
+      "role": "sampled edge cost, IssueCommand and replay parity",
+      "seed": 16810
+    },
+    "capture_order": [
+      "before",
+      "after"
+    ],
+    "managed_allocation": "GC.GetAllocatedBytesForCurrentThread",
+    "instrumentation": "Same command, refresh, pair and edge probes on both sides. Edge timings sample approximately one in 64 cross-faction pairs. Command and pre/post projection serialization and I/O outside IssueCommand. Reaction dispatch markers inside both timed calls.",
+    "instrumented_csharp_manifest_changes": [
+      "scripts/systems/battle/rules/BattleSkillLineOfSightRules.cs",
+      "scripts/systems/battle/terrain/BattleGridService.cs"
+    ],
+    "production_source_sha256": {
+      "before": {
+        "BattleSkillLineOfSightRules.cs": "44987d6d45a2bea153a1b6604613d83533a1a7c1bfeee964cd89c54ad1fc6f71",
+        "BattleGridService.cs": "b6ccda0b337d895e5fa020cb8215527b3e5b0406e7f90524ecc07f22013c8b4f"
+      },
+      "after": {
+        "BattleSkillLineOfSightRules.cs": "a7f1e839bf41024e7b46ff8d5d821d46cb2de9f395e28c6cdae7c885f02c7cc4",
+        "BattleGridService.cs": "0528114f04c2f408fe51703ea4c6c87e2e758163b6192aef228996712a549e3d"
+      }
+    },
+    "checkout": {
+      "workspace": "E:/game/magic",
+      "branch": "main",
+      "state": "dirty source checkout frozen once for both sides",
+      "benchmark_runner": "tests/battle_runtime/benchmarks/run_battle_ai_large_scale_50x50_benchmark.cs",
+      "build_command": "dotnet build magic.csproj -c Debug -p:MagicEnableAiMutationDiagnostics=false -p:MagicEnablePreviewBorrowDiagnostics=false -p:MagicEnablePreviewCopyDiagnostics=false",
+      "process_lifetime": "separate fresh headless Godot process for each side; one measured run per process",
+      "random_generators_seeded": [
+        "Godot.GD.Seed",
+        "TrueRandomSeedService.ConfigureDeterministicForTests"
+      ]
+    }
+  },
+  "parity": {
+    "matched_decisions": 128,
+    "pre_and_post_snapshots": 256,
+    "unit_observation_signatures_compared": 30720,
+    "reaction_events": 2176,
+    "ordered_events_by_kind": {
+      "boundary_begin": 256,
+      "boundary_complete": 256,
+      "boundary_dispose": 256,
+      "counterattack_drain_begin": 256,
+      "counterattack_drain_end": 256,
+      "root_completed_begin": 128,
+      "root_completed_end": 128,
+      "root_drain_begin": 256,
+      "root_drain_end": 256,
+      "root_settled": 128
+    },
+    "ordered_batch_report_entries": 4,
+    "ordered_batch_log_lines": 202,
+    "ordered_batch_output_sequence_sha256": "894ed7151f20c43fb61f687c583139c426006c713c0f19323dcf68e96b7d4296",
+    "decision_counts_by_command": {
+      "skill": 59,
+      "wait": 56,
+      "move": 13
+    },
+    "sequence_sha256": {
+      "commands": "97454236a664830798154ec55443bfc0634affe0dd570ad190f40c9958b56bfb",
+      "pre_and_post_observation": "a5c3f45f7d24b7b5a71d9c759ba8c029de75733c2cb95429919c57ad36571b6f",
+      "reaction_order": "e1bc248ab2c9c98e785765430ac0b23308b3b71679ee5d72137621550a050219",
+      "pre_and_post_unit_state": "722e867316faea63429e6f0a029ac63db0b714a076f39cd78b24113ed31e6e56"
+    },
+    "matched_full_ray_cases": [
+      "case=corner_clear|expected=true|bool=true|count=1|rays=(1,1)>(2,2):[(1,1),(2,1),(1,2),(2,2)]",
+      "case=corner_block_source_x|expected=false|bool=false|count=0|rays=",
+      "case=corner_block_source_y|expected=false|bool=false|count=0|rays=",
+      "case=corner_block_x_to_diagonal|expected=false|bool=false|count=0|rays=",
+      "case=corner_block_y_to_diagonal|expected=false|bool=false|count=0|rays=",
+      "case=multi_target_only_later_endpoint_clear|expected=true|bool=true|count=1|rays=(0,1)>(3,2):[(0,1),(1,1),(2,1),(1,2),(2,2),(3,2)]",
+      "case=deep_water_forward_no_tag|expected=false|bool=false|count=0|rays=",
+      "case=deep_water_reverse_no_tag|expected=true|bool=true|count=1|rays=(2,1)>(0,1):[(2,1),(1,1),(0,1)]",
+      "case=deep_water_forward_swim|expected=true|bool=true|count=1|rays=(0,1)>(2,1):[(0,1),(1,1),(2,1)]",
+      "case=deep_water_reverse_swim|expected=true|bool=true|count=1|rays=(2,1)>(0,1):[(2,1),(1,1),(0,1)]",
+      "case=same_cell|expected=true|bool=true|count=1|rays=(1,1)>(1,1):[(1,1)]",
+      "case=target_anchor_out_of_bounds|expected=false|bool=false|count=0|rays="
+    ],
+    "before_trace_sha256": "1866289745e30f509bc47f58719fd129dacf2d2c4c18350ce1a9145bfad1906a",
+    "after_trace_sha256": "1866289745e30f509bc47f58719fd129dacf2d2c4c18350ce1a9145bfad1906a"
+  },
+  "before": {
+    "exit_code": 0,
+    "report_sha256": "4802ceba028014532b2c0789bbe8ba7d13d687642467e8ec6b22bfad73d42e88",
+    "assembly_sha256": "9eb4e31b20b59e18ab93f8048862fea460ab61a25d2a4cc2d54b68f97e102502",
+    "assembly_mvid": "329070e5-3e67-4b67-ae6f-692c408e2901",
+    "instrumented_csharp_files_sha256": "715bf8bb498137affec365bc8450cb2e239ea67e5986dd3c66d4cf01f41900a1",
+    "godot": "4.6.2-stable (official)",
+    "dotnet": ".NET 8.0.34",
+    "build": "Debug",
+    "decisions": 128,
+    "regular": 70,
+    "complex": 58,
+    "final_tu": 15,
+    "termination": "bounded_ai_turns_reached",
+    "wall_seconds": 224.345,
+    "issue_command": {
+      "calls": 128,
+      "seconds": 167.0655801,
+      "allocated_bytes": 40074976384
+    },
+    "observation": {
+      "other_issue": {
+        "observer_target_pairs": 1714560,
+        "pairs_with_open_geometry": 1714560,
+        "sampled_pairs": 26863,
+        "refresh": {
+          "calls": 240,
+          "seconds": 99.3608383,
+          "allocated_bytes": 24852128712
+        },
+        "sampled_edge_fit": {
+          "calls": 1050852,
+          "seconds": 1.0334634,
+          "allocated_bytes": 344679456
+        },
+        "sampled_edge_terrain": {
+          "calls": 1050852,
+          "seconds": 0.3027372,
+          "allocated_bytes": 0
+        }
+      },
+      "command_tail": {
+        "observer_target_pairs": 914220,
+        "pairs_with_open_geometry": 914220,
+        "sampled_pairs": 14454,
+        "refresh": {
+          "calls": 128,
+          "seconds": 53.4544976,
+          "allocated_bytes": 13205707600
+        },
+        "sampled_edge_fit": {
+          "calls": 567499,
+          "seconds": 0.6361211,
+          "allocated_bytes": 186139672
+        },
+        "sampled_edge_terrain": {
+          "calls": 567499,
+          "seconds": 0.163367,
+          "allocated_bytes": 0
+        }
+      }
+    },
+    "sampled_edge_fit_all_issue_refreshes": {
+      "calls": 1618351,
+      "seconds": 1.6695845,
+      "allocated_bytes": 530819128,
+      "bytes_per_call": 328
+    },
+    "total_issue_observation_refreshes": 368
+  },
+  "after": {
+    "exit_code": 0,
+    "report_sha256": "ccb5d5c010720f0f0f6700be5218b1eb066fbb0a39ba3d94c15c93ad4081fc55",
+    "assembly_sha256": "e9bcb57d9434c19a637542fe1e2802e4f7736f90595d397d1f6b132fe0b67808",
+    "assembly_mvid": "ff27339e-df20-49fa-9a9d-752f68d11ffc",
+    "instrumented_csharp_files_sha256": "376a4fa8b4455ebfa65b99fac9b1b1255fde3b8763de88d06563b66044523404",
+    "godot": "4.6.2-stable (official)",
+    "dotnet": ".NET 8.0.34",
+    "build": "Debug",
+    "decisions": 128,
+    "regular": 70,
+    "complex": 58,
+    "final_tu": 15,
+    "termination": "bounded_ai_turns_reached",
+    "wall_seconds": 169.606,
+    "issue_command": {
+      "calls": 128,
+      "seconds": 110.9052864,
+      "allocated_bytes": 9577060600
+    },
+    "observation": {
+      "other_issue": {
+        "observer_target_pairs": 1714560,
+        "pairs_with_open_geometry": 1714560,
+        "sampled_pairs": 26863,
+        "refresh": {
+          "calls": 240,
+          "seconds": 62.212667,
+          "allocated_bytes": 4935737848
+        },
+        "sampled_edge_fit": {
+          "calls": 1050852,
+          "seconds": 0.4066879,
+          "allocated_bytes": 33627264
+        },
+        "sampled_edge_terrain": {
+          "calls": 1050852,
+          "seconds": 0.300891,
+          "allocated_bytes": 0
+        }
+      },
+      "command_tail": {
+        "observer_target_pairs": 914220,
+        "pairs_with_open_geometry": 914220,
+        "sampled_pairs": 14454,
+        "refresh": {
+          "calls": 128,
+          "seconds": 33.2429937,
+          "allocated_bytes": 2624349600
+        },
+        "sampled_edge_fit": {
+          "calls": 567499,
+          "seconds": 0.2540378,
+          "allocated_bytes": 18159968
+        },
+        "sampled_edge_terrain": {
+          "calls": 567499,
+          "seconds": 0.1622867,
+          "allocated_bytes": 0
+        }
+      }
+    },
+    "sampled_edge_fit_all_issue_refreshes": {
+      "calls": 1618351,
+      "seconds": 0.6607257,
+      "allocated_bytes": 51787232,
+      "bytes_per_call": 32
+    },
+    "total_issue_observation_refreshes": 368
+  },
+  "interpretation": {
+    "scope": "Paired 128-decision short diagnostic on this frozen checkout. Both runs ended at TU 15. All sampled battle observation geometry was open. Timing is from a single instrumented pair.",
+    "reaction_coverage": "The 50x50 pair exercised reaction boundary transitions and empty drains, with zero counterattacks. The independent hand-authored reaction witness exercises a successful queued counterattack in an existing production root with a fixed-success damage resolver.",
+    "allocation_units": "Allocated bytes on the issuing thread, not retained heap size. GB means 1,000,000,000 bytes.",
+    "timing_relationship": "Per-edge spans are sampled inside refresh; refresh is inside IssueCommand. Do not add these spans to IssueCommand."
+  },
+  "focused_reaction_witness": {
+    "runner": "tests/battle_runtime/runtime/run_battle_counterattack_execution_parity_regression.cs",
+    "seed": 16810,
+    "exit_codes": [
+      0,
+      0
+    ],
+    "additional_ai_decisions": 0,
+    "hand_authored_commands": 1,
+    "witness_process_exercised_general_and_specialized_edge_fit": true,
+    "trace_matches": true,
+    "ordered_events": 22,
+    "events_by_kind": {
+      "boundary_begin": 2,
+      "boundary_complete": 2,
+      "boundary_dispose": 2,
+      "counterattack_approved": 1,
+      "counterattack_dequeue": 1,
+      "counterattack_drain_begin": 2,
+      "counterattack_drain_end": 2,
+      "counterattack_enqueued": 1,
+      "immediate_weapon_request_execute_begin": 1,
+      "immediate_weapon_request_execute_end": 1,
+      "root_completed_begin": 1,
+      "root_completed_end": 1,
+      "root_drain_begin": 2,
+      "root_drain_end": 2,
+      "root_settled": 1
+    },
+    "ordered_trace_sha256": "d030a3c143b670b5182fa28ae00a4c8f3384c6e5b15e0b63a1e22aa2c3c5c8ab",
+    "counterattack_sequence": [
+      "counterattack_enqueued",
+      "counterattack_dequeue",
+      "counterattack_approved",
+      "immediate_weapon_request_execute_begin",
+      "immediate_weapon_request_execute_end"
+    ],
+    "success_evidence": "On both modes the unchanged fixture asserted the original attack reduced defender HP, the counterattack reduced attacker HP before root return, exactly one reaction charge was consumed, stamina fell by 2 and the queue emptied.",
+    "all_event_kinds_in_order": [
+      "boundary_begin",
+      "counterattack_enqueued",
+      "boundary_complete",
+      "root_drain_begin",
+      "counterattack_drain_begin",
+      "counterattack_dequeue",
+      "counterattack_approved",
+      "immediate_weapon_request_execute_begin",
+      "boundary_begin",
+      "boundary_complete",
+      "immediate_weapon_request_execute_end",
+      "boundary_dispose",
+      "counterattack_drain_end",
+      "root_drain_end",
+      "root_completed_begin",
+      "root_completed_end",
+      "root_drain_begin",
+      "counterattack_drain_begin",
+      "counterattack_drain_end",
+      "root_drain_end",
+      "root_settled",
+      "boundary_dispose"
+    ]
+  },
+  "workspace_verification": {
+    "build_exit": 0,
+    "build_warnings": 0,
+    "build_errors": 0,
+    "regressions": [
+      {
+        "script": "tests/battle_runtime/rules/run_sandstorm_attack_ray_disadvantage_regression.cs",
+        "exit": 0,
+        "lifecycle_failures": 0
+      },
+      {
+        "script": "tests/battle_runtime/runtime/run_battle_concealment_regression.cs",
+        "exit": 0,
+        "lifecycle_failures": 0
+      },
+      {
+        "script": "tests/battle_runtime/runtime/run_observation_senses_regression.cs",
+        "exit": 0,
+        "lifecycle_failures": 0
+      }
+    ]
+  },
+  "comparison": {
+    "seconds": {
+      "before": 167.0655801,
+      "after": 110.9052864,
+      "reduction": 56.16029370000001,
+      "reduction_percent": 33.6157
+    },
+    "allocated_bytes": {
+      "before": 40074976384,
+      "after": 9577060600,
+      "reduction": 30497915784,
+      "reduction_percent": 76.1021
+    }
+  }
+}

@@ -31,19 +31,56 @@ public partial class PartyManagementWindow : ModalWindowShell
     public delegate void unequip_requestedEventHandler(StringName member_id, StringName slot_id);
 
     [Signal]
+    public delegate void practice_method_switch_requestedEventHandler(
+        StringName member_id,
+        StringName track_id,
+        StringName target_method_id
+    );
+
+    [Signal]
+    public delegate void practice_slot_configure_requestedEventHandler(
+        StringName member_id,
+        StringName skill_id,
+        int slot_index,
+        StringName affix_id
+    );
+
+    [Signal]
     public delegate void closedEventHandler();
 
     private const float PanelViewportRatio = 0.82f;
     private static readonly Vector2 MinPanelSize = new(860.0f, 540.0f);
     private static readonly Vector2 ViewportSafeMargin = new(48.0f, 30.0f);
-    private const int ContentMargin = 24;
-    private const int ContentMarginVertical = 22;
+    private const int ContentMargin = 22;
+    private const int ContentMarginTop = 16;
+    private const int ContentMarginBottom = 14;
+    private const int CompactContentMargin = 20;
+    private const int CompactContentMarginTop = 14;
+    private const int CompactContentMarginBottom = 12;
 
     public ColorRect shade;
     public Control panel;
     public MarginContainer content_margin;
+    private VBoxContainer _content_box;
+    private HBoxContainer _header_row;
     public Label title_label;
     public Label meta_label;
+    private PanelContainer _hero_banner;
+    private PanelContainer _hero_crest_frame;
+    private Label _hero_crest_monogram;
+    private Label _hero_crest_level;
+    private Label _hero_name_label;
+    private HBoxContainer _hero_badges_row;
+    private Label _hero_subtitle_label;
+    private VBoxContainer _hero_resources_box;
+    private PanelContainer _active_count_badge;
+    private Label _active_count_label;
+    private PanelContainer _active_list_frame;
+    private Control _reserve_column;
+    private PanelContainer _reserve_count_badge;
+    private Label _reserve_count_label;
+    private PanelContainer _reserve_list_frame;
+    private PanelContainer _action_dock;
     public ItemList active_list;
     public ItemList reserve_list;
     private Label _reserve_empty_label;
@@ -55,6 +92,7 @@ public partial class PartyManagementWindow : ModalWindowShell
     public Button warehouse_button;
     public Button contingency_setup_button;
     public Button promotion_button;
+    private bool? _promotion_button_primary_styled;
     public RichTextLabel overview_label;
     public RichTextLabel attributes_label;
     public RichTextLabel equipment_label;
@@ -68,6 +106,18 @@ public partial class PartyManagementWindow : ModalWindowShell
     private ProgressionIdentityCatalogData _identity_catalog = new();
     public Label status_label;
     public Button close_button;
+    public ItemTooltipPanel equipment_hover_tooltip;
+
+    partial void SetupVisualTabs();
+    partial void RefreshVisualTabs(
+        PartyMemberState memberState,
+        AttributeSnapshot snapshot,
+        IReadOnlyList<BattleEffectiveTraitInstanceReadView> effectiveTraits
+    );
+    partial void ClearVisualTabs(string emptyMessage);
+    partial void DisposeVisualTabs();
+    partial void RefreshEquipmentVisualTabOnly();
+    partial void RefreshPracticeVisualSectionOnly();
 
     private PartyManagementViewData _partyView;
     private IReadOnlyDictionary<StringName, AchievementDefinition> _achievement_defs =
@@ -89,30 +139,128 @@ public partial class PartyManagementWindow : ModalWindowShell
     private readonly List<StringName> _reserveMemberIds = new();
     private readonly List<StringName> _activeListMemberIds = new();
     private readonly List<StringName> _reserveListMemberIds = new();
+    private StringName _selectedEquipmentSlotId = "";
+    private string _hoveredEquipmentTooltipKey = "";
+    private string _practiceFeedbackText = "";
+    private bool _practiceFeedbackIsError;
 
     public override void _Ready()
     {
         shade = GetNode<ColorRect>("Shade");
         panel = GetNode<Control>("%Panel");
         content_margin = GetNode<MarginContainer>("%MarginContainer");
+        _content_box = GetNode<VBoxContainer>("%Content");
+        _header_row = GetNode<HBoxContainer>("%Header");
         title_label = GetNode<Label>("%TitleLabel");
         meta_label = GetNode<Label>("%MetaLabel");
+        _hero_banner = GetNode<PanelContainer>("%HeroBanner");
+        _hero_banner.AddThemeStyleboxOverride("panel", PartyUiStyleFactory.CreateHeroBannerStyle());
+        _hero_crest_frame = GetNode<PanelContainer>("%HeroCrestFrame");
+        _hero_crest_frame.AddThemeStyleboxOverride(
+            "panel",
+            PartyUiStyleFactory.CreateIconFrameStyle(PartyUiStyleFactory.BorderGold)
+        );
+        _setup_hero_crest_contents();
+        _hero_name_label = GetNode<Label>("%HeroNameLabel");
+        _hero_badges_row = GetNode<HBoxContainer>("%HeroBadgesRow");
+        _hero_subtitle_label = GetNode<Label>("%HeroSubtitleLabel");
+        _hero_resources_box = GetNode<VBoxContainer>("%HeroResourcesBox");
+
+        _active_count_badge = GetNode<PanelContainer>("%ActiveCountBadge");
+        _active_count_label = GetNode<Label>("%ActiveCountLabel");
+        _active_count_badge.AddThemeStyleboxOverride(
+            "panel",
+            PartyUiStyleFactory.CreatePillStyle(
+                new Color(0.24f, 0.18f, 0.08f, 0.85f),
+                new Color(
+                    PartyUiStyleFactory.BorderGold.R,
+                    PartyUiStyleFactory.BorderGold.G,
+                    PartyUiStyleFactory.BorderGold.B,
+                    0.70f
+                ),
+                padH: 8,
+                padV: 1
+            )
+        );
+        _active_list_frame = GetNode<PanelContainer>("%ActiveListFrame");
+        _active_list_frame.AddThemeStyleboxOverride(
+            "panel",
+            PartyUiStyleFactory.CreateRecessStyle(6, 6)
+        );
         active_list = GetNode<ItemList>("%ActiveList");
+
+        _reserve_column = GetNode<Control>("%ReserveColumn");
+        _reserve_count_badge = GetNode<PanelContainer>("%ReserveCountBadge");
+        _reserve_count_label = GetNode<Label>("%ReserveCountLabel");
+        _reserve_count_badge.AddThemeStyleboxOverride(
+            "panel",
+            PartyUiStyleFactory.CreatePillStyle(
+                new Color(0.11f, 0.13f, 0.16f, 0.85f),
+                PartyUiStyleFactory.BorderSubtle,
+                padH: 8,
+                padV: 1
+            )
+        );
+        _reserve_list_frame = GetNode<PanelContainer>("%ReserveListFrame");
+        _reserve_list_frame.AddThemeStyleboxOverride(
+            "panel",
+            PartyUiStyleFactory.CreateRecessStyle(6, 6)
+        );
         reserve_list = GetNode<ItemList>("%ReserveList");
-        _reserve_empty_label = new Label { Text = "暂无替补成员", Name = "ReserveEmptyLabel" };
-        reserve_list.GetParent().AddChild(_reserve_empty_label);
+        _reserve_empty_label = new Label
+        {
+            Text = "暂无替补成员",
+            Name = "ReserveEmptyLabel",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            CustomMinimumSize = new Vector2(0, 40),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _reserve_empty_label.AddThemeFontSizeOverride("font_size", 13);
+        _reserve_empty_label.AddThemeColorOverride("font_color", PartyUiStyleFactory.TextSubtle);
+        _reserve_list_frame.AddChild(_reserve_empty_label);
+
         UiListTheme.Apply(active_list);
         UiListTheme.Apply(reserve_list);
+        _apply_roster_list_chrome(active_list);
+        _apply_roster_list_chrome(reserve_list);
+
         lists_column = GetNode<Control>("%Lists");
+        _action_dock = GetNode<PanelContainer>("%ActionDock");
+        _action_dock.AddThemeStyleboxOverride("panel", PartyUiStyleFactory.CreateActionDockStyle());
         set_leader_button = GetNode<Button>("%SetLeaderButton");
         controls_column = GetNode<Control>("%Controls");
         move_to_active_button = GetNode<Button>("%MoveToActiveButton");
         move_to_reserve_button = GetNode<Button>("%MoveToReserveButton");
         warehouse_button = GetNode<Button>("%WarehouseButton");
         contingency_setup_button = GetNode<Button>("%ContingencySetupButton");
-        promotion_button = new Button { Name = "PromotionButton", Text = "职业晋升（G）" };
+        promotion_button = new Button
+        {
+            Name = "PromotionButton",
+            Text = "职业晋升（G）",
+            CustomMinimumSize = new Vector2(0, 32),
+        };
         controls_column.AddChild(promotion_button);
         promotion_button.Pressed += () => EmitSignal(SignalName.promotion_requested, _selected_member_id);
+
+        foreach (
+            Button dockButton in new[]
+            {
+                set_leader_button,
+                move_to_active_button,
+                move_to_reserve_button,
+                warehouse_button,
+                contingency_setup_button,
+                promotion_button,
+            }
+        )
+        {
+            PartyUiStyleFactory.ApplyCompactButtonStyles(dockButton, primary: false);
+        }
+        _promotion_button_primary_styled = false;
+
         overview_label = GetNode<RichTextLabel>("%OverviewLabel");
         attributes_label = GetNode<RichTextLabel>("%AttributesLabel");
         equipment_label = GetNode<RichTextLabel>("%EquipmentLabel");
@@ -123,8 +271,37 @@ public partial class PartyManagementWindow : ModalWindowShell
         race_label = GetNode<RichTextLabel>("%RaceLabel");
         traits_label = GetNode<RichTextLabel>("%TraitsLabel");
         achievements_label = GetNode<RichTextLabel>("%AchievementsLabel");
+        foreach (
+            RichTextLabel hiddenLabel in new[]
+            {
+                overview_label,
+                attributes_label,
+                equipment_label,
+                skills_label,
+                professions_label,
+                race_label,
+                traits_label,
+                achievements_label,
+            }
+        )
+        {
+            if (hiddenLabel != null)
+                hiddenLabel.Visible = false;
+        }
+
         _details_tabs = GetNode<TabContainer>("%DetailsTabs");
+        PartyUiStyleFactory.ApplyChronicleTabStyles(_details_tabs);
+        _details_tabs.TabChanged += _on_details_tab_changed;
+        equipment_hover_tooltip = new ItemTooltipPanel
+        {
+            Name = "EquipmentHoverTooltip",
+            ZIndex = 60,
+            Visible = false,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        AddChild(equipment_hover_tooltip);
         SetupExplorationTab();
+        SetupVisualTabs();
         status_label = GetNode<Label>("%StatusLabel");
         close_button = GetNode<Button>("%CloseButton");
 
@@ -144,9 +321,74 @@ public partial class PartyManagementWindow : ModalWindowShell
 
     public override void _ExitTree()
     {
+        ClearEquipmentSlotHover();
+        if (_details_tabs != null)
+            _details_tabs.TabChanged -= _on_details_tab_changed;
         if (equipment_label != null)
             equipment_label.MetaClicked -= _on_equipment_meta_clicked;
+        DisposeVisualTabs();
+        PartyUiStyleFactory.ReleaseBorrowedTextures(this);
         base._ExitTree();
+    }
+
+    private void _on_details_tab_changed(long _) => ClearEquipmentSlotHover();
+
+    public void ClearEquipmentSlotHover()
+    {
+        _hoveredEquipmentTooltipKey = "";
+        if (equipment_hover_tooltip != null && GodotObject.IsInstanceValid(equipment_hover_tooltip))
+            equipment_hover_tooltip.HideTooltip();
+    }
+
+    private void _setup_hero_crest_contents()
+    {
+        if (_hero_crest_frame == null)
+            return;
+
+        var crestBox = new VBoxContainer
+        {
+            Alignment = BoxContainer.AlignmentMode.Center,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        crestBox.AddThemeConstantOverride("separation", 0);
+        _hero_crest_frame.AddChild(crestBox);
+
+        _hero_crest_monogram = new Label
+        {
+            Text = "◆",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _hero_crest_monogram.AddThemeFontSizeOverride("font_size", 16);
+        _hero_crest_monogram.AddThemeColorOverride("font_color", PartyUiStyleFactory.TextBrightGold);
+        _hero_crest_monogram.AddThemeColorOverride("font_outline_color", new Color(0.02f, 0.025f, 0.04f, 0.96f));
+        _hero_crest_monogram.AddThemeConstantOverride("outline_size", 2);
+        crestBox.AddChild(_hero_crest_monogram);
+
+        _hero_crest_level = new Label
+        {
+            Text = "--",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _hero_crest_level.AddThemeFontSizeOverride("font_size", 10);
+        _hero_crest_level.AddThemeColorOverride("font_color", PartyUiStyleFactory.TextGold);
+        _hero_crest_level.AddThemeColorOverride("font_outline_color", new Color(0.02f, 0.025f, 0.04f, 0.96f));
+        _hero_crest_level.AddThemeConstantOverride("outline_size", 2);
+        crestBox.AddChild(_hero_crest_level);
+    }
+
+    private static void _apply_roster_list_chrome(ItemList list)
+    {
+        if (list == null)
+            return;
+        list.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        list.AddThemeFontSizeOverride("font_size", 14);
+        list.AddThemeConstantOverride("v_separation", 5);
     }
 
     protected override void _on_modal_close_requested() => _close_window();
@@ -228,6 +470,42 @@ public partial class PartyManagementWindow : ModalWindowShell
 
     public StringName GetSelectedMemberId() => _selected_member_id;
 
+    public StringName GetSelectedEquipmentSlotId() => _selectedEquipmentSlotId;
+
+    public bool SelectEquipmentSlot(StringName slotId)
+    {
+        StringName normalized = ProgressionDataUtils.to_string_name(slotId);
+        if (!EquipmentRules.IsValidSlot(normalized))
+            return false;
+        if (_selectedEquipmentSlotId == normalized)
+            return true;
+        _selectedEquipmentSlotId = normalized;
+        RefreshEquipmentVisualTabOnly();
+        return true;
+    }
+
+    public void SetPracticeFeedback(string message, bool isError = false)
+    {
+        _practiceFeedbackText = (message ?? "").Trim();
+        _practiceFeedbackIsError = isError;
+        if (Visible && _resolve_member_state(_selected_member_id) != null)
+            RefreshPracticeVisualSectionOnly();
+    }
+
+    private void DeferPracticeUiAction(Action action)
+    {
+        if (action == null)
+            return;
+        Callable
+            .From(() =>
+            {
+                if (!GodotObject.IsInstanceValid(this) || !IsInsideTree())
+                    return;
+                action();
+            })
+            .CallDeferred();
+    }
+
     public bool SelectMember(StringName member_id)
     {
         PartyMemberState memberState = _resolve_member_state(member_id);
@@ -251,6 +529,7 @@ public partial class PartyManagementWindow : ModalWindowShell
 
     public void HideWindow()
     {
+        ClearEquipmentSlotHover();
         Visible = false;
         _partyView = null;
         _memberStates.Clear();
@@ -260,12 +539,16 @@ public partial class PartyManagementWindow : ModalWindowShell
         _reserveMemberIds.Clear();
         _selected_member_id = "";
         _displayed_member_id = "";
+        _selectedEquipmentSlotId = "";
+        _practiceFeedbackText = "";
+        _practiceFeedbackIsError = false;
         if (_details_tabs != null)
             _details_tabs.CurrentTab = 0;
         active_list?.Clear();
         reserve_list?.Clear();
         _activeListMemberIds.Clear();
         _reserveListMemberIds.Clear();
+        _update_roster_count_badges();
         _clear_detail_labels();
         if (status_label != null)
             status_label.Text = "";
@@ -303,40 +586,42 @@ public partial class PartyManagementWindow : ModalWindowShell
         );
         panel.CustomMinimumSize = panelSize;
 
-        content_margin.AddThemeConstantOverride("margin_left", ContentMargin);
-        content_margin.AddThemeConstantOverride("margin_top", ContentMarginVertical);
-        content_margin.AddThemeConstantOverride("margin_right", ContentMargin);
-        content_margin.AddThemeConstantOverride("margin_bottom", ContentMarginVertical);
+        bool compactViewport = viewportSize.Y <= 760.0f;
+        int marginH = compactViewport ? CompactContentMargin : ContentMargin;
+        int marginTop = compactViewport ? CompactContentMarginTop : ContentMarginTop;
+        int marginBottom = compactViewport ? CompactContentMarginBottom : ContentMarginBottom;
+        content_margin.AddThemeConstantOverride("margin_left", marginH);
+        content_margin.AddThemeConstantOverride("margin_top", marginTop);
+        content_margin.AddThemeConstantOverride("margin_right", marginH);
+        content_margin.AddThemeConstantOverride("margin_bottom", marginBottom);
 
-        float contentWidth = Mathf.Max(panelSize.X - ContentMargin * 2.0f, 320.0f);
-        float listWidth = Mathf.Clamp(contentWidth * 0.24f, 200.0f, 300.0f);
-        float controlsWidth = Mathf.Clamp(contentWidth * 0.14f, 112.0f, 136.0f);
-        if (contentWidth < 760.0f)
-        {
-            listWidth = 190.0f;
-            controlsWidth = 110.0f;
-        }
+        if (_content_box != null)
+            _content_box.AddThemeConstantOverride("separation", compactViewport ? 8 : 10);
+        if (_header_row != null)
+            _header_row.CustomMinimumSize = new Vector2(0, compactViewport ? 48.0f : 56.0f);
+        if (title_label != null)
+            title_label.AddThemeFontSizeOverride("font_size", compactViewport ? 26 : 30);
+
+        float contentWidth = Mathf.Max(panelSize.X - marginH * 2.0f, 320.0f);
+        float listWidth = Mathf.Clamp(contentWidth * 0.23f, 200.0f, 258.0f);
         lists_column.CustomMinimumSize = new Vector2(listWidth, lists_column.CustomMinimumSize.Y);
-        controls_column.CustomMinimumSize = new Vector2(
-            controlsWidth,
-            controls_column.CustomMinimumSize.Y
-        );
-        foreach (
-            Button button in new[]
-            {
-                set_leader_button,
-                move_to_active_button,
-                move_to_reserve_button,
-                warehouse_button,
-                contingency_setup_button,
-            }
-        )
+
+        bool narrowDock = contentWidth < 860.0f;
+        if (controls_column != null)
         {
-            if (button != null)
-                button.CustomMinimumSize = new Vector2(controlsWidth, button.CustomMinimumSize.Y);
+            controls_column.CustomMinimumSize = Vector2.Zero;
+            controls_column.AddThemeConstantOverride("separation", narrowDock ? 4 : 6);
+        }
+        if (status_label != null)
+            status_label.AddThemeFontSizeOverride("font_size", narrowDock ? 12 : 13);
+        if (_hero_resources_box != null)
+        {
+            _hero_resources_box.CustomMinimumSize = new Vector2(
+                narrowDock ? 200.0f : 230.0f,
+                _hero_resources_box.CustomMinimumSize.Y
+            );
         }
 
-        float textHeight = Mathf.Max(panelSize.Y - ContentMarginVertical * 2.0f - 136.0f, 300.0f);
         overview_label.CustomMinimumSize = new Vector2(
             overview_label.CustomMinimumSize.X,
             0
@@ -357,14 +642,8 @@ public partial class PartyManagementWindow : ModalWindowShell
             if (label != null)
                 label.CustomMinimumSize = new Vector2(label.CustomMinimumSize.X, 0);
         }
-        active_list.CustomMinimumSize = new Vector2(
-            active_list.CustomMinimumSize.X,
-            Mathf.Max(140.0f, textHeight * 0.48f)
-        );
-        reserve_list.CustomMinimumSize = new Vector2(
-            reserve_list.CustomMinimumSize.X,
-            Mathf.Max(122.0f, textHeight * 0.42f)
-        );
+        active_list.CustomMinimumSize = new Vector2(0, 110.0f);
+        reserve_list.CustomMinimumSize = new Vector2(0, 90.0f);
     }
 
     private PartyManagementMemberView GetMemberView(StringName memberId) =>
@@ -393,7 +672,20 @@ public partial class PartyManagementWindow : ModalWindowShell
         bool hasReserve = _reserveListMemberIds.Count > 0;
         reserve_list.Visible = hasReserve;
         _reserve_empty_label.Visible = !hasReserve;
-        reserve_list.GetParent<Control>().SizeFlagsVertical = hasReserve ? SizeFlags.ExpandFill : SizeFlags.Fill;
+        if (_reserve_list_frame != null)
+            _reserve_list_frame.SizeFlagsVertical = hasReserve ? SizeFlags.ExpandFill : SizeFlags.Fill;
+        if (_reserve_column != null)
+            _reserve_column.SizeFlagsVertical = hasReserve ? SizeFlags.ExpandFill : SizeFlags.Fill;
+        _update_roster_count_badges();
+    }
+
+    private void _update_roster_count_badges()
+    {
+        if (_active_count_label != null)
+            _active_count_label.Text =
+                $"{_activeListMemberIds.Count} / {PartyRosterRules.MaxActiveMemberCount}";
+        if (_reserve_count_label != null)
+            _reserve_count_label.Text = _reserveListMemberIds.Count.ToString();
     }
 
     private void _refresh_member_list(ItemList list, List<StringName> memberIds,
@@ -482,17 +774,28 @@ public partial class PartyManagementWindow : ModalWindowShell
         warehouse_button.Disabled = _partyView == null;
         contingency_setup_button.Disabled = !hasSelection;
         int promotionCount = hasSelection ? GetMemberView(_selected_member_id)?.PromotionOfferCount ?? 0 : 0;
-        promotion_button.Disabled = promotionCount == 0;
-        promotion_button.Text = promotionCount > 0 ? $"职业晋升（{promotionCount} 个方案）" : "职业晋升（未就绪）";
+        bool promoteReady = promotionCount > 0;
+        promotion_button.Disabled = !promoteReady;
+        promotion_button.Text = promoteReady ? $"职业晋升（{promotionCount} 个方案）" : "职业晋升（未就绪）";
         promotion_button.TooltipText = "将未用于成长的技能练到基础上限，即可用它提升人物等级；还需满足职业条件。";
+        if (_promotion_button_primary_styled != promoteReady)
+        {
+            promotion_button.ThemeTypeVariation = promoteReady ? "ChroniclePrimary" : "";
+            PartyUiStyleFactory.ApplyCompactButtonStyles(promotion_button, primary: promoteReady);
+            _promotion_button_primary_styled = promoteReady;
+        }
     }
 
     private void _refresh_details()
     {
+        ClearEquipmentSlotHover();
         if (_memberStates.Count == 0 && _partyView == null)
         {
-            overview_label.Text = "当前没有队伍成员数据。";
+            const string emptyPartyMessage = "当前没有队伍成员数据。";
+            overview_label.Text = emptyPartyMessage;
             _clear_detail_tabs();
+            _clear_hero_banner(emptyPartyMessage);
+            ClearVisualTabs(emptyPartyMessage);
             status_label.Text =
                 $"上阵 {_activeMemberIds.Count} / {PartyRosterRules.MaxActiveMemberCount}  |  替补 {_reserveMemberIds.Count}";
             return;
@@ -500,8 +803,11 @@ public partial class PartyManagementWindow : ModalWindowShell
 
         if (_selected_member_id == (StringName)"")
         {
-            overview_label.Text = "请选择一名成员查看详情。";
+            const string noSelectionMessage = "请选择一名成员查看详情。";
+            overview_label.Text = noSelectionMessage;
             _clear_detail_tabs();
+            _clear_hero_banner(noSelectionMessage);
+            ClearVisualTabs(noSelectionMessage);
             status_label.Text = "";
             return;
         }
@@ -509,8 +815,11 @@ public partial class PartyManagementWindow : ModalWindowShell
         PartyMemberState memberState = _resolve_member_state(_selected_member_id);
         if (memberState == null)
         {
-            overview_label.Text = "当前成员数据不可用。";
+            const string missingMemberMessage = "当前成员数据不可用。";
+            overview_label.Text = missingMemberMessage;
             _clear_detail_tabs();
+            _clear_hero_banner(missingMemberMessage);
+            ClearVisualTabs(missingMemberMessage);
             status_label.Text = "";
             return;
         }
@@ -522,14 +831,23 @@ public partial class PartyManagementWindow : ModalWindowShell
         attributes_label.Text = _build_attributes_text(memberState, snapshot);
         equipment_label.Text = string.Join("\n", _build_equipment_detail_lines(memberState));
         skills_label.Text = string.Join("\n", _build_skill_detail_lines(progression, snapshot));
-        professions_label.Text = string.Join("\n", _build_profession_detail_lines(progression));
+        professions_label.Text = string.Join("\n", _build_profession_detail_lines(memberState, progression));
         var effectiveTraits = GetMemberView(memberState.member_id)?.EffectiveTraits
             ?? Array.Empty<BattleEffectiveTraitInstanceReadView>();
         race_label.Text = _build_race_text(memberState, effectiveTraits);
         traits_label.Text = _format_detail_entries(_build_trait_entries(memberState, effectiveTraits), "\n\n");
         achievements_label.Text = _build_achievements_text(progression);
+        _refresh_hero_banner(memberState, snapshot);
         RefreshExplorationTab(memberState);
-        if (_displayed_member_id != _selected_member_id)
+        bool memberChanged = _displayed_member_id != _selected_member_id;
+        if (memberChanged)
+        {
+            _selectedEquipmentSlotId = "";
+            _practiceFeedbackText = "";
+            _practiceFeedbackIsError = false;
+        }
+        RefreshVisualTabs(memberState, snapshot, effectiveTraits);
+        if (memberChanged)
         {
             _displayed_member_id = _selected_member_id;
             foreach (Node child in _details_tabs.GetChildren())
@@ -538,6 +856,222 @@ public partial class PartyManagementWindow : ModalWindowShell
         }
         status_label.Text =
             $"当前队长：{_resolve_member_state(_leader_member_id)?.display_name ?? "未指定"}  |  上阵 {_activeMemberIds.Count} / {PartyRosterRules.MaxActiveMemberCount}  |  替补 {_reserveMemberIds.Count}";
+    }
+
+    private void _clear_hero_banner(string subtitleMessage)
+    {
+        if (_hero_crest_monogram != null)
+            _hero_crest_monogram.Text = "◆";
+        if (_hero_crest_level != null)
+            _hero_crest_level.Text = "--";
+        if (_hero_name_label != null)
+            _hero_name_label.Text = "未选择成员";
+        if (_hero_subtitle_label != null)
+            _hero_subtitle_label.Text = string.IsNullOrWhiteSpace(subtitleMessage)
+                ? "请选择一名成员查看详情。"
+                : subtitleMessage;
+        PartyUiStyleFactory.ClearVisualContainer(_hero_badges_row);
+        PartyUiStyleFactory.ClearVisualContainer(_hero_resources_box);
+    }
+
+    private void _refresh_hero_banner(PartyMemberState memberState, AttributeSnapshot snapshot)
+    {
+        if (memberState == null)
+        {
+            _clear_hero_banner("当前成员数据不可用。");
+            return;
+        }
+
+        UnitProgress progression = memberState.progression as UnitProgress;
+        int characterLevel = progression != null ? progression.character_level : 0;
+
+        if (_hero_crest_monogram != null)
+            _hero_crest_monogram.Text = _build_hero_monogram(memberState.display_name);
+        if (_hero_crest_level != null)
+            _hero_crest_level.Text = $"Lv.{characterLevel}";
+        if (_hero_name_label != null)
+            _hero_name_label.Text = string.IsNullOrWhiteSpace(memberState.display_name)
+                ? memberState.member_id.ToString()
+                : memberState.display_name;
+
+        if (_hero_badges_row != null)
+        {
+            PartyUiStyleFactory.ClearVisualContainer(_hero_badges_row);
+            if (memberState.member_id == _main_character_member_id)
+                _hero_badges_row.AddChild(
+                    PartyUiStyleFactory.CreatePill("主角", PartyUiStyleFactory.BorderGold, fontSize: 12)
+                );
+            if (memberState.member_id == _leader_member_id)
+                _hero_badges_row.AddChild(
+                    PartyUiStyleFactory.CreatePill("队长", PartyUiStyleFactory.AccentAmber, fontSize: 12)
+                );
+            bool isActive = _activeMemberIds.Contains(memberState.member_id);
+            _hero_badges_row.AddChild(
+                PartyUiStyleFactory.CreatePill(
+                    isActive ? "上阵" : "替补",
+                    isActive ? PartyUiStyleFactory.AccentEmerald : PartyUiStyleFactory.AccentSlate,
+                    fontSize: 12
+                )
+            );
+            IReadOnlyList<PartyPromotionReadyProfessionSnapshot> readyProfessions =
+                GetMemberView(memberState.member_id)?.PromotionReadyProfessions
+                ?? Array.Empty<PartyPromotionReadyProfessionSnapshot>();
+            if (readyProfessions.Count > 0)
+            {
+                PanelContainer promotionReadyBadge = PartyUiStyleFactory.CreatePill(
+                    $"可晋升 · {readyProfessions.Count} 职业",
+                    PartyUiStyleFactory.AccentEmerald,
+                    fontSize: 12
+                );
+                promotionReadyBadge.Name = "HeroPromotionReadyBadge";
+                var readyNames = new List<string>(readyProfessions.Count);
+                foreach (PartyPromotionReadyProfessionSnapshot ready in readyProfessions)
+                {
+                    if (!string.IsNullOrWhiteSpace(ready.DisplayName))
+                        readyNames.Add(ready.DisplayName);
+                }
+                if (readyNames.Count > 0)
+                    promotionReadyBadge.TooltipText = $"当前可晋升职业：{string.Join("、", readyNames)}";
+                _hero_badges_row.AddChild(promotionReadyBadge);
+            }
+        }
+
+        if (_hero_subtitle_label != null)
+            _hero_subtitle_label.Text = _build_hero_subtitle(memberState, progression);
+
+        if (_hero_resources_box != null)
+        {
+            PartyUiStyleFactory.ClearVisualContainer(_hero_resources_box);
+            int hpMax = _get_snapshot_value(
+                snapshot,
+                AttributeService.ToStringName(AttributeIdKind.HpMax)
+            );
+            int mpMax = _get_snapshot_value(
+                snapshot,
+                AttributeService.ToStringName(AttributeIdKind.MpMax)
+            );
+            int auraMax = _get_snapshot_value(
+                snapshot,
+                AttributeService.ToStringName(AttributeIdKind.AuraMax)
+            );
+            bool showMp = _is_combat_resource_visible(
+                progression,
+                CombatResourceIds.ToStringName(CombatResourceIdKind.Mp),
+                memberState.current_mp,
+                mpMax
+            );
+            bool showAura = _is_combat_resource_visible(
+                progression,
+                CombatResourceIds.ToStringName(CombatResourceIdKind.Aura),
+                memberState.current_aura,
+                auraMax
+            );
+            int gaugeCount = 1 + (showMp ? 1 : 0) + (showAura ? 1 : 0);
+            int gaugeHeight = gaugeCount >= 3 ? 16 : 18;
+            _hero_resources_box.AddThemeConstantOverride("separation", gaugeCount >= 3 ? 3 : 4);
+
+            _hero_resources_box.AddChild(
+                PartyUiStyleFactory.CreateResourceGauge(
+                    "HP",
+                    memberState.current_hp,
+                    hpMax,
+                    PartyUiStyleFactory.AccentHp,
+                    height: gaugeHeight
+                )
+            );
+            if (showMp)
+            {
+                _hero_resources_box.AddChild(
+                    PartyUiStyleFactory.CreateResourceGauge(
+                        "MP",
+                        memberState.current_mp,
+                        mpMax,
+                        PartyUiStyleFactory.AccentMp,
+                        height: gaugeHeight
+                    )
+                );
+            }
+            if (showAura)
+            {
+                _hero_resources_box.AddChild(
+                    PartyUiStyleFactory.CreateResourceGauge(
+                        "斗气",
+                        memberState.current_aura,
+                        auraMax,
+                        PartyUiStyleFactory.AccentAura,
+                        height: gaugeHeight
+                    )
+                );
+            }
+        }
+    }
+
+    private string _build_hero_subtitle(PartyMemberState memberState, UnitProgress progression)
+    {
+        var segments = new List<string>();
+        GDictionary summary = _get_identity_summary(memberState.member_id);
+        string raceLabel = DictString(summary, "race_label", "").StripEdges();
+        if (string.IsNullOrEmpty(raceLabel)
+            && _identity_catalog?.RaceDefs != null
+            && memberState.race_id != null
+            && _identity_catalog.RaceDefs.TryGetValue(memberState.race_id, out var raceDef))
+            raceLabel = raceDef?.DisplayName ?? "";
+        if (!string.IsNullOrEmpty(raceLabel))
+            segments.Add(raceLabel);
+
+        string subraceLabel = DictString(summary, "subrace_label", "").StripEdges();
+        if (string.IsNullOrEmpty(subraceLabel)
+            && _identity_catalog?.SubraceDefs != null
+            && memberState.subrace_id != null
+            && _identity_catalog.SubraceDefs.TryGetValue(memberState.subrace_id, out var subraceDef))
+            subraceLabel = subraceDef?.DisplayName ?? "";
+        if (!string.IsNullOrEmpty(subraceLabel) && !string.Equals(subraceLabel, raceLabel, StringComparison.Ordinal))
+            segments.Add(subraceLabel);
+
+        string primaryProfessionLabel = _resolve_primary_profession_label(progression);
+        if (!string.IsNullOrEmpty(primaryProfessionLabel))
+            segments.Add(primaryProfessionLabel);
+
+        string controlLabel = UiDisplayLabels.ControlMode(memberState.control_mode.ToString());
+        if (!string.IsNullOrEmpty(controlLabel))
+            segments.Add(controlLabel);
+
+        return segments.Count > 0 ? string.Join(" · ", segments) : "队伍成员";
+    }
+
+    private string _resolve_primary_profession_label(UnitProgress progression)
+    {
+        if (progression == null)
+            return "";
+        StringName bestId = "";
+        int bestRank = -1;
+        bool bestActive = false;
+        foreach (StringName professionId in progression.GetSortedProfessionIdsTyped())
+        {
+            UnitProfessionProgress progress = progression.GetProfessionProgress(professionId);
+            if (progress == null || progress.is_hidden)
+                continue;
+            bool better = bestId == (StringName)""
+                || (progress.is_active && !bestActive)
+                || (progress.is_active == bestActive && progress.rank > bestRank);
+            if (better)
+            {
+                bestId = professionId;
+                bestRank = progress.rank;
+                bestActive = progress.is_active;
+            }
+        }
+        if (bestId == (StringName)"")
+            return "";
+        return $"{_get_profession_display_name(bestId)} {bestRank}阶";
+    }
+
+    private static string _build_hero_monogram(string displayName)
+    {
+        string trimmed = (displayName ?? "").Trim();
+        if (trimmed.Length == 0)
+            return "◆";
+        return trimmed.Length <= 2 ? trimmed : trimmed.Substring(0, 2);
     }
 
     private AttributeSnapshot _build_attribute_snapshot(PartyMemberState memberState) =>
@@ -1096,7 +1630,10 @@ public partial class PartyManagementWindow : ModalWindowShell
             parts.Add($"{label}→{value.Value}");
     }
 
-    private List<string> _build_profession_detail_lines(UnitProgress progression)
+    private List<string> _build_profession_detail_lines(
+        PartyMemberState memberState,
+        UnitProgress progression
+    )
     {
         var lines = new List<string>();
         if (progression == null)
@@ -1105,6 +1642,13 @@ public partial class PartyManagementWindow : ModalWindowShell
             return lines;
         }
 
+        IReadOnlyList<PartyPromotionReadyProfessionSnapshot> readyProfessions =
+            memberState != null
+                ? GetMemberView(memberState.member_id)?.PromotionReadyProfessions
+                    ?? Array.Empty<PartyPromotionReadyProfessionSnapshot>()
+                : Array.Empty<PartyPromotionReadyProfessionSnapshot>();
+
+        var ownedLines = new List<string>();
         int professionCount = 0;
         var progressionService = new ProgressionService();
         progressionService.SetupDefinitions(progression, _skill_definitions, _profession_defs);
@@ -1124,59 +1668,87 @@ public partial class PartyManagementWindow : ModalWindowShell
                 _profession_defs,
                 professionId
             );
-            lines.Add(
+            ownedLines.Add(
                 $"{_get_profession_display_name(professionId)}  Rank {professionProgress.rank}{(professionProgress.is_active ? "  |  激活" : "  |  未激活")}"
             );
             if (professionProgress.inactive_reason != (StringName)"")
-                lines.Add($"  原因：{professionProgress.inactive_reason}");
+                ownedLines.Add($"  原因：{professionProgress.inactive_reason}");
             if (professionDef != null && !string.IsNullOrEmpty(professionDef.Description))
-                lines.Add($"  说明：{professionDef.Description}");
+                ownedLines.Add($"  说明：{professionDef.Description}");
             List<string> modifierLines = _build_modifier_lines(
                 professionDef != null ? professionDef.AttributeModifiers : null,
                 professionProgress.rank
             );
             if (modifierLines.Count > 0)
-                lines.Add($"  属性修正：{string.Join("，", modifierLines)}");
+                ownedLines.Add($"  属性修正：{string.Join("，", modifierLines)}");
             foreach (ActiveProfessionFeature feature in activeFeatures)
                 if (feature.SourceProfessionId == professionId)
-                    lines.Add($"  职业特性 · {feature.DisplayName}：{ProfessionRankFeatureDisplayText.DescribeEffect(feature.Effect)}");
+                    ownedLines.Add($"  职业特性 · {feature.DisplayName}：{ProfessionRankFeatureDisplayText.DescribeEffect(feature.Effect)}");
             PromotionRequirementProgress requirements = progressionService.GetPromotionRequirementProgress(professionId);
             if (requirements != null)
             {
-                lines.Add($"  下次晋升：{requirements.TargetRank} 阶；培养一项未消费成长技能至其基础门槛。");
+                ownedLines.Add($"  下次晋升：{requirements.TargetRank} 阶；培养一项未消费成长技能至其基础门槛。");
                 foreach (PromotionTagRequirementProgress rule in requirements.TagRequirements)
                 {
                     string label = rule.Requirement.RequirePreviousProfessionPromotion ? "旧核心深修"
                         : rule.Requirement.SkillStateKind == TagRequirementSkillState.CoreMax ? "当前满级核心"
                         : rule.Requirement.SelectionRoleKind == TagRequirementSelectionRole.Qualifier ? "已学资格技能"
                         : "合格职业核心";
-                    lines.Add($"    {label}：{rule.CurrentCount}/{rule.Requirement.Count}，差 {rule.Deficit}。"
+                    ownedLines.Add($"    {label}：{rule.CurrentCount}/{rule.Requirement.Count}，差 {rule.Deficit}。"
                         + (rule.Requirement.LearnSourceFilterKind == TagRequirementLearnSourceFilter.Book ? " 仅计技能书来源。" : ""));
                     if (rule.Requirement.RequirePreviousProfessionPromotion)
-                        lines.Add($"      补练此前用于本职业晋升的现有核心：当前等级、上限均至少 {rule.Requirement.MinSkillLevel} 且满级；本次新成长不计入。");
+                        ownedLines.Add($"      补练此前用于本职业晋升的现有核心：当前等级、上限均至少 {rule.Requirement.MinSkillLevel} 且满级；本次新成长不计入。");
                 }
             }
             if (professionProgress.core_skill_ids.Count > 0)
-                lines.Add(
+                ownedLines.Add(
                     $"  核心技能：{_format_skill_id_list(professionProgress.core_skill_ids)}"
                 );
             if (professionProgress.granted_skill_ids.Count > 0)
-                lines.Add(
+                ownedLines.Add(
                     $"  授予技能：{_format_skill_id_list(professionProgress.granted_skill_ids)}"
                 );
             foreach (ProfessionPromotionRecord record in professionProgress.PromotionHistoryTyped)
             {
-                lines.Add($"  晋升至 {record.new_rank} 阶：{_get_skill_display_name(record.growth_trigger_skill_id)} Lv.{record.growth_trigger_level}");
+                ownedLines.Add($"  晋升至 {record.new_rank} 阶：{_get_skill_display_name(record.growth_trigger_skill_id)} Lv.{record.growth_trigger_level}");
                 if (record.consumed_skill_ids.Count > 0)
-                    lines.Add($"    已用于成长：{_format_skill_id_list(record.consumed_skill_ids)}");
+                    ownedLines.Add($"    已用于成长：{_format_skill_id_list(record.consumed_skill_ids)}");
                 if (record.qualifier_skill_ids.Count > 0)
-                    lines.Add($"    资格技能：{_format_skill_id_list(record.qualifier_skill_ids)}");
+                    ownedLines.Add($"    资格技能：{_format_skill_id_list(record.qualifier_skill_ids)}");
             }
         }
         if (professionCount <= 0)
-            lines.Add("暂无职业。");
+            ownedLines.Add("暂无职业。");
         else
-            lines.Insert(0, $"职业：{professionCount}");
+            ownedLines.Insert(0, $"职业：{professionCount}");
+
+        if (readyProfessions.Count > 0)
+        {
+            lines.Add("当前可晋升职业：");
+            foreach (PartyPromotionReadyProfessionSnapshot ready in readyProfessions)
+            {
+                string statusText = ready.IsNewProfessionUnlock
+                    ? $"新职业可就职（0 → {ready.TargetRank} 阶）"
+                    : $"可晋升（{ready.CurrentRank} 阶 → {ready.TargetRank} 阶）";
+                lines.Add($"  {ready.DisplayName}  |  {statusText}  |  {ready.OfferCount} 个方案");
+                if (ready.TriggerOptions != null && ready.TriggerOptions.Count > 0)
+                {
+                    var triggerLabels = new List<string>(ready.TriggerOptions.Count);
+                    foreach (PartyPromotionTriggerPreview trigger in ready.TriggerOptions)
+                    {
+                        triggerLabels.Add($"{trigger.TriggerSkillDisplayName} Lv.{trigger.TriggerSkillLevel}");
+                    }
+                    lines.Add($"    触发技能：{string.Join("，", triggerLabels)}");
+                }
+                if (ready.NextRankGrantedSkillIds != null && ready.NextRankGrantedSkillIds.Count > 0)
+                    lines.Add($"    授予技能：{_format_skill_id_list(ready.NextRankGrantedSkillIds)}");
+                if (ready.NextRankFeatureSummaries != null && ready.NextRankFeatureSummaries.Count > 0)
+                    lines.Add($"    新特性：{string.Join("；", ready.NextRankFeatureSummaries)}");
+            }
+            lines.Add("");
+        }
+
+        lines.AddRange(ownedLines);
         return lines;
     }
 
@@ -1185,6 +1757,8 @@ public partial class PartyManagementWindow : ModalWindowShell
         if (overview_label != null)
             overview_label.Text = "";
         _clear_detail_tabs();
+        _clear_hero_banner("请选择一名成员查看详情。");
+        ClearVisualTabs(null);
     }
 
     private void _clear_detail_tabs()
@@ -1646,6 +2220,15 @@ public partial class PartyManagementWindow : ModalWindowShell
         EmitSignal(SignalName.contingency_setup_requested, _selected_member_id);
     }
 
+    private void RequestUnequipSlot(StringName slotId)
+    {
+        if (_selected_member_id == (StringName)"" || slotId == (StringName)"")
+            return;
+        EmitSignal(SignalName.unequip_requested, _selected_member_id, slotId);
+    }
+
+    private void RequestOpenWarehouse() => _on_warehouse_button_pressed();
+
     private void _on_equipment_meta_clicked(Variant meta)
     {
         if (_selected_member_id == (StringName)"")
@@ -1660,9 +2243,7 @@ public partial class PartyManagementWindow : ModalWindowShell
         if (string.IsNullOrEmpty(metaText) || !metaText.StartsWith(prefix, StringComparison.Ordinal))
             return;
         StringName slotId = ProgressionDataUtils.to_string_name(metaText[prefix.Length..]);
-        if (slotId == (StringName)"")
-            return;
-        EmitSignal(SignalName.unequip_requested, _selected_member_id, slotId);
+        RequestUnequipSlot(slotId);
     }
 
     private static GStringNameArray ToStringNameArray(IEnumerable<StringName> values)

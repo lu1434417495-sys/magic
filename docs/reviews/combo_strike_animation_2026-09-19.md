@@ -71,4 +71,4 @@ godot --path . --script res://tests/world_map/runtime/run_combo_strike_presentat
 - `native-demo-stdout.log` / `native-demo-stderr.log`：正常逐帧实时演示记录。
 - `capture/`：直接来自原生 viewport 的关键帧；`combo-strike-native-final.mp4`：116 个原生 720p 帧编码为 60 FPS，包含三次命中、第四次落空和稳定收招。
 
-当前实现说明见 [战斗地图呈现](../design/ui/battle_map_presentation.md)，设计决策见 [原提案](../proposals/battle/skills/combo_strike_animation.md)。
+当前实现说明见 [战斗地图呈现](../design/ui/battle_map_presentation.md)，设计决策见 [原提案](../archive/implementation-plans/landed/combo_strike_animation.md)。

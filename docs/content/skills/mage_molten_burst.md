@@ -1,6 +1,6 @@
 # 熔爆术：燃烧收割
 
-2026-09-15，用户批准第三版“提前结算并扣除未来燃烧”方向后落地。正式入口 `data/configs/json/skills/mage_04.json`；系统所有权见[提前结算机制](../../design/battle/status_tick_advance.md)。第一、二版范围加骰方案已撤回，历史保留在[提案](../../proposals/battle/skills/mage_molten_burst.md)。
+2026-09-15，用户批准第三版“提前结算并扣除未来燃烧”方向后落地。正式入口 `data/configs/json/skills/mage_04.json`；系统所有权见[提前结算机制](../../design/battle/status_tick_advance.md)。第一、二版范围加骰方案已撤回，历史保留在[提案](../../archive/design/mage_molten_burst.md)。
 
 ## 技能输入卡
 

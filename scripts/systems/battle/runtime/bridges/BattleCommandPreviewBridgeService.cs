@@ -76,8 +76,15 @@ internal sealed class BattleCommandPreviewBridgeService
         BattleUnitReadView activeUnit,
         BattleCommand command,
         BattlePreview preview,
-        BattleAvailableSkillEntry skillEntry
-    ) => _runtime?._preview_skill_command(activeUnit, command, preview, skillEntry);
+        BattleAvailableSkillEntry skillEntry,
+        bool includePostPreviewAugments
+    ) => _runtime?._preview_skill_command(
+        activeUnit,
+        command,
+        preview,
+        skillEntry,
+        includePostPreviewAugments
+    );
 
     BattleEquipmentSkillUseOutcomePreview
         IBattleCommandPreviewRuntimePort.PreviewEquipmentGrantedSkillOutcome(
@@ -235,7 +242,8 @@ internal sealed class BattleCommandPreviewBridgeService
 
     BattleSkillAccessResult IBattleCommandPreviewRuntimePort.ValidateSkillCommandEntryAccess(
         BattleCommand command,
-        BattleSkillAvailabilityConsumer consumer
+        BattleSkillAvailabilityConsumer consumer,
+        BattleSkillPreviewAvailabilityCache skillAvailabilityCache
     )
     {
         BattleRuntimeModule runtime = _runtime;
@@ -243,19 +251,91 @@ internal sealed class BattleCommandPreviewBridgeService
         {
             return BattleSkillAccessResult.Deny("runtime_unbound", "技能或目标无效。");
         }
-        BattleSkillAvailabilityService service = new(
-            runtime._skillCatalog,
-            runtime._skillDefinitionIndex,
-            runtime._equipmentAbilityBindingIndex,
-            runtime._itemDefIndex
-        );
-        var access = service.ValidateSkillCommandEntryAccess(
-            runtime._state,
-            command,
-            consumer,
-            runtime.GetBattleWorldStep()
-        );
-        if (access.Allowed && runtime._state.TryGetUnitTyped(command.unit_id, out var user))
+        BattleSkillAccessResult access;
+        if (
+            skillAvailabilityCache != null
+            && consumer == BattleSkillAvailabilityConsumer.PreviewExecution
+        )
+        {
+            if (command == null)
+            {
+                return BattleSkillAccessResult.Deny("missing_command", "技能命令无效。");
+            }
+            if (
+                runtime._state == null
+                || !runtime._state.TryResolveUnitReadOnly(
+                    command.unit_id,
+                    out BattleUnitState unit
+                )
+            )
+            {
+                return BattleSkillAccessResult.Deny("missing_unit", "当前单位无效。");
+            }
+            if (
+                !BattleSkillAvailabilityService.TryValidateSkillCommandIdentity(
+                    command,
+                    out StringName normalizedEntryId,
+                    out StringName normalizedSkillId,
+                    out BattleSkillAccessResult identityFailure
+                )
+            )
+            {
+                return identityFailure;
+            }
+            if (
+                !skillAvailabilityCache.TryGet(
+                    unit.unit_id,
+                    out BattleSkillAvailabilityView availabilityView
+                )
+            )
+            {
+                availabilityView = new BattleSkillAvailabilityService(
+                    runtime._skillCatalog,
+                    runtime._skillDefinitionIndex,
+                    runtime._equipmentAbilityBindingIndex,
+                    runtime._itemDefIndex
+                ).BuildView(
+                    new BattleSkillAvailabilityQuery
+                    {
+                        User = unit,
+                        Consumer = consumer,
+                        IncludeKnownSkills = true,
+                        IncludeEquipmentSkills = true,
+                        WorldStep = runtime.GetBattleWorldStep(),
+                        BattleState = runtime._state,
+                    }
+                );
+                skillAvailabilityCache.Set(unit.unit_id, availabilityView);
+            }
+            access = BattleSkillAvailabilityService.ValidateNormalizedSkillCommandEntryAccess(
+                availabilityView,
+                command,
+                consumer,
+                normalizedEntryId,
+                normalizedSkillId
+            );
+        }
+        else
+        {
+            access = new BattleSkillAvailabilityService(
+                runtime._skillCatalog,
+                runtime._skillDefinitionIndex,
+                runtime._equipmentAbilityBindingIndex,
+                runtime._itemDefIndex
+            ).ValidateSkillCommandEntryAccess(
+                runtime._state,
+                command,
+                consumer,
+                runtime.GetBattleWorldStep()
+            );
+        }
+        if (
+            access.Allowed
+            && runtime._state.TryResolveUnitReadOnly(
+                command.unit_id,
+                out BattleUnitState user
+            )
+        )
         {
             if (access.Entry?.BattleResourceAction is { } resource && command.GetBattleResourceStamp() == null)
                 command.SetBattleResourceStamp(resource.Stamp);

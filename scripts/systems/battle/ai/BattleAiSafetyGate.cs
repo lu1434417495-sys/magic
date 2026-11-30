@@ -27,6 +27,16 @@ internal static class BattleAiSafetyGate
         int preDamage = scoreInput.pre_action_threat_expected_damage;
         int postDamage = scoreInput.post_action_remaining_threat_expected_damage;
 
+        // An attack which lands now can trade damage or finish an enemy before the projected reply.
+        // A move into danger still has to leave the actor able to make its follow-up attack.
+        if (intent is BattleAiIntent.Offense or BattleAiIntent.Positioning
+            && scoreInput.command?.CommandKind == BattleCommandKind.Skill
+            && scoreInput.estimated_hit_rate_percent > 0
+            && scoreInput.estimated_enemy_damage > scoreInput.estimated_ally_damage
+            && scoreInput.estimated_friendly_lethal_target_count == 0
+            && scoreInput.delayed_resolution_tu <= 0)
+            return "";
+
         if (intent == BattleAiIntent.Offense)
         {
             if (hasProjection && !preLethal && postLethal)

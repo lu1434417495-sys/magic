@@ -30,7 +30,8 @@ internal sealed class ItemImportModel
         ItemEquipmentRequirementImportModel? equipRequirement,
         string equipmentTypeId,
         ItemWeaponProfileImportModel? weaponProfile,
-        int maxDexBonus
+        int maxDexBonus,
+        string grantedPracticeAffixId = ""
     )
     {
         ItemId = RequireString(itemId, nameof(itemId));
@@ -57,6 +58,10 @@ internal sealed class ItemImportModel
         EquipmentTypeId = RequireString(equipmentTypeId, nameof(equipmentTypeId));
         WeaponProfile = weaponProfile;
         MaxDexBonus = maxDexBonus;
+        GrantedPracticeAffixId = RequireString(
+            grantedPracticeAffixId,
+            nameof(grantedPracticeAffixId)
+        );
     }
 
     internal string ItemId { get; }
@@ -83,6 +88,7 @@ internal sealed class ItemImportModel
     internal string EquipmentTypeId { get; }
     internal ItemWeaponProfileImportModel? WeaponProfile { get; }
     internal int MaxDexBonus { get; }
+    internal string GrantedPracticeAffixId { get; }
 
     private static string RequireString(string value, string parameterName) =>
         value ?? throw new ArgumentNullException(parameterName);

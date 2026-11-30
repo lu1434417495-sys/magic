@@ -9,6 +9,7 @@ using Godot;
 /// </summary>
 internal static class BattleLocalIlluminationRules
 {
+    private static readonly StringName EmptyStringName = new("");
     internal static readonly StringName MoonlightEffectTag = "moonlight";
 
     internal static BattleLocalIlluminationResult ResolveCellLight(BattleState state,
@@ -18,7 +19,7 @@ internal static class BattleLocalIlluminationRules
             return BattleLocalIlluminationResult.None;
         var equipment = BattleEquipmentIlluminationRules.ResolveCell(state, grid, coord);
         if (equipment.IsBright)
-            return new(BattleLocalIlluminationKind.EquipmentLight, new(-1, -1), "", "", 0, 0);
+            return new(BattleLocalIlluminationKind.EquipmentLight, new(-1, -1), EmptyStringName, EmptyStringName, 0, 0);
         return ResolveCellMoonlight(state, grid, coord);
     }
 
@@ -30,8 +31,9 @@ internal static class BattleLocalIlluminationRules
     {
         if (state == null || grid == null || !unit.IsValid)
             return false;
-        foreach (Vector2I coord in unit.GetOccupiedCoords())
-            if (ResolveCellMoonlight(state, grid, coord).IsMoonlit)
+        BattleOccupiedCoordReadView coords = unit.GetOccupiedCoordsView();
+        for (int i = 0; i < coords.Count; i++)
+            if (ResolveCellMoonlight(state, grid, coords[i]).IsMoonlit)
                 return true;
         return false;
     }
@@ -48,21 +50,24 @@ internal static class BattleLocalIlluminationRules
         Vector2I coord
     )
     {
-        if (state == null || grid == null || grid.GetCellState(state, coord) == null)
+        if (state == null || grid == null || grid.GetCellStateReadOnly(state, coord) == null)
             return BattleLocalIlluminationResult.None;
 
         int currentTu = Math.Max(state.timeline?.current_tu ?? 0, 0);
         BattleLocalIlluminationResult winner = BattleLocalIlluminationResult.None;
         int winnerDistance = int.MaxValue;
         long winnerSequence = long.MaxValue;
-        foreach (BattleState.BattleCellEntry entry in state.CellEntries())
+        IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> edgeFaces = null;
+        foreach (BattleState.BattleCellEntry entry in state.EnumerateCellEntriesReadOnly())
         {
-            BattleCellState sourceCell = entry.Cell;
-            foreach (
-                BattleTerrainEffectState effect in sourceCell?.timed_terrain_effects
-                    ?? new List<BattleTerrainEffectState>()
-            )
+            List<BattleTerrainEffectState> effects = entry.Cell?.timed_terrain_effects;
+            if (effects == null || effects.Count == 0)
             {
+                continue;
+            }
+            for (int i = 0; i < effects.Count; i++)
+            {
+                BattleTerrainEffectState effect = effects[i];
                 if (
                     effect == null
                     || !effect.IsActiveAt(currentTu)
@@ -76,18 +81,17 @@ internal static class BattleLocalIlluminationRules
                 int distance = BattleGridDistanceService.GetDistance(entry.Coord, coord);
                 if (
                     distance > effect.power
-                    || !HasClearLightLine(state, grid, entry.Coord, coord)
-                )
-                {
-                    continue;
-                }
-                if (
-                    distance > winnerDistance
+                    || distance > winnerDistance
                     || (
                         distance == winnerDistance
                         && effect.field_creation_sequence >= winnerSequence
                     )
                 )
+                {
+                    continue;
+                }
+                edgeFaces ??= grid.GetRuntimeEdgeFacesReadOnly(state);
+                if (!HasClearLightLineCore(state, grid, edgeFaces, entry.Coord, coord, requireSameLayer: false))
                 {
                     continue;
                 }
@@ -111,8 +115,11 @@ internal static class BattleLocalIlluminationRules
         StringName requiredTag
     )
     {
-        foreach (StringName tag in effect?.effect_tags ?? new List<StringName>())
-            if (tag == requiredTag)
+        List<StringName> tags = effect?.effect_tags;
+        if (tags == null || tags.Count == 0)
+            return false;
+        for (int i = 0; i < tags.Count; i++)
+            if (tags[i] == requiredTag)
                 return true;
         return false;
     }
@@ -123,14 +130,32 @@ internal static class BattleLocalIlluminationRules
         Vector2I from,
         Vector2I to,
         bool requireSameLayer = false
+    ) => HasClearLightLineCore(state, grid, null, from, to, requireSameLayer);
+
+    private static bool HasClearLightLineCore(
+        BattleState state,
+        BattleGridService grid,
+        IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> edgeFaces,
+        Vector2I from,
+        Vector2I to,
+        bool requireSameLayer
     )
     {
-        Vector2I current = from;
-        int? requiredLayer = requireSameLayer ? grid.GetCellState(state, from)?.stack_layer : null;
-        int dx = Math.Abs(to.X - from.X);
-        int dy = Math.Abs(to.Y - from.Y);
-        Vector2I xStep = new(Math.Sign(to.X - from.X), 0);
-        Vector2I yStep = new(0, Math.Sign(to.Y - from.Y));
+        int cx = from.X;
+        int cy = from.Y;
+        int finalX = to.X;
+        int finalY = to.Y;
+        int dx = Math.Abs(finalX - cx);
+        int dy = Math.Abs(finalY - cy);
+        if (dx == 0 && dy == 0)
+            return true;
+
+        int? requiredLayer = requireSameLayer
+            ? grid.GetCellStateReadOnly(state, from)?.stack_layer
+            : null;
+        edgeFaces ??= grid.GetRuntimeEdgeFacesReadOnly(state);
+        int sx = Math.Sign(finalX - cx);
+        int sy = Math.Sign(finalY - cy);
         int ix = 0;
         int iy = 0;
         while (ix < dx || iy < dy)
@@ -138,32 +163,37 @@ internal static class BattleLocalIlluminationRules
             long decision = (1L + 2L * ix) * dy - (1L + 2L * iy) * dx;
             if (decision == 0)
             {
-                Vector2I x = current + xStep;
-                Vector2I y = current + yStep;
-                Vector2I diagonal = x + yStep;
+                int nx = cx + sx;
+                int ny = cy + sy;
                 if (
-                    !ClearLightStep(state, grid, current, x, to, requiredLayer)
-                    || !ClearLightStep(state, grid, current, y, to, requiredLayer)
-                    || !ClearLightStep(state, grid, x, diagonal, to, requiredLayer)
-                    || !ClearLightStep(state, grid, y, diagonal, to, requiredLayer)
+                    !ClearLightStep(state, grid, edgeFaces, cx, cy, nx, cy, finalX, finalY, requiredLayer)
+                    || !ClearLightStep(state, grid, edgeFaces, cx, cy, cx, ny, finalX, finalY, requiredLayer)
+                    || !ClearLightStep(state, grid, edgeFaces, nx, cy, nx, ny, finalX, finalY, requiredLayer)
+                    || !ClearLightStep(state, grid, edgeFaces, cx, ny, nx, ny, finalX, finalY, requiredLayer)
                 )
                 {
                     return false;
                 }
-                current = diagonal;
+                cx = nx;
+                cy = ny;
                 ix++;
                 iy++;
             }
+            else if (decision < 0)
+            {
+                int nx = cx + sx;
+                if (!ClearLightStep(state, grid, edgeFaces, cx, cy, nx, cy, finalX, finalY, requiredLayer))
+                    return false;
+                cx = nx;
+                ix++;
+            }
             else
             {
-                Vector2I next = current + (decision < 0 ? xStep : yStep);
-                if (!ClearLightStep(state, grid, current, next, to, requiredLayer))
+                int ny = cy + sy;
+                if (!ClearLightStep(state, grid, edgeFaces, cx, cy, cx, ny, finalX, finalY, requiredLayer))
                     return false;
-                current = next;
-                if (decision < 0)
-                    ix++;
-                else
-                    iy++;
+                cy = ny;
+                iy++;
             }
         }
         return true;
@@ -172,17 +202,21 @@ internal static class BattleLocalIlluminationRules
     private static bool ClearLightStep(
         BattleState state,
         BattleGridService grid,
-        Vector2I from,
-        Vector2I to,
-        Vector2I finalCoord,
-        int? requiredLayer = null
+        IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> edgeFaces,
+        int fromX,
+        int fromY,
+        int toX,
+        int toY,
+        int finalX,
+        int finalY,
+        int? requiredLayer
     )
     {
-        BattleCellState cell = grid.GetCellState(state, to);
-        if (cell == null || (to != finalCoord && !cell.passable)
+        BattleCellState cell = grid.GetCellStateReadOnly(state, new Vector2I(toX, toY));
+        if (cell == null || ((toX != finalX || toY != finalY) && !cell.passable)
             || (requiredLayer.HasValue && cell.stack_layer != requiredLayer.Value))
             return false;
-        BattleEdgeFaceState edge = grid.GetEdgeFace(state, from, to);
+        BattleEdgeFaceState edge = grid.GetEdgeFaceInCache(edgeFaces, fromX, fromY, toX, toY);
         return edge?.feature_blocks_los != true;
     }
 }

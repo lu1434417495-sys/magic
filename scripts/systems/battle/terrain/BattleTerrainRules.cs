@@ -19,6 +19,7 @@ internal enum BattleTerrainKind
 
 public static class BattleTerrainRules
 {
+    private static readonly StringName EmptyStringName = new("");
     private static readonly StringName TerrainLand = "land";
     private static readonly StringName TerrainForest = "forest";
     private static readonly StringName TerrainWater = "water";
@@ -50,13 +51,13 @@ public static class BattleTerrainRules
             BattleTerrainKind.Snow => TerrainSnow,
             BattleTerrainKind.Mud => TerrainMud,
             BattleTerrainKind.Spike => TerrainSpike,
-            _ => new StringName(""),
+            _ => EmptyStringName,
         };
     }
 
     internal static BattleTerrainKind ToTerrainKind(StringName terrainId)
     {
-        if (terrainId == null || terrainId == "" || terrainId == TerrainLand)
+        if (terrainId == null || terrainId.IsEmpty || terrainId == TerrainLand)
             return BattleTerrainKind.Land;
         if (terrainId == TerrainForest)
             return BattleTerrainKind.Forest;
@@ -82,7 +83,7 @@ public static class BattleTerrainRules
     public static StringName NormalizeTerrainId(StringName terrain_id)
     {
         BattleTerrainKind kind = ToTerrainKind(terrain_id);
-        return kind == BattleTerrainKind.Unknown ? new StringName("") : ToStringName(kind);
+        return kind == BattleTerrainKind.Unknown ? EmptyStringName : ToStringName(kind);
     }
 
     public static bool IsWaterTerrain(StringName terrain_id)

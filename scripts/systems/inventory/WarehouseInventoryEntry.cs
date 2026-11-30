@@ -14,11 +14,14 @@ public sealed class WarehouseInventoryEntry
     public StringName ItemCategory { get; }
     public bool IsSkillBook { get; }
     public StringName GrantedSkillId { get; }
+    public bool IsPracticeAffixScroll { get; }
+    public StringName GrantedPracticeAffixId { get; }
     public StringName StorageMode { get; }
     public StringName InstanceId { get; }
     public int Rarity { get; }
     public int CurrentDurability { get; }
     public bool HasEquipmentInstance { get; }
+    public EquipmentInstanceState EquipmentInstance { get; }
 
     public WarehouseInventoryEntry(
         StringName itemId,
@@ -33,11 +36,14 @@ public sealed class WarehouseInventoryEntry
         StringName itemCategory,
         bool isSkillBook,
         StringName grantedSkillId,
+        bool isPracticeAffixScroll,
+        StringName grantedPracticeAffixId,
         StringName storageMode,
         StringName instanceId = default,
         int rarity = 0,
         int currentDurability = 0,
-        bool hasEquipmentInstance = false)
+        bool hasEquipmentInstance = false,
+        EquipmentInstanceState equipmentInstance = null)
     {
         ItemId = ProgressionDataUtils.to_string_name(itemId);
         ItemDefinition = itemDefinition;
@@ -51,10 +57,13 @@ public sealed class WarehouseInventoryEntry
         ItemCategory = ProgressionDataUtils.to_string_name(itemCategory);
         IsSkillBook = isSkillBook;
         GrantedSkillId = ProgressionDataUtils.to_string_name(grantedSkillId);
+        IsPracticeAffixScroll = isPracticeAffixScroll;
+        GrantedPracticeAffixId = ProgressionDataUtils.to_string_name(grantedPracticeAffixId);
         StorageMode = ProgressionDataUtils.to_string_name(storageMode);
         InstanceId = ProgressionDataUtils.to_string_name(instanceId);
         Rarity = rarity;
         CurrentDurability = currentDurability;
         HasEquipmentInstance = hasEquipmentInstance;
+        EquipmentInstance = equipmentInstance?.DuplicateState();
     }
 }

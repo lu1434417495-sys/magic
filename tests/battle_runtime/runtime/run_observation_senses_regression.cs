@@ -13,6 +13,7 @@ public partial class run_observation_senses_regression : LifecycleTestSceneTree
         {
             TestInvisibleObservationRangeAndPersonalAttackBenefit();
             TestHiddenDarknessSmokeAndWallRemainIndependent();
+            TestSmokeUsesCompleteClearRaySet();
             TestKeyedLifecycleCloneCodecAndMutationProjection();
             TestAmbushQualificationFreezesByActualTarget();
             RequestTestExit(_test.Finish("Observation senses regression"));
@@ -22,6 +23,40 @@ public partial class run_observation_senses_regression : LifecycleTestSceneTree
             ConsoleProcessOutput.WriteFailure($"Observation senses regression crashed: {exception}");
             RequestTestExit(_test.Finish("Observation senses regression", 1));
         }
+    }
+
+    private void TestSmokeUsesCompleteClearRaySet()
+    {
+        using var grid = new BattleGridService();
+        var state = Board();
+        var observer = Unit(state, "ray_observer", "allies", new(0, 1));
+        var target = Unit(state, "ray_target", "enemies", new(4, 0));
+        SetFootprint(target, new Vector2I(1, 2), new Vector2I(4, 0), new Vector2I(4, 1));
+        observer.ConcealmentState.SmokeFields.Add(Smoke("upper_ray", new Vector2I(3, 0)));
+
+        var rays = BattleSkillLineOfSightRules.EnumerateClearTargetLines(state, grid, observer, target);
+        _test.Eq(rays.Count, 2, "the observation fixture retains both complete clear rays");
+        _test.False(BattleObservationRules.HasVisualAttackDisadvantage(state, grid, observer, target),
+            "one smoke-free ray prevents visual attack disadvantage when another open ray is smoky");
+        _test.True(BattleObservationRules.CanPersonallyObserve(state, grid, observer, target),
+            "one smoke-free ray preserves actual personal observation");
+
+        observer.ConcealmentState.SmokeFields.Add(Smoke("lower_ray", new Vector2I(3, 1)));
+        _test.True(BattleObservationRules.HasVisualAttackDisadvantage(state, grid, observer, target),
+            "smoke across every open ray imposes visual attack disadvantage");
+        _test.False(BattleObservationRules.CanPersonallyObserve(state, grid, observer, target),
+            "smoke across every open ray blocks actual personal observation");
+
+        var cornerState = Board();
+        var cornerObserver = Unit(cornerState, "corner_observer", "allies", Vector2I.Zero);
+        var cornerTarget = Unit(cornerState, "corner_target", "enemies", new(2, 2));
+        cornerObserver.ConcealmentState.SmokeFields.Add(Smoke("corner", new Vector2I(1, 0)));
+        _test.True(BattleObservationRules.HasVisualAttackDisadvantage(
+                cornerState, grid, cornerObserver, cornerTarget),
+            "smoke in a diagonal corner-adjacent supercover cell obscures the actual attack");
+        _test.False(BattleObservationRules.CanPersonallyObserve(
+                cornerState, grid, cornerObserver, cornerTarget),
+            "the same diagonal corner smoke blocks actual personal observation");
     }
 
     private void TestInvisibleObservationRangeAndPersonalAttackBenefit()
@@ -251,5 +286,20 @@ public partial class run_observation_senses_regression : LifecycleTestSceneTree
         unit.SetAnchorCoord(coord);
         state.SetUnit(unit);
         return unit;
+    }
+
+    private static BattleConcealmentField Smoke(string source, params Vector2I[] cells) => new()
+    {
+        SourceKey = source,
+        CreatorUnitId = "foreign_smoke_creator",
+        ExpiresAtTu = 100,
+        Cells = new List<Vector2I>(cells),
+    };
+
+    private static void SetFootprint(BattleUnitState unit, Vector2I size, params Vector2I[] occupied)
+    {
+        unit.RestoreGeometryForMutationSnapshotExact(BattleUnitGeometrySnapshot.Present(
+            unit.GetAnchorCoord(), BattleUnitState.BodySizeMedium, "medium", size,
+            new Vector2IList(occupied)));
     }
 }

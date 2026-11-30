@@ -1,9 +1,9 @@
 # 复杂回合制战棋 AI 模块架构与代码优化技术规范（v2.1 纠偏落地版）
 
-> **文档状态**：Proposal / 未实施（v2.1 工程纠偏版，基于当前工作树全量静态源码核查修订）
-> **更新日期**：`2026-11-24`
+> **文档状态**：Proposal / 部分实施。Phase 0 与 Phase 1 的代码已落地，T1.6 的 Phase 1 SLA 验收未达标，Phase 2–4 尚未启动。
+> **方案日期**：`2026-11-24`（v2.1 工程纠偏版，依据当日工作树静态源码核查）；**进展核对**：`2026-11-30`，见下文“〇、实施进展”。
 > **前置依据**：[问题抽象评审](../../reviews/battle_ai_problem_abstraction_2026-11-24.md)、[隔离预览按需复制方案](./detached_preview_copy_on_write_plan.md)、[项目上下文装载单元](../../design/project_context_units.md)
-> **当前实测基线说明**：仓库最新基准 [ai_baseline.json](../../../tests/battle_runtime/benchmarks/baselines/ai_baseline.json) 采样于 `2026-07-12`（`20×14 = 280` 格、6v40 极简 2 技能），已陈旧 4+ 个月；正式地形生成上限当前为 `11×9`–`23×13`（[BattleTerrainGenerator.cs](../../../scripts/systems/battle/terrain/BattleTerrainGenerator.cs)），BattleSim 最大场景为 `30×18`（540 格）。**`50×50 / 120` 实体目前零现有压测夹具，必须在 Phase 0 首先补齐并刷新基线。**
+> **阅读说明**：第一至六章和附录保留制定方案时的缺陷基线、规模口径与阶段目标，其中“现状”“活跃缺陷”等表述均指 2026-11-24 的仓库。当前状态以“〇、实施进展”为准。
 
 - **目标规模**：常规图（`11×9`–`30×18`）至超大立体地形（`30×30`–`50×50+`、`900`–`2500+` 格）、同屏 `60`–`120+` 动态实体、跨 `1`–`20` 级全成长区间（HP `6`–`1000+`）
 - **分级性能 SLA 与 4 条硬算力护栏**：
@@ -22,22 +22,64 @@
 
 ---
 
+## 〇、实施进展（2026-11-30 核对）
+
+本节依据 HEAD `d1049c03` 加未提交改动的工作树源码，以及下列审查记录和[开发会话纪要](../../operations/session_log.md)核对。任务卡逐项状态见 [Task 清单](./battle_ai_architecture_optimization_tasks_v2_1.md#实施状态2026-11-30-核对)。
+
+### 0.1 阶段状态
+
+| 阶段 | 状态 | 依据 |
+| :--- | :--- | :--- |
+| **Phase 0** | 修复项已落地；未见 T0.5 独立的 Phase 0 对比封板记录 | 0.2 所列源码现状；[`ai_baseline.json`](../../../tests/battle_runtime/benchmarks/baselines/ai_baseline.json) 已于 `2026-11-24 22:40` 重采（`82795afe`）；[50×50 / 120 实体压测](../../../tests/battle_runtime/benchmarks/run_battle_ai_large_scale_50x50_benchmark.cs)已入库 |
+| **Phase 1** | 底座代码已落地；**T1.6 SLA 验收未通过** | 根底层 CoW 与借用诊断（`BattleState.PreviewBacking`）、`SanitizedBattleView` + `IBattleAiPreviewPort`、`TerrainTopologyRevision` / `OccupancyRevision`、`DynamicBitPlane`、`MacroNavigationField` / `ActorNavigationGrid`、`MAGICARCH004`；[Phase 1 验收](../../reviews/2026-11-28-battle-ai-phase1-acceptance.md) |
+| **Phase 2** | 未启动；Gate D1 未决 | 源码中无 `CanonicalOrderKey`、`[InlineArray(13)]`、Milli-TEU 实现 |
+| **Phase 3** | 未启动 | 源码中无 `ITacticalOracle`、`EmpowermentExpansionStage`、`PooledFactTraceBuffer` |
+| **Phase 4** | 未启动；Gate D2 未决 | — |
+
+### 0.2 §1.1 所列缺陷的当前状态
+
+| §1.1 缺陷 | 2026-11-30 源码现状 |
+| :--- | :--- |
+| 每决策清空技能目录（`create_ai_context` 占 15.97%） | 已修复。`BattleAiContext` / `BattleAiQueryService` 将 `ClearRuntimeBindings` 与 `ClearCatalogBindings` 分开，目录按 revision 缓存，仅在 `DisposeRuntime` 时清空 |
+| 1. 掩护评估就地改写活体占位格 | 已修复。`scripts/systems/battle/ai/` 已无 `SetOccupantsTyped` 调用 |
+| 2. 零隐匿单位仍整图深拷贝 | 已修复。[BattleMovementService.cs](../../../scripts/systems/battle/runtime/movement/BattleMovementService.cs) 的两处 `CreateObservedPreviewState` 均以 `HasConcealedUnitForObserver` 为前提 |
+| 3. 三处隐匿信息泄露 | 已修复。`BattleAiObservationScope` 已删除；决策入口和回合末 `ChooseDefensiveFacing` 都改用 `SanitizedBattleView`；`MAGICARCH004`（`AiSanitizedViewAnalyzer`，Error）禁止 `battle/ai/` 在 `_sanitized_bridge/` 与 `BattleAiMutation*.cs` 之外引用 `BattleState` / `BattleDetachedPreviewState`，当前违例 0 处 |
+| 4. 威胁缓存跨单位抗性串味 | 已修复。`_threatProfileCache` 键为 `ThreatProfileCacheKey(ThreatUnitId, DefenderUnitId)` |
+
+### 0.3 性能实测与 Phase 1 硬指标
+
+| Phase 1 指标 | 目标 | 最新记录 | 结论 |
+| :--- | :--- | :--- | :--- |
+| 6v40 单次决策 | `< 0.6 ms` | 11-28 验收的 `decision_wall` 为 12.005 ms（入库基线 `choose_command` 37.788 ms）；之后 [P3](../../reviews/2026-11-29-battle-ai-p3-decision-preview-performance.md) 将 `decision_wall` 降至 6.522 ms，[P2](../../reviews/2026-11-29-battle-ai-p2-preview-performance.md) 将选招均值降至 6.053 ms（均为 Debug、双种子） | 未达标 |
+| 评估热路径分配 | 下降 `> 90%` | 11-28 相对 `3621abd` 增加 51.38%；P3 后 1.791 MB/决策，P2 后 1.361 MB/决策 | 未达标 |
+| 50×50 单次寻路 / Macro 跨步命中 | `< 0.4 ms` / `> 90%` | 11-28 正式采样超时（返回 124）；48 决策短诊断的实际搜索查询均值 5.505 ms，距离场首查命中 3/30 | 无合格实测 |
+
+本节第一至六章中的 `3.08 ms` 等数字来自 2026-07-12 旧基线。该基线已被 11-24 重采结果替换，两者夹具口径不同，不能直接对比。
+
+### 0.4 方案外的后续工作
+
+- **性能**：[装备绑定索引与预览 CoW](../../reviews/2026-11-29-equipment-binding-preview-cow-performance.md)、[P1 行动后威胁预算](../../reviews/2026-11-29-battle-ai-p1-threat-budget-performance.md)、P3 决策与技能预览、P2 棋盘扫描与伤害预览、[位置观察刷新](../../reviews/2026-11-29-battle-ai-position-observation-refresh.md)、[视线逐边单格](../../reviews/2026-11-30-sight-single-cell-50x50.json)与[布尔视线提前返回](../../reviews/2026-11-30-boolean-sight-50x50-1280.json)。这些是针对实测热点的局部优化，不对应本方案的任务卡。
+- **AI 行为**：50×50 Release 压测暴露[撤退双格折返导致的僵局](../../reviews/2026-11-30-50x50-ai-stalemate.md)。随后修复了近战冲锋折返、射手射程契约和撤退原地基准，并新增 `BattleAiHostileAttackPolicy`、`BattleAiEngagementPolicy`、`BattleAiCombatRecovery`，调整 `BattleAiDecisionEngine` 的跨动作优先级。最终版 [Release 压测](../../reviews/evidence/50x50-release-aggressive-engagement-2026-11-30/final-benchmark.json)在第 6,555 次决策自然结束。
+- **对 Phase 2 的影响**：现行双方共用的[候选动作比较顺序](../../design/battle/balance_simulation.md#候选动作比较顺序)已与 §3.2 制定时的排序器不同。启动 T2.1 前须按现行顺序重新核对 `CanonicalOrderKey` 的分层与门禁。
+
+---
+
 ## 一、全局问题映射、现状纠偏与核心收益总览
 
 ### 1.1 现状规模核实与 v2.0 事实纠偏
 
-经全量静态源码审计，当前 AI 与战斗状态现状的精确口径如下（并显式剔除 v2.0 中与源码不符的 3 项误指控，补入 4 项新证实的活跃缺陷）：
+经全量静态源码审计，2026-11-24 时 AI 与战斗状态现状的精确口径如下（并显式剔除 v2.0 中与源码不符的 3 项误指控，补入 4 项新证实的活跃缺陷）。规模数字为当日快照；下列缺陷截至 2026-11-30 均已修复，见 [0.2](#02-11-所列缺陷的当前状态)：
 
 - **代码规模**：AI 模块（`scripts/systems/battle/ai/` 104 文件 43,274 行 + `runtime/ai/` 2 文件 331 行 + `scripts/enemies/` 39 文件 4,979 行）共 **145 文件 / 48,584 行**；AI 回归测试 `tests/battle_runtime/ai/` 占 **68 文件 / 36,914 行**。已有 **26 个**组件实现 [BattleStateComponentContracts.cs](../../../scripts/systems/battle/core/BattleStateComponentContracts.cs)（`IBattleStateComponent` 8 个 + `IBattleUnitStateComponent` 18 个）。
-- **技能与目录基线**：唯一技能源 `data/configs/json/skills/` 实为 **79 文件 / 960 条技能**（+35 variants；v2.0 误计为 `~1,900` 系因每条技能在根与 `combat_profile` 出现两次 `"skill_id"` 共 1,898 处）。但 [BattleAiContext.cs](../../../scripts/systems/battle/ai/BattleAiContext.cs) 与 [BattleAiQueryService.cs](../../../scripts/systems/battle/ai/BattleAiQueryService.cs) 每决策末清空目录缓存导致 `advance:create_ai_context` 占总战时 **15.97%** 的问题 **100% 属实**。
+- **技能与目录基线**：唯一技能源 `data/configs/json/skills/` 实为 **79 文件 / 960 条技能**（+35 variants；v2.0 误计为 `~1,900` 系因每条技能在根与 `combat_profile` 出现两次 `"skill_id"` 共 1,898 处）。但 [BattleAiContext.cs](../../../scripts/systems/battle/ai/BattleAiContext.cs) 与 [BattleAiQueryService.cs](../../../scripts/systems/battle/ai/BattleAiQueryService.cs) 每决策末清空目录缓存导致 `advance:create_ai_context` 占总战时 **15.97%** 的问题在制定方案时 **100% 属实**（已修复）。
 - **剔除 3 项不实指控**（非现行仓库代码缺陷，v2.1 已从痛点基线中删除）：
   1. 仓库**不存在 `0.95` 阶跃硬截断**（现行硬阶跃为 `10000` bp = 100% 与流星爆 15% 友军致死阈值）；
   2. 仓库**不存在护盾 `e > 1` 导数翻负**（现行 [BattleShieldPreviewRules.cs](../../../scripts/systems/battle/rules/BattleShieldPreviewRules.cs) 为纯线性 `estimatedShieldGainBasisPoints * HealWeight / 10000L`）；
   3. 仓库**不存在 `F_cost` 以当前剩余资源 `r_cur` 作分母的除零奇点**（[BattleAiScoreService.Position.cs](../../../scripts/systems/battle/ai/BattleAiScoreService.Position.cs) 早已按 `max` 归一化且有 `max <= 0` 守卫）。
-- **纳入 Phase 0 立即止血的 4 项活跃严重缺陷**：
+- **纳入 Phase 0 立即止血的 4 项严重缺陷（制定方案时活跃，现均已修复）**：
   1. **活体占位格就地改写（违背评估只读红线）**：[BattleAiMoveToRangeActionEvaluator.cs](../../../scripts/systems/battle/ai/BattleAiMoveToRangeActionEvaluator.cs) 掩护评估直接对活体 `BattleState` 调用 `SetOccupantsTyped(..., mark_revision: false)` 再 `finally` 还原；
   2. **零隐匿单位仍无条件整图深拷贝**：[BattleMovementService.cs](../../../scripts/systems/battle/runtime/movement/BattleMovementService.cs) 每次寻路无条件调用 `CreateObservedPreviewState` 触发全图 + 5–9 层格柱重建；
-  3. **3 处活跃隐匿信息泄露**：[BattleAiObservationScope.cs](../../../scripts/systems/battle/ai/BattleAiObservationScope.cs) 仅替换 `context.state`/`unit_state` 未重绑 `AiScoreContextAdapter`/`AiQuery`/`AiMovementQuery`，[BattleAiScoreService.Projection.cs](../../../scripts/systems/battle/ai/BattleAiScoreService.Projection.cs) 将隐匿敌军写入决策级缓存污染同回合后续评估；且 [BattleRuntimeModule.Facing.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeModule.Facing.cs) 回合末朝向直读活体 `_state` 使 AI 转向隐匿敌人；
+  3. **制定方案时确认的 3 处隐匿信息泄露**：`BattleAiObservationScope` 仅替换 `context.state`/`unit_state` 未重绑 `AiScoreContextAdapter`/`AiQuery`/`AiMovementQuery`，[BattleAiScoreService.Projection.cs](../../../scripts/systems/battle/ai/BattleAiScoreService.Projection.cs) 将隐匿敌军写入决策级缓存污染同回合后续评估；且 [BattleRuntimeModule.Facing.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeModule.Facing.cs) 回合末朝向直读活体 `_state` 使 AI 转向隐匿敌人；
   4. **3 处威胁缓存跨单位抗性串味**：`_threatProfileCache` 仅以攻击者 ID 建键，除 `PositionSwap` 外，[BattleAiScoreService.EquipmentDefense.cs](../../../scripts/systems/battle/ai/BattleAiScoreService.EquipmentDefense.cs)（`CoverInterception`）与 [BattleAiScoreService.BattleResources.cs](../../../scripts/systems/battle/ai/BattleAiScoreService.BattleResources.cs) 均误用施法者抗性评估受保护友军。
 
 ### 1.2 P1–P8 问题映射与务实收益总览
@@ -409,9 +451,9 @@ public struct ChannelAccumulator
 
 ### 5.1 强制唯一观察门面 `SanitizedBattleView` 与合规 Roslyn 守卫（Phase 1 同步落地）
 
-针对观察裂脑导致的 3 处活跃隐匿泄露，以及规则层 76 文件 / 326 方法直收 `BattleState` 与 `MAGICARCH001`（`domain_runtime` 禁引 `battle_runtime_isolated`）的硬约束，采用三层自洽方案：
+针对观察裂脑导致的 3 处隐匿泄露（制定方案时活跃，现已修复，见 [0.2](#02-11-所列缺陷的当前状态)），以及规则层 76 文件 / 326 方法直收 `BattleState` 与 `MAGICARCH001`（`domain_runtime` 禁引 `battle_runtime_isolated`）的硬约束，采用三层自洽方案：
 
-1. **入口一次性构建，彻底删除中途切换**：在 `battle/runtime/composition`（[BattleRuntimeModule.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeModule.cs) / [BattleRuntimeServices.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeServices.cs)）进入 AI 决策前即基于 CoW/观察过滤构建唯一的 `readonly struct SanitizedBattleView`（无隐匿单位时零拷贝包装活体只读视图），**同步注入 `AiQuery`、`AiMovementQuery`、`AiScoreContextAdapter`、`PreviewPort` 以及回合末自动朝向 `ChooseDefensiveFacing`**，彻底删除 [BattleAiObservationScope.cs](../../../scripts/systems/battle/ai/BattleAiObservationScope.cs) 的中途替换。
+1. **入口一次性构建，彻底删除中途切换**：在 `battle/runtime/composition`（[BattleRuntimeModule.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeModule.cs) / [BattleRuntimeServices.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeServices.cs)）进入 AI 决策前即基于 CoW/观察过滤构建唯一的 `readonly struct SanitizedBattleView`（无隐匿单位时零拷贝包装活体只读视图），**同步注入 `AiQuery`、`AiMovementQuery`、`AiScoreContextAdapter`、`PreviewPort` 以及回合末自动朝向 `ChooseDefensiveFacing`**，彻底删除 `BattleAiObservationScope` 的中途替换。
 2. **极薄白名单桥接 + 跨域窄端口（不重写 326 个规则签名、0 违例通过 `MAGICARCH001`）**：
    - 在 `scripts/systems/battle/ai/_sanitized_bridge/`（或 `rules/` 侧，约 300–500 行）建立唯一白名单桥接，对外只接受 `SanitizedBattleView` / CoW 分支句柄，内部调用已迁至 ReadView 的 `rules/` 热读接口（与 2.2 CoW 机制合一，无整图拷贝退化）；
    - 在 `scripts/systems/battle/runtime/contracts/`（`domain_state` 层）定义 `IBattleAiPreviewPort` 与 `IBattleAiOracleHostPort`，由 `composition` 层实现并注入，使 `battle/ai/` 无需直引 `BattleSkillPreviewService` 或 `BattleMovementService`。
@@ -513,7 +555,7 @@ public readonly record struct IncomingThreatKey(
 
 ### 6.2 Phase 0 + 四阶段重排交付计划与硬验收门禁
 
-为规避多次全仓 Schema 旗帜日重构、消除 Phase 1–3 无脱敏守卫窗口、并确保每阶段可独立构建验证，重排为 **Phase 0 + 4 阶段**：
+为规避多次全仓 Schema 旗帜日重构、消除 Phase 1–3 无脱敏守卫窗口、并确保每阶段可独立构建验证，重排为 **Phase 0 + 4 阶段**。下表为制定方案时的计划与目标，各阶段当前完成度见 [0.1](#01-阶段状态)：
 
 | 交付阶段 | 核心工程任务 | Schema / 兼容与架构门禁 | 实测验收硬指标 |
 | :--- | :--- | :--- | :--- |
@@ -546,10 +588,10 @@ public readonly record struct IncomingThreatKey(
 
 ## 附录 B：立项前待确认决策清单
 
-1. **是否立即启动 Phase 0 止血与新基线？**
-   - Phase 0 零 Schema 变更，可直接修复活跃红线违例（就地改写活体占位格、3 处隐匿泄露、3 处威胁串味）、砍掉 ~16% 目录重装开销，并补齐 `50×50 / 120 实体` 压测夹具与最新实测基线。
-2. **`MutationExact` 12+ 畸形哨兵契约（Phase 4）的保留与否**：
+1. ~~**是否立即启动 Phase 0 止血与新基线？**~~ **已执行**（2026-11-30 核对，见 [0.1](#01-阶段状态)）。
+   - 原说明：Phase 0 零 Schema 变更，可直接修复活跃红线违例（就地改写活体占位格、3 处隐匿泄露、3 处威胁串味）、砍掉 ~16% 目录重装开销，并补齐 `50×50 / 120 实体` 压测夹具与最新实测基线。
+2. **`MutationExact` 12+ 畸形哨兵契约（Phase 4，Gate D2）的保留与否**（未决）：
    - **选项 A（默认推荐）**：保留全部 `MutationExact` 诊断哨兵与 5,630 行守卫回归契约，Phase 4 务实净删目标锁定 **`2,500`–`4,000` 行**；
    - **选项 B**：明文批准重构降级非组件畸形哨兵为标准组件快照语义，以换取 `5,000+` 行净裁撤（需同步调整 `run_battle_ai_mutation_guard_regression.cs`）。
-3. **Phase 2 原子切换中“可选 Boss 离散 Phase 开关”的 Schema 范围**：
+3. **Phase 2 原子切换中“可选 Boss 离散 Phase 开关”的 Schema 范围**（Gate D1，未决）：
    - 确认是在 Phase 2 同步为 `enemy_ai_brains.schema.json` 保留轻量不可逆 Phase 切换字段（供未来多阶段 Boss 使用），还是本期暂完全移除状态机字段待未来 Boss 需求再显式引入。

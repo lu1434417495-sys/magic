@@ -794,6 +794,7 @@ internal sealed class BattleUnitFieldsSnapshot
     private StringName _weaponPhysicalDamageTag = "";
     private DamageNatureKind _weaponDamageNature;
     private WeaponMaterialKind _weaponMaterial;
+    private BattleUnitPracticeSnapshot _practiceSnapshot;
     private BattleUnitReactionSnapshot _reactionSnapshot =
         BattleUnitReactionSnapshot.MissingOwner;
     private BattleUnitCounterattackCapabilitySnapshot
@@ -1048,6 +1049,7 @@ internal sealed class BattleUnitFieldsSnapshot
             weaponValues.PhysicalDamageTag;
         snapshot._weaponDamageNature = weaponValues.DamageNature;
         snapshot._weaponMaterial = weaponValues.Material;
+        snapshot._practiceSnapshot = unit.PracticeState.CaptureRaw();
         snapshot._reactionSnapshot =
             unit.CaptureReactionRawTyped();
         snapshot._counterattackCapabilitySnapshot =
@@ -1369,6 +1371,7 @@ internal sealed class BattleUnitFieldsSnapshot
                     )
             )
         );
+        result.Set("practice", BattleAiMutationStableProjection.StablePracticeStateRaw(_practiceSnapshot));
         result.Set("cooldowns", _cooldowns.ToStableValue());
         result.Set("last_turn_tu", StableValue.FromInteger(_lastTurnTu));
         result.Set(

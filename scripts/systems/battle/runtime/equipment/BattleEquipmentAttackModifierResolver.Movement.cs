@@ -23,8 +23,8 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (StringName sourceUnitId in context.BattleState.GetUnitIdsTyped(sorted: true))
         {
-            BattleUnitState sourceUnit = context.BattleState.GetUnit(sourceUnitId);
-            if (sourceUnit == null || !sourceUnit.IsAlive())
+            if (!context.BattleState.TryResolveUnitReadOnly(sourceUnitId, out BattleUnitState sourceUnit)
+                || !sourceUnit.IsAlive())
                 continue;
 
             foreach (

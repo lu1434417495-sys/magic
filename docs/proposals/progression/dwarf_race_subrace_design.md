@@ -19,7 +19,7 @@
 | 黑暗视觉、斧锤训练、岩石智识 | 当前有身份定义或投影，不能仅凭标记认定已有完整视野、武器加成、采矿或制造玩法 | 保留身份资料，不列作本版新增实战收益 |
 | 年龄 | 自然成年标尺 50 岁、自然寿命上限 350 岁；现行青年／成年默认40／60岁，阶段没有额外属性／trait | 本版目标为18岁、G18固定开局；保留50岁成年与350岁寿命，不因长寿免费授予经验或技能 |
 
-主要证据：[种族 JSON](../../../data/configs/json/races/content.json)、[亚种 JSON](../../../data/configs/json/subraces/content.json)、[trait JSON](../../../data/configs/json/traits/traits.json)、[身份战斗投影](../../../scripts/systems/battle/runtime/RaceTraitResolver.cs)。
+主要证据：[种族 JSON](../../../data/configs/json/races/content.json)、[亚种 JSON](../../../data/configs/json/subraces/content.json)、[trait JSON](../../../data/configs/json/traits/traits.json)、[身份战斗投影](../../../scripts/systems/battle/runtime/setup/RaceTraitResolver.cs)。
 
 `base_speed = 5` 不直接等于当前战斗少一格移动。本方案既不将它冒充已经兑现的负面预算，也不为矮人单独启用一套速度换算。
 

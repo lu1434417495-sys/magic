@@ -402,7 +402,7 @@
 | [亡灵天灾稿](../../content/storylines/lich_apocalypse/overview.md) | 已回写：七领主为千年前七族联军人物；铁炉堡归属与位置；保持黯影潮汐与界火来源独立 |
 | [灰烬地图稿](../../content/world/ashen_intersection/world_map.md) | 已回写：王朝心脏坠入夹层；补银辉都会与黯火遗村；核验为七模板、六个配置固定首选原点，不虚构黯火遗村位置和服务 |
 | [势力草案](world_factions_detailed_design.md) | 已回写：风息城归联邦北部，澜川名称确认；七族与第八柱；霜烬城与皇帝名号 |
-| [人类出身提案](../progression/human_race_subrace_design.md) | 已核验既有修订：灰烬余生者、沉钟书徒及对应开局收益均已移除，本轮未再修改 |
+| [人类出身提案](../../archive/implementation-plans/landed/human_race_subrace_design.md) | 已核验既有修订：灰烬余生者、沉钟书徒及对应开局收益均已移除，本轮未再修改 |
 | [武器背景](../../content/weapons/by_family/)与[装备背景](../../content/equipment_sets/) | 已回写：移除现实地球神话对照，改为世界内传说；保留装备名称、ID 与数值能力 |
 | [神孽稿](../../content/quests/primordial_abomination.md) | 补入清单并回写：卡西姆不能决定整个交界的存亡；无铭与卡西姆成神互斥，未成神路线仍有结局；沃拉格归噬神者谱系 |
 | [矮人稿](../../content/lore/dwarf_narrative.md) | 补入清单并回写：沉锤之夜与灰烬之夜同夜；下掘者来自雾海的噬神者谱系 |

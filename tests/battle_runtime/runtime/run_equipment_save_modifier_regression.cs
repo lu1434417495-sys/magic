@@ -169,6 +169,7 @@ public partial class run_equipment_save_modifier_regression : LifecycleTestScene
         _test.Eq(result.NaturalRoll, 18, "The complete second result should become final.");
         _test.True(result.Success, "The successful second result should decide the save.");
         _test.Eq(result.RerollSourceId.ToString(), "reroll_instance", "Reroll source should be explicit.");
+        _test.Eq(port.QueryCount, 1, "Advantage and a failed-save reroll should share one modifier query.");
         _test.Eq(port.CommitCount, 1, "The failed save should commit one usage before rerolling.");
 
         Godot.Collections.Dictionary projected = BattleSaveResultProjection.Project(result);

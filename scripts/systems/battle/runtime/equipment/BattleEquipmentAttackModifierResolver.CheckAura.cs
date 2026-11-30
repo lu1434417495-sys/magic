@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using ActiveEquipmentAbilityBinding = BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding;
+using BindingCapability = BattleEquipmentAbilityRuntimeService.BindingCapability;
 
 internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEquipmentCheckAuraQuery
 {
@@ -8,7 +10,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
 
     public IReadOnlyList<BattleEquipmentCheckAuraBonus> CollectSaveAuras(BattleEquipmentSaveModifierContext context)
         => CollectCheckAuras(context?.BattleState, context?.TargetUnit, context?.SourceUnit,
-            context?.SaveTag ?? new StringName(""), CheckAuraBenefit.Save);
+            context?.SaveTag ?? EmptyId, CheckAuraBenefit.Save);
 
     private int CollectCheckAuraArmorClassBonus(BattleAttackCheckPolicyContext context, BattleUnitState target)
     {
@@ -93,23 +95,18 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
         var result = new List<BattleEquipmentCheckAuraBonus>();
         if (_collectActiveBindings == null || state == null || attacker?.IsAlive() != true)
             return result;
-        foreach (StringName sourceId in state.GetUnitIdsTyped(sorted: true))
+        foreach ((BattleUnitState source, IReadOnlyList<ActiveEquipmentAbilityBinding> activeBindings) candidate
+            in CollectCheckAuraSourceCandidates(state, attacker, BattleTypedNames.TargetFilterEnemy))
         {
-            if (!state.TryGetUnitTyped(sourceId, out BattleUnitState source)
-                || source?.IsAlive() != true
-                || !BattleTargetTeamRules.IsUnitValidForFilter(source, attacker, "enemy"))
-            {
-                continue;
-            }
-            foreach (BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active
-                in _collectActiveBindings(source))
+            BattleUnitState source = candidate.source;
+            foreach (ActiveEquipmentAbilityBinding active in candidate.activeBindings)
             foreach (EquipmentCheckAuraDefinition aura in active.Binding.GetProfiles<EquipmentCheckAuraDefinition>())
             {
                 if (aura.HostileAttackPenalty <= 0
                     || (aura.HostileCreatureTags.Count > 0
                         && !MatchesCreatureType(attacker, aura.HostileCreatureTags))
                     || !AuraReaches(state, source, attacker, aura)
-                    || (aura.EnvironmentTag != ""
+                    || (aura.EnvironmentTag?.IsEmpty == false
                         && state.GetEnvironmentSnapshot()?.HasGlobalTag(aura.EnvironmentTag) != true)
                     || !HasRequiredOwnedStatus(state, source, active, aura.RequiredStatusId))
                 {
@@ -137,15 +134,11 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
         BattleState state = context?.battle_state;
         if (_collectActiveBindings == null || state == null || target?.IsAlive() != true)
             return 0;
-        foreach (StringName sourceId in state.GetUnitIdsTyped(sorted: true))
+        foreach ((BattleUnitState source, IReadOnlyList<ActiveEquipmentAbilityBinding> activeBindings) candidate
+            in CollectCheckAuraSourceCandidates(state, target, BattleTypedNames.TargetFilterEnemy))
         {
-            if (!state.TryGetUnitTyped(sourceId, out BattleUnitState source)
-                || source?.IsAlive() != true
-                || !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "enemy"))
-            {
-                continue;
-            }
-            foreach (var active in _collectActiveBindings(source))
+            BattleUnitState source = candidate.source;
+            foreach (ActiveEquipmentAbilityBinding active in candidate.activeBindings)
             foreach (var aura in active.Binding.GetProfiles<EquipmentCheckAuraDefinition>())
             {
                 if (aura.HostileArmorClassPenalty <= 0
@@ -154,7 +147,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
                     || (aura.HostileTargetLowerCr
                         && !BattleChallengeRatingRules.IsLowerThanSourceLevel(target, source))
                     || !AuraReaches(state, source, target, aura)
-                    || (aura.EnvironmentTag != ""
+                    || (aura.EnvironmentTag?.IsEmpty == false
                         && state.GetEnvironmentSnapshot()?.HasGlobalTag(aura.EnvironmentTag) != true)
                     || !HasRequiredOwnedStatus(state, source, active, aura.RequiredStatusId))
                 {
@@ -181,11 +174,11 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
     {
         var result = new List<BattleEquipmentCheckAuraBonus>();
         if (_collectActiveBindings == null || state == null || beneficiary?.IsAlive() != true) return result;
-        foreach (StringName sourceId in state.GetUnitIdsTyped(sorted: true))
+        foreach ((BattleUnitState source, IReadOnlyList<ActiveEquipmentAbilityBinding> activeBindings) candidate
+            in CollectCheckAuraSourceCandidates(state, beneficiary, BattleTypedNames.TargetFilterAlly))
         {
-            if (!state.TryGetUnitTyped(sourceId, out BattleUnitState source) || source?.IsAlive() != true
-                || !BattleTargetTeamRules.IsUnitValidForFilter(source, beneficiary, "ally")) continue;
-            foreach (var active in _collectActiveBindings(source))
+            BattleUnitState source = candidate.source;
+            foreach (ActiveEquipmentAbilityBinding active in candidate.activeBindings)
             foreach (var aura in active.Binding.GetProfiles<EquipmentCheckAuraDefinition>())
             {
                 int bonus = benefit switch
@@ -199,7 +192,7 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
                 if (bonus <= 0 || (aura.SelfOnly && source.unit_id != beneficiary.unit_id)
                     || (aura.ExcludeSourceUnit && source.unit_id == beneficiary.unit_id)
                     || !AuraReaches(state, source, beneficiary, aura)
-                    || (aura.EnvironmentTag != "" && state.GetEnvironmentSnapshot()?.HasGlobalTag(aura.EnvironmentTag) != true)
+                    || (aura.EnvironmentTag?.IsEmpty == false && state.GetEnvironmentSnapshot()?.HasGlobalTag(aura.EnvironmentTag) != true)
                     || !HasRequiredOwnedStatus(state, source, active, aura.RequiredStatusId)) continue;
                 if (benefit == CheckAuraBenefit.Attack && aura.AttackTargetLowerCr
                     && !BattleChallengeRatingRules.IsLowerThanSourceLevel(opponent, source)) continue;
@@ -217,6 +210,25 @@ internal sealed partial class BattleEquipmentAttackModifierResolver : IBattleEqu
             }
         }
         return result.AsReadOnly();
+    }
+
+    private List<(BattleUnitState source, IReadOnlyList<ActiveEquipmentAbilityBinding> activeBindings)>
+        CollectCheckAuraSourceCandidates(BattleState state, BattleUnitState beneficiary, StringName teamFilter)
+    {
+        var candidates = new List<(BattleUnitState source, IReadOnlyList<ActiveEquipmentAbilityBinding> activeBindings)>();
+        foreach (BattleUnitState source in state.EnumerateUnitsReadOnly(snapshotMembership: false))
+        {
+            if (source?.IsAlive() != true
+                || !BattleTargetTeamRules.IsUnitValidForFilter(source, beneficiary, teamFilter))
+                continue;
+            IReadOnlyList<ActiveEquipmentAbilityBinding> activeBindings =
+                _collectActiveBindings(source, BindingCapability.CheckAura);
+            if (activeBindings.Count > 0)
+                candidates.Add((source, activeBindings));
+        }
+        candidates.Sort((left, right) => string.CompareOrdinal(
+            left.source.unit_id.ToString(), right.source.unit_id.ToString()));
+        return candidates;
     }
 
     private bool AuraReaches(

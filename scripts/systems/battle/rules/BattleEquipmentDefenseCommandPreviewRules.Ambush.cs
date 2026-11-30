@@ -156,7 +156,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
                 }
                 branch.Action.DefenseEvent?.Dispose();
             }
-            branches = MergeExpectedBranches(next, sourceId, targetIds.FirstOrDefault());
+            branches = MergeExpectedBranches(next);
             peakBranches = Math.Max(peakBranches, branches.Count);
             if (!advanced) break;
         }

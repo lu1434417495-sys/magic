@@ -8,6 +8,13 @@
 - Resolve routine implementation details from current owners and nearby patterns. Ask only about a material unresolved product choice, conflicting edits, or an action requiring authorization. Continue independent authorized work while awaiting the answer.
 - Preserve the active objective when the user asks a side question or corrects one detail. Reuse verified context; reopen dependencies affected by new edits instead of repeating a repository-wide audit.
 
+## Session Work Log
+
+- Use the [session work log](docs/operations/session_log.md) only for sessions that develop maintained project deliverables, such as project code, gameplay content, or production animation and other game assets. Skip logging for temporary operations, ad hoc checks, Q&A, and routine updates to agent guidelines. If a development session ends partially complete, blocked, or cancelled, record the state reached.
+- Keep one entry per development session, with the latest entries first. Update the same entry as work progresses across replies in that session. Before resuming logged work, read its latest entry and verify the relevant state against the current worktree. When a new session resumes the same development task, link its entry to the previous one.
+- Record the task goal and summarize the work by affected module. Name the concrete files, classes, scenes, configuration keys, or assets involved. Explain what changed and the resulting behavior.
+- State the current progress and verification results. Identify what is complete, what remains or is blocked, and the next actionable step when work is pending. Report the checks actually run and their results, and identify any verification still pending. Follow the format in the log and preserve entries from other sessions.
+
 ## Model Routing and Delegation
 
 - The user gives standing authorization in this repository to proactively delegate simple, bounded work to lower-cost subagents. When an independent slice can run alongside useful coordinator work, dispatch it without asking again; do not merely suggest delegation or let every worker inherit Astra. Keep trivial or inseparable serial work local, and briefly state a material tooling or dependency limit when it prevents useful delegation.
@@ -37,7 +44,7 @@ Apply `brainstorming-manual` only when the user explicitly requests brainstormin
 
 ## Runtime and Content Contracts
 
-- The design maximum for each profession is **level 20 (rank 20)**. Growth, HP, profession abilities, and full-range balance designs must use levels 1–20. The current level-5 content/configuration limit is an implementation gap, not the design cap; always distinguish the two. See [the profession level-cap specification](docs/proposals/progression/player_growth_system.md#职业等级上限规范2026-10-10-确认).
+- The design maximum for each profession is **level 20 (rank 20)**. Growth, HP, profession abilities, and full-range balance designs must use levels 1–20; the current production profession configuration also sets `max_rank: 20`. Do not infer completed natural-progression, E2E, or balance validation from that configuration alone. See [the profession level-cap specification](docs/proposals/progression/player_growth_system.md#职业等级上限规范2026-10-10-确认).
 - Keep gameplay state in plain typed C# owners, with behavior in services/runtime modules. Godot dictionaries and arrays are boundary projections, not long-lived business state.
 - Production gameplay content is strict JSON imported, validated, and projected into immutable definitions in `ContentSnapshot`. Engine asset catalogs remain Godot resources. Resource-shaped gameplay classes and `.tres` fixtures are diagnostic inputs, not production authoring targets.
 - For a shared mechanic, follow the affected definition → legality/preview → execution → HUD/text → AI → regression paths. Inspect applicable consumers; do not reopen every subsystem for a numeric or visual-only adjustment.

@@ -78,9 +78,18 @@ internal sealed class BattleSkillAvailabilityView
         out BattleAvailableSkillEntry entry
     )
     {
-        entry = null;
         StringName normalized = NormalizeStringName(skillEntryId);
-        return !IsEmpty(normalized) && _entriesById.TryGetValue(normalized, out entry);
+        return TryResolveNormalizedSkillEntry(normalized, out entry);
+    }
+
+    internal bool TryResolveNormalizedSkillEntry(
+        StringName normalizedSkillEntryId,
+        out BattleAvailableSkillEntry entry
+    )
+    {
+        entry = null;
+        return normalizedSkillEntryId != null
+            && _entriesById.TryGetValue(normalizedSkillEntryId, out entry);
     }
 
     private static StringName NormalizeStringName(StringName value) =>
@@ -275,12 +284,23 @@ internal sealed class BattleSkillAvailabilityService
         }
         if (
             battleState == null
-            || !battleState.TryGetUnitTyped(command.unit_id, out BattleUnitState unit)
+            || !battleState.TryResolveUnitReadOnly(command.unit_id, out BattleUnitState unit)
         )
         {
             return BattleSkillAccessResult.Deny("missing_unit", "当前单位无效。");
         }
-        var result = ValidateSkillEntryAccess(
+        if (
+            !TryValidateSkillCommandIdentity(
+                command,
+                out StringName normalizedEntryId,
+                out StringName normalizedSkillId,
+                out BattleSkillAccessResult identityFailure
+            )
+        )
+        {
+            return identityFailure;
+        }
+        BattleSkillAvailabilityView availabilityView = BuildView(
             new BattleSkillAvailabilityQuery
             {
                 User = unit,
@@ -289,9 +309,29 @@ internal sealed class BattleSkillAvailabilityService
                 IncludeEquipmentSkills = true,
                 WorldStep = worldStep,
                 BattleState = battleState,
-            },
-            command.skill_entry_id,
-            command.skill_id
+            }
+        );
+        return ValidateNormalizedSkillCommandEntryAccess(
+            availabilityView,
+            command,
+            consumer,
+            normalizedEntryId,
+            normalizedSkillId
+        );
+    }
+
+    internal static BattleSkillAccessResult ValidateNormalizedSkillCommandEntryAccess(
+        BattleSkillAvailabilityView availabilityView,
+        BattleCommand command,
+        BattleSkillAvailabilityConsumer consumer,
+        StringName normalizedEntryId,
+        StringName normalizedSkillId
+    )
+    {
+        BattleSkillAccessResult result = ValidateNormalizedSkillEntryAccess(
+            availabilityView,
+            normalizedEntryId,
+            normalizedSkillId
         );
         if (result.Allowed && result.Entry?.BattleResourceAction is { } resource)
         {
@@ -334,20 +374,88 @@ internal sealed class BattleSkillAvailabilityService
         StringName expectedSkillId
     )
     {
-        StringName normalizedEntryId = NormalizeStringName(skillEntryId);
-        StringName normalizedSkillId = NormalizeStringName(expectedSkillId);
+        if (
+            !TryValidateSkillEntryIdentity(
+                skillEntryId,
+                expectedSkillId,
+                out StringName normalizedEntryId,
+                out StringName normalizedSkillId,
+                out BattleSkillAccessResult identityFailure
+            )
+        )
+        {
+            return identityFailure;
+        }
+        return ValidateNormalizedSkillEntryAccess(
+            BuildView(query),
+            normalizedEntryId,
+            normalizedSkillId
+        );
+    }
+
+    internal static bool TryValidateSkillCommandIdentity(
+        BattleCommand command,
+        out StringName normalizedEntryId,
+        out StringName normalizedSkillId,
+        out BattleSkillAccessResult failure
+    )
+    {
+        if (command == null)
+        {
+            normalizedEntryId = "";
+            normalizedSkillId = "";
+            failure = BattleSkillAccessResult.Deny("missing_command", "技能命令无效。");
+            return false;
+        }
+        return TryValidateSkillEntryIdentity(
+            command.skill_entry_id,
+            command.skill_id,
+            out normalizedEntryId,
+            out normalizedSkillId,
+            out failure
+        );
+    }
+
+    private static bool TryValidateSkillEntryIdentity(
+        StringName skillEntryId,
+        StringName expectedSkillId,
+        out StringName normalizedEntryId,
+        out StringName normalizedSkillId,
+        out BattleSkillAccessResult failure
+    )
+    {
+        normalizedEntryId = NormalizeStringName(skillEntryId);
+        normalizedSkillId = NormalizeStringName(expectedSkillId);
         if (IsEmpty(normalizedEntryId))
         {
-            return BattleSkillAccessResult.Deny(
+            failure = BattleSkillAccessResult.Deny(
                 "missing_skill_entry_id",
                 "技能入口无效。"
             );
+            return false;
         }
         if (IsEmpty(normalizedSkillId))
         {
-            return BattleSkillAccessResult.Deny("missing_skill_id", "技能无效。");
+            failure = BattleSkillAccessResult.Deny("missing_skill_id", "技能无效。");
+            return false;
         }
-        if (!TryResolveSkillEntry(query, normalizedEntryId, out BattleAvailableSkillEntry entry))
+        failure = null;
+        return true;
+    }
+
+    private static BattleSkillAccessResult ValidateNormalizedSkillEntryAccess(
+        BattleSkillAvailabilityView view,
+        StringName normalizedEntryId,
+        StringName normalizedSkillId
+    )
+    {
+        if (
+            view == null
+            || !view.TryResolveNormalizedSkillEntry(
+                normalizedEntryId,
+                out BattleAvailableSkillEntry entry
+            )
+        )
         {
             return BattleSkillAccessResult.Deny(
                 "stale_skill_entry_id",

@@ -25,29 +25,29 @@
 
 ## 构建和聚焦回归
 
-最新 `dotnet build magic.csproj` 退出 0，0 警告、0 错误，见 [构建日志](../../tmp/trio_20260926/build_11.log)。下列 17 个入口均已完成并退出 0，严格输出与生命周期检查通过，`failures=0 / legacy_debt=0`。有改动影响的入口已重新运行；不把这些入口称为完整套件。
+最新 `dotnet build magic.csproj` 退出 0，0 警告、0 错误。下列 17 个入口均已完成并退出 0，严格输出与生命周期检查通过，`failures=0 / legacy_debt=0`。有改动影响的入口已重新运行；不把这些入口称为完整套件。
 
 | 聚焦入口 | 结果与日志 |
 |---|---|
-| `run_skill_json_import_contract_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_skill_json_import_contract_regression_1790420383007643900.log) |
-| `run_skill_json_directory_round_trip_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_skill_json_directory_round_trip_regression_1790420410626086500.log) |
-| `run_skill_canonical_json_schema_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_skill_canonical_json_schema_regression_1790419745070536300.log) |
-| `run_content_json_schema_export_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_content_json_schema_export_regression.log) |
-| `run_projectile_spell_attack_delivery_content_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_projectile_spell_attack_delivery_content_regression.log) |
-| `run_obsidian_redesign_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_obsidian_redesign_regression.log) |
-| `run_ground_field_lifecycle_payment_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_ground_field_lifecycle_payment_regression.log) |
-| `run_sandstorm_attack_ray_disadvantage_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_sandstorm_attack_ray_disadvantage_regression.log) |
-| `run_attack_roll_modifier_bundle_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_attack_roll_modifier_bundle_regression.log) |
-| `run_ground_control_mastery_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_ground_control_mastery_regression_1790420438868455700.log) |
-| `run_ground_field_ai_marginal_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_ground_field_ai_marginal_regression_1790420691368557300.log) |
-| `run_ground_field_geometry_ai_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_ground_field_geometry_ai_regression_1790420718443993100.log) |
-| `run_battle_terrain_lifetime_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_battle_terrain_lifetime_regression.log) |
-| `run_battle_terrain_effect_state_schema_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_battle_terrain_effect_state_schema_regression.log) |
-| `run_meteor_swarm_terrain_modifier_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_meteor_swarm_terrain_modifier_regression.log) |
-| `run_battle_hit_preview_contract_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_battle_hit_preview_contract_regression.log) |
-| `run_battle_animation_preview_regression` | [PASS / exit 0](../../tmp/trio_20260926/run_battle_animation_preview_regression_1790421694582426500.log) |
+| `run_skill_json_import_contract_regression` | PASS / exit 0 |
+| `run_skill_json_directory_round_trip_regression` | PASS / exit 0 |
+| `run_skill_canonical_json_schema_regression` | PASS / exit 0 |
+| `run_content_json_schema_export_regression` | PASS / exit 0 |
+| `run_projectile_spell_attack_delivery_content_regression` | PASS / exit 0 |
+| `run_obsidian_redesign_regression` | PASS / exit 0 |
+| `run_ground_field_lifecycle_payment_regression` | PASS / exit 0 |
+| `run_sandstorm_attack_ray_disadvantage_regression` | PASS / exit 0 |
+| `run_attack_roll_modifier_bundle_regression` | PASS / exit 0 |
+| `run_ground_control_mastery_regression` | PASS / exit 0 |
+| `run_ground_field_ai_marginal_regression` | PASS / exit 0 |
+| `run_ground_field_geometry_ai_regression` | PASS / exit 0 |
+| `run_battle_terrain_lifetime_regression` | PASS / exit 0 |
+| `run_battle_terrain_effect_state_schema_regression` | PASS / exit 0 |
+| `run_meteor_swarm_terrain_modifier_regression` | PASS / exit 0 |
+| `run_battle_hit_preview_contract_regression` | PASS / exit 0 |
+| `run_battle_animation_preview_regression` | PASS / exit 0 |
 
-生产目录包含 705 个技能，JSON 导入、往返、canonical schema 及 schema 导出一致性均通过。动画预览入口使用 `MAGIC_ANIMATION_PREVIEW_NEW_SKILLS_ONLY=1`，不是预览工具全部历史动画检查。另外，沙暴四向和完整持续场流程的 [headless 集成复验](../../tmp/trio_20260926/sandstorm_integration_headless.log) 退出 0；它不代替下述原生视觉验收。
+生产目录包含 705 个技能，JSON 导入、往返、canonical schema 及 schema 导出一致性均通过。动画预览入口使用 `MAGIC_ANIMATION_PREVIEW_NEW_SKILLS_ONLY=1`，不是预览工具全部历史动画检查。另外，沙暴四向和完整持续场流程的 headless 集成复验 退出 0；它不代替下述原生视觉验收。
 
 ## 原生视觉验收
 
@@ -59,11 +59,11 @@
 
 | 技能 | 原生日志 | 正常速度录像 |
 |---|---|---|
-| 黑曜石碎群 | [16 场景 / exit 0](../../tmp/trio_20260926/obsidian_shards_final.log) | [GIF](../../tmp/trio_20260926/obsidian_shards.gif) |
-| 冻雾爆 | [16 场景 / exit 0](../../tmp/trio_20260926/rime_burst_final.log) | [GIF](../../tmp/trio_20260926/rime_burst.gif) |
-| 沙暴术 | [16 场景 / exit 0](../../tmp/trio_20260926/sandstorm_final.log) | [GIF](../../tmp/trio_20260926/sandstorm.gif) |
+| 黑曜石碎群 | 16 场景 / exit 0 | GIF |
+| 冻雾爆 | 16 场景 / exit 0 | GIF |
+| 沙暴术 | 16 场景 / exit 0 | GIF |
 
-[录像索引](../../tmp/trio_20260926/index.html)包含三套录像；原始 PNG 保存在对应的 `*_final` 目录。GIF 为 1280×720，25 ms 动作帧以 GIF 支持的 20/30 ms 交替编码，悬停信息有额外停留供阅读。GIF 无音轨。
+当时生成三套 GIF 及对应的原始 PNG。临时报告、日志与截图已按[证据保管约定](evidence/README.md)清理。表内保留当时的退出状态。GIF 为 1280×720，25 ms 动作帧以 GIF 支持的 20/30 ms 交替编码，悬停信息有额外停留供阅读。GIF 无音轨。
 
 ## 验证边界
 
@@ -71,4 +71,4 @@
 
 当前 `GameSession` 禁止战斗中完整游戏保存。本次没有新增战中存档或旧格式迁移；地形严格 codec 往返、状态克隆去重、面板重建均不能等同完整战中保存载入验收。
 
-当前运行时归属见 [持续控制场实现](../design/battle/ground_trio_control_fields.md)，批准的数值及设计依据见 [总方案](../proposals/battle/skills/mage_ground_trio_redesign.md)。
+当前运行时归属见 [持续控制场实现](../design/battle/ground_trio_control_fields.md)，批准的数值及设计依据见 [总方案](../archive/implementation-plans/landed/mage_ground_trio_redesign.md)。

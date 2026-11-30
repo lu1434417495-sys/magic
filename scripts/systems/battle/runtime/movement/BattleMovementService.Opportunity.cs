@@ -28,7 +28,7 @@ internal partial class BattleMovementService
             lines.Add("装备效果：此次自愿移动免疫借机攻击。");
             return lines;
         }
-        foreach (var observer in State.GetUnitsTyped().OrderBy(u => u.unit_id.ToString(), StringComparer.Ordinal))
+        foreach (var observer in State.EnumerateUnitsReadOnly().OrderBy(u => u.unit_id.ToString(), StringComparer.Ordinal))
         {
             if (observer.unit_id == ignoredObserverId) continue;
             var view = new BattleUnitReadView(observer);

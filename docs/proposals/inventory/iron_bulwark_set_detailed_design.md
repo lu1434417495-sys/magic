@@ -191,7 +191,7 @@ p是原本已有的人物生命加成，例如战士强健20%。它不是“把�
 | 10 | 158 | 189 | 261 | 72 |
 | 20 | 298 | 357 | 457 | 100 |
 
-这些是固定假设下的均值输入计算，不是实测角色，也未加入种族成年成长、额外奖励或体质变化。当前生产职业仍是 `max_rank=5`；10/20阶只是设计上限20的外推，不宣称可玩内容已开放。低等级若随机获得整套会很强，这是传奇随机获取方案的已知预算风险，不用虚构等级门槛掩盖。
+这些是固定假设下的均值输入计算，不是实测角色，也未加入种族成年成长、额外奖励或体质变化。本节 10/20 阶输入为设计时的静态外推。七个生产职业现已配置到 rank 20。低等级若随机获得整套会很强，这是传奇随机获取方案的已知预算风险，不用虚构等级门槛掩盖。
 
 ### 6.2 收益分开计算
 
@@ -234,7 +234,7 @@ HUD必须分别显示驻足是否成立、打断原因、防守机会、八件�
 - [属性计算](../../../scripts/systems/attributes/AttributeService.cs)、[生命成长上下文](../../../scripts/systems/progression/CharacterHealthGrowthRules.cs)。
 - [套装定义](../../../scripts/player/progression/gear_sets/GearSetDefinition.cs)、[套装评估](../../../scripts/systems/inventory/GearSetEvaluationService.cs)。
 - [真实面向规则](../../../scripts/systems/battle/rules/BattleFacingRules.cs)、[回合事实](../../../scripts/systems/battle/core/BattleUnitTurnState.cs)。
-- [反应状态与冷却](../../../scripts/systems/battle/runtime/BattleEquipmentAbilityStateResolver.cs)、[逻辑攻击协调](../../../scripts/systems/battle/runtime/BattleAttackActionCoordinator.cs)。
+- [反应状态与冷却](../../../scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityStateResolver.cs)、[逻辑攻击协调](../../../scripts/systems/battle/runtime/reactions/BattleAttackActionCoordinator.cs)。
 - [通用检定](../../../scripts/systems/progression/AbilityCheckService.cs)、[装备检定投影](../../../scripts/systems/progression/EquipmentExplorationModifierResolver.cs)。
 - [新世界唯一装备初始化](../../../scripts/systems/persistence/GameSession.UniqueEquipment.cs)。
 

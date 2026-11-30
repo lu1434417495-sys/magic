@@ -23,6 +23,12 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
     internal BattleAiDecision Evaluate(
         UseUnitSkillActionDefinition action,
         BattleAiContext context
+    ) => Evaluate(action, context, null);
+
+    internal BattleAiDecision Evaluate(
+        UseUnitSkillActionDefinition action,
+        BattleAiContext context,
+        Func<BattleAiScoreInput, bool> candidateScoreFilter
     )
     {
         if (action == null || context == null)
@@ -87,10 +93,21 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
                 out BattleAiDecision preparationDecision))
             {
                 BattleAiScoreInput preparationScore = preparationDecision?.score_input;
-                if (preparationScore != null && BattleAiDecisionEngine.IsBetterScoreInputTyped(preparationScore, bestScoreInput))
+                if (
+                    preparationScore != null
+                    && (candidateScoreFilter == null || candidateScoreFilter(preparationScore))
+                    && BattleAiDecisionEngine.IsBetterScoreInputTyped(
+                        preparationScore,
+                        bestScoreInput
+                    )
+                )
                 {
                     bestScoreInput = preparationScore;
                     bestDecision = preparationDecision;
+                }
+                else if (candidateScoreFilter != null)
+                {
+                    preparationDecision?.ClearOwnedRuntimeReferences();
                 }
                 continue;
             }
@@ -449,6 +466,14 @@ internal sealed class BattleAiUnitSkillCandidateEvaluator
                             if (!PassesFriendlyFireLimits(action, scoreInput))
                             {
                                 TraceAddBlockReason(actionTrace, "friendly_fire_limit");
+                                continue;
+                            }
+                            if (
+                                candidateScoreFilter != null
+                                && !candidateScoreFilter(scoreInput)
+                            )
+                            {
+                                TraceAddBlockReason(actionTrace, "candidate_score_filter");
                                 continue;
                             }
 

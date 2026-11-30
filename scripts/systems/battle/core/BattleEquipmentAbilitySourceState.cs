@@ -16,6 +16,7 @@ public enum EquipmentAbilitySourceKind
 
 public sealed class BattleEquipmentAbilitySourceState
 {
+    private static readonly StringName EmptyStringName = new("");
     private static readonly StringName SourceKindPlayerPersistentEquipment =
         "player_persistent_equipment";
     private static readonly StringName SourceKindPlayerPersistentGearSetThreshold =
@@ -24,6 +25,8 @@ public sealed class BattleEquipmentAbilitySourceState
         "enemy_battle_only_equipment";
     private static readonly StringName SourceKindBattleStatusDerived =
         "battle_status_derived";
+
+    private static bool IsEmpty(StringName value) => value == null || value.IsEmpty;
 
     private static readonly string[] RequiredFields =
     {
@@ -35,10 +38,10 @@ public sealed class BattleEquipmentAbilitySourceState
         "ability_ids",
     };
 
-    public StringName EffectiveInstanceKey { get; set; } = "";
-    public StringName EquipmentDefId { get; set; } = "";
-    public StringName SourceEquipmentInstanceId { get; set; } = "";
-    public StringName GearSetId { get; set; } = "";
+    public StringName EffectiveInstanceKey { get; set; } = EmptyStringName;
+    public StringName EquipmentDefId { get; set; } = EmptyStringName;
+    public StringName SourceEquipmentInstanceId { get; set; } = EmptyStringName;
+    public StringName GearSetId { get; set; } = EmptyStringName;
     public EquipmentAbilitySourceKind SourceKind { get; set; } =
         EquipmentAbilitySourceKind.Unknown;
     public List<StringName> AbilityIds { get; set; } = new();
@@ -97,7 +100,7 @@ public sealed class BattleEquipmentAbilitySourceState
                 SourceKindEnemyBattleOnlyEquipment,
             EquipmentAbilitySourceKind.BattleStatusDerived =>
                 SourceKindBattleStatusDerived,
-            _ => "",
+            _ => EmptyStringName,
         };
     }
 
@@ -154,7 +157,7 @@ public sealed class BattleEquipmentAbilitySourceState
             payload["ability_ids"].AsGodotArray()
         );
 
-        if (effectiveInstanceKey == "" || equipmentDefId == "")
+        if (IsEmpty(effectiveInstanceKey) || IsEmpty(equipmentDefId))
             return false;
         if (sourceKind == EquipmentAbilitySourceKind.Unknown)
             return false;
@@ -164,20 +167,20 @@ public sealed class BattleEquipmentAbilitySourceState
             sourceKind
                 is EquipmentAbilitySourceKind.PlayerPersistentEquipment
                     or EquipmentAbilitySourceKind.PlayerPersistentGearSetThreshold
-            && sourceEquipmentInstanceId == ""
+            && IsEmpty(sourceEquipmentInstanceId)
         )
             return false;
         if (
             sourceKind == EquipmentAbilitySourceKind.PlayerPersistentGearSetThreshold
-                ? gearSetId == ""
-                : gearSetId != ""
+                ? IsEmpty(gearSetId)
+                : !IsEmpty(gearSetId)
         )
             return false;
         if (
             sourceKind
                 is EquipmentAbilitySourceKind.EnemyBattleOnlyEquipment
                     or EquipmentAbilitySourceKind.BattleStatusDerived
-            && sourceEquipmentInstanceId != ""
+            && !IsEmpty(sourceEquipmentInstanceId)
         )
             return false;
 
@@ -191,9 +194,8 @@ public sealed class BattleEquipmentAbilitySourceState
             return result;
         foreach (StringName abilityId in abilityIds)
         {
-            StringName normalized = ProgressionDataUtils.to_string_name(abilityId);
-            if (normalized != "")
-                result.Add(normalized.ToString());
+            if (!IsEmpty(abilityId))
+                result.Add(abilityId.ToString());
         }
         return result;
     }
@@ -209,7 +211,7 @@ public sealed class BattleEquipmentAbilitySourceState
             if (!IsStringNamePayloadType(value.VariantType.ToString()))
                 return null;
             StringName normalized = ToStringName(value);
-            if (normalized == "" || !seen.Add(normalized))
+            if (IsEmpty(normalized) || !seen.Add(normalized))
                 return null;
             result.Add(normalized);
         }
@@ -279,11 +281,16 @@ internal sealed class BattleEquipmentAbilityIdReadView :
 
 internal sealed class BattleEquipmentAbilitySourceReadView
 {
+    private static readonly StringName EmptyId = new();
+    private readonly StringName _statusUnitId;
+    private readonly string _statusBindingId;
+    private StringName _effectiveInstanceKey;
+
     internal BattleEquipmentAbilitySourceReadView(
         BattleEquipmentAbilitySourceState source
     )
     {
-        EffectiveInstanceKey = source.EffectiveInstanceKey;
+        _effectiveInstanceKey = source.EffectiveInstanceKey;
         EquipmentDefId = source.EquipmentDefId;
         SourceEquipmentInstanceId =
             source.SourceEquipmentInstanceId;
@@ -296,7 +303,27 @@ internal sealed class BattleEquipmentAbilitySourceReadView
             );
     }
 
-    internal StringName EffectiveInstanceKey { get; }
+    internal BattleEquipmentAbilitySourceReadView(
+        StringName statusUnitId,
+        string statusBindingId,
+        StringName statusEquipmentId,
+        BattleEquipmentAbilityIdReadView abilityIds
+    )
+    {
+        _statusUnitId = statusUnitId;
+        _statusBindingId = statusBindingId;
+        EquipmentDefId = statusEquipmentId;
+        SourceEquipmentInstanceId = EmptyId;
+        GearSetId = EmptyId;
+        SourceKind = EquipmentAbilitySourceKind.BattleStatusDerived;
+        AbilityIds = abilityIds;
+    }
+
+    // Most profile queries only need the binding and source kind.
+    // Build the status identity when a consumer needs its effective key.
+    internal StringName EffectiveInstanceKey => _statusBindingId == null
+        ? _effectiveInstanceKey
+        : _effectiveInstanceKey ??= new StringName($"battle_status:{_statusUnitId}:{_statusBindingId}");
     internal StringName EquipmentDefId { get; }
     internal StringName SourceEquipmentInstanceId { get; }
     internal StringName GearSetId { get; }

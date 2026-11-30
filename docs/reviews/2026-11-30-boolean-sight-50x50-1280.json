@@ -1,0 +1,590 @@
+{
+  "method": {
+    "scenario": "large_scale_50x50_120u",
+    "map_cells": 2500,
+    "units_at_start": 120,
+    "git_revision": "d1049c03ab5c387157f33eae897028680fe31256",
+    "checkout": "main dirty; isolated frozen inputs on both sides",
+    "baseline": "Candidate 1 with the original full ray enumeration for Boolean queries",
+    "production_owner": "scripts/systems/battle/rules/BattleSkillLineOfSightRules.cs",
+    "source_sha256": {
+      "before": "a7f1e839bf41024e7b46ff8d5d821d46cb2de9f395e28c6cdae7c885f02c7cc4",
+      "after": "891439b7bfd1cd231d118a9b57cbe7ce80effa56c89a81f63b3567bb3bfaa6bb"
+    },
+    "unmodified_candidate1_grid_sha256": "0528114f04c2f408fe51703ea4c6c87e2e758163b6192aef228996712a549e3d",
+    "baseline_input_manifest_sha256": "9bf1e402e0af924dca087edac060e582a222dc5eb3fe1d80680411c340574a39",
+    "alignment_with_candidate1_reference": {
+      "restored_unrelated_world_map_inputs": [
+        "scenes/main/world_map.tscn",
+        "scripts/systems/game_runtime/GameRuntimeFacade.Commands.cs",
+        "scripts/systems/game_runtime/GameRuntimeFacade.Exploration.cs",
+        "scripts/systems/game_runtime/GameRuntimeFacade.cs",
+        "scripts/systems/game_runtime/WorldMapRuntimeProxy.cs",
+        "scripts/systems/game_runtime/WorldMapSystem.Hud.cs",
+        "scripts/systems/game_runtime/WorldMapSystem.Navigation.cs",
+        "scripts/systems/game_runtime/WorldMapSystem.cs",
+        "scripts/systems/game_runtime/WorldRuntimeViewModel.cs",
+        "scripts/ui/PartyManagementWindow.Exploration.cs",
+        "scripts/ui/WorldMapHoverTooltip.cs",
+        "scripts/ui/WorldMapLegendOverlay.cs",
+        "scripts/ui/WorldMapMinimap.cs",
+        "scripts/ui/WorldMapView.cs"
+      ],
+      "reason": "First default isolated build of the current snapshot reported 56 MAGICARCH001 diagnostics in WorldMapSystem.Navigation.cs and WorldMapSystem.Hud.cs. Used the preceding validated candidate-1 world-map inputs for both measured assemblies."
+    },
+    "settings": {
+      "AI_LARGE_BENCH_ISSUE_MAX_SECONDS": "14400",
+      "AI_LARGE_BENCH_MAX_AI_TURNS": "1280",
+      "AI_LARGE_BENCH_MAX_ITERATIONS": "120000",
+      "AI_LARGE_BENCH_MEASURED_RUNS": "1",
+      "AI_LARGE_BENCH_MUTATION_GUARD_ABORT_PROCESS": "false",
+      "AI_LARGE_BENCH_MUTATION_GUARD_ENABLED": "false",
+      "AI_LARGE_BENCH_TOP_HOTSPOTS": "20",
+      "AI_LARGE_BENCH_WARMUP_AI_TURNS": "0",
+      "configuration": "Debug",
+      "role": "sampled direct geometry, IssueCommand and replay parity",
+      "seed": 16810
+    },
+    "seeded_random_generators": [
+      "GD.Seed",
+      "TrueRandomSeedService.ConfigureDeterministicForTests"
+    ],
+    "processes": "Separate fresh Godot processes; one run per side; baseline first.",
+    "source_control": "Compiled C# manifests compared before and after. Only the LOS owner differs between the two measured assemblies.",
+    "benchmark_runner": "tests/battle_runtime/benchmarks/run_battle_ai_large_scale_50x50_benchmark.cs",
+    "instrumentation": "Observation direct geometry sampled at the call to HasObservablePath for about 1 in 64 cross-faction pairs. No probes inside LOS. Total refresh and IssueCommand measured inclusively, GC.GetAllocatedBytesForCurrentThread. Command and state encoding outside the timed IssueCommand; reaction markers inside. Span times overlap.",
+    "GB_bytes": 1000000000,
+    "comparison_baseline": "Candidate 1 with single-cell admission and the original complete enumeration.",
+    "build_flags": [
+      "-c Debug",
+      "-p:MagicEnableAiMutationDiagnostics=false",
+      "-p:MagicEnablePreviewBorrowDiagnostics=false",
+      "-p:MagicEnablePreviewCopyDiagnostics=false"
+    ],
+    "scope": "One paired seed and one deterministic workload ending at 1280 decisions. The continuous 128-command windows share the same run.",
+    "geometry_oracle": "Each build exercised the original complete-ray API; ordered cells/endpoints and smoke results were also compared byte for byte across builds. Both fixed-start and unit-to-unit boolean predicates were independently checked."
+  },
+  "parity": {
+    "decisions": 1280,
+    "ordered_command_types": {
+      "skill": 760,
+      "wait": 427,
+      "move": 93
+    },
+    "pre_and_post_snapshots": 2560,
+    "unit_observations_compared": 307200,
+    "first_pre_command_tu": 5,
+    "last_post_command_tu": 725,
+    "reaction_events": 21776,
+    "reaction_events_by_kind": {
+      "boundary_begin": 2560,
+      "boundary_complete": 2560,
+      "boundary_dispose": 2560,
+      "counterattack_drain_begin": 2564,
+      "counterattack_drain_end": 2564,
+      "movement_drain_begin": 4,
+      "movement_drain_end": 4,
+      "root_completed_begin": 1280,
+      "root_completed_end": 1280,
+      "root_drain_begin": 2560,
+      "root_drain_end": 2560,
+      "root_settled": 1280
+    },
+    "commands_with_actual_reaction_dispatch_or_dequeue": 0,
+    "ordered_batch_report_entries": 95,
+    "ordered_batch_log_lines": 1588,
+    "previous_candidate1_short_run_identical_command_rows": 128,
+    "trace_file_sha256": {
+      "before": "bcf4506b30dccfd3faf6514f2aa2fececd17d6e39c9cb8b6db21d98de57326ac",
+      "after": "bcf4506b30dccfd3faf6514f2aa2fececd17d6e39c9cb8b6db21d98de57326ac"
+    },
+    "sequence_sha256": {
+      "commands": "ff7f6f0fe6c76e3c358810a7a47a0753d2c800adeb45c08b22b42054c288a293",
+      "observation": "34d5b848a5046b79fa2fda28b396c773d9eca2003f2adbca3f2ed950c28d7389",
+      "unit_snapshots": "04286d5cc78c82ff0dbc5c5860d579ee35906cfb752e3c66b6635683118b2ff4",
+      "reaction_order": "55d247da67a49724997d3a9ab78dc4251c4faedd7622390254eeff66ccadcda0",
+      "batch_outputs": "e456e5fd20d4ad5e60f73ec4ce23881f5807efe5ab32db4e80a960cc6faa043d"
+    },
+    "full_ray_differentials": {
+      "geometry.txt": [
+        "case=corner_clear|expected=true|bool=true|count=1|rays=(1,1)>(2,2):[(1,1),(2,1),(1,2),(2,2)]",
+        "case=corner_block_source_x|expected=false|bool=false|count=0|rays=",
+        "case=corner_block_source_y|expected=false|bool=false|count=0|rays=",
+        "case=corner_block_x_to_diagonal|expected=false|bool=false|count=0|rays=",
+        "case=corner_block_y_to_diagonal|expected=false|bool=false|count=0|rays=",
+        "case=multi_target_only_later_endpoint_clear|expected=true|bool=true|count=1|rays=(0,1)>(3,2):[(0,1),(1,1),(2,1),(1,2),(2,2),(3,2)]",
+        "case=deep_water_forward_no_tag|expected=false|bool=false|count=0|rays=",
+        "case=deep_water_reverse_no_tag|expected=true|bool=true|count=1|rays=(2,1)>(0,1):[(2,1),(1,1),(0,1)]",
+        "case=deep_water_forward_swim|expected=true|bool=true|count=1|rays=(0,1)>(2,1):[(0,1),(1,1),(2,1)]",
+        "case=deep_water_reverse_swim|expected=true|bool=true|count=1|rays=(2,1)>(0,1):[(2,1),(1,1),(0,1)]",
+        "case=same_cell|expected=true|bool=true|count=1|rays=(1,1)>(1,1):[(1,1)]",
+        "case=target_anchor_out_of_bounds|expected=false|bool=false|count=0|rays="
+      ],
+      "geometry2.txt": [
+        "kind=geometry|case=multi_cell_later_only|expected=true|enum=true|target_bool=true|fixed=(0,0):false/false,(0,1):true/true,(1,1):true/true|count=1|rays=(0,1)>(4,1):[(0,1),(1,1),(2,1),(3,1),(4,1)]",
+        "kind=geometry|case=multi_cell_all_blocked|expected=false|enum=false|target_bool=false|fixed=(0,0):false/false,(0,1):false/false|count=0|rays=",
+        "kind=geometry|case=diagonal_clear|expected=true|enum=true|target_bool=true|fixed=(1,1):true/true|count=1|rays=(1,1)>(2,2):[(1,1),(2,1),(1,2),(2,2)]",
+        "kind=geometry|case=diagonal_block_source_x|expected=false|enum=false|target_bool=false|fixed=(1,1):false/false|count=0|rays=",
+        "kind=geometry|case=diagonal_block_source_y|expected=false|enum=false|target_bool=false|fixed=(1,1):false/false|count=0|rays=",
+        "kind=geometry|case=diagonal_block_x_diagonal|expected=false|enum=false|target_bool=false|fixed=(1,1):false/false|count=0|rays=",
+        "kind=geometry|case=diagonal_block_y_diagonal|expected=false|enum=false|target_bool=false|fixed=(1,1):false/false|count=0|rays=",
+        "kind=geometry|case=start_equals_end|expected=true|enum=true|target_bool=true|fixed=(1,1):true/true|count=1|rays=(1,1)>(1,1):[(1,1)]",
+        "kind=smoke|case=open_rays_some_smoky|enum=true|target_bool=true|observable=true|disadvantage=false|personal=true|smoke=(3,0)|count=2|rays=(0,1)>(4,0):[(0,1),(1,1),(2,1),(2,0),(3,0),(4,0)];(0,1)>(4,2):[(0,1),(1,1),(2,1),(2,2),(3,2),(4,2)]",
+        "kind=smoke|case=open_rays_all_smoky|enum=true|target_bool=true|observable=true|disadvantage=true|personal=false|smoke=(3,0),(3,2)|count=2|rays=(0,1)>(4,0):[(0,1),(1,1),(2,1),(2,0),(3,0),(4,0)];(0,1)>(4,2):[(0,1),(1,1),(2,1),(2,2),(3,2),(4,2)]",
+        "kind=smoke|case=diagonal_corner_smoky|enum=true|target_bool=true|observable=true|disadvantage=true|personal=false|smoke=(1,0)|count=1|rays=(0,0)>(2,2):[(0,0),(1,0),(0,1),(1,1),(2,1),(1,2),(2,2)]"
+      ]
+    }
+  },
+  "before": {
+    "exit_code": 0,
+    "report_sha256": "2742179f2471f4bca5064b804227fecfebf2660b9076c81f538216c11a8441f3",
+    "assembly_sha256": "38569f5cf35a872e6191b8552eb7be3e9e6e5cc41b3a55f86242631377b516bd",
+    "assembly_mvid": "ec6d484c-ff6f-4f36-afdc-ca69f91a4faf",
+    "instrumented_csharp_files_sha256": "826f315b9a7c279c97bedb051eef2172d2ba2ead0b9cc422e860d5f0cd27c725",
+    "godot": "4.6.2-stable (official)",
+    "dotnet": ".NET 8.0.34",
+    "build": "Debug",
+    "decisions": 1280,
+    "regular": 712,
+    "complex": 568,
+    "final_tu": 725,
+    "termination": "bounded_ai_turns_reached",
+    "wall_seconds": 1937.196,
+    "issue_windows": [
+      {
+        "first_decision": 1,
+        "decisions": 128,
+        "seconds": 95.7024851,
+        "allocated_bytes": 9577067736
+      },
+      {
+        "first_decision": 129,
+        "decisions": 128,
+        "seconds": 90.3255131,
+        "allocated_bytes": 8894088504
+      },
+      {
+        "first_decision": 257,
+        "decisions": 128,
+        "seconds": 100.4364673,
+        "allocated_bytes": 8349172712
+      },
+      {
+        "first_decision": 385,
+        "decisions": 128,
+        "seconds": 71.1576464,
+        "allocated_bytes": 7142319264
+      },
+      {
+        "first_decision": 513,
+        "decisions": 128,
+        "seconds": 68.5235345,
+        "allocated_bytes": 7347646400
+      },
+      {
+        "first_decision": 641,
+        "decisions": 128,
+        "seconds": 61.7995574,
+        "allocated_bytes": 6111097528
+      },
+      {
+        "first_decision": 769,
+        "decisions": 128,
+        "seconds": 59.9706935,
+        "allocated_bytes": 6461656072
+      },
+      {
+        "first_decision": 897,
+        "decisions": 128,
+        "seconds": 75.2002371,
+        "allocated_bytes": 7677185080
+      },
+      {
+        "first_decision": 1025,
+        "decisions": 128,
+        "seconds": 68.4177574,
+        "allocated_bytes": 6737268760
+      },
+      {
+        "first_decision": 1153,
+        "decisions": 128,
+        "seconds": 74.8623249,
+        "allocated_bytes": 6851683216
+      }
+    ],
+    "issue_command": {
+      "calls": 1280,
+      "seconds": 766.3962167,
+      "allocated_bytes": 75149185272
+    },
+    "observation": {
+      "other_issue": {
+        "observer_target_pairs": 10435020,
+        "pairs_with_open_geometry": 10435020,
+        "sampled_pairs": 162464,
+        "refresh": {
+          "calls": 1501,
+          "seconds": 335.9689712,
+          "allocated_bytes": 29612488688
+        },
+        "sampled_direct_geometry": {
+          "calls": 162464,
+          "seconds": 4.7541314,
+          "allocated_bytes": 440441192
+        },
+        "sampled_hidden_detection": {
+          "calls": 0,
+          "seconds": 0.0,
+          "allocated_bytes": 0
+        }
+      },
+      "command_tail": {
+        "observer_target_pairs": 8869860,
+        "pairs_with_open_geometry": 8869860,
+        "sampled_pairs": 138907,
+        "refresh": {
+          "calls": 1280,
+          "seconds": 283.6509771,
+          "allocated_bytes": 25127551160
+        },
+        "sampled_direct_geometry": {
+          "calls": 138907,
+          "seconds": 4.2720232,
+          "allocated_bytes": 378413400
+        },
+        "sampled_hidden_detection": {
+          "calls": 0,
+          "seconds": 0.0,
+          "allocated_bytes": 0
+        }
+      }
+    },
+    "total_refresh": {
+      "calls": 2781,
+      "seconds": 619.6199483,
+      "allocated_bytes": 54740039848
+    },
+    "sampled_geometry": {
+      "calls": 301371,
+      "seconds": 9.0261546,
+      "allocated_bytes": 818854592
+    }
+  },
+  "after": {
+    "exit_code": 0,
+    "report_sha256": "03d5f2840507157915ddec240c4a09fce7785e24578299887e6855a6f6202c2d",
+    "assembly_sha256": "dce20ce00398d56a710830b0a14d33e6d5f1cf6394f9ec8d63fff57ff4827411",
+    "assembly_mvid": "03404e59-c324-480f-9a04-474d4a23c4a4",
+    "instrumented_csharp_files_sha256": "101054c79aec96dd4fea031d7c88c7138bdb44887a4e5ba73c1e3cba0156ed0c",
+    "godot": "4.6.2-stable (official)",
+    "dotnet": ".NET 8.0.34",
+    "build": "Debug",
+    "decisions": 1280,
+    "regular": 712,
+    "complex": 568,
+    "final_tu": 725,
+    "termination": "bounded_ai_turns_reached",
+    "wall_seconds": 1358.529,
+    "issue_windows": [
+      {
+        "first_decision": 1,
+        "decisions": 128,
+        "seconds": 53.6384029,
+        "allocated_bytes": 5223418576
+      },
+      {
+        "first_decision": 129,
+        "decisions": 128,
+        "seconds": 52.2217223,
+        "allocated_bytes": 5218973008
+      },
+      {
+        "first_decision": 257,
+        "decisions": 128,
+        "seconds": 48.3720049,
+        "allocated_bytes": 4927274176
+      },
+      {
+        "first_decision": 385,
+        "decisions": 128,
+        "seconds": 41.7266362,
+        "allocated_bytes": 4220442664
+      },
+      {
+        "first_decision": 513,
+        "decisions": 128,
+        "seconds": 42.789103,
+        "allocated_bytes": 4343583576
+      },
+      {
+        "first_decision": 641,
+        "decisions": 128,
+        "seconds": 29.8108036,
+        "allocated_bytes": 3563322120
+      },
+      {
+        "first_decision": 769,
+        "decisions": 128,
+        "seconds": 31.4050056,
+        "allocated_bytes": 3788654032
+      },
+      {
+        "first_decision": 897,
+        "decisions": 128,
+        "seconds": 37.6868325,
+        "allocated_bytes": 4399829288
+      },
+      {
+        "first_decision": 1025,
+        "decisions": 128,
+        "seconds": 32.2847754,
+        "allocated_bytes": 3896163336
+      },
+      {
+        "first_decision": 1153,
+        "decisions": 128,
+        "seconds": 33.5747231,
+        "allocated_bytes": 3942158432
+      }
+    ],
+    "issue_command": {
+      "calls": 1280,
+      "seconds": 403.5100095,
+      "allocated_bytes": 43523819208
+    },
+    "observation": {
+      "other_issue": {
+        "observer_target_pairs": 10435020,
+        "pairs_with_open_geometry": 10435020,
+        "sampled_pairs": 162464,
+        "refresh": {
+          "calls": 1501,
+          "seconds": 154.9585425,
+          "allocated_bytes": 12507536024
+        },
+        "sampled_direct_geometry": {
+          "calls": 162464,
+          "seconds": 2.236174,
+          "allocated_bytes": 174767264
+        },
+        "sampled_hidden_detection": {
+          "calls": 0,
+          "seconds": 0.0,
+          "allocated_bytes": 0
+        }
+      },
+      "command_tail": {
+        "observer_target_pairs": 8869860,
+        "pairs_with_open_geometry": 8869860,
+        "sampled_pairs": 138907,
+        "refresh": {
+          "calls": 1280,
+          "seconds": 127.5250472,
+          "allocated_bytes": 10607291600
+        },
+        "sampled_direct_geometry": {
+          "calls": 138907,
+          "seconds": 1.8184877,
+          "allocated_bytes": 149324368
+        },
+        "sampled_hidden_detection": {
+          "calls": 0,
+          "seconds": 0.0,
+          "allocated_bytes": 0
+        }
+      }
+    },
+    "total_refresh": {
+      "calls": 2781,
+      "seconds": 282.4835897,
+      "allocated_bytes": 23114827624
+    },
+    "sampled_geometry": {
+      "calls": 301371,
+      "seconds": 4.0546617000000005,
+      "allocated_bytes": 324091632
+    }
+  },
+  "comparison": {
+    "issue_command": {
+      "seconds": {
+        "before": 766.3962167,
+        "after": 403.5100095,
+        "saved": 362.88620719999994,
+        "reduction_percent": 47.3497
+      },
+      "allocated_bytes": {
+        "before": 75149185272,
+        "after": 43523819208,
+        "saved": 31625366064,
+        "reduction_percent": 42.0834
+      }
+    },
+    "total_refresh": {
+      "seconds": {
+        "before": 619.6199483,
+        "after": 282.4835897,
+        "saved": 337.13635860000005,
+        "reduction_percent": 54.4102
+      },
+      "allocated_bytes": {
+        "before": 54740039848,
+        "after": 23114827624,
+        "saved": 31625212224,
+        "reduction_percent": 57.7735
+      }
+    },
+    "sampled_geometry": {
+      "seconds": {
+        "before": 9.0261546,
+        "after": 4.0546617000000005,
+        "saved": 4.971492899999999,
+        "reduction_percent": 55.0787
+      },
+      "allocated_bytes": {
+        "before": 818854592,
+        "after": 324091632,
+        "saved": 494762960,
+        "reduction_percent": 60.4213
+      }
+    },
+    "fixture_wall_seconds": {
+      "before": 1937.196,
+      "after": 1358.529,
+      "reduction_percent": 29.8714
+    },
+    "issue_windows": [
+      {
+        "first_decision": 1,
+        "last_decision": 128,
+        "time_reduction_percent": 43.953,
+        "allocation_reduction_percent": 45.4591
+      },
+      {
+        "first_decision": 129,
+        "last_decision": 256,
+        "time_reduction_percent": 42.185,
+        "allocation_reduction_percent": 41.3209
+      },
+      {
+        "first_decision": 257,
+        "last_decision": 384,
+        "time_reduction_percent": 51.8382,
+        "allocation_reduction_percent": 40.9849
+      },
+      {
+        "first_decision": 385,
+        "last_decision": 512,
+        "time_reduction_percent": 41.3603,
+        "allocation_reduction_percent": 40.9094
+      },
+      {
+        "first_decision": 513,
+        "last_decision": 640,
+        "time_reduction_percent": 37.5556,
+        "allocation_reduction_percent": 40.8847
+      },
+      {
+        "first_decision": 641,
+        "last_decision": 768,
+        "time_reduction_percent": 51.7621,
+        "allocation_reduction_percent": 41.691
+      },
+      {
+        "first_decision": 769,
+        "last_decision": 896,
+        "time_reduction_percent": 47.6327,
+        "allocation_reduction_percent": 41.3671
+      },
+      {
+        "first_decision": 897,
+        "last_decision": 1024,
+        "time_reduction_percent": 49.8847,
+        "allocation_reduction_percent": 42.6896
+      },
+      {
+        "first_decision": 1025,
+        "last_decision": 1152,
+        "time_reduction_percent": 52.8123,
+        "allocation_reduction_percent": 42.17
+      },
+      {
+        "first_decision": 1153,
+        "last_decision": 1280,
+        "time_reduction_percent": 55.1514,
+        "allocation_reduction_percent": 42.4644
+      }
+    ]
+  },
+  "focused_counterattack": {
+    "fixture": "tests/battle_runtime/runtime/run_battle_counterattack_execution_parity_regression.cs",
+    "additional_ai_decisions": 0,
+    "exit_codes": [
+      0,
+      0
+    ],
+    "seed": 16810,
+    "ordered_event_kinds": [
+      "boundary_begin",
+      "counterattack_enqueued",
+      "boundary_complete",
+      "root_drain_begin",
+      "counterattack_drain_begin",
+      "counterattack_dequeue",
+      "counterattack_approved",
+      "immediate_weapon_request_execute_begin",
+      "boundary_begin",
+      "boundary_complete",
+      "immediate_weapon_request_execute_end",
+      "boundary_dispose",
+      "counterattack_drain_end",
+      "root_drain_end",
+      "root_completed_begin",
+      "root_completed_end",
+      "root_drain_begin",
+      "counterattack_drain_begin",
+      "counterattack_drain_end",
+      "root_drain_end",
+      "root_settled",
+      "boundary_dispose"
+    ],
+    "before_after_trace_sha256": "d030a3c143b670b5182fa28ae00a4c8f3384c6e5b15e0b63a1e22aa2c3c5c8ab",
+    "contract": "Forced hit and 100% counterattack capability. The original attacker lost HP before the original reaction root returned, the queue emptied, and the defender spent one charge and two stamina. Both runs passed the original assertions."
+  },
+  "validation": {
+    "frozen_build_exit_codes": [
+      0,
+      0
+    ],
+    "frozen_regressions_passing_on_both": [
+      "tests/battle_runtime/rules/run_sandstorm_attack_ray_disadvantage_regression.cs",
+      "tests/battle_runtime/runtime/run_observation_senses_regression.cs",
+      "tests/battle_runtime/runtime/run_battle_concealment_regression.cs"
+    ],
+    "workspace_default_build": {
+      "exit_code": 0,
+      "unique_errors": 0,
+      "error_codes": [],
+      "error_files": [],
+      "workspace_regressions": [
+        {
+          "runner": "tests/battle_runtime/rules/run_sandstorm_attack_ray_disadvantage_regression.cs",
+          "exit_code": 0
+        },
+        {
+          "runner": "tests/battle_runtime/runtime/run_observation_senses_regression.cs",
+          "exit_code": 0
+        },
+        {
+          "runner": "tests/battle_runtime/runtime/run_battle_concealment_regression.cs",
+          "exit_code": 0
+        }
+      ]
+    },
+    "latest_focused_ray_test_sha256": "74a34ef917c43654e7a116c09d7aced6180f8bc201b981c583b7b013466ed1c1",
+    "latest_focused_ray_test_exit_codes": [
+      0,
+      0
+    ]
+  }
+}

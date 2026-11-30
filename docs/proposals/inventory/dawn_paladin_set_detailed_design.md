@@ -147,7 +147,7 @@
 
 ### 5.1 胫甲的冲锋奖励
 
-只作用于有正式 `charge` 效果的技能。既有 [BattleChargeResolver](../../../scripts/systems/battle/runtime/BattleChargeResolver.cs) 从技能射程取得最大冲锋距离，不能用普通移动属性冒充 +2 冲锋距离；需增加通用 charge-range query，同时接入合法性、路径、预览与 AI。
+只作用于有正式 `charge` 效果的技能。既有 [BattleChargeResolver](../../../scripts/systems/battle/runtime/movement/BattleChargeResolver.cs) 从技能射程取得最大冲锋距离，不能用普通移动属性冒充 +2 冲锋距离；需增加通用 charge-range query，同时接入合法性、路径、预览与 AI。
 
 冲锋实际位移至少一格后，授予一个待用攻击机会，有效至本次正常行动结束；同一行动多次冲锋只刷新为一个，不累计。此后首次近战攻击尝试消费机会，未命中也消费；该次攻击的首个合格主直接伤害段获得2D6光耀，同目标后续段不再重复本组附伤。若该指令还命中其他目标，它们可按自身条件取护手/誓戒/化身骰，但不分享胫甲这一次2D6机会。若冲锋自身包含合格近战接触段，就在该段消费；纯路径碰撞、推挤和沿途AoE不冒充首次近战攻击。
 
@@ -194,7 +194,7 @@
 3. 掷前一次性优势/加值已归入本次快照，不因第二次掷骰再消费一份；一次性状态在整个豁免最终结束后只清理一次。日志保留两次骰与最终采用结果，只有最终结果进入伤害/状态判定。
 4. 同一次豁免最多一次装备失败重掷；若未来有多个同类候选，由通用替换组/显式优先级及稳定来源键确定唯一来源，不串联成无限重掷。现有半身人幸运只处理攻击骰，与本戒不共用或额外增加豁免次数。
 
-当前[正式豁免结算](../../../scripts/systems/battle/rules/BattleSaveResolver.cs)只进行一次豁免掷骰，[装备豁免修正](../../../scripts/systems/battle/runtime/BattleEquipmentAbilityRuntimeService.SaveModifier.cs)只支持掷前优势；**失败后重掷尚未实现**。需要通用typed失败重掷候选/用量入口与双次结果记录，真实执行、`EstimateSaveSuccessProbabilityResult`、预览分支和AI共用；不能仅配置一个不存在的trigger或把“重掷”翻译成永久优势。具体用量沿现有实例每战账本，不新增永久角色字段。
+当前[正式豁免结算](../../../scripts/systems/battle/rules/BattleSaveResolver.cs)只进行一次豁免掷骰，[装备豁免修正](../../../scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.SaveModifier.cs)只支持掷前优势；**失败后重掷尚未实现**。需要通用typed失败重掷候选/用量入口与双次结果记录，真实执行、`EstimateSaveSuccessProbabilityResult`、预览分支和AI共用；不能仅配置一个不存在的trigger或把“重掷”翻译成永久优势。具体用量沿现有实例每战账本，不新增永久角色字段。
 
 ### 5.6 徽章：不屈誓心
 
@@ -204,7 +204,7 @@
 
 ## 6. 收益与数值边界
 
-以下为静态公式推导和数值设计，不是战斗模拟或实战验收。当前职业配置仍为rank5；10/15/20表沿已核实的成长公式延伸，不补造尚未配置的晋升条件、职业能力或敌人曲线。
+以下为静态公式推导和数值设计，不是战斗模拟或实战验收。本节形成时职业配置为 rank 5。10/15/20 表沿当时的成长公式延伸。当前晋升条件见[七职业 1–20 阶](../../design/progression/profession_ranks_1_20.md)。
 
 ### 6.1 完全随机获取
 
@@ -421,7 +421,7 @@
 
 建议临时生命 owner 为 `BattleUnitTemporaryHitPointState`，只保存剩余值、到期 TU 与来源身份；`BattleTemporaryHitPointService` 负责授予择优与消费。战斗单位只读视图、detached branch、AI mutation-exact snapshot 必须同步。伤害仍由 canonical resolver 编排，不另开一条“套装伤害”管线。
 
-关键源码依据：[显式环境组装](../../../scripts/systems/game_runtime/BattleSessionFacade.cs)、[已有护盾 owner](../../../scripts/systems/battle/core/BattleUnitShieldState.cs)、[护盾到 HP 的统一投影](../../../scripts/systems/battle/rules/DamageApplicationProjection.cs)、[当前受伤者自身 finalized reaction](../../../scripts/systems/battle/runtime/BattleEquipmentAbilityRuntimeService.cs)、[当前仅优势型 save modifier](../../../scripts/systems/battle/runtime/BattleEquipmentAbilityRuntimeService.SaveModifier.cs)、[套装锚点选择](../../../scripts/systems/inventory/GearSetEvaluationService.cs)、[每战实例用量键](../../../scripts/systems/battle/rules/EquipmentAbilityUsageRuntime.Period.cs)。
+关键源码依据：[显式环境组装](../../../scripts/systems/game_runtime/BattleSessionFacade.cs)、[已有护盾 owner](../../../scripts/systems/battle/core/BattleUnitShieldState.cs)、[护盾到 HP 的统一投影](../../../scripts/systems/battle/rules/DamageApplicationProjection.cs)、[当前受伤者自身 finalized reaction](../../../scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.cs)、[当前仅优势型 save modifier](../../../scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.SaveModifier.cs)、[套装锚点选择](../../../scripts/systems/inventory/GearSetEvaluationService.cs)、[每战实例用量键](../../../scripts/systems/battle/rules/EquipmentAbilityUsageRuntime.Period.cs)。
 
 光环查询从显式 battle state 收集当前有效来源；可复用范围与阵营规则，但 attack/save query 与结果提交必须分离。救援在原伤害同步调用栈中决议，复用调用者 batch，先保留胜者次数再授予，失败释放保留并保持账本一致。跨多个单位的候选次序应稳定，不能依赖字典枚举。
 

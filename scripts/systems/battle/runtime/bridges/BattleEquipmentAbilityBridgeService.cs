@@ -76,6 +76,10 @@ internal sealed class BattleEquipmentAbilityBridgeService
         IBattleEquipmentAbilityRuntimePort.GetEquipmentAbilityBindingIndexTyped() =>
         _runtime?.GetEquipmentAbilityBindingIndexTyped();
 
+    BattleEquipmentAbilityRuntimeService.ActiveBindingIndex
+        IBattleEquipmentAbilityRuntimePort.GetActiveEquipmentBindingIndexTyped() =>
+        _runtime?.GetActiveEquipmentBindingIndexTyped();
+
     void IBattleEquipmentAbilityRuntimePort.AppendDamageResultLogLines(
         BattleEventBatch batch,
         string subjectLabel,

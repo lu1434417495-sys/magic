@@ -57,23 +57,13 @@ internal static class StartingSkillEligibilityRules
             );
             int availableActionPoints = attributes?.GetValue("action_points") ?? 0;
             int availableStamina = attributes?.GetValue("stamina_max") ?? 0;
-            int availableAura = attributes?.GetValue("aura_max") ?? 0;
             if (costs.ApCost > Mathf.Max(availableActionPoints, 0))
                 return false;
             if (costs.MpCost > RandomStartingSkillResourceSupportService.StandardMpSeed)
                 return false;
             if (costs.StaminaCost > Mathf.Max(availableStamina, 0))
                 return false;
-            if (
-                costs.AuraCost > 0
-                && (
-                    progression == null
-                    || !progression.HasCombatResourceUnlocked(
-                        CombatResourceIds.ToStringName(CombatResourceIdKind.Aura)
-                    )
-                    || costs.AuraCost > Mathf.Max(availableAura, 0)
-                )
-            )
+            if (costs.AuraCost > RandomStartingSkillResourceSupportService.StandardAuraSeed)
                 return false;
         }
 

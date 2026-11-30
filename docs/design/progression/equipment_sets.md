@@ -18,7 +18,7 @@
 | 乌鸦医誓·受控疫源 `plague_doctor_set` | 10 件，2/5/8/10，世界唯一 | [瘟疫医生 v3](plague_doctor_set.md)，解毒医疗与有限感染；获取需主角最高单职业 rank ≥12（或完成 ≥4★ 高难任务提前解锁） |
 | 豹影传承·丛林猎豹 `jungle_panther_set` | 10 件，2/3/6/9/10，世界唯一 | [v3 战斗核心](jungle_panther_set.md)，移动蓄势、成长扑击、侧步与有限连猎；获取需主角最高单职业 rank ≥12（或完成 ≥4★ 高难任务提前解锁） |
 | 失落工坊·不息机心 `rusted_gear_set` | 10 件，3/5/7/10，世界唯一 | [锈蚀齿轮](rusted_gear_set.md)，压力、护板、推进与过载；获取需主角最高单职业 rank ≥12（或完成 ≥4★ 高难任务提前解锁） |
-| 龙鳞铠甲 `dragon_scale_set` | 4 件，2/4，世界唯一 | 落地记录见 [`dragon_scale_set_full_landing.md`](../../proposals/inventory/dragon_scale_set_full_landing.md) §15 |
+| 龙鳞铠甲 `dragon_scale_set` | 4 件，2/4，世界唯一 | 落地记录见 [`dragon_scale_set_full_landing.md`](../../archive/implementation-plans/landed/dragon_scale_set_full_landing.md) §15 |
 | 血骑士 `blood_knight_set` | 6 件，2/4/6，普通高级装备 | [`blood_knight_set.md`](blood_knight_set.md) |
 | 亡灵收割者 `death_reaper_set` | 8 件，2/4/6/8，锚点唯一 | [`death_reaper_set.md`](death_reaper_set.md) |
 | 灰烬之环·不灭薪火 `flame_mage_set` | 10 件，3/6/9/10，世界唯一 | [`flame_mage_set.md`](flame_mage_set.md) |

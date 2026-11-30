@@ -30,11 +30,12 @@ internal sealed class BattleEquipmentMovingAreaRuntimeService : IDisposable
             return;
         int now = state.timeline?.current_tu ?? 0;
         var activeEntries = new Dictionary<string, MovingAreaEntry>(StringComparer.Ordinal);
+        var bindingBuffer = new List<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>();
         foreach (BattleUnitState source in state.GetUnitsTyped())
         {
             if (source?.IsAlive() != true)
                 continue;
-            foreach (MovingAreaEntry entry in Definitions(source))
+            foreach (MovingAreaEntry entry in Definitions(source, bindingBuffer))
                 activeEntries[entry.ActivationKey] = entry;
         }
 
@@ -280,13 +281,16 @@ internal sealed class BattleEquipmentMovingAreaRuntimeService : IDisposable
             .FirstOrDefault();
     }
 
-    private IEnumerable<MovingAreaEntry> Definitions(BattleUnitState source)
+    private IEnumerable<MovingAreaEntry> Definitions(
+        BattleUnitState source,
+        List<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding> bindingBuffer = null
+    )
     {
         if (source == null || _equipment == null)
             yield break;
         foreach (
             BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding active
-            in _equipment.CollectActiveBindings(source)
+            in _equipment.CollectActiveBindings(source, bindingBuffer)
         )
         {
             foreach (

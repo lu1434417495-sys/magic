@@ -207,7 +207,7 @@ Q001—Q200 保留为任务总集的索引。矮人专题新增支线使用局�
 | [任务总集](../quests/quest_narrative_100.md)、[补遗](../quests/quest_narrative_100_supplement.md) | 多种族主角、生命起源与转变叙事 |
 | [机制汇总](../quests/quest_mechanics_full_200.md)、[机制选例](../quests/quest_mechanics_detailed.md) | 仪式和报酬分离、目标与叙事一致；拟新增目标不冒充现有类型 |
 | [留名之林详设](../../proposals/quests/quest_q126_q130_elven_memory_chain_detailed.md) | 作为 Q126—Q130 当前创作详设，仍未实现；保留证据、本人决定与地区后果 |
-| [人类出身提案](../../proposals/progression/human_race_subrace_design.md) | 出身与生物亚种分离；六种出身与熟练度翻倍已接入，当前范围见[人类出身](../../design/progression/human_origins.md) |
+| [人类出身提案](../../archive/implementation-plans/landed/human_race_subrace_design.md) | 出身与生物亚种分离；六种出身与熟练度翻倍已接入，当前范围见[人类出身](../../design/progression/human_origins.md) |
 | [半精灵初始身份](../../design/progression/half_elf_initial_identity.md) | 三个半精灵亚种的18岁/G18/G20、属性来源、开局能力和v24引入边界；当前总存档版本为28，自然年与事件G仍未接入 |
 | [矮人初始身份](../../design/progression/dwarf_initial_identity.md) | 三个矮人亚种的18岁/G18/G50、运行时能力、存档v25边界；自然年、事件G与寿终仍未接入 |
 | [龙裔初始身份](../../design/progression/dragonborn_initial_identity.md) | 十色独立六维与专长、18岁/G15/G15、龙息与抗性、存档v27边界；本轮未新增衰老扣点 |

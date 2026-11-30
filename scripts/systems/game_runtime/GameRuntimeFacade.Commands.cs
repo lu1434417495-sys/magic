@@ -53,7 +53,11 @@ public sealed partial class GameRuntimeFacade
                 if (!_grid_system.IsCellWalkable(coord))
                     return BuildCommandErrorResult("该大地图格超出当前世界范围。");
                 _selected_coord = coord;
-                UpdateStatusInternal($"已选中格子 {FormatCoordInternal(coord)}。");
+                UpdateStatusInternal(
+                    $"已选中格子 {FormatCoordInternal(coord)}。",
+                    WorldNotificationKind.Info,
+                    enqueueToast: false
+                );
                 return BuildCommandOkResult();
             }
         );
@@ -77,11 +81,9 @@ public sealed partial class GameRuntimeFacade
                 var targetCoord = coord == new Vector2I(-1, -1) ? _selected_coord : coord;
                 if (_try_open_settlement_at(targetCoord))
                     return BuildCommandOkResult();
-                return BuildCommandErrorResult(
-                    string.IsNullOrEmpty(_current_status_message)
-                        ? "据点打开失败。"
-                        : _current_status_message
-                );
+                return string.IsNullOrEmpty(_current_status_message)
+                    ? BuildCommandErrorResult("据点打开失败。")
+                    : BuildCommandErrorResult(_current_status_message, updateStatus: false);
             }
         );
 
@@ -99,14 +101,57 @@ public sealed partial class GameRuntimeFacade
                 if (IsModalWindowOpenInternal())
                     return BuildCommandErrorResult("当前有窗口打开，不能查看大地图人物。");
                 if (!_fog_system.IsVisible(coord, _player_faction_id))
-                {
-                    UpdateStatusInternal("该格当前不在视野中。");
-                    return BuildCommandErrorResult(_current_status_message);
-                }
+                    return BuildCommandErrorResult("该格当前不在视野中。");
                 if (_try_open_character_info_at_world_coord(coord))
                     return BuildCommandOkResult();
-                UpdateStatusInternal("当前格没有可查看人物。");
-                return BuildCommandErrorResult(_current_status_message);
+                return BuildCommandErrorResult("当前格没有可查看人物。");
+            }
+        );
+
+    internal RuntimeCommandResult CommandTriggerWorldContextActionTyped() =>
+        ExecuteLoggedCommandTyped(
+            "world.context_action",
+            "world",
+            new GDictionary(),
+            () =>
+            {
+                if (_generation_definition == null)
+                    return BuildCommandErrorResult("世界地图尚未初始化。");
+                if (IsBattleActive())
+                    return BuildCommandErrorResult("当前处于战斗中，不能执行大地图交互。");
+                if (IsModalWindowOpenInternal())
+                    return BuildCommandErrorResult("当前有窗口打开，不能执行大地图交互。");
+
+                WorldContextActionViewModel action = ResolveCurrentWorldContextAction();
+                switch (action.Kind)
+                {
+                    case WorldContextActionKind.EnterSettlement:
+                        if (_try_open_settlement_at(action.TargetCoord))
+                            return BuildCommandOkResult();
+                        return string.IsNullOrEmpty(_current_status_message)
+                            ? BuildCommandErrorResult("据点打开失败。")
+                            : BuildCommandErrorResult(_current_status_message, updateStatus: false);
+                    case WorldContextActionKind.HarvestResource:
+                        if (_try_open_resource_harvest_at(action.TargetCoord))
+                            return BuildCommandOkResult();
+                        return string.IsNullOrEmpty(_current_status_message)
+                            ? BuildCommandErrorResult("采集点打开失败。")
+                            : BuildCommandErrorResult(_current_status_message, updateStatus: false);
+                    case WorldContextActionKind.EnterSubmap:
+                    {
+                        WorldMapEventData worldEvent = GetTriggerableWorldEventAt(action.TargetCoord);
+                        if (worldEvent == null)
+                            return BuildCommandErrorResult("当前格没有可进入的子地图入口。");
+                        OpenWorldEventPrompt(worldEvent);
+                        return BuildCommandOkResult();
+                    }
+                    default:
+                        if (_try_open_settlement_at(_selected_coord))
+                            return BuildCommandOkResult();
+                        return string.IsNullOrEmpty(_current_status_message)
+                            ? BuildCommandErrorResult("当前格没有可交互对象。")
+                            : BuildCommandErrorResult(_current_status_message, updateStatus: false);
+                }
             }
         );
 
@@ -836,8 +881,6 @@ public sealed partial class GameRuntimeFacade
             new GDictionary { ["coord"] = coord },
             () =>
             {
-                if (IsSubmapActive() && !IsBattleActive() && !IsModalWindowOpenInternal())
-                    return ReturnFromActiveSubmapTyped();
                 _on_world_map_cell_clicked(coord);
                 return BuildCommandOkResult();
             }
@@ -910,12 +953,13 @@ public sealed partial class GameRuntimeFacade
 
     private RuntimeCommandResult BuildCommandErrorResult(
         string message,
-        RuntimeCommandCode code = RuntimeCommandCode.Failed
+        RuntimeCommandCode code = RuntimeCommandCode.Failed,
+        bool updateStatus = true
     )
     {
         string resolvedMessage = message ?? "";
-        if (!string.IsNullOrEmpty(resolvedMessage))
-            UpdateStatusInternal(resolvedMessage);
+        if (updateStatus && !string.IsNullOrEmpty(resolvedMessage))
+            UpdateStatusInternal(resolvedMessage, WorldNotificationKind.Warning);
         return RuntimeCommandResult.Failure(resolvedMessage, code);
     }
 

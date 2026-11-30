@@ -1,0 +1,171 @@
+{
+  "order": [
+    [
+      "before",
+      "after"
+    ],
+    [
+      "after",
+      "before"
+    ]
+  ],
+  "identical_build_ids_across_pairs": true,
+  "same_checkpoints_across_all_runs": true,
+  "checkpoint_count_per_run": [
+    22,
+    22,
+    22,
+    22
+  ],
+  "same_terminal_state_across_pairs": true,
+  "forward_metrics": {
+    "battle_elapsed_seconds": {
+      "before": 381.88,
+      "after": 413.983,
+      "delta": 32.10300000000001,
+      "delta_pct": 8.406567508117737
+    },
+    "main_thread_allocated_bytes": {
+      "before": 152695115448,
+      "after": 151231379000,
+      "delta": -1463736448,
+      "delta_pct": -0.9586007016042843
+    },
+    "gen0_delta": {
+      "before": 9187,
+      "after": 9108,
+      "delta": -79,
+      "delta_pct": -0.85991074344182
+    },
+    "gen1_delta": {
+      "before": 4863,
+      "after": 4937,
+      "delta": 74,
+      "delta_pct": 1.521694427308246
+    },
+    "gen2_delta": {
+      "before": 100,
+      "after": 109,
+      "delta": 9,
+      "delta_pct": 9.0
+    },
+    "main_thread_allocated_gib": {
+      "before": 142.2084080502391,
+      "after": 140.8451972529292,
+      "delta": -1.3632107973098755,
+      "delta_pct": -0.9586007016042843
+    },
+    "total_process_elapsed_seconds": {
+      "before": 386.51095539995003,
+      "after": 418.60095899994485,
+      "delta": 32.090003599994816,
+      "delta_pct": 8.302482284567855
+    },
+    "choose_command_p95_usec": {
+      "before": 94778,
+      "after": 105837,
+      "delta": 11059,
+      "delta_pct": 11.66831965223997
+    }
+  },
+  "reverse_metrics": {
+    "battle_elapsed_seconds": {
+      "before": 393.773,
+      "after": 409.453,
+      "delta": 15.67999999999995,
+      "delta_pct": 3.9819896234632512
+    },
+    "main_thread_allocated_bytes": {
+      "before": 152695116832,
+      "after": 151231737632,
+      "delta": -1463379200,
+      "delta_pct": -0.9583667312754055
+    },
+    "gen0_delta": {
+      "before": 9191,
+      "after": 9108,
+      "delta": -83,
+      "delta_pct": -0.9030573387009031
+    },
+    "gen1_delta": {
+      "before": 4866,
+      "after": 4909,
+      "delta": 43,
+      "delta_pct": 0.8836826962597616
+    },
+    "gen2_delta": {
+      "before": 104,
+      "after": 109,
+      "delta": 5,
+      "delta_pct": 4.8076923076923075
+    },
+    "main_thread_allocated_gib": {
+      "before": 142.20840933918953,
+      "after": 140.8455312550068,
+      "delta": -1.3628780841827393,
+      "delta_pct": -0.9583667312754055
+    },
+    "total_process_elapsed_seconds": {
+      "before": 398.52145369991194,
+      "after": 414.17327089991886,
+      "delta": 15.651817200006917,
+      "delta_pct": 3.9274716717742355
+    },
+    "choose_command_p95_usec": {
+      "before": 105064,
+      "after": 105979,
+      "delta": 915,
+      "delta_pct": 0.8708977385212823
+    }
+  },
+  "two_run_means": {
+    "battle_elapsed_seconds": {
+      "before_mean": 387.8265,
+      "after_mean": 411.71799999999996,
+      "delta": 23.89149999999995,
+      "pct": 6.160357788856602
+    },
+    "main_thread_allocated_bytes": {
+      "before_mean": 152695116140,
+      "after_mean": 151231558316,
+      "delta": -1463557824,
+      "pct": -0.9584837164393147
+    },
+    "gen0_delta": {
+      "before_mean": 9189,
+      "after_mean": 9108,
+      "delta": -81,
+      "pct": -0.881488736532811
+    },
+    "gen1_delta": {
+      "before_mean": 4864.5,
+      "after_mean": 4923,
+      "delta": 58.5,
+      "pct": 1.2025901942645698
+    },
+    "gen2_delta": {
+      "before_mean": 102,
+      "after_mean": 109,
+      "delta": 7,
+      "pct": 6.862745098039216
+    },
+    "main_thread_allocated_gib": {
+      "before_mean": 142.2084086947143,
+      "after_mean": 140.845364253968,
+      "delta": -1.3630444407463074,
+      "pct": -0.9584837164393147
+    },
+    "total_process_elapsed_seconds": {
+      "before_mean": 392.516204549931,
+      "after_mean": 416.38711494993186,
+      "delta": 23.870910400000867,
+      "pct": 6.0815095334399905
+    },
+    "choose_command_p95_usec": {
+      "before_mean": 99921,
+      "after_mean": 105908,
+      "delta": 5987,
+      "pct": 5.991733469440859
+    }
+  }
+}

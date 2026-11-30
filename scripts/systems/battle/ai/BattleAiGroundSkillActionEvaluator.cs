@@ -8,6 +8,8 @@ internal sealed class BattleAiGroundSkillActionEvaluator
 
     private readonly BattleAiTypedActionHelper _helper = new();
     private UseGroundSkillActionDefinition _action;
+    private IReadOnlyList<Vector2I> _preferredTargetCoords = Array.Empty<Vector2I>();
+    private Func<BattleAiScoreInput, bool> _candidateScoreFilter;
 
     private sealed class GroundCandidatePrefilter
     {
@@ -71,11 +73,35 @@ internal sealed class BattleAiGroundSkillActionEvaluator
     internal BattleAiDecision Evaluate(
         UseGroundSkillActionDefinition action,
         BattleAiContext context
+    ) => EvaluateInternal(action, context, Array.Empty<Vector2I>(), null);
+
+    internal BattleAiDecision EvaluateAgainstTargetCoords(
+        UseGroundSkillActionDefinition action,
+        BattleAiContext context,
+        IReadOnlyList<Vector2I> targetCoords
+    ) => EvaluateInternal(action, context, targetCoords, null);
+
+    internal BattleAiDecision EvaluateAgainstTargetCoords(
+        UseGroundSkillActionDefinition action,
+        BattleAiContext context,
+        IReadOnlyList<Vector2I> targetCoords,
+        Func<BattleAiScoreInput, bool> candidateScoreFilter
+    ) => EvaluateInternal(action, context, targetCoords, candidateScoreFilter);
+
+    private BattleAiDecision EvaluateInternal(
+        UseGroundSkillActionDefinition action,
+        BattleAiContext context,
+        IReadOnlyList<Vector2I> targetCoords,
+        Func<BattleAiScoreInput, bool> candidateScoreFilter
     )
     {
         _action = action;
+        _preferredTargetCoords = targetCoords ?? Array.Empty<Vector2I>();
+        _candidateScoreFilter = candidateScoreFilter;
         if (_action == null || context == null)
         {
+            _preferredTargetCoords = Array.Empty<Vector2I>();
+            _candidateScoreFilter = null;
             return null;
         }
 
@@ -88,6 +114,8 @@ internal sealed class BattleAiGroundSkillActionEvaluator
         {
             AiTraceRecorder.Exit("decide:ground_skill");
             _action = null;
+            _preferredTargetCoords = Array.Empty<Vector2I>();
+            _candidateScoreFilter = null;
         }
     }
 
@@ -449,6 +477,14 @@ internal sealed class BattleAiGroundSkillActionEvaluator
                     if (!_passes_candidate_value_floor(scoreInput))
                     {
                         TraceAddBlockReason(actionTrace, "negative_zero_damage_no_threat_gain");
+                        continue;
+                    }
+                    if (
+                        _candidateScoreFilter != null
+                        && !_candidateScoreFilter(scoreInput)
+                    )
+                    {
+                        TraceAddBlockReason(actionTrace, "candidate_score_filter");
                         continue;
                     }
 
@@ -1156,6 +1192,11 @@ internal sealed class BattleAiGroundSkillActionEvaluator
         CombatCastVariantDefinition castVariant
     )
     {
+        if (_preferredTargetCoords.Count > 0)
+        {
+            return EnumeratePreferredGroundTargetCoordSets(context, castVariant);
+        }
+
         var result = new List<GroundTargetCoordSet>();
         foreach (
             List<Vector2I> coords in EnumerateGroundTargetCoordSetsTyped(
@@ -1171,6 +1212,118 @@ internal sealed class BattleAiGroundSkillActionEvaluator
             }
         }
         return result;
+    }
+
+    private List<GroundTargetCoordSet> EnumeratePreferredGroundTargetCoordSets(
+        BattleAiContext context,
+        CombatCastVariantDefinition castVariant
+    )
+    {
+        var result = new List<GroundTargetCoordSet>();
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        if (!view.IsValid || context?.grid_service == null || castVariant == null)
+        {
+            return result;
+        }
+
+        BattleGridService gridService = context.grid_service;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (Vector2I targetCoord in _preferredTargetCoords)
+        {
+            if (!BattleAiSanitizedEvalBridge.IsInside(view, gridService, targetCoord))
+            {
+                continue;
+            }
+
+            if (castVariant.FootprintPatternKind == CombatCastFootprintPattern.Line2)
+            {
+                foreach (
+                    Vector2I direction in new[]
+                    {
+                        Vector2I.Up,
+                        Vector2I.Right,
+                        Vector2I.Down,
+                        Vector2I.Left,
+                    }
+                )
+                {
+                    AddPreferredCoordSet(
+                        result,
+                        seen,
+                        view,
+                        gridService,
+                        new[] { targetCoord, targetCoord + direction }
+                    );
+                }
+                continue;
+            }
+
+            if (castVariant.FootprintPatternKind == CombatCastFootprintPattern.Square2)
+            {
+                foreach (
+                    Vector2I topLeft in new[]
+                    {
+                        targetCoord,
+                        targetCoord + Vector2I.Left,
+                        targetCoord + Vector2I.Up,
+                        targetCoord + Vector2I.Up + Vector2I.Left,
+                    }
+                )
+                {
+                    AddPreferredCoordSet(
+                        result,
+                        seen,
+                        view,
+                        gridService,
+                        new[]
+                        {
+                            topLeft,
+                            topLeft + Vector2I.Right,
+                            topLeft + Vector2I.Down,
+                            topLeft + Vector2I.Right + Vector2I.Down,
+                        }
+                    );
+                }
+                continue;
+            }
+
+            AddPreferredCoordSet(
+                result,
+                seen,
+                view,
+                gridService,
+                new[] { targetCoord }
+            );
+        }
+        return result;
+    }
+
+    private static void AddPreferredCoordSet(
+        List<GroundTargetCoordSet> result,
+        HashSet<string> seen,
+        SanitizedBattleView view,
+        BattleGridService gridService,
+        IEnumerable<Vector2I> coords
+    )
+    {
+        List<Vector2I> sorted = SortCoords(coords);
+        if (sorted.Count == 0)
+        {
+            return;
+        }
+        foreach (Vector2I coord in sorted)
+        {
+            if (!BattleAiSanitizedEvalBridge.IsInside(view, gridService, coord))
+            {
+                return;
+            }
+        }
+
+        string key = CoordSetKey(sorted);
+        if (seen.Add(key))
+        {
+            result.Add(new GroundTargetCoordSet(sorted));
+        }
     }
 
     private static List<GroundTargetCoordSet> EnumerateDirectionalPiercingTargetCoordSets(

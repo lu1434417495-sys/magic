@@ -11,6 +11,9 @@ public partial class run_battle_ai_sanitized_view_regression : LifecycleTestScen
         {
             TestZeroConcealedDecisionWrapsLiveStateZeroCopy();
             TestConcealedDecisionSharesSingleDetachedViewAcrossAllServices();
+            TestConsecutiveConcealedDecisionsKeepObservationSidecarsIsolated();
+            TestConcealedViewCowDoesNotGrowWithUnrelatedUnits();
+            TestPreviewLeavesUnrelatedUnitsBorrowed();
             TestPreviewPortDoesNotLeakConcealedUnitsOrMutateLiveState();
             TestDefensiveFacingThroughSanitizedViewIgnoresConcealedEnemies();
         }
@@ -240,6 +243,192 @@ public partial class run_battle_ai_sanitized_view_regression : LifecycleTestScen
         );
     }
 
+    private void TestConsecutiveConcealedDecisionsKeepObservationSidecarsIsolated()
+    {
+        BattleUnitState playerObserver = BuildAiUnit("player_observer", "player", new Vector2I(1, 2));
+        BattleUnitState enemyObserver = BuildAiUnit("enemy_observer", "enemy", new Vector2I(6, 2));
+        using BattleTestFixture fixture = BattleTestFixture.CreateFlatBattle(
+            "sanitized_consecutive_observers",
+            new Vector2I(8, 8),
+            new[] { playerObserver },
+            new[] { enemyObserver }
+        );
+
+        var concealment = new BattleConcealmentService(
+            fixture.State,
+            fixture.Runtime._grid_service,
+            () => 20
+        );
+        concealment.GrantInvisibility(playerObserver, "player_veil", 60);
+        concealment.GrantInvisibility(enemyObserver, "enemy_veil", 60);
+
+        SanitizedBattleView playerFirst = BattleObservationRules.CreateSanitizedView(
+            fixture.State,
+            fixture.Runtime._grid_service,
+            playerObserver
+        );
+        SanitizedBattleView playerSecond = BattleObservationRules.CreateSanitizedView(
+            fixture.State,
+            fixture.Runtime._grid_service,
+            playerObserver
+        );
+        SanitizedBattleView enemyView = BattleObservationRules.CreateSanitizedView(
+            fixture.State,
+            fixture.Runtime._grid_service,
+            enemyObserver
+        );
+        BattleState playerFirstState = playerFirst.UnsafeUnwrapForSanitizedBridge();
+        BattleState playerSecondState = playerSecond.UnsafeUnwrapForSanitizedBridge();
+        BattleState enemyState = enemyView.UnsafeUnwrapForSanitizedBridge();
+
+        _test.True(
+            playerFirst.IsDetachedObservedCopy && playerSecond.IsDetachedObservedCopy && enemyView.IsDetachedObservedCopy,
+            "Each concealed decision must use an observed detached state."
+        );
+        _test.False(
+            ReferenceEquals(playerFirstState, playerSecondState) || ReferenceEquals(playerFirstState, enemyState),
+            "Consecutive decisions and different observers must not share a mutable observed BattleState."
+        );
+        _test.False(
+            playerFirstState.SharesBorrowedObservationProjectionsWith(playerSecondState)
+                || playerFirstState.SharesBorrowedObservationProjectionsWith(enemyState),
+            "Consecutive decisions and different observers must not share frozen observation sidecars."
+        );
+        _test.True(
+            playerFirst.ContainsUnit(playerObserver.unit_id) && !playerFirst.ContainsUnit(enemyObserver.unit_id),
+            "Player observer must keep itself and omit the concealed enemy."
+        );
+        _test.True(
+            enemyView.ContainsUnit(enemyObserver.unit_id) && !enemyView.ContainsUnit(playerObserver.unit_id),
+            "Enemy observer must keep itself and omit the concealed player."
+        );
+        _test.True(
+            playerFirst.ContainsUnit(playerObserver.unit_id) && !playerFirst.ContainsUnit(enemyObserver.unit_id),
+            "Building later observer views must not change the first observer's roster."
+        );
+        _test.True(
+            playerObserver.ConcealmentState.FrozenObservationProjection == null
+                && enemyObserver.ConcealmentState.FrozenObservationProjection == null,
+            "Observed-decision facts must remain detached from live unit state."
+        );
+
+        // The decision bridge must bind the observed state, never silently fall back to the
+        // live board's movement cache. Today a fresh observed state intentionally rebuilds its
+        // decision-scoped movement snapshot/cache; this is a characterization for any future
+        // cache-sharing optimization to replace with an explicit observer-safe contract.
+        BattleAiContext firstContext = fixture.Runtime._prepare_ai_context_for_decision(
+            playerObserver,
+            playerFirst
+        );
+        fixture.Runtime._bind_ai_helper_services_for_decision(playerObserver, firstContext);
+        ActorNavigationGrid firstGrid = fixture.Runtime._runtime_services.AiMovementQuery
+            .GetOrBakeActorNavigationGrid(playerObserver.unit_id);
+        BattleMovementQueryService.CacheDiagnostics firstCache = fixture.Runtime._runtime_services
+            .AiMovementQuery.CaptureCacheDiagnostics();
+        MacroNavigationDiagnostics firstMacro = fixture.Runtime._runtime_services.AiMovementQuery
+            .CaptureMacroNavigationDiagnostics();
+        _test.True(firstGrid != null && firstCache.DecisionBound,
+            "First concealed decision must bind a movement cache to its observed state.");
+        _test.True(firstMacro.TopologyCacheMisses >= 1,
+            "First concealed decision must construct its own macro topology rather than borrow live cache state.");
+
+        fixture.Runtime._runtime_services.ClearRuntimeBindings();
+        BattleAiContext secondContext = fixture.Runtime._prepare_ai_context_for_decision(
+            playerObserver,
+            playerSecond
+        );
+        fixture.Runtime._bind_ai_helper_services_for_decision(playerObserver, secondContext);
+        ActorNavigationGrid secondGrid = fixture.Runtime._runtime_services.AiMovementQuery
+            .GetOrBakeActorNavigationGrid(playerObserver.unit_id);
+        BattleMovementQueryService.CacheDiagnostics secondCache = fixture.Runtime._runtime_services
+            .AiMovementQuery.CaptureCacheDiagnostics();
+        MacroNavigationDiagnostics secondMacro = fixture.Runtime._runtime_services.AiMovementQuery
+            .CaptureMacroNavigationDiagnostics();
+        _test.True(secondGrid != null && secondCache.DecisionBound,
+            "Second concealed decision must bind a fresh movement cache to its own observed state.");
+        _test.Eq(secondCache.SnapshotRebuildCount, 1L,
+            "A new observed state identity must reconstruct one decision movement snapshot.");
+        _test.Eq(secondMacro.TopologyCacheHits, 0L,
+            "Consecutive concealed decisions must not reuse a macro topology keyed to a prior observed state.");
+        _test.True(secondMacro.TopologyCacheMisses >= 1,
+            "Consecutive concealed decisions must reconstruct their macro topology after observed-state replacement.");
+        fixture.Runtime._runtime_services.ClearRuntimeBindings();
+    }
+
+    private void TestConcealedViewCowDoesNotGrowWithUnrelatedUnits()
+    {
+        BattleUnitState actor = BuildAiUnit("actor", "player", new Vector2I(1, 2));
+        BattleUnitState hiddenEnemy = BuildAiUnit("hidden_enemy", "enemy", new Vector2I(3, 2));
+        var allies = new BattleUnitState[9];
+        var enemies = new BattleUnitState[9];
+        for (int index = 0; index < allies.Length; index++)
+        {
+            allies[index] = BuildAiUnit($"ally_{index}", "player", new Vector2I(1 + index % 3, 4 + index / 3));
+            enemies[index] = BuildAiUnit($"enemy_{index}", "enemy", new Vector2I(5 + index % 3, 4 + index / 3));
+        }
+        var allAllies = new BattleUnitState[allies.Length + 1];
+        allAllies[0] = actor;
+        Array.Copy(allies, 0, allAllies, 1, allies.Length);
+        var allEnemies = new BattleUnitState[enemies.Length + 1];
+        allEnemies[0] = hiddenEnemy;
+        Array.Copy(enemies, 0, allEnemies, 1, enemies.Length);
+        using BattleTestFixture fixture = BattleTestFixture.CreateFlatBattle(
+            "sanitized_cow_unrelated_growth",
+            new Vector2I(8, 8),
+            allAllies,
+            allEnemies
+        );
+
+        var concealment = new BattleConcealmentService(
+            fixture.State,
+            fixture.Runtime._grid_service,
+            () => 20
+        );
+        concealment.GrantInvisibility(hiddenEnemy, "veil", 60);
+        BattlePreviewCopyDiagnostics.Reset();
+
+        SanitizedBattleView view = BattleObservationRules.CreateSanitizedView(
+            fixture.State,
+            fixture.Runtime._grid_service,
+            actor
+        );
+        BattleState observed = view.UnsafeUnwrapForSanitizedBridge();
+        BattlePreviewCopyDiagnosticsSnapshot afterObserved = BattlePreviewCopyDiagnostics.Capture();
+        _test.Eq(observed.OwnedUnitOverlayCount, 0,
+            "Observed sidecar construction must keep visible unrelated units borrowed.");
+        _test.True(
+            observed.TryResolveUnitReadOnly(allies[8].unit_id, out BattleUnitState borrowedAlly)
+                && ReferenceEquals(borrowedAlly, allies[8]),
+            "Observed view must borrow unrelated visible units even on a larger roster."
+        );
+        if (BattlePreviewCopyDiagnostics.IsEnabled)
+        {
+            _test.Eq(afterObserved.UnitClones, 0L,
+                "Observed sidecar construction must not clone every visible unit as the roster grows.");
+            _test.Eq(afterObserved.CellClones, 1L,
+                "Observed sidecar construction may clone only the concealed unit's occupied cell to clear it, not cells for unrelated units.");
+        }
+
+        (SanitizedBattleView branch, BattleUnitState branchActor) =
+            BattleAiSanitizedBridge.CreateDetachedBranch(view);
+        BattleState branchState = branch.UnsafeUnwrapForSanitizedBridge();
+        BattlePreviewCopyDiagnosticsSnapshot afterBranch = BattlePreviewCopyDiagnostics.Capture();
+        _test.True(branchActor != null && branch.ContainsUnit(actor.unit_id),
+            "Detached command branch must retain its actor.");
+        _test.Eq(branchState.OwnedUnitOverlayCount, 1,
+            "Forking an observed sidecar must clone only the decision actor, not unrelated visible units.");
+        _test.True(
+            branchState.TryResolveUnitReadOnly(allies[8].unit_id, out BattleUnitState branchBorrowedAlly)
+                && ReferenceEquals(branchBorrowedAlly, allies[8]),
+            "Forked observed branch must keep unrelated visible units borrowed."
+        );
+        if (BattlePreviewCopyDiagnostics.IsEnabled)
+        {
+            _test.Eq(afterBranch.UnitClones - afterObserved.UnitClones, 1L,
+                "Forking an observed sidecar must add exactly one actor clone regardless of unrelated roster growth.");
+        }
+    }
+
     private void TestPreviewPortDoesNotLeakConcealedUnitsOrMutateLiveState()
     {
         BattleUnitState actor = BuildAiUnit("actor", "player", new Vector2I(1, 2), movePoints: 6);
@@ -346,6 +535,47 @@ public partial class run_battle_ai_sanitized_view_regression : LifecycleTestScen
             rejectedLive,
             "PreviewDetachedCommand must reject a zero-copy view wrapping live BattleState."
         );
+    }
+
+    private void TestPreviewLeavesUnrelatedUnitsBorrowed()
+    {
+        foreach (bool concealed in new[] { false, true })
+        {
+            BattleUnitState actor = BuildAiUnit("actor", "player", new Vector2I(1, 2));
+            BattleUnitState ally = BuildAiUnit("ally", "player", new Vector2I(1, 5));
+            BattleUnitState target = BuildAiUnit("target", "enemy", new Vector2I(6, 2));
+            BattleUnitState subject = BuildAiUnit("subject", "enemy", new Vector2I(3, 2));
+            using var fixture = BattleTestFixture.CreateFlatBattle(
+                "sanitized_unit_ownership", new Vector2I(8, 8), new[] { actor, ally }, new[] { target, subject });
+            if (concealed)
+            {
+                var concealment = new BattleConcealmentService(fixture.State, fixture.Runtime._grid_service, () => 20);
+                concealment.GrantInvisibility(subject, "veil", 60);
+            }
+
+            var view = BattleObservationRules.CreateSanitizedView(fixture.State, fixture.Runtime._grid_service, actor);
+            var sanitizedState = view.UnsafeUnwrapForSanitizedBridge();
+            AssertBorrowed(sanitizedState, "observed board");
+            var (branch, _) = BattleAiSanitizedBridge.CreateDetachedBranch(view);
+            AssertBorrowed(branch.UnsafeUnwrapForSanitizedBridge(), "forked board");
+            var move = fixture.Runtime.PreviewCommandOnSanitizedView(view, new BattleCommand
+            {
+                CommandKind = BattleCommandKind.Move,
+                unit_id = actor.unit_id,
+                target_coord = new Vector2I(2, 2),
+            });
+            _test.True(move?.allowed == true, "the same move should remain legal on both views.");
+            AssertBorrowed(sanitizedState, "board after canonical move preview");
+            var workingSet = BattleDamagePreviewWorkingSet.CreateDetached(actor, target, sanitizedState);
+            _test.True(workingSet?.TargetPreview != null, "damage preview should own its required target.");
+            AssertBorrowed(workingSet?.BattleState, "damage working set with default root");
+
+            void AssertBorrowed(BattleState state, string stage)
+            {
+                _test.True(state != null && state.TryResolveUnitReadOnly(ally.unit_id, out var unit)
+                    && ReferenceEquals(unit, ally), $"{stage} should keep the unrelated ally borrowed (concealed={concealed}).");
+            }
+        }
     }
 
     private void TestDefensiveFacingThroughSanitizedViewIgnoresConcealedEnemies()

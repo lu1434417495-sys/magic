@@ -14,7 +14,7 @@
 
 ## 所有权与范围
 
-当前规则与推荐读集见[状态与易伤结算](../design/battle/status_vulnerability.md)，完整等级及熟练度卡见[内容方案](../proposals/battle/skills/mage_cold_snap_status_vulnerability.md)。没有运行时技能ID特例，没有新存档字段、兼容分支或迁移。
+当前规则与推荐读集见[状态与易伤结算](../design/battle/status_vulnerability.md)，完整等级及熟练度卡见[内容方案](../archive/implementation-plans/landed/mage_cold_snap_status_vulnerability.md)。没有运行时技能ID特例，没有新存档字段、兼容分支或迁移。
 
 JSON相对本次落地前保存的entry快照只改变`mage_bone_chill`和`mage_cold_snap`。相对HEAD还包含本任务之前已完成的`mage_blur`；family顶层其他键未变化。未回退、暂存或提交其他UI/任务等共享修改。
 

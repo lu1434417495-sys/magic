@@ -163,6 +163,20 @@ internal sealed class BattleTestFixture : IDisposable
             DisposeHitResolver(previousResolver);
     }
 
+    public static void PublishEquipmentAbilityBinding(
+        BattleRuntimeModule runtime,
+        EquipmentAbilityBindingDefinition binding
+    )
+    {
+        ArgumentNullException.ThrowIfNull(runtime);
+        ArgumentNullException.ThrowIfNull(binding);
+
+        Dictionary<StringName, EquipmentAbilityBindingDefinition> bindings =
+            runtime.BuildEquipmentAbilityBindingIndexSnapshotTyped();
+        bindings[binding.BindingId] = binding;
+        runtime.ReplaceEquipmentAbilityBindingsTyped(bindings);
+    }
+
     public static void DisposeRuntime(BattleRuntimeModule runtime)
     {
         if (runtime == null)

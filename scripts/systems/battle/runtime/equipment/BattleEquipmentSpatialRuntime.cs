@@ -9,12 +9,14 @@ internal static class BattleEquipmentSpatialRuntime
     {
         if (state == null || equipment == null) return;
         int now = BattleObservationRules.Now(state);
+        var bindingBuffer = new List<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>();
         foreach (var unit in state.GetUnitsTyped())
         {
             var spatial = unit.EquipmentSpatialState;
             spatial.EvaluatedAtTu = now;
             var sources = new List<BattleEquipmentSpatialSource>();
-            if (unit.IsAlive()) foreach (var binding in equipment.CollectActiveBindings(unit))
+            if (unit.IsAlive())
+                foreach (var binding in equipment.CollectActiveBindings(unit, bindingBuffer))
                 foreach (var p in binding.Binding.GetProfiles<EquipmentSpatialProfileDefinition>())
                 {
                     string key = BattleEquipmentDefenseActivationRules.SourceKey(binding.Source, binding.Binding.BindingId, p.ProfileId);

@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3]
-; Scene purpose: Party management modal scene for roster lists, details, and action buttons.
-; Review focus: verify external resources, root-node ownership, and major subtrees stay aligned.
+; Scene purpose: Party management modal scene for roster lists, hero dossier banner, visual details tabs, and action dock.
+; Review focus: verify external resources, root-node ownership, %UniqueName invariants, and major subtrees stay aligned.
 
 
 ; External scripts, scenes, and shared assets referenced by this scene.
@@ -51,26 +51,28 @@ layout_mode = 2
 theme_override_styles/panel = ExtResource("2_panel_default")
 
 [node name="MarginContainer" type="MarginContainer" parent="CenterContainer/Panel"]
-theme_override_constants/margin_bottom = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 26
-theme_override_constants/margin_left = 26
+theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_left = 22
 unique_name_in_owner = true
 layout_mode = 2
 
 [node name="Content" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer"]
-theme_override_constants/separation = 14
+unique_name_in_owner = true
+theme_override_constants/separation = 8
 layout_mode = 2
 
 [node name="Header" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
-custom_minimum_size = Vector2(0, 72)
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="HeaderText" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 3
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Header/HeaderText"]
 theme_type_variation = &"ChronicleTitle"
@@ -79,10 +81,10 @@ layout_mode = 2
 text = "人物管理"
 
 [node name="MetaLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Header/HeaderText"]
-theme_override_colors/font_color = Color(0.69, 0.68, 0.62, 1)
+theme_override_colors/font_color = Color(0.7, 0.68, 0.62, 1)
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 text = "查看人物档案、种族、职业、技能、装备、特性和成就。"
 
@@ -93,6 +95,66 @@ custom_minimum_size = Vector2(80, 36)
 layout_mode = 2
 size_flags_vertical = 0
 text = "关闭"
+
+[node name="HeroBanner" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HeroRow" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/HeroBanner"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="HeroCrestFrame" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content/HeroBanner/HeroRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+clip_contents = true
+
+[node name="HeroIdentity" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/HeroBanner/HeroRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="HeroTopRow" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/HeroBanner/HeroRow/HeroIdentity"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="HeroNameLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/HeroBanner/HeroRow/HeroIdentity/HeroTopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.88, 0.72, 1)
+theme_override_font_sizes/font_size = 20
+text = "未选择成员"
+
+[node name="HeroBadgesRow" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/HeroBanner/HeroRow/HeroIdentity/HeroTopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="HeroSubtitleLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/HeroBanner/HeroRow/HeroIdentity"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.7, 0.68, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+clip_text = true
+text_overrun_behavior = 3
+text = "请选择一名成员查看详情。"
+
+[node name="HeroResourcesBox" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/HeroBanner/HeroRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+theme_override_constants/separation = 4
 
 [node name="Body" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
 layout_mode = 2
@@ -111,73 +173,89 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 6
 
-[node name="ActiveTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ActiveColumn"]
+[node name="ActiveHeaderRow" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ActiveColumn"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ActiveTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ActiveColumn/ActiveHeaderRow"]
 theme_type_variation = &"ChronicleSection"
 layout_mode = 2
+size_flags_horizontal = 3
 text = "上阵成员"
 
-[node name="ActiveList" type="ItemList" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ActiveColumn"]
+[node name="ActiveCountBadge" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ActiveColumn/ActiveHeaderRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+
+[node name="ActiveCountLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ActiveColumn/ActiveHeaderRow/ActiveCountBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.84, 0.56, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "0 / 4"
+
+[node name="ActiveListFrame" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ActiveColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ActiveList" type="ItemList" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ActiveColumn/ActiveListFrame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 select_mode = 0
 
 [node name="ReserveColumn" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 6
 
-[node name="ReserveTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ReserveColumn"]
+[node name="ReserveHeaderRow" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ReserveColumn"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ReserveTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ReserveColumn/ReserveHeaderRow"]
 theme_type_variation = &"ChronicleSection"
 layout_mode = 2
+size_flags_horizontal = 3
 text = "替补成员"
 
-[node name="ReserveList" type="ItemList" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ReserveColumn"]
+[node name="ReserveCountBadge" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ReserveColumn/ReserveHeaderRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+
+[node name="ReserveCountLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ReserveColumn/ReserveHeaderRow/ReserveCountBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.68, 0.62, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "0"
+
+[node name="ReserveListFrame" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ReserveColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ReserveList" type="ItemList" parent="CenterContainer/Panel/MarginContainer/Content/Body/Lists/ReserveColumn/ReserveListFrame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 select_mode = 0
-
-[node name="Controls" type="VBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(124, 0)
-size_flags_vertical = 0
-theme_override_constants/separation = 8
-
-[node name="SetLeaderButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Body/Controls"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(124, 36)
-layout_mode = 2
-text = "设为队长"
-
-[node name="MoveToActiveButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Body/Controls"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(124, 36)
-layout_mode = 2
-text = "加入上阵"
-
-[node name="MoveToReserveButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Body/Controls"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(124, 36)
-layout_mode = 2
-text = "移到替补"
-
-[node name="WarehouseButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Body/Controls"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(124, 36)
-layout_mode = 2
-text = "打开仓库"
-
-[node name="ContingencySetupButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/Body/Controls"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(124, 36)
-layout_mode = 2
-text = "触发术"
 
 [node name="DetailsTabs" type="TabContainer" parent="CenterContainer/Panel/MarginContainer/Content/Body"]
 unique_name_in_owner = true
@@ -192,7 +270,7 @@ horizontal_scroll_mode = 0
 
 [node name="OverviewLabel" type="RichTextLabel" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsTabs/概览"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 340)
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -207,7 +285,7 @@ horizontal_scroll_mode = 0
 
 [node name="AttributesLabel" type="RichTextLabel" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsTabs/属性"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 340)
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -222,7 +300,7 @@ horizontal_scroll_mode = 0
 
 [node name="RaceLabel" type="RichTextLabel" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsTabs/种族"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 340)
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -237,7 +315,7 @@ horizontal_scroll_mode = 0
 
 [node name="ProfessionsLabel" type="RichTextLabel" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsTabs/职业"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 340)
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -252,7 +330,7 @@ horizontal_scroll_mode = 0
 
 [node name="SkillsLabel" type="RichTextLabel" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsTabs/技能"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 340)
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -267,7 +345,7 @@ horizontal_scroll_mode = 0
 
 [node name="EquipmentLabel" type="RichTextLabel" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsTabs/装备"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 340)
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -282,7 +360,7 @@ horizontal_scroll_mode = 0
 
 [node name="TraitsLabel" type="RichTextLabel" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsTabs/特性"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 340)
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -297,6 +375,7 @@ horizontal_scroll_mode = 0
 
 [node name="AchievementsLabel" type="RichTextLabel" parent="CenterContainer/Panel/MarginContainer/Content/Body/DetailsTabs/成就"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -305,15 +384,78 @@ scroll_active = false
 fit_content = true
 text = "成就"
 
-[node name="StatusTitle" type="Label" parent="CenterContainer/Panel/MarginContainer/Content"]
-theme_type_variation = &"ChronicleSection"
-layout_mode = 2
-text = "当前编成"
-
-[node name="StatusLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content"]
-theme_override_colors/font_color = Color(0.69, 0.68, 0.62, 1)
+[node name="ActionDock" type="PanelContainer" parent="CenterContainer/Panel/MarginContainer/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+size_flags_horizontal = 3
+
+[node name="DockRow" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="StatusRow" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/DockRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="StatusGlyph" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/DockRow/StatusRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.77, 0.63, 0.4, 0.9)
+theme_override_font_sizes/font_size = 11
+text = "◆"
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/DockRow/StatusRow"]
+theme_override_colors/font_color = Color(0.7, 0.68, 0.62, 1)
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 text = "状态"
+
+[node name="Controls" type="HBoxContainer" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/DockRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="SetLeaderButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/DockRow/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "设为队长"
+
+[node name="MoveToActiveButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/DockRow/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "加入上阵"
+
+[node name="MoveToReserveButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/DockRow/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "移到替补"
+
+[node name="ControlsDivider" type="VSeparator" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/DockRow/Controls"]
+custom_minimum_size = Vector2(4, 20)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="WarehouseButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/DockRow/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "打开仓库"
+
+[node name="ContingencySetupButton" type="Button" parent="CenterContainer/Panel/MarginContainer/Content/ActionDock/DockRow/Controls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "触发术"

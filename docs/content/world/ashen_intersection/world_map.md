@@ -114,11 +114,11 @@
 
 | 据点 | 生产层级 | 当前固定位置 | 保证设施 | 可选设施 |
 |---|---:|---|---|---|
-| `embershrine_nexus` 余烬祭所 | 4 | `(48, 48)` | `worldgate_brazier`（裂界火门） | `oath_command_post`（誓火指挥所，最多 1） |
+| `embershrine_nexus` 余烬祭所 | 4 | `(47, 47)` | `worldgate_brazier`（裂界火门） | `oath_command_post`（誓火指挥所，最多 1） |
 | `charred_cathedral` 炭化大教堂 | 3 | `(18, 18)` | `cathedral_choir`（炭化圣堂） | `ash_forge`、`memory_altar`、`exile_bazaar`（最多 2） |
 | `drowned_archive` 沉钟书库 | 2 | `(72, 22)` | `drowned_archive_hall`（沉钟书库） | `memory_altar`（最多 1） |
 | `gravefall_town` 坠墓镇 | 1 | `(20, 74)` | `bonfire_sanctum`、`ash_forge`、`exile_bazaar`、`coach_station` | 无 |
-| `silverlight_metropolis` 银辉都会 | 5 | `(66, 18)` | `cathedral_choir`、`worldgate_brazier` | `memory_altar`、`drowned_archive_hall`、`oath_command_post`（最多 3） |
+| `silverlight_metropolis` 银辉都会 | 5 | `(64, 16)` | `cathedral_choir`、`worldgate_brazier` | `memory_altar`、`drowned_archive_hall`、`oath_command_post`（最多 3） |
 | `broken_bridge_keep` 断桥营寨 | 2 | `(74, 74)` | `war_skill_cloister`（战技回廊） | `ash_forge`、`exile_bazaar`（最多 1） |
 | `ashen_outcast_hamlet` 黯火遗村 | 0 | 当前 `settlement_distribution` 未放置 | 无 | 无 |
 
@@ -126,8 +126,8 @@
 
 ### 1. `embershrine_nexus` 余烬祭所
 
-- 预设建议：`WORLD_STRONGHOLD`，`4 x 4`
-- 建议坐标：`(48, 48)`
+- 预设建议：`WORLD_STRONGHOLD`，`5 x 5`
+- 建议坐标：`(47, 47)`
 - 主视觉：
   - 断裂王座
   - 大型篝火盆
@@ -146,7 +146,7 @@
 
 ### 2. `charred_cathedral` 炭化大教堂
 
-- 预设建议：`CAPITAL`，`3 x 3`
+- 预设建议：`CAPITAL`，`4 x 4`
 - 建议坐标：`(18, 18)`
 - 主视觉：
   - 炭化钟楼
@@ -162,7 +162,7 @@
 
 ### 3. `drowned_archive` 沉钟书库
 
-- 预设建议：`CITY`，`2 x 2`
+- 预设建议：`CITY`，`3 x 3`
 - 建议坐标：`(72, 22)`
 - 主视觉：
   - 倾斜书塔
@@ -178,7 +178,7 @@
 
 ### 4. `gravefall_town` 坠墓镇
 
-- 预设建议：`TOWN`，`2 x 2`
+- 预设建议：`TOWN`，`3 x 3`
 - 建议坐标：`(20, 74)`
 - 主视觉：
   - 墓火坑
@@ -194,7 +194,7 @@
 
 ### 5. `broken_bridge_keep` 断桥营寨
 
-- 预设建议：`CITY`，`2 x 2`
+- 预设建议：`CITY`，`3 x 3`
 - 建议坐标：`(74, 74)`
 - 主视觉：
   - 断桥墩
@@ -210,7 +210,7 @@
 
 ### 6. `silverlight_metropolis` 银辉都会
 
-- 生产预设：tier 5，固定首选原点 `(66, 18)`
+- 生产预设：tier 5，固定首选原点 `(64, 16)`（`6 x 6`）
 - 王朝原貌：永燃城外城；大型界火灯塔仍发出银白光。
 - 当代定位：交界人口与交易规模最大的聚落，侨商、学者与主世界远征队在此交换补给、遗物和路线情报。
 - 当前生产设施：保证生成 `cathedral_choir` 与 `worldgate_brazier`；`memory_altar`、`drowned_archive_hall`、`oath_command_post` 都在可选池中，最多取三个。
@@ -293,7 +293,8 @@
    - 黑魂原型：Soul Arrow
    - 当前体系替换：`single / range 5 / 伤害 100% / mp 1`
    - 建议落点：`咒术`
-   - 可直接映射到现有技能资源 `data/configs/skills/mage_arcane_missile.tres` 的轻单体版
+   - 可参考当前 strict JSON 技能 `mage_arcane_missile` 的轻单体定位；其正式 authoring
+     位于 `data/configs/json/skills/`，具体数值和效果以当前定义为准
 
 6. `强灵魂箭`
    - 黑魂原型：Great Soul Arrow
@@ -317,7 +318,8 @@
    - 黑魂原型：Heal
    - 当前体系替换：`single ally / heal 14 / mp 1 / cooldown 1`
    - 建议落点：`祷告`
-   - 可直接映射现有 `priest_healing_light`
+   - 需要先确认当前 strict JSON 技能域中可复用的治疗技能；本文原先列出的
+     `priest_healing_light` 不在当前正式技能 JSON 中
 
 10. `原力震荡`
    - 黑魂原型：Force
@@ -353,42 +355,16 @@
   - `service:祷告`
   - `service:追忆`
   - `service:黑火`
-- 推荐 payload 形状：
-
-```gdscript
-{
-  "member_id": "party_member_x",
-  "source_type": "npc_teach",
-  "source_label": "沉钟书库·咒术",
-  "entries": [
-    {
-      "entry_type": "knowledge_unlock",
-      "target_id": "ashen_sorcery_notes",
-      "target_label": "灰烬灵魂术残卷",
-      "amount": 1,
-      "reason_text": "从沉钟书库抄录得到。"
-    },
-    {
-      "entry_type": "skill_unlock",
-      "target_id": "mage_arcane_missile",
-      "target_label": "灵魂箭",
-      "amount": 1,
-      "reason_text": "已掌握黑魂风格法术的当前体系替换版。"
-    }
-  ]
-}
-```
-
-- 这样能和当前 `CharacterManagementModule.apply_pending_character_reward(...)` 的已有处理逻辑直接对齐。
+- 奖励应通过 typed `PendingCharacterReward` / `PendingCharacterRewardEntry` 构造，并经
+  `GameRuntimeFacade` 的奖励队列进入 `CharacterManagementModule.ApplyPendingCharacterReward(...)`。
+  `knowledge_unlock`、`skill_unlock` 及其目标 ID 必须先由当前 strict JSON 内容与跨域校验确认；
+  本文不把旧 GDScript dictionary 示例当作可直接提交的 payload schema。
 
 ---
 
 ## 六、区域遭遇建议
 
-- 当前仓库真实敌方模板只有：
-  - `wolf_pack`
-  - `mist_beast`
-- 所以这张图的首版预设应采用“命名换皮 + 区域分布重排”：
+- 本设计的首版可以采用“命名换皮 + 区域分布重排”：
   - `wolf_pack` 负责表现：
     - 灰墙猎犬
     - 墓火失犬
@@ -412,10 +388,13 @@
   - [world_map.md](world_map.md)
 - 技能策划文档：
   - [skills.md](skills.md)
-- 世界配置资源：
-  - `data/configs/world_map/ashen_intersection_world_map_config.tres`
-- 世界预设注册：
-  - `scripts/utils/world_preset_registry.gd`
+- 世界预设：
+  - `data/configs/json/world_presets/core.json` 中的 `ashen_intersection`
+- 固定世界生成定义：
+  - `data/configs/json/world_generations/core.json` 中的 `ashen_intersection`
+- 导入 owner：
+  - `scripts/systems/content/world/WorldContentRegistry.cs` 与
+    `scripts/systems/content/world/WorldJsonImport.cs`
 
 ---
 

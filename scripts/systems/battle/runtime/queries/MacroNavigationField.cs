@@ -2,6 +2,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using Godot;
+using AiProbe = BattleAiDecisionProbe;
 
 internal readonly record struct MacroNavigationTopologyKey(
     long TerrainTopologyRevision,
@@ -29,8 +30,7 @@ internal readonly record struct MacroNavigationDiagnostics(
 
 /// <summary>
 /// L1 static terrain topology & admissible reverse-Dijkstra distance field cache.
-/// Keyed strictly by (TerrainTopologyRevision, MovementTraitSignature, FootprintSize)
-/// so ordinary unit movement (which only bumps OccupancyRevision) preserves >90% cache hit rate.
+/// Static topology survives ordinary occupancy changes. Distance fields also match the current goal anchors.
 /// </summary>
 internal sealed class MacroNavigationField : IDisposable
 {
@@ -61,12 +61,18 @@ internal sealed class MacroNavigationField : IDisposable
     private static readonly StringName TerrainShallowWater = "shallow_water";
 
     private readonly Dictionary<MacroNavigationTopologyKey, MacroTopologyEntry> _topologies = new();
+    private readonly Action _releaseTopologyBorrowers;
     private long _lastObservedTerrainRevision = long.MinValue;
     private long _topologyHits;
     private long _topologyMisses;
     private long _distanceFieldHits;
     private long _distanceFieldMisses;
     private bool _disposed;
+
+    internal MacroNavigationField(Action releaseTopologyBorrowers = null)
+    {
+        _releaseTopologyBorrowers = releaseTopologyBorrowers;
+    }
 
     internal sealed class MacroDistanceField : IDisposable
     {
@@ -87,6 +93,7 @@ internal sealed class MacroNavigationField : IDisposable
         internal int Width => _width;
         internal int Height => _height;
         internal int CellCount => _cellCount;
+        internal long BuiltInDecision { get; } = AiProbe.CurrentDecisionId;
 
         internal int GetDistance(int cellIndex)
         {
@@ -135,7 +142,8 @@ internal sealed class MacroNavigationField : IDisposable
         private DynamicBitPlane _staticStepWestMask;
         private DynamicBitPlane _staticStepSouthMask;
         private DynamicBitPlane _staticStepNorthMask;
-        private readonly Dictionary<MacroGoalFieldKey, MacroDistanceField> _distanceFields = new();
+        private readonly Dictionary<MacroGoalFieldKey, (HashSet<Vector2I> Goals, MacroDistanceField Field)> _distanceFields =
+            new();
         private readonly RadixBucketQueue _reverseQueue = new(maxStepCost: 32, initialEntryCapacity: 128);
         private bool _disposed;
 
@@ -164,6 +172,7 @@ internal sealed class MacroNavigationField : IDisposable
         }
 
         internal MacroNavigationTopologyKey Key { get; }
+        internal long BuiltInDecision { get; } = AiProbe.CurrentDecisionId;
         internal int Width { get; }
         internal int Height { get; }
         internal int CellCount { get; }
@@ -175,8 +184,20 @@ internal sealed class MacroNavigationField : IDisposable
         internal ref readonly DynamicBitPlane StaticStepSouthMask => ref _staticStepSouthMask;
         internal ref readonly DynamicBitPlane StaticStepNorthMask => ref _staticStepNorthMask;
 
-        internal bool TryGetDistanceField(MacroGoalFieldKey key, out MacroDistanceField field) =>
-            _distanceFields.TryGetValue(key, out field);
+        internal bool TryGetDistanceField(
+            MacroGoalFieldKey key,
+            IReadOnlyList<Vector2I> goalAnchors,
+            out MacroDistanceField field
+        )
+        {
+            if (_distanceFields.TryGetValue(key, out var cached) && cached.Goals.SetEquals(goalAnchors))
+            {
+                field = cached.Field;
+                return true;
+            }
+            field = null;
+            return false;
+        }
 
         internal MacroDistanceField BuildAndCacheDistanceField(
             MacroGoalFieldKey key,
@@ -184,11 +205,14 @@ internal sealed class MacroNavigationField : IDisposable
         )
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_distanceFields.Count >= MaxDistanceFieldsPerTopology)
+            var goals = new HashSet<Vector2I>(goalAnchors);
+            MacroDistanceField field = BuildReverseDistanceField(goalAnchors);
+            if (_distanceFields.TryGetValue(key, out var previous))
+                previous.Field.Dispose();
+            else if (_distanceFields.Count >= MaxDistanceFieldsPerTopology)
                 ClearDistanceFields();
 
-            MacroDistanceField field = BuildReverseDistanceField(goalAnchors);
-            _distanceFields[key] = field;
+            _distanceFields[key] = (goals, field);
             return field;
         }
 
@@ -299,8 +323,8 @@ internal sealed class MacroNavigationField : IDisposable
 
         private void ClearDistanceFields()
         {
-            foreach (MacroDistanceField field in _distanceFields.Values)
-                field?.Dispose();
+            foreach (var cached in _distanceFields.Values)
+                cached.Field.Dispose();
             _distanceFields.Clear();
         }
 
@@ -443,6 +467,7 @@ internal sealed class MacroNavigationField : IDisposable
         Vector2I footprintSize
     )
     {
+        using AiProbe.Sample lookup = AiProbe.BeginStage(AiProbe.Stage.TopologyLookup);
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (state == null || gridService == null)
             return null;
@@ -459,10 +484,12 @@ internal sealed class MacroNavigationField : IDisposable
         if (_topologies.TryGetValue(key, out MacroTopologyEntry existing))
         {
             _topologyHits++;
+            AiProbe.RecordCache(AiProbe.Cache.Topology, hit: true, existing.BuiltInDecision);
             return existing;
         }
 
         _topologyMisses++;
+        AiProbe.RecordCache(AiProbe.Cache.Topology, hit: false);
         if (_topologies.Count >= MaxCachedTopologies)
             ClearTopologies();
 
@@ -477,17 +504,21 @@ internal sealed class MacroNavigationField : IDisposable
         IReadOnlyList<Vector2I> goalAnchors
     )
     {
+        using AiProbe.Sample lookup = AiProbe.BeginStage(AiProbe.Stage.DistanceFieldLookup);
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (topology == null)
             return null;
 
-        if (topology.TryGetDistanceField(goalKey, out MacroDistanceField existing))
+        goalAnchors ??= Array.Empty<Vector2I>();
+        if (topology.TryGetDistanceField(goalKey, goalAnchors, out MacroDistanceField existing))
         {
             _distanceFieldHits++;
+            AiProbe.RecordCache(AiProbe.Cache.DistanceField, hit: true, existing.BuiltInDecision);
             return existing;
         }
 
         _distanceFieldMisses++;
+        AiProbe.RecordCache(AiProbe.Cache.DistanceField, hit: false);
         return topology.BuildAndCacheDistanceField(goalKey, goalAnchors);
     }
 
@@ -529,6 +560,11 @@ internal sealed class MacroNavigationField : IDisposable
 
     private void ClearTopologies()
     {
+        if (_topologies.Count == 0)
+            return;
+
+        // L2 grids borrow these planes and must release their references before the buffers return to the pool.
+        _releaseTopologyBorrowers?.Invoke();
         foreach (MacroTopologyEntry entry in _topologies.Values)
             entry?.Dispose();
         _topologies.Clear();

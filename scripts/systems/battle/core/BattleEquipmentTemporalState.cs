@@ -14,6 +14,32 @@ internal sealed partial class BattleEquipmentTemporalState : IBattleUnitStateCom
     void IBattleUnitStateComponent.ClearForBattleReset() => ClearTransient();
     object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
 
+    // Most preview units keep this ledger empty. Its nested continuation owners have
+    // several independently meaningful sentinels, so retain their canonical plain
+    // projection once any ledger is populated rather than flattening them lossy.
+    internal void AppendPreviewSignature(BattlePreviewSignatureWriter writer)
+    {
+        writer.Append(InitialEvaluated);
+        writer.Append(CapacityBonus);
+        writer.Append(TimedDefenseCapacityBonus);
+        writer.Append(MovingAreaCapacityDelta);
+        writer.Append(NormalActionSerial);
+        writer.Append(EndedNormalActionSerial);
+        writer.Append(PreparedMovementGrantSequence);
+        bool hasLedger = HuntPreviewQuote != null || HuntBindings.Count != 0 || HuntProgress.Count != 0 || Moves.Count != 0
+            || Auras.Count != 0 || BoundStatuses.Count != 0
+            || CommandSupportPreparations.Count != 0 || HealingAreas.Count != 0
+            || StationaryHealing.Count != 0 || PreparedMovements.Count != 0
+            || PreparedMovementLastConsumedAction.Count != 0
+            || MovementFollowups.Count != 0
+            || RetargetTokens.Count != 0 || RetargetLastConsumedAction.Count != 0
+            || RetargetEnabledGroups.Count != 0 || RetargetContinuityRevision.Count != 0
+            || MovementAttack.HasPreviewSignatureState;
+        writer.Append(hasLedger);
+        if (hasLedger)
+            writer.AppendValue(ToPlainSnapshot());
+    }
+
     internal IReadOnlyList<EquipmentAbilityBindingDefinition> HuntBindings { get; set; } = Array.Empty<EquipmentAbilityBindingDefinition>();
     internal BattleHuntCaptureQuote HuntPreviewQuote { get; set; }
     internal bool InitialEvaluated { get; set; }

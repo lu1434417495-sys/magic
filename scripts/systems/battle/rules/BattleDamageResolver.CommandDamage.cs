@@ -11,7 +11,7 @@ public partial class BattleDamageResolver
     private static bool HasProfessionCommandDefense(BattleState state)
     {
         if (state == null) return false;
-        foreach (var unit in state.GetUnitsTyped())
+        foreach (var unit in state.EnumerateUnitsReadOnly())
             if (unit?.IsAlive() == true && BattleProfessionDefenseRules.HasRelevantFeature(unit)) return true;
         return false;
     }

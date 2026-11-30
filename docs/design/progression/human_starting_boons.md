@@ -31,7 +31,7 @@
 - `GameSession.CreateNewSaveCore` 先准备身份与世界唯一池，保存授予前快照，再抽奖。准备失败从相同快照重建，已解析的初始技能/MP随机结果缓存；保存失败保留完整候选快照，重试不再授予奖励。失败回滚当前运行态，不回滚登录持有的封存提交。保护范围为同一登录进程。
 - `GameSession.StartingBoons` 负责授予；`CharacterTraitService` 的建卡属性投影纳入已有character特性；`ProgressionService.LearnStartingBoonSkill` 只拥有明确的初次学习豁免。
 - `StartingBoonResourceSupportService` 经 `GameRuntimeFacade` 注入 `CharacterManagementModule`，复用 `ApplyDailyPracticeGrowthTyped` 的世界日结算。
-- `PartyMemberState.StartingBoon` 保存不可变凭据：draw_id、tier_id、boon_id、birth_luck_at_draw。正式plain存档、复制、解码均接通。凭据是历史，不用于恢复花掉的金币、售出的装备或遗忘的技能。读档校验内容引用；存档版本29，未添加旧格式迁移。
+- `PartyMemberState.StartingBoon` 保存不可变凭据：draw_id、tier_id、boon_id、birth_luck_at_draw。正式plain存档、复制、解码均接通。凭据是历史，不用于恢复花掉的金币、售出的装备或遗忘的技能。凭据自存档 v29 起保存。正式读取校验当前存档版本和内容引用。
 
 ## 验证入口
 

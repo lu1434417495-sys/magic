@@ -137,6 +137,16 @@ internal sealed class ActorNavigationGrid : IDisposable
         int CurrentTurnSpentCost
     );
 
+    internal sealed class CrossTurnApproachSearchResult
+    {
+        internal readonly List<CrossTurnApproachCandidate> Candidates = new();
+        internal int VisitedCount;
+        internal int ReachedGoalCount;
+        internal int SkippedOriginCount;
+        internal int RelaxCount;
+        internal bool BudgetExhausted;
+    }
+
     internal readonly record struct ShortestPathResult(
         bool Ok,
         StringName RejectReason,
@@ -851,7 +861,7 @@ internal sealed class ActorNavigationGrid : IDisposable
     /// Applies finite ally crowd penalty ONLY on distant ally-occupied cells (g > currentTurnBudget)
     /// during multi-turn planning while strictly gating current-turn landings by CanStandAnchorMask.
     /// </summary>
-    internal List<CrossTurnApproachCandidate> FindCrossTurnApproachTargets(
+    internal CrossTurnApproachSearchResult FindCrossTurnApproachTargets(
         Vector2I origin,
         IReadOnlyCollection<Vector2I> goalAnchors,
         int currentTurnMoveBudget,
@@ -861,7 +871,7 @@ internal sealed class ActorNavigationGrid : IDisposable
         bool includeOrigin = false
     )
     {
-        var results = new List<CrossTurnApproachCandidate>();
+        var result = new CrossTurnApproachSearchResult();
         if (
             CellCount <= 0
             || _macroTopology == null
@@ -870,7 +880,7 @@ internal sealed class ActorNavigationGrid : IDisposable
             || goalAnchors.Count == 0
         )
         {
-            return results;
+            return result;
         }
 
         EnsureScratchCapacity(CellCount);
@@ -891,7 +901,7 @@ internal sealed class ActorNavigationGrid : IDisposable
             }
         }
         if (validGoalCount == 0)
-            return results;
+            return result;
 
         int originIdx = ToIndex(origin);
         int turnBudget = Math.Max(currentTurnMoveBudget, 0);
@@ -908,15 +918,14 @@ internal sealed class ActorNavigationGrid : IDisposable
 
         int startH = useMacro ? macroHeuristic.GetAdmissibleHeuristic(originIdx) : 0;
         if (useMacro && startH >= UnreachableCost)
-            return results;
+            return result;
 
-        var frontier = new PriorityQueue<(int Idx, int G), (int F, int G, int Idx)>();
-        frontier.Enqueue((originIdx, 0), (startH, 0, originIdx));
+        // Prefer the node closer to a goal when estimated total costs tie.
+        var frontier = new PriorityQueue<(int Idx, int G), (int F, int H, int Idx)>();
+        frontier.Enqueue((originIdx, 0), (startH, startH, originIdx));
 
         int width = Width;
         int height = Height;
-        int visited = 0;
-        int reachedGoals = 0;
         int nodeLimit = maxNodes > 0 ? maxNodes : DefaultCrossTurnMaxNodes;
 
         while (frontier.TryDequeue(out var node, out _))
@@ -925,17 +934,21 @@ internal sealed class ActorNavigationGrid : IDisposable
             if (!_searchStamps.IsMarked(curIdx) || node.G != _scratchCosts[curIdx])
                 continue;
 
-            visited++;
-            if (visited > nodeLimit)
+            if (result.VisitedCount >= nodeLimit)
+            {
+                result.BudgetExhausted = true;
                 break;
+            }
+            result.VisitedCount++;
 
             if (goalMask.Test(curIdx))
             {
-                reachedGoals++;
+                goalMask.ClearBit(curIdx);
+                result.ReachedGoalCount++;
                 int landingIdx = _scratchLanding[curIdx];
                 if (includeOrigin || landingIdx != originIdx)
                 {
-                    results.Add(
+                    result.Candidates.Add(
                         new CrossTurnApproachCandidate(
                             FromIndex(curIdx),
                             FromIndex(landingIdx),
@@ -945,7 +958,11 @@ internal sealed class ActorNavigationGrid : IDisposable
                         )
                     );
                 }
-                if (reachedGoals >= validGoalCount)
+                else
+                {
+                    result.SkippedOriginCount++;
+                }
+                if (result.ReachedGoalCount >= validGoalCount)
                     break;
             }
 
@@ -1040,11 +1057,12 @@ internal sealed class ActorNavigationGrid : IDisposable
                 _scratchParents[nextIdx] = curIdx;
                 _scratchLanding[nextIdx] = nextLanding;
                 _scratchLandingSpent[nextIdx] = nextLandingSpent;
-                frontier.Enqueue((nextIdx, nextG), (nextG + h, nextG, nextIdx));
+                result.RelaxCount++;
+                frontier.Enqueue((nextIdx, nextG), (nextG + h, h, nextIdx));
             }
         }
 
-        return results;
+        return result;
     }
 
     /// <summary>

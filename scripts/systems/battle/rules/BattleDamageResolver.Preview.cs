@@ -169,11 +169,164 @@ public partial class BattleDamageResolver
         bool conditionalBonusOnly = false
     )
     {
-        if (HasIncomingDamageConversionSource(workingSet.TargetPreview))
+        bool hasIncomingDamageConversionSource =
+            HasIncomingDamageConversionSource(workingSet.TargetPreview);
+        bool hasSequentialEquipmentSource = HasSequentialEquipmentSource(workingSet.SourcePreview);
+        if (hasIncomingDamageConversionSource)
             return ResolveIncomingConversionGateBranches(workingSet, effectDefinition,
-                damageContext, rollMode, saveMode, conditionalBonusOnly);
+                damageContext, rollMode, saveMode, conditionalBonusOnly,
+                hasIncomingDamageConversionSource, hasSequentialEquipmentSource);
         return ResolveDamagePreviewCoreSinglePathResolved(workingSet, effectDefinition,
-            damageContext, rollMode, saveMode, conditionalBonusOnly);
+            damageContext, rollMode, saveMode, conditionalBonusOnly,
+            hasIncomingDamageConversionSource, hasSequentialEquipmentSource);
+    }
+
+    private DamageResolutionContext PrepareDamagePreviewContext(
+        BattleDamagePreviewWorkingSet workingSet,
+        CombatEffectDefinition effectDefinition,
+        DamageResolutionContext damageContext,
+        BattleDamagePreviewRollMode resolvedRollMode
+    )
+    {
+        BattleUnitState sourcePreview = workingSet.SourcePreview;
+        BattleUnitState targetPreview = workingSet.TargetPreview;
+        DamageResolutionContext previewContextFlags =
+            (damageContext ?? DamageResolutionContext.Empty())
+                .WithBattleState(workingSet.BattleState)
+                .WithDamageCommandState(workingSet.RootDamageState)
+                .WithDetachedPreviewMode()
+                .WithDamageRollMode(ToStringName(resolvedRollMode));
+        BattleAttackActionContext previewAction =
+            damageContext?.AttackAction?.CloneForDetachedPreview(
+                workingSet.RootDamageState
+            );
+        if (previewAction == null)
+        {
+            _skillDefinitionIndex.TryGetValue(
+                damageContext?.SkillId ?? new StringName(""),
+                out SkillDefinition previewSkill
+            );
+            BattleAttackDeliveryKind delivery = previewSkill != null
+                ? BattleAttackDeliveryRules.Resolve(
+                    previewSkill,
+                    new[] { effectDefinition },
+                    workingSet.BattleState != null
+                        ? workingSet.BattleState.GetUnitView(sourcePreview.unit_id)
+                        : BattleUnitReadView.FromUnitObject(sourcePreview)
+                )
+                : BattleAttackDeliveryRules.Resolve(
+                    new[] { effectDefinition },
+                    sourcePreview.GetWeaponProjectionReadViewTyped()
+                );
+            if (delivery == BattleAttackDeliveryKind.Unknown)
+                delivery = BattleAttackDeliveryKind.NonWeapon;
+            previewAction = new BattleAttackActionContext(
+                new BattleAttackActionId(1),
+                1,
+                damageContext?.DamageApplicationHookOrigin
+                    ?? BattleEffectOrigin.PlayerCommand(),
+                delivery,
+                workingSet.RootDamageState
+            );
+        }
+        _equipmentDamageHooks.OnPreparePreviewRoot(
+            this,
+            workingSet,
+            sourcePreview,
+            targetPreview,
+            effectDefinition,
+            previewAction
+        );
+        return _equipmentDamageHooks.OnPrepareDamageContext(
+            this,
+            sourcePreview,
+            targetPreview,
+            previewContextFlags.WithAttackAction(previewAction)
+        );
+    }
+
+    internal bool TryEstimateIncomingBudgetDamageOnWorkingSetTyped(
+        BattleDamagePreviewWorkingSet workingSet,
+        CombatEffectDefinition effectDefinition,
+        DamageResolutionContext damageContext,
+        out int incomingBudgetDamage
+    )
+    {
+        incomingBudgetDamage = 0;
+        BattleUnitState sourcePreview = workingSet?.SourcePreview;
+        BattleUnitState targetPreview = workingSet?.TargetPreview;
+        if (
+            sourcePreview == null
+            || targetPreview == null
+            || workingSet.HasContinuationState
+            || effectDefinition?.EffectKind != BattleEffectKind.Damage
+            || effectDefinition.BonusWeaponDiceMultiplier > 0
+            || effectDefinition.BonusDamageSeparateEvent
+            || IsResourceSiphonMpTarget(targetPreview, effectDefinition)
+            || HasIncomingDamageConversionSource(targetPreview)
+            || HasPotentialSequentialEquipmentSource(sourcePreview)
+        )
+        {
+            return false;
+        }
+
+        DamageResolutionContext previewContext = PrepareDamagePreviewContext(
+            workingSet,
+            effectDefinition,
+            damageContext,
+            BattleDamagePreviewRollMode.Average
+        );
+        DamageOutcomeResult damageOutcome = ResolveDamageOutcome(
+            sourcePreview,
+            targetPreview,
+            effectDefinition,
+            previewContext,
+            out IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> equipmentBaseRolls,
+            previewHasSequentialEquipmentSource: false
+        );
+        if (
+            damageOutcome.InvalidDamageTag
+            || (damageOutcome.IncomingConversions?.Count ?? 0) > 0
+            || equipmentBaseRolls.Count > 0
+        )
+        {
+            return false;
+        }
+
+        DamagePreviewSaveEstimate saveEstimate = BuildDamagePreviewSaveEstimate(
+            sourcePreview,
+            targetPreview,
+            effectDefinition,
+            previewContext,
+            damageOutcome.ResolvedDamage,
+            BattleDamagePreviewSaveMode.Expected
+        );
+        if (saveEstimate.HasSave && (BattleProfessionDefenseRules.HasRelevantFeature(targetPreview)
+            || (damageOutcome.Event.ImmunityRecoveryTiers?.Count ?? 0) > 0))
+        {
+            return false;
+        }
+        IReadOnlyList<BattleNormalWeaponHitPacket> normalBonuses =
+            ConsumeNormalWeaponHitBonuses(
+                sourcePreview,
+                targetPreview,
+                effectDefinition,
+                previewContext
+            );
+        if (normalBonuses.Count > 0)
+        {
+            return false;
+        }
+        DamageOutcomeResult savedOutcome = WithDamagePreviewSaveEstimate(
+            damageOutcome,
+            saveEstimate,
+            BattleDamagePreviewSaveMode.Expected
+        );
+        // IncomingBudgetDamage is the finalized pre-application packet budget. It
+        // deliberately does not subtract shield absorption, including packets whose
+        // canonical outcome bypasses shields.
+        incomingBudgetDamage = Math.Max(savedOutcome.ResolvedDamage, 0);
+        return true;
     }
 
     private DamagePreviewCoreResult ResolveDamagePreviewCoreSinglePathResolved(
@@ -182,7 +335,9 @@ public partial class BattleDamageResolver
         DamageResolutionContext damageContext,
         BattleDamagePreviewRollMode rollMode,
         BattleDamagePreviewSaveMode saveMode,
-        bool conditionalBonusOnly = false
+        bool conditionalBonusOnly,
+        bool hasIncomingDamageConversionSource,
+        bool hasSequentialEquipmentSource
     )
     {
         BattleUnitState sourcePreview = workingSet.SourcePreview;
@@ -196,43 +351,11 @@ public partial class BattleDamageResolver
                 ? BattleDamagePreviewSaveMode.Expected
                 : saveMode;
         int shieldHpBefore = targetPreview.GetShieldStateTyped().CurrentHp;
-        DamageResolutionContext previewContextFlags =
-            (damageContext ?? DamageResolutionContext.Empty())
-                .WithBattleState(workingSet.BattleState)
-                .WithDamageCommandState(workingSet.RootDamageState)
-                .WithDetachedPreviewMode()
-                .WithDamageRollMode(ToStringName(resolvedRollMode));
-        BattleAttackActionContext previewAction = damageContext?.AttackAction?.CloneForDetachedPreview(workingSet.RootDamageState);
-        if (previewAction == null)
-        {
-            _skillDefinitionIndex.TryGetValue(damageContext?.SkillId ?? new StringName(""), out SkillDefinition previewSkill);
-            BattleAttackDeliveryKind delivery = previewSkill != null
-                ? BattleAttackDeliveryRules.Resolve(
-                    previewSkill,
-                    new[] { effectDefinition },
-                    workingSet.BattleState != null
-                        ? workingSet.BattleState.GetUnitView(sourcePreview.unit_id)
-                        : BattleUnitReadView.FromUnitObject(sourcePreview)
-                )
-                : BattleAttackDeliveryRules.Resolve(new[] { effectDefinition }, sourcePreview.GetWeaponProjectionReadViewTyped());
-            if (delivery == BattleAttackDeliveryKind.Unknown) delivery = BattleAttackDeliveryKind.NonWeapon;
-            previewAction = new BattleAttackActionContext(new BattleAttackActionId(1), 1,
-                damageContext?.DamageApplicationHookOrigin ?? BattleEffectOrigin.PlayerCommand(), delivery,
-                workingSet.RootDamageState);
-        }
-        _equipmentDamageHooks.OnPreparePreviewRoot(
-            this,
+        DamageResolutionContext previewContextFlags = PrepareDamagePreviewContext(
             workingSet,
-            sourcePreview,
-            targetPreview,
             effectDefinition,
-            previewAction
-        );
-        previewContextFlags = _equipmentDamageHooks.OnPrepareDamageContext(
-            this,
-            sourcePreview,
-            targetPreview,
-            previewContextFlags.WithAttackAction(previewAction)
+            damageContext,
+            resolvedRollMode
         );
         IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> equipmentBaseRolls = Array.Empty<EquipmentAbilityTaggedBonusDamageRoll>();
         DamageOutcomeResult damageOutcome;
@@ -253,7 +376,8 @@ public partial class BattleDamageResolver
         else
         {
             damageOutcome = ResolveDamageOutcome(sourcePreview, targetPreview,
-                effectDefinition, previewContextFlags, out equipmentBaseRolls);
+                effectDefinition, previewContextFlags, out equipmentBaseRolls,
+                previewHasSequentialEquipmentSource: hasSequentialEquipmentSource);
         }
         if (damageOutcome.InvalidDamageTag)
         {
@@ -292,11 +416,12 @@ public partial class BattleDamageResolver
             resolvedSaveMode
         );
         if (!resourceSiphonMp && ((damageOutcome.IncomingConversions?.Count ?? 0) > 0
-            || (saveEstimate.HasSave && (HasIncomingDamageConversionSource(targetPreview) || HasSequentialEquipmentSource(sourcePreview) || equipmentBaseRolls.Count > 0
+            || (saveEstimate.HasSave && (hasIncomingDamageConversionSource || hasSequentialEquipmentSource || equipmentBaseRolls.Count > 0
                 || BattleProfessionDefenseRules.HasRelevantFeature(targetPreview)
                 || (damageOutcome.Event.ImmunityRecoveryTiers?.Count ?? 0) > 0))))
             return ResolveIncomingConversionPreview(workingSet, effectDefinition,
-                previewContextFlags, damageOutcome, saveEstimate, resolvedRollMode, resolvedSaveMode,equipmentBaseRolls,conditionalBonusOnly);
+                previewContextFlags, damageOutcome, saveEstimate, resolvedRollMode, resolvedSaveMode,
+                equipmentBaseRolls, conditionalBonusOnly, hasSequentialEquipmentSource);
         damageOutcome = WithDamagePreviewSaveEstimate(damageOutcome, saveEstimate, resolvedSaveMode);
         if (resourceSiphonMp)
             damageOutcome = ResolveResourceSiphonMpPreview(
@@ -370,7 +495,8 @@ public partial class BattleDamageResolver
                 damageResult,
                 equipmentBaseRolls,
                 out followupBudget,
-                normalBonuses
+                normalBonuses,
+                hasSequentialEquipmentSource
             );
         commandDamageScope.Dispose();
         preSaveDamage += followupBudget;

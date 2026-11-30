@@ -77,6 +77,7 @@ internal sealed class BattleAiDecisionEngine
                 $"{unitState.display_name} 缺少正式 AI brain，改为待机。"
             );
             AttachPatchAndMark(context, missingBrainDecision);
+            BattleAiDecisionProbe.RecordActionSelection(EnemyAiActionKind.Wait);
             return missingBrainDecision;
         }
 
@@ -103,6 +104,7 @@ internal sealed class BattleAiDecisionEngine
             );
             PrepareDecision(missingStateDecision, brainId, nextStateId, transitionResult, null);
             AttachPatchAndMark(context, missingStateDecision);
+            BattleAiDecisionProbe.RecordActionSelection(EnemyAiActionKind.Wait);
             return missingStateDecision;
         }
 
@@ -124,24 +126,54 @@ internal sealed class BattleAiDecisionEngine
             );
             PrepareDecision(runtimeWaitDecision, brainId, nextStateId, transitionResult, null);
             AttachPatchAndMark(context, runtimeWaitDecision);
+            BattleAiDecisionProbe.RecordActionSelection(EnemyAiActionKind.Wait);
             return runtimeWaitDecision;
         }
 
-        BattleAiDecision bestScoredDecision = BattleAiPreparedMovementPolicy.Evaluate(context);
-        var movementFollowup = BattleAiMovementFollowupPolicy.Evaluate(context);
-        if (movementFollowup != null)
-        {
-            if (IsBetterScoreInputTyped(movementFollowup.score_input, bestScoredDecision?.score_input))
-            {
-                bestScoredDecision?.ClearOwnedRuntimeReferences();
-                bestScoredDecision = movementFollowup;
-            }
-            else movementFollowup.ClearOwnedRuntimeReferences();
-        }
-        if (bestScoredDecision != null)
-            PrepareDecision(bestScoredDecision, brainId, nextStateId, transitionResult, null);
+        BattleAiDecision bestScoredDecision = null;
         int bestScoredActionIndex = int.MaxValue;
+        CombatOpportunity bestOpportunity = CombatOpportunity.None;
+        EnemyAiActionKind? bestScoredActionKind = null;
         BattleAiDecision fallbackDecision = null;
+        EnemyAiActionKind? fallbackActionKind = null;
+        void ConsiderScored(BattleAiDecision candidate, int actionIndex, EnemyAiActionKind? kind)
+        {
+            BattleAiScoreInput score = GetDecisionScoreInput(candidate);
+            if (candidate?.command == null || score == null)
+            {
+                candidate?.ClearOwnedRuntimeReferences();
+                return;
+            }
+
+            StringName rejection = BattleAiSafetyGate.GetRejectionReason(score);
+            if (!IsEmpty(rejection))
+            {
+                context.RecordScoredActionPolicy(candidate, null, rejection);
+                candidate.ClearOwnedRuntimeReferences();
+                return;
+            }
+            CombatOpportunity opportunity = brain.PursuesCombat
+                ? GetCombatOpportunity(context, score, kind)
+                : CombatOpportunity.None;
+            if (brain.PursuesCombat && context.trace_enabled)
+                context.RecordScoredActionPolicy(candidate, opportunity.ToString(), "");
+            if (!ShouldReplaceScoredDecision(
+                candidate, actionIndex, opportunity, bestScoredDecision, bestScoredActionIndex, bestOpportunity))
+            {
+                candidate.ClearOwnedRuntimeReferences();
+                return;
+            }
+
+            bestScoredDecision?.ClearOwnedRuntimeReferences();
+            PrepareDecision(candidate, brainId, nextStateId, transitionResult, null);
+            bestScoredDecision = candidate;
+            bestScoredActionIndex = actionIndex;
+            bestScoredActionKind = kind;
+            bestOpportunity = opportunity;
+        }
+
+        ConsiderScored(BattleAiPreparedMovementPolicy.Evaluate(context), int.MaxValue, null);
+        ConsiderScored(BattleAiMovementFollowupPolicy.Evaluate(context), int.MaxValue, null);
         IReadOnlyList<BattleAiRuntimeActionEntry> actions = actionResolution.Actions;
         for (int actionIndex = 0; actionIndex < actions.Count; actionIndex++)
         {
@@ -151,6 +183,10 @@ internal sealed class BattleAiDecisionEngine
                 continue;
             }
 
+            EnemyAiActionKind? actionKind = actionEntry.Action?.Kind;
+            using var actionSample = actionKind.HasValue
+                ? BattleAiDecisionProbe.BeginAction(actionKind.Value)
+                : default;
             BattleAiRuntimeActionPlan.RuntimeActionMetadata actionMetadata =
                 actionEntry.Metadata?.Clone() ?? new BattleAiRuntimeActionPlan.RuntimeActionMetadata();
             context.PushActionMetadata(actionMetadata);
@@ -170,45 +206,37 @@ internal sealed class BattleAiDecisionEngine
                 continue;
             }
 
-            PrepareDecision(decision, brainId, nextStateId, transitionResult, null);
+            BattleAiDecisionProbe.RecordActionCandidate(actionKind.Value);
             ApplyActionMetadataToDecision(decision, actionMetadata, scoreService);
 
             BattleAiScoreInput scoreInput = GetDecisionScoreInput(decision);
             if (scoreInput != null)
             {
-                if (!BattleAiSafetyGate.IsEligible(scoreInput))
-                {
-                    decision.ClearOwnedRuntimeReferences();
-                    continue;
-                }
-                if (
-                    ShouldReplaceScoredDecision(
-                        decision,
-                        actionIndex,
-                        bestScoredDecision,
-                        bestScoredActionIndex
-                    )
-                )
-                {
-                    if (
-                        bestScoredDecision != null
-                        && !ReferenceEquals(bestScoredDecision, decision)
-                    )
-                        bestScoredDecision.ClearOwnedRuntimeReferences();
-                    bestScoredDecision = decision;
-                    bestScoredActionIndex = actionIndex;
-                }
-                else
-                {
-                    decision.ClearOwnedRuntimeReferences();
-                }
+                ConsiderScored(decision, actionIndex, actionKind);
                 continue;
             }
 
             if (fallbackDecision == null)
+            {
+                PrepareDecision(decision, brainId, nextStateId, transitionResult, null);
                 fallbackDecision = decision;
+                fallbackActionKind = actionKind;
+            }
             else
                 decision.ClearOwnedRuntimeReferences();
+        }
+
+        if (brain.PursuesCombat && bestOpportunity < CombatOpportunity.EffectiveAction)
+        {
+            BattleAiDecision attack = BattleAiHostileAttackPolicy.Evaluate(context);
+            EnemyAiActionKind attackKind = attack?.command != null
+                && context.GetSkillDefinitionTyped(attack.command.skill_id)?.CombatProfile?.TargetModeKind
+                    == BattleTargetMode.Ground
+                ? EnemyAiActionKind.UseGroundSkill : EnemyAiActionKind.UseUnitSkill;
+            ConsiderScored(attack, actions.Count, attackKind);
+            if (bestOpportunity < CombatOpportunity.Advance)
+                ConsiderScored(BattleAiEngagementPolicy.EvaluateApproach(context),
+                    actions.Count + 1, EnemyAiActionKind.MoveToRange);
         }
 
         BattleAiDecision resolvedDecision = bestScoredDecision ?? fallbackDecision;
@@ -225,6 +253,9 @@ internal sealed class BattleAiDecisionEngine
                 resolvedDecision
             );
             AttachPatchAndMark(context, resolvedDecision);
+            BattleAiDecisionProbe.RecordActionSelection(
+                bestScoredDecision != null ? bestScoredActionKind : fallbackActionKind
+            );
             return resolvedDecision;
         }
 
@@ -238,6 +269,7 @@ internal sealed class BattleAiDecisionEngine
         );
         PrepareDecision(waitDecision, brainId, nextStateId, transitionResult, null);
         AttachPatchAndMark(context, waitDecision);
+        BattleAiDecisionProbe.RecordActionSelection(EnemyAiActionKind.Wait);
         return waitDecision;
     }
 
@@ -472,11 +504,48 @@ internal sealed class BattleAiDecisionEngine
         }
     }
 
+    private enum CombatOpportunity { None, ActiveRest, Advance, HostileEffect, EffectiveAction, LethalAttack }
+
+    private static CombatOpportunity GetCombatOpportunity(
+        BattleAiContext context, BattleAiScoreInput score, EnemyAiActionKind? actionKind)
+    {
+        if (score.estimated_hit_rate_percent > 0
+            && (score.estimated_enemy_damage > score.estimated_ally_damage
+                || score.estimated_lethal_target_count > 0))
+            return score.estimated_lethal_target_count > 0
+                ? CombatOpportunity.LethalAttack : CombatOpportunity.EffectiveAction;
+        if (BattleAiCombatRecovery.HasRecoveryBenefit(context, score))
+            return score.command?.CommandKind == BattleCommandKind.Wait
+                ? CombatOpportunity.ActiveRest : CombatOpportunity.EffectiveAction;
+
+        if (score.command?.CommandKind == BattleCommandKind.Skill
+            && (score.estimated_control_target_ids?.Count > 0 || score.estimated_taunt_ally_damage_relief > 0
+                || (score.enemy_target_count > 0 && score.effective_target_count > 0
+                    && score.estimated_status_count > 0)))
+            return CombatOpportunity.HostileEffect;
+
+        // The charge evaluator only offers displacement when the resolved landing closes on its focus.
+        if (actionKind == EnemyAiActionKind.UseCharge && score.action_kind == "move")
+            return CombatOpportunity.Advance;
+        bool approachesAttackRange = actionKind == EnemyAiActionKind.MoveToRange
+            && score.position_objective_kind == BattleTypedNames.PositionDistanceBandProgress
+            && score.desired_max_distance >= 0
+            && score.position_current_distance > score.desired_max_distance;
+        // Moving first can preserve a subsequent attack or rest in this activation.
+        if (score.command?.CommandKind == BattleCommandKind.Move && score.move_cost > 0
+            && (score.action_intent == BattleAiActionIntent.Offense
+                || approachesAttackRange || score.runtime_action_metadata?.aoe_setup_bonus > 0))
+            return CombatOpportunity.Advance;
+        return CombatOpportunity.None;
+    }
+
     private static bool ShouldReplaceScoredDecision(
         BattleAiDecision candidate,
         int candidateActionIndex,
+        CombatOpportunity opportunity,
         BattleAiDecision bestCandidate,
-        int bestActionIndex
+        int bestActionIndex,
+        CombatOpportunity bestOpportunity
     )
     {
         BattleAiScoreInput candidateScore = GetDecisionScoreInput(candidate);
@@ -489,6 +558,10 @@ internal sealed class BattleAiDecisionEngine
         {
             return true;
         }
+        if (candidateScore.estimated_friendly_lethal_target_count != bestScore.estimated_friendly_lethal_target_count)
+            return candidateScore.estimated_friendly_lethal_target_count < bestScore.estimated_friendly_lethal_target_count;
+        if (opportunity != bestOpportunity)
+            return opportunity > bestOpportunity;
         if (CompareScoreInput(candidateScore, bestScore))
         {
             return true;

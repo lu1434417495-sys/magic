@@ -13,6 +13,7 @@ using GVector2IArray = Godot.Collections.Array<Godot.Vector2I>;
 // Pure physical split: same class, no behavior change. See BattleRuntimeModule.cs.
 public sealed partial class BattleRuntimeModule
 {
+    internal Action<BattleCommand, StringName> AiCommandSubmissionObserver { get; set; }
 
     internal void SetAiTraceEnabled(bool enabled)
     {

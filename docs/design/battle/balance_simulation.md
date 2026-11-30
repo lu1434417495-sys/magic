@@ -666,26 +666,30 @@ total_score =
 - `distance_band`
   - 更偏向和目标单位保持某段距离。
 - `distance_floor`
-  - 常用于撤退，达到最小安全距离后还会继续有正向收益。
+  - 达到距离下限后，继续拉远仍可获得位置分。
+- `distance_floor_progress`
+  - 撤退按与最低安全距离的差额计进展。达到下限后，更远的各格具有相同的距离收益。原地以相同的威胁、撤退目标和零移动成本参与评分，只有严格胜过原地的落点才会成为撤退决策。落点的实际承伤与生存风险仍由通用评分和排序处理。
 - `none`
   - 不计位置分。
 
 ### 候选动作比较顺序
 
-当多个动作都有评分时，当前比较顺序是：
+战斗脑在任一状态编写或通过生成槽提供 `move_to_range` 时，玩家阵营和敌方阵营都使用相同的跨动作排序。`BattleAiDecisionEngine` 先应用动作意图的安全检查，再优先减少预计友方阵亡。在此条件相同时，依次比较以下机会。详细 trace 在动作的 `metadata.combat_opportunity` 中记录分类。
 
-1. `score_bucket_priority` 高者优先。
-2. `total_score` 高者优先。
-3. `hit_payoff_score` 高者优先。
-4. `target_count` 高者优先。
-5. `position_objective_score` 高者优先。
-6. `resource_cost_score` 低者优先。
-7. 如果以上都一样，则按 action 列表中的先后顺序。
+| 优先顺序 | 依据 |
+|---|---|
+| `LethalAttack` | 预览有命中机会且预计能击倒敌人。 |
+| `EffectiveAction` | 预计对敌伤害大于友伤、能产生有效友方治疗，或撤出致命威胁后可在下一次激活前获得已排定的有效治疗。 |
+| `HostileEffect` | 能给敌方目标施加有效状态或控制，或挑衅有预计可减免的友方伤害。 |
+| `Advance` | 本次移动有效推进进攻，包含落点能拉近目标的冲锋，以及有明确收益的范围攻击准备。 |
+| `ActiveRest` | 当前体力不足，主动休整能在下一次激活前恢复到技能所需门槛。 |
+| `None` | 其他候选，包括普通等待与原地防御。 |
 
-这意味着：
+同类候选沿用 `BattleAiCandidateOrdering`，会比较友伤、致命威胁、击倒、紧急生存、评分桶、总分、有效命中、行动后风险和费用等字段。全同分时沿用动作顺序。
 
-- bucket priority 仍然重要，但不再是“先命中某 bucket 就直接结束”。
-- 当前系统会把所有已评分候选放到同一比较平面上。
+路径范围攻击逐目标累计沿途命中的预计伤害，分别写入 `estimated_enemy_damage` 和 `estimated_ally_damage`。纯位移冲锋使用已通过评估器检查的实际落点参与接敌比较。
+
+当前状态只给出等待、防御或走位时，决策器还会检查已学会且可用的对敌伤害技能。地面伤害技能可以只命中一名敌人，仍要通过正式预览和友伤检查。缺少可用攻击和进攻走位时，单位可沿通往有效射程的路径移动本回合能走的一段。回合中是否命中、打出多少伤害、哪一方获胜，以正式指令执行和战果为准。
 
 ## Score Input 结构
 
@@ -729,8 +733,7 @@ total_score =
 
 - 看 `action_kind` 和 `skill_id`
   - 确认它到底是技能、移动、撤退还是等待。
-- 看 `score_bucket_priority` 和 `total_score`
-  - 确认它为什么赢了别的候选。
+- 看动作 trace 的 `gate_rejected`、`metadata.combat_opportunity`，再对照友伤、风险、`score_bucket_priority` 和 `total_score`，定位两条候选首次分出先后的字段。
 - 看 `resource_cost_score`
   - 确认是收益压过成本，还是成本压过收益。
 - 看 `position_objective_*`
@@ -1082,7 +1085,7 @@ runtime 会在每场战斗中维护 `_battle_metrics`，最终进入 `run_result
 - `retreat` 过少。
   - 常见原因是：
     - `retreat_hp_ratio` 太低。
-    - `distance_floor` 目标分不足。
+    - 可达格未缩小安全距离缺口，或其撤退评分未超过原地。
     - `retreat` 的 `action_base_scores.retreat` 太低。
 - `move` 过多但收益不高。
   - 常见原因是：

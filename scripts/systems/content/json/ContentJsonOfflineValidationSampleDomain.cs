@@ -35,6 +35,7 @@ internal static class ContentJsonOfflineValidationCatalog
         domains.Add(GameplayConfigurationJsonDomain.CreateOfflineDomain());
         domains.AddRange(BattleSimJsonContentDomains.CreateOfflineDomains());
         domains.AddRange(WorldJsonImport.CreateOfflineDomains());
+        domains.Add(PracticeOfflineValidation.CreateOfflineDomain());
         return Array.AsReadOnly(domains.ToArray());
     }
 

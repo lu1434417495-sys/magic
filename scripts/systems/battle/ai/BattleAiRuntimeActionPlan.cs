@@ -14,10 +14,19 @@ internal sealed partial class BattleAiRuntimeActionPlan : IDisposable
         new();
     private readonly Dictionary<StringName, BattleAiSkillAffordanceRecord> _skillAffordanceRecordsBySkillId =
         new();
+    private BattleUnitState _sourceUnit;
+    private EnemyAiBrainDefinition _sourceBrain;
+    private BattleUnitActionPlanRevision _sourceUnitRevision;
+    private string _sourceFingerprint = "";
+    private bool _hasSourceRevision;
+    private bool _sourceRevisionTrusted;
     private bool _disposed;
 
     internal bool HasRuntimeBorrowers =>
-        _entriesByState.Count != 0 || _skillAffordanceRecordsBySkillId.Count != 0;
+        _entriesByState.Count != 0
+        || _skillAffordanceRecordsBySkillId.Count != 0
+        || _sourceUnit != null
+        || _sourceBrain != null;
 
     internal void SetSource(
         BattleUnitState unitState,
@@ -28,7 +37,8 @@ internal sealed partial class BattleAiRuntimeActionPlan : IDisposable
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
         SanitizedBattleView sanitizedView,
         int worldStep,
-        BattleSkillAvailabilityView availabilityView = null
+        BattleSkillAvailabilityView availabilityView = null,
+        bool availabilityMatchesUnitState = false
     )
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -44,6 +54,11 @@ internal sealed partial class BattleAiRuntimeActionPlan : IDisposable
             sanitizedView,
             worldStep,
             availabilityView
+        );
+        CaptureSourceRevision(
+            unitState,
+            brain,
+            availabilityView == null || availabilityMatchesUnitState
         );
     }
 
@@ -303,10 +318,22 @@ internal sealed partial class BattleAiRuntimeActionPlan : IDisposable
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
         SanitizedBattleView sanitizedView,
         int worldStep,
-        BattleSkillAvailabilityView availabilityView = null
-    ) =>
-        fingerprint
-        != BuildFingerprint(
+        BattleSkillAvailabilityView availabilityView = null,
+        bool availabilityMatchesUnitState = false
+    )
+    {
+        if (
+            CanUseSourceRevision(
+                unitState,
+                brain,
+                availabilityView
+            )
+        )
+        {
+            return false;
+        }
+
+        string currentFingerprint = BuildFingerprint(
             unitState,
             brain,
             skillCatalog,
@@ -317,6 +344,21 @@ internal sealed partial class BattleAiRuntimeActionPlan : IDisposable
             worldStep,
             availabilityView
         );
+        bool isStale = fingerprint != currentFingerprint;
+        if (
+            !isStale
+            && ReferenceEquals(_sourceUnit, unitState)
+            && ReferenceEquals(_sourceBrain, brain)
+        )
+        {
+            CaptureSourceRevision(
+                unitState,
+                brain,
+                availabilityView == null || availabilityMatchesUnitState
+            );
+        }
+        return isStale;
+    }
 
     internal static string BuildFingerprint(
         BattleUnitState unitState,
@@ -349,7 +391,50 @@ internal sealed partial class BattleAiRuntimeActionPlan : IDisposable
         unit_id = "";
         brain_id = "";
         fingerprint = "";
+        _sourceUnit = null;
+        _sourceBrain = null;
+        _sourceUnitRevision = default;
+        _sourceFingerprint = "";
+        _hasSourceRevision = false;
+        _sourceRevisionTrusted = false;
     }
+
+    private void CaptureSourceRevision(
+        BattleUnitState unitState,
+        EnemyAiBrainDefinition brain,
+        bool sourceRevisionTrusted
+    )
+    {
+        _sourceUnit = unitState;
+        _sourceBrain = brain;
+        _sourceUnitRevision = unitState?.CaptureActionPlanRevision() ?? default;
+        _sourceFingerprint = fingerprint;
+        _hasSourceRevision = true;
+        _sourceRevisionTrusted = sourceRevisionTrusted;
+    }
+
+    private bool CanUseSourceRevision(
+        BattleUnitState unitState,
+        EnemyAiBrainDefinition brain,
+        BattleSkillAvailabilityView availabilityView
+    ) =>
+        _hasSourceRevision
+        && _sourceRevisionTrusted
+        && availabilityView == null
+        && fingerprint == _sourceFingerprint
+        && unit_id == (unitState?.unit_id ?? new StringName(""))
+        && brain_id == (brain?.BrainId ?? new StringName(""))
+        && ReferenceEquals(_sourceUnit, unitState)
+        && ReferenceEquals(_sourceBrain, brain)
+        && _sourceUnitRevision
+            == (unitState?.CaptureActionPlanRevision() ?? default)
+        && unitState?.RequiresContextualActionPlanStalenessCheck() != true
+        && unitState?.HasProjectedOrTemporaryActionPlanSkills() != true;
+
+    internal bool CanUseSourceRevision(
+        BattleUnitState unitState,
+        EnemyAiBrainDefinition brain
+    ) => CanUseSourceRevision(unitState, brain, availabilityView: null);
 
     private List<BattleAiRuntimeActionEntry> GetOrCreateStateEntries(StringName stateId)
     {

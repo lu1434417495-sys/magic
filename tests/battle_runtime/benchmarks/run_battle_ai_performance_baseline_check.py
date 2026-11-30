@@ -73,6 +73,16 @@ def build_parser() -> argparse.ArgumentParser:
 		action="store_true",
 		help="Enable the AI mutation guard for diagnostics. The performance baseline default is guard-off.",
 	)
+	parser.add_argument(
+		"--allocation-only",
+		action="store_true",
+		help="Capture decision allocations with the legacy trace recorder disabled.",
+	)
+	parser.add_argument(
+		"--decision-details",
+		action="store_true",
+		help="Capture nested stage timings, allocations and action counts.",
+	)
 	return parser
 
 
@@ -112,6 +122,8 @@ def main() -> int:
 	env["AI_BASELINE_MAX_ITERATIONS"] = "0"
 	env["AI_BASELINE_REQUIRE_COMPLETED"] = "true"
 	env["AI_BASELINE_MUTATION_GUARD_ENABLED"] = "true" if args.guard_on else "false"
+	env["AI_BASELINE_DECISION_ALLOCATION_ONLY"] = "1" if args.allocation_only else "0"
+	env["AI_BASELINE_DECISION_DETAILS"] = "1" if args.decision_details else "0"
 	env["AI_BASELINE_TOLERANCE_PCT"] = f"{args.tolerance_pct:g}"
 	env["AI_BASELINE_ABSOLUTE_TOLERANCE_USEC"] = str(max(args.absolute_tolerance_usec, 0))
 	env["AI_BASELINE_COMPARE_METRICS"] = args.compare_metrics
@@ -144,16 +156,25 @@ def main() -> int:
 		f"min_percentile_call_count={max(args.min_percentile_call_count, 0)} "
 		f"metrics={args.compare_metrics} repeat={max(args.repeat_count, 2)} output={output_path}"
 	)
-	result = subprocess.run(command, cwd=repo_root, env=env)
-	if result.returncode != 0:
+	with subprocess.Popen(
+		command, cwd=repo_root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+		text=True, encoding="utf-8", errors="replace",
+	) as process:
+		for line in process.stdout:
+			print(line, end="")
+		exit_code = process.wait()
+	if exit_code != 0:
 		print(
 			"[AI_BASELINE_CHECK] FAILED: current run regressed beyond tolerance or did not complete. "
 			f"See snapshot: {output_path}",
 			file=sys.stderr,
 		)
-		return result.returncode
+		return exit_code
 
-	print(f"[AI_BASELINE_CHECK] PASS: no profiler-layer regression over {args.tolerance_pct:g}%.")
+	if args.allocation_only:
+		print("[AI_BASELINE_CHECK] PASS: allocation capture completed.")
+	else:
+		print(f"[AI_BASELINE_CHECK] PASS: no profiler-layer regression over {args.tolerance_pct:g}%.")
 	print(f"[AI_BASELINE_CHECK] Snapshot: {output_path}")
 	return 0
 

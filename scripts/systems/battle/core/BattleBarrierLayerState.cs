@@ -5,11 +5,12 @@ using GDictionary = Godot.Collections.Dictionary;
 
 public sealed class BattleBarrierLayerState
 {
+    private static readonly StringName EmptyStringName = new("");
     private readonly List<StringName> _blockedCategories = new();
     private readonly List<StringName> _breakerSkillIds = new();
     private readonly List<BattleBarrierOutcomeState> _passageOutcomes = new();
 
-    public StringName LayerId { get; set; } = "";
+    public StringName LayerId { get; set; } = EmptyStringName;
     public string DisplayName { get; set; } = "";
     public int Order { get; set; }
     public bool Broken { get; set; }
@@ -152,7 +153,7 @@ public sealed class BattleBarrierLayerState
         }
         foreach (StringName value in values)
         {
-            if (value != "")
+            if (value != null && !value.IsEmpty)
             {
                 target.Add(value);
             }
@@ -235,7 +236,7 @@ public sealed class BattleBarrierLayerState
     private static StringName ReadStringName(GDictionary source, string key)
     {
         string text = ReadString(source, key);
-        return string.IsNullOrEmpty(text) ? new StringName("") : new StringName(text);
+        return string.IsNullOrEmpty(text) ? EmptyStringName : new StringName(text);
     }
 
     private static int ReadInt(GDictionary source, string key, int fallback = 0)
@@ -287,7 +288,7 @@ public sealed class BattleBarrierLayerState
         foreach (var rawValue in values)
         {
             StringName value = ProgressionDataUtils.to_string_name(rawValue);
-            if (value != "")
+            if (value != null && !value.IsEmpty)
             {
                 result.Add(value);
             }

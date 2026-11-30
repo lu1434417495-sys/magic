@@ -15,6 +15,35 @@ internal interface IPartyManagementViewQuery
     );
 }
 
+internal sealed record PartyPromotionTriggerPreview(
+    StringName TriggerSkillId,
+    string TriggerSkillDisplayName,
+    int TriggerSkillLevel,
+    int TriggerMilestoneLevel,
+    IReadOnlyList<StringName> AssignedCoreSkillIds,
+    IReadOnlyList<StringName> QualifierSkillIds
+);
+
+internal sealed record PartyPromotionReadyProfessionSnapshot(
+    StringName ProfessionId,
+    string DisplayName,
+    string Description,
+    int CurrentRank,
+    int TargetRank,
+    int MaxRank,
+    int HitDieSides,
+    StringName BabProgression,
+    int OfferCount,
+    IReadOnlyList<PartyPromotionTriggerPreview> TriggerOptions,
+    IReadOnlyList<StringName> NextRankGrantedSkillIds,
+    IReadOnlyList<string> NextRankFeatureSummaries,
+    int RacialHitDieCount = 0,
+    int RacialHitDieSides = 0
+)
+{
+    public bool IsNewProfessionUnlock => CurrentRank <= 0;
+}
+
 internal sealed record PartyManagementMemberView(
     PartyMemberState DetachedMember,
     AttributeSnapshot Attributes,
@@ -24,12 +53,23 @@ internal sealed record PartyManagementMemberView(
     int PromotionOfferCount,
     PracticeTrackSnapshot MpPractice = null,
     PracticeTrackSnapshot AuraPractice = null,
-    IReadOnlyList<GearSetGrantedActionSummary> GearSetGrantedActions = null
+    IReadOnlyList<GearSetGrantedActionSummary> GearSetGrantedActions = null,
+    IReadOnlyList<PartyPromotionReadyProfessionSnapshot> PromotionReadyProfessions = null
 )
 {
     public IReadOnlyList<GearSetGrantedActionSummary> GearSetGrantedActions { get; init; } =
         GearSetGrantedActions ?? Array.Empty<GearSetGrantedActionSummary>();
+
+    public IReadOnlyList<PartyPromotionReadyProfessionSnapshot> PromotionReadyProfessions { get; init; } =
+        PromotionReadyProfessions ?? Array.Empty<PartyPromotionReadyProfessionSnapshot>();
 }
+
+internal sealed record PartyPracticeManagementContext(
+    bool CanManage,
+    StringName SettlementId,
+    string SettlementDisplayName,
+    string DisabledReason
+);
 
 // Contains detached member facts and derived display values, never the party's save graph.
 internal sealed record PartyManagementViewData(
@@ -37,7 +77,8 @@ internal sealed record PartyManagementViewData(
     StringName MainCharacterMemberId,
     IReadOnlyList<StringName> ActiveMemberIds,
     IReadOnlyList<StringName> ReserveMemberIds,
-    IReadOnlyDictionary<StringName, PartyManagementMemberView> Members
+    IReadOnlyDictionary<StringName, PartyManagementMemberView> Members,
+    PartyPracticeManagementContext PracticeManagement = null
 );
 
 internal static class PartyManagementViewBuilder
@@ -46,7 +87,8 @@ internal static class PartyManagementViewBuilder
         PartyState party,
         IPartyManagementViewQuery query = null,
         int worldStep = 0,
-        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings = null
+        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> equipmentAbilityBindings = null,
+        PartyPracticeManagementContext practiceManagement = null
     )
     {
         if (party == null)
@@ -79,7 +121,8 @@ internal static class PartyManagementViewBuilder
             party.GetResolvedMainCharacterMemberId(),
             CopyMemberIds(party.active_member_ids),
             CopyMemberIds(party.reserve_member_ids),
-            new ReadOnlyDictionary<StringName, PartyManagementMemberView>(members)
+            new ReadOnlyDictionary<StringName, PartyManagementMemberView>(members),
+            practiceManagement
         );
     }
 

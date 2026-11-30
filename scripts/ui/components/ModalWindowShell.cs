@@ -13,6 +13,7 @@ public partial class ModalWindowShell : Control
 {
     private ColorRect _modal_shade;
     private Control _presentation_panel;
+    private ChronicleWindowDecoration _window_decoration;
     private Tween _entrance_tween;
 
     [Export]
@@ -32,7 +33,7 @@ public partial class ModalWindowShell : Control
         if (HeaderArtwork != null && GetNodeOrNull<PanelContainer>("CenterContainer/Panel") is { } panel)
         {
             _presentation_panel = panel;
-            ChronicleWindowDecoration.Attach(panel, HeaderArtwork);
+            _window_decoration = ChronicleWindowDecoration.Attach(panel, HeaderArtwork);
             VisibilityChanged += _on_presentation_visibility_changed;
         }
     }
@@ -44,9 +45,20 @@ public partial class ModalWindowShell : Control
         _entrance_tween?.Kill();
         _entrance_tween = null;
         _presentation_panel = null;
+        _window_decoration = null;
         if (_modal_shade != null)
             _modal_shade.GuiInput -= _on_modal_shade_gui_input;
         _modal_shade = null;
+    }
+
+    protected void SetHeaderArtwork(Texture2D artwork)
+    {
+        _window_decoration?.SetArtwork(artwork);
+    }
+
+    protected void ResetHeaderArtwork()
+    {
+        SetHeaderArtwork(HeaderArtwork);
     }
 
     public override void _UnhandledInput(InputEvent @event)

@@ -10,7 +10,7 @@
   "entries": [
     {
       "skill_id": "equipment_green_viper_domain",
-      "icon_id": "",
+      "icon_id": "equipment_green_viper_domain",
       "display_name": "蛇毒之域",
       "description": "2 AP每日一次，随身2格毒域120 TU；t0/t60各1D6毒，体质豁免半伤，失败中毒120 TU。",
       "learn_source": "innate",

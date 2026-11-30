@@ -1319,7 +1319,7 @@ internal partial class BattleMovementService
         {
             return false;
         }
-        foreach (BattleUnitState unit in state.Units())
+        foreach (BattleUnitState unit in state.EnumerateUnitsReadOnly())
         {
             if (!BattleObservationRules.CanTarget(state, gridService, observer, unit))
             {

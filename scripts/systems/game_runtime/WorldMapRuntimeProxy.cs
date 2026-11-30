@@ -52,6 +52,20 @@ internal sealed class WorldMapRuntimeProxy
             ?? WorldRuntimeViewModel.Empty;
     }
 
+    internal WorldHoverCellInfo GetWorldHoverCellInfoTyped(Vector2I coord)
+    {
+        return _runtime?.GetWorldHoverCellInfoTyped(coord) ?? WorldHoverCellInfo.Empty;
+    }
+
+    internal long GetLatestWorldNotificationSequence() =>
+        _runtime?.GetLatestWorldNotificationSequence() ?? 0;
+
+    internal IReadOnlyList<WorldNotificationEntry> GetWorldNotificationsSince(
+        long afterSequenceId
+    ) =>
+        _runtime?.GetWorldNotificationsSince(afterSequenceId)
+        ?? System.Array.Empty<WorldNotificationEntry>();
+
     public string GetActiveModalId()
     {
         return _runtime?.GetActiveModalId() ?? "";
@@ -546,6 +560,11 @@ internal sealed class WorldMapRuntimeProxy
         return RunRuntimeCommand(() => _runtime.CommandWorldInspectTyped(coord));
     }
 
+    internal RuntimeCommandResult CommandTriggerWorldContextAction()
+    {
+        return RunRuntimeCommand(() => _runtime.CommandTriggerWorldContextActionTyped());
+    }
+
     internal RuntimeCommandResult CommandOpenParty()
     {
         return RunRuntimeCommand(() => _runtime.CommandOpenPartyTyped());
@@ -654,6 +673,29 @@ internal sealed class WorldMapRuntimeProxy
     {
         return RunRuntimeCommand(
             () => _runtime.CommandPartyUnequipItemTyped(memberId, slotId)
+        );
+    }
+
+    internal RuntimeCommandResult CommandPartySwitchPracticeMethod(
+        StringName memberId,
+        PracticeGrowthResource resource,
+        StringName targetMethodId
+    )
+    {
+        return RunRuntimeCommand(
+            () => _runtime.CommandPartySwitchPracticeMethodTyped(memberId, resource, targetMethodId)
+        );
+    }
+
+    internal RuntimeCommandResult CommandPartyConfigurePracticeSlot(
+        StringName memberId,
+        StringName skillId,
+        int slotIndex,
+        StringName affixId
+    )
+    {
+        return RunRuntimeCommand(
+            () => _runtime.CommandPartyConfigurePracticeSlotTyped(memberId, skillId, slotIndex, affixId)
         );
     }
 
@@ -1122,7 +1164,8 @@ internal sealed class WorldMapRuntimeProxy
             GetPartyState(),
             GetCharacterManagement(),
             _runtime?.GetWorldStep() ?? 0,
-            _runtime?.GetContentCatalogTyped()?.GetEquipmentAbilityBindingDefinitionsTyped()
+            _runtime?.GetContentCatalogTyped()?.GetEquipmentAbilityBindingDefinitionsTyped(),
+            _runtime?.CapturePartyPracticeManagementContext()
         );
 
     internal ContingencySetupViewData GetContingencySetupViewDataTyped(

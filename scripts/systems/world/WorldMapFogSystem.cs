@@ -15,6 +15,7 @@ public sealed class WorldMapFogSystem
 {
     internal const string WorldDataFogStatesKey = "fog_states";
     internal const int PersistentStateVersion = 2;
+    private static readonly IReadOnlySet<Vector2I> EmptyCoordSet = new HashSet<Vector2I>();
 
     private Vector2I _world_size_cells = Vector2I.Zero;
     private readonly Dictionary<string, WorldMapFogFactionState> _statesByFaction =
@@ -136,6 +137,40 @@ public sealed class WorldMapFogSystem
     {
         return GetOrCreateState(faction_id).IsExplored(coord)
             || GetRevealedState(faction_id).Contains(coord);
+    }
+
+    internal void GetFactionFogSets(
+        string factionId,
+        out IReadOnlySet<Vector2I> visible,
+        out IReadOnlySet<Vector2I> explored,
+        out IReadOnlySet<Vector2I> revealed
+    )
+    {
+        visible = EmptyCoordSet;
+        explored = EmptyCoordSet;
+        revealed = EmptyCoordSet;
+        if (string.IsNullOrWhiteSpace(factionId))
+            return;
+
+        string normalized =
+            char.IsWhiteSpace(factionId[0]) || char.IsWhiteSpace(factionId[^1])
+                ? factionId.StripEdges()
+                : factionId;
+        if (
+            _statesByFaction.TryGetValue(normalized, out WorldMapFogFactionState state)
+            && state != null
+        )
+        {
+            visible = state.VisibleCoords;
+            explored = state.ExploredCoordsSet;
+        }
+        if (
+            _revealedByFaction.TryGetValue(normalized, out HashSet<Vector2I> revealedSet)
+            && revealedSet != null
+        )
+        {
+            revealed = revealedSet;
+        }
     }
 
     public int GetFogState(Vector2I coord, string faction_id)

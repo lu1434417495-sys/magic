@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Godot;
 using GDictionary = Godot.Collections.Dictionary;
 
@@ -10,10 +11,12 @@ internal sealed class BattleStatusEffectCollection
     public IReadOnlyDictionary<StringName, BattleStatusEffectState> Effects => _effects;
     public int Count => _effects.Count;
 
+    internal Dictionary<StringName, BattleStatusEffectState>.Enumerator EnumerateEntriesTyped() =>
+        _effects.GetEnumerator();
+
     public BattleStatusEffectState Get(StringName id)
     {
-        StringName normalized = ProgressionDataUtils.to_string_name(id);
-        return normalized != "" && _effects.TryGetValue(normalized, out var effect)
+        return id?.IsEmpty == false && _effects.TryGetValue(id, out var effect)
             ? effect
             : null;
     }
@@ -66,7 +69,21 @@ internal sealed class BattleStatusEffectCollection
     public List<StringName> GetSortedStatusEffectIds()
     {
         var results = new List<StringName>(_effects.Keys);
-        results.Sort((left, right) => StringComparer.Ordinal.Compare(left.ToString(), right.ToString()));
+        if (results.Count < 2)
+            return results;
+
+        Span<StringName> ids = CollectionsMarshal.AsSpan(results);
+        if (ids.Length == 2)
+        {
+            if (StringComparer.Ordinal.Compare(ids[0].ToString(), ids[1].ToString()) > 0)
+                (ids[0], ids[1]) = (ids[1], ids[0]);
+            return results;
+        }
+
+        Span<string> sortKeys = new string[ids.Length];
+        for (int index = 0; index < ids.Length; index++)
+            sortKeys[index] = ids[index].ToString();
+        sortKeys.Sort(ids, StringComparer.Ordinal);
         return results;
     }
 

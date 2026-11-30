@@ -13,7 +13,7 @@
 - 曲线改为 `[60,100,150,210,280,380,500]`，从新学0级到非核心5级累计800。每场直接6点、另领取评级2/4/6点的固定假设分别得到100/80/67场；无评级约134场。未实测逐级事件频率，训练、任务和不同受击量会改变节奏。
 - 技能强度评估规范及repo-local技能流程新增成长评估卡：必须联合列触发事实、去重、每次奖励、逐级成本、事件频率及独立奖励来源。
 
-当前所有权与行为见[实现说明](../design/battle/incoming_attack_defense.md)，作者数值/取舍/历史模型见[设计记录](../proposals/battle/skills/mage_blur.md)。
+当前所有权与行为见[实现说明](../design/battle/incoming_attack_defense.md)，作者数值/取舍/历史模型见[设计记录](../archive/implementation-plans/landed/mage_blur.md)。
 
 ## 验证
 

@@ -16,12 +16,265 @@ public partial class run_move_to_range_progress_regression : LifecycleTestSceneT
         TestCandidateRequestTypedValidation();
         TestCandidateProbeActionBuildsTypedSections();
         TestMoveToRangePrefersProgressOverWaitWhenFarFromBand();
+        TestProductionMoveToRangeUsesCrossTurnDistanceBandSearch("inline_decide");
+        TestProductionMoveToRangeUsesCrossTurnDistanceBandSearch("candidate_request");
+        TestEngagementPolicyUsesRealAttackRangeAcrossTurns();
+        TestEngagementPolicyUsesPayableGroundAttackRangeAcrossTurns();
+        TestEngagementPolicySkipsImmuneFocusTarget();
         TestMoveToRangeUsesPathDetourWhenDirectProgressIsBlocked();
         TestScreeningMoveToRangeUsesPathProgressBeforeLocalGreedyMove();
         TestHighGroundPositionRequiresProgressWhenBeyondBand();
         TestMoveToRangeTraceBalancesWhenMoveCostThrows();
 
         RequestTestExit(_test.Finish("Move-to-range progress regression"));
+    }
+
+    private void TestEngagementPolicyUsesRealAttackRangeAcrossTurns()
+    {
+        BattleAiDecision decision = null;
+        using BattleRuntimeScope runtimeScope = BuildRuntimeWithEnemyContent();
+        BattleRuntimeModule runtime = runtimeScope.Runtime;
+        try
+        {
+            EnemyAiBrainDefinition brain = BuildBrain(
+                "shared_engagement_brain",
+                "support",
+                BuildMoveToRangeAction(
+                    "unused_authored_move",
+                    desiredMinDistance: 1,
+                    desiredMaxDistance: 1,
+                    aiEvaluationMode: "inline_decide",
+                    screeningMode: "none"
+                ),
+                BuildWaitAction("shared_engagement_wait")
+            );
+            runtime.ReplaceEnemyAiBrainsTyped(
+                new Dictionary<StringName, EnemyAiBrainDefinition>
+                {
+                    [brain.BrainId] = brain,
+                }
+            );
+
+            BattleState state = BuildFlatState(new Vector2I(31, 3));
+            BattleUnitState mover = BuildAiUnit(
+                "shared_engagement_mover",
+                "Shared engagement mover",
+                "hostile",
+                new Vector2I(1, 1),
+                brain.BrainId,
+                "support"
+            );
+            mover.SetCurrentMovePoints(2);
+            mover.SetKnownSkillLevelTyped("basic_attack", 1);
+            mover.AddKnownActiveSkill("basic_attack");
+            ApplyTestWeaponProjection(mover, "melee", 1);
+            BattleUnitState player = BuildManualUnit(
+                "shared_engagement_target",
+                "Distant engagement target",
+                "player",
+                new Vector2I(28, 1)
+            );
+            AddUnitToState(runtime, state, mover, isEnemy: true);
+            AddUnitToState(runtime, state, player, isEnemy: false);
+            runtime.SetupStateForTests(state);
+
+            decision = BattleAiEngagementPolicy.EvaluateApproach(
+                BuildAiContext(runtime, mover)
+            );
+
+            _test.Eq(
+                decision?.command?.command_type ?? new StringName(""),
+                BattleTypedNames.ToStringName(BattleCommandKind.Move),
+                "shared engagement fallback should submit a move command."
+            );
+            _test.Eq(
+                decision?.command?.target_coord ?? new Vector2I(-1, -1),
+                new Vector2I(3, 1),
+                "engagement fallback should keep the legal current-turn prefix of a cross-turn melee path."
+            );
+            _test.Eq(
+                decision?.score_input?.action_intent ?? new StringName(""),
+                BattleAiActionIntent.Offense,
+                "approach movement should remain explicit offense for the global safety comparison."
+            );
+            _test.Eq(
+                decision?.score_input?.position_objective_kind ?? new StringName(""),
+                new StringName("distance_band_progress"),
+                "approach movement should expose distance-band progress facts."
+            );
+            _test.True(
+                decision?.score_input?.preview?.allowed == true,
+                "approach movement must retain a canonical legal move preview."
+            );
+        }
+        finally
+        {
+            DisposeDecision(decision);
+        }
+    }
+
+    private void TestEngagementPolicyUsesPayableGroundAttackRangeAcrossTurns()
+    {
+        BattleAiDecision decision = null;
+        using BattleRuntimeScope runtimeScope = BuildRuntimeWithEnemyContent();
+        BattleRuntimeModule runtime = runtimeScope.Runtime;
+        try
+        {
+            EnemyAiBrainDefinition brain = BuildBrain(
+                "ground_engagement_brain",
+                "retreat",
+                BuildMoveToRangeAction(
+                    "unused_ground_authored_move",
+                    desiredMinDistance: 1,
+                    desiredMaxDistance: 1,
+                    aiEvaluationMode: "inline_decide",
+                    screeningMode: "none"
+                ),
+                BuildWaitAction("ground_engagement_wait")
+            );
+            runtime.ReplaceEnemyAiBrainsTyped(
+                new Dictionary<StringName, EnemyAiBrainDefinition>
+                {
+                    [brain.BrainId] = brain,
+                }
+            );
+
+            BattleState state = BuildFlatState(new Vector2I(31, 3));
+            BattleUnitState mover = BuildAiUnit(
+                "ground_engagement_mover",
+                "Ground engagement mover",
+                "hostile",
+                new Vector2I(1, 1),
+                brain.BrainId,
+                "retreat"
+            );
+            mover.SetCurrentMovePoints(2);
+            mover.attribute_snapshot.SetValue(
+                AttributeService.ToStringName(AttributeIdKind.MpMax),
+                60
+            );
+            mover.SetCurrentMp(60);
+            mover.UnlockCombatResource(CombatResourceIds.ToStringName(CombatResourceIdKind.Mp));
+            mover.SetKnownSkillLevelTyped("mage_stone_spike", 0);
+            mover.AddKnownActiveSkill("mage_stone_spike");
+            BattleUnitState player = BuildManualUnit(
+                "ground_engagement_target",
+                "Distant ground target",
+                "player",
+                new Vector2I(28, 1)
+            );
+            AddUnitToState(runtime, state, mover, isEnemy: true);
+            AddUnitToState(runtime, state, player, isEnemy: false);
+            state.PhaseKind = BattlePhaseKind.UnitActing;
+            state.active_unit_id = mover.unit_id;
+            runtime.SetupStateForTests(state);
+
+            BattleAiContext context = runtime._prepare_ai_context_for_decision(mover);
+            context.trace_enabled = true;
+            decision = BattleAiEngagementPolicy.EvaluateApproach(context);
+            IReadOnlyList<AiActionTrace> traces = context.BuildTurnTraceTyped(decision).ActionTraces;
+            string diagnostics = traces.Count == 0 ? "" : string.Join(", ", traces[0].BlockReasons);
+
+            _test.Eq(
+                decision?.command?.command_type ?? new StringName(""),
+                BattleTypedNames.ToStringName(BattleCommandKind.Move),
+                $"a payable ground-only attacker should receive the shared approach move. {diagnostics}"
+            );
+            _test.Eq(
+                decision?.command?.target_coord ?? new Vector2I(-1, -1),
+                new Vector2I(3, 1),
+                "ground attack range should drive a bounded cross-turn current-prefix move."
+            );
+            _test.Eq(
+                decision?.score_input?.action_intent ?? new StringName(""),
+                BattleAiActionIntent.Offense,
+                "ground-skill approach should remain an offense candidate."
+            );
+        }
+        finally
+        {
+            DisposeDecision(decision);
+        }
+    }
+
+    private void TestEngagementPolicySkipsImmuneFocusTarget()
+    {
+        BattleAiDecision decision = null;
+        using BattleRuntimeScope runtimeScope = BuildRuntimeWithEnemyContent();
+        BattleRuntimeModule runtime = runtimeScope.Runtime;
+        try
+        {
+            EnemyAiBrainDefinition brain = BuildBrain(
+                "immune_focus_engagement_brain",
+                "support",
+                BuildMoveToRangeAction(
+                    "unused_immune_focus_move",
+                    desiredMinDistance: 1,
+                    desiredMaxDistance: 1,
+                    aiEvaluationMode: "inline_decide",
+                    screeningMode: "none"
+                ),
+                BuildWaitAction("immune_focus_wait")
+            );
+            runtime.ReplaceEnemyAiBrainsTyped(
+                new Dictionary<StringName, EnemyAiBrainDefinition>
+                {
+                    [brain.BrainId] = brain,
+                }
+            );
+
+            BattleState state = BuildFlatState(new Vector2I(15, 3));
+            BattleUnitState mover = BuildAiUnit(
+                "immune_focus_mover",
+                "Immune-focus mover",
+                "hostile",
+                new Vector2I(1, 1),
+                brain.BrainId,
+                "support"
+            );
+            mover.SetCurrentMovePoints(2);
+            mover.SetKnownSkillLevelTyped("basic_attack", 1);
+            mover.AddKnownActiveSkill("basic_attack");
+            ApplyTestWeaponProjection(mover, "melee", 1);
+            BattleUnitState immuneTarget = BuildManualUnit(
+                "immune_focus_near",
+                "Immune near target",
+                "player",
+                new Vector2I(8, 1)
+            );
+            immuneTarget.SetDamageResistanceTyped("physical_slash", "immune");
+            BattleUnitState vulnerableTarget = BuildManualUnit(
+                "immune_focus_far",
+                "Vulnerable far target",
+                "player",
+                new Vector2I(13, 1)
+            );
+            AddUnitToState(runtime, state, mover, isEnemy: true);
+            AddUnitToState(runtime, state, immuneTarget, isEnemy: false);
+            AddUnitToState(runtime, state, vulnerableTarget, isEnemy: false);
+            runtime.SetupStateForTests(state);
+
+            decision = BattleAiEngagementPolicy.EvaluateApproach(
+                BuildAiContext(runtime, mover)
+            );
+
+            _test.Eq(
+                decision?.command?.command_type ?? new StringName(""),
+                BattleTypedNames.ToStringName(BattleCommandKind.Move),
+                "an immune nearest target should not suppress approach to another damageable enemy."
+            );
+            _test.True(
+                decision?.reason_text?.Contains(
+                    vulnerableTarget.display_name,
+                    StringComparison.Ordinal
+                ) == true,
+                "engagement fallback should track the damageable focus target it actually approaches."
+            );
+        }
+        finally
+        {
+            DisposeDecision(decision);
+        }
     }
 
     private void TestCandidateRequestTypedValidation()
@@ -145,6 +398,104 @@ public partial class run_move_to_range_progress_regression : LifecycleTestSceneT
             _test.True(
                 decision?.reason_text?.Contains("战术位置", StringComparison.Ordinal) == true,
                 "authored default-mode no-screening move should dispatch through candidate request metadata."
+            );
+        }
+        finally
+        {
+            DisposeDecision(decision);
+        }
+    }
+
+    private void TestProductionMoveToRangeUsesCrossTurnDistanceBandSearch(StringName evaluationMode)
+    {
+        BattleAiDecision decision = null;
+        var recorder = new AiTraceRecorder();
+        using BattleRuntimeScope runtimeScope = BuildRuntimeWithEnemyContent();
+        BattleRuntimeModule runtime = runtimeScope.Runtime;
+        try
+        {
+            MoveToRangeActionDefinition moveAction = BuildMoveToRangeAction(
+                "cross_turn_distance_band_close_in",
+                desiredMinDistance: 1,
+                desiredMaxDistance: 1,
+                aiEvaluationMode: evaluationMode,
+                screeningMode: "none"
+            );
+            EnemyAiBrainDefinition brain = BuildBrain(
+                "cross_turn_distance_band_brain",
+                "engage",
+                moveAction,
+                BuildWaitAction("cross_turn_distance_band_wait")
+            );
+            runtime.ReplaceEnemyAiBrainsTyped(
+                new Dictionary<StringName, EnemyAiBrainDefinition>
+                {
+                    [brain.BrainId] = brain,
+                }
+            );
+
+            BattleState state = BuildFlatState(new Vector2I(7, 1));
+            BattleUnitState mover = BuildAiUnit(
+                "cross_turn_distance_band_mover",
+                "Cross-turn distance-band mover",
+                "hostile",
+                new Vector2I(0, 0),
+                brain.BrainId,
+                "engage"
+            );
+            mover.SetCurrentMovePoints(2);
+            BattleUnitState ally = BuildManualUnit(
+                "cross_turn_distance_band_ally",
+                "Ally beyond the move budget",
+                "hostile",
+                new Vector2I(3, 0)
+            );
+            BattleUnitState player = BuildManualUnit(
+                "cross_turn_distance_band_target",
+                "Cross-turn distance-band target",
+                "player",
+                new Vector2I(6, 0)
+            );
+            AddUnitToState(runtime, state, mover, isEnemy: true);
+            AddUnitToState(runtime, state, ally, isEnemy: true);
+            AddUnitToState(runtime, state, player, isEnemy: false);
+            runtime.SetupStateForTests(state);
+
+            using (AiTraceRecorder.PushInstance(recorder))
+            {
+                decision = runtime._ai_service
+                    .ChooseCommand(BuildAiContext(runtime, mover), captureTrace: false)
+                    ?.Decision;
+            }
+
+            _test.True(
+                decision?.command != null,
+                "production move_to_range should keep a valid current-turn move when the distance band is beyond this turn's budget."
+            );
+            _test.Eq(
+                decision?.command?.command_type ?? new StringName(""),
+                BattleTypedNames.ToStringName(BattleCommandKind.Move),
+                "cross-turn distance-band search should choose Move instead of waiting."
+            );
+            _test.Eq(
+                decision?.command?.target_coord ?? new Vector2I(-1, -1),
+                new Vector2I(2, 0),
+                "cross-turn search may plan past a distant ally and must land before it this turn."
+            );
+            _test.True(
+                recorder.AssertBalanced(),
+                "cross-turn distance-band query trace should remain balanced."
+            );
+            using GodotProjectionLease<Godot.Collections.Dictionary> statsLease =
+                recorder.GetFuncStatsLease();
+            Godot.Collections.Dictionary stats = statsLease.Value;
+            _test.True(
+                stats.ContainsKey(new StringName("movement:distance_band_path_targets")),
+                "production move_to_range should retain the shared distance-band path-target trace span."
+            );
+            _test.True(
+                stats.ContainsKey(new StringName("movement:distance_band_cross_turn")),
+                "standard no-overlay move_to_range should use the bounded cross-turn distance-band query."
             );
         }
         finally

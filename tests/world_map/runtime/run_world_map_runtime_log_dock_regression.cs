@@ -82,6 +82,26 @@ public partial class run_world_map_runtime_log_dock_regression : LifecycleTestSc
                 Mathf.IsEqualApprox(runtimeLogDock.Size.Y, runtimeLogDock.GetCollapsedHeight()),
                 "默认折叠状态应使用折叠高度。"
             );
+            _test.True(
+                runtimeLogDock.Size.X <= 104.0f && runtimeLogDock.Size.Y <= 40.0f,
+                $"世界态默认折叠应采用紧凑胶囊入口，actual={runtimeLogDock.Size}。"
+            );
+            _test.False(
+                runtimeLogDock.ShowWorldTimestamps,
+                "世界日志默认应隐藏毫秒时间戳。"
+            );
+            _test.False(
+                runtimeLogDock.log_output.GetParsedText().Contains("[", System.StringComparison.Ordinal),
+                $"默认隐藏时间戳时正文不应出现方括号时间前缀，actual={runtimeLogDock.log_output.GetParsedText()}"
+            );
+            runtimeLogDock.ShowWorldTimestamps = true;
+            await ProcessFrames(1);
+            _test.True(
+                runtimeLogDock.log_output.GetParsedText().Contains("[", System.StringComparison.Ordinal),
+                "开启 ShowWorldTimestamps 后世界日志应显示时间戳前缀。"
+            );
+            runtimeLogDock.ShowWorldTimestamps = false;
+            await ProcessFrames(1);
             runtimeLogDock.collapse_button.EmitSignal(Button.SignalName.Pressed);
             await ProcessFrames(2);
             _test.False(runtimeLogDock.IsCollapsed(), "点击展开后应显示完整日志窗口。");
@@ -97,9 +117,10 @@ public partial class run_world_map_runtime_log_dock_regression : LifecycleTestSc
                 IsVector2Close(dockRect.Size, new Vector2(designPanelSize.X, 360.0f), 1.0f),
                 $"世界态展开日志窗口应使用锁定宽度与 360 高度上限。 actual={dockRect.Size}"
             );
+            int worldLogFontSize = runtimeLogDock.log_output.GetThemeFontSize("normal_font_size");
             _test.True(
-                runtimeLogDock.log_output.GetThemeFontSize("normal_font_size") >= 18,
-                "共享日志窗口正文输出字体应放大到更易读的尺寸。"
+                worldLogFontSize >= 14 && worldLogFontSize <= 15,
+                $"共享日志窗口正文输出字体应收敛至 14–15px，actual={worldLogFontSize}。"
             );
             var panelStyle = runtimeLogDock.GetThemeStylebox("panel") as StyleBoxFlat;
             _test.True(panelStyle != null && panelStyle.BgColor.A < 1.0f, "共享日志窗口面板背景应为半透明（alpha < 1）。");

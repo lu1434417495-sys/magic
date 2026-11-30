@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Godot;
@@ -207,6 +208,9 @@ public partial class BattleState
         internal bool CellsClearedFromRoot;
         internal bool CellColumnsClearedFromRoot;
 
+        internal FrozenDictionary<StringName, FrozenDictionary<StringName, BattleObservationResult>>
+            BorrowedObservationProjections;
+
         internal readonly HashSet<StringName> RemovedUnitIds = new();
         internal readonly HashSet<Vector2I> RemovedCellCoords = new();
         internal readonly HashSet<Vector2I> RemovedCellColumnCoords = new();
@@ -256,6 +260,9 @@ public partial class BattleState
     internal BattleState PreviewRootState => _previewBacking?.RootState;
     internal bool PreviewUnitsClearedFromRoot => _previewBacking?.UnitsClearedFromRoot == true;
     internal bool PreviewCellsClearedFromRoot => _previewBacking?.CellsClearedFromRoot == true;
+    internal bool SharesBorrowedObservationProjectionsWith(BattleState other) =>
+        ReferenceEquals(_previewBacking?.BorrowedObservationProjections,
+            other?._previewBacking?.BorrowedObservationProjections);
     internal bool PreviewBarriersPrivatized => _previewBacking?.BarriersPrivatized == true;
     internal bool PreviewEquipmentTargetMarksPrivatized =>
         _previewBacking?.EquipmentTargetMarksPrivatized == true;
@@ -341,6 +348,7 @@ public partial class BattleState
             UnitsClearedFromRoot = parentBacking.UnitsClearedFromRoot,
             CellsClearedFromRoot = parentBacking.CellsClearedFromRoot,
             CellColumnsClearedFromRoot = parentBacking.CellColumnsClearedFromRoot,
+            BorrowedObservationProjections = parentBacking.BorrowedObservationProjections,
             BarriersPrivatized = parentBacking.BarriersPrivatized,
             EquipmentTargetMarksPrivatized = parentBacking.EquipmentTargetMarksPrivatized,
             TemporaryEdgeFeaturesPrivatized = parentBacking.TemporaryEdgeFeaturesPrivatized,
@@ -440,22 +448,56 @@ public partial class BattleState
     internal bool TryResolveUnitReadOnly(StringName unitId, out BattleUnitState unitState)
     {
         unitState = null;
-        StringName normalized = NormalizeUnitId(unitId);
-        if (normalized == "")
+        if (unitId?.IsEmpty != false)
             return false;
         if (_previewBacking == null)
         {
-            return _unitsById.TryGetValue(normalized, out unitState) && unitState != null;
+            return _unitsById.TryGetValue(unitId, out unitState) && unitState != null;
         }
-        if (_previewBacking.RemovedUnitIds.Contains(normalized))
+        if (_previewBacking.RemovedUnitIds.Contains(unitId))
             return false;
-        if (_unitsById.TryGetValue(normalized, out unitState))
+        if (_unitsById.TryGetValue(unitId, out unitState))
             return unitState != null;
         if (_previewBacking.UnitsClearedFromRoot || _previewBacking.RootState == null)
             return false;
         _previewBacking.VerifyBorrowEpoch();
-        return _previewBacking.RootState._unitsById.TryGetValue(normalized, out unitState)
+        return _previewBacking.RootState._unitsById.TryGetValue(unitId, out unitState)
             && unitState != null;
+    }
+
+    internal void SetFrozenObservationProjections(
+        Dictionary<StringName, FrozenDictionary<StringName, BattleObservationResult>> projections
+    )
+    {
+        // These units already belong to this preview. Only the borrowed units need side data.
+        foreach ((StringName unitId, BattleUnitState unit) in _unitsById)
+        {
+            if (projections.Remove(unitId, out var projection))
+                unit.ConcealmentState.FrozenObservationProjection = projection;
+        }
+        _previewBacking.BorrowedObservationProjections = projections.ToFrozenDictionary();
+    }
+
+    internal FrozenDictionary<StringName, BattleObservationResult> GetFrozenObservationProjection(
+        BattleUnitState unit
+    )
+    {
+        StringName unitId = unit.unit_id;
+        if (_previewBacking?.BorrowedObservationProjections?.TryGetValue(unitId, out var projection) == true
+            && !_previewBacking.UnitsClearedFromRoot
+            && !_unitsById.ContainsKey(unitId)
+            && TryResolveUnitReadOnly(unitId, out BattleUnitState current)
+            && ReferenceEquals(current, unit))
+            return projection;
+        return unit.ConcealmentState.FrozenObservationProjection;
+    }
+
+    internal BattleUnitState DuplicateUnitForPreview(BattleUnitState unit)
+    {
+        BattleUnitState clone = unit?.DuplicateForPreview();
+        if (clone != null)
+            clone.ConcealmentState.FrozenObservationProjection = GetFrozenObservationProjection(unit);
+        return clone;
     }
 
     internal bool TryResolveCellReadOnly(Vector2I coord, out BattleCellState cellState)
@@ -522,7 +564,7 @@ public partial class BattleState
         {
             return null;
         }
-        BattleUnitState clone = rootUnit.DuplicateForPreview();
+        BattleUnitState clone = DuplicateUnitForPreview(rootUnit);
         if (clone == null)
             return null;
         BattlePreviewCopyDiagnostics.RecordUnitClone();
@@ -659,20 +701,46 @@ public partial class BattleState
         return results;
     }
 
-    internal IEnumerable<BattleUnitState> EnumerateUnitsReadOnly()
+    internal IEnumerable<BattleUnitState> EnumerateUnitsReadOnly(bool snapshotMembership = true)
     {
         if (_previewBacking == null)
         {
             foreach (BattleUnitState unit in _unitsById.Values)
+                if (unit != null) yield return unit;
+            yield break;
+        }
+        // Some preview consumers materialize or remove units while iterating.
+        // Pure scans can avoid the temporary ID list.
+        if (snapshotMembership)
+        {
+            foreach (StringName id in GetUnitIdsTyped())
+                if (TryResolveUnitReadOnly(id, out BattleUnitState unit)) yield return unit;
+            yield break;
+        }
+        if (_previewBacking.RootState == null || _previewBacking.UnitsClearedFromRoot)
+        {
+            foreach ((StringName id, BattleUnitState unit) in _unitsById)
             {
-                if (unit != null)
+                if (id?.IsEmpty == false && unit != null
+                    && !_previewBacking.RemovedUnitIds.Contains(id))
                     yield return unit;
             }
             yield break;
         }
-        foreach (StringName unitId in GetUnitIdsTyped())
+        _previewBacking.VerifyBorrowEpoch();
+        Dictionary<StringName, BattleUnitState> rootUnits = _previewBacking.RootState._unitsById;
+        foreach ((StringName id, BattleUnitState rootUnit) in rootUnits)
         {
-            if (TryResolveUnitReadOnly(unitId, out BattleUnitState unit) && unit != null)
+            if (id?.IsEmpty != false || _previewBacking.RemovedUnitIds.Contains(id))
+                continue;
+            BattleUnitState unit = _unitsById.GetValueOrDefault(id, rootUnit);
+            if (unit != null)
+                yield return unit;
+        }
+        foreach ((StringName id, BattleUnitState unit) in _unitsById)
+        {
+            if (id?.IsEmpty == false && unit != null && !rootUnits.ContainsKey(id)
+                && !_previewBacking.RemovedUnitIds.Contains(id))
                 yield return unit;
         }
     }
@@ -725,25 +793,21 @@ public partial class BattleState
             yield return BattleCellReadView.ForOwner(this, coord);
     }
 
-    internal IReadOnlyList<StringName> CollectModifiedAndDeletedUnitIds()
+    internal void AppendModifiedAndDeletedUnitIdsTo(HashSet<StringName> keys)
     {
-        var keys = new HashSet<StringName>();
         foreach (StringName unitId in _unitsById.Keys)
         {
-            if (unitId != "")
+            if (unitId?.IsEmpty == false)
                 keys.Add(unitId);
         }
         if (_previewBacking != null)
         {
             foreach (StringName removedId in _previewBacking.RemovedUnitIds)
             {
-                if (removedId != "")
+                if (removedId?.IsEmpty == false)
                     keys.Add(removedId);
             }
         }
-        var result = new List<StringName>(keys);
-        result.Sort((left, right) => string.CompareOrdinal(left.ToString(), right.ToString()));
-        return result;
     }
 
     internal IReadOnlyList<Vector2I> CollectModifiedAndDeletedCellCoords()

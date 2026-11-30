@@ -450,6 +450,7 @@ internal sealed class EnemyAiTransitionConditionJsonDto
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class EnemyTemplateJsonDto
 {
+    [JsonPropertyName("practice_profile")] public EnemyPracticeProfileJsonDto? PracticeProfile { get; init; }
     [JsonPropertyName("regeneration")] public EnemyRegenerationJsonDto? Regeneration { get; init; }
     [JsonPropertyName("non_silver_physical_resistance")]
     public string NonSilverPhysicalResistance { get; init; } = "";
@@ -482,6 +483,19 @@ internal sealed class EnemyTemplateJsonDto
     [JsonPropertyName("attribute_overrides"), JsonRequired] public IReadOnlyDictionary<string, int> AttributeOverrides { get; init; } = EmptyMap<int>.Value;
     [JsonPropertyName("target_rank"), JsonRequired] public string TargetRank { get; init; } = "";
     [JsonPropertyName("drop_entries"), JsonRequired] public IReadOnlyList<EnemyDropEntryJsonDto> DropEntries { get; init; } = Array.Empty<EnemyDropEntryJsonDto>();
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed class EnemyPracticeProfileJsonDto
+{
+    [JsonPropertyName("identity_or_subrace_id"), JsonRequired] public string IdentityOrSubraceId { get; init; } = "";
+    [JsonPropertyName("stage_id"), JsonRequired] public string StageId { get; init; } = "";
+    [JsonPropertyName("mp_fill_ratio_percent"), JsonRequired] public int MpFillRatioPercent { get; init; }
+    [JsonPropertyName("aura_fill_ratio_percent"), JsonRequired] public int AuraFillRatioPercent { get; init; }
+    [JsonPropertyName("start_with_aura_active"), JsonRequired] public bool StartWithAuraActive { get; init; }
+    [JsonPropertyName("harmony_resonance_tier"), JsonRequired] public int HarmonyResonanceTier { get; init; }
+    [JsonPropertyName("primal_aspect"), JsonRequired] public string PrimalAspect { get; init; } = "";
+    [JsonPropertyName("signature_affix_ids"), JsonRequired] public IReadOnlyList<string> SignatureAffixIds { get; init; } = Array.Empty<string>();
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

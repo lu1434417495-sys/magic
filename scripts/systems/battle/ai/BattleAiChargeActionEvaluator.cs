@@ -100,6 +100,16 @@ internal sealed class BattleAiChargeActionEvaluator
         }
 
         BattleUnitState actor = context.unit_state;
+        List<CombatCastVariantDefinition> groundOptions;
+        using (new BattleAiTraceSpan("charge:get_ground_options"))
+        {
+            groundOptions = GetGroundOptionDefinitions(
+                context,
+                skillDefinition,
+                skillEntry.SkillLevel
+            );
+        }
+        bool onlyPureDisplacementCharge = HasOnlyPureDisplacementChargeVariants(groundOptions);
         foreach (BattleUnitState focusTarget in targets)
         {
             if (focusTarget == null)
@@ -135,15 +145,6 @@ internal sealed class BattleAiChargeActionEvaluator
                 return distance;
             }
 
-            List<CombatCastVariantDefinition> groundOptions;
-            using (new BattleAiTraceSpan("charge:get_ground_options"))
-            {
-                groundOptions = GetGroundOptionDefinitions(
-                    context,
-                    skillDefinition,
-                    skillEntry.SkillLevel
-                );
-            }
             foreach (CombatCastVariantDefinition castVariant in groundOptions)
             {
                 if (castVariant == null || !IsChargeOption(castVariant))
@@ -302,6 +303,16 @@ internal sealed class BattleAiChargeActionEvaluator
             {
                 FinalizeActionTrace(context, actionTrace, bestDecision);
                 return bestDecision;
+            }
+            if (
+                onlyPureDisplacementCharge
+                && action.MinimumChargeMoveDistance > 1
+                && focusTargetDistance <= action.MinimumChargeMoveDistance
+                && CanEngagePrimaryTargetWithNormalMove(context, actor, focusTarget)
+            )
+            {
+                TraceAddBlockReason(actionTrace, "primary_target_engageable_by_normal_move");
+                break;
             }
         }
 
@@ -564,6 +575,375 @@ internal sealed class BattleAiChargeActionEvaluator
         }
         return false;
     }
+
+    private static bool IsPureDisplacementChargeVariant(CombatCastVariantDefinition castVariant)
+    {
+        if (castVariant == null)
+            return false;
+        bool hasCharge = false;
+        foreach (
+            CombatEffectDefinition effectDefinition in castVariant.EffectDefinitions
+                ?? Array.Empty<CombatEffectDefinition>()
+        )
+        {
+            if (effectDefinition == null)
+                continue;
+            if (effectDefinition.EffectKind != BattleEffectKind.Charge)
+                return false;
+            hasCharge = true;
+        }
+        return hasCharge;
+    }
+
+    private static bool HasOnlyPureDisplacementChargeVariants(
+        IReadOnlyList<CombatCastVariantDefinition> groundOptions
+    )
+    {
+        if (groundOptions == null || groundOptions.Count == 0)
+            return false;
+        bool hasAnyChargeVariant = false;
+        foreach (CombatCastVariantDefinition castVariant in groundOptions)
+        {
+            if (castVariant == null || !IsChargeOption(castVariant))
+                continue;
+            hasAnyChargeVariant = true;
+            if (!IsPureDisplacementChargeVariant(castVariant))
+                return false;
+        }
+        return hasAnyChargeVariant;
+    }
+
+    private bool CanEngagePrimaryTargetWithNormalMove(
+        BattleAiContext context,
+        BattleUnitState actor,
+        BattleUnitState focusTarget
+    )
+    {
+        if (context == null || actor == null || focusTarget == null || !focusTarget.IsAlive())
+            return false;
+        if (!CurrentStateHasMoveToRangeAction(context, actor))
+            return false;
+
+        int moveBudget = BattleAiActionEvaluatorUtilities.ResolveCurrentMoveBudget(actor);
+        if (
+            moveBudget <= 0
+            || BattleAiActionEvaluatorUtilities.IsUnitMovementBlocked(context, actor)
+        )
+        {
+            return false;
+        }
+
+        if (
+            actor.GetCurrentAp() <= 0
+            || actor.IsTurnCastingExhaustedTyped()
+            || BattleStatusSemanticTable.HasSkipTurnControl(actor)
+        )
+        {
+            return false;
+        }
+
+        SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
+        BattleGridService grid = context.grid_service;
+        if (!view.IsValid || grid == null)
+            return false;
+
+        List<(SkillDefinition Skill, int Range)> eligibleSkills =
+            CollectEligibleHostileUnitSkills(context, actor, focusTarget, out int maxSkillRange);
+        if (eligibleSkills.Count == 0 || maxSkillRange < 0)
+            return false;
+
+        Dictionary<Vector2I, int> reachableCosts =
+            BattleAiSanitizedNavBridge.CollectReachableAnchorCosts(
+                context,
+                actor,
+                moveBudget,
+                includeOrigin: false
+            );
+        if (reachableCosts.Count == 0)
+            return false;
+
+        HashSet<Vector2I> barrierFreeAnchors = null;
+        if (view.LayeredBarrierFieldCount > 0)
+        {
+            barrierFreeAnchors = CollectBarrierFreeReachableAnchors(
+                context,
+                view,
+                grid,
+                actor,
+                moveBudget,
+                reachableCosts
+            );
+            if (barrierFreeAnchors.Count == 0)
+                return false;
+        }
+
+        bool hasMovePreviewPort =
+            context.PreviewPort != null || context.preview_command_callback != null;
+        foreach (
+            KeyValuePair<Vector2I, int> entry in
+                BattleAiActionEvaluatorUtilities.SortReachableAnchorCosts(reachableCosts)
+        )
+        {
+            Vector2I landingCoord = entry.Key;
+            if (barrierFreeAnchors != null && !barrierFreeAnchors.Contains(landingCoord))
+                continue;
+
+            int postMoveDistance = DistanceFromAnchorToUnit(
+                context,
+                actor,
+                landingCoord,
+                focusTarget
+            );
+            if (postMoveDistance > maxSkillRange)
+                continue;
+
+            if (view.LayeredBarrierFieldCount > 0 && hasMovePreviewPort)
+            {
+                BattleCommand moveCommand = EnemyAiActionHelper.BuildMoveCommand(
+                    context,
+                    landingCoord
+                );
+                BattlePreview movePreview = null;
+                try
+                {
+                    movePreview = context.PreviewCommand(moveCommand);
+                    if (
+                        movePreview?.allowed != true
+                        || movePreview.resolved_anchor_coord != landingCoord
+                    )
+                    {
+                        continue;
+                    }
+                }
+                finally
+                {
+                    movePreview?.ReleaseHitPreview();
+                }
+            }
+
+            BattleUnitState projectedActor = BattleRearAttackRules.ProjectSource(
+                actor,
+                landingCoord
+            );
+            foreach ((SkillDefinition candidateSkill, int candidateRange) in eligibleSkills)
+            {
+                if (postMoveDistance > candidateRange)
+                    continue;
+                bool attackAllowed = context.projected_skill_target_allowed_callback != null
+                    ? context.projected_skill_target_allowed_callback.Invoke(
+                        projectedActor,
+                        focusTarget,
+                        candidateSkill
+                    )
+                    : BattleAiSanitizedEvalBridge.CanTarget(
+                        view,
+                        grid,
+                        projectedActor,
+                        focusTarget
+                    )
+                        && (
+                            view.LayeredBarrierFieldCount == 0
+                            || !BattleAiSanitizedRulesBridge.HasActiveBarrierBoundaryBetween(
+                                view,
+                                grid,
+                                landingCoord,
+                                focusTarget.GetAnchorCoord()
+                            )
+                        );
+                if (attackAllowed)
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool CurrentStateHasMoveToRangeAction(
+        BattleAiContext context,
+        BattleUnitState actor
+    )
+    {
+        if (context?.runtime_action_plan == null)
+            return true;
+        Dictionary<string, object> currentMetadata = context.MergeCurrentActionMetadataTyped(null);
+        StringName stateId = ReadMetadataStringName(currentMetadata, "state_id", EmptyStringName);
+        if (IsEmptyStringName(stateId))
+            stateId = actor?.ai_state_id ?? EmptyStringName;
+        if (IsEmptyStringName(stateId))
+            return true;
+        IReadOnlyList<BattleAiRuntimeActionEntry> entries =
+            context.GetRuntimeActionEntriesTyped(stateId);
+        foreach (BattleAiRuntimeActionEntry entry in entries)
+        {
+            if (entry?.Action?.Kind == EnemyAiActionKind.MoveToRange)
+                return true;
+        }
+        return false;
+    }
+
+    private List<(SkillDefinition Skill, int Range)> CollectEligibleHostileUnitSkills(
+        BattleAiContext context,
+        BattleUnitState actor,
+        BattleUnitState focusTarget,
+        out int maxSkillRange
+    )
+    {
+        var eligible = new List<(SkillDefinition Skill, int Range)>();
+        maxSkillRange = -1;
+        var seenSkillIds = new HashSet<StringName>();
+        bool madnessAnyTeam = actor.ai_blackboard?.madness_target_any_team == true;
+        foreach (
+            BattleAvailableSkillEntry entry in _helper.ResolveAvailableSkillEntries(
+                context,
+                Array.Empty<StringName>()
+            )
+        )
+        {
+            if (entry == null)
+                continue;
+            SkillDefinition skillDef = _helper.GetSkillDefinition(context, entry);
+            CombatSkillDefinition combatProfile = skillDef?.CombatProfile;
+            if (combatProfile == null || combatProfile.TargetModeKind != BattleTargetMode.Unit)
+                continue;
+            if (BattleTargetTeamRules.IsBeneficialFilter(combatProfile.TargetTeamFilter))
+                continue;
+            if (
+                !BattleTargetTeamRules.IsUnitValidForFilter(
+                    actor,
+                    focusTarget,
+                    combatProfile.TargetTeamFilter,
+                    new BattleTargetTeamRules.TargetFilterOptions(
+                        MadnessTargetAnyTeam: madnessAnyTeam
+                    )
+                )
+            )
+            {
+                continue;
+            }
+            if (SkillHasChargeEffect(context, skillDef, entry.SkillLevel))
+                continue;
+            if (
+                BattleSkillCastBlockReasonKinds.IsBlocked(
+                    _helper.GetSkillCastBlockReason(context, skillDef, entry)
+                )
+            )
+            {
+                continue;
+            }
+            int skillRange = BattleRangeService.GetEffectiveSkillRange(
+                actor,
+                skillDef,
+                entry.SkillLevel,
+                context.skill_catalog
+            );
+            if (skillRange < 0)
+                continue;
+            if (!seenSkillIds.Add(skillDef.SkillId))
+                continue;
+            eligible.Add((skillDef, skillRange));
+            if (skillRange > maxSkillRange)
+                maxSkillRange = skillRange;
+        }
+        return eligible;
+    }
+
+    private static bool SkillHasChargeEffect(
+        BattleAiContext context,
+        SkillDefinition skillDefinition,
+        int skillLevel
+    )
+    {
+        CombatSkillDefinition combatProfile = skillDefinition?.CombatProfile;
+        if (combatProfile == null)
+            return false;
+        foreach (
+            CombatEffectDefinition effect in combatProfile.EffectDefinitions
+                ?? Array.Empty<CombatEffectDefinition>()
+        )
+        {
+            if (effect?.EffectKind == BattleEffectKind.Charge)
+                return true;
+        }
+        if (combatProfile.CastVariants.Count == 0)
+            return false;
+        SkillEffectiveCombatDefinition effectiveDefinition =
+            context?.skill_catalog?.GetEffectiveCombatDefinition(
+                skillDefinition.SkillId,
+                skillLevel
+            ) ?? SkillEffectiveCombatDefinition.BuildUncached(skillDefinition, skillLevel);
+        foreach (CombatCastVariantDefinition variant in effectiveDefinition.UnlockedCastVariants)
+        {
+            if (IsChargeOption(variant))
+                return true;
+        }
+        return false;
+    }
+
+    private static HashSet<Vector2I> CollectBarrierFreeReachableAnchors(
+        BattleAiContext context,
+        SanitizedBattleView view,
+        BattleGridService grid,
+        BattleUnitState actor,
+        int moveBudget,
+        Dictionary<Vector2I, int> reachableCosts
+    )
+    {
+        var allowed = new HashSet<Vector2I>();
+        Vector2I origin = actor.GetAnchorCoord();
+        var bestCosts = new Dictionary<Vector2I, int> { [origin] = 0 };
+        var queue = new PriorityQueue<Vector2I, int>();
+        queue.Enqueue(origin, 0);
+
+        while (queue.TryDequeue(out Vector2I current, out int currentCost))
+        {
+            if (bestCosts.TryGetValue(current, out int recordedCost) && currentCost > recordedCost)
+                continue;
+            if (current != origin && reachableCosts.ContainsKey(current))
+                allowed.Add(current);
+
+            foreach (Vector2I direction in ChargeDirections)
+            {
+                Vector2I next = current + direction;
+                if (!BattleAiSanitizedEvalBridge.IsInside(view, grid, next))
+                    continue;
+                if (
+                    !BattleAiSanitizedGridBridge.CanUnitStepBetweenAnchors(
+                        view,
+                        grid,
+                        actor,
+                        current,
+                        next
+                    )
+                )
+                {
+                    continue;
+                }
+                if (
+                    BattleAiSanitizedRulesBridge.HasUnitBoundaryBarrier(
+                        view,
+                        grid,
+                        actor,
+                        current,
+                        next
+                    )
+                )
+                {
+                    continue;
+                }
+                int stepCost = Math.Max(context.GetMoveCost(actor, current, next), 1);
+                int nextCost = currentCost + stepCost;
+                if (nextCost > moveBudget)
+                    continue;
+                if (bestCosts.TryGetValue(next, out int existingCost) && nextCost >= existingCost)
+                    continue;
+                bestCosts[next] = nextCost;
+                queue.Enqueue(next, nextCost);
+            }
+        }
+        return allowed;
+    }
+
+    private static bool IsEmptyStringName(StringName value) =>
+        value == null || string.IsNullOrEmpty(value.ToString());
 
     private static BattleCommand BuildGroundSkillCommand(
         BattleAiContext context,

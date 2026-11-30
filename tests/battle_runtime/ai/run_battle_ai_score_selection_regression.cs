@@ -382,7 +382,7 @@ public partial class run_battle_ai_score_selection_regression : LifecycleTestSce
         );
 
         BattleAiContext lockedContext = fixture.BuildContext(archer);
-        InstallSimpleActionScoreInput(lockedContext);
+        lockedContext.action_score_input_callback = fixture.ScoreService.BuildActionScoreInput;
         var evaluator = new BattleAiRetreatActionEvaluator();
         BattleAiDecision lockedDecision = evaluator.Evaluate(actionDefinition, lockedContext);
         _test.True(
@@ -392,7 +392,7 @@ public partial class run_battle_ai_score_selection_regression : LifecycleTestSce
 
         archer.GrantLockedMovePointsThisTurnTyped();
         BattleAiContext allowedContext = fixture.BuildContext(archer);
-        InstallSimpleActionScoreInput(allowedContext);
+        allowedContext.action_score_input_callback = fixture.ScoreService.BuildActionScoreInput;
         BattleAiDecision allowedDecision = evaluator.Evaluate(actionDefinition, allowedContext);
         _test.True(
             allowedDecision?.command?.IsMove() == true,

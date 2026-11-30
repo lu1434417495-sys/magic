@@ -12,6 +12,9 @@ internal static class BattleAiSanitizedNavBridge
 {
     private static readonly StringName EmptyStringName = "";
     private static readonly StringName TagFly = "fly";
+    private static readonly StringName TargetTeamFilterAny = "any";
+    private static readonly StringName RouteSkillAttackPreview = "skill_attack_preview";
+    private static readonly StringName TraceSourceAiGroundCandidate = "ai_ground_candidate";
 
     internal readonly record struct DistanceBandApproachCandidate(
         Vector2I DestinationCoord,
@@ -85,6 +88,28 @@ internal static class BattleAiSanitizedNavBridge
         Vector2I targetCoord,
         bool ignoreHeight = false
     ) => BattleAiSanitizedGridBridge.CanPlaceUnit(view, grid, unitState, targetCoord, ignoreHeight);
+
+    internal static bool PlaceDetachedUnitForPreview(
+        SanitizedBattleView detachedView,
+        BattleGridService grid,
+        BattleUnitState unitState,
+        Vector2I targetCoord
+    )
+    {
+        if (!detachedView.IsValid || !detachedView.IsDetachedObservedCopy || grid == null)
+        {
+            return false;
+        }
+        BattleState detachedState = BattleAiSanitizedBridge.UnwrapState(detachedView);
+        return detachedState != null
+            && grid.PlaceUnit(
+                detachedState,
+                unitState,
+                targetCoord,
+                ignore_height: true,
+                notifyPosition: false
+            );
+    }
 
     internal static List<BattleUnitState> GetAliveUnits(SanitizedBattleView view)
     {
@@ -439,7 +464,8 @@ internal static class BattleAiSanitizedNavBridge
                         maxDestinations: 0,
                         pathTreeMinDestinationCount: 0,
                         includeOrigin: false,
-                        preferProgress: true
+                        preferProgress: true,
+                        useBoundedCrossTurn: true
                     );
                 if (queryResult != null && (queryResult.Ok || queryResult.RejectReason != "missing_unit"))
                 {
@@ -1225,9 +1251,10 @@ internal static class BattleAiSanitizedNavBridge
                                 continue;
                             if (eff.TerrainRequiresGroundContact && moverHasFly)
                                 continue;
-                            StringName filter = eff.EffectTargetTeamFilter == EmptyStringName
-                                ? new StringName("any")
-                                : eff.EffectTargetTeamFilter;
+                            StringName filter =
+                                eff.EffectTargetTeamFilter == null || eff.EffectTargetTeamFilter.IsEmpty
+                                    ? TargetTeamFilterAny
+                                    : eff.EffectTargetTeamFilter;
                             if (!BattleTargetTeamRules.IsUnitValidForFilter(caster, mover, filter))
                                 continue;
                             if (IsBlockedByNonstackingStatus(mover, eff.DoesNotStackWithStatusId, eff.DoesNotStackWithStatusIds))
@@ -1463,6 +1490,11 @@ internal static class BattleAiSanitizedNavBridge
         {
             CombatEffectDefinition effect = effects[i];
             long sequence = after.AllocateTerrainFieldCreationSequence();
+            StringName candidateFieldInstanceId = new($"ai_candidate_{sequence}");
+            StringName candidateTargetTeamFilter =
+                effect.EffectTargetTeamFilter == null || effect.EffectTargetTeamFilter.IsEmpty
+                    ? TargetTeamFilterAny
+                    : effect.EffectTargetTeamFilter;
             for (int cIdx = 0; cIdx < candidateCoords.Count; cIdx++)
             {
                 Vector2I coord = candidateCoords[cIdx];
@@ -1472,7 +1504,7 @@ internal static class BattleAiSanitizedNavBridge
                 writeCell.timed_terrain_effects.Add(
                     new BattleTerrainEffectState
                     {
-                        field_instance_id = new StringName($"ai_candidate_{sequence}"),
+                        field_instance_id = candidateFieldInstanceId,
                         effect_id = effect.TerrainEffectId,
                         source_unit_id = context.unit_state.unit_id,
                         source_skill_id = input.skill_id,
@@ -1485,9 +1517,7 @@ internal static class BattleAiSanitizedNavBridge
                         lifetime_policy = effect.LifetimePolicy,
                         move_cost_delta = effect.MoveCostDelta,
                         terrain_requires_ground_contact = effect.TerrainRequiresGroundContact,
-                        target_team_filter = effect.EffectTargetTeamFilter == EmptyStringName
-                            ? new StringName("any")
-                            : effect.EffectTargetTeamFilter,
+                        target_team_filter = candidateTargetTeamFilter,
                         does_not_stack_with_status_id = effect.DoesNotStackWithStatusId,
                         does_not_stack_with_status_ids = new List<StringName>(effect.DoesNotStackWithStatusIds),
                         accuracy_modifier_spec = effect.AccuracyModifierSpec?.Clone(),
@@ -1530,8 +1560,8 @@ internal static class BattleAiSanitizedNavBridge
                         baseline.Projected,
                         ray.Defender,
                         ray.Skill,
-                        "skill_attack_preview",
-                        "ai_ground_candidate",
+                        RouteSkillAttackPreview,
+                        TraceSourceAiGroundCandidate,
                         false,
                         ray.RoleEffects
                     );
@@ -1569,8 +1599,8 @@ internal static class BattleAiSanitizedNavBridge
                                 baseline.Projected,
                                 ray.Defender,
                                 ray.Skill,
-                                "skill_attack_preview",
-                                "ai_ground_candidate",
+                                RouteSkillAttackPreview,
+                                TraceSourceAiGroundCandidate,
                                 false,
                                 ray.RoleEffects
                             );
@@ -1698,8 +1728,8 @@ internal static class BattleAiSanitizedNavBridge
                             projected,
                             defender,
                             skill,
-                            "skill_attack_preview",
-                            "ai_ground_candidate",
+                            RouteSkillAttackPreview,
+                            TraceSourceAiGroundCandidate,
                             false,
                             roleEffects
                         );

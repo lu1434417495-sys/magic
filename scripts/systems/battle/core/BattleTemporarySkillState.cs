@@ -26,6 +26,7 @@ internal sealed class BattleTemporarySkillState : IBattleUnitStateComponent
     private readonly List<BattleObservedSkill> _observations = new();
     private readonly List<BattleTemporarySkillGrant> _grants = new();
     private int _nextGrantId;
+    private long _actionPlanRevision;
     string IBattleUnitStateComponent.ComponentKey => "temporary_skill_state";
     bool IBattleUnitStateComponent.ClearOnDeath => true;
     void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
@@ -37,6 +38,8 @@ internal sealed class BattleTemporarySkillState : IBattleUnitStateComponent
     object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
     internal IReadOnlyList<BattleObservedSkill> Observations => _observations.AsReadOnly();
     internal IReadOnlyList<BattleTemporarySkillGrant> Grants => _grants.AsReadOnly();
+    internal int GrantCount => _grants.Count;
+    internal long ActionPlanRevision => _actionPlanRevision;
     internal BattleObservedSkill FindObservation(StringName skillId) => _observations.Find(x => x.SkillId == skillId);
     internal BattleTemporarySkillGrant FindGrant(StringName grantId) => _grants.Find(x => x.GrantId == grantId);
 
@@ -59,6 +62,7 @@ internal sealed class BattleTemporarySkillState : IBattleUnitStateComponent
     {
         var added = grant with { GrantId = $"temporary_grant_{checked(++_nextGrantId)}" };
         _grants.Add(added);
+        MarkActionPlanChanged();
         return added;
     }
 
@@ -69,11 +73,23 @@ internal sealed class BattleTemporarySkillState : IBattleUnitStateComponent
         var grant = _grants[index];
         if (grant.RemainingUses == 1) _grants.RemoveAt(index);
         else _grants[index] = grant with { RemainingUses = grant.RemainingUses - 1 };
+        MarkActionPlanChanged();
         return true;
     }
 
-    internal void RemoveInvalid(Func<BattleTemporarySkillGrant, bool> keep) => _grants.RemoveAll(g => !keep(g));
-    internal void Clear() { _observations.Clear(); _grants.Clear(); }
+    internal void RemoveInvalid(Func<BattleTemporarySkillGrant, bool> keep)
+    {
+        if (_grants.RemoveAll(g => !keep(g)) > 0)
+            MarkActionPlanChanged();
+    }
+    internal void Clear()
+    {
+        _observations.Clear();
+        if (_grants.Count == 0)
+            return;
+        _grants.Clear();
+        MarkActionPlanChanged();
+    }
     // Called only after the strict codec has validated the complete wire payload.
     internal static BattleTemporarySkillState RestoreValidated(int nextGrantId,
         IEnumerable<BattleObservedSkill> observations, IEnumerable<BattleTemporarySkillGrant> grants)
@@ -86,7 +102,11 @@ internal sealed class BattleTemporarySkillState : IBattleUnitStateComponent
 
     internal BattleTemporarySkillState Clone()
     {
-        var copy = new BattleTemporarySkillState { _nextGrantId = _nextGrantId };
+        var copy = new BattleTemporarySkillState
+        {
+            _nextGrantId = _nextGrantId,
+            _actionPlanRevision = _actionPlanRevision,
+        };
         copy._observations.AddRange(_observations);
         copy._grants.AddRange(_grants);
         return copy;
@@ -105,9 +125,45 @@ internal sealed class BattleTemporarySkillState : IBattleUnitStateComponent
             ["source_effective_instance_key"] = g.SourceEffectiveInstanceKey.ToString(), ["required_trait_id"] = g.RequiredTraitId.ToString(),
         }).ToList(),
     };
+
+    internal void AppendPreviewSignature(BattlePreviewSignatureWriter writer)
+    {
+        writer.Append(_nextGrantId);
+        writer.BeginSequence();
+        foreach (BattleObservedSkill observation in _observations)
+        {
+            writer.Append(observation.SkillId);
+            writer.Append(observation.Level);
+            writer.Append(observation.ObservedAtTu);
+        }
+        writer.EndSequence();
+        writer.BeginSequence();
+        foreach (BattleTemporarySkillGrant grant in _grants)
+        {
+            writer.Append(grant.GrantId);
+            writer.Append(grant.SkillId);
+            writer.Append(grant.SkillLevel);
+            writer.Append(grant.RemainingUses);
+            writer.Append(grant.ExpiresAtTu);
+            writer.Append((int)grant.Kind);
+            writer.Append(grant.SourceBindingId);
+            writer.Append(grant.SourceEquipmentInstanceId);
+            writer.Append(grant.SourceEffectiveInstanceKey);
+            writer.Append(grant.RequiredTraitId);
+        }
+        writer.EndSequence();
+    }
+
+    private void MarkActionPlanChanged() =>
+        _actionPlanRevision = unchecked(_actionPlanRevision + 1);
 }
 
 public partial class BattleUnitState
 {
-    internal BattleTemporarySkillState TemporarySkills { get; set; } = new();
+    private BattleTemporarySkillState _temporarySkills = new();
+    internal BattleTemporarySkillState TemporarySkills
+    {
+        get => _temporarySkills;
+        set => _temporarySkills = value;
+    }
 }

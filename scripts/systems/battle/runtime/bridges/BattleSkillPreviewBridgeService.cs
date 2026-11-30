@@ -112,6 +112,39 @@ internal sealed partial class BattleSkillPreviewBridgeService
             limitationSink
         ) != false;
 
+    bool IBattleSkillPreviewRuntimePort.HasIncomingAttackSpatialReactionBinding(
+        BattleUnitReadView target
+    )
+    {
+        BattleUnitState unit = null;
+        _runtime?._state?.TryResolveUnitReadOnly(target.UnitId, out unit);
+        foreach (
+            BattleEquipmentSpatialSource source
+            in unit?.EquipmentSpatialState?.Sources
+                ?? System.Array.Empty<BattleEquipmentSpatialSource>()
+        )
+        {
+            if (source?.Profile?.Kind == EquipmentSpatialProfileKind.ReactionBlink)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool IBattleSkillPreviewRuntimePort.HasQualifiedRangedHitPreviewState(
+        BattleUnitReadView source
+    )
+    {
+        BattleUnitState unit = null;
+        _runtime?._state?.TryResolveUnitReadOnly(source.UnitId, out unit);
+        return unit?.EquipmentRangedCommandState is
+        {
+            PreviewOnly: true,
+            Qualified: true,
+        };
+    }
+
     BattleSpecialProfileGateResult IBattleSkillPreviewRuntimePort.PreviewSpecialProfileSkill(
         SkillDefinition skillDefinition,
         BattleCommand command,

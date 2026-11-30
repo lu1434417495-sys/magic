@@ -78,6 +78,9 @@ internal sealed class ItemJsonDto
     [JsonPropertyName("granted_skill_id")]
     public string GrantedSkillId { get; set; } = "";
 
+    [JsonPropertyName("granted_practice_affix_id")]
+    public string GrantedPracticeAffixId { get; set; } = "";
+
     [JsonPropertyName("occupied_slot_ids")]
     public IReadOnlyList<string> OccupiedSlotIds { get; set; } = Array.Empty<string>();
 

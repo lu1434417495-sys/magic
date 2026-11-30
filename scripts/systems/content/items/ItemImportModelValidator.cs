@@ -15,6 +15,9 @@ internal sealed class ItemImportModelValidator
     internal const string MaterialCraftingGroupRule = "item.validation.material_crafting_group";
     internal const string QuestGroupRule = "item.validation.quest_group";
     internal const string SkillBookGrantedSkillRule = "item.validation.skill_book_granted_skill";
+    internal const string PracticeAffixScrollCategoryRule =
+        "item.validation.practice_affix_scroll_category";
+    internal const string ConflictingGrantRule = "item.validation.conflicting_grants";
     internal const string EquipmentNonStackableRule = "item.validation.equipment_non_stackable";
     internal const string EquipmentSlotRequiredRule = "item.validation.equipment_slot_required";
     internal const string EquipmentSlotRule = "item.validation.equipment_slot";
@@ -52,6 +55,8 @@ internal sealed class ItemImportModelValidator
                 MaterialCraftingGroupRule,
                 QuestGroupRule,
                 SkillBookGrantedSkillRule,
+                PracticeAffixScrollCategoryRule,
+                ConflictingGrantRule,
                 EquipmentNonStackableRule,
                 EquipmentSlotRequiredRule,
                 EquipmentSlotRule,
@@ -151,6 +156,29 @@ internal sealed class ItemImportModelValidator
         if (item.ItemCategory == ItemImportValueRules.CategorySkillBook && item.GrantedSkillId.Length == 0)
         {
             Add(SkillBookGrantedSkillRule, $"Skill book item {item.ItemId} must declare granted_skill_id.", "/granted_skill_id", "non-empty", "empty");
+        }
+        if (
+            item.GrantedPracticeAffixId.Length > 0
+            && item.ItemCategory != ItemImportValueRules.CategoryMisc
+        )
+        {
+            Add(
+                PracticeAffixScrollCategoryRule,
+                $"Practice affix scroll {item.ItemId} must use item_category misc.",
+                "/item_category",
+                ItemImportValueRules.CategoryMisc,
+                item.ItemCategory
+            );
+        }
+        if (item.GrantedSkillId.Length > 0 && item.GrantedPracticeAffixId.Length > 0)
+        {
+            Add(
+                ConflictingGrantRule,
+                $"Item {item.ItemId} cannot grant both a skill and a practice affix.",
+                "/granted_practice_affix_id",
+                "exactly one grant",
+                "granted_skill_id and granted_practice_affix_id"
+            );
         }
 
         if (item.ItemCategory == ItemImportValueRules.CategoryEquipment)

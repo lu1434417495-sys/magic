@@ -149,8 +149,15 @@ internal readonly partial struct BattleUnitReadView
     }
 
     internal bool IsValid => ResolveUnit(in this) != null;
+
+    internal BattleUnitPracticeReadView Practice =>
+        ResolveUnit(in this)?.PracticeState.GetReadView() ?? BattleUnitPracticeReadView.MissingOwner;
     // A mutable rule input must be explicitly detached; no caller can recover the borrowed owner.
-    internal BattleUnitState DuplicateForPreview() => ResolveUnit(in this)?.DuplicateForPreview();
+    internal BattleUnitState DuplicateForPreview()
+    {
+        BattleUnitState unit = ResolveUnit(in this);
+        return _ownerState != null ? _ownerState.DuplicateUnitForPreview(unit) : unit?.DuplicateForPreview();
+    }
     internal BattleUnitControlMode ControlModeKind => ResolveUnit(in this)?.ControlModeKind ?? BattleUnitControlMode.Unknown;
     internal SkillProgressionEligibility CurrentSkillProgressionEligibility =>
         ResolveUnit(in this)?.CurrentSkillProgressionEligibility ?? default;
@@ -411,6 +418,16 @@ internal readonly partial struct BattleUnitReadView
     // 零拷贝：读取写入口已经维护好的稳定投影；read view 不归一化或替换引用。
     internal IReadOnlyList<Vector2I> GetOccupiedCoords() =>
         Geometry.OccupiedCoords;
+
+    // 零分配值类型访问器，避免经由 IReadOnlyList<Vector2I> 装箱 BattleOccupiedCoordReadView 与枚举器。
+    internal BattleOccupiedCoordReadView GetOccupiedCoordsView() =>
+        Geometry.OccupiedCoords;
+
+    internal int GetOccupiedCoordCount() =>
+        Geometry.OccupiedCoords.Count;
+
+    internal Vector2I GetOccupiedCoordAt(int index) =>
+        Geometry.OccupiedCoords[index];
 
     internal IReadOnlyList<Vector2I> GetTargetCoords(Vector2I anchorCoord)
     {

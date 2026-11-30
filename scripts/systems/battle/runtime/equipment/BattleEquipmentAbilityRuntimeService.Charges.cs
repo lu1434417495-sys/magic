@@ -126,8 +126,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
         if (unit?.pending_cast?.CostTransaction?.EquipmentMeleeCommandId == commandId && commandId != 0) return;
         unit?.EquipmentChargeState.End(commandId);
     }
-    internal bool HasChargeAbsorptionSource(BattleUnitState target) => target != null
-        && CollectActiveBindings(target).Any(a => a.Binding.GetProfiles<EquipmentChargeProfileDefinition>().Any(p => p.AbsorbChanceBasisPoints > 0));
+    internal bool HasChargeAbsorptionSource(BattleUnitState target) =>
+        HasActiveBinding(target, BindingCapability.ChargeAbsorption);
     private static bool IsChargeEligibleIncoming(BattleUnitState source, BattleUnitState target,
         DamageResolutionContext context) => source != null && target?.IsAlive() == true
         && source != target && source.faction_id != "" && target.faction_id != "" && source.faction_id != target.faction_id

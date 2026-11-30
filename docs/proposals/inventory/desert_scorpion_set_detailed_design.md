@@ -21,7 +21,7 @@
 - 获取建议：世界唯一传奇，十个稳定实例，初始传奇耐久与固定 trait 沿现有规则；主角最高单职业 rank ≥12 后才允许从唯一池取出。
 - 不占主手和副手，不新增职业限制；护甲沿原稿中甲定位与头/身体 `max_dex_bonus = 4`，不悄然改成无限敏捷轻甲。
 - 十件基础价格合计 **116,000**，逐件沿旧稿。买卖实际成交价仍由正式商店规则计算。
-- 职业设计上限是20级。当前 `professions/content.json` 的七个生产职业仍为 `max_rank = 5`；rank 12–20 的自然获取和实战环境尚未闭合，不能把本方案的阶段定位写成当前可达事实。
+- 七个生产职业均已配置至 20 阶。rank 12–20 的自然获取耗时与实战平衡仍待验证。
 
 与邻近套装的职责区别：
 
@@ -47,9 +47,9 @@
 
 当前可复用事实及其限制：
 
-- [隐匿服务](../../../scripts/systems/battle/runtime/BattleConcealmentService.cs) 已有真正的隐匿检定、浓烟、观察刷新与来源清理；隐匿不等于自动成功，也不等于隐形。
+- [隐匿服务](../../../scripts/systems/battle/runtime/movement/BattleConcealmentService.cs) 已有真正的隐匿检定、浓烟、观察刷新与来源清理；隐匿不等于自动成功，也不等于隐形。
 - [伏击计划](../../../scripts/systems/battle/core/BattleAmbushCommandPlan.cs) 与[伏击查询](../../../scripts/systems/battle/rules/BattleEquipmentAmbushRules.cs) 已在揭示前冻结未察觉资格，支持命令与正常行动额度。当前完成奖励主要是隐形，不能直接声称支持本方案的毒刺后置包。
-- [借机攻击](../../../scripts/systems/battle/runtime/BattleMovementService.Opportunity.cs) 已存在；现有 `OpportunityAttackImmunity` 是移动者的通用免疫，不能直接表达“只免疫刚被刺的一个目标”。
+- [借机攻击](../../../scripts/systems/battle/runtime/movement/BattleMovementService.Opportunity.cs) 已存在；现有 `OpportunityAttackImmunity` 是移动者的通用免疫，不能直接表达“只免疫刚被刺的一个目标”。
 - [战斗地形](../../../scripts/systems/battle/terrain/BattleTerrainRules.cs) 当前没有 `sand/desert/quicksand` 地形类型。现有地形表没有沙地费用，并非沙地减免已实现。
 - [状态语义](../../../scripts/systems/battle/rules/BattleStatusSemanticTable.cs) 中 `poisoned` 是攻击检定−2，不自带持续毒伤；`paralyzed` 是正式硬控并阻断读条。
 - [观察规则](../../../scripts/systems/battle/rules/BattleObservationRules.cs) 与[命中查询](../../../scripts/systems/battle/rules/BattleAttackCheckPolicyService.cs) 当前会让烟中攻击者也取得视觉攻击劣势。v2的识别自身沙幕与合并藏刺均需明确扩展，不能把当前浓烟当成单向遮蔽。
@@ -290,7 +290,7 @@ DC使用正式 `caster_spell` 模式，来源属性为敏捷，候选额外值+2
 
 攻击及其同步状态/usage反应在原调用栈和event batch内完成。**交互撤步是同一正常行动中的另一条正式命令，使用自己的batch**；机会仅保存原命令相关ID、冻结占格、稳定来源与原完成意图的plain typed事实，不跨UI等待借用原event batch或reaction context。撤步提交/跳过后恢复原完成流程，不创建新的正常行动。不新增异步事件总线，也不在下一行动重新扫描“最近一次命中”。
 
-当前接线位置已经核对：`IssueCommandCore` 在原命令 `boundary.Complete()` 后调用[朝向/完成处理](../../../scripts/systems/battle/runtime/BattleRuntimeModule.Facing.cs)。此处的 `AP>0` 返回分支与面向选择之前，应先识别“AP已归零/显式结束但仍有退步”的待完成状态；AP尚有剩余的普通命令保持原操作阶段。若Wait路径提前消费行动额度/清空机会，须把该清理延到专用阶段完成后，不能先结束再伪造新行动。手动玩家有退步/跳过输入；AI也必须在该阶段提供同样两类候选；没有候选或不可操作则立即恢复原结束流程。
+当前接线位置已经核对：`IssueCommandCore` 在原命令 `boundary.Complete()` 后调用[朝向/完成处理](../../../scripts/systems/battle/runtime/composition/BattleRuntimeModule.Facing.cs)。此处的 `AP>0` 返回分支与面向选择之前，应先识别“AP已归零/显式结束但仍有退步”的待完成状态；AP尚有剩余的普通命令保持原操作阶段。若Wait路径提前消费行动额度/清空机会，须把该清理延到专用阶段完成后，不能先结束再伪造新行动。手动玩家有退步/跳过输入；AI也必须在该阶段提供同样两类候选；没有候选或不可操作则立即恢复原结束流程。
 
 ### 8.3 状态生命周期
 

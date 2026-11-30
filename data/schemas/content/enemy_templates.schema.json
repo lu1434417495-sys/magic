@@ -94,6 +94,82 @@
         "quantity"
       ]
     },
+    "EnemyPracticeProfileJsonDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "aura_fill_ratio_percent": {
+          "type": "integer"
+        },
+        "harmony_resonance_tier": {
+          "type": "integer"
+        },
+        "identity_or_subrace_id": {
+          "type": "string"
+        },
+        "mp_fill_ratio_percent": {
+          "type": "integer"
+        },
+        "primal_aspect": {
+          "type": "string"
+        },
+        "signature_affix_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stage_id": {
+          "type": "string"
+        },
+        "start_with_aura_active": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "aura_fill_ratio_percent",
+        "harmony_resonance_tier",
+        "identity_or_subrace_id",
+        "mp_fill_ratio_percent",
+        "primal_aspect",
+        "signature_affix_ids",
+        "stage_id",
+        "start_with_aura_active"
+      ]
+    },
+    "EnemyPracticeProfileJsonDto__partial": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "aura_fill_ratio_percent": {
+          "type": "integer"
+        },
+        "harmony_resonance_tier": {
+          "type": "integer"
+        },
+        "identity_or_subrace_id": {
+          "type": "string"
+        },
+        "mp_fill_ratio_percent": {
+          "type": "integer"
+        },
+        "primal_aspect": {
+          "type": "string"
+        },
+        "signature_affix_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stage_id": {
+          "type": "string"
+        },
+        "start_with_aura_active": {
+          "type": "boolean"
+        }
+      }
+    },
     "EnemyRegenerationJsonDto": {
       "type": "object",
       "additionalProperties": false,
@@ -248,6 +324,16 @@
         },
         "non_silver_physical_resistance": {
           "type": "string"
+        },
+        "practice_profile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnemyPracticeProfileJsonDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "regeneration": {
           "anyOf": [
@@ -432,6 +518,16 @@
         "non_silver_physical_resistance": {
           "type": "string"
         },
+        "practice_profile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnemyPracticeProfileJsonDto__partial"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "regeneration": {
           "anyOf": [
             {
@@ -580,6 +676,16 @@
         },
         "non_silver_physical_resistance": {
           "type": "string"
+        },
+        "practice_profile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnemyPracticeProfileJsonDto__partial"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "regeneration": {
           "anyOf": [

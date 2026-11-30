@@ -10,6 +10,9 @@ public partial class capture_human_starting_boon_creation_preview : LifecycleTes
     private static readonly PackedScene CreationScene = GD.Load<PackedScene>(
         "res://scenes/ui/character_creation_window.tscn"
     );
+    private static readonly PackedScene WorldPresetPickerScene = GD.Load<PackedScene>(
+        "res://scenes/ui/world_preset_picker_window.tscn"
+    );
 
     private readonly TestHarness _test = new();
 
@@ -19,7 +22,8 @@ public partial class capture_human_starting_boon_creation_preview : LifecycleTes
     {
         CharacterCreationWindow window = null;
         CharacterCreationWindow r1Window = null;
-        AcceptDialog receiptDialog = null;
+        StartingBoonReceiptOverlay receiptOverlay = null;
+        WorldPresetPickerWindow presetPicker = null;
         try
         {
             if (DisplayServer.GetName() == "headless")
@@ -31,6 +35,45 @@ public partial class capture_human_starting_boon_creation_preview : LifecycleTes
             if (catalog == null)
                 return;
 
+            var display = new DisplaySettingsService();
+            var hd720 = new Vector2I(1280, 720);
+            var uhd4k = new Vector2I(3840, 2160);
+
+            display.ApplySettings(
+                new DisplaySettingsService.DisplaySettings(hd720, false),
+                Root
+            );
+            await WaitForResolution(hd720);
+
+            // 1. WorldPresetPickerWindow (1280x720)
+            presetPicker = WorldPresetPickerScene.Instantiate<WorldPresetPickerWindow>();
+            Root.AddChild(presetPicker);
+            await ToSignal(this, SignalName.ProcessFrame);
+            var presets = new Godot.Collections.Array();
+            foreach (WorldPresetDefinition presetData in contentSession.GetWorldPresets().Values)
+            {
+                if (presetData.PresetId == "test")
+                    continue;
+                presets.Add(new Godot.Collections.Dictionary
+                {
+                    ["preset_id"] = presetData.PresetId,
+                    ["display_name"] = presetData.DisplayName,
+                    ["size_label"] = presetData.SizeLabel,
+                    ["world_generation_id"] = presetData.GenerationId,
+                });
+            }
+            presetPicker.ShowWindow(presets, "small");
+            await ToSignal(this, SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using (Image pickerImage = Root.GetTexture().GetImage())
+            {
+                string path = Path.Combine(outputDirectory, "world-preset-picker-1280x720.png");
+                _test.Eq(pickerImage.SavePng(path), Error.Ok, "WorldPresetPicker capture should save.");
+                ConsoleProcessOutput.WriteStandard($"WORLD_PRESET_PICKER_CAPTURE={path}");
+            }
+            presetPicker.HideWindow();
+
+            // 2. CharacterCreationWindow: NamePhase (1280x720)
             window = CreationScene.Instantiate<CharacterCreationWindow>();
             Root.AddChild(window);
             await ToSignal(this, SignalName.ProcessFrame);
@@ -39,16 +82,26 @@ public partial class capture_human_starting_boon_creation_preview : LifecycleTes
             window.BindDraft(new CharacterCreationDraft());
             window.ShowWindow();
             window.name_input.Text = "开局奇遇预览";
+            window.name_input.EmitSignal(LineEdit.SignalName.TextChanged, window.name_input.Text);
+            await ToSignal(this, SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using (Image nameImage = Root.GetTexture().GetImage())
+            {
+                string path = Path.Combine(outputDirectory, "human-boon-name-1280x720.png");
+                _test.Eq(nameImage.SavePng(path), Error.Ok, "Name phase capture should save.");
+                ConsoleProcessOutput.WriteStandard($"HUMAN_BOON_NAME_CAPTURE={path}");
+            }
+
+            // 3. AttributePhase (1280x720 / 1920x1080 / 3840x2160)
             window._on_name_confirmed();
             var initialRaw = new Dictionary<StringName, int>(window._rolled_attributes);
             int initialRerollCount = window._reroll_count;
 
-            var display = new DisplaySettingsService();
             foreach (Vector2I resolution in new[]
             {
-                new Vector2I(1280, 720),
+                hd720,
                 new Vector2I(1920, 1080),
-                new Vector2I(3840, 2160),
+                uhd4k,
             })
             {
                 display.ApplySettings(
@@ -69,15 +122,37 @@ public partial class capture_human_starting_boon_creation_preview : LifecycleTes
                 ConsoleProcessOutput.WriteStandard($"HUMAN_BOON_PREVIEW_CAPTURE={path}");
             }
 
-            var finalResolution = new Vector2I(1280, 720);
+            // 4. RacePhase (1280x720 showing live attribute impact card) & AgePhase (1280x720)
             display.ApplySettings(
-                new DisplaySettingsService.DisplaySettings(finalResolution, false),
+                new DisplaySettingsService.DisplaySettings(hd720, false),
                 Root
             );
-            await WaitForResolution(finalResolution);
+            await WaitForResolution(hd720);
             window._enter_race_phase();
+            await ToSignal(this, SignalName.ProcessFrame);
+            ScrollContainer raceScroll = window.race_phase.GetNode<ScrollContainer>("BodyScroll");
+            raceScroll.GetVScrollBar().Value = raceScroll.GetVScrollBar().MaxValue;
+            await ToSignal(this, SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using (Image raceImage = Root.GetTexture().GetImage())
+            {
+                string path = Path.Combine(outputDirectory, "human-boon-race-1280x720.png");
+                _test.Eq(raceImage.SavePng(path), Error.Ok, "Race phase capture should save.");
+                ConsoleProcessOutput.WriteStandard($"HUMAN_BOON_RACE_CAPTURE={path}");
+            }
+
             window._enter_age_phase();
             window._select_age_stage_card("young_adult");
+            await ToSignal(this, SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using (Image ageImage = Root.GetTexture().GetImage())
+            {
+                string path = Path.Combine(outputDirectory, "human-boon-age-1280x720.png");
+                _test.Eq(ageImage.SavePng(path), Error.Ok, "Age phase capture should save.");
+                ConsoleProcessOutput.WriteStandard($"HUMAN_BOON_AGE_CAPTURE={path}");
+            }
+
+            // 5. Final Confirm R=0 (1280x720 top & bottom + 3840x2160)
             window._enter_identity_options_phase();
             await ToSignal(this, SignalName.ProcessFrame);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -108,6 +183,27 @@ public partial class capture_human_starting_boon_creation_preview : LifecycleTes
                 ConsoleProcessOutput.WriteStandard($"HUMAN_BOON_FINAL_CARDS_BOTTOM={path}");
             }
 
+            display.ApplySettings(
+                new DisplaySettingsService.DisplaySettings(uhd4k, false),
+                Root
+            );
+            await WaitForResolution(uhd4k);
+            finalPageScroll.GetVScrollBar().Value = 0;
+            await ToSignal(this, SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using (Image final4k = Root.GetTexture().GetImage())
+            {
+                string path = Path.Combine(outputDirectory, "human-boon-final-cards-3840x2160.png");
+                _test.Eq(final4k.SavePng(path), Error.Ok, "The final boon cards 4K capture should save.");
+                ConsoleProcessOutput.WriteStandard($"HUMAN_BOON_FINAL_CARDS_4K={path}");
+            }
+
+            // 6. Final Confirm R=1 (1280x720 top & bottom + 3840x2160)
+            display.ApplySettings(
+                new DisplaySettingsService.DisplaySettings(hd720, false),
+                Root
+            );
+            await WaitForResolution(hd720);
             var r1Raw = new Dictionary<string, int>();
             foreach (KeyValuePair<StringName, int> attribute in window._rolled_attributes)
                 r1Raw[attribute.Key.ToString()] = attribute.Value;
@@ -185,6 +281,22 @@ public partial class capture_human_starting_boon_creation_preview : LifecycleTes
                 ConsoleProcessOutput.WriteStandard($"HUMAN_BOON_R1_CARDS_BOTTOM={path}");
             }
 
+            display.ApplySettings(
+                new DisplaySettingsService.DisplaySettings(uhd4k, false),
+                Root
+            );
+            await WaitForResolution(uhd4k);
+            r1Scroll.GetVScrollBar().Value = 0;
+            await ToSignal(this, SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using (Image r14k = Root.GetTexture().GetImage())
+            {
+                string path = Path.Combine(outputDirectory, "human-boon-r1-advanced-cards-3840x2160.png");
+                _test.Eq(r14k.SavePng(path), Error.Ok, "The R=1 high-tier boon-card 4K capture should save.");
+                ConsoleProcessOutput.WriteStandard($"HUMAN_BOON_R1_CARDS_4K={path}");
+            }
+
+            // 7. StartingBoonReceiptOverlay (1280x720 & 3840x2160)
             IReadOnlyList<StartingBoonDefinition> legendaryBoons = StartingBoonRules.GetCandidates(
                 catalog.GetStartingBoonDefinitionsTyped(),
                 "human",
@@ -204,15 +316,26 @@ public partial class capture_human_starting_boon_creation_preview : LifecycleTes
                     2
                 ),
             };
-            receiptDialog = new AcceptDialog();
-            Root.AddChild(receiptDialog);
-            LoginScreen.ShowStartingBoonReceipt(receiptDialog, submission);
-            await ToSignal(this, SignalName.ProcessFrame);
-            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            using (Image receiptImage = Root.GetTexture().GetImage())
+            receiptOverlay = new StartingBoonReceiptOverlay();
+            Root.AddChild(receiptOverlay);
+            LoginScreen.ShowStartingBoonReceipt(receiptOverlay, submission);
+
+            foreach (Vector2I resolution in new[] { hd720, uhd4k })
             {
-                string path = Path.Combine(outputDirectory, "human-boon-receipt-1280x720.png");
-                _test.Eq(receiptImage.SavePng(path), Error.Ok, "The production receipt dialog capture should save.");
+                display.ApplySettings(
+                    new DisplaySettingsService.DisplaySettings(resolution, false),
+                    Root
+                );
+                await WaitForResolution(resolution);
+                await ToSignal(this, SignalName.ProcessFrame);
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                using Image receiptImage = Root.GetTexture().GetImage();
+                _test.Eq(receiptImage.GetSize(), resolution, "Receipt capture must match requested resolution.");
+                string path = Path.Combine(
+                    outputDirectory,
+                    $"human-boon-receipt-{resolution.X}x{resolution.Y}.png"
+                );
+                _test.Eq(receiptImage.SavePng(path), Error.Ok, "The production receipt overlay capture should save.");
                 ConsoleProcessOutput.WriteStandard($"HUMAN_BOON_RECEIPT_CAPTURE={path}");
             }
         }
@@ -222,7 +345,8 @@ public partial class capture_human_starting_boon_creation_preview : LifecycleTes
         }
         finally
         {
-            receiptDialog?.QueueFree();
+            receiptOverlay?.QueueFree();
+            presetPicker?.QueueFree();
             r1Window?.QueueFree();
             window?.QueueFree();
             await ToSignal(this, SignalName.ProcessFrame);

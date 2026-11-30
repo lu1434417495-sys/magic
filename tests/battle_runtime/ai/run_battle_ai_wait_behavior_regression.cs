@@ -18,6 +18,7 @@ public partial class run_battle_ai_wait_behavior_regression : LifecycleTestScene
             TestWaitActionMarksActiveRestWhenStaminaStarved();
             TestWaitActionReportsRestWhenNoActionIsAvailable();
             TestActiveRestDoesNotOutrankMeleeScreeningMove();
+            TestRetreatRecoveryRequiresScheduledEffectivePeriodicHeal();
         }
         catch (Exception exception)
         {
@@ -181,6 +182,130 @@ public partial class run_battle_ai_wait_behavior_regression : LifecycleTestScene
             decision?.command?.target_coord ?? new Vector2I(-1, -1),
             new Vector2I(3, 4),
             "体力不足的近战仍应先走到实际增加敌方路径成本的守线格，之后再等待休息。"
+        );
+    }
+
+    private void TestRetreatRecoveryRequiresScheduledEffectivePeriodicHeal()
+    {
+        BattleUnitState actor = BuildAiUnit(
+            "recovery_probe",
+            "周期恢复探针",
+            "hostile",
+            new Vector2I(0, 0),
+            "",
+            "",
+            Array.Empty<string>(),
+            10,
+            1
+        );
+        actor.SetCurrentHp(10);
+        actor.SetActionThresholdTyped(30);
+        var state = new BattleState();
+        state.timeline.current_tu = 0;
+        state.SetUnit(actor);
+        _test.True(
+            BattlePeriodicHealingRules.Apply(
+                actor,
+                "scheduled_regeneration",
+                "recovery_probe",
+                BattleHealingOriginKind.RegenerationTick,
+                20,
+                0,
+                100,
+                30
+            ),
+            "测试应能安装有效的周期治疗。"
+        );
+        var context = new BattleAiContext { unit_state = actor };
+        context.BindSanitizedView(
+            BattleAiSanitizedBridge.WrapUncheckedForFallback(state, actor)
+        );
+        var retreat = new BattleAiScoreInput
+        {
+            action_kind = "retreat",
+            move_cost = 1,
+            estimated_damage = 0,
+            has_post_action_threat_projection = true,
+            pre_action_is_lethal_survival_risk = true,
+            post_action_is_lethal_survival_risk = false,
+            post_action_survival_margin = 1,
+            position_objective_kind = BattleTypedNames.PositionDistanceFloorProgress,
+            position_safe_distance = 3,
+            distance_to_primary_coord = 3,
+        };
+        _test.True(
+            BattleAiCombatRecovery.HasRecoveryBenefit(context, retreat),
+            "当前致命、后撤后可活且下一行动前有已排定有效治疗时，应计为恢复收益。"
+        );
+
+        actor.SetActionProgressTyped(20);
+        actor.EraseStatusEffect("scheduled_regeneration");
+        BattlePeriodicHealingRules.Apply(
+            actor,
+            "scheduled_regeneration",
+            "recovery_probe",
+            BattleHealingOriginKind.RegenerationTick,
+            20,
+            0,
+            100,
+            20
+        );
+        _test.False(
+            BattleAiCombatRecovery.HasRecoveryBenefit(context, retreat),
+            "已有部分行动进度但下一跳晚于剩余行动时间时，不得提前计入恢复。"
+        );
+        actor.EraseStatusEffect("scheduled_regeneration");
+        BattlePeriodicHealingRules.Apply(
+            actor,
+            "scheduled_regeneration",
+            "recovery_probe",
+            BattleHealingOriginKind.RegenerationTick,
+            20,
+            0,
+            100,
+            10
+        );
+        _test.True(
+            BattleAiCombatRecovery.HasRecoveryBenefit(context, retreat),
+            "已有部分行动进度且周期治疗恰好在下一次激活前到期时，应计入恢复。"
+        );
+
+        actor.EraseStatusEffect("scheduled_regeneration");
+        _test.False(
+            BattleAiCombatRecovery.HasRecoveryBenefit(context, retreat),
+            "没有已排定周期治疗时，纯后撤不得因自然时间流逝获得恢复收益。"
+        );
+
+        BattlePeriodicHealingRules.Apply(
+            actor,
+            "scheduled_regeneration",
+            "recovery_probe",
+            BattleHealingOriginKind.RegenerationTick,
+            20,
+            0,
+            100,
+            30
+        );
+        actor.SetActionProgressTyped(0);
+        BattlePeriodicHealingSuppressionRules.Apply(
+            actor,
+            "regeneration_wound",
+            "wound_source",
+            "test_wound",
+            0,
+            0,
+            120
+        );
+        _test.False(
+            BattleAiCombatRecovery.HasRecoveryBenefit(context, retreat),
+            "周期治疗被封锁到零时，即使仍排定下一跳也不得计为恢复收益。"
+        );
+
+        actor.EraseStatusEffect("regeneration_wound");
+        state.timeline.current_tu = 200;
+        _test.False(
+            BattleAiCombatRecovery.HasRecoveryBenefit(context, retreat),
+            "周期治疗已过期时，不得把旧的 next_tick_at_tu 当作可兑现恢复。"
         );
     }
 

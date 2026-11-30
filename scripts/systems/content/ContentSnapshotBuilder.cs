@@ -62,11 +62,15 @@ internal sealed class ContentSnapshotBuilder
             new ReadOnlyDictionary<StringName, ItemDefinition>(itemDefinitionIndex);
         IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefinitions =
             gearSets.GetDefinitionsTyped();
+        var practice = new PracticeContentRegistry();
+        practice.Rebuild(skillDefinitions, progression.GetIdentityCatalogTyped());
+        ThrowIfInvalid(practice.GetValidationErrors());
         enemies.Rebuild(
             new EnemyContentValidationContext(
                 itemDefinitions,
                 skillDefinitions,
-                gameplayConfigurationDefinition.BattleSkillRoles.BasicAttackSkillId
+                gameplayConfigurationDefinition.BattleSkillRoles.BasicAttackSkillId,
+                practice.GetDefinition()
             )
         );
         EnemyContentDefinitionGraph enemyDefinitions = enemies.ProjectDefinitions(
@@ -134,6 +138,10 @@ internal sealed class ContentSnapshotBuilder
         );
         AppendErrors(
             validationErrors,
+            PracticeAffixItemContentValidator.Validate(itemDefinitions, practice.GetDefinition())
+        );
+        AppendErrors(
+            validationErrors,
             BarrierSkillContentValidator.Validate(skillDefinitions, barrierDefinitions)
         );
         IReadOnlySet<StringName> knownNpcInteractionIds =
@@ -180,10 +188,6 @@ internal sealed class ContentSnapshotBuilder
             )
         );
         ThrowIfInvalid(validationErrors);
-
-        var practice = new PracticeContentRegistry();
-        practice.Rebuild(skillDefinitions, progression.GetIdentityCatalogTyped());
-        ThrowIfInvalid(practice.GetValidationErrors());
 
         return new ContentSnapshot(
             epoch,

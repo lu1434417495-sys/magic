@@ -27,8 +27,20 @@ public sealed partial class BattleRuntimeModule
                     && EquipmentWeaponProfileOverlayService.HasOwnedActivation(unit, binding))
                     signature.Append(binding.BindingId).Append(';');
             string current = signature.ToString();
-            if (_statusWeaponOverlaySignatures.TryGetValue(unit.unit_id, out string previous) && previous == current) continue;
-            _statusWeaponOverlaySignatures[unit.unit_id] = current;
+            if (!_statusWeaponOverlaySignatures.TryGetValue(unit.unit_id, out string previous))
+            {
+                _statusWeaponOverlaySignatures[unit.unit_id] = current;
+                if (current == "")
+                    continue;
+            }
+            else if (previous == current)
+            {
+                continue;
+            }
+            else
+            {
+                _statusWeaponOverlaySignatures[unit.unit_id] = current;
+            }
             // This rebuilds only weapon projection and cannot recurse into the
             // equipment lifecycle reconciliation that calls this method.
             _unit_factory.RefreshWeaponProjection(unit);

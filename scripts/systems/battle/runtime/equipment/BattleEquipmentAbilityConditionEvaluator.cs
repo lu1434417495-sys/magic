@@ -611,7 +611,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         if (state == null || sourceUnit == null || radius < 0)
             return 0;
         int count = 0;
-        foreach (BattleUnitState candidate in state.GetUnitsTyped())
+        foreach (BattleUnitState candidate in state.EnumerateUnitsReadOnly())
         {
             if (
                 candidate == null
@@ -637,7 +637,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         if (state == null || sourceUnit == null || radius < 0)
             return 0;
         int count = 0;
-        foreach (BattleUnitState candidate in state.GetUnitsTyped())
+        foreach (BattleUnitState candidate in state.EnumerateUnitsReadOnly())
         {
             if (
                 candidate == null
@@ -663,7 +663,7 @@ internal sealed class BattleEquipmentAbilityConditionEvaluator
         if (state == null || sourceUnit == null || radius < 0)
             return 0;
         int count = 0;
-        foreach (BattleUnitState candidate in state.GetUnitsTyped())
+        foreach (BattleUnitState candidate in state.EnumerateUnitsReadOnly())
         {
             if (
                 candidate == null

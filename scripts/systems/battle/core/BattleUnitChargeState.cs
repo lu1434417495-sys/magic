@@ -86,6 +86,17 @@ internal sealed class BattleUnitChargeState
     internal Dictionary<StringName, int> SnapshotPerBattle() =>
         Snapshot(_perBattleCharges);
 
+    internal void AppendPerBattleCharges(BattlePreviewSignatureWriter writer)
+    {
+        if (_perBattleCharges == null)
+        {
+            writer.BeginMap();
+            writer.EndMap();
+            return;
+        }
+        writer.AppendNameMap(_perBattleCharges.GetStructEnumerator(), static (w, value) => w.Append(value));
+    }
+
     internal Dictionary<StringName, int> SnapshotPerTurn() =>
         Snapshot(_perTurnCharges);
 

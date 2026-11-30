@@ -17,7 +17,22 @@ internal static class BattleEquipmentSaveModifierService
         IReadOnlyList<BattleEquipmentSaveModifierCandidate> candidates =
             query.CollectSaveModifiers(context)
             ?? Array.Empty<BattleEquipmentSaveModifierCandidate>();
-        foreach (BattleEquipmentSaveModifierCandidate candidate in candidates)
+        return Resolve(context, alreadyHasAdvantage, candidates, sink, commitUsage);
+    }
+
+    internal static BattleEquipmentSaveModifierResolution Resolve(
+        BattleEquipmentSaveModifierContext context,
+        bool alreadyHasAdvantage,
+        IReadOnlyList<BattleEquipmentSaveModifierCandidate> candidates,
+        IBattleEquipmentSaveModifierSink sink,
+        bool commitUsage
+    )
+    {
+        if (context?.TargetUnit == null || alreadyHasAdvantage)
+            return BattleEquipmentSaveModifierResolution.None;
+
+        foreach (BattleEquipmentSaveModifierCandidate candidate in candidates
+            ?? Array.Empty<BattleEquipmentSaveModifierCandidate>())
         {
             if (candidate?.Definition?.GrantAdvantage != true
                 || !MatchesRequiredSaveTag(context, candidate.Definition))
@@ -44,7 +59,21 @@ internal static class BattleEquipmentSaveModifierService
         IReadOnlyList<BattleEquipmentSaveModifierCandidate> candidates =
             query.CollectSaveModifiers(context)
             ?? Array.Empty<BattleEquipmentSaveModifierCandidate>();
-        foreach (BattleEquipmentSaveModifierCandidate candidate in candidates)
+        return ResolveFailedSaveReroll(context, candidates, sink, commitUsage);
+    }
+
+    internal static BattleEquipmentSaveModifierResolution ResolveFailedSaveReroll(
+        BattleEquipmentSaveModifierContext context,
+        IReadOnlyList<BattleEquipmentSaveModifierCandidate> candidates,
+        IBattleEquipmentSaveModifierSink sink,
+        bool commitUsage
+    )
+    {
+        if (context?.TargetUnit == null)
+            return BattleEquipmentSaveModifierResolution.None;
+
+        foreach (BattleEquipmentSaveModifierCandidate candidate in candidates
+            ?? Array.Empty<BattleEquipmentSaveModifierCandidate>())
         {
             if (candidate?.Definition?.RerollOnFailure != true
                 || !MatchesRequiredSaveTag(context, candidate.Definition))

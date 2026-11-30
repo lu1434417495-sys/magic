@@ -98,6 +98,22 @@ internal sealed partial class BattleSkillPreviewService
             preview.AddLogLine("技能或目标无效。");
             return;
         }
+        if (BattlePracticeAffixRules.IsAuraActivationSkill(skillDefinition))
+        {
+            string block = BattlePracticeAffixRules.AuraActivationTargetBlock(active_unit, command);
+            if (block.Length == 0)
+                block = Runtime.GetSkillCommandBlockReason(active_unit, skillDefinition, null);
+            if (block.Length != 0)
+            {
+                preview.AddLogLine(block);
+                return;
+            }
+            preview.allowed = true;
+            preview.AddTargetUnitId(active_unit.UnitId);
+            preview.AddLogLine(active_unit.Practice.Values.AuraActive ? "主动收功。" : "开启斗气激发。");
+            return;
+        }
+
         IBattleSkillPreviewRuntimePort runtime = _runtime;
         bool isMeteorSwarm =
             skillDefinition.CombatProfile.SpecialResolutionProfileId
@@ -268,6 +284,9 @@ internal sealed partial class BattleSkillPreviewService
         BattleAvailableSkillEntry skillEntry = null
     )
     {
+        using var detail = BattleAiDecisionProbe.BeginDetail(
+            BattleAiDecisionProbe.Detail.UnitSkill
+        );
         if (preview == null)
         {
             return;
@@ -701,6 +720,9 @@ internal sealed partial class BattleSkillPreviewService
             preview.ClearSaveBranchPreview();
             if (hasPreviewImpactTargets)
             {
+                using var hitDetail = BattleAiDecisionProbe.BeginDetail(
+                    BattleAiDecisionProbe.Detail.HitPreview
+                );
                 BattleUnitReadView resolutionSource = active_unit;
                 IReadOnlyList<BattleUnitReadView> resolutionTargets = previewTargetUnits;
                 BattleState resolutionState = null;
@@ -714,6 +736,13 @@ internal sealed partial class BattleSkillPreviewService
                             skillDefinition,
                             previewEffectDefinitions
                         ) == true
+                    && (
+                        rearAttackPlan != null
+                        || Runtime.HasQualifiedRangedHitPreviewState(active_unit)
+                        || Runtime.HasIncomingAttackSpatialReactionBinding(
+                            previewTargetUnits[0]
+                        )
+                    )
                 )
                 {
                     BattleDetachedPreviewState detachedAttack =
@@ -1442,6 +1471,9 @@ internal sealed partial class BattleSkillPreviewService
         CombatCastVariantDefinition castVariantDefinition
     )
     {
+        using var detail = BattleAiDecisionProbe.BeginDetail(
+            BattleAiDecisionProbe.Detail.GroundSkill
+        );
         if (preview == null)
         {
             return;

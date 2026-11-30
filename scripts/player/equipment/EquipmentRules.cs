@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 #if CONTENT_JSON_OFFLINE
 using StringName = ContentValidationName;
@@ -36,28 +37,55 @@ public static class EquipmentRules
     private const string Ring2Id = "ring_2";
     private const string SpecialTrinketId = "special_trinket";
     private const string BadgeId = "badge";
-    private static readonly EquipmentSlotKind[] SlotOrder =
+    private static readonly StringName EmptySlotName = "";
+    private static readonly StringName MainHandName = MainHandId;
+    private static readonly StringName OffHandName = OffHandId;
+    private static readonly StringName HeadName = HeadId;
+    private static readonly StringName BodyName = BodyId;
+    private static readonly StringName HandsName = HandsId;
+    private static readonly StringName FeetName = FeetId;
+    private static readonly StringName CloakName = CloakId;
+    private static readonly StringName NecklaceName = NecklaceId;
+    private static readonly StringName Ring1Name = Ring1Id;
+    private static readonly StringName Ring2Name = Ring2Id;
+    private static readonly StringName SpecialTrinketName = SpecialTrinketId;
+    private static readonly StringName BadgeName = BadgeId;
+
+    private static readonly StringName[] AllSlotIds =
     {
-        EquipmentSlotKind.MainHand,
-        EquipmentSlotKind.OffHand,
-        EquipmentSlotKind.Head,
-        EquipmentSlotKind.Body,
-        EquipmentSlotKind.Hands,
-        EquipmentSlotKind.Feet,
-        EquipmentSlotKind.Cloak,
-        EquipmentSlotKind.Necklace,
-        EquipmentSlotKind.Ring1,
-        EquipmentSlotKind.Ring2,
-        EquipmentSlotKind.SpecialTrinket,
-        EquipmentSlotKind.Badge,
+        MainHandName,
+        OffHandName,
+        HeadName,
+        BodyName,
+        HandsName,
+        FeetName,
+        CloakName,
+        NecklaceName,
+        Ring1Name,
+        Ring2Name,
+        SpecialTrinketName,
+        BadgeName,
+    };
+
+    private static readonly Dictionary<StringName, EquipmentSlotKind> SlotKindByName = new()
+    {
+        [MainHandName] = EquipmentSlotKind.MainHand,
+        [OffHandName] = EquipmentSlotKind.OffHand,
+        [HeadName] = EquipmentSlotKind.Head,
+        [BodyName] = EquipmentSlotKind.Body,
+        [HandsName] = EquipmentSlotKind.Hands,
+        [FeetName] = EquipmentSlotKind.Feet,
+        [CloakName] = EquipmentSlotKind.Cloak,
+        [NecklaceName] = EquipmentSlotKind.Necklace,
+        [Ring1Name] = EquipmentSlotKind.Ring1,
+        [Ring2Name] = EquipmentSlotKind.Ring2,
+        [SpecialTrinketName] = EquipmentSlotKind.SpecialTrinket,
+        [BadgeName] = EquipmentSlotKind.Badge,
     };
 
     public static IReadOnlyList<StringName> GetAllSlotIdsTyped()
     {
-        var result = new List<StringName>(SlotOrder.Length);
-        foreach (EquipmentSlotKind slotKind in SlotOrder)
-            result.Add(ToStringName(slotKind));
-        return result;
+        return new List<StringName>(AllSlotIds);
     }
 
     public static bool IsValidSlot(StringName slot_id)
@@ -126,11 +154,11 @@ public static class EquipmentRules
     )
     {
         var normalized = new List<StringName>();
-        var seen = new HashSet<string>();
+        var seen = new HashSet<EquipmentSlotKind>();
         if (values == null)
             return normalized;
         foreach (StringName value in values)
-            AddNormalizedSlotId(normalized, seen, value);
+            AddNormalizedSlotKind(normalized, seen, ToSlotKind(value));
         return normalized;
     }
 
@@ -139,30 +167,27 @@ public static class EquipmentRules
     )
     {
         var normalized = new List<StringName>();
-        var seen = new HashSet<string>();
+        var seen = new HashSet<EquipmentSlotKind>();
         if (values == null)
             return normalized;
         foreach (string value in values)
         {
             if (string.IsNullOrEmpty(value))
                 continue;
-            AddNormalizedSlotId(normalized, seen, new StringName(value));
+            AddNormalizedSlotKind(normalized, seen, ToSlotKind(value));
         }
         return normalized;
     }
 
-    private static void AddNormalizedSlotId(
+    private static void AddNormalizedSlotKind(
         List<StringName> normalized,
-        HashSet<string> seen,
-        StringName raw
+        HashSet<EquipmentSlotKind> seen,
+        EquipmentSlotKind slotKind
     )
     {
-        EquipmentSlotKind slotKind = ToSlotKind(raw);
-        StringName normalizedSlotId = ToStringName(slotKind);
-        string normalizedText = normalizedSlotId.ToString();
-        if (slotKind == EquipmentSlotKind.Unknown || !seen.Add(normalizedText))
+        if (slotKind == EquipmentSlotKind.Unknown || !seen.Add(slotKind))
             return;
-        normalized.Add(normalizedSlotId);
+        normalized.Add(ToStringName(slotKind));
     }
 
     public static string GetSlotLabel(StringName slot_id)
@@ -187,7 +212,16 @@ public static class EquipmentRules
 
     internal static EquipmentSlotKind ToSlotKind(StringName value)
     {
-        return value.ToString() switch
+        if (value is null)
+            throw new NullReferenceException();
+        return SlotKindByName.TryGetValue(value, out EquipmentSlotKind kind)
+            ? kind
+            : EquipmentSlotKind.Unknown;
+    }
+
+    private static EquipmentSlotKind ToSlotKind(string value)
+    {
+        return value switch
         {
             MainHandId => EquipmentSlotKind.MainHand,
             OffHandId => EquipmentSlotKind.OffHand,
@@ -209,19 +243,19 @@ public static class EquipmentRules
     {
         return kind switch
         {
-            EquipmentSlotKind.MainHand => MainHandId,
-            EquipmentSlotKind.OffHand => OffHandId,
-            EquipmentSlotKind.Head => HeadId,
-            EquipmentSlotKind.Body => BodyId,
-            EquipmentSlotKind.Hands => HandsId,
-            EquipmentSlotKind.Feet => FeetId,
-            EquipmentSlotKind.Cloak => CloakId,
-            EquipmentSlotKind.Necklace => NecklaceId,
-            EquipmentSlotKind.Ring1 => Ring1Id,
-            EquipmentSlotKind.Ring2 => Ring2Id,
-            EquipmentSlotKind.SpecialTrinket => SpecialTrinketId,
-            EquipmentSlotKind.Badge => BadgeId,
-            _ => "",
+            EquipmentSlotKind.MainHand => MainHandName,
+            EquipmentSlotKind.OffHand => OffHandName,
+            EquipmentSlotKind.Head => HeadName,
+            EquipmentSlotKind.Body => BodyName,
+            EquipmentSlotKind.Hands => HandsName,
+            EquipmentSlotKind.Feet => FeetName,
+            EquipmentSlotKind.Cloak => CloakName,
+            EquipmentSlotKind.Necklace => NecklaceName,
+            EquipmentSlotKind.Ring1 => Ring1Name,
+            EquipmentSlotKind.Ring2 => Ring2Name,
+            EquipmentSlotKind.SpecialTrinket => SpecialTrinketName,
+            EquipmentSlotKind.Badge => BadgeName,
+            _ => EmptySlotName,
         };
     }
 }

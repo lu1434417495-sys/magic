@@ -6,6 +6,8 @@ internal sealed class BattleBarrierStore
 {
     private readonly Dictionary<StringName, BattleBarrierInstanceState> _barriers = new();
 
+    private static bool IsEmpty(StringName value) => value == null || value.IsEmpty;
+
     internal int Count => _barriers.Count;
 
     internal void Clear() => _barriers.Clear();
@@ -21,12 +23,12 @@ internal sealed class BattleBarrierStore
 
     internal void Put(StringName barrierKey, BattleBarrierInstanceState barrier)
     {
-        if (barrierKey == "" || barrier == null || barrier.IsEmpty)
+        if (IsEmpty(barrierKey) || barrier == null || barrier.IsEmpty)
         {
             return;
         }
         BattleBarrierInstanceState copy = CloneBarrier(barrier);
-        if (copy.BarrierInstanceId == "")
+        if (IsEmpty(copy.BarrierInstanceId))
         {
             copy.BarrierInstanceId = barrierKey;
         }
@@ -36,7 +38,7 @@ internal sealed class BattleBarrierStore
     internal bool TryGet(StringName barrierKey, out BattleBarrierInstanceState barrier)
     {
         barrier = null;
-        if (barrierKey == "")
+        if (IsEmpty(barrierKey))
         {
             return false;
         }
@@ -50,7 +52,7 @@ internal sealed class BattleBarrierStore
 
     internal bool Remove(StringName barrierKey)
     {
-        return barrierKey != "" && _barriers.Remove(barrierKey);
+        return !IsEmpty(barrierKey) && _barriers.Remove(barrierKey);
     }
 
     internal IReadOnlyList<StringName> SortedKeys()
@@ -112,7 +114,7 @@ internal sealed class BattleBarrierStore
         {
             foreach (KeyValuePair<StringName, BattleBarrierInstanceState> entry in barriers)
             {
-                if (entry.Key == "" || entry.Value == null || entry.Value.IsEmpty)
+                if (IsEmpty(entry.Key) || entry.Value == null || entry.Value.IsEmpty)
                 {
                     continue;
                 }
@@ -192,7 +194,7 @@ internal sealed class BattleBarrierStore
         foreach (Variant rawKey in payload.Keys)
         {
             StringName barrierKey = ProgressionDataUtils.to_string_name(rawKey);
-            if (barrierKey == "")
+            if (IsEmpty(barrierKey))
             {
                 continue;
             }
@@ -220,7 +222,7 @@ internal sealed class BattleBarrierStore
     )
     {
         barrier = null;
-        if (barrierKey == "" || payload == null || payload.Count == 0)
+        if (IsEmpty(barrierKey) || payload == null || payload.Count == 0)
         {
             return false;
         }
@@ -228,7 +230,7 @@ internal sealed class BattleBarrierStore
         // 空容器而非异常（同 PartyWarehouseService 的既有结论）。非法 payload 由下面的
         // IsEmpty / BarrierInstanceId 检查拒绝，不需要 catch 兜底。
         barrier = BattleBarrierInstanceState.FromRuntimeDict(payload);
-        if (barrier == null || barrier.IsEmpty || barrier.BarrierInstanceId == "")
+        if (barrier == null || barrier.IsEmpty || IsEmpty(barrier.BarrierInstanceId))
         {
             return false;
         }
@@ -266,7 +268,7 @@ internal sealed class BattleBarrierStore
         foreach (BattleBarrierLayerState layer in source.GetLayersTyped())
         {
             BattleBarrierLayerState layerCopy = CloneLayer(layer);
-            if (layerCopy != null && layerCopy.LayerId != "")
+            if (layerCopy != null && !IsEmpty(layerCopy.LayerId))
             {
                 layers.Add(layerCopy);
             }

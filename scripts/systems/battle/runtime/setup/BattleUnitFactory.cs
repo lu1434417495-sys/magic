@@ -396,21 +396,59 @@ internal sealed class BattleUnitFactory
         if (us.source_member_id == "")
         {
             EnemyTemplateDefinition template = _runtime?.GetEnemyTemplateTyped(us.enemy_template_id);
-            WeaponProjection baseline = template?.Weapon?.ToRuntimeProjection();
-            if (baseline == null || baseline.IsEmpty())
+            if (template != null)
             {
-                us.ClearWeaponProjection();
-            }
-            else
-            {
-                us.ApplyWeaponProjectionTyped(EquipmentWeaponProfileOverlayService.ApplyOverlays(
-                    us, baseline, GetEquipmentAbilityBindingIndex(), _runtime.GetItemDefIndexTyped()));
+                WeaponProjection baseline = ResolveEnemyWeaponProjectionBaseline(us, template);
+                if (baseline == null || baseline.IsEmpty())
+                {
+                    us.ClearWeaponProjection();
+                }
+                else
+                {
+                    us.ApplyWeaponProjectionTyped(EquipmentWeaponProfileOverlayService.ApplyOverlays(
+                        us, baseline, GetEquipmentAbilityBindingIndex(), _runtime.GetItemDefIndexTyped()));
+                }
             }
             _runtime?.ReconcileRangedEquipmentSources(us);
             return;
         }
         _apply_member_weapon_projection(us, us.source_member_id, us.GetEquipmentView());
         _runtime?.ReconcileRangedEquipmentSources(us);
+    }
+
+    private WeaponProjection ResolveEnemyWeaponProjectionBaseline(
+        BattleUnitState unit,
+        EnemyTemplateDefinition template
+    )
+    {
+        WeaponProjection baseline = template?.Weapon?.ToRuntimeProjection();
+        if (baseline == null || baseline.IsEmpty())
+            return baseline;
+        StringName attackItemId = ProgressionDataUtils.to_string_name(template.AttackEquipmentItemId);
+        EquipmentState equipmentView = unit?.GetEquipmentView();
+        if (attackItemId == "" || equipmentView == null)
+            return baseline;
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefs = _runtime?.GetItemDefIndexTyped();
+        bool foundEquippedAttackItem = false;
+        bool hasActiveEquippedAttackItem = false;
+        foreach (StringName slotId in equipmentView.GetEntrySlotIdsTyped())
+        {
+            EquipmentEntryState entry = equipmentView.GetEntry(slotId);
+            if (entry == null || entry.IsEmpty() || entry.item_id != attackItemId)
+                continue;
+            foundEquippedAttackItem = true;
+            ItemDefinition itemDef = itemDefs != null && itemDefs.TryGetValue(entry.item_id, out ItemDefinition found)
+                ? found
+                : null;
+            if (EquipmentRules.IsActiveEquipmentEntry(slotId, equipmentView, entry, itemDef))
+            {
+                hasActiveEquippedAttackItem = true;
+                break;
+            }
+        }
+        if (foundEquippedAttackItem && !hasActiveEquippedAttackItem)
+            return WeaponProjection.CreateUnarmed();
+        return baseline;
     }
 
     internal IReadOnlyList<StringName> RefreshEquipmentProjection(BattleUnitState us)
@@ -527,6 +565,17 @@ internal sealed class BattleUnitFactory
             unit.GetEquipmentView(),
             _runtime.GetItemDefIndexTyped()
         );
+        if (unit.PracticeState.IsInitialized && previousSnapshot != null
+            && template.PracticeProfile is { } practiceProfile)
+        {
+            if (practiceProfile.MpFillRatioPercent > 0)
+            {
+                snapshot.SetValue(AttributeService.MP_MAX, previousSnapshot.GetValue(AttributeService.MP_MAX));
+                snapshot.SetValue(AttributeService.MP_MAX_UNRESERVED, previousSnapshot.GetValue(AttributeService.MP_MAX_UNRESERVED));
+            }
+            if (practiceProfile.AuraFillRatioPercent > 0)
+                snapshot.SetValue(AttributeService.AURA_MAX, previousSnapshot.GetValue(AttributeService.AURA_MAX));
+        }
         unit.attribute_snapshot = snapshot;
         unit.CharacterLevel = template.CreatureLevel;
         unit.ChallengeRating = template.ChallengeRating;
@@ -803,6 +852,7 @@ internal sealed class BattleUnitFactory
             ap,
             us.GetMovePointCapacity()
         );
+        FreezeAllyPracticeState(us, ms);
         us.SetActionThresholdTyped(
             _resolve_action_threshold_from_snapshot(snap, defaults.ActionThreshold)
         );
@@ -834,6 +884,40 @@ internal sealed class BattleUnitFactory
             }
         _ensure_basic_attack_skill(us);
         return us;
+    }
+
+    private void FreezeAllyPracticeState(BattleUnitState unit, PartyMemberState member)
+    {
+        if (unit == null || member?.progression == null)
+            return;
+
+        IBattleRuntimeCharacterGateway characterGateway = GetCharacterGateway();
+        PracticeTrackSnapshot mp = characterGateway?.GetPracticeSnapshot(
+            member.member_id,
+            PracticeGrowthResource.Mp
+        );
+        PracticeTrackSnapshot aura = characterGateway?.GetPracticeSnapshot(
+            member.member_id,
+            PracticeGrowthResource.Aura
+        );
+        ulong affixMask = (mp?.EffectiveAffixMask ?? 0UL)
+            | (aura?.EffectiveAffixMask ?? 0UL);
+        PracticeHarmonySnapshot harmony = mp?.Harmony ?? aura?.Harmony;
+        var header = new BattlePracticeFrozenHeader(
+            mp?.SkillId ?? new StringName(""),
+            aura?.SkillId ?? new StringName(""),
+            mp?.IsAttuning == true,
+            aura?.IsAttuning == true,
+            affixMask,
+            harmony?.Tier ?? 0,
+            harmony?.PrimalAspect ?? PrimalAspectKind.None,
+            mp?.MethodRecoveryPercent ?? 0
+        );
+
+        unit.PracticeState.InitializeFrozen(header, startAuraActive: false);
+        BattlePracticeAffixRules.RefreshManaWaterline(unit);
+        if (header.HasAffix(PracticeAffixKind.ImmovablePeak))
+            unit.ClampCurrentMovePointsToCapacity();
     }
 
     private BattleUnitState _build_runtime_enemy_unit(

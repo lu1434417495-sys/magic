@@ -60,6 +60,7 @@ internal readonly record struct
 
 internal sealed class BattleUnitEquipmentAbilityProjectionState
 {
+    private long _actionPlanRevision;
     private List<BattleEquipmentAbilitySourceState> _sources =
         new();
     private List<BattleTemporalProgressModifierState>
@@ -76,6 +77,8 @@ internal sealed class BattleUnitEquipmentAbilityProjectionState
         _selectedActionProgressModifier;
     private BattleTemporalProgressModifierReadView
         _selectedCastProgressModifier;
+
+    internal long ActionPlanRevision => _actionPlanRevision;
 
     internal BattleUnitEquipmentAbilityProjectionReadView
         GetReadView() =>
@@ -137,6 +140,7 @@ internal sealed class BattleUnitEquipmentAbilityProjectionState
         _cognitionCeilingModifiers =
             normalizedCognitionCeilingModifiers;
         ApplyReadCache(readCache);
+        MarkActionPlanChanged();
     }
 
     internal BattleUnitEquipmentAbilityProjectionSnapshot
@@ -188,6 +192,7 @@ internal sealed class BattleUnitEquipmentAbilityProjectionState
         _cognitionCeilingModifiers =
             exactCognitionCeilingModifiers;
         ApplyReadCache(readCache);
+        MarkActionPlanChanged();
     }
 
     internal BattleUnitEquipmentAbilityProjectionState
@@ -449,7 +454,8 @@ internal sealed class BattleUnitEquipmentAbilityProjectionState
         {
             if (
                 modifier != null
-                && modifier.ModifierId != ""
+                && modifier.ModifierId != null
+                && !modifier.ModifierId.IsEmpty
                 && BattleCognitionContentRules.IsKnown(
                     modifier.Ceiling
                 )
@@ -551,4 +557,7 @@ internal sealed class BattleUnitEquipmentAbilityProjectionState
         BattleTemporalProgressModifierReadView
             SelectedCastProgressModifier
     );
+
+    private void MarkActionPlanChanged() =>
+        _actionPlanRevision = unchecked(_actionPlanRevision + 1);
 }

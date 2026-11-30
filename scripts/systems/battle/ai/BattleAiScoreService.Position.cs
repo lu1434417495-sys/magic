@@ -584,8 +584,8 @@ public partial class BattleAiScoreService
                 positionTargetUnit
             );
             if (
-                BattleTypedNames.ToPositionObjectiveKind(scoreInput.position_objective_kind)
-                == BattlePositionObjectiveKind.DistanceBandProgress
+                explicitObjectiveKind is BattlePositionObjectiveKind.DistanceBandProgress
+                    or BattlePositionObjectiveKind.DistanceFloorProgress
             )
             {
                 currentDistanceToTarget = DistanceFromAnchorToUnitCached(
@@ -593,6 +593,11 @@ public partial class BattleAiScoreService
                     actor.GetAnchorCoord(),
                     positionTargetUnit
                 );
+                scoreInput.position_current_distance = currentDistanceToTarget;
+                if (explicitObjectiveKind == BattlePositionObjectiveKind.DistanceFloorProgress)
+                {
+                    scoreInput.position_safe_distance = desiredMinDistance;
+                }
             }
         }
         else
@@ -678,6 +683,7 @@ public partial class BattleAiScoreService
         {
             return;
         }
+        using var sample = BattleAiDecisionProbe.BeginThreatProjection();
         int actorHpBudget = ResolveActorSurvivalBudget(actor);
         Vector2I projectedCoord = ResolveProjectedActorCoord(scoreInput, context, metadata);
         HashSet<StringName> suppressedThreatIds = BuildSuppressedThreatUnitIds(scoreInput);

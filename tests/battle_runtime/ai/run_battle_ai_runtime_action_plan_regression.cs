@@ -13,6 +13,7 @@ public partial class run_battle_ai_runtime_action_plan_regression : LifecycleTes
         {
             TestEntryDefensivelyCopiesMetadata();
             TestPlanFingerprintTracksSkillsAndImmutableBrainShape();
+            TestUnitRevisionFastPathAndSemanticFallbacks();
             TestClearAndDisposeReleasePlainBorrowers();
             TestAssemblerExceptionDisposesPartialPlanAndBalancesTrace();
             TestPlanReportsEmptyRuntimeState();
@@ -86,6 +87,10 @@ public partial class run_battle_ai_runtime_action_plan_regression : LifecycleTes
         _test.True(plan.IsStaleFor(unit, brain), "Skill level changes should make the plan stale.");
 
         unit.SetKnownSkillLevelTyped("bolt", 1);
+        _test.True(
+            !plan.IsStaleFor(unit, brain),
+            "Restoring the original skill level should preserve semantic equality."
+        );
         EnemyAiStateDefinition supportState = new(
             "support",
             new EnemyAiActionDefinition[] { Wait("support_wait") },
@@ -137,10 +142,183 @@ public partial class run_battle_ai_runtime_action_plan_regression : LifecycleTes
         );
     }
 
+    private void TestUnitRevisionFastPathAndSemanticFallbacks()
+    {
+        EnemyAiBrainDefinition brain = BuildBrain();
+        BattleUnitState unit = BuildUnit("revision_actor", brain.BrainId, "engage");
+        unit.AddKnownActiveSkill("bolt");
+        unit.SetKnownSkillLevelTyped("bolt", 1);
+        var catalog = new CountingSkillCatalog(
+            new Dictionary<StringName, SkillDefinition>
+            {
+                ["bolt"] = TestSkillDefinitionProjection.BuildSkill("bolt"),
+            }
+        );
+
+        using var plan = new BattleAiRuntimeActionPlan();
+        plan.SetSource(unit, brain, catalog);
+        int lookupsAfterBuild = catalog.DefinitionLookups;
+        _test.True(
+            !plan.IsStaleFor(unit, brain, catalog),
+            "An unchanged known-skill unit should keep its action plan."
+        );
+        _test.Eq(
+            catalog.DefinitionLookups,
+            lookupsAfterBuild,
+            "The unchanged unit revision should skip rebuilding skill availability."
+        );
+        var context = new BattleAiContext
+        {
+            unit_state = unit,
+            runtime_action_plan = plan,
+        };
+        _test.True(
+            !context.IsRuntimeActionPlanStale(brain),
+            "The decision context should accept the same lightweight plan revision."
+        );
+        _test.Eq(
+            context.AvailabilityViewBuildCount,
+            0,
+            "The context stale check should short-circuit before building AiPlanning availability."
+        );
+
+        BattleUnitState sanitizedActor = unit.DuplicateForPreview();
+        var detachedContext = new BattleAiContext
+        {
+            unit_state = sanitizedActor,
+            runtime_action_plan = plan,
+        };
+        _test.True(
+            !detachedContext.IsRuntimeActionPlanStale(brain),
+            "An equivalent detached actor should preserve semantic plan equality."
+        );
+        _test.Eq(
+            detachedContext.AvailabilityViewBuildCount,
+            1,
+            "A detached actor owner should use the semantic fallback without shared lineage proof."
+        );
+        using var sanitizedPlan = new BattleAiRuntimeActionPlan();
+        sanitizedPlan.SetSource(sanitizedActor, brain, catalog);
+        int sanitizedLookupsAfterBuild = catalog.DefinitionLookups;
+        _test.True(
+            !sanitizedPlan.IsStaleFor(sanitizedActor, brain, catalog),
+            "An unchanged sanitized actor source should use its revision fast path."
+        );
+        _test.Eq(
+            catalog.DefinitionLookups,
+            sanitizedLookupsAfterBuild,
+            "The sanitized actor fast path should not rebuild availability."
+        );
+        _test.True(
+            !sanitizedPlan.IsStaleFor(unit, brain, catalog),
+            "An equivalent live actor should remain semantically equal to its sanitized source."
+        );
+        int lookupsAfterLiveFallback = catalog.DefinitionLookups;
+        _test.True(
+            !sanitizedPlan.IsStaleFor(sanitizedActor, brain, catalog),
+            "A semantic fallback must not replace the plan's authoritative sanitized source."
+        );
+        _test.Eq(
+            catalog.DefinitionLookups,
+            lookupsAfterLiveFallback,
+            "The authoritative sanitized source should still retain its revision fast path."
+        );
+
+        var explicitEmptyAvailability = new BattleSkillAvailabilityView(
+            Array.Empty<BattleAvailableSkillEntry>()
+        );
+        _test.True(
+            plan.IsStaleFor(
+                unit,
+                brain,
+                catalog,
+                null,
+                null,
+                null,
+                default(SanitizedBattleView),
+                -1,
+                explicitEmptyAvailability
+            ),
+            "An explicit availability override must bypass the unit revision fast path."
+        );
+        using BattleAiRuntimeActionPlan overriddenPlan =
+            new BattleAiActionAssembler().BuildUnitActionPlan(
+                unit,
+                brain,
+                catalog.GetSkillDefinitionsTyped(),
+                catalog,
+                null,
+                null,
+                default(SanitizedBattleView),
+                -1,
+                explicitEmptyAvailability
+            );
+        _test.True(
+            overriddenPlan.IsStaleFor(unit, brain, catalog),
+            "A plan assembled from an external availability override must not trust the unit revision."
+        );
+
+        BattleUnitKnownSkillSnapshot originalSkills =
+            unit.CaptureKnownSkillsForMutationSnapshotExact();
+        BattleUnitActionPlanRevision beforeRestore = unit.CaptureActionPlanRevision();
+        unit.RestoreKnownSkillsForMutationSnapshotExact(
+            BattleUnitKnownSkillSnapshot.Present(
+                new StringNameList(new[] { new StringName("other_skill") }),
+                new BattleStringNameIntMap(),
+                new BattleStringNameIntMap()
+            )
+        );
+        _test.True(
+            unit.CaptureActionPlanRevision() != beforeRestore,
+            "Exact known-skill restore should invalidate the unit revision."
+        );
+        unit.RestoreKnownSkillsForMutationSnapshotExact(originalSkills);
+        _test.True(
+            !plan.IsStaleFor(unit, brain, catalog),
+            "Restoring semantically equal known-skill state should keep the original plan."
+        );
+
+        BattleUnitActionPlanRevision beforeEquipmentProjection =
+            unit.CaptureActionPlanRevision();
+        unit.ReplaceEquipmentAbilityProjectionTyped(
+            new[]
+            {
+                new BattleEquipmentAbilitySourceState
+                {
+                    SourceEquipmentInstanceId = "revision_item",
+                    EffectiveInstanceKey = "revision_item",
+                    AbilityIds = new List<StringName> { "revision_binding" },
+                },
+            },
+            null
+        );
+        _test.True(
+            unit.CaptureActionPlanRevision() != beforeEquipmentProjection,
+            "Equipment projection replacement should invalidate the unit revision."
+        );
+
+        BattleUnitActionPlanRevision beforeTemporaryGrant =
+            unit.CaptureActionPlanRevision();
+        unit.TemporarySkills.Add(
+            new BattleTemporarySkillGrant
+            {
+                SkillId = "bolt",
+                SkillLevel = 1,
+                RemainingUses = 1,
+                ExpiresAtTu = 10,
+            }
+        );
+        _test.True(
+            unit.CaptureActionPlanRevision() != beforeTemporaryGrant,
+            "Temporary-skill grant mutation should invalidate the unit revision."
+        );
+    }
+
     private void TestClearAndDisposeReleasePlainBorrowers()
     {
         LifecycleAuditSnapshot baseline = LifecycleAuditRegistry.Shared.CaptureSnapshot();
         var plan = new BattleAiRuntimeActionPlan();
+        plan.SetSource(BuildUnit("borrowed_actor", "plan_brain", "engage"), BuildBrain());
         plan.AddStateActions(
             "engage",
             new EnemyAiActionDefinition[] { Wait("first_generation") }
@@ -267,5 +445,56 @@ public partial class run_battle_ai_runtime_action_plan_regression : LifecycleTes
 
         private static InvalidOperationException BuildException() =>
             new("action plan classification probe");
+    }
+
+    private sealed class CountingSkillCatalog : ISkillCatalog
+    {
+        private readonly IReadOnlyDictionary<StringName, SkillDefinition> _skills;
+
+        internal CountingSkillCatalog(
+            IReadOnlyDictionary<StringName, SkillDefinition> skills
+        )
+        {
+            _skills = skills;
+        }
+
+        internal int DefinitionLookups { get; private set; }
+
+        public long GetRevision() => 1;
+
+        public IReadOnlyDictionary<StringName, SkillDefinition> GetSkillDefinitionsTyped() =>
+            _skills;
+
+        public bool HasSkill(StringName skillId) => _skills.ContainsKey(skillId);
+
+        public bool TryGetSkillDefinition(
+            StringName skillId,
+            out SkillDefinition skillDefinition
+        )
+        {
+            DefinitionLookups++;
+            return _skills.TryGetValue(skillId, out skillDefinition);
+        }
+
+        public SkillEffectiveCombatDefinition GetEffectiveCombatDefinition(
+            StringName skillId,
+            int skillLevel
+        ) => default;
+
+        public CombatSkillResourceCosts GetEffectiveResourceCostValues(
+            StringName skillId,
+            int skillLevel
+        ) => default;
+
+        public int GetEffectiveAttackRollBonus(StringName skillId, int skillLevel) => 0;
+        public StringName GetEffectiveAreaPattern(StringName skillId, int skillLevel) => "";
+        public int GetEffectiveAreaValue(StringName skillId, int skillLevel) => 0;
+        public int GetEffectiveRangeValue(StringName skillId, int skillLevel) => 0;
+        public int GetEffectiveMaxTargetCount(StringName skillId, int skillLevel) => 0;
+
+        public IReadOnlyList<CombatCastVariantDefinition> GetUnlockedCastVariantDefinitions(
+            StringName skillId,
+            int skillLevel
+        ) => Array.Empty<CombatCastVariantDefinition>();
     }
 }

@@ -1323,29 +1323,7 @@ public sealed partial class CharacterManagementModule
     }
 
     private static WeaponProjection _build_unarmed_weapon_projection() =>
-        new()
-        {
-            weapon_profile_kind = BattleUnitState.ToStringName(BattleWeaponProfileKind.Unarmed),
-            weapon_item_id = "",
-            weapon_profile_type_id = "unarmed",
-            weapon_range_type = "melee",
-            weapon_family = "unarmed",
-            weapon_current_grip = BattleUnitState.ToStringName(BattleWeaponGripKind.OneHanded),
-            weapon_attack_range = 1,
-            weapon_one_handed_dice = new WeaponDice
-            {
-                dice_count = 1,
-                dice_sides = 4,
-                flat_bonus = 0,
-            },
-            weapon_two_handed_dice = new WeaponDice(),
-            weapon_is_versatile = false,
-            weapon_uses_two_hands = false,
-            weapon_physical_damage_tag = ItemDefinition.ToStringName(
-                WeaponPhysicalDamageTagKind.Blunt
-            ),
-            weapon_damage_nature = DamageNatureKind.Nonmagical,
-        };
+        WeaponProjection.CreateUnarmed();
 
     private bool _resolve_weapon_uses_two_hands(
         ItemDefinition itemDefinition,
@@ -1465,30 +1443,8 @@ public sealed partial class CharacterManagementModule
         var practice_status = ValidatePracticeLearning(member_state, skill_id,
             practice_service.GetSkillLearnedStatusTyped(skill_id, progression));
         var progression_service = BuildProgressionService(progression);
-        if (practice_status.IsPracticeSkill)
-        {
-            if (practice_status.NeedsReplacement)
-            {
-                if (!options.ConfirmPracticeReplacement)
-                    return false;
-                if (!progression_service.CanLearnSkill(skill_id))
-                    return false;
-                if (!practice_service.ApplyReplacement(skill_id, progression, true))
-                    return false;
-                progression_service.RefreshRuntimeState();
-                var replacement_achievement_ids = RecordAchievementEvent(
-                    member_id,
-                    "skill_learned",
-                    1,
-                    skill_id
-                );
-                delta?.AppendUnlockedAchievementIds(replacement_achievement_ids);
-                PromotionAvailabilityRevision++;
-                return true;
-            }
-            if (!practice_status.CanLearn)
-                return false;
-        }
+        if (practice_status.IsPracticeSkill && !practice_status.CanLearn)
+            return false;
 
         if (!progression_service.LearnSkill(skill_id))
             return false;
@@ -1506,6 +1462,7 @@ public sealed partial class CharacterManagementModule
                 else member_state.SetCurrentAura(seed);
             }
             _clamp_member_vitals_to_current_attribute_snapshot(member_state);
+            PracticeGrowthService.SyncAuraActivationUnlock(progression, _skill_definition_index);
         }
         var achievement_ids = RecordAchievementEvent(member_id, "skill_learned", 1, skill_id);
         delta?.AppendUnlockedAchievementIds(achievement_ids);
@@ -1534,6 +1491,51 @@ public sealed partial class CharacterManagementModule
         );
         delta?.AppendUnlockedAchievementIds(achievement_ids);
         return true;
+    }
+
+    internal int GrantPracticeMasteryCentipoints(UnitProgress progress, StringName skillId, int centipoints)
+    {
+        if (centipoints <= 0 || !progress.PracticeState.MethodStates.TryGetValue(skillId, out var method)
+            || progress.GetSkillProgress(skillId) is not { is_learned: true } skillProgress)
+            return 0;
+
+        int adjusted = ResolveSkillMasteryGain(progress.unit_id, centipoints);
+        int combined = (int)System.Math.Min(int.MaxValue, (long)adjusted + method.MasteryCentipointRemainder);
+        if (skillProgress.skill_level >= 5)
+        {
+            method.MasteryCentipointRemainder = 0;
+            return combined;
+        }
+
+        // One stored unit is half of a raw point for every practice method.
+        const int centipointsPerUnit = 50;
+        int units = combined / centipointsPerUnit;
+        int remainder = combined % centipointsPerUnit;
+        int previousMastery = skillProgress.total_mastery_earned;
+        int overflow = units > 0
+            ? BuildProgressionService(progress).GrantPracticeMasteryUnits(skillId, units)
+            : 0;
+        int acceptedPoints = skillProgress.total_mastery_earned / 2 - previousMastery / 2;
+        if (acceptedPoints > 0)
+            RecordAchievementEventTyped(progress.unit_id, "skill_mastery_gained", acceptedPoints, skillId, null);
+        if (skillProgress.skill_level >= 5)
+        {
+            ImprintMaxLevelPracticeAffixes(progress, skillId);
+            method.MasteryCentipointRemainder = 0;
+            return checked(overflow * centipointsPerUnit + remainder);
+        }
+        method.MasteryCentipointRemainder = remainder;
+        return 0;
+    }
+
+    private void ImprintMaxLevelPracticeAffixes(UnitProgress progress, StringName skillId)
+    {
+        if (progress.GetSkillProgress(skillId) is not { is_learned: true, skill_level: 5 }
+            || _practice_definitions == null
+            || !_practice_definitions.Methods.TryGetValue(skillId, out var method))
+            return;
+        PracticeSlotRules.ImprintMaxLevelAffixes(method, method.DefaultSlotAffixIds.Count - 1,
+            progress.PracticeState.ComprehendedAffixIds);
     }
 
     public CharacterProgressionDelta GrantBattleMastery(
@@ -2219,6 +2221,25 @@ public sealed partial class CharacterManagementModule
         current_aura
     );
 
+    public BattleResourceCommitResult CommitBattleResources(
+        StringName member_id,
+        int current_hp,
+        int current_mp,
+        int current_aura,
+        BattlePracticeWritebackSummary practice_summary
+    ) => _battle_writeback_service.CommitResources(
+        member_id,
+        current_hp,
+        current_mp,
+        current_aura,
+        practice_summary
+    );
+
+    PracticeTrackSnapshot IBattleRuntimeCharacterGateway.GetPracticeSnapshot(
+        StringName member_id,
+        PracticeGrowthResource resource
+    ) => GetPracticeSnapshot(member_id, resource);
+
     public ContingencyConsumedCommitResult ValidateContingencyConsumedSetups(
         StringName member_id,
         IReadOnlyCollection<StringName> consumed_setup_ids
@@ -2304,7 +2325,8 @@ public sealed partial class CharacterManagementModule
     {
         _battle_writeback_service.Setup(
             _party_state,
-            GetMemberAttributeSnapshot
+            GetMemberAttributeSnapshot,
+            GetPracticeSnapshot
         );
     }
 

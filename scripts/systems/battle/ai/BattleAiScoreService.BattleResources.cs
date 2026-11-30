@@ -85,10 +85,13 @@ public sealed partial class BattleAiScoreService
         {
             if (!BattleAiSanitizedScoreBridge.IsKnown(view, context.grid_service, context.unit_state, threat)
                 || ResolveThreatReadyInTu(view, threat) >= durationTu) continue;
-            ThreatProfile profile = GetUnitThreatProfile(context, threat, target);
+            UnitThreatReach reach = GetUnitThreatReach(context, threat);
             int distance = BattleGridDistanceService.GetDistanceBetweenUnits(threat, target);
-            if (distance >= 0 && distance <= profile.Range)
-                budget = (int)Math.Min((long)budget + Math.Max(EstimateThreatProfileDamageAtDistance(profile, distance), 0), int.MaxValue);
+            if (distance >= 0 && distance <= reach.MaxRange)
+            {
+                int damage = EstimateThreatProfileDamageAtDistance(context, threat, target, reach, distance);
+                budget = (int)Math.Min((long)budget + Math.Max(damage, 0), int.MaxValue);
+            }
         }
         // One projected activation per visible enemy, never duration times DPS.
         return budget;

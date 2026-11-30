@@ -125,8 +125,8 @@ public partial class run_equipment_spell_modifiers_regression : LifecycleTestSce
             MpCostReductionPercent=20, FollowupDamageDiceCount=2, FollowupDamageDiceSides=6, FollowupDurationTu=120,
             NextCastReductionTu=10, NextCastDurationTu=120, RefundPaidMpPercent=25,
             RefundMinDamagedEnemies=2, RefundMaxMp=12, RefundCooldownTu=120, RefundMaxUsesPerBattle=3 };
-        fixture.Runtime._equipmentAbilityBindingIndex["live_binding"] = new EquipmentAbilityBindingDefinition
-        { BindingId="live_binding", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] {modifier})};
+        BattleTestFixture.PublishEquipmentAbilityBinding(fixture.Runtime, new EquipmentAbilityBindingDefinition
+        { BindingId="live_binding", Profiles = EquipmentAbilityBindingProfileSet.Of(new[] {modifier})});
         unit.ReplaceEquipmentAbilityProjectionTyped(new[] {new BattleEquipmentAbilitySourceState
         { EffectiveInstanceKey="live_source", SourceEquipmentInstanceId="live_instance", SourceKind=EquipmentAbilitySourceKind.EnemyBattleOnlyEquipment,
             EquipmentDefId="test_item", AbilityIds=new() {"live_binding"} }}, null);
@@ -182,12 +182,12 @@ public partial class run_equipment_spell_modifiers_regression : LifecycleTestSce
             OptionalUsesPerDay = 3,
             OptionalUsageKey = "burning_ring_daily",
         };
-        fixture.Runtime._equipmentAbilityBindingIndex["option_binding"] =
+        BattleTestFixture.PublishEquipmentAbilityBinding(fixture.Runtime,
             new EquipmentAbilityBindingDefinition
             {
                 BindingId = "option_binding",
                 Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { modifier }),
-            };
+            });
         unit.ReplaceEquipmentAbilityProjectionTyped(
             new[]
             {
@@ -257,12 +257,12 @@ public partial class run_equipment_spell_modifiers_regression : LifecycleTestSce
             RefundCooldownTu = 120,
             RefundMaxUsesPerBattle = 3,
         };
-        fixture.Runtime._equipmentAbilityBindingIndex["refund_gate_binding"] =
+        BattleTestFixture.PublishEquipmentAbilityBinding(fixture.Runtime,
             new EquipmentAbilityBindingDefinition
             {
                 BindingId = "refund_gate_binding",
                 Profiles = EquipmentAbilityBindingProfileSet.Of(new[] { modifier }),
-            };
+            });
         unit.ReplaceEquipmentAbilityProjectionTyped(
             new[]
             {

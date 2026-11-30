@@ -49,8 +49,13 @@ public partial class run_practice_state_regression : LifecycleTestSceneTree
         _test.True(!ReferenceEquals(source.Focus, copy.Focus), "Duplicate should copy focus.");
         copy.Mp.InvestedWork = BigInteger.Zero;
         copy.Focus!.FocusId = "changed_copy";
+        copy.MethodStates["meditation_deep_reservoir"].SetCustomSlotAffix(1, "");
+        copy.ComprehendedAffixIds.Clear();
         _test.Eq(source.Mp.InvestedWork, largeWork, "Changing the copied work must not affect source.");
         _test.Eq(source.Focus!.FocusId, "focus-001", "Changing copied focus must not affect source.");
+        _test.Eq(source.MethodStates["meditation_deep_reservoir"].GetCustomSlotAffix(1),
+            (StringName)"af_gentle_slope", "Changing a copied slot must not affect the source.");
+        _test.True(source.ComprehendedAffixIds.Contains("af_gentle_slope"), "Copy owns its comprehension set.");
 
         CharacterPracticeState restored = CharacterPracticeState.FromDictionary(
             source.ToDictionary(),
@@ -63,6 +68,9 @@ public partial class run_practice_state_regression : LifecycleTestSceneTree
             _test.Eq(restored.Mp.RecoveryWork, source.Mp.RecoveryWork, "Recovery work should round-trip exactly.");
             _test.Eq(restored.Focus!.DailyWork, largeWork, "Focus work should round-trip exactly.");
             _test.Eq(restored.Focus.DailyRecovery, largeWork - BigInteger.One, "Focus recovery should round-trip exactly.");
+            _test.Eq(restored.Mp.ActiveMethodId, (StringName)"basic_meditation", "The explicit active pointer round-trips.");
+            _test.Eq(restored.MethodStates["meditation_deep_reservoir"].MasteryCentipointRemainder,
+                37, "Inactive methods retain fractional mastery.");
         }
 
         var plain = source.BuildPlainSnapshot();
@@ -140,6 +148,12 @@ public partial class run_practice_state_regression : LifecycleTestSceneTree
         badTrack["pricing_threshold"] = -1;
         AssertRejects(WithTrack(canonical, "mp", badTrack), "Negative pricing threshold should reject.");
         badTrack = (GDictionary)canonical["mp"].AsGodotDictionary().Duplicate(true);
+        badTrack["active_method_id"] = "unknown_method";
+        AssertRejects(WithTrack(canonical, "mp", badTrack), "An active pointer without a method state should reject.");
+        badTrack["active_method_id"] = "basic_meditation";
+        badTrack["pricing_curve_flags"] = 4;
+        AssertRejects(WithTrack(canonical, "mp", badTrack), "Unknown pricing curve bits should reject.");
+        badTrack = (GDictionary)canonical["mp"].AsGodotDictionary().Duplicate(true);
         badTrack["work_step_remainder"] = 15;
         AssertRejects(WithTrack(canonical, "mp", badTrack), "Work remainder above 14 should reject.");
         badTrack = (GDictionary)canonical["mp"].AsGodotDictionary().Duplicate(true);
@@ -191,6 +205,20 @@ public partial class run_practice_state_regression : LifecycleTestSceneTree
             character_level = 0,
             PracticeState = BuildState(),
         };
+        sourceProgress.SetSkillProgress(new UnitSkillProgress { skill_id = "basic_meditation", is_learned = true });
+        sourceProgress.SetSkillProgress(new UnitSkillProgress { skill_id = "meditation_deep_reservoir", is_learned = true, skill_level = 3 });
+        using var oldVersion = sourceProgress.ToDictionary();
+        oldVersion["version"] = 3;
+        _test.True(UnitProgress.FromDictionary(oldVersion) == null, "The old UnitProgress schema is rejected.");
+        using var missingMethod = sourceProgress.ToDictionary();
+        missingMethod["skills"].AsGodotDictionary().Remove("basic_meditation");
+        _test.True(UnitProgress.FromDictionary(missingMethod) == null, "An active pointer cannot name an unlearned skill.");
+        var capped = sourceProgress.DuplicateState();
+        capped.unit_base_attributes.SetAttributeValue("mp_max", 150);
+        capped.PracticeState.Mp.PricingCurveFlags = (int)PracticeCurveFlags.HorizonBreach;
+        capped.PracticeState.Mp.InvestedWork = PracticeGrowthRules.Price(150, 150, PracticeCurveFlags.HorizonBreach);
+        using var badWork = capped.ToDictionary();
+        _test.True(UnitProgress.FromDictionary(badWork) == null, "The saved curve's next point price bounds unfinished work.");
         UnitProgress restoredProgress = UnitProgress.FromDictionary(
             sourceProgress.ToDictionary(),
             out string unitReason
@@ -235,42 +263,52 @@ public partial class run_practice_state_regression : LifecycleTestSceneTree
         );
     }
 
-    private static CharacterPracticeState BuildState() => new()
+    private static CharacterPracticeState BuildState()
     {
-        Mp = new PracticeTrackState
+        var state = new CharacterPracticeState
         {
-            LastSettledWorldStep = 20,
-            SeedGranted = true,
-            PricingThreshold = 150,
-            InvestedWork = new BigInteger(31),
-            WorkStepRemainder = 7,
-            RecoveryWork = new BigInteger(12),
-            RecoveryStepRemainder = 4,
-        },
-        Aura = new PracticeTrackState
-        {
-            LastSettledWorldStep = 18,
-            PricingThreshold = 120,
-            InvestedWork = new BigInteger(22),
-            WorkStepRemainder = 2,
-            RecoveryWork = new BigInteger(8),
-            RecoveryStepRemainder = 9,
-        },
-        NextFocusStep = 21,
-        Focus = new PracticeFocusState
-        {
-            FocusId = "focus-001",
-            SkillId = "basic_meditation",
-            Resource = PracticeGrowthResource.Mp,
-            StartStep = 20,
-            CompletesStep = 23,
-            Status = PracticeFocusStatus.Running,
-            PayoutApplied = false,
-            Threshold = 150,
-            DailyWork = new BigInteger(17),
-            DailyRecovery = new BigInteger(3),
-        },
-    };
+            Mp = new PracticeTrackState
+            {
+                ActiveMethodId = "basic_meditation",
+                LastSettledWorldStep = 20,
+                SeedGranted = true,
+                PricingThreshold = 150,
+                InvestedWork = new BigInteger(31),
+                WorkStepRemainder = 7,
+                RecoveryWork = new BigInteger(12),
+                RecoveryStepRemainder = 4,
+            },
+            Aura = new PracticeTrackState
+            {
+                LastSettledWorldStep = 18,
+                PricingThreshold = 120,
+                InvestedWork = new BigInteger(22),
+                WorkStepRemainder = 2,
+                RecoveryWork = new BigInteger(8),
+                RecoveryStepRemainder = 9,
+            },
+            NextFocusStep = 21,
+            Focus = new PracticeFocusState
+            {
+                FocusId = "focus-001",
+                SkillId = "basic_meditation",
+                Resource = PracticeGrowthResource.Mp,
+                StartStep = 20,
+                CompletesStep = 23,
+                Status = PracticeFocusStatus.Running,
+                PayoutApplied = false,
+                Threshold = 150,
+                DailyWork = new BigInteger(17),
+                DailyRecovery = new BigInteger(3),
+            },
+        };
+        state.GetOrCreateMethodState("basic_meditation");
+        var inactive = state.GetOrCreateMethodState("meditation_deep_reservoir");
+        inactive.MasteryCentipointRemainder = 37;
+        inactive.SetCustomSlotAffix(1, "af_gentle_slope");
+        state.ComprehendedAffixIds.Add("af_gentle_slope");
+        return state;
+    }
 
     private void AssertBadBigInteger(GDictionary canonical, string value, string message)
     {

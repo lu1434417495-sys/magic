@@ -12,20 +12,20 @@ public partial class BattleState
         private readonly BattleState _owner;
         public EquipmentResourceStateComponent(BattleState owner) => _owner = owner;
         public string ComponentKey => "equipment_resources";
-        public void CloneForPreview(BattleState targetState)
-        {
-            if (targetState == null)
-                return;
-            targetState.RestoreEquipmentResources(_owner.CaptureEquipmentResources());
-            targetState.EquipmentResourceBindings = _owner.EquipmentResourceBindings;
-            targetState.RestoreNormalWeaponHitBonuses(_owner.CaptureNormalWeaponHitBonuses());
-        }
+        public void CloneForPreview(BattleState targetState) => targetState?.CopyEquipmentResourceComponentFrom(_owner);
         public void ClearForBattleReset()
         {
             _owner.ClearEquipmentResources();
             _owner.RestoreNormalWeaponHitBonuses(null);
         }
         public object CaptureMutationStableValue() => _owner.CaptureEquipmentResourcePlainSnapshot();
+    }
+
+    private void CopyEquipmentResourceComponentFrom(BattleState source)
+    {
+        RestoreEquipmentResources(source.CaptureEquipmentResources());
+        EquipmentResourceBindings = source.EquipmentResourceBindings;
+        RestoreNormalWeaponHitBonuses(source.CaptureNormalWeaponHitBonuses());
     }
 
     internal BattleEquipmentResourceState GetOrCreateEquipmentResource(BattleEquipmentResourceKey key)

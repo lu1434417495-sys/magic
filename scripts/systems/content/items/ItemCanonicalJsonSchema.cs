@@ -228,6 +228,12 @@ internal static class ItemCanonicalJsonSchema
             ContentCanonicalJsonProperty<ItemImportModel>.Optional(
                 "granted_skill_id", static value => value.GrantedSkillId, "", Text
             ),
+            ContentCanonicalJsonProperty<ItemImportModel>.Optional(
+                "granted_practice_affix_id",
+                static value => value.GrantedPracticeAffixId,
+                "",
+                Text
+            ),
             ContentCanonicalJsonProperty<ItemImportModel>.OptionalList(
                 "occupied_slot_ids", static value => value.OccupiedSlotIds, TextArray
             ),

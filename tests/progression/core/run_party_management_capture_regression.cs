@@ -137,6 +137,120 @@ public partial class run_party_management_capture_regression : LifecycleTestScen
         ).Members["hero"];
         _test.Eq(capturedAfterUse.GearSetGrantedActions[0].RemainingUses, 0, "Recapture reflects updated daily usage.");
         _test.False(capturedAfterUse.GearSetGrantedActions[0].IsAvailable, "Recapture marks exhausted granted action unavailable.");
+
+        // Verify detached PromotionReadyProfessions capture & mutation isolation.
+        var promoParty = new PartyState
+        {
+            leader_member_id = "hero",
+            main_character_member_id = "hero",
+            active_member_ids = new StringNameList { "hero" },
+        };
+        var promoHero = CharacterCreationService.CreateMemberFromCharacterCreationPayloadForIdentityCatalog(
+            "hero", creation, content.IdentityCatalog, creationWorldStep: 0);
+        if (promoHero == null) throw new InvalidOperationException("Promotion hero fixture failed.");
+        promoParty.SetMemberState(promoHero);
+        using var promoManager = new CharacterManagementModule();
+        promoManager.setup(promoParty, content.Skills, content.Professions, content.Achievements, content.Items,
+            content.Quests, content.Traits, null, content.IdentityCatalog, content.GearSets);
+        foreach (StringName skillId in new StringName[]
+                 {
+                     "warrior_guard",
+                     "warrior_heavy_strike",
+                     "warrior_backstep",
+                     "archer_aimed_shot",
+                     "archer_backstep_shot",
+                 })
+        {
+            _test.True(promoManager.LearnSkill("hero", skillId), $"Promotion fixture learns {skillId}.");
+        }
+        promoManager.GrantBattleMastery("hero", "warrior_guard", 100000);
+        promoManager.GrantBattleMastery("hero", "archer_aimed_shot", 100000);
+
+        PartyManagementMemberView promoBefore = PartyManagementViewBuilder.Capture(
+            promoParty, promoManager
+        ).Members["hero"];
+        _test.True(promoBefore.PromotionOfferCount >= 2, "Capture records promotion offer count.");
+        _test.True(promoBefore.PromotionReadyProfessions.Count >= 2, "Capture projects all ready professions.");
+
+        PartyPromotionReadyProfessionSnapshot capturedWarrior = promoBefore.PromotionReadyProfessions
+            .FirstOrDefault(item => item.ProfessionId == new StringName("warrior"));
+        PartyPromotionReadyProfessionSnapshot capturedArcher = promoBefore.PromotionReadyProfessions
+            .FirstOrDefault(item => item.ProfessionId == new StringName("archer"));
+        _test.True(capturedWarrior != null, "Capture includes ready warrior profession.");
+        _test.True(capturedArcher != null, "Capture includes ready archer profession.");
+        if (capturedWarrior != null)
+        {
+            _test.True(capturedWarrior.IsNewProfessionUnlock, "Lv.0 warrior offer marks IsNewProfessionUnlock.");
+            _test.Eq(capturedWarrior.CurrentRank, 0, "Lv.0 warrior has CurrentRank 0.");
+            _test.Eq(capturedWarrior.TargetRank, 1, "Lv.0 warrior has TargetRank 1.");
+            _test.Eq(capturedWarrior.HitDieSides, 10, "Warrior snapshot preserves d10 hit die.");
+            _test.True(capturedWarrior.RacialHitDieCount > 0 && capturedWarrior.RacialHitDieSides > 0,
+                "Warrior snapshot captures racial hit die context.");
+            _test.True(capturedWarrior.TriggerOptions.Count >= 1, "Warrior snapshot captures trigger options.");
+            if (capturedWarrior.TriggerOptions.Count > 0)
+            {
+                _test.Eq(capturedWarrior.TriggerOptions[0].TriggerSkillId, new StringName("warrior_guard"),
+                    "Warrior trigger option captures growth trigger skill.");
+                _test.True(capturedWarrior.TriggerOptions[0].AssignedCoreSkillIds.Count >= 1,
+                    "Warrior trigger option captures assigned core skills.");
+                _test.True(capturedWarrior.TriggerOptions[0].QualifierSkillIds.Count >= 3,
+                    "Warrior trigger option captures qualifier skills.");
+            }
+        }
+        if (capturedArcher != null)
+        {
+            _test.True(capturedArcher.IsNewProfessionUnlock, "Lv.0 archer offer marks IsNewProfessionUnlock.");
+            _test.Eq(capturedArcher.TargetRank, 1, "Lv.0 archer has TargetRank 1.");
+            _test.Eq(capturedArcher.HitDieSides, 8, "Archer snapshot preserves d8 hit die.");
+            _test.True(capturedArcher.NextRankGrantedSkillIds.Contains(new StringName("archer_shooting_specialization")),
+                "Archer rank 1 snapshot includes granted passive skill.");
+        }
+
+        int capturedReadyCount = promoBefore.PromotionReadyProfessions.Count;
+        int capturedWarriorTriggerLevel = capturedWarrior?.TriggerOptions.FirstOrDefault()?.TriggerSkillLevel ?? -1;
+
+        // Mutate live state: promote warrior and clear archer trigger level.
+        PendingProfessionChoice warriorOffer = promoManager.GetPromotionOffers("hero")
+            .FirstOrDefault(offer => offer.CandidateProfessionIdsTyped.Contains(new StringName("warrior")));
+        _test.True(warriorOffer?.DefaultSelection?.IsWellFormed == true, "Live manager provides well-formed warrior offer.");
+        if (warriorOffer?.DefaultSelection != null)
+        {
+            CharacterProgressionDelta delta = promoManager.PromoteProfession("hero", "warrior", warriorOffer.DefaultSelection);
+            _test.Eq(delta.PromotionFailure, PromotionFailureKind.None, "Live warrior promotion succeeds.");
+        }
+        UnitSkillProgress liveArcherTrigger = promoParty.GetMemberState("hero").progression.GetSkillProgress("archer_aimed_shot");
+        if (liveArcherTrigger != null)
+            liveArcherTrigger.skill_level = 0;
+
+        // Previously captured snapshot must stay detached and frozen.
+        _test.Eq(promoBefore.PromotionReadyProfessions.Count, capturedReadyCount,
+            "Mutating live member progression must not alter captured PromotionReadyProfessions count.");
+        _test.True(
+            promoBefore.PromotionReadyProfessions.Any(item =>
+                item.ProfessionId == new StringName("warrior")
+                && item.IsNewProfessionUnlock
+                && item.CurrentRank == 0
+                && item.TargetRank == 1),
+            "Previously captured warrior promotion snapshot remains frozen after live promotion.");
+        _test.True(
+            promoBefore.PromotionReadyProfessions.Any(item => item.ProfessionId == new StringName("archer")),
+            "Previously captured archer promotion snapshot remains frozen after live skill reset.");
+        _test.Eq(
+            promoBefore.PromotionReadyProfessions
+                .First(item => item.ProfessionId == new StringName("warrior"))
+                .TriggerOptions[0]
+                .TriggerSkillLevel,
+            capturedWarriorTriggerLevel,
+            "Captured trigger skill level remains detached from live state mutations.");
+
+        // Recapture sees the live post-mutation state.
+        PartyManagementMemberView promoAfter = PartyManagementViewBuilder.Capture(
+            promoParty, promoManager
+        ).Members["hero"];
+        _test.Eq(promoAfter.PromotionOfferCount, 0, "Recapture sees zero remaining promotion offers.");
+        _test.Eq(promoAfter.PromotionReadyProfessions.Count, 0, "Recapture sees empty PromotionReadyProfessions.");
+        _test.Eq(promoAfter.DetachedMember.progression.GetProfessionProgress("warrior")?.rank ?? 0, 1,
+            "Recapture reflects promoted warrior rank 1.");
     }
 
     private void CheckParity(CharacterManagementModule manager, PartyManagementMemberView view)

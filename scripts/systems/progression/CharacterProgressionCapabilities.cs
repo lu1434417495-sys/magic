@@ -28,4 +28,10 @@ public interface ICharacterSkillLearningGateway
         StringName skillId,
         bool confirmPracticeReplacement
     );
+
+    bool TryComprehendPracticeAffix(
+        StringName memberId,
+        StringName affixId,
+        out string errorCode
+    );
 }

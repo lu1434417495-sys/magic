@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using Godot;
 
@@ -55,44 +56,51 @@ internal static class BattleObservationRules
         var detached = BattleDetachedPreviewState.Create(source);
         if (source == null || observer == null) return detached;
         detached.State.RestoreObjectiveState(source.ObjectiveRuntimeState, source.FinalDecision);
-        var actorCopy = detached.GetUnit(observer.unit_id);
+        BattleUnitState actorCopy = null;
+        bool hasActor = detached.State.ContainsUnit(observer.unit_id);
         var removeIds = new HashSet<StringName>();
         var factions = new HashSet<StringName>();
+        var projections = new Dictionary<StringName, FrozenDictionary<StringName, BattleObservationResult>>();
         foreach (var unit in source.EnumerateUnitsReadOnly()) factions.Add(unit.faction_id);
         // Freeze reciprocal knowledge before applying a one-faction roster mask. An unknown
         // enemy observer may still know our actor's position; removing it must not erase that fact.
         foreach (var unit in source.EnumerateUnitsReadOnly())
         {
-            var projection = unit.ConcealmentState.FrozenObservationProjection == null
-                ? new Dictionary<StringName, BattleObservationResult>()
-                : new Dictionary<StringName, BattleObservationResult>(unit.ConcealmentState.FrozenObservationProjection);
-            foreach (var faction in factions) projection[faction] = ResolveForFaction(source, grid, faction, unit);
-            if (detached.GetUnit(unit.unit_id) is { } copy) copy.ConcealmentState.FrozenObservationProjection = projection;
-        }
-        foreach (var unit in source.EnumerateUnitsReadOnly())
-        {
-            if (CanTarget(source, grid, observer, unit)) continue;
+            if (CanTarget(source, grid, observer, unit))
+            {
+                var previous = source.GetFrozenObservationProjection(unit);
+                var projection = previous == null
+                    ? new Dictionary<StringName, BattleObservationResult>(factions.Count)
+                    : new Dictionary<StringName, BattleObservationResult>(previous);
+                foreach (var faction in factions) projection[faction] = ResolveForFaction(source, grid, faction, unit);
+                projections.Add(unit.unit_id, projection.ToFrozenDictionary());
+                continue;
+            }
             removeIds.Add(unit.unit_id);
             // Terrain remains observable even if its emitter is not. Keep detached copies on the
             // observer solely for board queries after the hidden emitter is removed from this roster.
-            if (actorCopy != null)
+            if (!hasActor) continue;
+            if (unit.ConcealmentState.SmokeFields.Count > 0 || unit.ConcealmentState.DarknessFields.Count > 0)
             {
+                actorCopy ??= detached.GetUnit(observer.unit_id);
                 foreach (var field in unit.ConcealmentState.SmokeFields) actorCopy.ConcealmentState.SmokeFields.Add(field.Clone());
                 foreach (var field in unit.ConcealmentState.DarknessFields) actorCopy.ConcealmentState.DarknessFields.Add(field.Clone());
-                foreach (var entry in source.EnumerateCellEntriesReadOnly())
-                {
-                    var light = BattleEquipmentIlluminationRules.ResolveOwnerCell(source, grid, unit, entry.Coord);
-                    if (!light.IsBright && !light.SuppressesMagicalDarkness) continue;
-                    actorCopy.ConcealmentState.FrozenIlluminationCells.TryGetValue(entry.Coord, out var previous);
-                    actorCopy.ConcealmentState.FrozenIlluminationCells[entry.Coord] = new(
-                        previous.IsBright || light.IsBright,
-                        previous.SuppressesMagicalDarkness || light.SuppressesMagicalDarkness,
-                        Math.Max(previous.IsBright ? previous.BrightExpiresAtTu : 0, light.IsBright ? light.BrightExpiresAtTu : 0),
-                        Math.Max(previous.SuppressesMagicalDarkness ? previous.SuppressionExpiresAtTu : 0,
-                            light.SuppressesMagicalDarkness ? light.SuppressionExpiresAtTu : 0));
-                }
+            }
+            foreach (var entry in source.EnumerateCellEntriesReadOnly())
+            {
+                var light = BattleEquipmentIlluminationRules.ResolveOwnerCell(source, grid, unit, entry.Coord);
+                if (!light.IsBright && !light.SuppressesMagicalDarkness) continue;
+                actorCopy ??= detached.GetUnit(observer.unit_id);
+                actorCopy.ConcealmentState.FrozenIlluminationCells.TryGetValue(entry.Coord, out var previous);
+                actorCopy.ConcealmentState.FrozenIlluminationCells[entry.Coord] = new(
+                    previous.IsBright || light.IsBright,
+                    previous.SuppressesMagicalDarkness || light.SuppressesMagicalDarkness,
+                    Math.Max(previous.IsBright ? previous.BrightExpiresAtTu : 0, light.IsBright ? light.BrightExpiresAtTu : 0),
+                    Math.Max(previous.SuppressesMagicalDarkness ? previous.SuppressionExpiresAtTu : 0,
+                        light.SuppressesMagicalDarkness ? light.SuppressionExpiresAtTu : 0));
             }
         }
+        detached.State.SetFrozenObservationProjections(projections);
         foreach (var id in removeIds)
         {
             detached.State.RemoveUnit(id);
@@ -140,9 +148,17 @@ internal static class BattleObservationRules
 
     internal static BattleObservationResult ResolveForFaction(BattleState state, BattleGridService grid,
         StringName faction, BattleUnitState target, bool revealDefeated = true)
+        => ResolveForFaction(state, grid, faction, target, null, revealDefeated);
+
+    internal static BattleObservationResult ResolveForFaction(BattleState state, BattleGridService grid,
+        StringName faction, BattleUnitState target, BattleSkillLineOfSightRules.TargetLineCache targetLineCache,
+        bool revealDefeated = true)
     {
         if (target == null) return default;
-        if (target.ConcealmentState.FrozenObservationProjection?.TryGetValue(faction, out var frozen) == true)
+        var projection = state != null
+            ? state.GetFrozenObservationProjection(target)
+            : target.ConcealmentState.FrozenObservationProjection;
+        if (projection?.TryGetValue(faction, out var frozen) == true)
             return frozen;
         target.ConcealmentState.Observations.TryGetValue(faction, out var memory);
         var unknown = new BattleObservationResult(BattleObservationKind.Unknown, memory?.LastKnownCoord, memory?.LastKnownTu ?? -1);
@@ -158,7 +174,8 @@ internal static class BattleObservationRules
         if (state == null || grid == null) return unknown;
         foreach (var observer in state.EnumerateAliveUnitsReadOnly())
         {
-            if (observer.faction_id != faction || !HasObservablePath(state, grid, observer, target)) continue;
+            if (observer.faction_id != faction
+                || !HasObservablePath(state, grid, observer, target, targetLineCache)) continue;
             int distance = grid.GetDistanceBetweenUnits(observer, target);
             if (BattleEquipmentSpatialRules.HasTrueSight(observer, Now(state), distance)
                 && HasUnobscuredObservationPath(state, grid, observer, target))
@@ -198,8 +215,14 @@ internal static class BattleObservationRules
 
     internal static bool HasObservablePath(BattleState state, BattleGridService grid,
         BattleUnitState observer, BattleUnitState target)
+        => HasObservablePath(state, grid, observer, target, null);
+
+    internal static bool HasObservablePath(BattleState state, BattleGridService grid,
+        BattleUnitState observer, BattleUnitState target,
+        BattleSkillLineOfSightRules.TargetLineCache targetLineCache)
         => state != null && grid != null && observer != null && target != null
-            && BattleSkillLineOfSightRules.HasClearTargetLine(state, grid, observer, target);
+            && (targetLineCache?.HasClearTargetLine(state, grid, observer, target)
+                ?? BattleSkillLineOfSightRules.HasClearTargetLine(state, grid, observer, target));
 
     internal static int Now(BattleState state) => Math.Max(state?.timeline?.current_tu ?? 0, 0);
 

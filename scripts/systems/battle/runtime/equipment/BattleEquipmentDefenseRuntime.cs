@@ -5,25 +5,34 @@ using Godot;
 
 internal static class BattleEquipmentDefenseRuntime
 {
+    private static readonly StringName EmptyStringName = "";
+    private static readonly StringName FilterAlly = "ally";
+
     // This narrow expiry pass may run before timeline status ticks. It must not
     // reconcile equipment-bound statuses, whose final tick still belongs to that TU.
     internal static void ExpireTimedGrants(BattleState state, BattleEventBatch batch = null)
     {
         if (state == null) return;
-        int now = state.timeline?.current_tu ?? 0;
-        foreach (var unit in state.GetUnitsTyped())
+        ExpireTimedGrants(state.GetUnitsTyped(), state.timeline?.current_tu ?? 0, batch);
+    }
+
+    private static void ExpireTimedGrants(List<BattleUnitState> units, int now, BattleEventBatch batch)
+    {
+        List<string> expiredKeys = null;
+        foreach (var unit in units)
         {
             if (unit == null) continue;
             var defense = unit.EquipmentDefenseState;
             defense.EvaluatedAtTu = now;
-            bool changed = false;
-            foreach (string key in defense.TimedGrants.Keys.ToArray())
-                if (!unit.IsAlive() || defense.TimedGrants[key].ExpiresAtTu <= now)
-                {
-                    defense.TimedGrants.Remove(key);
-                    changed = true;
-                }
-            if (!changed) continue;
+            if (defense.TimedGrants.Count == 0) continue;
+            bool alive = unit.IsAlive();
+            expiredKeys?.Clear();
+            foreach (var entry in defense.TimedGrants)
+                if (!alive || entry.Value.ExpiresAtTu <= now)
+                    (expiredKeys ??= new List<string>()).Add(entry.Key);
+            if (expiredKeys == null || expiredKeys.Count == 0) continue;
+            foreach (string key in expiredKeys)
+                defense.TimedGrants.Remove(key);
             BattleEquipmentDefenseRules.RefreshTimedGrantCapacity(unit, now);
             batch?.AddChangedUnitId(unit.unit_id);
         }
@@ -33,44 +42,98 @@ internal static class BattleEquipmentDefenseRuntime
         BattleGridService grid, BattleEventBatch batch = null)
     {
         if (state == null || equipment == null) return;
-        ExpireTimedGrants(state, batch);
         int now = state.timeline?.current_tu ?? 0;
-        var activeGrantSources = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var unit in state.GetUnitsTyped())
+        List<BattleUnitState> units = state.GetUnitsTyped();
+        ExpireTimedGrants(units, now, batch);
+        bool anySourceBoundGrants = false;
+        foreach (var unit in units)
+        {
+            if (unit == null || unit.EquipmentDefenseState.TimedGrants.Count == 0) continue;
+            foreach (var grant in unit.EquipmentDefenseState.TimedGrants.Values)
+                if (grant.SourceBound) { anySourceBoundGrants = true; break; }
+            if (anySourceBoundGrants) break;
+        }
+        HashSet<string> activeGrantSources = anySourceBoundGrants
+            ? new HashSet<string>(StringComparer.Ordinal)
+            : null;
+        var bindingBuffer = new List<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>(8);
+        HashSet<string> available = null;
+        List<string> keysToRemove = null;
+        foreach (var unit in units)
         {
             if (unit == null) continue;
             var defense = unit.EquipmentDefenseState;
-            var sources = new List<BattleEquipmentDefenseSource>();
-            if (unit.IsAlive()) foreach (var binding in equipment.CollectActiveBindings(unit))
-                foreach (var profile in binding.Binding.GetProfiles<EquipmentDefenseProfileDefinition>())
-                    sources.Add(new(BattleEquipmentDefenseActivationRules.SourceKey(binding.Source, binding.Binding.BindingId, profile.ProfileId), binding.Binding.BindingId, profile, binding.Source.SourceEquipmentInstanceId));
-            defense.Sources = sources.AsReadOnly();
-            foreach (var source in sources) activeGrantSources.Add($"{unit.unit_id}\u001f{source.Key}");
-            var available = sources.Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
-            foreach (string key in defense.Preparations.Keys.ToArray())
-                if (!available.Contains(key)) defense.Preparations.Remove(key);
-            foreach (string key in defense.FormExpiresAtTu.Keys.ToArray())
-                if (!available.Contains(key) || defense.FormExpiresAtTu[key] <= now) defense.FormExpiresAtTu.Remove(key);
-        }
-        foreach (var unit in state.GetUnitsTyped())
-        {
-            if (unit == null) continue;
-            bool changed = false;
-            foreach (string key in unit.EquipmentDefenseState.TimedGrants.Keys.ToArray())
+            List<BattleEquipmentDefenseSource> sources = null;
+            if (unit.IsAlive())
             {
-                var grant = unit.EquipmentDefenseState.TimedGrants[key];
-                // A hidden source omitted from a detached observation is not a confirmed loss.
-                // Formal removals explicitly revoke their source's grants before detaching it.
-                if (grant.SourceBound && state.TryGetUnitTyped(grant.SourceUnitId, out _)
-                    && !activeGrantSources.Contains(key))
-                {
-                    unit.EquipmentDefenseState.TimedGrants.Remove(key);
-                    changed = true;
-                }
+                equipment.CollectActiveBindings(unit, bindingBuffer, BattleEquipmentAbilityRuntimeService.BindingCapability.None);
+                foreach (var binding in bindingBuffer)
+                    foreach (var profile in binding.Binding.GetProfiles<EquipmentDefenseProfileDefinition>())
+                        (sources ??= new List<BattleEquipmentDefenseSource>()).Add(new(
+                            equipment.GetOrCreateDefenseSourceKey(binding.Source, binding.Binding.BindingId, profile.ProfileId),
+                            binding.Binding.BindingId,
+                            profile,
+                            binding.Source.SourceEquipmentInstanceId));
             }
-            if (!changed) continue;
-            BattleEquipmentDefenseRules.RefreshTimedGrantCapacity(unit, now);
-            batch?.AddChangedUnitId(unit.unit_id);
+            defense.Sources = sources != null
+                ? sources.AsReadOnly()
+                : Array.Empty<BattleEquipmentDefenseSource>();
+            if (activeGrantSources != null && sources != null)
+            {
+                string unitIdText = unit.unit_id.ToString();
+                foreach (var source in sources) activeGrantSources.Add($"{unitIdText}\u001f{source.Key}");
+            }
+            bool hasPreparations = defense.Preparations.Count > 0;
+            bool hasFormExpiries = defense.FormExpiresAtTu.Count > 0;
+            if (!hasPreparations && !hasFormExpiries) continue;
+            if (sources == null)
+            {
+                if (hasPreparations) defense.Preparations.Clear();
+                if (hasFormExpiries) defense.FormExpiresAtTu.Clear();
+                continue;
+            }
+            if (available == null) available = new HashSet<string>(StringComparer.Ordinal);
+            else available.Clear();
+            foreach (var source in sources) available.Add(source.Key);
+            if (hasPreparations)
+            {
+                keysToRemove?.Clear();
+                foreach (string key in defense.Preparations.Keys)
+                    if (!available.Contains(key)) (keysToRemove ??= new List<string>()).Add(key);
+                if (keysToRemove != null)
+                    foreach (string key in keysToRemove) defense.Preparations.Remove(key);
+            }
+            if (hasFormExpiries)
+            {
+                keysToRemove?.Clear();
+                foreach (var entry in defense.FormExpiresAtTu)
+                    if (!available.Contains(entry.Key) || entry.Value <= now) (keysToRemove ??= new List<string>()).Add(entry.Key);
+                if (keysToRemove != null)
+                    foreach (string key in keysToRemove) defense.FormExpiresAtTu.Remove(key);
+            }
+        }
+        if (activeGrantSources != null)
+        {
+            foreach (var unit in units)
+            {
+                if (unit == null) continue;
+                var timedGrants = unit.EquipmentDefenseState.TimedGrants;
+                if (timedGrants.Count == 0) continue;
+                keysToRemove?.Clear();
+                foreach (var entry in timedGrants)
+                {
+                    var grant = entry.Value;
+                    // A hidden source omitted from a detached observation is not a confirmed loss.
+                    // Formal removals explicitly revoke their source's grants before detaching it.
+                    if (grant.SourceBound && state.TryGetUnitTyped(grant.SourceUnitId, out _)
+                        && !activeGrantSources.Contains(entry.Key))
+                        (keysToRemove ??= new List<string>()).Add(entry.Key);
+                }
+                if (keysToRemove == null || keysToRemove.Count == 0) continue;
+                foreach (string key in keysToRemove) timedGrants.Remove(key);
+                BattleEquipmentDefenseRules.RefreshTimedGrantCapacity(unit, now);
+                batch?.AddChangedUnitId(unit.unit_id);
+            }
         }
         BattleEquipmentDefenseRules.RefreshAuraImmunities(state, grid, batch);
     }
@@ -99,11 +162,12 @@ internal static class BattleEquipmentDefenseRuntime
                     break;
                 case EquipmentCoverInterceptionDefenseDefinition:
                 case EquipmentDamageRedirectDefenseDefinition:
-                    unit.EquipmentDefenseState.Preparations[source.Key] = new(context.SkillId, context.TargetUnit?.unit_id ?? new StringName(""));
+                    unit.EquipmentDefenseState.Preparations[source.Key] = new(context.SkillId, context.TargetUnit?.unit_id ?? EmptyStringName);
                     break;
                 case EquipmentTemporaryAllyDefenseDefinition aura:
-                    foreach (var target in BattleEquipmentDefenseRules.TemporaryDefenseTargets(state, grid, unit, context.TargetUnit, aura))
+                    foreach (var candidate in BattleEquipmentDefenseRules.TemporaryDefenseTargets(state, grid, unit, context.TargetUnit, aura))
                     {
+                        var target = state.GetUnitForWrite(candidate.unit_id);
                         // Use the same protected-entry selection as canonical cleanse_harmful.
                         if (aura.ClearStatusIds.Count > 0)
                             foreach (StringName statusId in BattleHealingRules.SelectCleanseStatuses(target, aura.ClearStatusIds))
@@ -130,10 +194,11 @@ internal static class BattleEquipmentDefenseRuntime
             context.Batch?.AddChangedUnitId(unit.unit_id);
             void Grant(StringName statusId, int radius, int duration, int ac, int attack, int save, bool move, bool prone, bool shove)
             {
-                foreach (var target in state.GetUnitsTyped())
+                foreach (var candidate in state.EnumerateUnitsReadOnly())
                 {
-                    if (target?.unit_id == unit.unit_id || !BattleTargetTeamRules.IsUnitValidForFilter(unit, target, "ally")
-                        || !BattleEquipmentDefenseRules.InReach(state, grid, unit, target, radius)) continue;
+                    if (candidate.unit_id == unit.unit_id || !BattleTargetTeamRules.IsUnitValidForFilter(unit, candidate, FilterAlly)
+                        || !BattleEquipmentDefenseRules.InReach(state, grid, unit, candidate, radius)) continue;
+                    var target = state.GetUnitForWrite(candidate.unit_id);
                     target.EquipmentDefenseState.TimedGrants[$"{unit.unit_id}\u001f{source.Key}"] =
                         new(BattleEquipmentDefenseRules.BudgetKey(source), checked(now + duration), ac, attack, save, move, prone, shove, statusId)
                         { SourceUnitId = unit.unit_id };

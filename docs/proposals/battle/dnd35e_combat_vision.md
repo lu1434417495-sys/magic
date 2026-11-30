@@ -2,7 +2,7 @@
 
 > 更新日期：`2026-04-15`
 > 定位：全量系统蓝图，不受当前代码可行性和改动量约束
-> 前置文档：`../discussions/dnd_weapon_system_initial_plan.md`、`skills_implementation_plan.md`、`player_growth_system_plan.md`
+> 前置文档：[D&D 武器初稿（历史）](../../archive/design/dnd_weapon_system_initial_plan.md)、`skills_implementation_plan.md`、`player_growth_system_plan.md`
 
 ## 关联上下文单元
 
@@ -1255,7 +1255,7 @@ CR = party_level - 2 时为"简单"遭遇
 | `skills_implementation_plan.md` | §4.2 命中属性从 THAC0/负AC 改为 BAB/升序AC |
 | `skills_implementation_plan.md` | §4.3 命中公式改为 d20+attack_bonus >= AC |
 | `player_growth_system_plan.md` | 锁定核心技能的命中强化改为 BAB bonus 而非 THAC0 修正 |
-| `../discussions/dnd_weapon_system_initial_plan.md` | 2E bridge 删除，改为纯 3.5e |
+| [D&D 武器初稿（历史）](../../archive/design/dnd_weapon_system_initial_plan.md) | 2E bridge 删除，改为纯 3.5e |
 | `equipment_system_plan.md` | 补充 ArmorProfile/ShieldProfile/WeaponProfile 子资源定义 |
 
 ---

@@ -1,5 +1,12 @@
+using Godot;
+
 public static class UiDisplayLabels
 {
+    public static string ItemDisplayName(Godot.StringName itemId, string fallbackDisplayName) =>
+        itemId == (Godot.StringName)"iron_dagger"
+            ? "铁制匕首"
+            : fallbackDisplayName;
+
     public static string ContingencyTrigger(ContingencyTriggerDefinition trigger) => trigger.TriggerKind switch
     {
         ContingencyTriggerKind.CombatStarted => "战斗开始时",

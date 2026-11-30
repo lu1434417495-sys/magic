@@ -57,7 +57,10 @@ public partial class run_iron_bulwark_special_preview_regression : LifecycleTest
         var instance = EquipmentInstanceState.CreateInstance(item.ItemId, "preview_thunderbow");
         instance.rarity = (int)EquipmentInstanceState.RarityTier.LEGENDARY;
         instance.current_durability = 200;
-        equipment.SetEquippedEntry(item.EquipmentSlotIds[0], item.ItemId, item.GetEquipmentSlotIdsTyped(), instance);
+        StringName entrySlotId = item.EquipmentSlotIds[0];
+        _test.True(equipment.SetEquippedEntry(entrySlotId, item.ItemId,
+                item.GetFinalOccupiedSlotIdsTyped(entrySlotId), instance),
+            "雷鸣弓应按照正式装备定义占用主手和副手。");
         member.equipment_state = equipment;
         actor.SetEquipmentView(equipment);
         fixture.Runtime._unit_factory.RefreshEquipmentProjection(actor);

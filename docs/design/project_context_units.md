@@ -127,7 +127,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 - 负责：启动入口、世界预设入口、存档选择、显示设置、建卡入口。主页的游戏设置和退出游戏均保留在主菜单中；主页主题与背景阅读遮罩仅由登录场景持有，不改变子窗口主题。退出请求交给 `scripts/systems/lifecycle/ApplicationLifetimeCoordinator.cs` 的统一关闭管线，菜单不直接终止 SceneTree。
 - 启动显示：`project.godot` 以全屏创建主窗口；登录入口调用 `DisplaySettingsService.ApplyStartupSettings`，每次打开均使用当前显示器的系统分辨率全屏，已保存的窗口模式和尺寸不覆盖启动策略。启动后仍可通过设置手动切换窗口模式和尺寸。全屏每次应用时重新查询屏幕尺寸，不先切回窗口模式。`DisplaySettingsWindow` 展示该尺寸并只在窗口模式开放分辨率选择。`tests/e2e/run_cold_boot_e2e.cs` 验证已有窗口模式配置时的启动行为，原生运行时额外验证实际窗口模式和尺寸。
 - 显示布局：`DisplaySettingsService` 保留所选物理分辨率，CanvasItems 的逻辑高度在高分屏限制为 1080（4K 为 2 倍 UI）；建卡各阶段的正文位于滚动容器，底部操作行独立保留在可视区。`UiDisplayLabels` 只处理玩家可见名称，不改变运行时标识或规则。
-- 建卡呈现：`CharacterCreationWindow.Appearance` 与专用 `character_creation_theme.tres` 拥有当前章节标题、局部样式、选项布局及阶段淡入；插画背景由场景引用，`Layout` 按视口调整右侧阅读区和渐变遮罩。界面仅在确认当前选择后展示下一阶段，没有步骤导航或未来阶段标签；各阶段提供确认当前选择与放弃创建。种族 / 年龄选项以原生 Button 接收指针与键盘确认，继续调用窗口原有身份选择与 payload 流程。该窗口的样式不修改其他选择卡片或全局主题。详见 `docs/design/ui/character_creation_presentation.md`。
+- 建卡呈现：`CharacterCreationWindow.Appearance` 与专用 `character_creation_theme.tres` 拥有当前章节标题、局部样式、选项布局及阶段淡入；插画背景由场景引用，`Layout` 按视口调整右侧阅读区和渐变遮罩。界面仅在确认当前选择后展示下一阶段，没有步骤导航或未来阶段标签；各阶段提供当前确认及放弃创建，后续阶段也可返回修改前序选择。返回保留草稿中的原始六维与重掷次数。种族 / 年龄选项以原生 Button 接收指针与键盘确认，继续调用窗口原有身份选择与 payload 流程。该窗口的样式不修改其他选择卡片或全局主题。详见 `docs/design/ui/character_creation_presentation.md`。
 - 适合：开始菜单、建卡 UI、预设入口、存档列表、显示设置。
 - 邻接单元：CU-02、CU-03、CU-14。
 
@@ -357,9 +357,16 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 
 - 文件：
   - `scripts/ui/WorldMapView.cs`
+  - `scripts/ui/WorldMapRenderSnapshot.cs`（单帧只读渲染快照：缓存阵营迷雾集合、预解析任务目标与可见遭遇 CR 档位）
+  - `scripts/ui/WorldMapHoverTooltip.cs`
+  - `scripts/ui/WorldMapMinimap.cs`
+  - `scripts/ui/WorldMapLegendOverlay.cs`
+  - `scripts/ui/WorldMapChronicleSkin.cs`、`WorldMapChronicleFrame.cs`、`WorldMapChronicleDivider.cs`（上述三件浮层共享的配色、面板框饰与分隔线）
+  - `scenes/ui/styles/chronicle_hud_bar.tres`、`scenes/ui/styles/chronicle_hud_card.tres`（大地图 HUD 顶/底栏与浮卡共享样式资产）
+  - `assets/ui/world_map/*.png`（羊皮纸底图、罗盘、角饰与面板纹理，由 `tools/assets/process_chronicle_ui_textures.py` 处理）
   - `assets/main/basic_map/*.png`
-- 负责：大地图绘制、据点/事件/遭遇/NPC/资源点图标、选中反馈、点击表现。
-- 适合：地图视觉、事件图标、地图交互表现。
+- 负责：大地图绘制（含单帧只读渲染快照、多格据点统一城墙/领地外框与已访问/未访问等级徽记、暗黑编年史风格遭遇/NPC/事件图章与已探索残影、邻格 bitmask 羽化战争迷雾与烛火暖金视野等高线）、缩放平移与 HUD 安全区居中、悬停高亮与就地信息卡、虚线路径预览、离屏任务方向箭头、编年史小地图/全图总览与图例浮层。
+- 适合：地图视觉、事件图标、地图交互与空间指引表现。
 - 邻接单元：CU-05、CU-06。
 
 ### CU-08 据点窗口与人物信息窗口
@@ -461,6 +468,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 - 边界：`WarehouseState` / `EquipmentState` / `EquipmentInstanceState` 家族是 plain C# runtime/save owner。item、weapon profile/dice、trait-roll group、equipment requirement 与 recipe 的 production authoring 只存在于 JSON；strict DTO 经 plain ImportModel/domain validator 和唯一 projector 进入递归只读 `ItemDefinition` / `RecipeDefinition`。133 个 item 已展开旧 31 个 template，production 不执行模板 merge，也没有 Resource adapter、路径 provenance 或 Resource→Definition fallback。`ContentSnapshotBuilder` 先构建 item definition，再通过 `RecipeContentRegistry.Setup(itemDefinitions)` 显式编排 recipe 引用；session、runtime、battle、settlement 与 UI 只借用同一个 definition 索引。item 的非空 `icon_asset_id` 在 snapshot publication 前必须解析为已登记 `Texture2D`，UI 只走 typed asset-ID resolver。物品价格的 basis-point 缩放由 `ItemPriceRules` 唯一实现，以 `long` 完成乘法和 half-up 舍入并饱和到 `int`。物品内容（category / equipment type / 伤害标签 / 固定 trait ids / trait roll groups）跨 trait 规则由 `ItemTraitContentValidator` 校验；装备 trait mint 时机由 `EquipmentRules` / `EquipmentTraitRollService` 拥有。套装不是持久装备类型；`GearSetEvaluationService` 只从当前 `EquipmentState`、只读 item/set definition 计算不同有效成员、阈值属性和阈值 trait，结果不写入装备或存档。
 - 唯一实例与背包边界：世界唯一装备只在新档初始化时由 `GameSession` 按通用 `world_unique_equipment` 内容规则 mint；进入商店、战利品或共享仓库后仍是同一 `EquipmentInstanceState.instance_id`，购买/出售不得重置耐久或 trait roll。通用 `world_unique_equipment` 内容 tag 由 `WorldUniqueEquipmentContentRules` 识别，`PartyWarehouseService` 对 raw item-id mint、空 instance id 和 force-new id 路径 fail closed，只接受已经具有稳定实例 id 的转移。`WarehouseState` 不承担全世界唯一性扫描，`WorldUniqueEquipmentPoolState` 也不扫描玩家持有位置；系统保证的是正常生成链只创建一套，不拒绝玩家手改存档产生的额外实例。
 - 仓库窗口边界：`GameRuntimeWarehouseHandler` 只构建一次 `WarehouseWindowData`（标题/摘要/状态文案 + 借用的 `WarehouseWindowSnapshot`），窗口直接消费 typed snapshot 条目，headless plain 快照由同一 DTO 单向投影；presentation 文案不下沉进 `WarehouseWindowSnapshot` 领域快照。
+- 心印秘卷通过 `ItemDefinition` 引用 CU-13 的世界秘传词条。`ContentSnapshotBuilder` 校验引用，`PartyItemUseService` 经 CU-12 的角色学习网关处理领悟，与仓库消耗一起进入现有队伍暂存事务。
 - 适合：物品内容、装备流转、仓库规则、仓库窗口。
 - 邻接单元：CU-02、CU-06、CU-09、CU-11、CU-12、CU-19、CU-21。
 
@@ -533,7 +541,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `docs/design/world/world_weather_and_ability_checks.md`
   - `docs/design/progression/equipment_sets.md`
 - 负责：角色管理门面、奖励归并、成就/任务推进、身份与成长桥接。
-- 修炼资源链：CU-13 的 `PracticeContentRegistry` 发布不可变方法/身份系数；CU-11 的 `CharacterPracticeState` 保存投入和潜修事实。世界步进经角色模块按步先结修炼、再结年龄/G，潜修使用开始快照并由据点事务提交；永久自身输入与真实可用池均复用 CU-14 属性投影。细节与验证入口见 `docs/design/progression/practice_growth.md`。
+- 修炼资源链：CU-13 的 `PracticeContentRegistry` 发布不可变方法、身份系数、词条与共鸣配置。CU-11 的 `CharacterPracticeState` 保存两轨主修、各法配槽、投入和潜修事实。世界步进经角色模块按步先结修炼、再结年龄/G，潜修使用开始快照。CU-06 据点命令拥有换法、配槽、潜修与旅店的事务提交；永久自身输入与真实可用池均复用 CU-14 属性投影。细节与验证入口见 `docs/design/progression/practice_growth.md`。
 - 出身读集：CU-13 的 `OriginDefinition` / `OriginContentRegistry` 经 `ProgressionIdentityCatalogData.OriginDefs` 接入 CU-01 建卡、CU-11 `PartyMemberState`、本单元属性与 trait 聚合。出身 trait 使用 `Identity` 来源；熟练度收益倍率在角色奖励授予入口消费有效 trait，随后调用 CU-14 成长规则。字段与当前人类内容见 `docs/design/progression/human_origins.md`。
 - 自然年龄与种族成长入口：`GameRuntimeFacade` 的世界步进经 `CharacterManagementModule.AdvanceNaturalProgressionToWorldStep` 分别调用 `NaturalAgeProgressionService` 与 `RacialGrowthService`。所有有年龄 profile 的成员沿独立年龄年度游标每 5400 步增加一年实际／生理年龄；只有有成长 profile 的成员沿成长年度游标增加 1 点 G。CU-13 的 `RacialGrowthContentRegistry` 发布成长 profile，`RacialGrowthRules` 统一解析 race 默认与 subrace 覆盖，并把 CU-11 已保存成长度投影为 CU-14 独立属性来源。角色模块刷新自然／有效年龄阶段及属性投影、按有效上限裁剪当前资源；G 达上限不停止年龄推进。任务 `racial_growth` 奖励沿既有 claim／pending／保存链入账，不重置年龄游标。没有新增寿终或长期休养入口。年度状态与存档边界见 `docs/design/progression/character_module.md`。
 - 边界：`QuestProgressService` 是 accept/progress/complete/claim/fail 的业务编排 owner；失败输入使用 typed `QuestFailureRequest`，失败重启只消费内容 definition 投影出的 `CanRestartAfterFailure`，不复用成功后的 `is_repeatable`。`PartyContingencySetupService` 是世界侧 contingency setup save/charge/clear/status mutation owner；setup 模板来自 `data/configs/json/contingency_templates/*.json`，由 `ContingencyTemplateContentRegistry` 导入 immutable Definition，充能材料与预留 MP 公式的单一出处是 `ContingencyContentRules`。充能事务中的合法失败（材料不足、写入失败、后置条件不成立）回滚后返回 typed 失败结果；事务体内抛出的异常只可能是代码缺陷，回滚后记录 `progression.contingency.charge_transaction_failed` 并原样上抛，不得压成失败错误码。`CharacterBattleWritebackService` 拥有战斗结束后 consumed setup 与战后 HP/MP/death/装备回收/roster 移除的写回。`CharacterManagementModule` 经 `ProgressionServiceFactory` 构建 transient `ProgressionService` 图，是门面而非规则宿主。`CharacterTraitService.BuildEffectiveTraits(...)` 在显式 battle-local equipment override 上重新评估套装阈值，并以 `GearSetThreshold` source 和稳定 threshold key 合入有效 trait；`CharacterManagementModule` 同步把激活阈值属性并入角色属性快照，不缓存另一份套装状态。
@@ -678,13 +686,15 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 - 身份 trait 属性链：`ContentSnapshot.Traits` 冻结后注入 `ProgressionIdentityCatalogData.TraitDefs`；`CharacterCreationService` 通过 `CharacterTraitService` 的共享身份与character特性收集／堆叠规则构建出生属性上下文。装备条件 trait 使用 `CharacterManagementModule` 同一次上下文中的有效装备视图，人物详情与战斗装备刷新复用该条件，不在 UI 或种族 ID 分支另算。详见 `docs/design/progression/dwarf_initial_identity.md`。
 - 人类开局奇遇：strict JSON → `StartingBoonContentRegistry` → `ContentSnapshot.StartingBoons`；登录壳持有建卡草稿与封存提交，`GameSession` 在最终确认时抽取并事务授予，`PartyMemberState` 保存历史凭据，斗气配套复用 CU-12 的世界日结算。详见 `docs/design/progression/human_starting_boons.md`。
 - 生命成长：严格种族定义 `RaceDefinition.HitDieSides` 与职业生命骰共同参与晋升；`CharacterHealthGrowthRules` 从角色身份属性上下文解析晋升前的自身体质，不读取装备或临时增益。建卡按种族骰满值初始化，晋升只累计一次持久 HP；正式 fixture 与晋升预览消费同一骰档。公式与存档边界见 `docs/design/progression/character_module.md`。
-- 边界：promotion 完整提交由 immutable `PromotionCommitRequest` 承载；`PromotionEligibilityRules` 区分基础成长资格与实际满级，`ProgressionService.PreparePromotion` 在 UnitProgress 副本完成结算，CharacterManagement 一次发布。职业晋升历史是唯一消费事实，临时 prompt 由 runtime 持有并在打开时重新查询；人物管理与 G 入口共用该链，暂缓恢复世界／战斗流程。永久属性写入授权由 `AttributePermanentChangeSource` 承载（protected custom stat 仅 CharacterCreation 或显式授权 StoryScript 可写）。建卡候选、建卡提交与 identity payload 校验只接收 process snapshot 的不可变 `ProgressionIdentityCatalogData`，不得接收或回查加载期 `ProgressionContentRegistry`；registry → definition 投影只发生在 CU-13 的 snapshot 构建边界。技能书只通过 `ICharacterSkillLearningGateway` 查询 practice replacement 并提交学习，黑兆只通过 `ICharacterMemberStateQuery` 查询成员，Fate guidance 只通过 `IFateCharacterGateway` 读取队伍/成员并提交成就；这些 domain service 不持有或向下转型 `CharacterManagementModule` composition root。默认建档角色不预置职业进度或职业核心技能；随机书技能候选排除起始等级一槽 MP 消耗超过 40 的内容，`RandomStartingSkillResourceSupportService` 在选中耗蓝技能时原子授予 0 级 `basic_meditation`、解锁 MP，并把初始 `mp_max/current_mp` 设为该技能实际消耗至 40 的闭区间内随机值。`ProgressionService` 的 selection、tag deficit、dedupe、preview 与晋升候选副本 全部使用 `List` / `HashSet` / typed CLR Dictionary；顺序由 List 保留，HashSet 只做 membership，持久字段显式写入 `StringNameList`，业务算法和晋升候选副本不创建 Godot Array/Dictionary。`ProgressionService` 的手动学习入口拒绝 `internal` 以及职业/身份授予来源；内部 SkillDef 只能由明确持有其定义的运行时服务直接结算。`AttributeService` / inventory / trait / character-management 运行时只消费 plain `AttributeModifierDefinition`、CLR-backed `DerivedAttributeRule` 与 `AttributeContentRules` 固定属性契约；authored `AttributeModifier : Resource` 只在内容投影输入端存在，不由运行时动态创建。generic trait 属性入口是 `trait_attribute_modifiers`（保留 modifier 自身 source_type/source_id，不并入 equipment/passive 默认来源）；基础六维派生的 `*_modifier` 可被 modifier overlay 叠加但不回写基础属性或成长事实；AC component 的集合与 membership 由 `AttributeContentRules` 拥有，`AttributeService` 只负责汇总计算；BAB 直接消费 `ProfessionBaseAttackProgression`。
+- 边界：promotion 完整提交由 immutable `PromotionCommitRequest` 承载；`PromotionEligibilityRules` 区分基础成长资格与实际满级，`ProgressionService.PreparePromotion` 在 UnitProgress 副本完成结算，CharacterManagement 一次发布。职业晋升历史是唯一消费事实，临时 prompt 由 runtime 持有并在打开时重新查询；人物管理与 G 入口共用该链，暂缓恢复世界／战斗流程。永久属性写入授权由 `AttributePermanentChangeSource` 承载（protected custom stat 仅 CharacterCreation 或显式授权 StoryScript 可写）。建卡候选、建卡提交与 identity payload 校验只接收 process snapshot 的不可变 `ProgressionIdentityCatalogData`，不得接收或回查加载期 `ProgressionContentRegistry`；registry → definition 投影只发生在 CU-13 的 snapshot 构建边界。技能书只通过 `ICharacterSkillLearningGateway` 查询功法学习资格并提交学习，黑兆只通过 `ICharacterMemberStateQuery` 查询成员，Fate guidance 只通过 `IFateCharacterGateway` 读取队伍/成员并提交成就；这些 domain service 不持有或向下转型 `CharacterManagementModule` composition root。默认建档角色不预置职业进度或职业核心技能；随机书技能候选排除起始等级一槽 MP 消耗超过 40 的内容，`RandomStartingSkillResourceSupportService` 在选中耗蓝技能时原子授予 0 级 `basic_meditation`、解锁 MP，并把初始 `mp_max/current_mp` 设为该技能实际消耗至 40 的闭区间内随机值。`ProgressionService` 的 selection、tag deficit、dedupe、preview 与晋升候选副本 全部使用 `List` / `HashSet` / typed CLR Dictionary；顺序由 List 保留，HashSet 只做 membership，持久字段显式写入 `StringNameList`，业务算法和晋升候选副本不创建 Godot Array/Dictionary。`ProgressionService` 的手动学习入口拒绝 `internal` 以及职业/身份授予来源；内部 SkillDef 只能由明确持有其定义的运行时服务直接结算。`AttributeService` / inventory / trait / character-management 运行时只消费 plain `AttributeModifierDefinition`、CLR-backed `DerivedAttributeRule` 与 `AttributeContentRules` 固定属性契约；authored `AttributeModifier : Resource` 只在内容投影输入端存在，不由运行时动态创建。generic trait 属性入口是 `trait_attribute_modifiers`（保留 modifier 自身 source_type/source_id，不并入 equipment/passive 默认来源）；基础六维派生的 `*_modifier` 可被 modifier overlay 叠加但不回写基础属性或成长事实；AC component 的集合与 membership 由 `AttributeContentRules` 拥有，`AttributeService` 只负责汇总计算；BAB 直接消费 `ProfessionBaseAttackProgression`。
 - Weapon-training 晋升边界：`SkillProfessionPromotionRules` 是带 `weapon_training` 标签的技能能否触发职业升级的唯一判定。该类技能仍可学习、设为 core、增长 mastery/skill level，但 `PromotionEligibilityRules.IsReadyTrigger` 统一消费此规则，候选发现与 `ProgressionService.PreparePromotion` 都不能把它作为成长触发技能；`CharacterManagementModule` 只过滤本次 weapon-training mastery delta 产生的 pending choice/modal，不删除 canonical owner 中由其他技能产生的既有 choice。
 - 适合：成长规则、属性公式、建卡候选、职业/技能规则。
 - 职业特性链：strict职业JSON的rank_features进入不可变ProfessionRankFeatureDefinition；ProfessionRankFeatureRules从有效职业派生，AttributeService消费固定属性，PassiveSourceContext向CU-15的BattleUnitFactory投影同一特性和核心归属。BattleProfessionFeatureState的防御间隔／恢复次数由战斗拥有，clone／codec／AI snapshot共用；展示与晋升缺口详见战士特性文档，不写入已学技能或永久属性。
 - 邻接单元：CU-01、CU-09、CU-11、CU-12、CU-13、CU-15、CU-19。
 
 ### CU-15 战斗运行时总编排
+
+- 修炼入战与终局边界由 `BattleUnitFactory`、`EncounterRosterBuilder` 和 `BattlePracticeLifecycleHook` 衔接。友方通过 CU-12 角色网关读取 CU-14 双轨快照，敌方通过 CU-13 内容快照解析已配置的成熟阶段与标志词条。冻结头随战斗单位投影，终局资源写回经同一角色网关递交修炼事实。预览、费用和伤害读集见 [修炼资源闭环](progression/practice_growth.md)。
 
 - 装配边界：组合根先绑定全部 runtime ports，再注入消费者；消费者不操作根的 borrower set。技能预览只借用 `BattleStateReadView` 和窄查询，需修改的模拟显式使用 detached scope，不从 read view 取回真实可写 owner。
 
@@ -808,7 +818,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 - 装备战斗资源：`EquipmentBattleResourceProfileDefinition` 经严格发布校验进入 `BattleState.EquipmentResources` 的佩戴者／套装／池账本；`BattleEquipmentResourceRules` 统一档位、费用、目标与绝对时钟查询，正式成本提交和最终原生伤害事实分别负责支出与收入。`BattleState.NormalWeaponHitBonuses` 保存正常行动武器附伤额度；detached 复制、伤害分支签名和 AI mutation guard 包含两类账本。`GameRuntimeBattleSelection` 保留玩家实际看到的资源报价并在提交重验。具体读集与生命周期见 [锈蚀齿轮](progression/rusted_gear_set.md)。
 - 装备协同与命令准备：授予技能后置的协同动作由 `BattleEquipmentAbilityRuntimeService.CoordinatedAttacks` 冻结候选并借用 `BattleImmediateWeaponAttackService`，preview/AI 消费逐行动者正式命中与伤害摘要。`BattleEquipmentTemporalState` 持有保护／追击准备，`BattleEquipmentCommandSupportRuntime` 在伤害包提交或普通主动武器根命令完成时消费；来源失效和战斗结束清理。具体合同见 [装备能力运行时](battle/equipment_ability_runtime.md)。
 
-- 隐匿与观察边界：`BattleConcealmentService` 维护战斗内隐匿、魔法隐形、阵营观察、声音线索、搜索与浓烟；`BattleObservationRules` 向目标合法性、路径预览、AI 和 HUD 提供观察投影，真实移动仍使用完整占用并在碰撞时揭示。`BattleObservedLogProjection` 隔离玩家日志中的未知身份，原始日志仍留作诊断。装备操作由 `EquipmentStealthProfileDefinition` 声明，CU-15 的 `BattleRuntimeModule.Stealth` 负责提交、来源清理与生命周期衔接。
+- 隐匿与观察边界：`BattleConcealmentService` 维护战斗内隐匿、魔法隐形、阵营观察、声音线索、搜索与浓烟；`BattleObservationRules` 向目标合法性、路径预览、AI 和 HUD 提供观察投影，真实移动仍使用完整占用并在碰撞时揭示。观察预览在裁剪名册前冻结阵营观察结果，借用单位的冻结结果由 `BattleState` 的预览 backing 持有，分支共用不可变数据，单位物化时继承对应结果。`BattleObservedLogProjection` 隔离玩家日志中的未知身份，原始日志仍留作诊断。装备操作由 `EquipmentStealthProfileDefinition` 声明，CU-15 的 `BattleRuntimeModule.Stealth` 负责提交、来源清理与生命周期衔接。
 - 装备照明边界：`EquipmentIlluminationAuraDefinition` 经 CU-13 内容链进入 immutable binding，`BattleUnitFactory` 与 CU-15 初始化／召唤入口安装候选投影。`BattleEquipmentIlluminationRules` 从实时来源、状态及绝对期限查询亮光与局部压暗，`BattleObservationRules.GetIllumination` 仲裁魔法黑暗、普通光和月光；detached 只保留隐藏源的匿名覆盖。CU-18 的 `BattleBoardRenderSnapshot`、units-only 光照更新与 HUD 共用查询，具体合同见 `docs/design/progression/lightbringer_set.md`。
 - 背刺与移动反应边界：`BattleAmbushCommandPlan` 在提交时冻结资格和伤害档位，`BattleEquipmentAmbushRules` 消费正常行动额度；根命令排空后的隐形由 `BattleAttackActionCoordinator` 完成回调提交。蓄力计划随 `SkillCostTransaction` 保留；借机攻击由 `BattleMovementService.Opportunity` 执行，穿单位中转占用由 `BattleGridService.UnitTransit` 管理。具体内容和入口读集见[暗影刺客套装](progression/shadow_assassin_set.md)。
 
@@ -834,7 +844,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/systems/battle/rules/IBattleDamageApplicationHook.cs`
   - `scripts/systems/battle/ai/*.cs`
   - `scripts/enemies/definitions/*.cs`
-  - `scripts/enemies/actions/*.cs`
+  - `scripts/enemies/definitions/*ActionDefinition.cs`
   - `scripts/systems/battle/sim/BattleSimContentProvider.cs`
   - `scripts/systems/battle/sim/BattleSimFormalCombatFixture.cs`
   - `scripts/systems/battle/sim/BattleSimProfileDefinition.cs`
@@ -929,7 +939,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 
 - 十项方向技能（电网术至雪幕致盲）沿现有冻结地面事实链路，各自拥有独立播放器、效果节点和 shader；没有统一替换到范围爆发播放器。规范、独立视觉与聚焦验证读集见 [十项方向技能](battle/skills/directional_ten_normalization.md)。
 
-- 十项范围材质动画由 `scripts/ui/BattleOrganicBurstPresentationPlayer.cs` 共用冻结事实的单次接触与清理，`BattleOrganicBurstEffect.cs` 把局部阶段交给各自 code-owned shader；预设/严格资格、动作事实、棋盘、制作预览仍沿既有 CU-13 → CU-15 → CU-18 链路。读集见 `docs/design/battle/skills/ten_skill_normalization.md` 与 `docs/content/ui/battle_animation_templates.md`，正式命令/原生验证入口为 `tests/world_map/runtime/run_ten_skill_presentation_regression.cs`。
+- 十项范围材质动画由 `scripts/ui/battle_presentation/ground_impact/BattleOrganicBurstPresentationPlayer.cs` 共用冻结事实的单次接触与清理，`BattleOrganicBurstEffect.cs` 把局部阶段交给各自 code-owned shader；预设/严格资格、动作事实、棋盘、制作预览仍沿既有 CU-13 → CU-15 → CU-18 链路。读集见 `docs/design/battle/skills/ten_skill_normalization.md` 与 `docs/content/ui/battle_animation_templates.md`，正式命令/原生验证入口为 `tests/world_map/runtime/run_ten_skill_presentation_regression.cs`。
 
 - 球形闪电、暴雪迷界与炫尘术：复用冻结的单次地面接触事实，独立播放器与 shader 消费实际格位、高差、伤害和状态；制作预览沿用正式播放器。生产规范、成长与聚焦验证读集见 [三技能规范化](battle/skills/ball_whiteout_glitter_normalization.md)。
 
@@ -994,19 +1004,19 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/ui/BattleSkillTooltipPanel.cs`
   - `scripts/ui/BattleMapPanel.Equipment.cs`
   - `scripts/ui/BattleMapPanel.Movement.cs`
-  - `scripts/ui/BattleActionPresentationPlayer.cs`
-  - `scripts/ui/BattleShadowStrikeEffect.cs`
-  - `scripts/ui/BattleChainPresentationPlayer.cs`
-  - `scripts/ui/BattleLightningEffect.cs`
-  - `scripts/ui/BattleHeavyBlowPresentationPlayer.cs`
+  - `scripts/ui/battle_presentation/actions/BattleActionPresentationPlayer.cs`
+  - `scripts/ui/battle_presentation/actions/BattleShadowStrikeEffect.cs`
+  - `scripts/ui/battle_presentation/actions/BattleChainPresentationPlayer.cs`
+  - `scripts/ui/battle_presentation/actions/BattleLightningEffect.cs`
+  - `scripts/ui/battle_presentation/actions/BattleHeavyBlowPresentationPlayer.cs`
   - `scripts/ui/BattleHeavyBlowVisualProfile.cs`
-  - `scripts/ui/BattleHeavyBlowEffect.cs`
+  - `scripts/ui/battle_presentation/actions/BattleHeavyBlowEffect.cs`
   - `scripts/ui/BattleWindupIndicator.cs`
   - `scripts/ui/BattleWindupChargeCells.cs`（消费 detached 准备量，每 5 TU 一格；满格释放仍由真实动作事实驱动）
   - `scripts/ui/BattleBoardController.Windup.cs`
   - `scripts/ui/IBattleActionPresentationPlayer.cs`
   - `scripts/ui/BattlePresentationParticipantPlayer.cs`
-  - `scripts/ui/BattleReactionSequencePresentationPlayer.cs`（来袭动作接触同帧交接反击，接触前保持反击前的珠数与生命；转交的来袭飘字归序列清理）
+  - `scripts/ui/battle_presentation/actions/BattleReactionSequencePresentationPlayer.cs`（来袭动作接触同帧交接反击，接触前保持反击前的珠数与生命；转交的来袭飘字归序列清理）
   - `scripts/ui/BattleOrbitVisual.cs`、`scripts/ui/BattleOrbitVisualProjection.cs`（只由 detached 状态层数驱动的常驻环绕，详见 `docs/design/ui/arcane_orbit_presentation.md`）
   - `scripts/systems/battle/core/BattleOrbitPresentation.cs`、`scripts/systems/battle/core/BattleStatusVisualSnapshot.cs`（召唤/反击及原始状态显示事实；运行层不读取动画预设）
   - `scripts/systems/battle/core/BattlePresentationParticipantTimeline.cs`
@@ -1311,6 +1321,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 ### 只改战斗规则、伤害、AI、terrain effect
 
 - 必带：CU-15、CU-16
+- 排查战斗脑在攻击、恢复与接敌之间的选择时，先读 `BattleAiDecisionEngine` 和[跨动作排序](battle/balance_simulation.md#候选动作比较顺序)，再顺着对应的伤害、走位或恢复策略核对正式预览。
 - AI definition/evaluator 改动必补：CU-20；若触及 process snapshot 或 BattleSim profile，再补 CU-02
 - 按需补：CU-13、CU-17、CU-18、CU-19
 

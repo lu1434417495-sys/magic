@@ -34,7 +34,7 @@
 | 力场墙的当前生产 effect_defs 只有对敌 rooted 状态，未生成墙体或阻路边 | 当前方案为目标脚边的力场束缚；真正墙体的表现需要先另行确定玩法实现 |
 | HUD 显示屏障摘要；2026-09-21 已补齐分层屏障 detached 快照，火球、连锁等接触点接入统一反馈 | 常驻外观和命中反馈消费已提交事实，不重新计算阻挡或层数 |
 
-依据：[技能 JSON](../../../../data/configs/json/skills/mage_05.json)、[屏障 profiles](../../../../data/configs/json/barriers/prismatic.json)、[色层定义](../../../../data/configs/json/barrier_layers/prismatic.json)、[魔力护盾 JSON](../../../../data/configs/json/skills/mage_03.json)、[力场墙 JSON](../../../../data/configs/json/skills/mage_02.json)、[屏障服务](../../../../scripts/systems/battle/runtime/BattleBarrierService.cs)、[HUD 投影](../../../../scripts/systems/battle/presentation/BattleHudAdapter.cs)、[棋盘快照](../../../../scripts/systems/battle/presentation/BattleBoardRenderSnapshot.cs)。
+依据：[技能 JSON](../../../../data/configs/json/skills/mage_05.json)、[屏障 profiles](../../../../data/configs/json/barriers/prismatic.json)、[色层定义](../../../../data/configs/json/barrier_layers/prismatic.json)、[魔力护盾 JSON](../../../../data/configs/json/skills/mage_03.json)、[力场墙 JSON](../../../../data/configs/json/skills/mage_02.json)、[屏障服务](../../../../scripts/systems/battle/runtime/barriers/BattleBarrierService.cs)、[HUD 投影](../../../../scripts/systems/battle/presentation/BattleHudAdapter.cs)、[棋盘快照](../../../../scripts/systems/battle/presentation/BattleBoardRenderSnapshot.cs)。
 
 ## 虹光法球的构图
 

@@ -23,6 +23,7 @@ public partial class run_equipment_defense_ai_damage_projection_regression
             TestSequentialSavesConsumeFiniteAdvantage();
             TestIndependentTargetsHaveBoundedBranchCost();
             TestCoverCancelsDamageAndAttachedControl();
+            TestFortressAuraRefreshKeepsTargetSemantics();
         }
         catch (Exception exception)
         {
@@ -58,6 +59,85 @@ public partial class run_equipment_defense_ai_damage_projection_regression
         _test.Eq(covered.estimated_damage, 0, "掩护应取消整次命中的伤害。");
         _test.False(covered.estimated_control_target_ids.Contains(target.unit_id), "掩护取消命中后不得保留附带倒地控制收益。");
         _test.Eq(protector.EquipmentDefenseState.Preparations.Count, 1, "AI不得消费正式掩护准备。");
+    }
+
+    private void TestFortressAuraRefreshKeepsTargetSemantics()
+    {
+        BattleUnitState enemy = BuildUnit("fortress_refresh_enemy", "hostile", new(4, 2));
+        BattleUnitState protector = BuildUnit("fortress_refresh_source", "player", new(1, 2));
+        BattleUnitState nearbyAlly = BuildUnit("fortress_refresh_near", "player", new(2, 2));
+        BattleUnitState distantAlly = BuildUnit("fortress_refresh_far", "player", new(6, 2));
+        var form = new EquipmentFortressFormDefenseDefinition
+        {
+            ProfileId = "fortress_refresh_form",
+            ReplacementGroupId = "fortress_refresh",
+            ActivationSkillId = "fortress_refresh_skill",
+            AuraReplacementGroupId = "fortress_refresh_aura",
+            DurationTu = 300,
+            AuraRadius = 2,
+            ForcedMoveImmune = true,
+            ProneImmune = true,
+        };
+        var source = new BattleEquipmentDefenseSource(
+            "fortress_refresh_source",
+            "fortress_refresh_binding",
+            form
+        );
+        protector.EquipmentDefenseState.Sources = new[] { source };
+        protector.EquipmentDefenseState.FormExpiresAtTu[source.Key] = 300;
+        using var fixture = BuildFixture(
+            "fortress_aura_refresh",
+            enemy,
+            protector,
+            nearbyAlly,
+            distantAlly
+        );
+
+        BattleEquipmentDefenseRules.RefreshAuraImmunities(fixture.State, fixture.Grid);
+        _test.True(BattleEquipmentDefenseRules.ForcedMoveImmune(nearbyAlly),
+            "活跃堡垒来源应为范围内友方刷新强制位移免疫。");
+        _test.True(BattleEquipmentDefenseRules.ProneImmune(nearbyAlly),
+            "活跃堡垒来源应为范围内友方刷新倒地免疫。");
+        _test.False(BattleEquipmentDefenseRules.ForcedMoveImmune(distantAlly),
+            "堡垒刷新不得把范围外友方纳入光环。");
+        _test.False(BattleEquipmentDefenseRules.ProneImmune(enemy),
+            "堡垒刷新不得把敌方纳入友方光环。");
+
+        BattleDetachedPreviewState deadSourcePreview = null;
+        BattleDetachedPreviewState expiredSourcePreview = null;
+        try
+        {
+            deadSourcePreview = BattleDetachedPreviewState.Create(fixture.State);
+            deadSourcePreview.State.GetUnitForWrite(protector.unit_id).MarkDead();
+            BattleEquipmentDefenseRules.RefreshAuraImmunities(deadSourcePreview.State, fixture.Grid);
+            deadSourcePreview.State.TryResolveUnitReadOnly(nearbyAlly.unit_id, out BattleUnitState deadSourceAlly);
+            _test.True(deadSourceAlly != null, "detached来源死亡分支必须保留范围内友方。");
+            _test.False(BattleEquipmentDefenseRules.ForcedMoveImmune(deadSourceAlly),
+                "detached堡垒来源死亡后应在同一刷新边界清除强制位移免疫。");
+            _test.False(BattleEquipmentDefenseRules.ProneImmune(deadSourceAlly),
+                "detached堡垒来源死亡后应在同一刷新边界清除倒地免疫。");
+
+            expiredSourcePreview = BattleDetachedPreviewState.Create(fixture.State);
+            expiredSourcePreview.State.timeline.current_tu = 300;
+            BattleEquipmentDefenseRules.RefreshAuraImmunities(expiredSourcePreview.State, fixture.Grid);
+            expiredSourcePreview.State.TryResolveUnitReadOnly(nearbyAlly.unit_id, out BattleUnitState expiredSourceAlly);
+            _test.True(expiredSourceAlly != null, "detached来源到期分支必须保留范围内友方。");
+            _test.False(BattleEquipmentDefenseRules.ForcedMoveImmune(expiredSourceAlly),
+                "detached堡垒来源到期后应清除强制位移免疫。");
+            _test.False(BattleEquipmentDefenseRules.ProneImmune(expiredSourceAlly),
+                "detached堡垒来源到期后应清除倒地免疫。");
+
+            _test.True(protector.IsAlive(), "detached来源失效不得杀死原盘堡垒来源。");
+            _test.True(BattleEquipmentDefenseRules.ForcedMoveImmune(nearbyAlly),
+                "detached来源失效不得清除原盘友方的强制位移免疫。");
+            _test.True(BattleEquipmentDefenseRules.ProneImmune(nearbyAlly),
+                "detached来源失效不得清除原盘友方的倒地免疫。");
+        }
+        finally
+        {
+            BattleTestFixture.DisposeBattleState(expiredSourcePreview?.State);
+            BattleTestFixture.DisposeBattleState(deadSourcePreview?.State);
+        }
     }
 
     private void TestSaveBranchesDoNotInventCertainLethal()

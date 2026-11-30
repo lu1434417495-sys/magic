@@ -16,16 +16,19 @@ internal sealed class EnemyContentValidationContext
     internal EnemyContentValidationContext(
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefinitions,
         IReadOnlyDictionary<StringName, SkillDefinition> skillDefinitions,
-        StringName basicAttackSkillId
+        StringName basicAttackSkillId,
+        PracticeCatalogDefinition? practiceCatalog = null
     )
     {
         ItemDefinitions = itemDefinitions ?? throw new ArgumentNullException(nameof(itemDefinitions));
         SkillDefinitions = skillDefinitions ?? throw new ArgumentNullException(nameof(skillDefinitions));
         BasicAttackSkillId = basicAttackSkillId ?? "";
+        PracticeCatalog = practiceCatalog;
     }
     internal IReadOnlyDictionary<StringName, ItemDefinition> ItemDefinitions { get; }
     internal IReadOnlyDictionary<StringName, SkillDefinition> SkillDefinitions { get; }
     internal StringName BasicAttackSkillId { get; }
+    internal PracticeCatalogDefinition? PracticeCatalog { get; }
 }
 
 public sealed class EnemyContentRegistry : IValidatableRegistry, IDisposable
@@ -288,6 +291,7 @@ public sealed class EnemyContentRegistry : IValidatableRegistry, IDisposable
         EnemyContentValidationContext context
     )
     {
+        ValidatePracticeProfile(template, context.PracticeCatalog);
         if (
             template.Weapon.IsEmpty()
             || BattleWeaponRangeTypeNames.Parse(template.Weapon.WeaponRangeType)
@@ -413,6 +417,33 @@ public sealed class EnemyContentRegistry : IValidatableRegistry, IDisposable
             {
                 _validationErrors.Add(
                     $"Enemy template {template.TemplateId} attack equipment {template.AttackEquipmentItemId} must be a complete weapon definition."
+                );
+            }
+        }
+    }
+
+    private void ValidatePracticeProfile(
+        EnemyTemplateDefinition template,
+        PracticeCatalogDefinition? practiceCatalog
+    )
+    {
+        EnemyPracticeProfileDefinition? profile = template.PracticeProfile;
+        if (profile == null || practiceCatalog == null)
+            return;
+        if (!practiceCatalog.TryResolveIdentityOrMonsterStage(
+                profile.IdentityOrSubraceId, profile.StageId,
+                out _, out _, out _, out _))
+        {
+            _validationErrors.Add(
+                $"Enemy template {template.TemplateId} practice_profile references missing identity/stage {profile.IdentityOrSubraceId}/{profile.StageId}."
+            );
+        }
+        foreach (StringName affixId in profile.SignatureAffixIds)
+        {
+            if (!practiceCatalog.Affixes.ContainsKey(affixId))
+            {
+                _validationErrors.Add(
+                    $"Enemy template {template.TemplateId} practice_profile references missing affix {affixId}."
                 );
             }
         }

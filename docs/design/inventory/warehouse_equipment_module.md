@@ -80,6 +80,7 @@ item、weapon profile/dice、trait-roll group 与 equipment requirement 的 auth
 
 - 消耗品可恢复资源、添加状态、推进任务或触发角色成长。
 - 技能书使用需要 item def 映射 skill id，并通过 `CharacterManagementModule.LearnSkillOptionsData` 学习技能。
+- 心印秘卷通过 `granted_practice_affix_id` 指向世界秘传词条。角色学习网关核对存活状态并写入感悟库。重复领悟会恢复原仓库状态，队伍暂存失败会同时回滚感悟和消耗。
 - 使用成功后扣除 warehouse 物品并刷新正式 `_render_from_runtime()`。
 - 使用失败不得扣物品。
 
@@ -114,7 +115,7 @@ stage 失败时，公共回滚分别恢复 runtime mutation 与 session 暂存�
 
 1. **暂存。** `GameRuntimeBattleLootCommitService` 的掉落规则保持不变，包括合并、致命与非致命判定、灾厄碎片章节上限、唯一池取用与回滚检查点。facade 的 `IGameRuntimeBattleLootCommitPort` 把写入目标改为 `PartyWarehouseService.SetupUnboundedStaging(...)` 建立的暂存仓库。这个暂存仓库不受容量限制，并复用同一套分配器、词条服务和唯一装备失败关闭规则，因此随机装备在此时就生成稳定 ID、品质、耐久与词条，世界唯一原实例也在此时从唯一池取出。
 2. **阵亡回收。** `BattleRuntimeModule.EndBattle` 对非存活的持久队员调用 `IBattleRuntimeCharacterGateway.CommitBattleDeathTyped(...)`。`CharacterBattleWritebackService` 按 `EquipmentRules` 槽位顺序取下全部装备，经 typed `BattleDeathCommitResult` 与 `BattleEndResult.DeathCommitResults` 交回 facade，不再入库。`CharacterManagementModule` 显式实现的无返回值 `CommitBattleDeath` 会直接抛出异常，防止这些装备被静默丢弃。
-3. **生成待领取批次。** facade 的 `StagePendingBattleLoot(...)` 把暂存的堆叠、装备实例和阵亡遗物整理为 `PartyState.PendingBattleLoot`（`PendingBattleLootState`），随战后队伍状态一起持久化（SaveVersion 30）。每场胜利都会生成批次，即使没有物品；非胜利只在有阵亡遗物时生成。存在批次时，`BeginBattleStart` 拒绝开始新的战斗。待领取的装备实例计入存档实例 ID 唯一性校验与 session 分配器去重。
+3. **生成待领取批次。** facade 的 `StagePendingBattleLoot(...)` 把暂存的堆叠、装备实例和阵亡遗物整理为 `PartyState.PendingBattleLoot`（`PendingBattleLootState`），随战后队伍状态一起持久化。待领取批次在 SaveVersion 30 引入。每场胜利都会生成批次，即使没有物品；非胜利只在有阵亡遗物时生成。存在批次时，`BeginBattleStart` 拒绝开始新的战斗。待领取的装备实例计入存档实例 ID 唯一性校验与 session 分配器去重。
 4. **结算窗口。** `RuntimeModalKind.BattleLoot`（`battle_loot`）的优先级高于晋升与角色奖励，读档后同样会先弹出。该窗口不可直接关闭；窗口打开期间，换装也被阻止。`BattleLootSettlementWindow` 只持有本次勾选状态：玩家勾选要拿取的待领取条目，以及要丢弃的仓库物品（装备按实例丢弃，堆叠按物品丢弃全部数量，与仓库窗口语义一致）。容量预览来自 `BattleLootSettlementService.Preview(...)`，它在不受容量限制的副本上模拟“先丢弃、再按待领取顺序入库”，得到确认后的精确占用。默认选择按待领取顺序贪心装满剩余空位。
 5. **确认。** `CommandConfirmBattleLootTyped(...)` 先要求预览不超容，再在 party 与 world 的 `RuntimeTransaction` 中执行 `BattleLootSettlementService.Apply(...)`：装备保留原实例 ID，堆叠自动合并。未拿取的世界唯一原实例经 `TryReturnUniqueWorldEquipmentLoot` 退回隐藏储备池，其余放弃。之后清空批次并提交；提交失败时整体回滚，批次保留，可以重新确认。headless 可用 `loot confirm [take=...] [discard=...]`，快照中对应 `battle_loot` 段。
 

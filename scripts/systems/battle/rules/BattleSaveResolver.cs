@@ -325,11 +325,13 @@ public static class BattleSaveResolver
                 context,
                 isPreview: context.IsPreview
             );
+        IReadOnlyList<BattleEquipmentSaveModifierCandidate> equipmentSaveModifiers = null;
         if (!hasPredetermined) ApplyEquipmentSaveModifier(
             modifierContext,
             context,
             tagState,
-            commitUsage: !context.IsPreview
+            commitUsage: !context.IsPreview,
+            equipmentSaveModifiers: ref equipmentSaveModifiers
         );
 
         StringName advantageState = ResolveAdvantageState(tagState);
@@ -364,7 +366,8 @@ public static class BattleSaveResolver
         {
             rerollResolution = BattleEquipmentSaveModifierService.ResolveFailedSaveReroll(
                 modifierContext,
-                context.EquipmentSaveModifierQuery,
+                equipmentSaveModifiers ??= CollectEquipmentSaveModifiers(
+                    modifierContext, context.EquipmentSaveModifierQuery),
                 context.EquipmentSaveModifierSink,
                 commitUsage: !context.IsPreview
             );
@@ -508,11 +511,13 @@ public static class BattleSaveResolver
             );
         var predetermined = BattlePredeterminedRollRules.Peek(context.BattleState,
             target_unit, PredeterminedCheckKind.SavingThrow);
+        IReadOnlyList<BattleEquipmentSaveModifierCandidate> equipmentSaveModifiers = null;
         BattleEquipmentSaveModifierCandidate advantageCandidate = predetermined != null ? null : ApplyEquipmentSaveModifier(
             modifierContext,
             context,
             tagState,
-            commitUsage: false
+            commitUsage: false,
+            equipmentSaveModifiers: ref equipmentSaveModifiers
         );
 
         StringName advantageState = ResolveAdvantageState(tagState);
@@ -542,7 +547,8 @@ public static class BattleSaveResolver
         BattleEquipmentSaveModifierResolution rerollResolution =
             predetermined != null ? BattleEquipmentSaveModifierResolution.None : BattleEquipmentSaveModifierService.ResolveFailedSaveReroll(
                 modifierContext,
-                context.EquipmentSaveModifierQuery,
+                equipmentSaveModifiers ??= CollectEquipmentSaveModifiers(
+                    modifierContext, context.EquipmentSaveModifierQuery),
                 null,
                 commitUsage: false
             );
@@ -737,7 +743,8 @@ public static class BattleSaveResolver
         BattleEquipmentSaveModifierContext modifierContext,
         BattleSaveContext saveContext,
         BattleSaveTagState tagState,
-        bool commitUsage
+        bool commitUsage,
+        ref IReadOnlyList<BattleEquipmentSaveModifierCandidate> equipmentSaveModifiers
     )
     {
         if (tagState == null || tagState.Immune || tagState.Advantage)
@@ -747,7 +754,8 @@ public static class BattleSaveResolver
             BattleEquipmentSaveModifierService.Resolve(
                 modifierContext,
                 tagState.Advantage,
-                saveContext.EquipmentSaveModifierQuery,
+                equipmentSaveModifiers ??= CollectEquipmentSaveModifiers(
+                    modifierContext, saveContext.EquipmentSaveModifierQuery),
                 saveContext.EquipmentSaveModifierSink,
                 commitUsage
             );
@@ -762,6 +770,13 @@ public static class BattleSaveResolver
         );
         return resolution.Candidate;
     }
+
+    private static IReadOnlyList<BattleEquipmentSaveModifierCandidate>
+        CollectEquipmentSaveModifiers(
+            BattleEquipmentSaveModifierContext modifierContext,
+            IBattleEquipmentSaveModifierQuery query
+        ) => query?.CollectSaveModifiers(modifierContext)
+            ?? Array.Empty<BattleEquipmentSaveModifierCandidate>();
 
     private static BattleEquipmentSaveModifierContext CreateEquipmentSaveModifierContext(
         BattleUnitState sourceUnit,

@@ -415,9 +415,11 @@ public partial class BattleAiScoreService
             scoreInput.estimated_shield_absorbed += estimatedShieldAbsorbed;
             if (targetUnit.faction_id == actor.faction_id)
             {
+                scoreInput.estimated_ally_damage += estimatedDamage;
                 rawPayoff -= estimatedDamage * _scoreProfile.DamageWeight;
                 continue;
             }
+            scoreInput.estimated_enemy_damage += estimatedDamage;
             rawPayoff += estimatedDamage * _scoreProfile.DamageWeight;
             rawPayoff += estimatedShieldAbsorbed * Math.Max(_scoreProfile.ShieldAbsorbedWeight, 0);
             int targetPriorityBonus = ResolveTargetRoleThreatBonus(
@@ -630,6 +632,41 @@ public partial class BattleAiScoreService
             return false;
         }
         return maxLevel < 0 || skillLevel <= maxLevel;
+    }
+
+    private int EstimateIncomingBudgetDamage(
+        BattleUnitState sourceUnit,
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        BattleUnitState targetUnit,
+        StringName skillId = default,
+        SanitizedBattleView view = default
+    )
+    {
+        if (
+            BattleAiSanitizedScoreBridge.TryEstimateIncomingBudgetDamageForTarget(
+                _damageResolver,
+                sourceUnit,
+                effectDefinitions,
+                targetUnit,
+                skillId,
+                view,
+                out int incomingBudgetDamage
+            )
+        )
+        {
+            BattleAiDecisionProbe.CountThreat(
+                BattleAiDecisionProbe.ThreatCounter.FastBudgetEstimates
+            );
+            return incomingBudgetDamage;
+        }
+        return BattleAiSanitizedScoreBridge.EstimateDamageForTarget(
+            _damageResolver,
+            sourceUnit,
+            effectDefinitions,
+            targetUnit,
+            skillId,
+            view
+        ).IncomingBudgetDamage;
     }
 
     private DamageEstimateResult EstimateDamageForTargetResult(

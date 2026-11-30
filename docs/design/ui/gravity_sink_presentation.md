@@ -22,5 +22,5 @@
 
 `tests/world_map/runtime/run_gravity_sink_presentation_regression.cs` 从正式技能命令进入 delta 和原生棋盘播放器，覆盖四方向、0 级半径、近远距离、高低地形、豁免、护盾、击倒、屏障、真实中断、接触前后取消和长帧。它检查 AllowedCells、单次接触、真实 `marked`、禁止伪造 slow/rooted、位置与高度不变、TU 门控、终态恢复和资源清理。这是受控生产渲染场景，不是自然玩家旅程。
 
-设置 `MAGIC_GRAVITY_SINK_CAPTURE_DIR` 保存阶段 PNG；`MAGIC_GRAVITY_SINK_SEQUENCE=1` 为 East 向正常释放保存 40 fps 正常速度帧序列。`MAGIC_GRAVITY_SINK_DIRECTIONS_ONLY=1` 与 `MAGIC_GRAVITY_SINK_BRANCHES_ONLY=1` 分别限制为四向或结果分支。证据输出目录为 `docs/reviews/evidence/2026-09-22-ground-trio/gravity-sink/`。
+设置 `MAGIC_GRAVITY_SINK_CAPTURE_DIR` 保存阶段 PNG；`MAGIC_GRAVITY_SINK_SEQUENCE=1` 为 East 向正常释放保存 40 fps 正常速度帧序列。`MAGIC_GRAVITY_SINK_DIRECTIONS_ONLY=1` 与 `MAGIC_GRAVITY_SINK_BRANCHES_ONLY=1` 分别限制为四向或结果分支。将截图目录设为 `%TEMP%\magic-animation\<task-id>\captures`，并按[截图保管约定](../../reviews/evidence/README.md)在复核后清理。
 

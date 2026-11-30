@@ -18,8 +18,8 @@
 
 | 入口 | 输出 |
 | --- | --- |
-| `BuildSnapshotPlain()` / `ToDictionaryLease()` | 82 个 `Shared` 字段，包含武器性质 `weapon_damage_nature` 与材质 `weapon_material`；首项为 `temporary_skills` |
-| `BuildPlainSnapshotDetached()` / `BattleUnitStatePlainSnapshot.Build()` | 同一组 82 个 Shared 字段，加 15 个 DetachedOnly 字段，共 97 项 |
+| `BuildSnapshotPlain()` / `ToDictionaryLease()` | 83 个 `Shared` 字段，包含武器性质 `weapon_damage_nature` 与材质 `weapon_material`；首项为 `temporary_skills` |
+| `BuildPlainSnapshotDetached()` / `BattleUnitStatePlainSnapshot.Build()` | 同一组 83 个 Shared 字段，加 18 个 DetachedOnly 字段，共 101 项 |
 
 十五个扩展为 `mind_read_facts`、`equipment_charge_state`、`equipment_temporal_state`、`equipment_insight_state`、`equipment_ritual_state`、`equipment_spatial_state`、`equipment_spell_absorption_state`、`equipment_defense_state`、`concealment_state`、`equipment_stealth_state`、`ambush_usage`、`pending_ambush_plan`、`pending_temporary_skill_origin`、`pending_hunt_plans`、`pending_hunt_accepted_character_levels`。后两项提供延迟缉捕根的计划与接受时等级诊断；typed pending cast 独立克隆，世界存档不读取这两项。扩展并非全部前置；过滤扩展后，Shared 顺序与 canonical 完全一致。
 

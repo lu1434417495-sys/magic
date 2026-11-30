@@ -34,6 +34,10 @@ internal enum AttributeIdKind
 
 public sealed class AttributeService
 {
+    public static readonly StringName PRACTICE_MP_HORIZON_PERMIL_BONUS = AttributeContentRules.PracticeMpHorizonPermilBonus;
+    public static readonly StringName PRACTICE_AURA_HORIZON_PERMIL_BONUS = AttributeContentRules.PracticeAuraHorizonPermilBonus;
+    public static readonly StringName PRACTICE_MP_GROWTH_PERMIL_BONUS = AttributeContentRules.PracticeMpGrowthPermilBonus;
+    public static readonly StringName PRACTICE_AURA_GROWTH_PERMIL_BONUS = AttributeContentRules.PracticeAuraGrowthPermilBonus;
     internal static readonly StringName HP_MAX = "hp_max";
     internal static readonly StringName CHARACTER_HP_MAX_PERCENT_BONUS =
         "character_hp_max_percent_bonus";
@@ -87,6 +91,10 @@ public sealed class AttributeService
         AURA_MAX,
         ACTION_POINTS,
         ACTION_THRESHOLD,
+        PRACTICE_MP_HORIZON_PERMIL_BONUS,
+        PRACTICE_AURA_HORIZON_PERMIL_BONUS,
+        PRACTICE_MP_GROWTH_PERMIL_BONUS,
+        PRACTICE_AURA_GROWTH_PERMIL_BONUS,
     };
 
     internal static readonly StringName[] COMBAT_ATTRIBUTE_IDS =

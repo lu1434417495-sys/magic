@@ -19,6 +19,7 @@ public sealed partial class BattleAiScoreService : IDisposable
     private readonly Dictionary<StringName, BattleAiScoreProfileDefinition> _factionProfiles = new();
     private readonly Dictionary<StringName, BattleAiScoreProfileDefinition> _brainProfiles = new();
     private BattleDamageResolver _damageResolver;
+    private readonly Dictionary<StringName, UnitThreatReach> _threatReachCache = new();
     private readonly Dictionary<ThreatProfileCacheKey, ThreatProfile> _threatProfileCache = new();
     private readonly Dictionary<StringName, int> _targetRoleThreatMultiplierCache = new();
     private readonly Dictionary<ThreatProjectionCacheKey, ThreatProjection> _threatProjectionCache =
@@ -633,6 +634,7 @@ public sealed partial class BattleAiScoreService : IDisposable
 
     private void ClearDecisionCaches()
     {
+        _threatReachCache.Clear();
         _threatProfileCache.Clear();
         _targetRoleThreatMultiplierCache.Clear();
         _threatProjectionCache.Clear();

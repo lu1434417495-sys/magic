@@ -20,6 +20,6 @@ internal static class BattleUnitStatePlainSnapshot
 
 public partial class BattleUnitState
 {
-    internal Dictionary<string, object> BuildPlainSnapshotDetached() =>
-        UnitCodec.Write(this, UnitCodec.Projection.Detached);
+    internal Dictionary<string, object> BuildPlainSnapshotDetached(BattleState observationState = null) =>
+        UnitCodec.Write(this, UnitCodec.Projection.Detached, observationState);
 }

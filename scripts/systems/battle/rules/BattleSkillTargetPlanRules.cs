@@ -168,7 +168,7 @@ internal static class BattleSkillTargetPlanRules
                 || peer.TargetOrderKind != effect.TargetOrderKind || peer.ExcludeSource != effect.ExcludeSource
                 || ResolveEffectTargetFilter(skill, peer) != ResolveEffectTargetFilter(skill, effect)
                 || !BattleEffectTargetRequirementRules.IsSatisfied(peer, candidate)) continue;
-            if (peer.EffectKind == BattleEffectKind.Heal && candidate.CurrentHp < Math.Max(candidate.GetAttributeValue("hp_max"), candidate.CurrentHp)) return true;
+            if (peer.EffectKind == BattleEffectKind.Heal && candidate.CurrentHp < Math.Max(candidate.GetAttributeValue(AttributeService.ToStringName(AttributeIdKind.HpMax)), candidate.CurrentHp)) return true;
             if (peer.EffectKind == BattleEffectKind.CleanseHarmful
                 && candidate.SelectCleanseStatuses(peer).Count > 0) return true;
         }
@@ -350,7 +350,7 @@ internal static class BattleSkillTargetPlanRules
 
     internal static bool StringNameIsEmpty(StringName value)
     {
-        return value == null || value.ToString().Length == 0;
+        return value == null || value.IsEmpty;
     }
 
     internal static int GetUnitMaxHp(BattleUnitState unitState)

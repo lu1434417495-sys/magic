@@ -359,7 +359,15 @@
             { "item_id": "acc_death_reaper_cloak_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
             { "item_id": "acc_death_reaper_necklace_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
             { "item_id": "acc_death_reaper_ring_1_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
-            { "item_id": "acc_death_reaper_trinket_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 }
+            { "item_id": "acc_death_reaper_trinket_7", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "practice_scroll_tide_interject", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "practice_scroll_mind_reserve", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "practice_scroll_void_desperation", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "practice_scroll_ember_trail", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "practice_scroll_curvature_veil", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "practice_scroll_gentle_slope", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "practice_scroll_fellow_resonance", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 },
+            { "item_id": "practice_scroll_dying_spark", "min_quantity": 1, "max_quantity": 1, "weight": 1, "price_basis_points": 10000 }
           ]
         }
       ],

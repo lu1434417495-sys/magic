@@ -1,0 +1,297 @@
+{
+  "source": {
+    "file": "scripts/systems/battle/core/BattleStatusEffectCollection.cs",
+    "before_sha256": "7c219c511a29a19658f200d7a902c2608a041874369745508da42fe2faa40962",
+    "after_sha256": "c5e061ca40c398805fc0a12571a04b4b5a73746f11e8a389ce0243b6b78f8524",
+    "common_frozen_manifest_sha256": "348812d1d706770c66cf875553e2a3e05d0261bc17ab5f0210d673b42227f547",
+    "frozen_file_count": 4205,
+    "commit": "4f97e2419a44eb49dce3df9403bf7748f5cd44ca",
+    "dirty_paths_at_freeze": 0
+  },
+  "terminal_state": {
+    "ai_decisions": 5813,
+    "regular_decisions": 3368,
+    "complex_decisions": 2445,
+    "final_tu": 4695,
+    "iterations": 9160,
+    "timeline_steps": 939,
+    "winner_faction_id": "hostile",
+    "faction_terminal_metrics": {
+      "enemy": {
+        "actual_damage_taken": 9049,
+        "alive_count": 29,
+        "death_count": 31
+      },
+      "player": {
+        "actual_damage_taken": 12519,
+        "alive_count": 0,
+        "death_count": 60
+      }
+    },
+    "active_barrier_count": 0,
+    "active_terrain_field_cells": 9
+  },
+  "condition_checks": {
+    "ai_decisions": true,
+    "regular_decisions": true,
+    "complex_decisions": true,
+    "final_tu": true,
+    "iterations": true,
+    "timeline_steps": true,
+    "winner_faction_id": true,
+    "faction_terminal_metrics": true,
+    "active_barrier_count": true,
+    "active_terrain_field_cells": true,
+    "progress_checkpoints": true,
+    "checkpoint_count": [
+      22,
+      22
+    ]
+  },
+  "metrics": {
+    "battle_elapsed_seconds": {
+      "before": 393.773,
+      "after": 409.453,
+      "delta": 15.67999999999995,
+      "delta_pct": 3.9819896234632512
+    },
+    "main_thread_allocated_bytes": {
+      "before": 152695116832,
+      "after": 151231737632,
+      "delta": -1463379200,
+      "delta_pct": -0.9583667312754055
+    },
+    "gen0_delta": {
+      "before": 9191,
+      "after": 9108,
+      "delta": -83,
+      "delta_pct": -0.9030573387009031
+    },
+    "gen1_delta": {
+      "before": 4866,
+      "after": 4909,
+      "delta": 43,
+      "delta_pct": 0.8836826962597616
+    },
+    "gen2_delta": {
+      "before": 104,
+      "after": 109,
+      "delta": 5,
+      "delta_pct": 4.8076923076923075
+    },
+    "main_thread_allocated_gib": {
+      "before": 142.20840933918953,
+      "after": 140.8455312550068,
+      "delta": -1.3628780841827393,
+      "delta_pct": -0.9583667312754055
+    },
+    "total_process_elapsed_seconds": {
+      "before": 398.52145369991194,
+      "after": 414.17327089991886,
+      "delta": 15.651817200006917,
+      "delta_pct": 3.9274716717742355
+    },
+    "choose_command_p95_usec": {
+      "before": 105064,
+      "after": 105979,
+      "delta": 915,
+      "delta_pct": 0.8708977385212823
+    }
+  },
+  "variants": {
+    "before": {
+      "assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "4173ce7a-78a8-415b-8620-d20ba342690e",
+        "assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-status-sort-pair-c8d1aa3a\\case\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "assembly_sha256": "9206396ed20a3e33c673f70f62a14a91cdf9578c3244a497dee1f6c9f6d3b89a",
+        "configuration": "Release",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_and_distance_band",
+        "probe_schema": 1,
+        "processor_count": 32,
+        "runtime": ".NET 8.0.34"
+      },
+      "run": {
+        "seed": 16811,
+        "args": [
+          "C:\\Users\\14344\\AppData\\Local\\Programs\\Godot\\4.6.2-net\\Godot_v4.6.2-stable_mono_win64\\godot_console.EXE",
+          "--headless",
+          "--path",
+          "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-status-sort-pair-c8d1aa3a\\case",
+          "--script",
+          "tests/battle_runtime/benchmarks/run_battle_ai_large_scale_50x50_benchmark.cs"
+        ],
+        "settings": {
+          "AI_LARGE_BENCH_FIXED_SEED": "16811",
+          "AI_LARGE_BENCH_WARMUP_AI_TURNS": "0",
+          "AI_LARGE_BENCH_MAX_AI_TURNS": "2147483647",
+          "AI_LARGE_BENCH_MAX_ITERATIONS": "0",
+          "AI_LARGE_BENCH_MEASURED_RUNS": "1",
+          "AI_LARGE_BENCH_TOP_HOTSPOTS": "25",
+          "AI_LARGE_BENCH_PROGRESS_EVERY": "256",
+          "AI_LARGE_BENCH_MUTATION_GUARD_ENABLED": "0",
+          "AI_LARGE_BENCH_MUTATION_GUARD_ABORT_PROCESS": "0",
+          "MAGIC_LIFECYCLE_STRICT": "1",
+          "MAGIC_LIFECYCLE_TRACE": "1"
+        },
+        "order": 2,
+        "profiler": "none",
+        "reused_previous_release_artifacts": true,
+        "intended_release_files_sha256": {
+          "magic.dll": "9206396ed20a3e33c673f70f62a14a91cdf9578c3244a497dee1f6c9f6d3b89a",
+          "magic.pdb": "2e188d78b5a4503c16b4d21e7b8dbffed0bd366878290c923b3073330efe49c3",
+          "magic.runtimeconfig.json": "2fa0b19e9ba0d01bf6fc57c18cbd4b03f808c229ac05316e321b62824c1aea9c"
+        },
+        "deployed_files_sha256": {
+          "magic.dll": "9206396ed20a3e33c673f70f62a14a91cdf9578c3244a497dee1f6c9f6d3b89a",
+          "magic.pdb": "2e188d78b5a4503c16b4d21e7b8dbffed0bd366878290c923b3073330efe49c3",
+          "magic.runtimeconfig.json": "2fa0b19e9ba0d01bf6fc57c18cbd4b03f808c229ac05316e321b62824c1aea9c"
+        },
+        "console_pid": 42520,
+        "exit_code": 0,
+        "process_elapsed_seconds": 398.52145369991194,
+        "debug_hash_verified": true
+      },
+      "build": {
+        "exit_code": 0,
+        "command": [
+          "dotnet",
+          "build",
+          "magic.csproj",
+          "-c",
+          "Release",
+          "--no-incremental",
+          "-v",
+          "minimal",
+          "-p:UseSharedCompilation=false"
+        ],
+        "source_file_sha256": "7c219c511a29a19658f200d7a902c2608a041874369745508da42fe2faa40962",
+        "release_files_sha256": {
+          "magic.dll": "9206396ed20a3e33c673f70f62a14a91cdf9578c3244a497dee1f6c9f6d3b89a",
+          "magic.pdb": "2e188d78b5a4503c16b4d21e7b8dbffed0bd366878290c923b3073330efe49c3",
+          "magic.runtimeconfig.json": "2fa0b19e9ba0d01bf6fc57c18cbd4b03f808c229ac05316e321b62824c1aea9c"
+        }
+      },
+      "lifecycle": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0",
+      "had_stderr": false,
+      "modules": {
+        "process_id": 35580,
+        "modules": [
+          {
+            "ModuleName": "coreclr.dll",
+            "FileName": "C:\\Users\\14344\\AppData\\Local\\Microsoft\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\coreclr.dll"
+          },
+          {
+            "ModuleName": "GodotPlugins.dll",
+            "FileName": "C:\\Users\\14344\\AppData\\Local\\Programs\\Godot\\4.6.2-net\\Godot_v4.6.2-stable_mono_win64\\GodotSharp\\Api\\Debug\\GodotPlugins.dll"
+          },
+          {
+            "ModuleName": "GodotSharp.dll",
+            "FileName": "C:\\Users\\14344\\AppData\\Local\\Programs\\Godot\\4.6.2-net\\Godot_v4.6.2-stable_mono_win64\\GodotSharp\\Api\\Debug\\GodotSharp.dll"
+          }
+        ]
+      }
+    },
+    "after": {
+      "assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "9be6f4c1-a82d-45f0-90be-28da45d32199",
+        "assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-status-sort-pair-c8d1aa3a\\case\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+        "assembly_sha256": "c919dd430b516c48f9be9c411e62ef4d92c26f97a71e93d7f68895bd7ed3d0a0",
+        "configuration": "Release",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_and_distance_band",
+        "probe_schema": 1,
+        "processor_count": 32,
+        "runtime": ".NET 8.0.34"
+      },
+      "run": {
+        "seed": 16811,
+        "args": [
+          "C:\\Users\\14344\\AppData\\Local\\Programs\\Godot\\4.6.2-net\\Godot_v4.6.2-stable_mono_win64\\godot_console.EXE",
+          "--headless",
+          "--path",
+          "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-status-sort-pair-c8d1aa3a\\case",
+          "--script",
+          "tests/battle_runtime/benchmarks/run_battle_ai_large_scale_50x50_benchmark.cs"
+        ],
+        "settings": {
+          "AI_LARGE_BENCH_FIXED_SEED": "16811",
+          "AI_LARGE_BENCH_WARMUP_AI_TURNS": "0",
+          "AI_LARGE_BENCH_MAX_AI_TURNS": "2147483647",
+          "AI_LARGE_BENCH_MAX_ITERATIONS": "0",
+          "AI_LARGE_BENCH_MEASURED_RUNS": "1",
+          "AI_LARGE_BENCH_TOP_HOTSPOTS": "25",
+          "AI_LARGE_BENCH_PROGRESS_EVERY": "256",
+          "AI_LARGE_BENCH_MUTATION_GUARD_ENABLED": "0",
+          "AI_LARGE_BENCH_MUTATION_GUARD_ABORT_PROCESS": "0",
+          "MAGIC_LIFECYCLE_STRICT": "1",
+          "MAGIC_LIFECYCLE_TRACE": "1"
+        },
+        "order": 1,
+        "profiler": "none",
+        "reused_previous_release_artifacts": true,
+        "intended_release_files_sha256": {
+          "magic.dll": "c919dd430b516c48f9be9c411e62ef4d92c26f97a71e93d7f68895bd7ed3d0a0",
+          "magic.pdb": "ca96fc5555a54123b7f0da8204f8ddac3c9c2a6bbf97ea3facf90eab742c0cdd",
+          "magic.runtimeconfig.json": "2fa0b19e9ba0d01bf6fc57c18cbd4b03f808c229ac05316e321b62824c1aea9c"
+        },
+        "deployed_files_sha256": {
+          "magic.dll": "c919dd430b516c48f9be9c411e62ef4d92c26f97a71e93d7f68895bd7ed3d0a0",
+          "magic.pdb": "ca96fc5555a54123b7f0da8204f8ddac3c9c2a6bbf97ea3facf90eab742c0cdd",
+          "magic.runtimeconfig.json": "2fa0b19e9ba0d01bf6fc57c18cbd4b03f808c229ac05316e321b62824c1aea9c"
+        },
+        "console_pid": 46540,
+        "exit_code": 0,
+        "process_elapsed_seconds": 414.17327089991886,
+        "debug_hash_verified": true
+      },
+      "build": {
+        "exit_code": 0,
+        "command": [
+          "dotnet",
+          "build",
+          "magic.csproj",
+          "-c",
+          "Release",
+          "--no-incremental",
+          "-v",
+          "minimal",
+          "-p:UseSharedCompilation=false"
+        ],
+        "source_file_sha256": "c5e061ca40c398805fc0a12571a04b4b5a73746f11e8a389ce0243b6b78f8524",
+        "release_files_sha256": {
+          "magic.dll": "c919dd430b516c48f9be9c411e62ef4d92c26f97a71e93d7f68895bd7ed3d0a0",
+          "magic.pdb": "ca96fc5555a54123b7f0da8204f8ddac3c9c2a6bbf97ea3facf90eab742c0cdd",
+          "magic.runtimeconfig.json": "2fa0b19e9ba0d01bf6fc57c18cbd4b03f808c229ac05316e321b62824c1aea9c"
+        }
+      },
+      "lifecycle": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0",
+      "had_stderr": false,
+      "modules": {
+        "modules": [
+          {
+            "ModuleName": "coreclr.dll",
+            "FileName": "C:\\Users\\14344\\AppData\\Local\\Microsoft\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\coreclr.dll"
+          },
+          {
+            "ModuleName": "GodotPlugins.dll",
+            "FileName": "C:\\Users\\14344\\AppData\\Local\\Programs\\Godot\\4.6.2-net\\Godot_v4.6.2-stable_mono_win64\\GodotSharp\\Api\\Debug\\GodotPlugins.dll"
+          },
+          {
+            "ModuleName": "GodotSharp.dll",
+            "FileName": "C:\\Users\\14344\\AppData\\Local\\Programs\\Godot\\4.6.2-net\\Godot_v4.6.2-stable_mono_win64\\GodotSharp\\Api\\Debug\\GodotSharp.dll"
+          }
+        ],
+        "process_id": 47060
+      }
+    }
+  }
+}

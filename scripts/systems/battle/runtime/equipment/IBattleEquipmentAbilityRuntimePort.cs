@@ -25,6 +25,7 @@ internal interface IBattleEquipmentAbilityRuntimePort
     IReadOnlyDictionary<StringName, ItemDefinition> GetItemDefIndexTyped();
     IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition>
         GetEquipmentAbilityBindingIndexTyped();
+    BattleEquipmentAbilityRuntimeService.ActiveBindingIndex GetActiveEquipmentBindingIndexTyped();
     void AppendDamageResultLogLines(
         BattleEventBatch batch,
         string subjectLabel,

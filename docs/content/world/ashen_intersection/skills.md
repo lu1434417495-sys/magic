@@ -157,41 +157,46 @@
 ## 四、按现有 skill_id 的实现拆分
 
 判定标准：
-- `可直接复用现有 skill_id`：当前 `progression_content_registry.gd` 里已经有足够接近的技能定义，首版只需要在据点奖励里发已有 `skill_unlock`，不需要再新增技能条目。
-- `需要新增到 progression_content_registry.gd`：当前没有足够接近的已注册技能，或者一旦借用现有 `skill_id` 就会丢掉这个黑魂技能的核心身份。
+- `可直接复用现有 skill_id`：当前 strict JSON 技能域已经有足够接近的定义，首版只需要在据点奖励里发已有 `skill_unlock`，不需要再新增技能条目。
+- `需要新增到 strict JSON 技能域`：当前没有足够接近的已注册技能，或者一旦借用现有 `skill_id` 就会丢掉这个黑魂技能的核心身份。
 - 本节按“当前仓库真实已注册技能”判断，不按其他设计文档里尚未落库的技能名判断。
+
+正式技能由 `scripts/player/progression/SkillContentRegistry.cs` 从
+`data/configs/json/skills/` 载入；新增条目必须走该 strict JSON 合同、定义投影和现有校验链。
 
 ### 1. 可直接复用现有 `skill_id`
 
 | 灰烬交界技能 | 可复用 skill_id | 结论说明 |
 | --- | --- | --- |
-| `ashen_shield_parry` | `warrior_shield_bash` | 当前已有 `近战单体 + 伤害 + staggered` 组合，可直接拿来充当首版的“破势盾反”；缺少“对防御姿态追加 armor_break”这一层细化规则，但不影响首版落地。 |
-| `ashen_guard_kick` | `warrior_guard_break` | 当前已有 `近战单体 + armor_break` 的破防技能，功能定位和“踢击破防”一致；虽然不是踢击表现，且没有 `移除 guard`，但首版足以承担“开口子”的职能。 |
-| `ashen_black_fire_orb` | `mage_fireball` | 当前已有 `地面施法 + 半径 1 火焰范围伤害`，可以直接作为黑火球的现成替身；首版只会缺少“黑火”标签和附带灼烧。 |
-| `ashen_heal_prayer` | `priest_healing_light` | 当前已有 `射程 4 单体友军治疗 14`，和治愈祷告几乎一一对应，是最标准的直接复用项。 |
+| `ashen_shield_parry` | `warrior_shield_bash` | 可复用为首版盾击。命中后目标体质豁免失败可被晕眩，需盾牌。专属防御姿态判定仍需单独配置。 |
+| `ashen_guard_kick` | `warrior_guard_break` | 可复用为耐久破甲。命中且目标力量豁免失败时损伤身体护甲耐久。踢击表现和移除防御姿态属于独立设计。 |
+| `ashen_black_fire_orb` | `mage_fireball` | 可复用火球术。0–2 级为单体火焰伤害，3 级起扩及十字范围并附加灼烧。黑火身份仍需独立定义。 |
 
 首版如果走这条路径，可以在据点奖励里直接发：
 - `warrior_shield_bash`
 - `warrior_guard_break`
 - `mage_fireball`
-- `priest_healing_light`
 
-### 2. 需要新增到 `progression_content_registry.gd`
+`ashen_heal_prayer` 暂不列为直接复用项：本文原先列出的 `priest_healing_light` 不在当前
+正式技能 JSON 中。需要先确认一个现有治疗技能的完整定义与职业/目标合同，或将它作为新增
+`ashen_` 技能 authoring。
+
+### 2. 需要新增到 strict JSON 技能域
 
 | 灰烬交界技能 | 需要新增的原因 |
 | --- | --- |
-| `ashen_roll` | 当前没有任何 `self 位移 + 闪避提升` 的主动技能；这不是换皮问题，而是现有技能表里根本没有对应条目。 |
+| `ashen_roll` | 现有 `archer_evasive_roll` 可提供两格自动退避和闪避增益。若首版需要玩家自行选落点，应为该技能另行定义目标和位移规则。 |
 | `ashen_leaping_cleave` | 当前没有“突进到落点后再打半径 1”的跃进重击；`charge` 是直线冲锋专用，不是跳劈重斩。 |
 | `ashen_soul_arrow` | 当前没有干净的“法师系单体奥术箭”；`mage_ice_lance` 自带冰冻，`priest_judgment_ray` 又是圣职光束，直接借用都会偏题。 |
 | `ashen_great_soul_arrow` | 当前没有“高伤版灵魂箭”这一条单点咒术分层，必须单独补一个更厚的远程单体法术。 |
 | `ashen_firebomb` | 虽然范围结构接近 `mage_fireball`，但它的定位是“通用投掷物”，不应直接继承法师技能的职业标签和法术身份。 |
-| `ashen_force_burst` | 当前没有 `self radius 1 + 推退` 的近身震荡技；运行时里也没有通用推退效果条目，不能只靠借现有技能 ID 解决。 |
+| `ashen_force_burst` | 需要定义以自身为中心、半径 1 的近身震荡，沿用现有强制位移效果并核对推退方向、目标范围与接触结算。 |
 | `ashen_lightning_spear` | 当前没有真正的“直线雷枪”；`mage_chain_lightning` 是十字 AOE，`priest_judgment_ray` 没有雷系和 `shocked` 身份。 |
 | `ashen_dark_edge` | 当前没有“黑暗单体法术 + 奥脆 / 吸魂延展”这一支；连配套状态也不是现成可复用项。 |
 
 ### 3. 对接建议
 
-- 如果目标是 `最快可玩版本`，据点先直接发上面 4 个现成 `skill_id`，其余 8 个再逐步补进 `progression_content_registry.gd`。
+- 如果目标是 `最快可玩版本`，据点先直接发上面 3 个已核实存在的 `skill_id`；治疗祷告和其余技能须先完成定义核对或新增 strict JSON authoring。
 - 如果目标是 `保留灰烬交界独立技能身份`，那就把这 12 个都做成独立 `ashen_` 条目，只是在效果层尽量复用现有战斗模板。
 - 就当前仓库状态看，优先新增顺序建议是：
   - `ashen_roll`

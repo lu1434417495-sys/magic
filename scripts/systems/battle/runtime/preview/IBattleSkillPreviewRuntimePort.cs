@@ -58,6 +58,8 @@ internal interface IBattleSkillPreviewRuntimePort
         DamageResolutionContext context,
         System.Action<string> limitationSink
     );
+    bool HasIncomingAttackSpatialReactionBinding(BattleUnitReadView target);
+    bool HasQualifiedRangedHitPreviewState(BattleUnitReadView source);
 
     BattleSpecialProfileGateResult PreviewSpecialProfileSkill(
         SkillDefinition skillDefinition,

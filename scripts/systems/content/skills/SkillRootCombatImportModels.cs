@@ -56,6 +56,7 @@ internal enum SkillRuntimeBehaviorImportKind
     CrownBreak,
     DoomSentence,
     MisstepToScheme,
+    PracticeAuraActivation,
 }
 internal enum AttributeModifierImportMode { Flat, Percent }
 internal enum CombatWeaponRangePolicyImportKind { CurrentWeapon, Configured, CurrentWeaponPlusConfigured }

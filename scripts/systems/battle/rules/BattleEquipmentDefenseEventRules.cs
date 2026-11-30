@@ -120,7 +120,7 @@ internal static class BattleEquipmentDefenseEventRules
     {
         if (state == null || origin != BattleDamageOriginKind.MainDirectEffect
             || !BattleTargetTeamRules.IsUnitValidForFilter(attacker, target, "enemy")) return false;
-        foreach (var protector in state.GetUnitsTyped().Where(p => p?.IsAlive() == true)
+        foreach (var protector in state.EnumerateUnitsReadOnly().Where(p => p?.IsAlive() == true)
             .OrderBy(p => p.unit_id.ToString(), StringComparer.Ordinal))
         {
             if (!BattleTargetTeamRules.IsUnitValidForFilter(protector, target, "ally")) continue;
@@ -130,7 +130,7 @@ internal static class BattleEquipmentDefenseEventRules
                     || !protector.EquipmentDefenseState.Preparations.TryGetValue(source.Key, out var preparation)
                     || preparation.TargetUnitId != target.unit_id
                     || !BattleEquipmentDefenseRules.InReach(state, grid, protector, target, cover.TargetRadius)) continue;
-                protector.EquipmentDefenseState.Preparations.Remove(source.Key);
+                state.GetUnitForWrite(protector.unit_id).EquipmentDefenseState.Preparations.Remove(source.Key);
                 action?.DefenseEvent?.CancelledTargetIds.Add(target.unit_id);
                 return true;
             }

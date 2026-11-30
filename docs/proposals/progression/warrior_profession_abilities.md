@@ -12,7 +12,7 @@
 
 - `data/configs/json/professions/content.json` 的战士说明已明确“职业等级提供基础体能与战斗素养，具体风格由学习和融合出的技能体系决定”；职业生命骰 d10，基础攻击成长 full。
 - 战士当前仅在职业 1 级授予被动“强健”：纯人物生命上限 +20%，战斗中体力自然恢复 +50%。定义位于 `data/configs/json/skills/warrior_14.json`。前者不放大装备和临时效果提供的生命上限。
-- 当前七个职业的生产配置均为 `max_rank = 5`；设计上限为职业 20 级。本提案覆盖 1–20 级，但不代表 6–20 级晋升已经开放。
+- 七个生产职业均已开放 1–20 阶晋升。已落地的战士门槛与能力见 [战士晋升与职业特性](../../design/progression/warrior_rank_features.md)。本文保留早期候选能力。
 - `ProfessionDefinition.GetGrantedSkillsForRank` 按到达的职业等级精确授予；`ProgressionService.GrantProfessionSkills` 标记习得和职业来源，并不把技能等级自动同步为职业等级。
 - `AttributeService.IsSkillModifierActive` 检查授予职业是否活跃；新职业能力也应遵守这一来源门槛。
 - `BattleUnitTurnState` / `BattleMovementService` 存在普通移动锁定；基础每次行动移动额度为 2 点。增加移动额度不等于允许行动后再次移动。

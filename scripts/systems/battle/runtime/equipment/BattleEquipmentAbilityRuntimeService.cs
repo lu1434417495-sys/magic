@@ -23,15 +23,17 @@ internal sealed class BattleEquipmentAbilityTargetMarkExpiredContext
 
 internal sealed class BattleEquipmentAbilityGrantedSkillUsedContext
 {
+    private static readonly StringName EmptyStringName = "";
+
     public BattleUnitState SourceUnit { get; init; }
     public BattleUnitState TargetUnit { get; init; }
     public Vector2I? TargetCoord { get; init; }
     public BattleState BattleState { get; init; }
     public BattleEventBatch Batch { get; init; }
-    public StringName BindingId { get; init; } = "";
-    public StringName GrantedActionId { get; init; } = "";
-    public StringName SkillId { get; init; } = "";
-    public StringName SkillEntryId { get; init; } = "";
+    public StringName BindingId { get; init; } = EmptyStringName;
+    public StringName GrantedActionId { get; init; } = EmptyStringName;
+    public StringName SkillId { get; init; } = EmptyStringName;
+    public StringName SkillEntryId { get; init; } = EmptyStringName;
     public BattleEquipmentSkillUseOutcome SkillOutcome { get; init; } =
         BattleEquipmentSkillUseOutcome.Empty;
     public bool PreviewSkillOutcomeSupported { get; init; } = true;
@@ -66,6 +68,8 @@ internal sealed class BattleEquipmentAbilityTurnEndContext
 /// </summary>
 internal readonly struct EquipmentAbilityFactContext
 {
+    private static readonly StringName EmptyStringName = "";
+
     internal readonly EquipmentAbilityEventFacts Events;
     internal readonly BattleState BattleState;
 
@@ -105,8 +109,8 @@ internal readonly struct EquipmentAbilityFactContext
     ) => new(
         new EquipmentAbilityEventFacts(
             false,
-            skillId: context?.SkillId ?? new StringName(""),
-            saveTag: context?.SaveTag ?? new StringName(""),
+            skillId: context?.SkillId ?? EmptyStringName,
+            saveTag: context?.SaveTag ?? EmptyStringName,
             effectCategories: context?.EffectCategories,
             damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown
         ),
@@ -118,8 +122,8 @@ internal readonly struct EquipmentAbilityFactContext
     ) => new(
         new EquipmentAbilityEventFacts(
             context?.CriticalHit == true,
-            skillId: context?.SkillId ?? new StringName(""),
-            saveTag: context?.SaveTag ?? new StringName(""),
+            skillId: context?.SkillId ?? EmptyStringName,
+            saveTag: context?.SaveTag ?? EmptyStringName,
             effectCategories: context?.EffectCategories,
             damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown
         ),
@@ -135,7 +139,7 @@ internal readonly struct EquipmentAbilityFactContext
         new EquipmentAbilityEventFacts(
             context?.CriticalHit == true,
             hpDamage: context?.WeaponHpDamage ?? 0,
-            skillId: context?.SkillId ?? new StringName(""),
+            skillId: context?.SkillId ?? EmptyStringName,
             damageOriginKind: context?.DamageOriginKind ?? BattleDamageOriginKind.Unknown
         ),
         context?.BattleState
@@ -146,7 +150,7 @@ internal readonly struct EquipmentAbilityFactContext
     ) => new(
         new EquipmentAbilityEventFacts(
             context?.CriticalHit == true,
-            skillId: context?.SkillId ?? new StringName("")
+            skillId: context?.SkillId ?? EmptyStringName
         ),
         context?.BattleState
     );
@@ -157,7 +161,7 @@ internal readonly struct EquipmentAbilityFactContext
     ) => new(
         new EquipmentAbilityEventFacts(
             false,
-            skillId: context?.skill_definition?.SkillId ?? new StringName("")
+            skillId: context?.skill_definition?.SkillId ?? EmptyStringName
         ),
         context?.battle_state ?? fallbackState
     );
@@ -170,7 +174,7 @@ internal readonly struct EquipmentAbilityFactContext
             rawDamage: context?.RawDamage ?? 0,
             hpDamage: context?.HpDamage ?? 0,
             hpBefore: context?.HpBefore ?? 0,
-            damageTag: context?.DamageTag ?? new StringName(""),
+            damageTag: context?.DamageTag ?? EmptyStringName,
             isEquipmentGenerated: context?.IsEquipmentGenerated == true,
             isSelfDamage: context?.IsSelfDamage == true,
             originalTypeHpDamage: context?.OriginalTypeHpDamage ?? 0,
@@ -193,7 +197,7 @@ internal readonly struct EquipmentAbilityFactContext
                 skillKilledTargetCount: outcome.KilledTargetCount,
                 skillHpDamageDealt: outcome.HpDamageDealt,
                 skillUnmovedTargetCount: outcome.UnmovedTargetCount,
-                skillId: context?.SkillId ?? new StringName("")
+                skillId: context?.SkillId ?? EmptyStringName
             ),
             context?.BattleState
         );
@@ -220,8 +224,10 @@ internal readonly struct EquipmentAbilityFactContext
 
 internal sealed class BattleEquipmentAbilityLootQuantityMultiplierResult
 {
-    public StringName BindingId { get; init; } = "";
-    public StringName ActionId { get; init; } = "";
+    private static readonly StringName EmptyStringName = "";
+
+    public StringName BindingId { get; init; } = EmptyStringName;
+    public StringName ActionId { get; init; } = EmptyStringName;
     public LootQuantityMultiplierActionPayloadDefinition Payload { get; init; }
 }
 
@@ -286,8 +292,10 @@ internal sealed class BattleEquipmentAbilityOnKillResult
 
 internal sealed class BattleEquipmentAbilitySummonResult
 {
-    public StringName BindingId { get; init; } = "";
-    public StringName ActionId { get; init; } = "";
+    private static readonly StringName EmptyStringName = "";
+
+    public StringName BindingId { get; init; } = EmptyStringName;
+    public StringName ActionId { get; init; } = EmptyStringName;
     public int RequestedCount { get; init; }
     public int CreatedCount { get; init; }
 }
@@ -296,8 +304,13 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     IBattleEquipmentCombatReactionSink,
     IBattleFatalInterceptArbiter
 {
+    private static readonly StringName EmptyStringName = "";
     private static readonly StringName DropKindItem = "item";
     internal static readonly StringName StackModeMax = "max";
+
+    private readonly Dictionary<(StringName EffectiveInstanceKey, StringName BindingId), string> _chargeSourceKeyCache = new();
+    private readonly Dictionary<(StringName EffectiveInstanceKey, StringName BindingId, StringName ProfileId), string> _defenseSourceKeyCache = new();
+    private readonly Dictionary<(StringName EffectiveInstanceKey, StringName BindingId, StringName ModifierId, string Purpose), StringName> _spellStateKeyCache = new();
 
     private IBattleEquipmentAbilityRuntimePort _runtime;
     private BattleDamageResolver _damageResolver;
@@ -321,8 +334,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     internal BattleEquipmentAbilityRuntimeService()
     {
         _queryPorts = new EquipmentQueryPorts(this);
-        _temporaryHitPointResolver = new BattleEquipmentTemporaryHitPointResolver(CollectActiveBindings);
-        SpellAbsorptionResolver = new BattleEquipmentSpellAbsorptionResolver(CollectActiveBindings);
+        _temporaryHitPointResolver = new BattleEquipmentTemporaryHitPointResolver(QueryActiveBindings);
+        SpellAbsorptionResolver = new BattleEquipmentSpellAbsorptionResolver(QueryActiveBindings);
     }
 
     internal void Setup(IBattleEquipmentAbilityRuntimePort runtime, BattleDamageResolver damageResolver)
@@ -402,7 +415,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             _conditionEvaluator,
             _summonResolver,
             _directEffectActionResolver,
-            CollectActiveBindings,
+            QueryActiveBindings,
             ResolveItemDef,
             RollGatePasses,
             SupportsIndependentDefensePreview,
@@ -622,11 +635,11 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             {
                 if (
                     trail == null
-                    || trail.TrailId == ""
+                    || trail.TrailId?.IsEmpty != false
                     || trail.DurationTu <= 0
                     || trail.DamageDice?.Terms?.Count != 1
                     || (
-                        trail.RequiredSkillId != ""
+                        trail.RequiredSkillId?.IsEmpty == false
                         && trail.RequiredSkillId != normalizedSkillId
                     )
                 )
@@ -639,7 +652,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                     activeBinding.Binding,
                     trail
                 );
-                if (trail.ReplacementGroupId == "")
+                if (trail.ReplacementGroupId?.IsEmpty != false)
                 {
                     ungrouped.Add(candidate);
                     continue;
@@ -691,7 +704,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             StringName fieldInstanceId = new(
                 $"equipment_movement_trail:{sourceUnit.unit_id}:{nonce}:{candidate.Binding.BindingId}:{trail.TrailId}"
             );
-            SkillDefinition skillDefinition = normalizedSkillId != ""
+            SkillDefinition skillDefinition = normalizedSkillId?.IsEmpty == false
                 ? _runtime.GetSkillDefinitionTyped(normalizedSkillId)
                 : null;
             foreach (Vector2I coord in trailCoords)
@@ -933,7 +946,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         if (
             state == null
             || enteredUnit == null
-            || enteredUnit.unit_id == ""
+            || enteredUnit.unit_id?.IsEmpty != false
             || enteredUnit.IsAlive() != true
         )
         {
@@ -1040,8 +1053,8 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         if (
             context == null
             || context.SourceUnit == null
-            || context.BindingId == ""
-            || context.GrantedActionId == ""
+            || context.BindingId?.IsEmpty != false
+            || context.GrantedActionId?.IsEmpty != false
         )
         {
             return false;
@@ -1049,9 +1062,10 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
 
         EquipmentAbilityFactContext factContext =
             EquipmentAbilityFactContext.FromGrantedSkillUsed(context);
-        bool hadHuntForm = false;
-        foreach (var hunt in BattleEquipmentHuntRules.GetActiveProfiles(context.BattleState, context.SourceUnit))
-            hadHuntForm |= hunt.Profile.FormStatusId != "";
+        bool hadHuntForm = BattleEquipmentHuntRules.HasActiveHuntForm(
+            context.BattleState,
+            context.SourceUnit
+        );
         bool changed = _temporaryHitPointResolver.ResolveGrantedSkill(context);
         changed |= ResolveGrantedBattleResource(context);
         changed |= PreviewTemporarySkillPreparation(context);
@@ -1096,7 +1110,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             if (
                 grant != null
                 && grant.GrantedActionId == grantId
-                && (skillId == "" || grant.SkillId == skillId)
+                && (skillId?.IsEmpty != false || grant.SkillId == skillId)
             )
             {
                 return true;
@@ -1195,12 +1209,12 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                         sourceUnit,
                         targetUnit,
                         skillDefinition,
-                        binding?.TraitId ?? new StringName(""),
-                        binding?.BindingId ?? new StringName(""),
-                        action?.ActionId ?? new StringName(""),
+                        binding?.TraitId ?? EmptyStringName,
+                        binding?.BindingId ?? EmptyStringName,
+                        action?.ActionId ?? EmptyStringName,
                         activeBinding.Source
                             ?.SourceEquipmentInstanceId
-                            ?? new StringName("")
+                            ?? EmptyStringName
                     )
                 );
             if (!plan.DefinitionAvailable)
@@ -1243,7 +1257,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                 candidate == null
                 || candidate.IsAlive() != true
                 || candidate.unit_id == sourceUnit.unit_id
-                || candidate.unit_id == (defeatedUnit?.unit_id ?? new StringName(""))
+                || candidate.unit_id == (defeatedUnit?.unit_id ?? EmptyStringName)
                 || !ImmediateWeaponAttackTeamFilterPasses(sourceUnit, candidate, payload.TargetTeamFilter)
                 || BattleGridDistanceService.GetDistanceBetweenUnits(anchorUnit, candidate) > radius
             )
@@ -1274,7 +1288,9 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
                 int rightDistance = BattleGridDistanceService.GetDistanceBetweenUnits(anchorUnit, right);
                 if (leftDistance != rightDistance)
                     return leftDistance.CompareTo(rightDistance);
-                return string.CompareOrdinal(left.unit_id.ToString(), right.unit_id.ToString());
+                return left.unit_id == right.unit_id
+                    ? 0
+                    : string.CompareOrdinal(left.unit_id.ToString(), right.unit_id.ToString());
             }
         );
         return result;
@@ -1287,7 +1303,7 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     )
     {
         StringName filter = ProgressionDataUtils.to_string_name(targetTeamFilter);
-        if (filter == "")
+        if (filter?.IsEmpty != false)
             filter = BattleTypedNames.TargetFilterEnemy;
         return BattleTargetTeamRules.IsUnitValidForFilter(sourceUnit, candidate, filter);
     }
@@ -1991,11 +2007,11 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         Vector2I rescueOrigin = context.OriginalAnchor ?? context.TargetUnit.GetAnchorCoord();
         if (canApply)
         {
-            if (candidate.Intercept.UpgradeTraitId != "" && context.TargetUnit.HasEffectiveTrait(candidate.Intercept.UpgradeTraitId))
+            if (candidate.Intercept.UpgradeTraitId?.IsEmpty == false && context.TargetUnit.HasEffectiveTrait(candidate.Intercept.UpgradeTraitId))
                 TryRelocateAfterRescue(context, rescueOrigin, candidate.Intercept.UpgradedSafeTeleportRadius);
             ResolvePostProtectionRelocations(context, rescueOrigin);
         }
-        if (probability > 0 && candidate.Intercept.OriginBurstSkillId != "")
+        if (probability > 0 && candidate.Intercept.OriginBurstSkillId?.IsEmpty == false)
         {
             var burst = ResolveOriginBurst(candidate, context, rescueOrigin, preview: true,
                 probability, applyToDetachedState: canApply);
@@ -2146,10 +2162,10 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
 
     private static int ResolveFatalPercentRecovery(BattleUnitState targetUnit, EquipmentFatalInterceptDefinition intercept)
     {
-        if (intercept.RecoveryMinimumHp == 0 && intercept.UpgradeTraitId == "")
+        if (intercept.RecoveryMinimumHp == 0 && intercept.UpgradeTraitId?.IsEmpty != false)
             return ResolveMaxHpPercentRecovery(targetUnit, intercept.RecoveryPercentBasisPoints);
         int maxHp = Math.Max(targetUnit?.attribute_snapshot?.GetValue(AttributeService.HP_MAX) ?? 0, 1);
-        int minimum = intercept.UpgradeTraitId != "" && targetUnit.HasEffectiveTrait(intercept.UpgradeTraitId)
+        int minimum = intercept.UpgradeTraitId?.IsEmpty == false && targetUnit.HasEffectiveTrait(intercept.UpgradeTraitId)
             ? intercept.UpgradedRecoveryMinimumHp : intercept.RecoveryMinimumHp;
         long rounded = ((long)maxHp * Math.Clamp(intercept.RecoveryPercentBasisPoints, 0, 10000) + 5000L) / 10000L;
         return (int)Math.Min(maxHp, Math.Max(minimum, rounded));
@@ -2277,22 +2293,30 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         );
         if (orderCompare != 0)
             return orderCompare;
-        int bindingCompare = string.CompareOrdinal(
-            left.Binding.BindingId.ToString(),
-            right.Binding.BindingId.ToString()
-        );
-        if (bindingCompare != 0)
-            return bindingCompare;
-        int sourceCompare = string.CompareOrdinal(
-            left.Source.EffectiveInstanceKey.ToString(),
-            right.Source.EffectiveInstanceKey.ToString()
-        );
-        if (sourceCompare != 0)
-            return sourceCompare;
-        return string.CompareOrdinal(
-            left.Intercept.InterceptId.ToString(),
-            right.Intercept.InterceptId.ToString()
-        );
+        if (left.Binding.BindingId != right.Binding.BindingId)
+        {
+            int bindingCompare = string.CompareOrdinal(
+                left.Binding.BindingId.ToString(),
+                right.Binding.BindingId.ToString()
+            );
+            if (bindingCompare != 0)
+                return bindingCompare;
+        }
+        if (left.Source.EffectiveInstanceKey != right.Source.EffectiveInstanceKey)
+        {
+            int sourceCompare = string.CompareOrdinal(
+                left.Source.EffectiveInstanceKey.ToString(),
+                right.Source.EffectiveInstanceKey.ToString()
+            );
+            if (sourceCompare != 0)
+                return sourceCompare;
+        }
+        return left.Intercept.InterceptId == right.Intercept.InterceptId
+            ? 0
+            : string.CompareOrdinal(
+                left.Intercept.InterceptId.ToString(),
+                right.Intercept.InterceptId.ToString()
+            );
     }
 
     private static BattleFatalInterceptAttemptResult BuildFatalInterceptAttempt(
@@ -2505,135 +2529,99 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
             yield return resolved;
     }
 
-    internal IEnumerable<ActiveEquipmentAbilityBinding> CollectActiveBindings(BattleUnitState sourceUnit)
-    {
-        IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> bindingIndex =
-            _runtime?.GetEquipmentAbilityBindingIndexTyped();
-        BattleEquipmentAbilitySourceListReadView sources =
-            sourceUnit?.GetEquipmentAbilitySourcesReadViewTyped()
-            ?? new BattleEquipmentAbilitySourceListReadView(
-                null
-            );
-        if (sourceUnit == null || bindingIndex == null || bindingIndex.Count == 0)
-        {
-            yield break;
-        }
-        var result = new List<ActiveEquipmentAbilityBinding>();
-        if (sources.IsPresent)
-        {
-            foreach (BattleEquipmentAbilitySourceReadView source in sources)
-            {
-                if (source?.AbilityIds == null)
-                    continue;
-                foreach (StringName abilityId in source.AbilityIds)
-                {
-                    StringName normalizedAbilityId = ProgressionDataUtils.to_string_name(abilityId);
-                    if (
-                        normalizedAbilityId != ""
-                        && bindingIndex.TryGetValue(
-                            normalizedAbilityId,
-                            out EquipmentAbilityBindingDefinition binding
-                        )
-                        && binding != null
-                        && binding.ActivationStatusId == ""
-                    )
-                    {
-                        result.Add(new ActiveEquipmentAbilityBinding(source, binding));
-                    }
-                }
-            }
-        }
+    internal string GetOrCreateChargeSourceKey(ActiveEquipmentAbilityBinding active) =>
+        GetOrCreateChargeSourceKey(active.Source.EffectiveInstanceKey, active.Binding.BindingId);
 
-        foreach (EquipmentAbilityBindingDefinition binding in bindingIndex.Values)
-        {
-            if (
-                binding == null
-                || binding.BindingId == ""
-                || binding.ActivationStatusId == ""
-                || !sourceUnit.HasStatusEffect(binding.ActivationStatusId)
-            )
-            {
-                continue;
-            }
-            bool requirementsMet = true;
-            foreach (StringName requiredTraitId in binding.RequiredEffectiveTraitIds)
-                if (!sourceUnit.HasEffectiveTrait(requiredTraitId))
-                {
-                    requirementsMet = false;
-                    break;
-                }
-            if (requirementsMet)
-                foreach (StringName excludedTraitId in binding.ExcludedEffectiveTraitIds)
-                    if (sourceUnit.HasEffectiveTrait(excludedTraitId))
-                    {
-                        requirementsMet = false;
-                        break;
-                    }
-            if (!requirementsMet) continue;
-            var statusSource = new BattleEquipmentAbilitySourceState
-            {
-                EffectiveInstanceKey = new StringName(
-                    $"battle_status:{sourceUnit.unit_id}:{binding.BindingId}"
-                ),
-                EquipmentDefId = new StringName(
-                    $"battle_status:{binding.ActivationStatusId}"
-                ),
-                SourceEquipmentInstanceId = "",
-                GearSetId = "",
-                SourceKind = EquipmentAbilitySourceKind.BattleStatusDerived,
-                AbilityIds = new List<StringName> { binding.BindingId },
-            };
-            result.Add(
-                new ActiveEquipmentAbilityBinding(
-                    new BattleEquipmentAbilitySourceReadView(statusSource),
-                    binding
-                )
-            );
-        }
-        result.Sort(CompareActiveBindings);
-        foreach (ActiveEquipmentAbilityBinding activeBinding in result)
-            yield return activeBinding;
-    }
-
-    private static int CompareActiveBindings(
-        ActiveEquipmentAbilityBinding left,
-        ActiveEquipmentAbilityBinding right
+    internal string GetOrCreateChargeSourceKey(
+        StringName effectiveInstanceKey,
+        StringName bindingId
     )
     {
-        int priorityCompare = BindingPriority(left.Binding).CompareTo(BindingPriority(right.Binding));
-        if (priorityCompare != 0)
-            return priorityCompare;
-        return string.CompareOrdinal(
-            left.Binding?.BindingId.ToString() ?? "",
-            right.Binding?.BindingId.ToString() ?? ""
-        );
+        var cacheKey = (effectiveInstanceKey, bindingId);
+        if (!_chargeSourceKeyCache.TryGetValue(cacheKey, out string key))
+        {
+            key = ChargeSourceKey(effectiveInstanceKey, bindingId);
+            _chargeSourceKeyCache[cacheKey] = key;
+        }
+        return key;
     }
 
-    private static int BindingPriority(EquipmentAbilityBindingDefinition binding)
+    internal string GetOrCreateDefenseSourceKey(
+        BattleEquipmentAbilitySourceReadView source,
+        StringName bindingId,
+        StringName profileId
+    )
     {
-        int priority = 0;
-        bool sawReaction = false;
-        foreach (EquipmentAbilityReactionDefinition reaction in binding?.Reactions ?? Array.Empty<EquipmentAbilityReactionDefinition>())
+        var cacheKey = (source.EffectiveInstanceKey, bindingId, profileId);
+        if (!_defenseSourceKeyCache.TryGetValue(cacheKey, out string key))
         {
-            if (reaction == null)
-                continue;
-            if (!sawReaction || reaction.Priority < priority)
-            {
-                priority = reaction.Priority;
-                sawReaction = true;
-            }
+            key = BattleEquipmentDefenseActivationRules.SourceKey(source, bindingId, profileId);
+            _defenseSourceKeyCache[cacheKey] = key;
         }
-        return priority;
+        return key;
+    }
+
+    internal StringName GetOrCreateSpellStateKey(
+        BattleEquipmentSpellSource source,
+        string purpose
+    )
+    {
+        var cacheKey = (source.EffectiveInstanceKey, source.BindingId, source.Modifier.ModifierId, purpose);
+        if (!_spellStateKeyCache.TryGetValue(cacheKey, out StringName stateKey))
+        {
+            stateKey = source.StateKey(purpose);
+            _spellStateKeyCache[cacheKey] = stateKey;
+        }
+        return stateKey;
+    }
+
+    internal IReadOnlyList<ActiveEquipmentAbilityBinding> CollectActiveBindings(
+        BattleUnitState unit
+    ) => QueryActiveBindings(unit);
+
+    internal IReadOnlyList<ActiveEquipmentAbilityBinding> CollectActiveBindings(
+        BattleUnitState unit,
+        List<ActiveEquipmentAbilityBinding> destList,
+        BindingCapability capabilityMask = BindingCapability.None
+    ) => QueryActiveBindings(unit, capabilityMask, destination: destList);
+
+    private IReadOnlyList<ActiveEquipmentAbilityBinding> QueryActiveBindings(
+        BattleUnitState unit,
+        BindingCapability capabilityMask = BindingCapability.None,
+        EquipmentAbilityTriggerKind? trigger = null,
+        List<ActiveEquipmentAbilityBinding> destination = null
+    )
+    {
+        destination?.Clear();
+        if (unit == null
+            || (unit.GetEquipmentAbilitySourcesReadViewTyped().Count == 0
+                && unit.GetStatusEffectCountTyped() == 0))
+            return destination ?? (IReadOnlyList<ActiveEquipmentAbilityBinding>)Array.Empty<ActiveEquipmentAbilityBinding>();
+        _runtime?.GetActiveEquipmentBindingIndexTyped()?.Collect(
+            unit, ref destination, capabilityMask, trigger, stopAtFirst: false
+        );
+        return destination ?? (IReadOnlyList<ActiveEquipmentAbilityBinding>)Array.Empty<ActiveEquipmentAbilityBinding>();
+    }
+
+    private bool HasActiveBinding(BattleUnitState unit, BindingCapability capabilityMask)
+    {
+        if (unit == null
+            || (unit.GetEquipmentAbilitySourcesReadViewTyped().Count == 0
+                && unit.GetStatusEffectCountTyped() == 0))
+            return false;
+        List<ActiveEquipmentAbilityBinding> unused = null;
+        return _runtime?.GetActiveEquipmentBindingIndexTyped()?.Collect(
+            unit, ref unused, capabilityMask, trigger: null, stopAtFirst: true
+        ) == true;
     }
 
     internal ItemDefinition ResolveItemDef(StringName itemId)
     {
         IReadOnlyDictionary<StringName, ItemDefinition> itemDefs =
             _runtime?.GetItemDefIndexTyped();
-        StringName normalizedItemId = ProgressionDataUtils.to_string_name(itemId);
-        return normalizedItemId != ""
+        return itemId?.IsEmpty == false
             && itemDefs != null
-            && itemDefs.TryGetValue(normalizedItemId, out ItemDefinition itemDef)
+            && itemDefs.TryGetValue(itemId, out ItemDefinition itemDef)
             ? itemDef
             : null;
     }
@@ -2667,7 +2655,11 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
     internal readonly record struct ActiveEquipmentAbilityBinding(
         BattleEquipmentAbilitySourceReadView Source,
         EquipmentAbilityBindingDefinition Binding
-    );
+    )
+    {
+        internal int Priority { get; init; }
+        internal string OrdinalId { get; init; }
+    }
 
     private readonly record struct ActiveMovementTrailCandidate(
         BattleEquipmentAbilitySourceReadView Source,
@@ -2683,21 +2675,31 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService :
         int priorityOrder = right.Trail.Priority.CompareTo(left.Trail.Priority);
         if (priorityOrder != 0)
             return priorityOrder;
-        int bindingOrder = string.CompareOrdinal(
-            left.Binding.BindingId.ToString(),
-            right.Binding.BindingId.ToString()
-        );
-        if (bindingOrder != 0)
-            return bindingOrder;
-        int trailOrder = string.CompareOrdinal(
-            left.Trail.TrailId.ToString(),
-            right.Trail.TrailId.ToString()
-        );
-        if (trailOrder != 0)
-            return trailOrder;
+        if (left.Binding.BindingId != right.Binding.BindingId)
+        {
+            int bindingOrder = string.CompareOrdinal(
+                left.Binding.BindingId.ToString(),
+                right.Binding.BindingId.ToString()
+            );
+            if (bindingOrder != 0)
+                return bindingOrder;
+        }
+        if (left.Trail.TrailId != right.Trail.TrailId)
+        {
+            int trailOrder = string.CompareOrdinal(
+                left.Trail.TrailId.ToString(),
+                right.Trail.TrailId.ToString()
+            );
+            if (trailOrder != 0)
+                return trailOrder;
+        }
+        StringName leftKey = left.Source?.EffectiveInstanceKey;
+        StringName rightKey = right.Source?.EffectiveInstanceKey;
+        if (leftKey == rightKey)
+            return 0;
         return string.CompareOrdinal(
-            left.Source?.EffectiveInstanceKey.ToString() ?? "",
-            right.Source?.EffectiveInstanceKey.ToString() ?? ""
+            leftKey is not null && !leftKey.IsEmpty ? leftKey.ToString() : "",
+            rightKey is not null && !rightKey.IsEmpty ? rightKey.ToString() : ""
         );
     }
 

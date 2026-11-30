@@ -1,13 +1,42 @@
 # 复杂回合制战棋 AI 模块架构与代码优化分步执行 Task 清单（v2.1）
 
-> **文档状态**：Proposal / 可直接派发执行（基于已验收的 [v2.1 纠偏技术规范](./battle_ai_architecture_optimization_spec_v2_1.md) 拆解）
-> **更新日期**：`2026-11-24`
+> **文档状态**：根据 [v2.1 规范](./battle_ai_architecture_optimization_spec_v2_1.md)形成的任务分解。Phase 0 与 Phase 1 的 `T0.1`–`T0.4`、`T1.1`–`T1.5` 已有代码落地，`T1.6` 已验收但未达标，Phase 2–4 尚未启动。逐卡状态见下文“实施状态”；任务卡正文保留原设计与验收目标。
+> **方案日期**：`2026-11-24`；**进展核对**：`2026-11-30`
 > **适用对象**：人类工程师与多 Agent 协作开发（每张卡片按 `1`–`3` 天可独立验证交付粒度拆解，满足单路径单写者、零跨层违例）
 > **全局红线**：
 > 1. 所有 C# 代码严守 `.NET 8` 零 `unsafe`（[magic.csproj](../../../magic.csproj) 未启用 `AllowUnsafeBlocks`）与 [Magic.ArchitectureAnalyzers](../../../tools/architecture/Magic.ArchitectureAnalyzers/Magic.ArchitectureAnalyzers.csproj) **0 豁免**分层门禁（[layer_rules.json](../../../tools/architecture/layer_rules.json)、[layer_baseline.json](../../../tools/architecture/layer_baseline.json)）；
 > 2. 离线纯 CLR 校验链（[Magic.ContentJsonValidation.Cli.csproj](../../../tools/content_json_validation/Magic.ContentJsonValidation.Cli.csproj)，`TreatWarningsAsErrors=true`）不得引入 Godot 依赖或仅挂载在 `magic.csproj` 的代码生成器依赖；
 > 3. **构建与 Godot 进程必须串行**（共享本工作区程序集输出），修改 C# 后先 `dotnet build` 再跑 `godot --headless --script ...`；
 > 4. Text-Only Git（严禁 `.nupkg`、二进制或临时基准图入库）；不做静默双 Schema 旧兼容层。
+
+---
+
+## 实施状态（2026-11-30 核对）
+
+依据 HEAD `d1049c03` 加未提交改动的工作树源码、[开发会话纪要](../../operations/session_log.md)和规范的[实施进展](./battle_ai_architecture_optimization_spec_v2_1.md#〇实施进展2026-11-30-核对)核对。“已落地”表示主体代码和关键符号存在；除特别注明外，各卡 DoD 未逐条复核。
+
+| Task | 状态 | 依据与缺口 |
+| :--- | :--- | :--- |
+| `T0.1` | 已落地 | [`ai_baseline.json`](../../../tests/battle_runtime/benchmarks/baselines/ai_baseline.json) 于 `2026-11-24 22:40` 重采（`82795afe`）；[50×50 压测](../../../tests/battle_runtime/benchmarks/run_battle_ai_large_scale_50x50_benchmark.cs)已入库，夹具现为版本 3 |
+| `T0.2` | 已落地 | `ClearRuntimeBindings` 与 `ClearCatalogBindings` 分开，目录按 revision 缓存；`BattleSkillAvailabilityView` 已接入 |
+| `T0.3` | 部分核对 | 零隐匿时跳过 `CreateObservedPreviewState`，`BattleState` 支持共享只读 `_runtimeEdgeFaces`；预览停建 `cell_columns` 未单独核对 |
+| `T0.4` | 已完成 | 已核对源码：AI 无活体 `SetOccupantsTyped`；`BattleAiObservationScope` 已删除，回合末朝向使用 `SanitizedBattleView`；`ThreatProfileCacheKey` 含防守者 ID |
+| `T0.5` | 未见记录 | 没有独立的 Phase 0 对比封板报告；11-28 的 Phase 1 验收直接对比入库基线 |
+| `T1.1` | 已落地 | `BattleState.PreviewBacking` 写时复制、借用诊断开关 `MAGIC_PREVIEW_BORROW_DIAGNOSTICS`、ReadView 读口 |
+| `T1.2` | 已落地 | `SanitizedBattleView`、`IBattleAiPreviewPort`、`scripts/systems/battle/ai/_sanitized_bridge/` |
+| `T1.4` | 已落地 | `TerrainTopologyRevision`、`OccupancyRevision`、`DynamicBitPlane` |
+| `T1.5` | 已落地 | `MacroNavigationField`、`ActorNavigationGrid` 和有界跨回合 A*（生产距离带上限 384 节点）；清退 6 处野生 BFS 未逐处核对 |
+| `T1.3` | 已完成 | 已核对：`MAGICARCH004`（`AiSanitizedViewAnalyzer`，Error，默认启用）生效，`battle/ai/` 白名单外引用 `BattleState` / `BattleDetachedPreviewState` 为 0 处 |
+| `T1.6` | **未通过** | [Phase 1 验收](../../reviews/2026-11-28-battle-ai-phase1-acceptance.md)：6v40 `decision_wall` 12.005 ms（目标 `< 0.6 ms`），分配 +51.38%（目标 −90%），50×50 正式采样超时；完整 routine 1,028/1,047 通过 |
+| `T2.1`–`T2.5` | 未启动 | Gate D1 未决；源码中无 `CanonicalOrderKey`、`[InlineArray(13)]`、Milli-TEU |
+| `T3.1`–`T3.6` | 未启动 | 源码中无 `ITacticalOracle`、`EmpowermentExpansionStage` |
+| `T4.1`–`T4.3` | 未启动 | Gate D2 未决 |
+
+**T1.6 之后的进展**：11-29 的性能专项（[P1](../../reviews/2026-11-29-battle-ai-p1-threat-budget-performance.md)、[P3](../../reviews/2026-11-29-battle-ai-p3-decision-preview-performance.md)、[P2](../../reviews/2026-11-29-battle-ai-p2-preview-performance.md)）将 6v40 `decision_wall` 降至 6.522 ms，选招均值降至 6.053 ms、1.361 MB/决策，仍远高于 Phase 1 目标；P3 记录剩余耗时以技能预览和选择阶段为主。50×50 寻路与 Macro 命中率尚无合格实测。
+
+**下一步**：
+1. 继续 `T1.6`：重新采集 6v40 与 50×50 的绝对指标，决定是否继续压降或重新标定 Phase 1 目标；
+2. 启动 Phase 2 前，按 11-30 落地的接敌、撤退和[候选动作比较顺序](../../design/battle/balance_simulation.md#候选动作比较顺序)重新核对 `T2.1`–`T2.2` 的排序与门禁设计，并拍板 Gate D1。
 
 ---
 
@@ -191,7 +220,7 @@ flowchart TD
 - **① 目标与完成定义（DoD）**：
   - [BattleDetachedPreviewState.cs](../../../scripts/systems/battle/rules/BattleDetachedPreviewState.cs) 构造预览态时传 `rebuildColumns: false`，废除单次预览重建 `10–18×W×H` 层格柱对象的浪费；
   - [BattleEdgeService.cs](../../../scripts/systems/battle/terrain/BattleEdgeService.cs) 改由 `surfaceCell.current_height` 直读顶层高度，且在预览态未修改临时边或地形高度时只读复用根底层的有效 `_runtimeEdgeFaces`（避免首次查边重建 `2×W×H` 边对象）；
-  - [BattleMovementService.cs](../../../scripts/systems/battle/runtime/movement/BattleMovementService.cs) 参照 [BattleAiObservationScope.cs](../../../scripts/systems/battle/ai/BattleAiObservationScope.cs) 在场上无隐匿单位时跳过 `CreateObservedPreviewState` 整图克隆。
+  - [BattleMovementService.cs](../../../scripts/systems/battle/runtime/movement/BattleMovementService.cs) 用 [BattleObservationRules](../../../scripts/systems/battle/rules/BattleObservationRules.cs) 的决策视图作为观察边界，在场上无隐匿单位时跳过 `CreateObservedPreviewState` 整图克隆。
 - **② 前置依赖与并行关系**：前置无；属于并行组 `G0-C`，与 `T0.1`（`G0-A`）/ `T0.2`（`G0-B`）/ `T0.4`（`G0-D`）写路径互斥可并行。
 - **③ 精确可写路径边界与架构层归属**：
   - `domain_runtime` 层：[BattleDetachedPreviewState.cs](../../../scripts/systems/battle/rules/BattleDetachedPreviewState.cs)、[BattleEdgeService.cs](../../../scripts/systems/battle/terrain/BattleEdgeService.cs)；
@@ -290,14 +319,14 @@ flowchart TD
 #### `T1.2` 入口唯一 `SanitizedBattleView`、白名单桥接与 `IBattleAiPreviewPort`
 - **① 目标与完成定义（DoD）**：
   - 在 `domain_state`（`scripts/systems/battle/runtime/contracts/`）定义 `readonly struct SanitizedBattleView` 与跨域窄端口 `IBattleAiPreviewPort`（彻底规避 `domain_runtime -> battle_runtime_isolated` 禁令）；
-  - 在 `composition` 入口（[BattleRuntimeModule.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeModule.cs) / [BattleRuntimeServices.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeServices.cs) / [BattleAiDecisionBindingBridgeService.cs](../../../scripts/systems/battle/runtime/bridges/BattleAiDecisionBindingBridgeService.cs)）进入 AI 决策前一次性构造唯一 `SanitizedBattleView`（无隐匿单位时零拷贝包装活体只读视图），同步注入 `AiQuery`、`AiMovementQuery`、`AiScoreContextAdapter`、`IBattleAiPreviewPort` 与回合末 `ChooseDefensiveFacing`，**彻底删除 [BattleAiObservationScope.cs](../../../scripts/systems/battle/ai/BattleAiObservationScope.cs) 中途切态**；
+  - 在 `composition` 入口（[BattleRuntimeModule.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeModule.cs) / [BattleRuntimeServices.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeServices.cs) / [BattleAiDecisionBindingBridgeService.cs](../../../scripts/systems/battle/runtime/bridges/BattleAiDecisionBindingBridgeService.cs)）进入 AI 决策前一次性构造唯一 `SanitizedBattleView`（无隐匿单位时零拷贝包装活体只读视图），同步注入 `AiQuery`、`AiMovementQuery`、`AiScoreContextAdapter`、`IBattleAiPreviewPort` 与回合末 `ChooseDefensiveFacing`，**彻底删除 `BattleAiObservationScope` 中途切态**；
   - 在 `scripts/systems/battle/ai/_sanitized_bridge/` 建立约 300–500 行极薄白名单适配层，对外仅收 `SanitizedBattleView` / CoW 分支句柄，内部复用 `T1.1` 已迁至 ReadView 的热读规则接口。
 - **② 前置依赖与并行关系**：前置 `T1.1`；属于并行组 `G1-A`，与 `T1.4`（`G1-B`）写路径完全互斥可并行。
 - **③ 精确可写路径边界与架构层归属**：
   - `domain_state` 层：新增 `scripts/systems/battle/runtime/contracts/SanitizedBattleView.cs`、`IBattleAiPreviewPort.cs`；
   - `composition` 层：[BattleRuntimeModule.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeModule.cs)、[BattleRuntimeModule.Facing.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeModule.Facing.cs)、[BattleRuntimeServices.cs](../../../scripts/systems/battle/runtime/composition/BattleRuntimeServices.cs)、[BattleAiDecisionBindingBridgeService.cs](../../../scripts/systems/battle/runtime/bridges/BattleAiDecisionBindingBridgeService.cs)；
   - `battle_runtime_isolated` 层：[BattleAiDecisionBindingService.cs](../../../scripts/systems/battle/runtime/ai/BattleAiDecisionBindingService.cs)、[IBattleAiDecisionBindingRuntimePort.cs](../../../scripts/systems/battle/runtime/ai/IBattleAiDecisionBindingRuntimePort.cs)；
-  - `domain_runtime` 层：新增 `scripts/systems/battle/ai/_sanitized_bridge/*.cs`；更新 [BattleAiService.cs](../../../scripts/systems/battle/ai/BattleAiService.cs)、[BattleAiContext.cs](../../../scripts/systems/battle/ai/BattleAiContext.cs)、[BattleAiQueryService.cs](../../../scripts/systems/battle/ai/BattleAiQueryService.cs)、[BattleAiScoreContextAdapter.cs](../../../scripts/systems/battle/ai/BattleAiScoreContextAdapter.cs)，移除 [BattleAiObservationScope.cs](../../../scripts/systems/battle/ai/BattleAiObservationScope.cs) 中途切态。
+  - `domain_runtime` 层：新增 `scripts/systems/battle/ai/_sanitized_bridge/*.cs`；更新 [BattleAiService.cs](../../../scripts/systems/battle/ai/BattleAiService.cs)、[BattleAiContext.cs](../../../scripts/systems/battle/ai/BattleAiContext.cs)、[BattleAiQueryService.cs](../../../scripts/systems/battle/ai/BattleAiQueryService.cs)、[BattleAiScoreContextAdapter.cs](../../../scripts/systems/battle/ai/BattleAiScoreContextAdapter.cs)，移除 `BattleAiObservationScope` 中途切态。
 - **④ 关键实现要点与防踩雷约束**：
   - `SanitizedBattleView` 不向 `battle/ai/**` 暴露任何公开解包 `BattleState` 属性（仅 `internal` 供白名单桥接访问），否则 `T1.3` Roslyn 守卫将失去约束力；
   - 严守 [layer_rules.json](../../../tools/architecture/layer_rules.json)：`battle/ai/**`（`domain_runtime`）只引用 `runtime/contracts/`（`domain_state`），不引用 `runtime/preview/` 或 `runtime/movement/`。
@@ -815,6 +844,8 @@ flowchart TD
 ---
 
 ## 四、推荐的最小闭环启动顺序（本周即可开跑的 Phase 0 执行清单）
+
+> **历史计划**：本节为 2026-11-24 制定的 Phase 0 启动顺序，Phase 0 修复项现已落地。当前下一步见[实施状态](#实施状态2026-11-30-核对)。
 
 Phase 0 **零 Schema 变更、零 Gate 阻塞、风险最低、见效最快**（单周内即可立减 ~16% 目录重装战时、清零 3 类活跃红线缺陷并拿到 50×50 / 120 实体真实基准）。推荐按以下 3 步开跑：
 

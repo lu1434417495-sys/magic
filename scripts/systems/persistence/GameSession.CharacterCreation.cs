@@ -397,12 +397,14 @@ public partial class GameSession
             return (int)Error.InvalidData;
 
         ProgressionIdentityCatalogData identityCatalog = GetProgressionIdentityCatalogTyped();
+        var skillDefinitions = GetRandomStartSkillDefinitions();
+        var randomStartingSkillSupport = new RandomStartingSkillResourceSupportService(skillDefinitions);
         int currentWorldStep = ReadPlainInt(_worldData, WorldRuntimeSaveSchema.WorldStep, 0);
         foreach (PartyMemberState memberState in _party_state.GetMemberStates())
         {
             if (memberState?.progression?.unit_base_attributes == null)
                 return RejectStartingLoadout(memberState, "incomplete_member");
-            if (!CharacterCreationService.InitializeCreationGrowth(memberState, identityCatalog, currentWorldStep))
+            if (!CharacterCreationService.InitializeCreationGrowth(memberState, identityCatalog, currentWorldStep, skillDefinitions))
                 return RejectStartingLoadout(memberState, "invalid_growth_identity");
 
             AttributeSourceContext attributeContext =
@@ -423,9 +425,6 @@ public partial class GameSession
                 return RejectStartingLoadout(memberState, "no_eligible_starting_skill");
             }
 
-            var randomStartingSkillSupport = new RandomStartingSkillResourceSupportService(
-                GetRandomStartSkillDefinitions()
-            );
             randomStartingSkillSupport.ApplyManaSupport(
                 memberState,
                 randomStartingSkillDefinition,
@@ -545,6 +544,7 @@ public partial class GameSession
         skillProgress.current_mastery = 0;
         skillProgress.total_mastery_earned = 0;
         progression.SetSkillProgress(skillProgress);
+        PracticeGrowthService.BindLearnedMethod(progression, selectedSkillDefinition);
         return true;
     }
 

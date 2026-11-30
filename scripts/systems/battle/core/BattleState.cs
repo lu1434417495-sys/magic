@@ -15,6 +15,10 @@ public partial class BattleState
 
     internal const int LogTextByteLimit = 10 * 1024 * 1024;
 
+    private static readonly StringName StatusTaunted = "taunted";
+    private static readonly StringName AttrHpMax = "hp_max";
+    private readonly Dictionary<StringName, string> _unitIdStringCache = new();
+
     private static readonly StringName[] StrongAttackDisadvantageStatusIdOrder =
     {
         "blind",
@@ -288,8 +292,15 @@ public partial class BattleState
             ClearComponentsForBattleReset();
             return;
         }
-        foreach (IBattleStateComponent component in sourceState.EnumerateStateComponents())
-            component?.CloneForPreview(this);
+        // Call the same owners as EnumerateStateComponents without constructing its adapters.
+        CopyTerrainMasteryStateFrom(sourceState);
+        CopyEquipmentPeriodUsesFrom(sourceState);
+        CopyEquipmentResourceComponentFrom(sourceState);
+        CopyBonusStepFrom(sourceState);
+        CopyTemporarySkillModesFrom(sourceState);
+        CopyPredeterminedRollsFrom(sourceState.PredeterminedRolls);
+        CopyEquipmentMovingAreaStateFrom(sourceState.EquipmentMovingAreaState);
+        CopyEquipmentRetaliationStateFrom(sourceState.EquipmentRetaliationState);
     }
 
     public void ClearComponentsForBattleReset()
@@ -470,7 +481,7 @@ public partial class BattleState
         if (_is_low_hp_hardship(attacker))
             return true;
 
-        var tauntEntry = attacker.GetStatusEffect("taunted");
+        var tauntEntry = attacker.GetStatusEffect(StatusTaunted);
 
         if (
             tauntEntry != null
@@ -513,9 +524,9 @@ public partial class BattleState
         if (_is_low_hp_hardship(attacker))
             return true;
 
-        StringName tauntSourceId = attacker.GetStatusSourceUnitId("taunted");
+        StringName tauntSourceId = attacker.GetStatusSourceUnitId(StatusTaunted);
         if (
-            tauntSourceId != ""
+            !IsStringNameEmpty(tauntSourceId)
             && BattleCognitionRules.MeetsMinimum(
                 attacker,
                 BattleCognitionKind.Sapient
@@ -787,7 +798,7 @@ public partial class BattleState
         {
             foreach ((StringName unitId, BattleUnitState unitState) in _unitsById)
             {
-                if (unitId != "" && unitState != null)
+                if (!IsStringNameEmpty(unitId) && unitState != null)
                     results.Add(new BattleUnitEntry(unitId, unitState));
             }
         }
@@ -796,11 +807,11 @@ public partial class BattleState
             foreach (StringName unitId in GetUnitIdsTyped())
             {
                 BattleUnitState unitState = GetUnitForWrite(unitId);
-                if (unitId != "" && unitState != null)
+                if (!IsStringNameEmpty(unitId) && unitState != null)
                     results.Add(new BattleUnitEntry(unitId, unitState));
             }
         }
-        if (sorted)
+        if (sorted && results.Count > 1)
             results.Sort(CompareUnitEntries);
         return results;
     }
@@ -1473,7 +1484,7 @@ public partial class BattleState
         {
             foreach (StringName unitId in _unitsById.Keys)
             {
-                if (unitId != "")
+                if (!IsStringNameEmpty(unitId))
                     results.Add(unitId);
             }
         }
@@ -1483,23 +1494,43 @@ public partial class BattleState
             Dictionary<StringName, BattleUnitState> rootUnits = _previewBacking.RootState._unitsById;
             foreach (StringName unitId in rootUnits.Keys)
             {
-                if (unitId != "" && !_previewBacking.RemovedUnitIds.Contains(unitId))
+                if (!IsStringNameEmpty(unitId) && !_previewBacking.RemovedUnitIds.Contains(unitId))
                     results.Add(unitId);
             }
             foreach (StringName unitId in _unitsById.Keys)
             {
-                if (unitId != "" && !rootUnits.ContainsKey(unitId))
+                if (!IsStringNameEmpty(unitId) && !rootUnits.ContainsKey(unitId))
                     results.Add(unitId);
             }
         }
 
-        if (sorted)
+        if (sorted && results.Count > 1)
         {
             results.Sort(
-                (left, right) => string.CompareOrdinal(left.ToString(), right.ToString())
+                (left, right) =>
+                    string.CompareOrdinal(
+                        ResolveCachedUnitIdString(left),
+                        ResolveCachedUnitIdString(right)
+                    )
             );
         }
         return results;
+    }
+
+    private static bool IsStringNameEmpty(StringName value) => value == null || value.IsEmpty;
+
+    private string ResolveCachedUnitIdString(StringName unitId)
+    {
+        if (IsStringNameEmpty(unitId))
+            return "";
+        Dictionary<StringName, string> cache =
+            _previewBacking?.RootState?._unitIdStringCache ?? _unitIdStringCache;
+        if (!cache.TryGetValue(unitId, out string cached))
+        {
+            cached = unitId.ToString();
+            cache[unitId] = cached;
+        }
+        return cached;
     }
 
     internal List<BattleUnitState> GetUnitsTyped()
@@ -2232,7 +2263,7 @@ public partial class BattleState
         if (attacker?.attribute_snapshot == null)
             return false;
 
-        int maxHp = Mathf.Max(attacker.attribute_snapshot.GetValue("hp_max"), 0);
+        int maxHp = Mathf.Max(attacker.attribute_snapshot.GetValue(AttrHpMax), 0);
 
         if (maxHp <= 0)
             return false;
@@ -2245,7 +2276,7 @@ public partial class BattleState
         if (!attacker.IsValid)
             return false;
 
-        int maxHp = Mathf.Max(attacker.GetAttributeValue("hp_max"), 0);
+        int maxHp = Mathf.Max(attacker.GetAttributeValue(AttrHpMax), 0);
         if (maxHp <= 0)
             return false;
 
@@ -2281,6 +2312,9 @@ public partial class BattleState
         return yCompare != 0 ? yCompare : left.Coord.X.CompareTo(right.Coord.X);
     }
 
-    private static int CompareUnitEntries(BattleUnitEntry left, BattleUnitEntry right) =>
-        string.CompareOrdinal(left.UnitId.ToString(), right.UnitId.ToString());
+    private int CompareUnitEntries(BattleUnitEntry left, BattleUnitEntry right) =>
+        string.CompareOrdinal(
+            ResolveCachedUnitIdString(left.UnitId),
+            ResolveCachedUnitIdString(right.UnitId)
+        );
 }

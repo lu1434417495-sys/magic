@@ -1,0 +1,3554 @@
+{
+  "schema": "magic.ai_p3_6v40_pair_summary.v1",
+  "inputs": {
+    "before": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p2-6v40-82c3a6b1\\pre.json",
+    "after": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p2-6v40-82c3a6b1\\post.json"
+  },
+  "native_validation": {
+    "mode": "decision_allocation_only",
+    "scenario": "large_6v40",
+    "measured_seeds": [
+      16811,
+      16812
+    ],
+    "before_report_git_commit": "d1049c0",
+    "after_report_git_commit": "d1049c0"
+  },
+  "parity": {
+    "runs": [
+      {
+        "run_index": 0,
+        "seed": 16811,
+        "before_count": 1341,
+        "after_count": 1341,
+        "before_sha256": "877a384d60d39dc0244fb6420b7e8334b5a3e795e45cc5a5c246b24999de3116",
+        "after_sha256": "877a384d60d39dc0244fb6420b7e8334b5a3e795e45cc5a5c246b24999de3116",
+        "decision_rows_exact": true,
+        "final_roster_digest_before": "3836b6627404c83c927f8bb261b0d6dc5f399c96205e4e52e983b0833a506431",
+        "final_roster_digest_after": "3836b6627404c83c927f8bb261b0d6dc5f399c96205e4e52e983b0833a506431",
+        "final_roster_digest_exact": true
+      },
+      {
+        "run_index": 1,
+        "seed": 16812,
+        "before_count": 1210,
+        "after_count": 1210,
+        "before_sha256": "c4bbee28aa084bf911f4483f2dd1f80bbb8e4763d34f4def4f23e04fb9256ca5",
+        "after_sha256": "c4bbee28aa084bf911f4483f2dd1f80bbb8e4763d34f4def4f23e04fb9256ca5",
+        "decision_rows_exact": true,
+        "final_roster_digest_before": "1e41f1cbcea34fdf54720d3f2453a052c9f9e349e44d6099c905cc301f3b963d",
+        "final_roster_digest_after": "1e41f1cbcea34fdf54720d3f2453a052c9f9e349e44d6099c905cc301f3b963d",
+        "final_roster_digest_exact": true
+      }
+    ],
+    "exact": true,
+    "first_diffs": []
+  },
+  "terminal_metrics": {
+    "exact": true,
+    "runs": [
+      {
+        "run_index": 0,
+        "seed": 16811,
+        "fields": {
+          "ai_turns": {
+            "before": 1341,
+            "after": 1341,
+            "equal": true
+          },
+          "manual_turns": {
+            "before": 88,
+            "after": 88,
+            "equal": true
+          },
+          "iterations": {
+            "before": 2705,
+            "after": 2705,
+            "equal": true
+          },
+          "timeline_steps": {
+            "before": 432,
+            "after": 432,
+            "equal": true
+          },
+          "final_tu": {
+            "before": 2160,
+            "after": 2160,
+            "equal": true
+          },
+          "winner": {
+            "before": "hostile",
+            "after": "hostile",
+            "equal": true
+          },
+          "battle_ended": {
+            "before": true,
+            "after": true,
+            "equal": true
+          },
+          "termination_reason": {
+            "before": "battle_ended",
+            "after": "battle_ended",
+            "equal": true
+          }
+        }
+      },
+      {
+        "run_index": 1,
+        "seed": 16812,
+        "fields": {
+          "ai_turns": {
+            "before": 1210,
+            "after": 1210,
+            "equal": true
+          },
+          "manual_turns": {
+            "before": 88,
+            "after": 88,
+            "equal": true
+          },
+          "iterations": {
+            "before": 2456,
+            "after": 2456,
+            "equal": true
+          },
+          "timeline_steps": {
+            "before": 384,
+            "after": 384,
+            "equal": true
+          },
+          "final_tu": {
+            "before": 1920,
+            "after": 1920,
+            "equal": true
+          },
+          "winner": {
+            "before": "hostile",
+            "after": "hostile",
+            "equal": true
+          },
+          "battle_ended": {
+            "before": true,
+            "after": true,
+            "equal": true
+          },
+          "termination_reason": {
+            "before": "battle_ended",
+            "after": "battle_ended",
+            "equal": true
+          }
+        }
+      }
+    ],
+    "ai_turns_total_before": 2551,
+    "ai_turns_total_after": 2551,
+    "elapsed_seconds_before_per_seed": [
+      61.755,
+      60.181
+    ],
+    "elapsed_seconds_after_per_seed": [
+      63.898,
+      63.023
+    ],
+    "elapsed_seconds_before_total": 121.936,
+    "elapsed_seconds_after_total": 126.921
+  },
+  "action_counts": {
+    "exact": true,
+    "before": [
+      1341,
+      1210
+    ],
+    "after": [
+      1341,
+      1210
+    ]
+  },
+  "decision_probe": {
+    "before": {
+      "decision_wall": {
+        "call_count": 2551,
+        "max_usec": 124906.1,
+        "total_usec": 16705765.9
+      },
+      "detail_stages": {
+        "bind_ai_helpers": {
+          "calls": 2551,
+          "self_bytes": 38232616,
+          "self_usec": 222163.7,
+          "total_bytes": 38232616,
+          "total_usec": 222163.7
+        },
+        "build_screening_context": {
+          "calls": 650,
+          "self_bytes": 245523104,
+          "self_usec": 956160.5,
+          "total_bytes": 245523104,
+          "total_usec": 956160.5
+        },
+        "choose_command": {
+          "calls": 2551,
+          "self_bytes": 50878704,
+          "self_usec": 329499.5,
+          "total_bytes": 4523615152,
+          "total_usec": 16359872.8
+        },
+        "create_ai_context": {
+          "calls": 2551,
+          "self_bytes": 3239000,
+          "self_usec": 39972.5,
+          "total_bytes": 3239000,
+          "total_usec": 39972.5
+        },
+        "create_sanitized_view": {
+          "calls": 2551,
+          "self_bytes": 1204072,
+          "self_usec": 50477.8,
+          "total_bytes": 1204072,
+          "total_usec": 50477.8
+        },
+        "decision_wall": {
+          "calls": 2551,
+          "self_bytes": 0,
+          "self_usec": 3073.2,
+          "total_bytes": 4566535736,
+          "total_usec": 16703966.2
+        },
+        "detached_unit_scope": {
+          "calls": 1936,
+          "self_bytes": 49679984,
+          "self_usec": 137519.4,
+          "total_bytes": 49679984,
+          "total_usec": 137519.4
+        },
+        "ensure_ai_action_plan": {
+          "calls": 2551,
+          "self_bytes": 244896,
+          "self_usec": 28406.2,
+          "total_bytes": 244896,
+          "total_usec": 28406.2
+        },
+        "expected_outcome": {
+          "calls": 1936,
+          "self_bytes": 382074296,
+          "self_usec": 1511617.7,
+          "total_bytes": 382074296,
+          "total_usec": 1511617.7
+        },
+        "ground_skill": {
+          "calls": 1223,
+          "self_bytes": 234341408,
+          "self_usec": 754957.2,
+          "total_bytes": 234341408,
+          "total_usec": 754957.2
+        },
+        "hit_preview": {
+          "calls": 713,
+          "self_bytes": 299499712,
+          "self_usec": 979359.4,
+          "total_bytes": 299499712,
+          "total_usec": 979359.4
+        },
+        "issue_ai_command": {
+          "calls": 2551,
+          "self_bytes": 22939036048,
+          "self_usec": 83649909.9,
+          "total_bytes": 22939036048,
+          "total_usec": 83649909.9
+        },
+        "post_preview_augments": {
+          "calls": 1936,
+          "self_bytes": 29459008,
+          "self_usec": 179798.1,
+          "total_bytes": 411533304,
+          "total_usec": 1691415.8
+        },
+        "preview_skill": {
+          "calls": 1936,
+          "self_bytes": 1639408424,
+          "self_usec": 4791960.3,
+          "total_bytes": 2883844016,
+          "total_usec": 9196254.3
+        },
+        "threat_projection": {
+          "calls": 1931,
+          "self_bytes": 6637216,
+          "self_usec": 31090.9,
+          "total_bytes": 6637216,
+          "total_usec": 31090.9
+        },
+        "unit_skill": {
+          "calls": 713,
+          "self_bytes": 243900960,
+          "self_usec": 824496.7,
+          "total_bytes": 543400672,
+          "total_usec": 1803856.1
+        },
+        "validate_skill_access": {
+          "calls": 1936,
+          "self_bytes": 5480224,
+          "self_usec": 16545.5,
+          "total_bytes": 5480224,
+          "total_usec": 16545.5
+        }
+      },
+      "action_buckets": {
+        "MoveToAdvantagePosition": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "MoveToMultiUnitSkillPosition": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "MoveToRange": {
+          "calls": 3792,
+          "candidates": 1439,
+          "projection_bytes": 6637216,
+          "projection_usec": 31090.9,
+          "selected": 579,
+          "self_bytes": 564871040,
+          "self_usec": 2362493.6,
+          "total_bytes": 817031360,
+          "total_usec": 3349745.0
+        },
+        "Retreat": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "UseCharge": {
+          "calls": 832,
+          "candidates": 285,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 285,
+          "self_bytes": 79856432,
+          "self_usec": 397908.3,
+          "total_bytes": 454631960,
+          "total_usec": 1635637.6
+        },
+        "UseChargePathAoe": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "UseGroundRepositionSkill": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "UseGroundSkill": {
+          "calls": 1241,
+          "candidates": 51,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 51,
+          "self_bytes": 239134216,
+          "self_usec": 1040492.2,
+          "total_bytes": 717128928,
+          "total_usec": 2507113.9
+        },
+        "UseMultiUnitSkill": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "UseRandomChainSkill": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "UseUnitSkill": {
+          "calls": 3383,
+          "candidates": 497,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 446,
+          "self_bytes": 338391936,
+          "self_usec": 1596119.4,
+          "total_bytes": 2369465712,
+          "total_usec": 8088022.7
+        },
+        "Wait": {
+          "calls": 2551,
+          "candidates": 2551,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 1190,
+          "self_bytes": 114478488,
+          "self_usec": 449854.1,
+          "total_bytes": 114478488,
+          "total_usec": 449854.1
+        }
+      },
+      "decision_allocated_bytes": 4566535736,
+      "issue": {
+        "calls": 2551,
+        "self_bytes": 22939036048,
+        "self_usec": 83649909.9,
+        "total_bytes": 22939036048,
+        "total_usec": 83649909.9
+      }
+    },
+    "after": {
+      "decision_wall": {
+        "call_count": 2551,
+        "max_usec": 99749.4,
+        "total_usec": 15440035.2
+      },
+      "detail_stages": {
+        "bind_ai_helpers": {
+          "calls": 2551,
+          "self_bytes": 38356616,
+          "self_usec": 286103.7,
+          "total_bytes": 38356616,
+          "total_usec": 286103.7
+        },
+        "build_screening_context": {
+          "calls": 650,
+          "self_bytes": 245213568,
+          "self_usec": 1003110.0,
+          "total_bytes": 245213568,
+          "total_usec": 1003110.0
+        },
+        "choose_command": {
+          "calls": 2551,
+          "self_bytes": 50878704,
+          "self_usec": 358756.9,
+          "total_bytes": 3427162368,
+          "total_usec": 15024589.9
+        },
+        "create_ai_context": {
+          "calls": 2551,
+          "self_bytes": 3239000,
+          "self_usec": 32471.7,
+          "total_bytes": 3239000,
+          "total_usec": 32471.7
+        },
+        "create_sanitized_view": {
+          "calls": 2551,
+          "self_bytes": 2183656,
+          "self_usec": 58713.4,
+          "total_bytes": 2183656,
+          "total_usec": 58713.4
+        },
+        "decision_wall": {
+          "calls": 2551,
+          "self_bytes": 0,
+          "self_usec": 3754.3,
+          "total_bytes": 3471186536,
+          "total_usec": 15438012.1
+        },
+        "detached_unit_scope": {
+          "calls": 1936,
+          "self_bytes": 49662096,
+          "self_usec": 140816.2,
+          "total_bytes": 49662096,
+          "total_usec": 140816.2
+        },
+        "ensure_ai_action_plan": {
+          "calls": 2551,
+          "self_bytes": 244896,
+          "self_usec": 32379.1,
+          "total_bytes": 244896,
+          "total_usec": 32379.1
+        },
+        "expected_outcome": {
+          "calls": 1936,
+          "self_bytes": 205712064,
+          "self_usec": 1062135.3,
+          "total_bytes": 205712064,
+          "total_usec": 1062135.3
+        },
+        "ground_skill": {
+          "calls": 1223,
+          "self_bytes": 234310248,
+          "self_usec": 815725.8,
+          "total_bytes": 234310248,
+          "total_usec": 815725.8
+        },
+        "hit_preview": {
+          "calls": 713,
+          "self_bytes": 120051432,
+          "self_usec": 554607.8,
+          "total_bytes": 120051432,
+          "total_usec": 554607.8
+        },
+        "issue_ai_command": {
+          "calls": 2551,
+          "self_bytes": 22262924048,
+          "self_usec": 87827616.8,
+          "total_bytes": 22262924048,
+          "total_usec": 87827616.8
+        },
+        "post_preview_augments": {
+          "calls": 1936,
+          "self_bytes": 30574144,
+          "self_usec": 205940.7,
+          "total_bytes": 236286208,
+          "total_usec": 1268076.0
+        },
+        "preview_skill": {
+          "calls": 1936,
+          "self_bytes": 897121608,
+          "self_usec": 3193137.0,
+          "total_bytes": 1786596192,
+          "total_usec": 7068133.0
+        },
+        "threat_projection": {
+          "calls": 1931,
+          "self_bytes": 6577056,
+          "self_usec": 32462.2,
+          "total_bytes": 6577056,
+          "total_usec": 32462.2
+        },
+        "unit_skill": {
+          "calls": 713,
+          "self_bytes": 243684376,
+          "self_usec": 1044661.9,
+          "total_bytes": 363735808,
+          "total_usec": 1599269.7
+        },
+        "validate_skill_access": {
+          "calls": 1936,
+          "self_bytes": 5480224,
+          "self_usec": 51108.3,
+          "total_bytes": 5480224,
+          "total_usec": 51108.3
+        }
+      },
+      "action_buckets": {
+        "MoveToAdvantagePosition": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "MoveToMultiUnitSkillPosition": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "MoveToRange": {
+          "calls": 3792,
+          "candidates": 1439,
+          "projection_bytes": 6577056,
+          "projection_usec": 32462.2,
+          "selected": 579,
+          "self_bytes": 565680312,
+          "self_usec": 2781435.3,
+          "total_bytes": 817470936,
+          "total_usec": 3817007.5
+        },
+        "Retreat": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "UseCharge": {
+          "calls": 832,
+          "candidates": 285,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 285,
+          "self_bytes": 79658592,
+          "self_usec": 474587.1,
+          "total_bytes": 455098368,
+          "total_usec": 1869160.7
+        },
+        "UseChargePathAoe": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "UseGroundRepositionSkill": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "UseGroundSkill": {
+          "calls": 1241,
+          "candidates": 51,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 51,
+          "self_bytes": 239278304,
+          "self_usec": 1129173.4,
+          "total_bytes": 494298416,
+          "total_usec": 1937727.0
+        },
+        "UseMultiUnitSkill": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "UseRandomChainSkill": {
+          "calls": 0,
+          "candidates": 0,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 0,
+          "self_bytes": 0,
+          "self_usec": 0.0,
+          "total_bytes": 0,
+          "total_usec": 0.0
+        },
+        "UseUnitSkill": {
+          "calls": 3383,
+          "candidates": 497,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 446,
+          "self_bytes": 338852448,
+          "self_usec": 1742986.0,
+          "total_bytes": 1494988752,
+          "total_usec": 6607991.8
+        },
+        "Wait": {
+          "calls": 2551,
+          "candidates": 2551,
+          "projection_bytes": 0,
+          "projection_usec": 0.0,
+          "selected": 1190,
+          "self_bytes": 114427192,
+          "self_usec": 433946.0,
+          "total_bytes": 114427192,
+          "total_usec": 433946.0
+        }
+      },
+      "decision_allocated_bytes": 3471186536,
+      "issue": {
+        "calls": 2551,
+        "self_bytes": 22262924048,
+        "self_usec": 87827616.8,
+        "total_bytes": 22262924048,
+        "total_usec": 87827616.8
+      }
+    },
+    "detail_stage_schema_exact": true,
+    "action_bucket_schema_exact": true,
+    "action_bucket_counts_exact": true,
+    "decision_count_before": 2551,
+    "decision_count_after": 2551
+  },
+  "decision_capture_counts": {
+    "before": 2551,
+    "after": 2551,
+    "before_probe_count": 2551,
+    "after_probe_count": 2551
+  },
+  "preview_parity": {
+    "exact": true,
+    "runs": [
+      {
+        "run_index": 0,
+        "seed": 16811,
+        "before_count": 959,
+        "after_count": 959,
+        "exact": true
+      },
+      {
+        "run_index": 1,
+        "seed": 16812,
+        "before_count": 977,
+        "after_count": 977,
+        "exact": true
+      }
+    ],
+    "first_diffs": []
+  },
+  "preview_cohorts": {
+    "before": {
+      "all": {
+        "pooled": {
+          "n": 1936,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 1936,
+            "mean": 47358.44524793389,
+            "p50_nearest_rank": 7851.0,
+            "p95_nearest_rank": 223804.0,
+            "p99_nearest_rank": 299968.0,
+            "total": 91685950.0
+          },
+          "timing_usec": {
+            "n": 1936,
+            "mean": 4735.844524793389,
+            "p50_nearest_rank": 785.1,
+            "p95_nearest_rank": 22380.4,
+            "p99_nearest_rank": 29996.8,
+            "total": 9168595.0
+          },
+          "allocated_bytes": {
+            "n": 1936,
+            "mean": 1486630.1570247933,
+            "p50_nearest_rank": 324240.0,
+            "p95_nearest_rank": 3651032.0,
+            "p99_nearest_rank": 8632336.0,
+            "total": 2878115984.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 71,
+              "mean_ticks": 206346.11267605633
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 450,
+              "mean_ticks": 115646.19111111111
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 263,
+              "mean_ticks": 48443.46007604563
+            },
+            {
+              "skill_id": "charge",
+              "n": 1152,
+              "mean_ticks": 10637.118055555555
+            }
+          ]
+        },
+        "16811": {
+          "n": 959,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 959,
+            "mean": 44659.51303441085,
+            "p50_nearest_rank": 7809.0,
+            "p95_nearest_rank": 212749.0,
+            "p99_nearest_rank": 285920.0,
+            "total": 42828473.0
+          },
+          "timing_usec": {
+            "n": 959,
+            "mean": 4465.951303441085,
+            "p50_nearest_rank": 780.9,
+            "p95_nearest_rank": 21274.9,
+            "p99_nearest_rank": 28592.0,
+            "total": 4282847.3
+          },
+          "allocated_bytes": {
+            "n": 959,
+            "mean": 1407635.8456725755,
+            "p50_nearest_rank": 324240.0,
+            "p95_nearest_rank": 3649776.0,
+            "p99_nearest_rank": 8626456.0,
+            "total": 1349922776.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 26,
+              "mean_ticks": 199324.6923076923
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 218,
+              "mean_ticks": 115299.39908256881
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 135,
+              "mean_ticks": 46620.64444444444
+            },
+            {
+              "skill_id": "charge",
+              "n": 580,
+              "mean_ticks": 10718.922413793103
+            }
+          ]
+        },
+        "16812": {
+          "n": 977,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 977,
+            "mean": 50007.65301944729,
+            "p50_nearest_rank": 7985.0,
+            "p95_nearest_rank": 236124.0,
+            "p99_nearest_rank": 317882.0,
+            "total": 48857477.0
+          },
+          "timing_usec": {
+            "n": 977,
+            "mean": 5000.765301944729,
+            "p50_nearest_rank": 798.5,
+            "p95_nearest_rank": 23612.4,
+            "p99_nearest_rank": 31788.2,
+            "total": 4885747.7
+          },
+          "allocated_bytes": {
+            "n": 977,
+            "mean": 1564169.0972364382,
+            "p50_nearest_rank": 324320.0,
+            "p95_nearest_rank": 5802080.0,
+            "p99_nearest_rank": 8670536.0,
+            "total": 1528193208.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 45,
+              "mean_ticks": 210402.93333333332
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 232,
+              "mean_ticks": 115972.05603448275
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 128,
+              "mean_ticks": 50365.9609375
+            },
+            {
+              "skill_id": "charge",
+              "n": 572,
+              "mean_ticks": 10554.16958041958
+            }
+          ]
+        }
+      },
+      "complex_route": {
+        "pooled": {
+          "n": 784,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 784,
+            "mean": 101316.3137755102,
+            "p50_nearest_rank": 74020.0,
+            "p95_nearest_rank": 271461.0,
+            "p99_nearest_rank": 360026.0,
+            "total": 79431990.0
+          },
+          "timing_usec": {
+            "n": 784,
+            "mean": 10131.63137755102,
+            "p50_nearest_rank": 7402.0,
+            "p95_nearest_rank": 27146.1,
+            "p99_nearest_rank": 36002.6,
+            "total": 7943199.0
+          },
+          "allocated_bytes": {
+            "n": 784,
+            "mean": 3196324.2959183673,
+            "p50_nearest_rank": 3584208.0,
+            "p95_nearest_rank": 5915352.0,
+            "p99_nearest_rank": 10647848.0,
+            "total": 2505918248.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 71,
+              "mean_ticks": 206346.11267605633
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 450,
+              "mean_ticks": 115646.19111111111
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 263,
+              "mean_ticks": 48443.46007604563
+            }
+          ]
+        },
+        "16811": {
+          "n": 379,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 379,
+            "mean": 96600.25857519789,
+            "p50_nearest_rank": 73861.0,
+            "p95_nearest_rank": 266500.0,
+            "p99_nearest_rank": 341938.0,
+            "total": 36611498.0
+          },
+          "timing_usec": {
+            "n": 379,
+            "mean": 9660.02585751979,
+            "p50_nearest_rank": 7386.1,
+            "p95_nearest_rank": 26650.0,
+            "p99_nearest_rank": 34193.8,
+            "total": 3661149.8
+          },
+          "allocated_bytes": {
+            "n": 379,
+            "mean": 3067390.7546174144,
+            "p50_nearest_rank": 3587288.0,
+            "p95_nearest_rank": 5909168.0,
+            "p99_nearest_rank": 10492032.0,
+            "total": 1162541096.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 26,
+              "mean_ticks": 199324.6923076923
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 218,
+              "mean_ticks": 115299.39908256881
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 135,
+              "mean_ticks": 46620.64444444444
+            }
+          ]
+        },
+        "16812": {
+          "n": 405,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 405,
+            "mean": 105729.60987654321,
+            "p50_nearest_rank": 74222.0,
+            "p95_nearest_rank": 274282.0,
+            "p99_nearest_rank": 360026.0,
+            "total": 42820492.0
+          },
+          "timing_usec": {
+            "n": 405,
+            "mean": 10572.960987654322,
+            "p50_nearest_rank": 7422.2,
+            "p95_nearest_rank": 27428.2,
+            "p99_nearest_rank": 36002.6,
+            "total": 4282049.2
+          },
+          "allocated_bytes": {
+            "n": 405,
+            "mean": 3316980.6222222224,
+            "p50_nearest_rank": 3583328.0,
+            "p95_nearest_rank": 5927672.0,
+            "p99_nearest_rank": 10647848.0,
+            "total": 1343377152.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 45,
+              "mean_ticks": 210402.93333333332
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 232,
+              "mean_ticks": 115972.05603448275
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 128,
+              "mean_ticks": 50365.9609375
+            }
+          ]
+        }
+      },
+      "authored_multi_segment": {
+        "pooled": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        },
+        "16811": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        },
+        "16812": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        }
+      },
+      "multiple_authored_effects": {
+        "pooled": {
+          "n": 784,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 784,
+            "mean": 101316.3137755102,
+            "p50_nearest_rank": 74020.0,
+            "p95_nearest_rank": 271461.0,
+            "p99_nearest_rank": 360026.0,
+            "total": 79431990.0
+          },
+          "timing_usec": {
+            "n": 784,
+            "mean": 10131.63137755102,
+            "p50_nearest_rank": 7402.0,
+            "p95_nearest_rank": 27146.1,
+            "p99_nearest_rank": 36002.6,
+            "total": 7943199.0
+          },
+          "allocated_bytes": {
+            "n": 784,
+            "mean": 3196324.2959183673,
+            "p50_nearest_rank": 3584208.0,
+            "p95_nearest_rank": 5915352.0,
+            "p99_nearest_rank": 10647848.0,
+            "total": 2505918248.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 71,
+              "mean_ticks": 206346.11267605633
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 450,
+              "mean_ticks": 115646.19111111111
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 263,
+              "mean_ticks": 48443.46007604563
+            }
+          ]
+        },
+        "16811": {
+          "n": 379,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 379,
+            "mean": 96600.25857519789,
+            "p50_nearest_rank": 73861.0,
+            "p95_nearest_rank": 266500.0,
+            "p99_nearest_rank": 341938.0,
+            "total": 36611498.0
+          },
+          "timing_usec": {
+            "n": 379,
+            "mean": 9660.02585751979,
+            "p50_nearest_rank": 7386.1,
+            "p95_nearest_rank": 26650.0,
+            "p99_nearest_rank": 34193.8,
+            "total": 3661149.8
+          },
+          "allocated_bytes": {
+            "n": 379,
+            "mean": 3067390.7546174144,
+            "p50_nearest_rank": 3587288.0,
+            "p95_nearest_rank": 5909168.0,
+            "p99_nearest_rank": 10492032.0,
+            "total": 1162541096.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 26,
+              "mean_ticks": 199324.6923076923
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 218,
+              "mean_ticks": 115299.39908256881
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 135,
+              "mean_ticks": 46620.64444444444
+            }
+          ]
+        },
+        "16812": {
+          "n": 405,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 405,
+            "mean": 105729.60987654321,
+            "p50_nearest_rank": 74222.0,
+            "p95_nearest_rank": 274282.0,
+            "p99_nearest_rank": 360026.0,
+            "total": 42820492.0
+          },
+          "timing_usec": {
+            "n": 405,
+            "mean": 10572.960987654322,
+            "p50_nearest_rank": 7422.2,
+            "p95_nearest_rank": 27428.2,
+            "p99_nearest_rank": 36002.6,
+            "total": 4282049.2
+          },
+          "allocated_bytes": {
+            "n": 405,
+            "mean": 3316980.6222222224,
+            "p50_nearest_rank": 3583328.0,
+            "p95_nearest_rank": 5927672.0,
+            "p99_nearest_rank": 10647848.0,
+            "total": 1343377152.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 45,
+              "mean_ticks": 210402.93333333332
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 232,
+              "mean_ticks": 115972.05603448275
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 128,
+              "mean_ticks": 50365.9609375
+            }
+          ]
+        }
+      },
+      "observed_continuation_branch": {
+        "pooled": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        },
+        "16811": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        },
+        "16812": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        }
+      }
+    },
+    "after": {
+      "all": {
+        "pooled": {
+          "n": 1936,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 1936,
+            "mean": 36182.40444214876,
+            "p50_nearest_rank": 8618.0,
+            "p95_nearest_rank": 196933.0,
+            "p99_nearest_rank": 271962.0,
+            "total": 70049135.0
+          },
+          "timing_usec": {
+            "n": 1936,
+            "mean": 3618.240444214876,
+            "p50_nearest_rank": 861.8,
+            "p95_nearest_rank": 19693.3,
+            "p99_nearest_rank": 27196.2,
+            "total": 7004913.5
+          },
+          "allocated_bytes": {
+            "n": 1936,
+            "mean": 919869.9173553719,
+            "p50_nearest_rank": 324816.0,
+            "p95_nearest_rank": 1961800.0,
+            "p99_nearest_rank": 4359552.0,
+            "total": 1780868160.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 71,
+              "mean_ticks": 113639.78873239437
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 450,
+              "mean_ticks": 83832.52444444444
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 263,
+              "mean_ticks": 39722.01520912548
+            },
+            {
+              "skill_id": "charge",
+              "n": 1152,
+              "mean_ticks": 11987.138888888889
+            }
+          ]
+        },
+        "16811": {
+          "n": 959,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 959,
+            "mean": 36032.996871741394,
+            "p50_nearest_rank": 8249.0,
+            "p95_nearest_rank": 199448.0,
+            "p99_nearest_rank": 270935.0,
+            "total": 34555644.0
+          },
+          "timing_usec": {
+            "n": 959,
+            "mean": 3603.2996871741398,
+            "p50_nearest_rank": 824.9,
+            "p95_nearest_rank": 19944.8,
+            "p99_nearest_rank": 27093.5,
+            "total": 3455564.4
+          },
+          "allocated_bytes": {
+            "n": 959,
+            "mean": 873623.3493222106,
+            "p50_nearest_rank": 324816.0,
+            "p95_nearest_rank": 1958040.0,
+            "p99_nearest_rank": 4312744.0,
+            "total": 837804792.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 26,
+              "mean_ticks": 102445.34615384616
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 218,
+              "mean_ticks": 89263.77064220184
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 135,
+              "mean_ticks": 42235.2962962963
+            },
+            {
+              "skill_id": "charge",
+              "n": 580,
+              "mean_ticks": 11604.824137931035
+            }
+          ]
+        },
+        "16812": {
+          "n": 977,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 977,
+            "mean": 36329.0593654043,
+            "p50_nearest_rank": 8956.0,
+            "p95_nearest_rank": 196262.0,
+            "p99_nearest_rank": 277960.0,
+            "total": 35493491.0
+          },
+          "timing_usec": {
+            "n": 977,
+            "mean": 3632.90593654043,
+            "p50_nearest_rank": 895.6,
+            "p95_nearest_rank": 19626.2,
+            "p99_nearest_rank": 27796.0,
+            "total": 3549349.1
+          },
+          "allocated_bytes": {
+            "n": 977,
+            "mean": 965264.4503582395,
+            "p50_nearest_rank": 324896.0,
+            "p95_nearest_rank": 2937360.0,
+            "p99_nearest_rank": 5028400.0,
+            "total": 943063368.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 45,
+              "mean_ticks": 120107.6888888889
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 232,
+              "mean_ticks": 78729.02586206897
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 128,
+              "mean_ticks": 37071.2890625
+            },
+            {
+              "skill_id": "charge",
+              "n": 572,
+              "mean_ticks": 12374.800699300698
+            }
+          ]
+        }
+      },
+      "complex_route": {
+        "pooled": {
+          "n": 784,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 784,
+            "mean": 71734.63137755102,
+            "p50_nearest_rank": 47746.0,
+            "p95_nearest_rank": 247835.0,
+            "p99_nearest_rank": 341217.0,
+            "total": 56239951.0
+          },
+          "timing_usec": {
+            "n": 784,
+            "mean": 7173.463137755102,
+            "p50_nearest_rank": 4774.6,
+            "p95_nearest_rank": 24783.5,
+            "p99_nearest_rank": 34121.7,
+            "total": 5623995.1
+          },
+          "allocated_bytes": {
+            "n": 784,
+            "mean": 1795926.2448979593,
+            "p50_nearest_rank": 1900760.0,
+            "p95_nearest_rank": 3038152.0,
+            "p99_nearest_rank": 9335712.0,
+            "total": 1408006176.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 71,
+              "mean_ticks": 113639.78873239437
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 450,
+              "mean_ticks": 83832.52444444444
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 263,
+              "mean_ticks": 39722.01520912548
+            }
+          ]
+        },
+        "16811": {
+          "n": 379,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 379,
+            "mean": 73416.4802110818,
+            "p50_nearest_rank": 47785.0,
+            "p95_nearest_rank": 252301.0,
+            "p99_nearest_rank": 334266.0,
+            "total": 27824846.0
+          },
+          "timing_usec": {
+            "n": 379,
+            "mean": 7341.64802110818,
+            "p50_nearest_rank": 4778.5,
+            "p95_nearest_rank": 25230.1,
+            "p99_nearest_rank": 33426.6,
+            "total": 2782484.6
+          },
+          "allocated_bytes": {
+            "n": 379,
+            "mean": 1715272.4221635885,
+            "p50_nearest_rank": 1902864.0,
+            "p95_nearest_rank": 3034904.0,
+            "p99_nearest_rank": 9184512.0,
+            "total": 650088248.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 26,
+              "mean_ticks": 102445.34615384616
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 218,
+              "mean_ticks": 89263.77064220184
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 135,
+              "mean_ticks": 42235.2962962963
+            }
+          ]
+        },
+        "16812": {
+          "n": 405,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 405,
+            "mean": 70160.75308641975,
+            "p50_nearest_rank": 47617.0,
+            "p95_nearest_rank": 239408.0,
+            "p99_nearest_rank": 341495.0,
+            "total": 28415105.0
+          },
+          "timing_usec": {
+            "n": 405,
+            "mean": 7016.075308641975,
+            "p50_nearest_rank": 4761.7,
+            "p95_nearest_rank": 23940.8,
+            "p99_nearest_rank": 34149.5,
+            "total": 2841510.5
+          },
+          "allocated_bytes": {
+            "n": 405,
+            "mean": 1871402.2913580246,
+            "p50_nearest_rank": 1898608.0,
+            "p95_nearest_rank": 3045320.0,
+            "p99_nearest_rank": 9335712.0,
+            "total": 757917928.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 45,
+              "mean_ticks": 120107.6888888889
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 232,
+              "mean_ticks": 78729.02586206897
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 128,
+              "mean_ticks": 37071.2890625
+            }
+          ]
+        }
+      },
+      "authored_multi_segment": {
+        "pooled": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        },
+        "16811": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        },
+        "16812": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        }
+      },
+      "multiple_authored_effects": {
+        "pooled": {
+          "n": 784,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 784,
+            "mean": 71734.63137755102,
+            "p50_nearest_rank": 47746.0,
+            "p95_nearest_rank": 247835.0,
+            "p99_nearest_rank": 341217.0,
+            "total": 56239951.0
+          },
+          "timing_usec": {
+            "n": 784,
+            "mean": 7173.463137755102,
+            "p50_nearest_rank": 4774.6,
+            "p95_nearest_rank": 24783.5,
+            "p99_nearest_rank": 34121.7,
+            "total": 5623995.1
+          },
+          "allocated_bytes": {
+            "n": 784,
+            "mean": 1795926.2448979593,
+            "p50_nearest_rank": 1900760.0,
+            "p95_nearest_rank": 3038152.0,
+            "p99_nearest_rank": 9335712.0,
+            "total": 1408006176.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 71,
+              "mean_ticks": 113639.78873239437
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 450,
+              "mean_ticks": 83832.52444444444
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 263,
+              "mean_ticks": 39722.01520912548
+            }
+          ]
+        },
+        "16811": {
+          "n": 379,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 379,
+            "mean": 73416.4802110818,
+            "p50_nearest_rank": 47785.0,
+            "p95_nearest_rank": 252301.0,
+            "p99_nearest_rank": 334266.0,
+            "total": 27824846.0
+          },
+          "timing_usec": {
+            "n": 379,
+            "mean": 7341.64802110818,
+            "p50_nearest_rank": 4778.5,
+            "p95_nearest_rank": 25230.1,
+            "p99_nearest_rank": 33426.6,
+            "total": 2782484.6
+          },
+          "allocated_bytes": {
+            "n": 379,
+            "mean": 1715272.4221635885,
+            "p50_nearest_rank": 1902864.0,
+            "p95_nearest_rank": 3034904.0,
+            "p99_nearest_rank": 9184512.0,
+            "total": 650088248.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 26,
+              "mean_ticks": 102445.34615384616
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 218,
+              "mean_ticks": 89263.77064220184
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 135,
+              "mean_ticks": 42235.2962962963
+            }
+          ]
+        },
+        "16812": {
+          "n": 405,
+          "stopwatch_frequency": [
+            10000000.0
+          ],
+          "timing_ticks": {
+            "n": 405,
+            "mean": 70160.75308641975,
+            "p50_nearest_rank": 47617.0,
+            "p95_nearest_rank": 239408.0,
+            "p99_nearest_rank": 341495.0,
+            "total": 28415105.0
+          },
+          "timing_usec": {
+            "n": 405,
+            "mean": 7016.075308641975,
+            "p50_nearest_rank": 4761.7,
+            "p95_nearest_rank": 23940.8,
+            "p99_nearest_rank": 34149.5,
+            "total": 2841510.5
+          },
+          "allocated_bytes": {
+            "n": 405,
+            "mean": 1871402.2913580246,
+            "p50_nearest_rank": 1898608.0,
+            "p95_nearest_rank": 3045320.0,
+            "p99_nearest_rank": 9335712.0,
+            "total": 757917928.0
+          },
+          "skills_slowest_by_mean_ticks": [
+            {
+              "skill_id": "archer_suppressive_fire",
+              "n": 45,
+              "mean_ticks": 120107.6888888889
+            },
+            {
+              "skill_id": "archer_pinning_shot",
+              "n": 232,
+              "mean_ticks": 78729.02586206897
+            },
+            {
+              "skill_id": "warrior_heavy_strike",
+              "n": 128,
+              "mean_ticks": 37071.2890625
+            }
+          ]
+        }
+      },
+      "observed_continuation_branch": {
+        "pooled": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        },
+        "16811": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        },
+        "16812": {
+          "n": 0,
+          "stopwatch_frequency": [],
+          "timing_ticks": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "timing_usec": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50_nearest_rank": null,
+            "p95_nearest_rank": null,
+            "p99_nearest_rank": null,
+            "total": 0
+          },
+          "skills_slowest_by_mean_ticks": []
+        }
+      }
+    }
+  },
+  "assembly": {
+    "before": {
+      "assembly_mvid": "8014ced1-3bd2-4deb-9e53-36727636a23d",
+      "assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p2-6v40-82c3a6b1\\pre\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+      "assembly_sha256": "6e9769dd165290c66636bc501e2f84961b5e6b0993fec74075513adafcbd7c1d",
+      "configuration": "Debug",
+      "probe_mode": "decision_allocation_only",
+      "probe_schema": 1,
+      "godot_version": null
+    },
+    "after": {
+      "assembly_mvid": "3d453507-8d72-4dc1-a633-fb9a173cfacf",
+      "assembly_path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p2-6v40-82c3a6b1\\post\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+      "assembly_sha256": "d8fb4e8f0b286cfae6756b9c9cd7ed4d79e869cfda22038e9e1b2aa63e2201a1",
+      "configuration": "Debug",
+      "probe_mode": "decision_allocation_only",
+      "probe_schema": 1,
+      "godot_version": null
+    }
+  },
+  "provenance": {
+    "before": {
+      "path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p2-6v40-82c3a6b1\\pre.json",
+      "sha256": "43a971977fa466d74fa44f8f4d346096664f74cc31a6f4957ee3623d9fd7e075",
+      "log_sha256": "a881984f56b15d966a40d4f9d4e7400892b4b4ac5855d7a06bed18e39f1d1c73",
+      "source_revision": "d1049c03ab5c387157f33eae897028680fe31256",
+      "environment_sha256": "fca07b2ef4673511c4a0d4d7cbf4c40031049d285378e179e01a01794045b477",
+      "assembly_sha256_before": "6e9769dd165290c66636bc501e2f84961b5e6b0993fec74075513adafcbd7c1d",
+      "assembly_sha256_after": "6e9769dd165290c66636bc501e2f84961b5e6b0993fec74075513adafcbd7c1d",
+      "output_sha256": "43a971977fa466d74fa44f8f4d346096664f74cc31a6f4957ee3623d9fd7e075"
+    },
+    "after": {
+      "path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p2-6v40-82c3a6b1\\post.json",
+      "sha256": "79967fc2e3e488ad567ac8d0bff76e48bf7c2d5df4d2c0f3e687f39ebb9540d2",
+      "log_sha256": "36765b14e63cbdd26f35ca385ff90eba03ad744a61623de099b061d55a7e50a1",
+      "source_revision": "d1049c03ab5c387157f33eae897028680fe31256",
+      "environment_sha256": "fca07b2ef4673511c4a0d4d7cbf4c40031049d285378e179e01a01794045b477",
+      "assembly_sha256_before": "d8fb4e8f0b286cfae6756b9c9cd7ed4d79e869cfda22038e9e1b2aa63e2201a1",
+      "assembly_sha256_after": "d8fb4e8f0b286cfae6756b9c9cd7ed4d79e869cfda22038e9e1b2aa63e2201a1",
+      "output_sha256": "79967fc2e3e488ad567ac8d0bff76e48bf7c2d5df4d2c0f3e687f39ebb9540d2"
+    },
+    "sidecar_source_revision_equal": true,
+    "sidecar_environment_equal": true,
+    "manifest_before": {
+      "path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p2-6v40-82c3a6b1\\manifest-before.json",
+      "sha256": "bbac961491fec7d01e45feb27f74dfcf7f807b329b4c4b48593457523bb7e646",
+      "json": {
+        "head": "d1049c03ab5c387157f33eae897028680fe31256",
+        "difference": {
+          "modified": [
+            "scripts/player/equipment/EquipmentState.cs",
+            "scripts/player/progression/AttributeSnapshot.cs",
+            "scripts/systems/battle/core/BattleConcealmentState.cs",
+            "scripts/systems/battle/core/BattleEquipmentChargeState.cs",
+            "scripts/systems/battle/core/BattleEquipmentDefenseState.cs",
+            "scripts/systems/battle/core/BattleEquipmentRangedContracts.cs",
+            "scripts/systems/battle/core/BattleEquipmentTemporalState.MovementAttack.cs",
+            "scripts/systems/battle/core/BattleEquipmentTemporalState.cs",
+            "scripts/systems/battle/core/BattleState.EquipmentResources.cs",
+            "scripts/systems/battle/core/BattleState.PreviewBacking.cs",
+            "scripts/systems/battle/core/BattleState.cs",
+            "scripts/systems/battle/core/BattleStatusEffectCollection.cs",
+            "scripts/systems/battle/core/BattleStatusEffectState.cs",
+            "scripts/systems/battle/core/BattleTemporarySkillState.cs",
+            "scripts/systems/battle/core/BattleUnitChargeState.cs",
+            "scripts/systems/battle/core/BattleUnitCooldownState.cs",
+            "scripts/systems/battle/core/BattleUnitCounterattackCapabilityState.cs",
+            "scripts/systems/battle/core/BattleUnitShieldState.cs",
+            "scripts/systems/battle/core/BattleUnitState.Ambush.cs",
+            "scripts/systems/battle/core/BattleUnitState.Codec.cs",
+            "scripts/systems/battle/core/BattleUnitState.cs",
+            "scripts/systems/battle/core/BattleUnitWeaponProjectionState.cs",
+            "scripts/systems/battle/rules/BattleDamagePreviewResult.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.Charges.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.DamageOutcome.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.DefensePacket.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.Dice.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.ImmunityRecovery.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.IncomingConversionPreview.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.Preview.cs",
+            "scripts/systems/battle/rules/BattleEquipmentSaveModifierService.cs",
+            "scripts/systems/battle/rules/BattleSaveResolver.cs",
+            "scripts/systems/battle/runtime/equipment/BattleEquipmentAttackModifierResolver.CheckAura.cs",
+            "scripts/systems/battle/runtime/equipment/BattleEquipmentAttackModifierResolver.cs",
+            "scripts/systems/battle/runtime/equipment/BattleEquipmentTemporaryHitPointResolver.cs"
+          ],
+          "added": [
+            "scripts/systems/battle/core/BattlePreviewSignatureWriter.cs",
+            "scripts/systems/battle/core/BattleUnitState.Codec.Signature.cs"
+          ],
+          "removed": []
+        },
+        "side": {
+          "pre": {
+            "file_count": 9206,
+            "manifest_sha256": "88b7cec58924f2b88f6801f7b329b61b03ea5d1aad56aa5a73d0adfba74ee07a"
+          },
+          "post": {
+            "file_count": 9208,
+            "manifest_sha256": "3a12207fcdb69dabb3d088e17851558875c67008931683ec22f70ee17864611b"
+          }
+        }
+      }
+    },
+    "manifest_after": {
+      "path": "C:\\Users\\14344\\AppData\\Local\\Temp\\magic-p2-6v40-82c3a6b1\\manifest-after.json",
+      "sha256": "bbac961491fec7d01e45feb27f74dfcf7f807b329b4c4b48593457523bb7e646",
+      "json": {
+        "head": "d1049c03ab5c387157f33eae897028680fe31256",
+        "difference": {
+          "modified": [
+            "scripts/player/equipment/EquipmentState.cs",
+            "scripts/player/progression/AttributeSnapshot.cs",
+            "scripts/systems/battle/core/BattleConcealmentState.cs",
+            "scripts/systems/battle/core/BattleEquipmentChargeState.cs",
+            "scripts/systems/battle/core/BattleEquipmentDefenseState.cs",
+            "scripts/systems/battle/core/BattleEquipmentRangedContracts.cs",
+            "scripts/systems/battle/core/BattleEquipmentTemporalState.MovementAttack.cs",
+            "scripts/systems/battle/core/BattleEquipmentTemporalState.cs",
+            "scripts/systems/battle/core/BattleState.EquipmentResources.cs",
+            "scripts/systems/battle/core/BattleState.PreviewBacking.cs",
+            "scripts/systems/battle/core/BattleState.cs",
+            "scripts/systems/battle/core/BattleStatusEffectCollection.cs",
+            "scripts/systems/battle/core/BattleStatusEffectState.cs",
+            "scripts/systems/battle/core/BattleTemporarySkillState.cs",
+            "scripts/systems/battle/core/BattleUnitChargeState.cs",
+            "scripts/systems/battle/core/BattleUnitCooldownState.cs",
+            "scripts/systems/battle/core/BattleUnitCounterattackCapabilityState.cs",
+            "scripts/systems/battle/core/BattleUnitShieldState.cs",
+            "scripts/systems/battle/core/BattleUnitState.Ambush.cs",
+            "scripts/systems/battle/core/BattleUnitState.Codec.cs",
+            "scripts/systems/battle/core/BattleUnitState.cs",
+            "scripts/systems/battle/core/BattleUnitWeaponProjectionState.cs",
+            "scripts/systems/battle/rules/BattleDamagePreviewResult.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.Charges.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.DamageOutcome.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.DefensePacket.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.Dice.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.ImmunityRecovery.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.IncomingConversionPreview.cs",
+            "scripts/systems/battle/rules/BattleDamageResolver.Preview.cs",
+            "scripts/systems/battle/rules/BattleEquipmentSaveModifierService.cs",
+            "scripts/systems/battle/rules/BattleSaveResolver.cs",
+            "scripts/systems/battle/runtime/equipment/BattleEquipmentAttackModifierResolver.CheckAura.cs",
+            "scripts/systems/battle/runtime/equipment/BattleEquipmentAttackModifierResolver.cs",
+            "scripts/systems/battle/runtime/equipment/BattleEquipmentTemporaryHitPointResolver.cs"
+          ],
+          "added": [
+            "scripts/systems/battle/core/BattlePreviewSignatureWriter.cs",
+            "scripts/systems/battle/core/BattleUnitState.Codec.Signature.cs"
+          ],
+          "removed": []
+        },
+        "side": {
+          "pre": {
+            "file_count": 9206,
+            "manifest_sha256": "88b7cec58924f2b88f6801f7b329b61b03ea5d1aad56aa5a73d0adfba74ee07a"
+          },
+          "post": {
+            "file_count": 9208,
+            "manifest_sha256": "3a12207fcdb69dabb3d088e17851558875c67008931683ec22f70ee17864611b"
+          }
+        }
+      }
+    },
+    "manifest_equal": true
+  },
+  "metrics": {
+    "pre": {
+      "decision_count": 2551,
+      "decision_wall_ms_per_decision": 6.548712622500981,
+      "decision_allocation_bytes_per_decision": 1790096.3292826342,
+      "allocation_bytes_total": 4566535736,
+      "skill_stage_us_per_decision": 3604.9605252842025,
+      "skill_stage_alloc_bytes_per_decision": 1130475.8980791846,
+      "issue_ai_command_us_per_decision": 32791.02700901608,
+      "issue_ai_command_alloc_bytes_per_decision": 8992174.068208545,
+      "full_elapsed_s_by_seed": {
+        "16811": 61.755,
+        "16812": 60.181
+      },
+      "full_elapsed_s_pooled": 121.936,
+      "loaded_assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "8014ced1-3bd2-4deb-9e53-36727636a23d",
+        "assembly_sha256": "6e9769dd165290c66636bc501e2f84961b5e6b0993fec74075513adafcbd7c1d",
+        "configuration": "Debug",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_allocation_only",
+        "probe_schema": 1,
+        "processor_count": 16,
+        "runtime": ".NET 8.0.34"
+      },
+      "godot_version": "4.6.2-stable (official)",
+      "fixture_version": 2,
+      "max_iterations": 2147483647,
+      "preview_by_skill": {
+        "archer_pinning_shot": {
+          "duration_usec": {
+            "n": 450,
+            "mean": 11564.619111111111,
+            "total": 5204078.6,
+            "max": 43137.1,
+            "p50": 7715.7,
+            "p95": 26761.7,
+            "p99": 37272.7
+          },
+          "allocated_bytes": {
+            "n": 450,
+            "mean": 3754394.453333333,
+            "total": 1689477504,
+            "max": 13351232,
+            "p50": 3594312,
+            "p95": 3652040,
+            "p99": 10830128
+          }
+        },
+        "archer_suppressive_fire": {
+          "duration_usec": {
+            "n": 71,
+            "mean": 20634.611267605633,
+            "total": 1465057.4,
+            "max": 45534.2,
+            "p50": 17317.9,
+            "p95": 35158.8,
+            "p99": 45534.2
+          },
+          "allocated_bytes": {
+            "n": 71,
+            "mean": 6727736.788732395,
+            "total": 477669312,
+            "max": 13239024,
+            "p50": 5870264,
+            "p95": 8801192,
+            "p99": 13239024
+          }
+        },
+        "charge": {
+          "duration_usec": {
+            "n": 1152,
+            "mean": 1063.7118055555557,
+            "total": 1225396.0,
+            "max": 22380.4,
+            "p50": 668.8,
+            "p95": 915.6,
+            "p99": 16536.1
+          },
+          "allocated_bytes": {
+            "n": 1152,
+            "mean": 323088.3125,
+            "total": 372197736,
+            "max": 324552,
+            "p50": 322680,
+            "p95": 324320,
+            "p99": 324320
+          }
+        },
+        "warrior_heavy_strike": {
+          "duration_usec": {
+            "n": 263,
+            "mean": 4844.346007604563,
+            "total": 1274063.0,
+            "max": 25544.9,
+            "p50": 2991.8,
+            "p95": 18332.1,
+            "p99": 23347.4
+          },
+          "allocated_bytes": {
+            "n": 263,
+            "mean": 1288104.3041825094,
+            "total": 338771432,
+            "max": 2731792,
+            "p50": 1230496,
+            "p95": 1254632,
+            "p99": 2709456
+          }
+        }
+      },
+      "preview_cohorts": {
+        "all": {
+          "duration_usec": {
+            "n": 1936,
+            "mean": 4735.844524793389,
+            "total": 9168595.0,
+            "max": 45534.2,
+            "p50": 785.1,
+            "p95": 22380.4,
+            "p99": 29996.8
+          },
+          "allocated_bytes": {
+            "n": 1936,
+            "mean": 1486630.1570247933,
+            "total": 2878115984,
+            "max": 13351232,
+            "p50": 324240,
+            "p95": 3651032,
+            "p99": 8632336
+          }
+        },
+        "complex_route": {
+          "duration_usec": {
+            "n": 784,
+            "mean": 10131.63137755102,
+            "total": 7943199.0,
+            "max": 45534.2,
+            "p50": 7402.0,
+            "p95": 27146.1,
+            "p99": 36002.6
+          },
+          "allocated_bytes": {
+            "n": 784,
+            "mean": 3196324.2959183673,
+            "total": 2505918248,
+            "max": 13351232,
+            "p50": 3584208,
+            "p95": 5915352,
+            "p99": 10647848
+          }
+        },
+        "multiple_authored_effects": {
+          "duration_usec": {
+            "n": 784,
+            "mean": 10131.63137755102,
+            "total": 7943199.0,
+            "max": 45534.2,
+            "p50": 7402.0,
+            "p95": 27146.1,
+            "p99": 36002.6
+          },
+          "allocated_bytes": {
+            "n": 784,
+            "mean": 3196324.2959183673,
+            "total": 2505918248,
+            "max": 13351232,
+            "p50": 3584208,
+            "p95": 5915352,
+            "p99": 10647848
+          }
+        },
+        "authored_multi_segment": {
+          "duration_usec": {
+            "n": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0
+          }
+        },
+        "observed_continuation_branch": {
+          "duration_usec": {
+            "n": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0
+          }
+        }
+      },
+      "trace": {
+        "action_buckets": {
+          "MoveToAdvantagePosition": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "MoveToMultiUnitSkillPosition": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "MoveToRange": {
+            "calls": 3792,
+            "candidates": 1439,
+            "projection_bytes": 6637216,
+            "projection_usec": 31090.9,
+            "selected": 579,
+            "self_bytes": 564871040,
+            "self_usec": 2362493.6,
+            "total_bytes": 817031360,
+            "total_usec": 3349745.0
+          },
+          "Retreat": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "UseCharge": {
+            "calls": 832,
+            "candidates": 285,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 285,
+            "self_bytes": 79856432,
+            "self_usec": 397908.3,
+            "total_bytes": 454631960,
+            "total_usec": 1635637.6
+          },
+          "UseChargePathAoe": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "UseGroundRepositionSkill": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "UseGroundSkill": {
+            "calls": 1241,
+            "candidates": 51,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 51,
+            "self_bytes": 239134216,
+            "self_usec": 1040492.2,
+            "total_bytes": 717128928,
+            "total_usec": 2507113.9
+          },
+          "UseMultiUnitSkill": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "UseRandomChainSkill": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "UseUnitSkill": {
+            "calls": 3383,
+            "candidates": 497,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 446,
+            "self_bytes": 338391936,
+            "self_usec": 1596119.4,
+            "total_bytes": 2369465712,
+            "total_usec": 8088022.7
+          },
+          "Wait": {
+            "calls": 2551,
+            "candidates": 2551,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 1190,
+            "self_bytes": 114478488,
+            "self_usec": 449854.1,
+            "total_bytes": 114478488,
+            "total_usec": 449854.1
+          }
+        },
+        "detail_stages": {
+          "bind_ai_helpers": {
+            "calls": 2551,
+            "self_bytes": 38232616,
+            "self_usec": 222163.7,
+            "total_bytes": 38232616,
+            "total_usec": 222163.7
+          },
+          "build_screening_context": {
+            "calls": 650,
+            "self_bytes": 245523104,
+            "self_usec": 956160.5,
+            "total_bytes": 245523104,
+            "total_usec": 956160.5
+          },
+          "choose_command": {
+            "calls": 2551,
+            "self_bytes": 50878704,
+            "self_usec": 329499.5,
+            "total_bytes": 4523615152,
+            "total_usec": 16359872.8
+          },
+          "create_ai_context": {
+            "calls": 2551,
+            "self_bytes": 3239000,
+            "self_usec": 39972.5,
+            "total_bytes": 3239000,
+            "total_usec": 39972.5
+          },
+          "create_sanitized_view": {
+            "calls": 2551,
+            "self_bytes": 1204072,
+            "self_usec": 50477.8,
+            "total_bytes": 1204072,
+            "total_usec": 50477.8
+          },
+          "decision_wall": {
+            "calls": 2551,
+            "self_bytes": 0,
+            "self_usec": 3073.2,
+            "total_bytes": 4566535736,
+            "total_usec": 16703966.2
+          },
+          "detached_unit_scope": {
+            "calls": 1936,
+            "self_bytes": 49679984,
+            "self_usec": 137519.4,
+            "total_bytes": 49679984,
+            "total_usec": 137519.4
+          },
+          "ensure_ai_action_plan": {
+            "calls": 2551,
+            "self_bytes": 244896,
+            "self_usec": 28406.2,
+            "total_bytes": 244896,
+            "total_usec": 28406.2
+          },
+          "expected_outcome": {
+            "calls": 1936,
+            "self_bytes": 382074296,
+            "self_usec": 1511617.7,
+            "total_bytes": 382074296,
+            "total_usec": 1511617.7
+          },
+          "ground_skill": {
+            "calls": 1223,
+            "self_bytes": 234341408,
+            "self_usec": 754957.2,
+            "total_bytes": 234341408,
+            "total_usec": 754957.2
+          },
+          "hit_preview": {
+            "calls": 713,
+            "self_bytes": 299499712,
+            "self_usec": 979359.4,
+            "total_bytes": 299499712,
+            "total_usec": 979359.4
+          },
+          "issue_ai_command": {
+            "calls": 2551,
+            "self_bytes": 22939036048,
+            "self_usec": 83649909.9,
+            "total_bytes": 22939036048,
+            "total_usec": 83649909.9
+          },
+          "post_preview_augments": {
+            "calls": 1936,
+            "self_bytes": 29459008,
+            "self_usec": 179798.1,
+            "total_bytes": 411533304,
+            "total_usec": 1691415.8
+          },
+          "preview_skill": {
+            "calls": 1936,
+            "self_bytes": 1639408424,
+            "self_usec": 4791960.3,
+            "total_bytes": 2883844016,
+            "total_usec": 9196254.3
+          },
+          "threat_projection": {
+            "calls": 1931,
+            "self_bytes": 6637216,
+            "self_usec": 31090.9,
+            "total_bytes": 6637216,
+            "total_usec": 31090.9
+          },
+          "unit_skill": {
+            "calls": 713,
+            "self_bytes": 243900960,
+            "self_usec": 824496.7,
+            "total_bytes": 543400672,
+            "total_usec": 1803856.1
+          },
+          "validate_skill_access": {
+            "calls": 1936,
+            "self_bytes": 5480224,
+            "self_usec": 16545.5,
+            "total_bytes": 5480224,
+            "total_usec": 16545.5
+          }
+        },
+        "timings": {
+          "decision_wall": {
+            "call_count": 2551,
+            "max_usec": 124906.1,
+            "total_usec": 16705765.9
+          }
+        }
+      }
+    },
+    "post": {
+      "decision_count": 2551,
+      "decision_wall_ms_per_decision": 6.05254221873775,
+      "decision_allocation_bytes_per_decision": 1360716.0078400627,
+      "allocation_bytes_total": 3471186536,
+      "skill_stage_us_per_decision": 2770.7303018424145,
+      "skill_stage_alloc_bytes_per_decision": 700351.3100744806,
+      "issue_ai_command_us_per_decision": 34428.70121520972,
+      "issue_ai_command_alloc_bytes_per_decision": 8727136.043904351,
+      "full_elapsed_s_by_seed": {
+        "16811": 63.898,
+        "16812": 63.023
+      },
+      "full_elapsed_s_pooled": 126.921,
+      "loaded_assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "3d453507-8d72-4dc1-a633-fb9a173cfacf",
+        "assembly_sha256": "d8fb4e8f0b286cfae6756b9c9cd7ed4d79e869cfda22038e9e1b2aa63e2201a1",
+        "configuration": "Debug",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_allocation_only",
+        "probe_schema": 1,
+        "processor_count": 16,
+        "runtime": ".NET 8.0.34"
+      },
+      "godot_version": "4.6.2-stable (official)",
+      "fixture_version": 2,
+      "max_iterations": 2147483647,
+      "preview_by_skill": {
+        "archer_pinning_shot": {
+          "duration_usec": {
+            "n": 450,
+            "mean": 8383.252444444444,
+            "total": 3772463.6,
+            "max": 50670.5,
+            "p50": 5079.7,
+            "p95": 25826.9,
+            "p99": 34921.2
+          },
+          "allocated_bytes": {
+            "n": 450,
+            "mean": 2074985.1022222221,
+            "total": 933743296,
+            "max": 12184432,
+            "p50": 1906056,
+            "p95": 1959856,
+            "p99": 9509544
+          }
+        },
+        "archer_suppressive_fire": {
+          "duration_usec": {
+            "n": 71,
+            "mean": 11363.978873239437,
+            "total": 806842.5,
+            "max": 48258.6,
+            "p50": 8113.9,
+            "p95": 28444.2,
+            "p99": 48258.6
+          },
+          "allocated_bytes": {
+            "n": 71,
+            "mean": 3587249.4647887326,
+            "total": 254694712,
+            "max": 10724112,
+            "p50": 2998008,
+            "p95": 6075552,
+            "p99": 10724112
+          }
+        },
+        "charge": {
+          "duration_usec": {
+            "n": 1152,
+            "mean": 1198.713888888889,
+            "total": 1380918.4,
+            "max": 27638.6,
+            "p50": 699.7,
+            "p95": 1092.0,
+            "p99": 18133.8
+          },
+          "allocated_bytes": {
+            "n": 1152,
+            "mean": 323664.9166666667,
+            "total": 372861984,
+            "max": 325128,
+            "p50": 323232,
+            "p95": 324896,
+            "p99": 324896
+          }
+        },
+        "warrior_heavy_strike": {
+          "duration_usec": {
+            "n": 263,
+            "mean": 3972.2015209125475,
+            "total": 1044689.0,
+            "max": 27045.2,
+            "p50": 2441.5,
+            "p95": 18974.9,
+            "p99": 26199.7
+          },
+          "allocated_bytes": {
+            "n": 263,
+            "mean": 834859.9543726236,
+            "total": 219568168,
+            "max": 2346616,
+            "p50": 774088,
+            "p95": 796552,
+            "p99": 2324992
+          }
+        }
+      },
+      "preview_cohorts": {
+        "all": {
+          "duration_usec": {
+            "n": 1936,
+            "mean": 3618.240444214876,
+            "total": 7004913.5,
+            "max": 50670.5,
+            "p50": 861.8,
+            "p95": 19693.3,
+            "p99": 27196.2
+          },
+          "allocated_bytes": {
+            "n": 1936,
+            "mean": 919869.9173553719,
+            "total": 1780868160,
+            "max": 12184432,
+            "p50": 324816,
+            "p95": 1961800,
+            "p99": 4359552
+          }
+        },
+        "complex_route": {
+          "duration_usec": {
+            "n": 784,
+            "mean": 7173.463137755102,
+            "total": 5623995.1,
+            "max": 50670.5,
+            "p50": 4774.6,
+            "p95": 24783.5,
+            "p99": 34121.7
+          },
+          "allocated_bytes": {
+            "n": 784,
+            "mean": 1795926.2448979593,
+            "total": 1408006176,
+            "max": 12184432,
+            "p50": 1900760,
+            "p95": 3038152,
+            "p99": 9335712
+          }
+        },
+        "multiple_authored_effects": {
+          "duration_usec": {
+            "n": 784,
+            "mean": 7173.463137755102,
+            "total": 5623995.1,
+            "max": 50670.5,
+            "p50": 4774.6,
+            "p95": 24783.5,
+            "p99": 34121.7
+          },
+          "allocated_bytes": {
+            "n": 784,
+            "mean": 1795926.2448979593,
+            "total": 1408006176,
+            "max": 12184432,
+            "p50": 1900760,
+            "p95": 3038152,
+            "p99": 9335712
+          }
+        },
+        "authored_multi_segment": {
+          "duration_usec": {
+            "n": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0
+          }
+        },
+        "observed_continuation_branch": {
+          "duration_usec": {
+            "n": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0
+          },
+          "allocated_bytes": {
+            "n": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null,
+            "total": 0
+          }
+        }
+      },
+      "trace": {
+        "action_buckets": {
+          "MoveToAdvantagePosition": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "MoveToMultiUnitSkillPosition": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "MoveToRange": {
+            "calls": 3792,
+            "candidates": 1439,
+            "projection_bytes": 6577056,
+            "projection_usec": 32462.2,
+            "selected": 579,
+            "self_bytes": 565680312,
+            "self_usec": 2781435.3,
+            "total_bytes": 817470936,
+            "total_usec": 3817007.5
+          },
+          "Retreat": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "UseCharge": {
+            "calls": 832,
+            "candidates": 285,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 285,
+            "self_bytes": 79658592,
+            "self_usec": 474587.1,
+            "total_bytes": 455098368,
+            "total_usec": 1869160.7
+          },
+          "UseChargePathAoe": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "UseGroundRepositionSkill": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "UseGroundSkill": {
+            "calls": 1241,
+            "candidates": 51,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 51,
+            "self_bytes": 239278304,
+            "self_usec": 1129173.4,
+            "total_bytes": 494298416,
+            "total_usec": 1937727.0
+          },
+          "UseMultiUnitSkill": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "UseRandomChainSkill": {
+            "calls": 0,
+            "candidates": 0,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 0,
+            "self_bytes": 0,
+            "self_usec": 0.0,
+            "total_bytes": 0,
+            "total_usec": 0.0
+          },
+          "UseUnitSkill": {
+            "calls": 3383,
+            "candidates": 497,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 446,
+            "self_bytes": 338852448,
+            "self_usec": 1742986.0,
+            "total_bytes": 1494988752,
+            "total_usec": 6607991.8
+          },
+          "Wait": {
+            "calls": 2551,
+            "candidates": 2551,
+            "projection_bytes": 0,
+            "projection_usec": 0.0,
+            "selected": 1190,
+            "self_bytes": 114427192,
+            "self_usec": 433946.0,
+            "total_bytes": 114427192,
+            "total_usec": 433946.0
+          }
+        },
+        "detail_stages": {
+          "bind_ai_helpers": {
+            "calls": 2551,
+            "self_bytes": 38356616,
+            "self_usec": 286103.7,
+            "total_bytes": 38356616,
+            "total_usec": 286103.7
+          },
+          "build_screening_context": {
+            "calls": 650,
+            "self_bytes": 245213568,
+            "self_usec": 1003110.0,
+            "total_bytes": 245213568,
+            "total_usec": 1003110.0
+          },
+          "choose_command": {
+            "calls": 2551,
+            "self_bytes": 50878704,
+            "self_usec": 358756.9,
+            "total_bytes": 3427162368,
+            "total_usec": 15024589.9
+          },
+          "create_ai_context": {
+            "calls": 2551,
+            "self_bytes": 3239000,
+            "self_usec": 32471.7,
+            "total_bytes": 3239000,
+            "total_usec": 32471.7
+          },
+          "create_sanitized_view": {
+            "calls": 2551,
+            "self_bytes": 2183656,
+            "self_usec": 58713.4,
+            "total_bytes": 2183656,
+            "total_usec": 58713.4
+          },
+          "decision_wall": {
+            "calls": 2551,
+            "self_bytes": 0,
+            "self_usec": 3754.3,
+            "total_bytes": 3471186536,
+            "total_usec": 15438012.1
+          },
+          "detached_unit_scope": {
+            "calls": 1936,
+            "self_bytes": 49662096,
+            "self_usec": 140816.2,
+            "total_bytes": 49662096,
+            "total_usec": 140816.2
+          },
+          "ensure_ai_action_plan": {
+            "calls": 2551,
+            "self_bytes": 244896,
+            "self_usec": 32379.1,
+            "total_bytes": 244896,
+            "total_usec": 32379.1
+          },
+          "expected_outcome": {
+            "calls": 1936,
+            "self_bytes": 205712064,
+            "self_usec": 1062135.3,
+            "total_bytes": 205712064,
+            "total_usec": 1062135.3
+          },
+          "ground_skill": {
+            "calls": 1223,
+            "self_bytes": 234310248,
+            "self_usec": 815725.8,
+            "total_bytes": 234310248,
+            "total_usec": 815725.8
+          },
+          "hit_preview": {
+            "calls": 713,
+            "self_bytes": 120051432,
+            "self_usec": 554607.8,
+            "total_bytes": 120051432,
+            "total_usec": 554607.8
+          },
+          "issue_ai_command": {
+            "calls": 2551,
+            "self_bytes": 22262924048,
+            "self_usec": 87827616.8,
+            "total_bytes": 22262924048,
+            "total_usec": 87827616.8
+          },
+          "post_preview_augments": {
+            "calls": 1936,
+            "self_bytes": 30574144,
+            "self_usec": 205940.7,
+            "total_bytes": 236286208,
+            "total_usec": 1268076.0
+          },
+          "preview_skill": {
+            "calls": 1936,
+            "self_bytes": 897121608,
+            "self_usec": 3193137.0,
+            "total_bytes": 1786596192,
+            "total_usec": 7068133.0
+          },
+          "threat_projection": {
+            "calls": 1931,
+            "self_bytes": 6577056,
+            "self_usec": 32462.2,
+            "total_bytes": 6577056,
+            "total_usec": 32462.2
+          },
+          "unit_skill": {
+            "calls": 713,
+            "self_bytes": 243684376,
+            "self_usec": 1044661.9,
+            "total_bytes": 363735808,
+            "total_usec": 1599269.7
+          },
+          "validate_skill_access": {
+            "calls": 1936,
+            "self_bytes": 5480224,
+            "self_usec": 51108.3,
+            "total_bytes": 5480224,
+            "total_usec": 51108.3
+          }
+        },
+        "timings": {
+          "decision_wall": {
+            "call_count": 2551,
+            "max_usec": 99749.4,
+            "total_usec": 15440035.2
+          }
+        }
+      }
+    }
+  },
+  "true_branch_supplement": {
+    "pre": {
+      "source": "run_iron_bulwark_special_preview_regression.cs/CheckProductionNecklaceBranchCost",
+      "target_count": 8,
+      "effects": 2,
+      "warmup_calls_per_seed": 8,
+      "measured_calls_per_seed": 120,
+      "branch_shapes": [
+        [
+          4,
+          48,
+          9
+        ]
+      ],
+      "exit": 0,
+      "log_sha256": "4e5e9f7a07f182c7f4e8e73bbd380276c49ef7f2bda620af881dd42f4edd71b4",
+      "report_sha256": "e938b6306ef6061c7a76d9bf10e374f1884d6c4c4af2772622059d9a04a31c32",
+      "mvid": "50b07a49-a613-4b66-adbc-9f6c15f6c5a6",
+      "dll_sha256": "de4f63b7552c593b30658d0691cd83413c40266f2b7de3164996f7374efbc4a9",
+      "projection": [
+        {
+          "Id": "necklace_target_0",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_1",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_2",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_3",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_4",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_5",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_6",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_7",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        }
+      ],
+      "by_seed": {
+        "16811": {
+          "duration_usec": {
+            "n": 120,
+            "mean": 199257.87083333332,
+            "total": 23910944.5,
+            "max": 301111.6,
+            "p50": 195168.6,
+            "p95": 260958.9,
+            "p99": 270804.2
+          },
+          "allocated_bytes": {
+            "n": 120,
+            "mean": 75277535.66666667,
+            "total": 9033304280,
+            "max": 75287496,
+            "p50": 75276168,
+            "p95": 75285600,
+            "p99": 75287144
+          }
+        },
+        "16812": {
+          "duration_usec": {
+            "n": 120,
+            "mean": 208477.50416666668,
+            "total": 25017300.5,
+            "max": 292592.4,
+            "p50": 207800.3,
+            "p95": 264588.0,
+            "p99": 279490.2
+          },
+          "allocated_bytes": {
+            "n": 120,
+            "mean": 75277045.86666666,
+            "total": 9033245504,
+            "max": 75289864,
+            "p50": 75275864,
+            "p95": 75282544,
+            "p99": 75286536
+          }
+        }
+      },
+      "pooled": {
+        "duration_usec": {
+          "n": 240,
+          "mean": 203867.6875,
+          "total": 48928245.0,
+          "max": 301111.6,
+          "p50": 203109.0,
+          "p95": 263530.8,
+          "p99": 279490.2
+        },
+        "allocated_bytes": {
+          "n": 240,
+          "mean": 75277290.76666667,
+          "total": 18066549784,
+          "max": 75289864,
+          "p50": 75275936,
+          "p95": 75283376,
+          "p99": 75287144
+        }
+      }
+    },
+    "post": {
+      "source": "run_iron_bulwark_special_preview_regression.cs/CheckProductionNecklaceBranchCost",
+      "target_count": 8,
+      "effects": 2,
+      "warmup_calls_per_seed": 8,
+      "measured_calls_per_seed": 120,
+      "branch_shapes": [
+        [
+          4,
+          48,
+          9
+        ]
+      ],
+      "exit": 0,
+      "log_sha256": "ab07e4bcbe6a68b75afa45168dee42a013de1e0a098703bd498e1f9e93b2fa21",
+      "report_sha256": "9909befc579c6e961262711559a25bc6294f122d96908ec50fd9d4b067e347a6",
+      "mvid": "139c993c-24de-4ba7-bda2-a3745dfd243b",
+      "dll_sha256": "0c71a998f4ec18de91cb82685a87fb20b381de761518d891ce409b148d5bd86d",
+      "projection": [
+        {
+          "Id": "necklace_target_0",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_1",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_2",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_3",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_4",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_5",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_6",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        },
+        {
+          "Id": "necklace_target_7",
+          "HpBefore": 30,
+          "HpAfter": 8,
+          "DirectHpDamage": 30,
+          "RedirectedHpDamage": 0,
+          "DefenseReduction": 0,
+          "RecoveryHealing": 8,
+          "CancelledHits": 0,
+          "ResolvedAttackOccurrences": 1,
+          "LethalProbabilityBasisPoints": 2500,
+          "SuppressedByDefense": false
+        }
+      ],
+      "by_seed": {
+        "16811": {
+          "duration_usec": {
+            "n": 120,
+            "mean": 82066.2625,
+            "total": 9847951.5,
+            "max": 126892.5,
+            "p50": 79094.9,
+            "p95": 95350.7,
+            "p99": 108427.6
+          },
+          "allocated_bytes": {
+            "n": 120,
+            "mean": 18495616.266666666,
+            "total": 2219473952,
+            "max": 18509904,
+            "p50": 18494936,
+            "p95": 18496464,
+            "p99": 18508760
+          }
+        },
+        "16812": {
+          "duration_usec": {
+            "n": 120,
+            "mean": 87325.81666666667,
+            "total": 10479098.0,
+            "max": 115830.3,
+            "p50": 86020.1,
+            "p95": 102802.6,
+            "p99": 108793.2
+          },
+          "allocated_bytes": {
+            "n": 120,
+            "mean": 18495443.933333334,
+            "total": 2219453272,
+            "max": 18496464,
+            "p50": 18495320,
+            "p95": 18496464,
+            "p99": 18496464
+          }
+        }
+      },
+      "pooled": {
+        "duration_usec": {
+          "n": 240,
+          "mean": 84696.03958333333,
+          "total": 20327049.5,
+          "max": 126892.5,
+          "p50": 83204.4,
+          "p95": 99202.9,
+          "p99": 108793.2
+        },
+        "allocated_bytes": {
+          "n": 240,
+          "mean": 18495530.1,
+          "total": 4438927224,
+          "max": 18509904,
+          "p50": 18495320,
+          "p95": 18496464,
+          "p99": 18508184
+        }
+      }
+    },
+    "manifest": {
+      "head": "d1049c03ab5c387157f33eae897028680fe31256",
+      "difference": {
+        "modified": [
+          "scripts/player/equipment/EquipmentState.cs",
+          "scripts/player/progression/AttributeSnapshot.cs",
+          "scripts/systems/battle/core/BattleConcealmentState.cs",
+          "scripts/systems/battle/core/BattleEquipmentChargeState.cs",
+          "scripts/systems/battle/core/BattleEquipmentDefenseState.cs",
+          "scripts/systems/battle/core/BattleEquipmentRangedContracts.cs",
+          "scripts/systems/battle/core/BattleEquipmentTemporalState.MovementAttack.cs",
+          "scripts/systems/battle/core/BattleEquipmentTemporalState.cs",
+          "scripts/systems/battle/core/BattleState.EquipmentResources.cs",
+          "scripts/systems/battle/core/BattleState.PreviewBacking.cs",
+          "scripts/systems/battle/core/BattleState.cs",
+          "scripts/systems/battle/core/BattleStatusEffectCollection.cs",
+          "scripts/systems/battle/core/BattleStatusEffectState.cs",
+          "scripts/systems/battle/core/BattleTemporarySkillState.cs",
+          "scripts/systems/battle/core/BattleUnitChargeState.cs",
+          "scripts/systems/battle/core/BattleUnitCooldownState.cs",
+          "scripts/systems/battle/core/BattleUnitCounterattackCapabilityState.cs",
+          "scripts/systems/battle/core/BattleUnitShieldState.cs",
+          "scripts/systems/battle/core/BattleUnitState.Ambush.cs",
+          "scripts/systems/battle/core/BattleUnitState.Codec.cs",
+          "scripts/systems/battle/core/BattleUnitState.cs",
+          "scripts/systems/battle/core/BattleUnitWeaponProjectionState.cs",
+          "scripts/systems/battle/rules/BattleDamagePreviewResult.cs",
+          "scripts/systems/battle/rules/BattleDamageResolver.Charges.cs",
+          "scripts/systems/battle/rules/BattleDamageResolver.DamageOutcome.cs",
+          "scripts/systems/battle/rules/BattleDamageResolver.DefensePacket.cs",
+          "scripts/systems/battle/rules/BattleDamageResolver.Dice.cs",
+          "scripts/systems/battle/rules/BattleDamageResolver.ImmunityRecovery.cs",
+          "scripts/systems/battle/rules/BattleDamageResolver.IncomingConversionPreview.cs",
+          "scripts/systems/battle/rules/BattleDamageResolver.Preview.cs",
+          "scripts/systems/battle/rules/BattleEquipmentSaveModifierService.cs",
+          "scripts/systems/battle/rules/BattleSaveResolver.cs",
+          "scripts/systems/battle/runtime/equipment/BattleEquipmentAttackModifierResolver.CheckAura.cs",
+          "scripts/systems/battle/runtime/equipment/BattleEquipmentAttackModifierResolver.cs",
+          "scripts/systems/battle/runtime/equipment/BattleEquipmentTemporaryHitPointResolver.cs"
+        ],
+        "added": [
+          "scripts/systems/battle/core/BattlePreviewSignatureWriter.cs",
+          "scripts/systems/battle/core/BattleUnitState.Codec.Signature.cs"
+        ],
+        "removed": []
+      },
+      "side": {
+        "pre": {
+          "file_count": 9206,
+          "manifest_sha256": "2dab51dc59a53d7b6da40f99fe438842e1dc83d5a3df47d6478a0101659ff527"
+        },
+        "post": {
+          "file_count": 9208,
+          "manifest_sha256": "eecd135525174b2e145209dee7417e695486e4f68112bbddd78cfaf89a1d10f4"
+        }
+      }
+    },
+    "exact_projection": true,
+    "exact_branch_shapes": true
+  }
+}

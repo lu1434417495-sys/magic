@@ -77,6 +77,8 @@ internal static class SkillDefinitionProjector
         SkillRuntimeBehaviorImportKind.DoomSentence => SkillRuntimeBehaviorKind.DoomSentence,
         SkillRuntimeBehaviorImportKind.MisstepToScheme =>
             SkillRuntimeBehaviorKind.MisstepToScheme,
+        SkillRuntimeBehaviorImportKind.PracticeAuraActivation =>
+            SkillRuntimeBehaviorKind.PracticeAuraActivation,
         _ => SkillRuntimeBehaviorKind.Unknown,
     };
 

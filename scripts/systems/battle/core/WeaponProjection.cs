@@ -3,24 +3,54 @@ using GDictionary = Godot.Collections.Dictionary;
 
 public sealed class WeaponProjection
 {
-    public StringName weapon_profile_kind { get; set; } = "";
-    public StringName weapon_item_id { get; set; } = "";
-    public StringName weapon_instance_id { get; set; } = "";
-    public StringName weapon_profile_type_id { get; set; } = "";
-    public StringName weapon_range_type { get; set; } = "";
-    public StringName weapon_family { get; set; } = "";
-    public StringName weapon_current_grip { get; set; } = "";
+    private static readonly StringName EmptyStringName = new("");
+    private static readonly StringName UnarmedStringName = new("unarmed");
+    private static readonly StringName MeleeStringName = new("melee");
+    private static readonly StringName PhysicalBluntStringName = new("physical_blunt");
+    private static readonly StringName OneHandedStringName = new("one_handed");
+    private static readonly StringName TwoHandedStringName = new("two_handed");
+
+    public StringName weapon_profile_kind { get; set; } = EmptyStringName;
+    public StringName weapon_item_id { get; set; } = EmptyStringName;
+    public StringName weapon_instance_id { get; set; } = EmptyStringName;
+    public StringName weapon_profile_type_id { get; set; } = EmptyStringName;
+    public StringName weapon_range_type { get; set; } = EmptyStringName;
+    public StringName weapon_family { get; set; } = EmptyStringName;
+    public StringName weapon_current_grip { get; set; } = EmptyStringName;
     public int weapon_attack_range { get; set; }
     public WeaponDice weapon_one_handed_dice { get; set; } = new();
     public WeaponDice weapon_two_handed_dice { get; set; } = new();
     public bool weapon_is_versatile { get; set; }
     public bool weapon_uses_two_hands { get; set; }
     public bool weapon_is_heavy { get; set; }
-    public StringName weapon_physical_damage_tag { get; set; } = "";
+    public StringName weapon_physical_damage_tag { get; set; } = EmptyStringName;
     public DamageNatureKind weapon_damage_nature { get; set; }
     public WeaponMaterialKind weapon_material { get; set; }
 
     public WeaponProjection() { }
+
+    internal static WeaponProjection CreateUnarmed() =>
+        new()
+        {
+            weapon_profile_kind = BattleUnitState.ToStringName(BattleWeaponProfileKind.Unarmed),
+            weapon_item_id = EmptyStringName,
+            weapon_profile_type_id = UnarmedStringName,
+            weapon_range_type = MeleeStringName,
+            weapon_family = UnarmedStringName,
+            weapon_current_grip = BattleUnitState.ToStringName(BattleWeaponGripKind.OneHanded),
+            weapon_attack_range = 1,
+            weapon_one_handed_dice = new WeaponDice
+            {
+                dice_count = 1,
+                dice_sides = 4,
+                flat_bonus = 0,
+            },
+            weapon_two_handed_dice = new WeaponDice(),
+            weapon_is_versatile = false,
+            weapon_uses_two_hands = false,
+            weapon_physical_damage_tag = PhysicalBluntStringName,
+            weapon_damage_nature = DamageNatureKind.Nonmagical,
+        };
 
     internal static WeaponProjection FromDictionary(GDictionary projection)
     {
@@ -33,15 +63,15 @@ public sealed class WeaponProjection
         bool hasWeaponUsesTwoHands = projection.ContainsKey("weapon_uses_two_hands");
         bool usesTwoHands = hasWeaponUsesTwoHands
             ? ReadBool(projection, "weapon_uses_two_hands")
-            : currentGrip == new StringName("two_handed");
+            : currentGrip == TwoHandedStringName;
         WeaponDice oneHandedDice = WeaponDice.FromDictionary(
             ReadDictionary(projection, "weapon_one_handed_dice")
         );
-        if (!usesTwoHands && hasWeaponUsesTwoHands && currentGrip == new StringName("two_handed"))
+        if (!usesTwoHands && hasWeaponUsesTwoHands && currentGrip == TwoHandedStringName)
         {
             currentGrip = oneHandedDice != null && !oneHandedDice.IsEmpty()
-                ? new StringName("one_handed")
-                : new StringName("");
+                ? OneHandedStringName
+                : EmptyStringName;
         }
 
         return new WeaponProjection
@@ -97,7 +127,7 @@ public sealed class WeaponProjection
 
     public bool IsEmpty()
     {
-        return weapon_profile_kind == "";
+        return weapon_profile_kind == null || weapon_profile_kind.IsEmpty;
     }
 
     internal Godot.Collections.Dictionary ToDictionary()
@@ -129,9 +159,10 @@ public sealed class WeaponProjection
     {
         if (source == null || !source.ContainsKey(key))
         {
-            return new StringName("");
+            return EmptyStringName;
         }
-        return new StringName(source[key].AsString());
+        string text = source[key].AsString();
+        return string.IsNullOrEmpty(text) ? EmptyStringName : new StringName(text);
     }
 
     private static int ReadInt(GDictionary source, string key)

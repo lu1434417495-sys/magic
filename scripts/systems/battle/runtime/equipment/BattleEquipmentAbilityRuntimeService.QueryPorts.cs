@@ -79,9 +79,13 @@ internal sealed partial class BattleEquipmentAbilityRuntimeService
 
         public IReadOnlyList<BattleEquipmentCheckAuraBonus> CollectSaveAuras(BattleEquipmentSaveModifierContext context) =>
             _service._attackModifierResolver.CollectSaveAuras(context);
-        public bool HasSequentialDamageSource(BattleUnitState source) => BoundService?.CollectActiveBindings(source).Any(a =>
-            a.Binding.GetProfiles<EquipmentChargeProfileDefinition>().Count > 0 || a.Binding.GetProfiles<EquipmentMeleeBurstDefinition>().Count > 0 || a.Binding.GetProfiles<EquipmentDamageResonanceDefinition>().Count > 0
-            || a.Binding.GetProfiles<EquipmentNormalWeaponHitBonusDefinition>().Count > 0) == true;
+        public bool HasSequentialDamageSource(BattleUnitState source) =>
+            BoundService?.HasActiveBinding(source, BindingCapability.SequentialDamage) == true;
+        public bool HasPotentialSequentialDamageSource(BattleUnitState source) =>
+            HasSequentialDamageSource(source)
+            || BoundService?._runtime
+                ?.GetActiveEquipmentBindingIndexTyped()
+                ?.HasStatusActivatedSequentialDamageCapability == true;
         public bool HasAbsorptionSource(BattleUnitState target) => BoundService?.HasChargeAbsorptionSource(target) == true;
         public bool TryAbsorb(BattleUnitState source,BattleUnitState target,DamageResolutionContext context,StringName tag,int hpDamage)
             => BoundService?.TryAbsorbChargeDamage(source,target,context,tag,hpDamage) == true;

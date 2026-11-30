@@ -88,7 +88,7 @@ public sealed partial class GameRuntimeFacade
         GDictionary submapEntry = submapEntryLease.Value;
         if (submapEntry.Count == 0)
         {
-            UpdateStatusInternal($"未找到目标子地图 {targetSubmapId}。");
+            UpdateStatusInternal($"未找到目标子地图 {targetSubmapId}。", WorldNotificationKind.Warning);
             return;
         }
         string targetName = _world_map_data_context.GetMountedSubmapDisplayName(
@@ -114,7 +114,8 @@ public sealed partial class GameRuntimeFacade
         );
         _active_modal_kind = RuntimeModalKind.SubmapConfirm;
         UpdateStatusInternal(
-            $"已发现 {ResolveWorldEventDisplayName(worldEvent, targetName)}，确认后可进入。"
+            $"已发现 {ResolveWorldEventDisplayName(worldEvent, targetName)}，确认后可进入。",
+            WorldNotificationKind.Discovery
         );
     }
 
@@ -192,13 +193,19 @@ public sealed partial class GameRuntimeFacade
         {
             transaction.Rollback(this, rollbackState);
             _selected_coord = _player_coord;
-            UpdateStatusInternal($"进入 {targetName} 失败：世界状态持久化失败，已恢复原位置。");
-            return BuildCommandErrorResult(_current_status_message);
+            UpdateStatusInternal(
+                $"进入 {targetName} 失败：世界状态持久化失败，已恢复原位置。",
+                WorldNotificationKind.Warning
+            );
+            return BuildCommandErrorResult(_current_status_message, updateStatus: false);
         }
         _active_settlement_id = "";
         _active_settlement_feedback_text = "";
         _active_character_info_context = null;
-        UpdateStatusInternal($"已进入 {targetName}。{GetSubmapReturnHintText()}");
+        UpdateStatusInternal(
+            $"已进入 {targetName}。{GetSubmapReturnHintText()}",
+            WorldNotificationKind.Discovery
+        );
         return BuildCommandOkResult();
     }
 
@@ -231,15 +238,21 @@ public sealed partial class GameRuntimeFacade
         {
             transaction.Rollback(this, rollbackState);
             _selected_coord = _player_coord;
-            UpdateStatusInternal("返回失败：世界状态持久化失败，已恢复子地图状态。");
-            return BuildCommandErrorResult(_current_status_message);
+            UpdateStatusInternal(
+                "返回失败：世界状态持久化失败，已恢复子地图状态。",
+                WorldNotificationKind.Warning
+            );
+            return BuildCommandErrorResult(_current_status_message, updateStatus: false);
         }
         _active_settlement_id = "";
         _active_settlement_feedback_text = "";
         _active_character_info_context = null;
         _pending_submap_prompt.Clear();
         _active_modal_kind = RuntimeModalKind.None;
-        UpdateStatusInternal($"已返回原位置 {FormatCoordInternal(_player_coord)}。");
+        UpdateStatusInternal(
+            $"已返回原位置 {FormatCoordInternal(_player_coord)}。",
+            WorldNotificationKind.Discovery
+        );
         return BuildCommandOkResult();
     }
 

@@ -1,23 +1,38 @@
-# your_godot_game
+# Magic
 
-Starter structure for a Godot project organized by feature area.
+Godot 4.6 C# game project. The entry scene is
+[`scenes/main/login_screen.tscn`](scenes/main/login_screen.tscn). Project configuration
+is in [`project.godot`](project.godot).
 
-## Layout
+## Repository layout
 
-- `prompts/`: reusable prompt templates for feature and bugfix work.
-- `scenes/`: game scenes grouped by domain.
-- `scripts/`: scripts grouped by domain.
-- `assets/`: sprites, audio, fonts, and effects.
-- `data/`: configs and save data.
-- `project.godot`: existing Godot project entry file.
+- `scenes/`: Godot scenes.
+- `scripts/`: C# runtime owners. Cross-system behavior belongs under
+  `scripts/systems/`; UI owners belong under `scripts/ui/`.
+- `data/configs/json/`: strict JSON production gameplay content, loaded and
+  projected into immutable definitions.
+- `data/configs/engine_assets/`: Godot engine-asset catalog resources.
+- `assets/`: on-disk art and audio assets.
+- `tests/`: focused headless, runtime, tooling, export, and opt-in E2E checks.
+- `tools/`: maintained repository tooling; see [`tools/README.md`](tools/README.md).
 
-## Notes
+## Working conventions
 
-- Keep gameplay code close to its owning feature folder.
-- Use `scenes/common/` and `scripts/utils/` for shared pieces only.
-- Avoid manual edits inside `.godot/` because Godot regenerates it.
+- Read [`AGENTS.md`](AGENTS.md) and
+  [`docs/design/project_context_units.md`](docs/design/project_context_units.md)
+  before changing project behavior.
+- Author production gameplay content as strict JSON. Resource files cover
+  engine assets and diagnostic or test fixtures.
+- Do not edit `.godot/` or `.uid` files manually.
 
-## Developer Tooling
+## Verification
 
-- Codex CLI Ralph loop: see [docs/tooling/ralph_loop.md](docs/tooling/ralph_loop.md)
-- State and templates for the loop live under `.ralph/`
+Build C# changes before running a Godot regression.
+
+```powershell
+dotnet build magic.csproj
+godot --headless --script tests/<domain>/run_<behavior>_regression.cs
+```
+
+See [`tests/e2e/README.md`](tests/e2e/README.md) for the separate opt-in E2E
+workflow.

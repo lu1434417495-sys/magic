@@ -44,7 +44,7 @@ G0—34 没有第二属性；阶段整行替换，不能累计成＋3。共同�
 
 ## 保存与成长入口
 
-矮人引入时的 owning save version 为25；提夫林初始身份将当前版本升至 **26**，v25及更早版本严格拒绝。原 v24 矮人缺少必需 growth profile，按项目严格策略拒绝旧版本，不迁移、不从年龄回填 G、不补发属性。新档保存 profile ID、G 点数与年度游标，身份校验检查 race／subrace／profile 和范围。
+矮人引入时的 owning save version 为25；提夫林初始身份随后随 v26 发布。正式读取按 [SaveSchemaVersions](../../../scripts/systems/persistence/SaveSchemaVersions.cs) 严格校验顶层版本。原 v24 矮人缺少必需 growth profile，按项目严格策略拒绝旧版本，不迁移、不从年龄回填 G、不补发属性。新档保存 profile ID、G 点数与年度游标，身份校验检查 race／subrace／profile 和范围。
 
 通用自然成长与任务奖励入口已接通：有 growth profile 的成员沿现有年度游标每 5400 个世界步进获得 1 点 G（不超过 cap），实际／生理年龄各增加 1；成长度奖励不增加年龄。当前没有新增寿终或长期休养流程，也没有正式任务 JSON，具体任务仍待接入。当前文档的历史证据不覆盖这些新入口的完整自然玩家旅程。详细设计理由与静态概率保留在[矮人方案](../../proposals/progression/dwarf_race_subrace_design.md)。
 

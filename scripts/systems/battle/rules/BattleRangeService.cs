@@ -12,6 +12,7 @@ public static class BattleRangeService
     private static readonly StringName WeaponProfileKindNatural = "natural";
     private static readonly StringName WeaponRangeTypeMelee = "melee";
     private static readonly StringName WeaponFamilyBow = "bow";
+    private static readonly StringName SkillTagWeapon = "weapon";
 
     private sealed class UnitRangeInfo
     {
@@ -468,14 +469,14 @@ public static class BattleRangeService
     public static bool RequiresCurrentMeleeWeapon(SkillDefinition skillDefinition)
     {
         return RequiresCurrentWeapon(skillDefinition)
-            && SkillHasTag(skillDefinition, "melee");
+            && SkillHasTag(skillDefinition, WeaponRangeTypeMelee);
     }
 
     public static bool IsWeaponRangeSkill(SkillDefinition skillDefinition)
     {
-        return SkillHasTag(skillDefinition, "melee")
-            || SkillHasTag(skillDefinition, "bow")
-            || SkillHasTag(skillDefinition, "weapon");
+        return SkillHasTag(skillDefinition, WeaponRangeTypeMelee)
+            || SkillHasTag(skillDefinition, WeaponFamilyBow)
+            || SkillHasTag(skillDefinition, SkillTagWeapon);
     }
 
     public static int ResolveBaseSkillRange(
@@ -624,7 +625,7 @@ public static class BattleRangeService
             {
                 return 0;
             }
-            if (SkillHasTag(skillDefinition, "melee"))
+            if (SkillHasTag(skillDefinition, WeaponRangeTypeMelee))
             {
                 return 1;
             }
@@ -1004,6 +1005,6 @@ public static class BattleRangeService
 
     private static bool IsEmpty(StringName value)
     {
-        return value == null || string.IsNullOrEmpty(value.ToString());
+        return value == null || value.IsEmpty;
     }
 }

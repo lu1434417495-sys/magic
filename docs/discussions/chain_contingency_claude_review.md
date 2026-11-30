@@ -2,7 +2,8 @@
 
 Reviewer: `claude-opus-4-8`  
 Run date: `2026-06-23`  
-Reviewed document: `docs/discussions/chain_contingency_implementation_prd.md`  
+Reviewed document: [Chain Contingency V1 implementation plan](../archive/implementation-plans/landed/chain_contingency_implementation_prd.md)
+
 Reference inputs:
 
 - `docs/discussions/chain_contingency_data_structure.md`

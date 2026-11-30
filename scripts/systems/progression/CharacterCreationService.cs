@@ -272,7 +272,8 @@ public sealed class CharacterCreationService
     internal static bool InitializeCreationGrowth(
         PartyMemberState member,
         ProgressionIdentityCatalogData catalog,
-        int creationWorldStep
+        int creationWorldStep,
+        IReadOnlyDictionary<StringName, SkillDefinition> skills = null
     )
     {
         if (member == null || catalog == null || creationWorldStep < 0)
@@ -281,7 +282,11 @@ public sealed class CharacterCreationService
         if (member.progression != null)
         {
             member.progression.PracticeState.Mp.LastSettledWorldStep = creationWorldStep;
+            member.progression.PracticeState.Mp.AttunementRemainingSteps = 0;
             member.progression.PracticeState.Aura.LastSettledWorldStep = creationWorldStep;
+            member.progression.PracticeState.Aura.AttunementRemainingSteps = 0;
+            if (skills != null)
+                RandomStartingSkillResourceSupportService.ReconcileInitialPracticeBindings(member.progression, skills);
         }
         RacialGrowthProfileDefinition profile = RacialGrowthRules.ResolveGrowthProfile(
             catalog,

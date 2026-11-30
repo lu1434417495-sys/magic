@@ -3,13 +3,17 @@ using Godot;
 
 public class EquipmentEntryState
 {
-    public StringName item_id = "";
+    private static readonly StringName EmptyStringName = new("");
+
+    public StringName item_id = EmptyStringName;
     public List<StringName> occupied_slot_ids = new();
-    public StringName instance_id = "";
+    public StringName instance_id = EmptyStringName;
     public EquipmentInstanceState equipment_instance;
 
+    private static bool IsEmpty(StringName value) => value == null || value.IsEmpty;
+
     public bool IsEmpty() =>
-        equipment_instance == null || item_id == "" || instance_id == "";
+        equipment_instance == null || IsEmpty(item_id) || IsEmpty(instance_id);
 
     public EquipmentInstanceState GetEquipmentInstance() => equipment_instance;
 
@@ -20,7 +24,7 @@ public class EquipmentEntryState
         var ni = instance.DuplicateState();
         if (ni == null)
             return false;
-        if (ni.item_id == "" || ni.instance_id == "")
+        if (IsEmpty(ni.item_id) || IsEmpty(ni.instance_id))
             return false;
         equipment_instance = ni;
         item_id = ni.item_id;
@@ -99,7 +103,7 @@ public class EquipmentEntryState
                 return null;
             entry.occupied_slot_ids.Add(slot_id);
         }
-        if (entry.item_id == "" || entry.occupied_slot_ids.Count == 0)
+        if (IsEmpty(entry.item_id) || entry.occupied_slot_ids.Count == 0)
             return null;
         return entry;
     }

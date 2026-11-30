@@ -18,7 +18,7 @@
 | 狂战士、圣武士 | 武器构筑可用；没有专门增强范围破阵、斗气或神圣机制 |
 | 法师、牧师 | 不是主要目标；纯法术伤害不生产武器进度或武器附伤，单纯反复施控也不能无限刷进度 |
 
-世界唯一十件，获取候选门槛为主角最高单职业 **rank 12**，完整收集目标 **18–20 级**。职业设计范围始终为 1–20；当前七职业生产 `max_rank` 仍为 5，不能声称已有自然 rank 12 获取流程。获取门槛不是穿戴职业限制，不对多职业等级求和。
+世界唯一十件，获取候选门槛为主角最高单职业 **rank 12**，完整收集目标 **18–20 级**。正式职业的晋升范围为 1–20，完整自然获取流程仍待验证。获取门槛不是穿戴职业限制，不对多职业等级求和。
 
 本稿最初盘点未查到本套生产 JSON、专用 runtime 或独立详细设计，只有作者资料与中央候选。输入为 [四护甲](../../content/equipment_sets/sets_21_to_30_armor.md) §26、[六饰品](../../content/equipment_sets/sets_21_to_30_accessories.md) §26、[中央 Set 26 候选](../../content/equipment_sets/existing_set_bonus_redesign_01_34.md) 及 [套装当前合同](../../design/progression/equipment_sets.md)。身份盘点不表示类似通用机制不存在。
 
@@ -164,7 +164,7 @@ P≥2 时额外一骰属于基础包的升级，不是第二包。基础包与�
 | 资源查询与消费 | [现有资源池](../../../scripts/systems/battle/core/BattleState.EquipmentResources.cs)、[资源规则](../../../scripts/systems/battle/rules/BattleEquipmentResourceRules.cs) | 现有 key 仅佩戴者/套装/池，无目标维度；不能直接填成目标缉捕池。需目标绑定的 typed 状态与模式事务，只复用明确相同的报价/原子提交基础设施 |
 | 条件攻防 | Hunt 的命中候选与 `ConditionalArmorClassBonus` | 新增 P≥2 门禁、支付前进攻快照和实时防御查询；不是填 AC=2 就能兑现 |
 | 工具/反隐 | [状态语义](../../../scripts/systems/battle/rules/BattleStatusSemanticTable.cs)、[观察规则](../../../scripts/systems/battle/rules/BattleObservationRules.cs) | DC 人物等级阶梯仍需 typed 合同；rooted 的本人来源事实不能从最终总状态推断，SeeInvisible 沿正式观察 |
-| 转标 | [Retarget 查询](../../../scripts/systems/battle/rules/BattleEquipmentRetargetRules.cs)、[Hunt runtime](../../../scripts/systems/battle/runtime/BattleRuntimeModule.Hunt.cs) | 当前已存在保留原标记期限策略；本稿还需收网首阶段击杀限定，以及“原期限与下一正常行动结束取先”的组合窗口 |
+| 转标 | [Retarget 查询](../../../scripts/systems/battle/rules/BattleEquipmentRetargetRules.cs)、[Hunt runtime](../../../scripts/systems/battle/runtime/composition/BattleRuntimeModule.Hunt.cs) | 当前已存在保留原标记期限策略；本稿还需收网首阶段击杀限定，以及“原期限与下一正常行动结束取先”的组合窗口 |
 | 获取 | [获取门槛](../../../scripts/systems/inventory/WorldUniqueEquipmentAcquisitionRules.cs)、[唯一池](../../../scripts/systems/persistence/GameSession.UniqueEquipment.cs) | 新世界十实例与主角最高单职业 rank 门槛；不补发旧世界 |
 
 建议 plain typed 状态归入 Hunt/equipment temporal 边界：每佩戴者/逻辑组只有一个当前 TargetId、MarkEpoch 和 Points；另有本战 ControlCreditTargets、已领取武器收入的 accepted-action 序号集合（或经证明等价的去重 owner）。记忆独立于当前标记生命周期保留，防换标/换装/延迟根乱序重领；根后提交必须核对原 MarkEpoch。目标记录不能成为可携带进度的备用仓库。

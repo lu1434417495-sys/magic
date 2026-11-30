@@ -1540,7 +1540,7 @@ git commit -m "feat: add mage power word kill skill"
 
 **Files:**
 - Modify if relationships changed: `docs/design/project_context_units.md`
-- Read-only check: `docs/discussions/power_word_kill_design.md`
+- Read-only check: `docs/archive/design/power_word_kill_design.md`
 
 **Interfaces:**
 - Produces: verified implementation branch matching the design document
@@ -1610,7 +1610,7 @@ Expected: `git diff --check` exits 0.
 - [ ] **Step 6: Commit final validation/doc cleanup**
 
 ```bash
-git add docs/design/project_context_units.md docs/discussions/power_word_kill_design.md
+git add docs/design/project_context_units.md docs/archive/design/power_word_kill_design.md
 git commit -m "docs: align power word kill implementation context"
 ```
 

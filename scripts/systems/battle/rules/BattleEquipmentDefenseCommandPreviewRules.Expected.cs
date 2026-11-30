@@ -44,7 +44,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
             State = detached.State,
             Action = new(new BattleAttackActionId(1), 1, BattleEffectOrigin.PlayerCommand(), delivery,
                 BuildPreviewDamageRoot(detached.State, actor, skill, ambushPlan)),
-            Rows = detached.State.GetUnitsTyped().ToDictionary(u => u.unit_id,
+            Rows = detached.State.EnumerateUnitsReadOnly().ToDictionary(u => u.unit_id,
                 u => new BattleEquipmentDefenseUnitProjection { UnitId = u.unit_id, HpBefore = u.GetCurrentHp(), HpAfter = u.GetCurrentHp() }),
         };
         BattleEquipmentHuntRules.PreparePreviewRoot(detached.State, actor, initial.Action.RootDamageState);
@@ -85,7 +85,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
             foreach (var branch in branches)
             {
                 var row = branch.Rows[id];
-                int after = branch.State.GetUnit(id).GetCurrentHp();
+                int after = branch.State.GetUnitView(id).CurrentHp;
                 statusProbability += (long)row.EquipmentHarmfulStatusProbabilityBasisPoints * branch.Weight;
                 direct += (long)row.DirectHpDamage * branch.Weight;
                 redirected += (long)row.RedirectedHpDamage * branch.Weight;
@@ -214,7 +214,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
                         }
                         if (choices.Count > 1) branch.Action.DefenseEvent?.Dispose();
                     }
-                    branches = MergeExpectedBranches(next, sourceId, targetId);
+                    branches = MergeExpectedBranches(next);
                     peakBranches = Math.Max(peakBranches, branches.Count);
                 }
             }
@@ -264,15 +264,32 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         return result;
     }
 
-    private static List<ExpectedBranch> MergeExpectedBranches(List<ExpectedBranch> branches, StringName sourceId, StringName targetId)
+    private static List<ExpectedBranch> MergeExpectedBranches(List<ExpectedBranch> branches)
     {
         if (branches.Count < 2) return branches;
-        var merged = new Dictionary<string, ExpectedBranch>(StringComparer.Ordinal);
-        foreach (var branch in branches)
+        var signatureBranches = new BattleFatalInterceptPreviewBranch[branches.Count];
+        for (int index = 0; index < branches.Count; index++)
         {
-            var key = new StringBuilder(BattleDamagePreviewBranchSignature.Build(new BattleFatalInterceptPreviewBranch {
-                BattleState = branch.State, SourceUnit = branch.State.GetUnit(sourceId), TargetUnit = branch.State.GetUnit(targetId),
-                RootDamageState = branch.Action.RootDamageState }));
+            ExpectedBranch branch = branches[index];
+            signatureBranches[index] = new BattleFatalInterceptPreviewBranch
+            {
+                BattleState = branch.State,
+                RootDamageState = branch.Action.RootDamageState,
+            };
+        }
+        BattleDamagePreviewBranchSignature.SignatureScope signatureScope =
+            BattleDamagePreviewBranchSignature.BuildScope(signatureBranches);
+        // Expected-branch merging historically ignores cell state. The shared continuation
+        // signature scope intentionally includes modified cells, so only reuse its unit delta
+        // when doing so preserves this caller's existing key contract.
+        if (!signatureScope.UseSharedRootDelta || signatureScope.CellCoords.Count != 0)
+            signatureScope = null;
+        var merged = new Dictionary<string, ExpectedBranch>(StringComparer.Ordinal);
+        for (int branchIndex = 0; branchIndex < branches.Count; branchIndex++)
+        {
+            ExpectedBranch branch = branches[branchIndex];
+            var key = new StringBuilder(BattleDamagePreviewBranchSignature.Build(
+                signatureBranches[branchIndex], signatureScope));
             key.Append('|').Append(branch.Stopped).Append('|').Append(branch.Cancelled);
             key.Append('|').Append(branch.Action.PreviewEffectOrdinalOffset);
             foreach (var barrier in branch.State.LayeredBarrierStore.ValuesSorted())
@@ -317,7 +334,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         // Cross-unit equipment reactions, shared guard plans and transfers can make
         // one target's outcome observable by a later target. Keep those commands joint.
         var recoveryBudgetOwners = new Dictionary<string, StringName>(StringComparer.Ordinal);
-        foreach (var unit in state.GetUnitsTyped())
+        foreach (var unit in state.EnumerateUnitsReadOnly())
         {
             if (!resolver.SupportsIndependentDefensePreview(unit)) return false;
             foreach (var defense in unit.EquipmentDefenseState.Sources)
@@ -340,14 +357,17 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         var context = DamageResolutionContext.ForSkill(skill.SkillId).WithBattleState(state)
             .WithDamageOriginKind(BattleDamageOriginKind.MainDirectEffect).WithDetachedPreviewMode();
         foreach (var id in targetIds)
-        foreach (var effect in effects.Where(e => e.EffectKind == BattleEffectKind.Damage))
-        foreach (var choice in resolver.BuildDefenseSavePreviewBranches(source, state.GetUnit(id), effect, context))
-        foreach (var candidate in new[] { choice.ConsumedAdvantage, choice.ConsumedReroll })
         {
-            if (candidate == null) continue;
-            string key = candidate.EquipmentInstanceId + ":" + candidate.Definition.ModifierId;
-            if (saveBudgetOwners.TryGetValue(key, out var owner) && owner != id) return false;
-            saveBudgetOwners[key] = id;
+            state.TryResolveUnitReadOnly(id, out BattleUnitState target);
+            foreach (var effect in effects.Where(e => e.EffectKind == BattleEffectKind.Damage))
+            foreach (var choice in resolver.BuildDefenseSavePreviewBranches(source, target, effect, context))
+            foreach (var candidate in new[] { choice.ConsumedAdvantage, choice.ConsumedReroll })
+            {
+                if (candidate == null) continue;
+                string key = candidate.EquipmentInstanceId + ":" + candidate.Definition.ModifierId;
+                if (saveBudgetOwners.TryGetValue(key, out var owner) && owner != id) return false;
+                saveBudgetOwners[key] = id;
+            }
         }
         return true;
     }
@@ -357,9 +377,12 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         BattleDamageResolver resolver, BattleGridService grid, int repeatStages, bool hasAttackCheck,
         IReadOnlyDictionary<StringName, IReadOnlyList<CombatEffectDefinition>> plannedEffects)
     {
-        var targets = targetIds.Select(state.GetUnit).Where(t => t?.IsAlive() == true).ToArray();
+        var targets = new List<BattleUnitState>();
+        foreach (StringName id in targetIds)
+            if (state.TryResolveUnitReadOnly(id, out BattleUnitState target) && target?.IsAlive() == true)
+                targets.Add(target);
         var plan = BattleSkillTargetPlanRules.BuildUnitEffectTargetPlan(source, skill, effects, targets);
-        var rows = state.GetUnitsTyped().ToDictionary(u => u.unit_id,
+        var rows = state.EnumerateUnitsReadOnly().ToDictionary(u => u.unit_id,
             u => new BattleEquipmentDefenseUnitProjection { UnitId = u.unit_id, HpBefore = u.GetCurrentHp(), HpAfter = u.GetCurrentHp() });
         int peak = 1, packets = 0;
         foreach (var target in targets)

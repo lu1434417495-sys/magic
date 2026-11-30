@@ -11,6 +11,18 @@ Record these facts before comparing results:
 - warmup policy, repetitions, sample size, median or percentile, and variance
 - total user-visible cost plus the suspected subsystem metric
 
+Check the loaded assembly before a long run. Godot's stream-loaded project assembly can have an empty `Assembly.Location`. In that case, resolve the project DLL from the application base directory, verify the file's MVID against the running module, and record its SHA-256 and loaded configuration. A Release build command alone does not identify the assembly loaded by headless Godot. When copying a Release build into `.godot\mono\temp\bin\Debug\` for headless runs, swap `magic.dll`, `magic.pdb`, and `magic.runtimeconfig.json` together and restore all three in `finally`.
+
+Check which `GodotSharp.dll` was actually loaded (e.g., via PerfView ETW module provenance). Headless Godot editor loads `GodotSharp\Api\Debug\GodotSharp.dll` (unoptimized, no inlining of `StringName`/`Vector2I` operators), which inflates `Managed:GodotSharp` CPU relative to exported Release builds. Always distinguish headless-editor CPU share from exported-build expectations.
+
+Use PerfView hardware samples for CPU attribution. EventPipe wall-clock intervals can include GC pauses in `UNMANAGED_CODE_TIME`, and pruned HTML flamegraphs omit some leaves. For the performance comparison, record elapsed time, measured thread-allocated bytes and process GC count deltas on both unsampled runs. ETW allocation ticks estimate bytes by site, and default CLR finalizer events can affect wall time.
+
+If a source copy overlapped compilation, compare the affected portable PDB document checksums with the frozen source bytes. Rebuild from the stable copy on a mismatch; the DLL timestamp and MVID alone cannot verify the compiler inputs.
+
+For the 50×50 benchmark, set the same positive `AI_LARGE_BENCH_FIXED_SEED` in both isolated processes. The runner resets Godot and `TrueRandomSeedService` to that seed before each pass and records the policy in JSON. Verify decision counts, final TU and faction outcomes before comparing totals. Other fixtures need their own check of both random sources.
+
+If a probe is installed separately on the two revisions, compare its start and end locations relative to early returns. Check that each counter uses the same enclosing scope on both sides before interpreting its delta.
+
 Do not compare a cold single process with a warmed repeated process or a bounded diagnostic with a formal baseline.
 
 ## Diagnosis Order

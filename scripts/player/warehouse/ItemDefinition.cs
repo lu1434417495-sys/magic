@@ -63,7 +63,8 @@ public sealed class ItemDefinition
         EquipmentRequirementDefinition equipRequirement,
         StringName equipmentTypeId,
         WeaponProfileDefinition weaponProfile,
-        int maxDexBonus
+        int maxDexBonus,
+        StringName grantedPracticeAffixId = default
     )
     {
         ItemId = itemId;
@@ -90,6 +91,7 @@ public sealed class ItemDefinition
         EquipmentTypeId = equipmentTypeId;
         WeaponProfile = WeaponProfileDefinition.CopyOf(weaponProfile);
         MaxDexBonus = maxDexBonus;
+        GrantedPracticeAffixId = grantedPracticeAffixId ?? "";
     }
 
     public StringName ItemId { get; }
@@ -116,6 +118,7 @@ public sealed class ItemDefinition
     public StringName EquipmentTypeId { get; }
     public WeaponProfileDefinition WeaponProfile { get; }
     public int MaxDexBonus { get; }
+    public StringName GrantedPracticeAffixId { get; }
 
     internal ItemCategoryKind CategoryKind => ToItemCategoryKind(ItemCategory);
     internal ItemEquipmentTypeKind EquipmentTypeKind =>
@@ -214,6 +217,9 @@ public sealed class ItemDefinition
 
     public bool IsSkillBook() =>
         CategoryKind == ItemCategoryKind.SkillBook && GrantedSkillId != "";
+
+    public bool IsPracticeAffixScroll() =>
+        CategoryKind == ItemCategoryKind.Misc && GrantedPracticeAffixId != "";
 
     public List<AttributeModifierDefinition> GetAttributeModifiersTyped() =>
         new(AttributeModifiers);

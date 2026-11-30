@@ -623,6 +623,107 @@ internal static partial class BattleSkillExpectedOutcomeCalculator
         };
     }
 
+    internal static bool TryEstimateIncomingBudgetDamageForTarget(
+        BattleDamageResolver damageResolver,
+        BattleUnitState sourceUnit,
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        BattleUnitState targetUnit,
+        StringName skillId,
+        BattleState battleState,
+        out int incomingBudgetDamage
+    )
+    {
+        incomingBudgetDamage = 0;
+        if (
+            damageResolver == null
+            || sourceUnit == null
+            || targetUnit == null
+        )
+        {
+            return false;
+        }
+
+        CombatEffectDefinition damageEffect = null;
+        foreach (
+            CombatEffectDefinition effectDefinition in effectDefinitions
+                ?? Array.Empty<CombatEffectDefinition>()
+        )
+        {
+            if (effectDefinition?.EffectKind != BattleEffectKind.Damage)
+            {
+                continue;
+            }
+            if (damageEffect != null)
+            {
+                return false;
+            }
+            damageEffect = effectDefinition;
+        }
+        if (damageEffect == null)
+        {
+            return false;
+        }
+        if (damageEffect.BonusWeaponDiceMultiplier > 0 || damageEffect.BonusDamageSeparateEvent)
+        {
+            return false;
+        }
+
+        bool spatialResolutionAllowed = TryInitializeDamageEstimatePreview(
+            damageResolver,
+            sourceUnit,
+            effectDefinitions,
+            targetUnit,
+            skillId,
+            battleState,
+            out BattleDamagePreviewWorkingSet workingSet,
+            out DamageResolutionContext damageContext
+        );
+        if (!spatialResolutionAllowed)
+        {
+            return true;
+        }
+        return damageResolver.TryEstimateIncomingBudgetDamageOnWorkingSetTyped(
+            workingSet,
+            damageEffect,
+            damageContext,
+            out incomingBudgetDamage
+        );
+    }
+
+    private static bool TryInitializeDamageEstimatePreview(
+        BattleDamageResolver damageResolver,
+        BattleUnitState sourceUnit,
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        BattleUnitState targetUnit,
+        StringName skillId,
+        BattleState battleState,
+        out BattleDamagePreviewWorkingSet workingSet,
+        out DamageResolutionContext damageContext
+    )
+    {
+        workingSet = BattleDamagePreviewWorkingSet.CreateDetached(
+            sourceUnit,
+            targetUnit,
+            battleState
+        );
+        damageContext = DamageResolutionContext
+            .ForSkill(skillId)
+            .WithBattleState(workingSet?.BattleState)
+            .WithDamageOriginKind(
+                BattleDamageOriginContentRules.ResolveProducerOrigin(
+                    BattleDamageOriginKind.MainDirectEffect,
+                    sourceUnit,
+                    targetUnit
+                )
+            );
+        return damageResolver.TryResolveIncomingAttackSpatialReactionPreview(
+            workingSet,
+            skillId,
+            effectDefinitions,
+            damageContext.WithDetachedPreviewMode()
+        );
+    }
+
     internal static DamageEstimateInternal EstimateDamageForTarget(
         BattleDamageResolver damageResolver,
         BattleUnitState sourceUnit,
@@ -738,31 +839,22 @@ internal static partial class BattleSkillExpectedOutcomeCalculator
         var saveEstimates = new List<BattleExpectedSaveEstimate>();
         var damageEstimates = new List<BattleExpectedDamageBreakdown>();
 
-        BattleDamagePreviewWorkingSet previewWorkingSet =
-            BattleDamagePreviewWorkingSet.CreateDetached(sourceUnit, targetUnit, battleState);
-        BattleUnitState workingTarget = previewWorkingSet?.TargetPreview;
-        DamageResolutionContext damageContext = DamageResolutionContext
-            .ForSkill(skillId)
-            .WithBattleState(previewWorkingSet?.BattleState)
-            .WithDamageOriginKind(
-                BattleDamageOriginContentRules.ResolveProducerOrigin(
-                    BattleDamageOriginKind.MainDirectEffect,
-                    sourceUnit,
-                    targetUnit
-                )
-            );
-
         if (
-            !damageResolver.TryResolveIncomingAttackSpatialReactionPreview(
-                previewWorkingSet,
-                skillId,
+            !TryInitializeDamageEstimatePreview(
+                damageResolver,
+                sourceUnit,
                 effectDefinitions,
-                damageContext.WithDetachedPreviewMode()
+                targetUnit,
+                skillId,
+                battleState,
+                out BattleDamagePreviewWorkingSet previewWorkingSet,
+                out DamageResolutionContext damageContext
             )
         )
         {
             return new DamageEstimateInternal { HasTypedLethalPreview = true };
         }
+        BattleUnitState workingTarget = previewWorkingSet?.TargetPreview;
 
         foreach (
             CombatEffectDefinition effectDefinition in effectDefinitions

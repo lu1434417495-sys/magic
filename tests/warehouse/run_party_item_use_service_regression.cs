@@ -16,6 +16,8 @@ public partial class run_party_item_use_service_regression : LifecycleTestSceneT
     {
         TestTypedUseConsumesSkillBook();
         TestDuplicateLearnDoesNotConsumeInventory();
+        TestPracticeAffixScrollComprehendsAndConsumes();
+        TestRejectedPracticeAffixScrollRestoresInventory();
         TestConsumeFailureRollsBackLearningAndInventory();
 
         RequestTestExit(_test.Finish("Party item use service regression"));
@@ -118,6 +120,69 @@ public partial class run_party_item_use_service_regression : LifecycleTestSceneT
         fixture.Service.Dispose();
     }
 
+    private void TestPracticeAffixScrollComprehendsAndConsumes()
+    {
+        var fixture = BuildFixture();
+        fixture.Service.Setup(
+            fixture.PartyState,
+            fixture.ItemDefinitions,
+            fixture.SkillDefinitionIndex,
+            fixture.WarehouseService,
+            fixture.CharacterManagement
+        );
+        fixture.WarehouseService.AddItemTyped("practice_scroll_gentle_slope", 1);
+
+        var result = fixture.Service.UseItemTyped(
+            "practice_scroll_gentle_slope",
+            "reader"
+        );
+
+        _test.True(result.Success, "A world-secret scroll should be usable.");
+        _test.Eq(result.ConsumedQuantity, 1, "Successful comprehension consumes one scroll.");
+        _test.Eq(
+            fixture.WarehouseService.CountItem("practice_scroll_gentle_slope"),
+            0,
+            "Successful comprehension removes the scroll."
+        );
+        _test.True(
+            fixture.PartyState.GetMemberState("reader").progression.PracticeState
+                .ComprehendedAffixIds.Contains("af_gentle_slope"),
+            "Successful comprehension records the affix on the target member."
+        );
+    }
+
+    private void TestRejectedPracticeAffixScrollRestoresInventory()
+    {
+        var fixture = BuildFixture();
+        fixture.Service.Setup(
+            fixture.PartyState,
+            fixture.ItemDefinitions,
+            fixture.SkillDefinitionIndex,
+            fixture.WarehouseService,
+            fixture.CharacterManagement
+        );
+        fixture.PartyState.GetMemberState("reader").progression.PracticeState
+            .ComprehendedAffixIds.Add("af_gentle_slope");
+        fixture.WarehouseService.AddItemTyped("practice_scroll_gentle_slope", 1);
+
+        var result = fixture.Service.UseItemTyped(
+            "practice_scroll_gentle_slope",
+            "reader"
+        );
+
+        _test.False(result.Success, "A duplicate world-secret comprehension should fail.");
+        _test.Eq(
+            result.Reason,
+            new StringName("affix_already_comprehended"),
+            "Duplicate comprehension exposes its stable error code."
+        );
+        _test.Eq(
+            fixture.WarehouseService.CountItem("practice_scroll_gentle_slope"),
+            1,
+            "Rejected comprehension restores the removed scroll."
+        );
+    }
+
     private sealed class ConsumeFailureGateway : ICharacterSkillLearningGateway
     {
         private readonly ICharacterSkillLearningGateway _inner;
@@ -132,6 +197,11 @@ public partial class run_party_item_use_service_regression : LifecycleTestSceneT
             if (learned) _warehouse.RemoveItemTyped("skill_book_focus", 1);
             return learned;
         }
+        public bool TryComprehendPracticeAffix(
+            StringName memberId,
+            StringName affixId,
+            out string errorCode
+        ) => _inner.TryComprehendPracticeAffix(memberId, affixId, out errorCode);
     }
 
     private static Fixture BuildFixture()
@@ -194,9 +264,19 @@ public partial class run_party_item_use_service_regression : LifecycleTestSceneT
             max_stack = 20,
             granted_skill_id = "focus",
         };
+        TestItemDefinitionBuilder scroll = new()
+        {
+            item_id = "practice_scroll_gentle_slope",
+            display_name = "Gentle Slope Scroll",
+            CategoryKind = ItemCategoryKind.Misc,
+            is_stackable = true,
+            max_stack = 20,
+            granted_practice_affix_id = "af_gentle_slope",
+        };
         return new Dictionary<StringName, ItemDefinition>
         {
             ["skill_book_focus"] = authored.ToDefinition(),
+            ["practice_scroll_gentle_slope"] = scroll.ToDefinition(),
         };
     }
 
@@ -263,7 +343,37 @@ public partial class run_party_item_use_service_regression : LifecycleTestSceneT
             new Dictionary<StringName, AchievementDefinition>(),
             itemDefinitions
         );
+        module.ConfigurePractice(BuildPracticeCatalog());
         return module;
+    }
+
+    private static PracticeCatalogDefinition BuildPracticeCatalog()
+    {
+        var affixes = new Dictionary<StringName, PracticeAffixDefinition>
+        {
+            ["af_gentle_slope"] = new PracticeAffixDefinition(
+                "af_gentle_slope",
+                PracticeAffixKind.GentleSlope,
+                "Gentle Slope",
+                "world",
+                PracticeAffixTrackKind.Mp,
+                PracticeAffixTierKind.Intermediate,
+                true,
+                0,
+                88,
+                225
+            ),
+        };
+        return new PracticeCatalogDefinition(
+            new Dictionary<StringName, PracticeMethodDefinition>(),
+            new Dictionary<StringName, PracticeIdentityDefinition>(),
+            new Dictionary<StringName, MonsterPracticeIdentityDefinition>(),
+            affixes,
+            new HarmonyResonanceDefinition(
+                System.Array.Empty<HarmonyTierGateDefinition>(),
+                new Dictionary<StringName, Dictionary<StringName, PrimalAspectKind>>()
+            )
+        );
     }
 
 

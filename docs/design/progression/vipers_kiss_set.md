@@ -6,7 +6,7 @@
 
 生产内容为 `data/configs/json/{items,traits,gear_sets,equipment_abilities}/vipers_kiss_set.json`、`skills/equipment_vipers_kiss.json` 和 `enemies/brains/viper_summoned_snake.json`。十个成员共用 `vipers_kiss_set`，总基础价格 118000，注册进 `GameSession.UniqueEquipment` 的新世界唯一装备池。
 
-新档沿既有唯一实例转移链获取。旧档不补发，不增加迁移；没有新增穿戴等级门槛。建议10级后收集、15–20级成型属于设计定位，当前职业生产配置上限5级并未由本次改动提高。
+新档沿既有唯一实例转移链获取。旧档不补发，不增加迁移；没有新增穿戴等级门槛。建议10级后收集、15–20级成型属于设计定位；当前生产职业配置与设计上限均为20，本轮未验证完整自然收集或该阶段平衡。
 
 ## 套装阶梯
 

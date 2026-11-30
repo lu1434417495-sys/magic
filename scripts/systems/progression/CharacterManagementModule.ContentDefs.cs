@@ -316,6 +316,7 @@ public sealed partial class CharacterManagementModule
             delta.character_level_after = delta.character_level_before;
             return delta;
         }
+        ImprintMaxLevelPracticeAffixes(progression, skill_id);
 
         delta.AddMasteryChange(
             new CharacterMasteryChangeFact(

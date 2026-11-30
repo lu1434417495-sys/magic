@@ -39,14 +39,57 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
             "reserve"
         );
 
+        GameContentCatalog contentCatalog = GetContentCatalogTyped();
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefs =
+            contentCatalog?.GetItemDefsTyped()
+            ?? new Dictionary<StringName, ItemDefinition>();
         IReadOnlyDictionary<StringName, TraitDefinition> traitDefs =
-            GetContentCatalogTyped()?.GetTraitDefsTyped()
+            contentCatalog?.GetTraitDefsTyped()
             ?? new Dictionary<StringName, TraitDefinition>();
-        var entries = new List<WarehouseInventoryEntrySnapshot>();
-        foreach (
-            WarehouseInventoryEntry entry in _party_warehouse_service.GetInventoryEntriesTyped()
-        )
+        IReadOnlyDictionary<StringName, GearSetDefinition> gearSetDefs =
+            contentCatalog?.GetGearSetDefinitionsTyped()
+            ?? new Dictionary<StringName, GearSetDefinition>();
+        IReadOnlyList<WarehouseInventoryEntry> inventoryEntries =
+            _party_warehouse_service.GetInventoryEntriesTyped();
+        var warehouseItemIds = new HashSet<StringName>();
+        foreach (WarehouseInventoryEntry entry in inventoryEntries)
         {
+            if (entry != null && entry.ItemId != "")
+                warehouseItemIds.Add(entry.ItemId);
+        }
+
+        var entries = new List<WarehouseInventoryEntrySnapshot>(inventoryEntries.Count);
+        foreach (WarehouseInventoryEntry entry in inventoryEntries)
+        {
+            if (entry == null)
+                continue;
+            ItemDefinition resolvedItemDef =
+                entry.ItemDefinition
+                ?? (
+                    entry.ItemId != ""
+                    && itemDefs.TryGetValue(entry.ItemId, out ItemDefinition catalogItemDef)
+                        ? catalogItemDef
+                        : null
+                );
+            bool isEquipment =
+                entry.HasEquipmentInstance || resolvedItemDef?.IsEquipment() == true;
+            WarehouseEquipmentDetailsSnapshot equipmentDetails = isEquipment
+                ? EquipmentDisplayProjection.BuildEquipmentDetailsSnapshot(
+                    resolvedItemDef,
+                    entry.EquipmentInstance,
+                    entry.Rarity,
+                    traitDefs
+                )
+                : null;
+            IReadOnlyList<WarehouseGearSetSnapshot> gearSets = isEquipment
+                ? EquipmentDisplayProjection.BuildGearSetSnapshotsForItem(
+                    entry.ItemId,
+                    warehouseItemIds,
+                    itemDefs,
+                    traitDefs,
+                    gearSetDefs
+                )
+                : Array.Empty<WarehouseGearSetSnapshot>();
             entries.Add(
                 new WarehouseInventoryEntrySnapshot
                 {
@@ -54,7 +97,7 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
                     DisplayName = entry.DisplayName,
                     Description = ItemTraitDetailText.Compose(
                         entry.Description,
-                        entry.ItemDefinition,
+                        resolvedItemDef,
                         traitDefs
                     ),
                     Icon = entry.Icon,
@@ -66,6 +109,8 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
                     IsSkillBook = entry.IsSkillBook,
                     GrantedSkillId = entry.GrantedSkillId,
                     GrantedSkillName = GetSkillDisplayName(entry.GrantedSkillId),
+                    IsPracticeAffixScroll = entry.IsPracticeAffixScroll,
+                    GrantedPracticeAffixId = entry.GrantedPracticeAffixId,
                     StorageMode = entry.StorageMode,
                     InstanceId = entry.InstanceId,
                     Rarity = entry.Rarity,
@@ -73,8 +118,10 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
                     HasEquipmentInstance = entry.HasEquipmentInstance,
                     IsWorldUnique =
                         WorldUniqueEquipmentContentRules.IsWorldUniqueEquipment(
-                            entry.ItemDefinition
+                            resolvedItemDef
                         ) || IsWorldUniqueEquipmentItem(entry.ItemId),
+                    EquipmentDetails = equipmentDetails,
+                    GearSets = gearSets,
                 }
             );
         }
@@ -358,7 +405,8 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
                 GetMemberDisplayName(resolvedMemberId),
                 useResult?.SkillId ?? default,
                 GetSkillDisplayName(useResult?.SkillId ?? default),
-                useResult?.PracticeReplacementStatus
+                useResult?.PracticeReplacementStatus,
+                useResult?.PracticeAffixId ?? default
             );
         }
 
@@ -376,7 +424,8 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
                 memberName,
                 useResult.SkillId,
                 skillName,
-                useResult.PracticeReplacementStatus
+                useResult.PracticeReplacementStatus,
+                useResult.PracticeAffixId
             );
         }
         RollbackWarehouseTransaction(snapshot);
@@ -389,7 +438,8 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
             memberName,
             useResult.SkillId,
             skillName,
-            useResult.PracticeReplacementStatus
+            useResult.PracticeReplacementStatus,
+            useResult.PracticeAffixId
         );
     }
 
@@ -576,6 +626,11 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
             "practice_replacement_confirmation_required" =>
                 WarehouseUseFailureKind.PracticeReplacementConfirmationRequired,
             "consume_failed" => WarehouseUseFailureKind.ConsumeFailed,
+            "unknown_practice_affix" => WarehouseUseFailureKind.UnknownPracticeAffix,
+            "practice_affix_not_world_secret" => WarehouseUseFailureKind.UnknownPracticeAffix,
+            "affix_already_comprehended" => WarehouseUseFailureKind.AffixAlreadyComprehended,
+            "missing_or_dead_member" => WarehouseUseFailureKind.MissingMember,
+            "comprehend_failed" => WarehouseUseFailureKind.ComprehendFailed,
             "service_unavailable" => WarehouseUseFailureKind.ServiceUnavailable,
             _ => WarehouseUseFailureKind.Unknown,
         };
@@ -589,7 +644,8 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
         string memberName,
         StringName skillId,
         string skillName,
-        PracticeSkillLearnStatus practiceStatus
+        PracticeSkillLearnStatus practiceStatus,
+        StringName practiceAffixId = default
     ) =>
         new(
             success,
@@ -603,6 +659,20 @@ public sealed partial class GameRuntimeFacade : IGameRuntimeWarehousePort
             practiceStatus != null
                 ? GetSkillDisplayName(practiceStatus.ExistingSkillId)
                 : "",
-            practiceStatus?.PredictedLevel ?? 0
+            practiceStatus?.PredictedLevel ?? 0,
+            practiceAffixId,
+            GetPracticeAffixDisplayName(practiceAffixId)
         );
+
+    private string GetPracticeAffixDisplayName(StringName affixId)
+    {
+        if (affixId == null || affixId == "")
+            return "";
+        PracticeCatalogDefinition practice = GetContentCatalogTyped()?.GetPracticeDefinitionsTyped();
+        return practice != null
+            && practice.Affixes.TryGetValue(affixId, out PracticeAffixDefinition affix)
+            && affix != null
+                ? affix.DisplayName
+                : affixId.ToString();
+    }
 }

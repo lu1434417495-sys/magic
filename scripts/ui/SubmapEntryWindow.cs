@@ -1,6 +1,15 @@
 using Godot;
 using GDictionary = Godot.Collections.Dictionary;
 
+public enum SubmapPromptScenario
+{
+    Default = 0,
+    SettlementOrSubmap = 1,
+    ResourceHarvest = 2,
+    BattleStart = 3,
+    GameOver = 4,
+}
+
 [GlobalClass]
 public partial class SubmapEntryWindow : ModalWindowShell
 {
@@ -9,6 +18,17 @@ public partial class SubmapEntryWindow : ModalWindowShell
 
     [Signal]
     public delegate void cancelledEventHandler();
+
+    [Export]
+    public Texture2D ResourceHarvestHeaderArtwork { get; set; }
+
+    [Export]
+    public Texture2D BattleStartHeaderArtwork { get; set; }
+
+    [Export]
+    public Texture2D GameOverHeaderArtwork { get; set; }
+
+    public SubmapPromptScenario ActiveScenario { get; private set; } = SubmapPromptScenario.Default;
 
     // 遮罩点击与 Esc 共用 prompt 的 dismiss_on_shade 开关（强制确认的提示两者都关）。
     protected override bool DismissOnShade => _dismiss_on_shade;
@@ -96,6 +116,17 @@ public partial class SubmapEntryWindow : ModalWindowShell
     public void ShowPrompt(GDictionary prompt)
     {
         prompt ??= new GDictionary();
+        SubmapPromptScenario scenario = ParsePromptScenario(
+            DictString(prompt, "prompt_scenario", "")
+        );
+        ShowPrompt(scenario, prompt);
+    }
+
+    public void ShowPrompt(SubmapPromptScenario scenario, GDictionary prompt)
+    {
+        prompt ??= new GDictionary();
+        ActiveScenario = scenario;
+        _apply_scenario_artwork(scenario);
         _apply_prompt_metrics(prompt);
         Visible = true;
         title_label.Text = DictString(prompt, "title", "进入子地图");
@@ -139,6 +170,8 @@ public partial class SubmapEntryWindow : ModalWindowShell
     public void HideWindow()
     {
         _restore_default_metrics();
+        ActiveScenario = SubmapPromptScenario.Default;
+        ResetHeaderArtwork();
         Visible = false;
         title_label.Text = "";
         if (briefing_panel != null)
@@ -158,6 +191,41 @@ public partial class SubmapEntryWindow : ModalWindowShell
         _dismiss_on_shade = true;
         _cancel_visible = true;
         _accept_input_enabled = false;
+    }
+
+    private static SubmapPromptScenario ParsePromptScenario(string rawScenario)
+    {
+        if (string.IsNullOrWhiteSpace(rawScenario))
+            return SubmapPromptScenario.Default;
+        return rawScenario.Trim().ToLowerInvariant() switch
+        {
+            "settlement_or_submap" or "submap_confirm" => SubmapPromptScenario.SettlementOrSubmap,
+            "resource_harvest" or "resource_harvest_confirm" => SubmapPromptScenario.ResourceHarvest,
+            "battle_start" or "battle_start_confirm" => SubmapPromptScenario.BattleStart,
+            "game_over" => SubmapPromptScenario.GameOver,
+            _ => SubmapPromptScenario.Default,
+        };
+    }
+
+    private void _apply_scenario_artwork(SubmapPromptScenario scenario)
+    {
+        switch (scenario)
+        {
+            case SubmapPromptScenario.ResourceHarvest:
+                SetHeaderArtwork(ResourceHarvestHeaderArtwork ?? HeaderArtwork);
+                break;
+            case SubmapPromptScenario.BattleStart:
+                SetHeaderArtwork(BattleStartHeaderArtwork);
+                break;
+            case SubmapPromptScenario.GameOver:
+                SetHeaderArtwork(GameOverHeaderArtwork);
+                break;
+            case SubmapPromptScenario.SettlementOrSubmap:
+            case SubmapPromptScenario.Default:
+            default:
+                SetHeaderArtwork(HeaderArtwork);
+                break;
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)

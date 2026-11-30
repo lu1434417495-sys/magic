@@ -55,7 +55,7 @@ PartyManagementWindow / 常驻晋升提示 / G / promotion open
 
 历史还统一提供已完成技能的扩展等级权限，以及既有命中／检定／DC 的 +1 奖励。BattleUnitFactory、技能被动、人物管理和 headless 快照从同一历史推导；BattleSim 夹具按显式历史装配，不再伪造已移除的锁定字段。
 
-当前存档版本为 **SaveVersion 26 / UnitProgress 2 / PartyState 9 / SaveIndexVersion 5**；v25及更早存档严格拒绝。晋升历史结构在顶层版本21引入。严格解码要求职业 rank 连续、记录数等于 rank、所有触发技能唯一、等级为正、触发存在于本次 assigned／qualifier 并集、rank 总和等于人物等级。历史技能允许已从当前技能表移除。旧 active／locked／claimed／pending 字段不接受，不迁移、不删除旧文件。
+晋升历史保存在 UnitProgress v4 和 PartyState v9 中。顶层存档与索引版本见 [SaveSchemaVersions](../../../scripts/systems/persistence/SaveSchemaVersions.cs)。晋升历史结构在顶层版本21引入。严格解码要求职业 rank 连续、记录数等于 rank、所有触发技能唯一、等级为正、触发存在于本次 assigned／qualifier 并集、rank 总和等于人物等级。历史技能允许已从当前技能表移除。旧 active／locked／claimed／pending 字段不接受，不迁移、不删除旧文件。
 
 成长副本的一次发布不等于全游戏磁盘事务。世界保存失败会返回 `PersistenceFailure`，说明内存已应用、落盘未完成；重试保存现有状态，不重新执行晋升。战斗遵守保存锁，晋升在内存生效，结算后走既有写回。
 

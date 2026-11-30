@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=33 format=3]
 ; Scene purpose: World map root scene that hosts exploration, battle overlays, and related windows.
 ; Review focus: verify external resources, root-node ownership, and major subtrees stay aligned.
 
@@ -15,6 +15,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/mastery_reward_window.tscn" id="9_h8l3n"]
 [ext_resource type="Texture2D" path="res://assets/main/basic_map/basic_map_dark.png" id="10_2dj0w"]
 [ext_resource type="Texture2D" path="res://assets/main/basic_map/village_dark.png" id="11_village"]
+[ext_resource type="Texture2D" path="res://assets/main/basic_map/town_dark.png" id="22_town"]
+[ext_resource type="Texture2D" path="res://assets/main/basic_map/city_dark.png" id="23_city"]
+[ext_resource type="Texture2D" path="res://assets/main/basic_map/capital_dark.png" id="24_capital"]
+[ext_resource type="Texture2D" path="res://assets/main/basic_map/world_stronghold_dark.png" id="25_world_stronghold"]
+[ext_resource type="Texture2D" path="res://assets/main/basic_map/metropolis_dark.png" id="26_metropolis"]
 [ext_resource type="Texture2D" path="res://assets/main/basic_map/npc/protagonist.png" id="12_2mc6t"]
 [ext_resource type="Texture2D" path="res://assets/main/basic_map/farm.png" id="17_farm"]
 [ext_resource type="Texture2D" path="res://assets/main/basic_map/herb_garden.png" id="18_herb"]
@@ -28,41 +33,14 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/battle_loot_settlement_window.tscn" id="19_battle_loot"]
 [ext_resource type="Theme" path="res://scenes/ui/styles/chronicle_theme.tres" id="20_chronicle_theme"]
 [ext_resource type="StyleBoxFlat" path="res://scenes/ui/styles/chronicle_panel.tres" id="21_chronicle_panel"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/styles/chronicle_hud_bar.tres" id="27_chronicle_hud_bar"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/styles/chronicle_hud_card.tres" id="28_chronicle_hud_card"]
 
 ; Local sub-resources defined inline for this scene only.
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.037, 0.044, 0.052, 0.94)
-border_width_bottom = 1
-border_color = Color(0.57, 0.46, 0.29, 0.72)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_action_bar"]
-bg_color = Color(0.037, 0.044, 0.052, 0.95)
-border_width_top = 1
-border_color = Color(0.57, 0.46, 0.29, 0.72)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quest_tracker"]
-bg_color = Color(0.037, 0.044, 0.052, 0.88)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.65, 0.52, 0.31, 0.78)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quest_toast"]
-bg_color = Color(0.055, 0.052, 0.044, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.84, 0.69, 0.4, 0.9)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_separator"]
+bg_color = Color(0.76, 0.62, 0.38, 0.36)
+content_margin_top = 1.0
+content_margin_bottom = 0.0
 
 ; Root node and primary scene tree.
 [node name="WorldMap" type="Control"]
@@ -109,18 +87,6 @@ offset_bottom = 660.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="WorldMapBackground" type="TextureRect" parent="MapViewport"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("10_2dj0w")
-expand_mode = 1
-stretch_mode = 6
-
 [node name="WorldMapView" type="Control" parent="MapViewport"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -133,6 +99,11 @@ script = ExtResource("2_7d2f8")
 cell_background_texture = ExtResource("10_2dj0w")
 player_texture = ExtResource("12_2mc6t")
 village_settlement_texture = ExtResource("11_village")
+town_settlement_texture = ExtResource("22_town")
+city_settlement_texture = ExtResource("23_city")
+capital_settlement_texture = ExtResource("24_capital")
+world_stronghold_settlement_texture = ExtResource("25_world_stronghold")
+metropolis_settlement_texture = ExtResource("26_metropolis")
 farm_resource_texture = ExtResource("17_farm")
 herb_resource_texture = ExtResource("18_herb")
 mine_resource_texture = ExtResource("19_mine")
@@ -146,129 +117,320 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SubmapHintPanel" type="PanelContainer" parent="MapViewport"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 0
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 340.0
-offset_bottom = 82.0
-mouse_filter = 2
-
-[node name="Margin" type="MarginContainer" parent="MapViewport/SubmapHintPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
-
-[node name="SubmapHintLabel" type="Label" parent="MapViewport/SubmapHintPanel/Margin"]
-unique_name_in_owner = true
-layout_mode = 2
-autowrap_mode = 3
-text = "点击任意地点返回原位置。"
-
 [node name="StatusPanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 48.0
+offset_bottom = 42.0
 grow_horizontal = 2
-mouse_filter = 2
+mouse_filter = 1
 theme = ExtResource("20_chronicle_theme")
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_override_styles/panel = ExtResource("27_chronicle_hud_bar")
 
 [node name="StatusMargin" type="MarginContainer" parent="StatusPanel"]
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 1
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_right = 20
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 4
 
 [node name="StatusLabel" type="Label" parent="StatusPanel/StatusMargin"]
+visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-autowrap_mode = 3
+theme_override_colors/font_color = Color(0.95, 0.91, 0.82, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.78)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+autowrap_mode = 0
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="QuestTrackerPanel" type="PanelContainer" parent="."]
+[node name="TelemetryBar" type="HBoxContainer" parent="StatusPanel/StatusMargin"]
 unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 10
+
+[node name="TelemetryLocationLabel" type="Label" parent="StatusPanel/StatusMargin/TelemetryBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 1
+theme_override_colors/font_color = Color(0.95, 0.91, 0.82, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.78)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 14
+vertical_alignment = 1
+autowrap_mode = 0
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="TelemetryDivider1" type="Label" parent="StatusPanel/StatusMargin/TelemetryBar"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.76, 0.62, 0.38, 0.48)
+theme_override_font_sizes/font_size = 13
+text = "│"
+
+[node name="TelemetryTimeLabel" type="Label" parent="StatusPanel/StatusMargin/TelemetryBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1
+theme_override_colors/font_color = Color(0.95, 0.86, 0.6, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.78)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 14
+vertical_alignment = 1
+autowrap_mode = 0
+
+[node name="TelemetryDivider2" type="Label" parent="StatusPanel/StatusMargin/TelemetryBar"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.76, 0.62, 0.38, 0.48)
+theme_override_font_sizes/font_size = 13
+text = "│"
+
+[node name="TelemetryWeatherButton" type="Button" parent="StatusPanel/StatusMargin/TelemetryBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudWeatherMuted"
+theme_override_font_sizes/font_size = 13
+text = "☀ 晴"
+
+[node name="TelemetryDivider3" type="Label" parent="StatusPanel/StatusMargin/TelemetryBar"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.76, 0.62, 0.38, 0.48)
+theme_override_font_sizes/font_size = 13
+text = "│"
+
+[node name="TelemetryGoldLabel" type="Label" parent="StatusPanel/StatusMargin/TelemetryBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1
+theme_override_colors/font_color = Color(0.96, 0.82, 0.44, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.78)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 14
+vertical_alignment = 1
+autowrap_mode = 0
+text = "◈ 0 G"
+
+[node name="TelemetryDivider4" type="Label" parent="StatusPanel/StatusMargin/TelemetryBar"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.76, 0.62, 0.38, 0.48)
+theme_override_font_sizes/font_size = 13
+text = "│"
+
+[node name="TelemetryPartyStatusBox" type="HBoxContainer" parent="StatusPanel/StatusMargin/TelemetryBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1
+mouse_default_cursor_shape = 2
+theme_override_constants/separation = 5
+
+[node name="TelemetryPartyStatusButton" type="Button" parent="StatusPanel/StatusMargin/TelemetryBar/TelemetryPartyStatusBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudChipButton"
+theme_override_font_sizes/font_size = 12
+text = "0人"
+
+[node name="LeftHudColumn" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
 layout_mode = 1
 anchors_preset = 0
 offset_left = 16.0
-offset_top = 60.0
-offset_right = 340.0
-offset_bottom = 112.0
+offset_top = 52.0
+offset_right = 356.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="SubmapHintPanel" type="PanelContainer" parent="LeftHudColumn"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
 mouse_filter = 1
 theme = ExtResource("20_chronicle_theme")
-theme_override_styles/panel = SubResource("StyleBoxFlat_quest_tracker")
+theme_override_styles/panel = ExtResource("28_chronicle_hud_card")
 
-[node name="TrackerMargin" type="MarginContainer" parent="QuestTrackerPanel"]
+[node name="Margin" type="MarginContainer" parent="LeftHudColumn/SubmapHintPanel"]
 layout_mode = 2
 mouse_filter = 1
-theme_override_constants/margin_left = 12
+theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
+theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 10
 
-[node name="TrackerLayout" type="VBoxContainer" parent="QuestTrackerPanel/TrackerMargin"]
+[node name="SubmapHintLayout" type="VBoxContainer" parent="LeftHudColumn/SubmapHintPanel/Margin"]
 layout_mode = 2
 mouse_filter = 1
-theme_override_constants/separation = 6
+theme_override_constants/separation = 7
 
-[node name="HeaderRow" type="HBoxContainer" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout"]
+[node name="SubmapHintHeader" type="Label" parent="LeftHudColumn/SubmapHintPanel/Margin/SubmapHintLayout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.5, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.72)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 13
+text = "◈ 子地图探索"
+
+[node name="SubmapHintDivider" type="HSeparator" parent="LeftHudColumn/SubmapHintPanel/Margin/SubmapHintLayout"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxFlat_card_separator")
+
+[node name="SubmapHintLabel" type="Label" parent="LeftHudColumn/SubmapHintPanel/Margin/SubmapHintLayout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.89, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+text = "当前位于子地图，可点击下方按钮返回大地图。"
+
+[node name="SubmapReturnButton" type="Button" parent="LeftHudColumn/SubmapHintPanel/Margin/SubmapHintLayout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudPrimaryButton"
+theme_override_font_sizes/font_size = 13
+text = "返回大地图"
+
+[node name="QuestTrackerPanel" type="PanelContainer" parent="LeftHudColumn"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+mouse_filter = 1
+theme = ExtResource("20_chronicle_theme")
+theme_override_styles/panel = ExtResource("28_chronicle_hud_card")
+
+[node name="TrackerMargin" type="MarginContainer" parent="LeftHudColumn/QuestTrackerPanel"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="TrackerLayout" type="VBoxContainer" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 7
+
+[node name="HeaderRow" type="HBoxContainer" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin/TrackerLayout"]
 layout_mode = 2
 mouse_filter = 1
 theme_override_constants/separation = 8
 
-[node name="QuestTrackerTitle" type="Label" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout/HeaderRow"]
+[node name="QuestTrackerTitle" type="Label" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin/TrackerLayout/HeaderRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.95, 0.85, 0.58, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.72)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 15
 autowrap_mode = 3
 
-[node name="QuestTrackerToggleButton" type="Button" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout/HeaderRow"]
+[node name="QuestTrackerToggleButton" type="Button" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin/TrackerLayout/HeaderRow"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"ChronicleQuiet"
-theme_override_font_sizes/font_size = 13
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudChipButton"
+theme_override_font_sizes/font_size = 12
 text = "收起"
 
-[node name="QuestTrackerBody" type="VBoxContainer" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout"]
+[node name="QuestTrackerBody" type="VBoxContainer" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin/TrackerLayout"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 theme_override_constants/separation = 6
 
-[node name="QuestTrackerObjectives" type="Label" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody"]
+[node name="QuestTrackerDivider" type="HSeparator" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxFlat_card_separator")
+
+[node name="QuestTrackerHint" type="Label" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.71, 0.51, 0.96)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="QuestTrackerObjectives" type="Label" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.91, 0.88, 0.81, 1)
 theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
 
-[node name="QuestTrackerHint" type="Label" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody"]
+[node name="QuestTrackerLocationRow" type="HBoxContainer" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="QuestTrackerCoordLabel" type="Label" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody/QuestTrackerLocationRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.76, 0.67, 0.48, 0.95)
-theme_override_font_sizes/font_size = 13
-autowrap_mode = 3
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.84, 0.74, 0.52, 0.96)
+theme_override_font_sizes/font_size = 12
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="QuestTrackerOpenButton" type="Button" parent="QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody"]
+[node name="QuestTrackerLocateButton" type="Button" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody/QuestTrackerLocationRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudChipButton"
+theme_override_font_sizes/font_size = 12
+text = "◎ 定位"
+
+[node name="QuestTrackerOpenButton" type="Button" parent="LeftHudColumn/QuestTrackerPanel/TrackerMargin/TrackerLayout/QuestTrackerBody"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
-theme_type_variation = &"ChronicleQuiet"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudChipButton"
 theme_override_font_sizes/font_size = 13
 text = "查看日志 · J"
 
@@ -279,28 +441,31 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -260.0
-offset_top = 56.0
-offset_right = 260.0
-offset_bottom = 98.0
+offset_left = -230.0
+offset_top = 52.0
+offset_right = 230.0
+offset_bottom = 92.0
 grow_horizontal = 2
 mouse_filter = 2
 theme = ExtResource("20_chronicle_theme")
-theme_override_styles/panel = SubResource("StyleBoxFlat_quest_toast")
+theme_override_styles/panel = ExtResource("28_chronicle_hud_card")
 
 [node name="ToastMargin" type="MarginContainer" parent="QuestToastPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 16
+theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 16
+theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 8
 
 [node name="QuestToastLabel" type="Label" parent="QuestToastPanel/ToastMargin"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.87, 0.62, 1)
+theme_override_colors/font_color = Color(0.98, 0.89, 0.64, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -317,45 +482,124 @@ offset_top = -56.0
 grow_horizontal = 2
 grow_vertical = 0
 theme = ExtResource("20_chronicle_theme")
-theme_override_styles/panel = SubResource("StyleBoxFlat_action_bar")
+theme_override_styles/panel = ExtResource("27_chronicle_hud_bar")
 
 [node name="ActionMargin" type="MarginContainer" parent="BottomActionBar"]
 layout_mode = 2
-theme_override_constants/margin_left = 18
+theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 18
+theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 8
 
 [node name="Actions" type="HBoxContainer" parent="BottomActionBar/ActionMargin"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
 [node name="PartyButton" type="Button" parent="BottomActionBar/ActionMargin/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 40)
+custom_minimum_size = Vector2(104, 40)
 layout_mode = 2
 focus_mode = 0
-text = "队伍"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudBarButton"
+theme_override_font_sizes/font_size = 14
+text = "◆ 队伍 · P"
+
+[node name="WarehouseButton" type="Button" parent="BottomActionBar/ActionMargin/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudBarButton"
+theme_override_font_sizes/font_size = 14
+text = "▣ 仓库 · I"
 
 [node name="QuestButton" type="Button" parent="BottomActionBar/ActionMargin/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 40)
+custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
 focus_mode = 0
-text = "任务 · J"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudBarButton"
+theme_override_font_sizes/font_size = 14
+text = "◈ 任务 · J"
 
 [node name="PromotionReminderButton" type="Button" parent="BottomActionBar/ActionMargin/Actions"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(160, 40)
+custom_minimum_size = Vector2(138, 40)
 layout_mode = 2
 focus_mode = 0
+mouse_default_cursor_shape = 2
 theme = ExtResource("20_chronicle_theme")
-theme_type_variation = &"ChroniclePrimary"
-theme_override_colors/font_color = Color(0.95, 0.84, 0.56, 1)
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"ChronicleHudPrimaryButton"
+theme_override_font_sizes/font_size = 14
 text = "可晋升 · G"
+
+[node name="ActionsLeftSpacer" type="Control" parent="BottomActionBar/ActionMargin/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ContextActionButton" type="Button" parent="BottomActionBar/ActionMargin/Actions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(148, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudPrimaryButton"
+theme_override_font_sizes/font_size = 14
+text = ""
+
+[node name="ActionsRightSpacer" type="Control" parent="BottomActionBar/ActionMargin/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RecenterButton" type="Button" parent="BottomActionBar/ActionMargin/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(108, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudBarButton"
+theme_override_font_sizes/font_size = 14
+text = "◎ 回中 · Space"
+
+[node name="LegendButton" type="Button" parent="BottomActionBar/ActionMargin/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudBarButton"
+theme_override_font_sizes/font_size = 14
+text = "❖ 图例 · H"
+
+[node name="LogToggleButton" type="Button" parent="BottomActionBar/ActionMargin/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudBarButton"
+theme_override_font_sizes/font_size = 14
+text = "▤ 日志 · L"
+
+[node name="MenuButton" type="Button" parent="BottomActionBar/ActionMargin/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(106, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ChronicleHudBarButton"
+theme_override_font_sizes/font_size = 14
+text = "≡ 菜单 · Esc"
 
 ; Scene-owned modal windows used during exploration.
 [node name="SettlementWindow" parent="." instance=ExtResource("3_9o3k0")]

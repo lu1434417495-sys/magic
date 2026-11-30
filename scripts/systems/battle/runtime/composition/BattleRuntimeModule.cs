@@ -151,7 +151,10 @@ public sealed partial class BattleRuntimeModule : IDisposable
     internal readonly Dictionary<StringName, ItemDefinition> _itemDefIndex = new();
     private readonly Dictionary<StringName, TraitDefinition> _traitDefIndex = new();
     internal readonly Dictionary<StringName, BarrierProfileDefinition> _barrierProfileIndex = new();
-    internal readonly Dictionary<StringName, EquipmentAbilityBindingDefinition> _equipmentAbilityBindingIndex = new();
+    private BattleEquipmentAbilityRuntimeService.ActiveBindingIndex _activeEquipmentBindingIndex =
+        BattleEquipmentAbilityRuntimeService.ActiveBindingIndex.Empty;
+    internal IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> _equipmentAbilityBindingIndex =>
+        _activeEquipmentBindingIndex.Definitions;
     internal EncounterRosterBuilder _encounter_builder = new EncounterRosterBuilder();
     public BattleState _state;
     public BattleGridService _grid_service = new();
@@ -1065,53 +1068,63 @@ public sealed partial class BattleRuntimeModule : IDisposable
                     if (madnessCommand != null)
                         return IssueCommand(madnessCommand);
                 }
-                using (new BattleAiTraceSpan("advance:ensure_ai_action_plan"))
-                {
-                    _aiDecisionBindingService._ensure_ai_action_plan_for_unit(activeUnit);
-                }
-
-                BattleAiContext aiContext = null;
                 BattleAiDecision decision = null;
                 try
                 {
-                    SanitizedBattleView sanitizedView = BattleObservationRules.CreateSanitizedView(
-                        _state,
-                        _grid_service,
-                        activeUnit
-                    );
-                    using (new BattleAiTraceSpan("advance:create_ai_context"))
-                    {
-                        aiContext = _aiDecisionBindingService._prepare_ai_context_for_decision(
-                            activeUnit,
-                            sanitizedView
-                        );
-                    }
-                    using (new BattleAiTraceSpan("advance:bind_ai_helpers"))
-                    {
-                        _aiDecisionBindingService._bind_ai_helper_services_for_decision(activeUnit, aiContext);
-                    }
-
                     BattleAiDecisionResult decisionResult;
-                    using (new BattleAiTraceSpan("advance:choose_command"))
+                    using (BattleAiDecisionProbe.BeginDecision())
+                    using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.DecisionWall))
                     {
-                        BattleAiMutationGuard mutationGuard = null;
-#if MAGIC_AI_MUTATION_DIAGNOSTICS
-                        if (
-                            _ai_service.MutationGuardMode == BattleAiMutationGuardMode.FullSnapshotDiagnostic
-                        )
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.EnsureAiActionPlan))
+                        using (new BattleAiTraceSpan("advance:ensure_ai_action_plan"))
                         {
-                            mutationGuard = new BattleAiMutationGuard();
-                            using (new BattleAiTraceSpan("choose:mutation_guard_capture"))
-                                mutationGuard.Capture(aiContext, _state);
+                            _aiDecisionBindingService._ensure_ai_action_plan_for_unit(activeUnit);
                         }
+
+                        SanitizedBattleView sanitizedView;
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.CreateSanitizedView))
+                            sanitizedView = BattleObservationRules.CreateSanitizedView(
+                                _state,
+                                _grid_service,
+                                activeUnit
+                            );
+                        BattleAiContext aiContext;
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.CreateAiContext))
+                        using (new BattleAiTraceSpan("advance:create_ai_context"))
+                        {
+                            aiContext = _aiDecisionBindingService._prepare_ai_context_for_decision(
+                                activeUnit,
+                                sanitizedView
+                            );
+                        }
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.BindAiHelpers))
+                        using (new BattleAiTraceSpan("advance:bind_ai_helpers"))
+                        {
+                            _aiDecisionBindingService._bind_ai_helper_services_for_decision(activeUnit, aiContext);
+                        }
+
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.ChooseCommand))
+                        using (new BattleAiTraceSpan("advance:choose_command"))
+                        {
+                            BattleAiMutationGuard mutationGuard = null;
+#if MAGIC_AI_MUTATION_DIAGNOSTICS
+                            if (
+                                _ai_service.MutationGuardMode == BattleAiMutationGuardMode.FullSnapshotDiagnostic
+                            )
+                            {
+                                mutationGuard = new BattleAiMutationGuard();
+                                using (new BattleAiTraceSpan("choose:mutation_guard_capture"))
+                                    mutationGuard.Capture(aiContext, _state);
+                            }
 #endif
-                        decisionResult = _ai_service.ChooseCommand(
-                            aiContext,
-                            _ai_trace_enabled,
-                            mutationGuard
-                        );
+                            decisionResult = _ai_service.ChooseCommand(
+                                aiContext,
+                                _ai_trace_enabled,
+                                mutationGuard
+                            );
+                        }
+                        decision = decisionResult?.Decision;
                     }
-                    decision = decisionResult?.Decision;
                     if (decision != null && decision.command != null)
                     {
                         string aiLine =
@@ -1146,8 +1159,10 @@ public sealed partial class BattleRuntimeModule : IDisposable
                             }
                         }
                         BattleEventBatch decisionBatch;
+                        using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.IssueAiCommand))
                         using (new BattleAiTraceSpan("advance:issue_ai_command"))
                         {
+                            AiCommandSubmissionObserver?.Invoke(decision.command, decision.action_id);
                             decisionBatch = IssueCommand(decision.command);
                         }
                         using (new BattleAiTraceSpan("advance:ai_trace_after_command"))
@@ -1843,6 +1858,21 @@ public sealed partial class BattleRuntimeModule : IDisposable
         return _movement_service.GetUnitReachableMoveCoords(unit_state);
     }
 
+    private BattlePracticeWritebackSummary GetPracticeWritebackSummary(
+        BattleUnitState unit,
+        bool won
+    )
+    {
+        BattlePracticeMutableValues values = unit.PracticeState.Values;
+        return values.PracticeWritebackCommitted
+            ? default
+            : new BattlePracticeWritebackSummary(
+                won, GetBattleWorldStep(), values.DyingSparkTriggered,
+                unit.PracticeState.HasAffix(PracticeAffixKind.BattleTemper),
+                values.RealAuraSpent, values.RealHpDamageTaken
+            );
+    }
+
     internal BattleEndResult EndBattle(BattleEndOptions options)
     {
         if (_state == null)
@@ -1881,11 +1911,12 @@ public sealed partial class BattleRuntimeModule : IDisposable
                         return BattleEndResult.ContingencyConsumedFailure(contingencyResult);
                     BattleResourceCommitResult resourceResult =
                         _characterGateway.CommitBattleResources(
-                        unitState.source_member_id,
-                        unitState.GetCurrentHp(),
-                        unitState.GetCurrentMp(),
-                        unitState.GetCurrentAura()
-                    );
+                            unitState.source_member_id,
+                            unitState.GetCurrentHp(),
+                            unitState.GetCurrentMp(),
+                            unitState.GetCurrentAura(),
+                            GetPracticeWritebackSummary(unitState, completeStatusHealing)
+                        );
                     if (resourceResult == null)
                         return BattleEndResult.ResourceCommitFailure(
                             BattleResourceCommitResult.Failure(
@@ -1895,6 +1926,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
                         );
                     if (!resourceResult.Ok)
                         return BattleEndResult.ResourceCommitFailure(resourceResult);
+                    unitState.PracticeState.Values.PracticeWritebackCommitted = true;
                 }
                 else
                     deathCommitResults.Add(
@@ -2642,7 +2674,8 @@ public sealed partial class BattleRuntimeModule : IDisposable
 
     internal BattlePreview PreviewCommandOnSanitizedView(
         SanitizedBattleView view,
-        BattleCommand command
+        BattleCommand command,
+        BattleSkillPreviewAvailabilityCache skillAvailabilityCache = null
     )
     {
         if (!view.IsValid)
@@ -2662,12 +2695,12 @@ public sealed partial class BattleRuntimeModule : IDisposable
 
         BattleState authoritative = _state;
         if (ReferenceEquals(sanitizedState, authoritative))
-            return _commandPreviewService.PreviewCommand(command);
+            return _commandPreviewService.PreviewCommand(command, skillAvailabilityCache);
 
         try
         {
             _state = sanitizedState;
-            return _commandPreviewService.PreviewCommand(command);
+            return _commandPreviewService.PreviewCommand(command, skillAvailabilityCache);
         }
         finally
         {
@@ -2959,11 +2992,18 @@ public sealed partial class BattleRuntimeModule : IDisposable
         BattleUnitReadView active_unit,
         BattleCommand command,
         BattlePreview preview,
-        BattleAvailableSkillEntry skillEntry = null
+        BattleAvailableSkillEntry skillEntry = null,
+        bool includePostPreviewAugments = true
     )
     {
         AssertRuntimeAvailable();
-        _skill_preview_service.PreviewSkillCommand(active_unit, command, preview, skillEntry);
+        _skill_preview_service.PreviewSkillCommand(
+            active_unit,
+            command,
+            preview,
+            skillEntry,
+            includePostPreviewAugments
+        );
     }
 
     internal void AppendDamageResultLogLines(
@@ -3550,6 +3590,6 @@ public sealed partial class BattleRuntimeModule : IDisposable
         _damage_resolver?.SetStatusCompletionHealingService(null);
     }
 
-    internal static bool IsEmpty(StringName value) => value == default || value == (StringName)"";
+    internal static bool IsEmpty(StringName value) => value?.IsEmpty != false;
 
 }

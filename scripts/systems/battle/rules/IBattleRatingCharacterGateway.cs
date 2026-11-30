@@ -68,6 +68,15 @@ public sealed class BattleResourceCommitResult
         };
 }
 
+public readonly record struct BattlePracticeWritebackSummary(
+    bool BattleWon,
+    int WorldStep,
+    bool DyingSparkTriggered,
+    bool HasBattleTemper,
+    int RealAuraSpent,
+    int RealHpDamageTaken
+);
+
 public sealed class BattleDeathCommitResult
 {
     private readonly List<EquipmentInstanceState> _salvagedInstances = new();
@@ -165,6 +174,19 @@ public interface IBattleRuntimeCharacterGateway : IBattleRatingCharacterGateway
         int current_mp,
         int current_aura
     );
+
+    BattleResourceCommitResult CommitBattleResources(
+        StringName member_id,
+        int current_hp,
+        int current_mp,
+        int current_aura,
+        BattlePracticeWritebackSummary practice_summary
+    ) => CommitBattleResources(member_id, current_hp, current_mp, current_aura);
+
+    PracticeTrackSnapshot GetPracticeSnapshot(
+        StringName member_id,
+        PracticeGrowthResource resource
+    ) => null;
 
     ContingencyConsumedCommitResult ValidateContingencyConsumedSetups(
         StringName member_id,

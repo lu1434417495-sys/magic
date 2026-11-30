@@ -4,26 +4,27 @@ using GDictionary = Godot.Collections.Dictionary;
 public sealed class BattleBarrierOutcomeState
 {
     private const int DefaultFatalDamage = 99999;
+    private static readonly StringName EmptyStringName = new("");
     private static readonly StringName OutcomeDamage = "damage";
     private static readonly StringName OutcomePoisonDeath = "poison_death";
     private static readonly StringName OutcomeStatus = "status";
     private static readonly StringName OutcomeBanish = "banish";
 
-    public StringName OutcomeType { get; set; } = "";
+    public StringName OutcomeType { get; set; } = EmptyStringName;
     internal BarrierOutcomeKind OutcomeKind
     {
         get => ToOutcomeKind(OutcomeType);
         set => OutcomeType = ToOutcomeType(value);
     }
     public int Amount { get; set; }
-    public StringName DamageTag { get; set; } = "";
+    public StringName DamageTag { get; set; } = EmptyStringName;
     public bool HalfOnSuccess { get; set; }
     public int SuccessAmount { get; set; }
-    public StringName SuccessDamageTag { get; set; } = "";
+    public StringName SuccessDamageTag { get; set; } = EmptyStringName;
     public int FatalDamage { get; set; } = DefaultFatalDamage;
-    public StringName StatusId { get; set; } = "";
-    public StringName SaveAbility { get; set; } = "";
-    public StringName SaveTag { get; set; } = "";
+    public StringName StatusId { get; set; } = EmptyStringName;
+    public StringName SaveAbility { get; set; } = EmptyStringName;
+    public StringName SaveTag { get; set; } = EmptyStringName;
     public int SaveDc { get; set; }
 
     public bool IsEmpty => OutcomeKind == BarrierOutcomeKind.None;
@@ -113,7 +114,7 @@ public sealed class BattleBarrierOutcomeState
     {
         if (data == null || string.IsNullOrEmpty(key) || !data.ContainsKey(key))
         {
-            return fallback == default ? new StringName("") : fallback;
+            return fallback == default ? EmptyStringName : fallback;
         }
         return ProgressionDataUtils.to_string_name(data[key]);
     }
@@ -138,7 +139,7 @@ public sealed class BattleBarrierOutcomeState
 
     private static BarrierOutcomeKind ToOutcomeKind(StringName value)
     {
-        if (value == "")
+        if (value == null || value.IsEmpty)
             return BarrierOutcomeKind.None;
         if (value == OutcomeDamage)
             return BarrierOutcomeKind.Damage;
@@ -159,7 +160,7 @@ public sealed class BattleBarrierOutcomeState
             BarrierOutcomeKind.PoisonDeath => OutcomePoisonDeath,
             BarrierOutcomeKind.Status => OutcomeStatus,
             BarrierOutcomeKind.Banish => OutcomeBanish,
-            _ => "",
+            _ => EmptyStringName,
         };
     }
 }

@@ -21,11 +21,12 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
     internal void Initialize(BattleState state)
     {
         if (state == null) return;
+        var bindingBuffer = new List<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>();
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
             if (unit == null || unit.EquipmentTemporalState.InitialEvaluated) continue;
             unit.EquipmentTemporalState.InitialEvaluated = true;
-            foreach (var entry in Profiles(unit, state, requireStatus: true))
+            foreach (var entry in Profiles(unit, state, requireStatus: true, bindingBuffer))
                 if (entry.Profile.InitialActionProgress > 0)
                     unit.SetActionProgressTyped(checked(unit.GetActionProgressTyped() + entry.Profile.InitialActionProgress));
         }
@@ -36,6 +37,7 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
     {
         if (state == null || _equipment == null) return;
         _movingAreas?.Reconcile(state);
+        var bindingBuffer = new List<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>();
         foreach (BattleUnitState unit in state.GetUnitsTyped())
         {
             if (unit == null) continue;
@@ -47,7 +49,7 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
             int capacity = 0;
             if (unit.IsAlive())
             {
-                foreach (var entry in Profiles(unit, state, requireStatus: false))
+                foreach (var entry in Profiles(unit, state, requireStatus: false, bindingBuffer))
                 {
                     availableKeys.Add(entry.Key);
                     var profile = entry.Profile;
@@ -276,10 +278,15 @@ internal sealed class BattleEquipmentTemporalRuntimeService : IDisposable
         return false;
     }
 
-    private IEnumerable<TemporalEntry> Profiles(BattleUnitState unit, BattleState state, bool requireStatus)
+    private IEnumerable<TemporalEntry> Profiles(
+        BattleUnitState unit,
+        BattleState state,
+        bool requireStatus,
+        List<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding> bindingBuffer = null
+    )
     {
         if (unit == null || _equipment == null || state == null) yield break;
-        foreach (var active in _equipment.CollectActiveBindings(unit))
+        foreach (var active in _equipment.CollectActiveBindings(unit, bindingBuffer))
         foreach (var profile in active.Binding.GetProfiles<EquipmentTemporalProfileDefinition>())
         {
             if (profile.EnvironmentTag != "" && !state.GetEnvironmentSnapshot().HasGlobalTag(profile.EnvironmentTag)) continue;

@@ -23,8 +23,9 @@ internal static class BattleStealthBenefitPreviewRules
             && grid.GetDistanceBetweenUnits(observer, target) <= source.Radius).Select(source => source.Power).DefaultIfEmpty(0).Max();
 
     internal static bool DetectsHidden(BattleState state, BattleGridService grid, BattleUnitState observer,
-        BattleUnitState target, int hideTotal, int perceptionBonus)
-        => BattleObservationRules.HasObservablePath(state, grid, observer, target)
+        BattleUnitState target, int hideTotal, int perceptionBonus,
+        BattleSkillLineOfSightRules.TargetLineCache targetLineCache = null)
+        => BattleObservationRules.HasObservablePath(state, grid, observer, target, targetLineCache)
             && (!BattleObservationRules.IsEnvironmentObscuredForObserver(state, grid, observer, target)
                 || hideTotal <= 10 + (observer.attribute_snapshot?.GetValue("perception_modifier") ?? 0)
                     + perceptionBonus - PerceptionPenalty(state, grid, observer, target));

@@ -55,7 +55,8 @@ internal sealed partial class BattleAiActionAssembler
                 itemDefinitions,
                 sanitizedView,
                 worldStep,
-                resolvedAvailabilityView
+                resolvedAvailabilityView,
+                availabilityMatchesUnitState: availabilityView == null
             );
 
             List<BattleAiSkillAffordanceRecord> skillRecords = ClassifyKnownActiveSkills(

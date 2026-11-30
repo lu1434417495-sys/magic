@@ -267,6 +267,25 @@ internal static class BattleAiSanitizedScoreBridge
             BattleAiSanitizedBridge.UnwrapState(view)
         );
 
+    internal static bool TryEstimateIncomingBudgetDamageForTarget(
+        BattleDamageResolver damageResolver,
+        BattleUnitState sourceUnit,
+        IReadOnlyList<CombatEffectDefinition> effectDefinitions,
+        BattleUnitState targetUnit,
+        StringName skillId,
+        SanitizedBattleView view,
+        out int incomingBudgetDamage
+    ) =>
+        BattleSkillExpectedOutcomeCalculator.TryEstimateIncomingBudgetDamageForTarget(
+            damageResolver,
+            sourceUnit,
+            effectDefinitions,
+            targetUnit,
+            skillId,
+            BattleAiSanitizedBridge.UnwrapState(view),
+            out incomingBudgetDamage
+        );
+
     internal static BattleLayeredBarrierProjection BuildLayeredBarrierProjection(
         SanitizedBattleView view,
         BattleGridService grid,

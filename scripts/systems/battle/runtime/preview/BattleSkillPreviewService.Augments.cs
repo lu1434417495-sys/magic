@@ -33,14 +33,24 @@ internal sealed partial class BattleSkillPreviewService
         BattleUnitReadView activeUnit,
         BattleCommand command,
         BattlePreview preview,
-        BattleAvailableSkillEntry skillEntry = null
+        BattleAvailableSkillEntry skillEntry = null,
+        bool includePostPreviewAugments = true
     )
     {
         if (preview == null)
         {
             return;
         }
-        using var previewScope = new BattleDetachedUnitPreviewScope(activeUnit);
+        BattleDetachedUnitPreviewScope previewScope;
+        using (
+            BattleAiDecisionProbe.BeginDetail(
+                BattleAiDecisionProbe.Detail.DetachedUnitScope
+            )
+        )
+        {
+            previewScope = new BattleDetachedUnitPreviewScope(activeUnit);
+        }
+        using var ownedPreviewScope = previewScope;
         BattleUnitState detached = previewScope.Actor;
         // This detached actor is the command's effective-level projection, never the learned-skill owner.
         if (skillEntry != null && detached != null)
@@ -165,14 +175,17 @@ internal sealed partial class BattleSkillPreviewService
                     windupQuote.WeaponDiceMultiplier
                 );
             }
-            ProjectPostPreviewAugments(
-                detached,
-                command,
-                skill,
-                policy,
-                effectivePreviewEffects,
-                preview
-            );
+            if (includePostPreviewAugments)
+            {
+                ProjectPostPreviewAugments(
+                    detached,
+                    command,
+                    skill,
+                    policy,
+                    effectivePreviewEffects,
+                    preview
+                );
+            }
         }
 
         runtime?.ApplyEquipmentRangedPreview(detached, effectivePreviewEffects, preview);
@@ -187,6 +200,9 @@ internal sealed partial class BattleSkillPreviewService
         BattlePreview preview
     )
     {
+        using var detail = BattleAiDecisionProbe.BeginDetail(
+            BattleAiDecisionProbe.Detail.PostPreviewAugments
+        );
         IBattleSkillPreviewRuntimePort runtime = Runtime;
         if (runtime == null || detachedActor == null || preview == null)
         {
@@ -255,14 +271,24 @@ internal sealed partial class BattleSkillPreviewService
         BattleAmbushCommandPlan ambushPlan
     )
     {
+        using var detail = BattleAiDecisionProbe.BeginDetail(
+            BattleAiDecisionProbe.Detail.ExpectedOutcome
+        );
         IBattleSkillPreviewRuntimePort runtime = Runtime;
         if (runtime == null || detachedActor == null || skill?.CombatProfile == null || preview == null)
         {
             return null;
         }
-        BattleUnitState expectedActor = detachedActor.DuplicateForPreview();
-        expectedActor.EquipmentRangedCommandState = null;
-        expectedActor.EquipmentTemporalState.HuntPreviewQuote = null;
+        bool requiresCleanActor =
+            detachedActor.EquipmentRangedCommandState != null
+            || detachedActor.EquipmentTemporalState.HuntPreviewQuote != null;
+        BattleUnitState expectedActor = detachedActor;
+        if (requiresCleanActor)
+        {
+            expectedActor = detachedActor.DuplicateForPreview();
+            expectedActor.EquipmentRangedCommandState = null;
+            expectedActor.EquipmentTemporalState.HuntPreviewQuote = null;
+        }
 
         IReadOnlyList<CombatEffectDefinition> outcomeEffects = effectiveEffects
             ?? Array.Empty<CombatEffectDefinition>();

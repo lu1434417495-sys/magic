@@ -8,6 +8,7 @@ public partial class run_battle_ai_action_intent_safety_gate_regression : Lifecy
     {
         TestIntentValidationAndSlotRoleDefaults();
         TestSafetyGateRejectionReasons();
+        TestAttackCanLandBeforeRetaliation();
         RequestTestExit(_test.Finish("Battle AI action intent safety gate regression"));
     }
 
@@ -101,6 +102,23 @@ public partial class run_battle_ai_action_intent_safety_gate_regression : Lifecy
         _test.True(BattleAiSafetyGate.IsEligible(ScoreInput(BattleAiActionIntent.Control)), "control intent 应允许。");
         _test.True(BattleAiSafetyGate.IsEligible(ScoreInput(BattleAiActionIntent.Wait)), "wait intent 应允许。");
         _test.Eq(BattleAiSafetyGate.GetRejectionReason(ScoreInput("legacy_intent")), "unknown_action_intent", "未知 intent 应拒绝。");
+    }
+
+    private void TestAttackCanLandBeforeRetaliation()
+    {
+        var attack = ScoreInput(BattleAiActionIntent.Offense, hasProjection: true, postLethal: true);
+        attack.command = new BattleCommand { CommandKind = BattleCommandKind.Skill };
+        attack.estimated_enemy_damage = 8;
+        _test.True(BattleAiSafetyGate.IsEligible(attack), "可立即命中敌人的攻击可与致命反击交换伤害。");
+        attack.delayed_resolution_tu = 10;
+        _test.Eq(BattleAiSafetyGate.GetRejectionReason(attack), "offense_post_lethal_from_safe",
+            "延迟攻击仍须能活到结算。");
+        attack.delayed_resolution_tu = 0;
+        attack.estimated_hit_rate_percent = 0;
+        _test.True(!BattleAiSafetyGate.IsEligible(attack), "零命中率不能放宽威胁门槛。");
+        attack.estimated_hit_rate_percent = 100;
+        attack.estimated_friendly_lethal_target_count = 1;
+        _test.True(!BattleAiSafetyGate.IsEligible(attack), "预计击倒友军的攻击不能放宽威胁门槛。");
     }
 
     private static BattleAiScoreInput ScoreInput(

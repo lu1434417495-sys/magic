@@ -434,6 +434,8 @@ internal static partial class EnemyContentImportValidator
         EnemyTemplateJsonDto import
     )
     {
+        if (import.PracticeProfile != null)
+            AppendPracticeProfileDiagnostics(diagnostics, context, import.PracticeProfile);
         if (import.Regeneration != null)
         {
             RequireAtLeast(diagnostics, context, import.Regeneration.Amount, 1, "/regeneration/amount");
@@ -514,6 +516,27 @@ internal static partial class EnemyContentImportValidator
             RequireId(diagnostics, context, entry.ItemId, $"{pointer}/item_id", "item_id");
             RequireAtLeast(diagnostics, context, entry.Quantity, 1, $"{pointer}/quantity");
         }
+    }
+
+    private static void AppendPracticeProfileDiagnostics(
+        List<ContentJsonDiagnostic> diagnostics,
+        JsonContentEntryContext context,
+        EnemyPracticeProfileJsonDto profile
+    )
+    {
+        const string pointer = "/practice_profile";
+        RequireId(diagnostics, context, profile.IdentityOrSubraceId, pointer + "/identity_or_subrace_id", "identity_or_subrace_id");
+        RequireId(diagnostics, context, profile.StageId, pointer + "/stage_id", "stage_id");
+        RequireRange(diagnostics, context, profile.MpFillRatioPercent, 0, 100, pointer + "/mp_fill_ratio_percent");
+        RequireRange(diagnostics, context, profile.AuraFillRatioPercent, 0, 100, pointer + "/aura_fill_ratio_percent");
+        RequireRange(diagnostics, context, profile.HarmonyResonanceTier, 0, 4, pointer + "/harmony_resonance_tier");
+        if (profile.PrimalAspect is not ("" or "judgement_blade" or "adamant_bastion" or "eternal_spring" or "starfire_cataclysm"))
+            Unsupported(diagnostics, context, "practice_profile.primal_aspect is unsupported.", pointer + "/primal_aspect");
+        if (profile.HarmonyResonanceTier < 4 && profile.PrimalAspect != "")
+            Unsupported(diagnostics, context, "practice_profile.primal_aspect requires harmony_resonance_tier 4.", pointer + "/primal_aspect");
+        if (profile.StartWithAuraActive && profile.AuraFillRatioPercent <= 0)
+            RangeError(diagnostics, context, "practice_profile.start_with_aura_active requires aura_fill_ratio_percent > 0.", pointer + "/start_with_aura_active");
+        ValidateDistinctIds(diagnostics, context, profile.SignatureAffixIds, pointer + "/signature_affix_ids", "signature_affix_id");
     }
 
     private static void AppendRosterRuleDiagnostics(

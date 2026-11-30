@@ -109,6 +109,6 @@
 ## 本次核实的来源
 
 - [技能生产条目](../../../../data/configs/json/skills/mage_02.json)、[线形范围](../../../../scripts/systems/battle/terrain/BattleGridService.cs)：当前状态效果、等级值与真实格数。
-- [虹光屏障创建](../../../../scripts/systems/battle/runtime/BattleBarrierService.cs)、[区域边界查询](../../../../scripts/systems/battle/rules/BattleBarrierBoundaryRules.cs)、[临时边状态](../../../../scripts/systems/battle/core/BattleTemporaryEdgeFeatureState.cs)：已有能力与新墙体契约的差异。
-- [熟练度计量](../../../../scripts/systems/battle/runtime/BattleSkillMasteryService.cs)、[等级曲线读取](../../../../scripts/player/progression/SkillDefinition.cs)、[学习服务](../../../../scripts/systems/progression/ProgressionService.cs)、[成长上限](../../../../scripts/systems/progression/SkillEffectiveMaxLevelRules.cs)：当前奖励、0级起点、逐级成本与晋升门槛。
+- [虹光屏障创建](../../../../scripts/systems/battle/runtime/barriers/BattleBarrierService.cs)、[区域边界查询](../../../../scripts/systems/battle/rules/BattleBarrierBoundaryRules.cs)、[临时边状态](../../../../scripts/systems/battle/core/BattleTemporaryEdgeFeatureState.cs)：已有能力与新墙体契约的差异。
+- [熟练度计量](../../../../scripts/systems/battle/runtime/skills/BattleSkillMasteryService.cs)、[等级曲线读取](../../../../scripts/player/progression/SkillDefinition.cs)、[学习服务](../../../../scripts/systems/progression/ProgressionService.cs)、[成长上限](../../../../scripts/systems/progression/SkillEffectiveMaxLevelRules.cs)：当前奖励、0级起点、逐级成本与晋升门槛。
 - [技能强度评估](../../../content/skills/skill_power_assessment.md)、[动画制作工具](../../../design/ui/battle_animation_preview.md)：设计算术、正式事实与样片的证据边界。
