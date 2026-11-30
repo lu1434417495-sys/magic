@@ -19,13 +19,23 @@
 
 ## 会话记录
 
+### 2026-12-01 · Gemini 技能图标补绘
+
+- **任务目标**　按[技能图标提示词清单](../content/ui/skill_icons/missing_skill_icons_prompts.md)逐张生成、验收、落盘并接入 243 个技能图标。
+- **模块与改动**　已在 assets/main/battle/skills/ 写入第 001、002、003、005、007 项的独立 1024×1024 PNG。在 equipment_desert_scorpion.json、equipment_green_viper.json、equipment_vipers_kiss.json 更新 5 个 icon_id，在 engine_asset_catalog.tres 登记对应的 resource_path。
+- **进展**　已完成 5/243。第 015 项既有文件 racial_rabbit_leap.png 实际编码为 WebP，按原文件保留要求未覆盖。并行打开 Gemini 会话时触发 Google 验证。用户已指定使用一个 Chrome 标签页切换会话，浏览器控制因无法确认前台网址而中止。
+- **验证**　5 张通过 PNG 解码、正方形、背景和边距检查，逐张审阅成品及 48px 缩略图。C# 构建和 Godot 导入退出 0。修正目录字段后，图标校验 2 项、引擎资产目录和战斗面板 schema 各 1 项全部退出 0，生命周期失败 0。原生画面检查待完成。
+- **剩余事项**　恢复浏览器控制后优先在单一 Gemini 标签页切回已生成的会话并下载原图，然后继续补绘。第 015 项待确认是否允许将现有图无损转为 PNG。
+
 ### 2026-12-01 · 战斗状态 ID 排序分配优化
 
 - **任务目标**　接续 [50×50 完整战斗的 GC 归因](../reviews/2026-11-30-50x50-perfview-complete.md#gc-停顿和分配细查)，去掉状态 ID 排序比较器内的重复字符串转换。
 - **模块与改动**　scripts/systems/battle/core/BattleStatusEffectCollection.cs 的 GetSortedStatusEffectIds 对空集合和单项直接返回，两项直接比较；三项及以上为每个 ID 转换一次字符串并按 ordinal 同步排序 ID。tests/battle_runtime/status/run_battle_status_effect_typed_state_regression.cs 新增空、单项、双项、大小写和非 ASCII 顺序及状态对应关系的回归。
 - **进展**　状态排序优化与聚焦回归已完成。
 - **验证**　dotnet build magic.csproj 退出 0、0 警告、0 错误。以 --fail-on-output-error --lifecycle-correctness 串行跑完状态域 8 项、状态回放完整性、战斗单位状态 schema 和 AI 变异守卫共 11 项，所有进程退出 0、生命周期失败 0。AI 变异守卫按预期输出负例诊断。
-- **剩余事项**　当前变更的整局 Release 分配量与 GC 停顿尚未复采。
+- **整局实测**　种子 16811 的无采集 Release 配对两场均在 5,813 次决策、4,695 TU 自然结束，22 个中间战况检查点相同。主线程分配 142.208 → 140.845 GiB（−1.363 GiB，−0.96%），Gen0/1/2 为 9,187 / 4,863 / 100 → 9,108 / 4,937 / 109，整局 381.880 → 413.983 秒（+32.103 秒，+8.41%）。两个进程均退出 0，生命周期失败 0。[配对结果及原始数据](../reviews/2026-12-01-50x50-status-sort-release-pair.md)
+- **反向复测**　复用相同 Release 产物，新版先跑、旧版后跑，种子 16811。两场自然结束、退出 0，四场检查点和终局一致。旧版／新版为 393.773／409.453 秒（+15.680 秒，+3.98%），主线程分配下降 1.363 GiB（−0.96%），Gen0/1/2 为 9,191 / 4,866 / 104 → 9,108 / 4,909 / 109。两组均观察到分配下降与墙钟上升。
+- **剩余事项**　两组配对已完成。GC 暂停时长和墙钟慢化的机制未测。
 
 ### 2026-11-30 · 50×50 完整战斗的装备防御预览与观察刷新
 
