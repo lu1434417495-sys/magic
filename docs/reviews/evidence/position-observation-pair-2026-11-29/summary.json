@@ -1,0 +1,590 @@
+{
+  "schema": "magic.battle_p3_position_observation_pair.v1",
+  "source_revision": "d1049c03ab5c387157f33eae897028680fe31256",
+  "branch": "main",
+  "run_order": [
+    "pre",
+    "post"
+  ],
+  "warmup_seed": 16810,
+  "config": {
+    "fixture_contract": "Manual allies wait. Melee AI uses a steel_longsword-equivalent equipped weapon; ranged AI uses an ash_longbow-equivalent equipped weapon. warrior_heavy_strike and archer_pinning_shot must pass their runtime weapon/cast preflight before measurement.",
+    "fixture_version": 2,
+    "completion_policy": "battle_ended",
+    "max_iterations": 2147483647,
+    "repeat_total": 3,
+    "repeat_measured": 2,
+    "seed_policy": "Godot and TrueRandomSeedService use 16810 + zero-based run index",
+    "godot_version": "4.6.2-stable (official)"
+  },
+  "capture_manifest_sha256": "d658db55a4b1c7dfda7f081a576448ba003fc9d4cc42ab28e27451121ae307b7",
+  "frozen_inputs": {
+    "revision": "d1049c03ab5c387157f33eae897028680fe31256",
+    "side": {
+      "pre": {
+        "file_count": 9209,
+        "manifest_sha256": "dfcc7f4a465bbe2fe9d046d6a7f30748783448534ea601b0a6d005e9ab8ab263"
+      },
+      "post": {
+        "file_count": 9209,
+        "manifest_sha256": "39272fcc52c0ab3da2f469f4712595931e41193781cd22f254b6d5cf8afe0308"
+      }
+    },
+    "expected_relative_diff": [
+      "scripts/systems/battle/runtime/composition/BattlePracticeLifecycleHook.cs",
+      "scripts/systems/battle/runtime/composition/BattleRuntimeModule.EquipmentTemporal.cs",
+      "scripts/systems/battle/runtime/composition/IBattleLifecycleHook.cs",
+      "scripts/systems/battle/runtime/movement/BattleConcealmentService.cs",
+      "tests/battle_runtime/runtime/run_battle_concealment_regression.cs"
+    ]
+  },
+  "media_source": "previous P3 frozen post",
+  "instrumented_sources_from_prior": [
+    "scripts/systems/battle/rules/BattleDamagePreviewResult.cs",
+    "scripts/systems/battle/rules/BattleP2ContinuationProbe.cs",
+    "scripts/systems/battle/rules/BattleP2SubmitProbe.cs",
+    "scripts/systems/battle/runtime/composition/BattleRuntimeModule.DecisionParity.cs",
+    "scripts/systems/battle/runtime/composition/BattleRuntimeModule.Facing.cs",
+    "scripts/systems/battle/runtime/composition/BattleRuntimeModule.Objectives.cs",
+    "scripts/systems/battle/runtime/composition/BattleRuntimeModule.cs",
+    "scripts/systems/battle/runtime/execution/BattleSkillExecutionOrchestrator.cs",
+    "scripts/systems/battle/runtime/movement/BattleMovementService.cs",
+    "scripts/systems/battle/runtime/preview/BattleCommandPreviewService.cs",
+    "scripts/systems/battle/runtime/preview/BattleP2PreviewProbe.cs",
+    "scripts/systems/battle/runtime/timeline/BattleCastingTimeService.cs",
+    "scripts/systems/battle/runtime/timeline/BattleTimelineDriver.cs",
+    "scripts/systems/battle/sim/BattleSimExecutionLoop.cs",
+    "tests/battle_runtime/benchmarks/run_battle_ai_performance_baseline.DecisionParity.cs",
+    "tests/battle_runtime/benchmarks/run_battle_ai_performance_baseline.cs"
+  ],
+  "tree_wall_and_allocation_closure_verified": true,
+  "loaded_assemblies_and_lifecycle_validated": true,
+  "provenance": {
+    "pre": {
+      "assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "64711595-7fe6-4426-993a-84615b5f3684",
+        "assembly_sha256": "74ae52bd3d62041c6d478484fcde720ed45b25c418ba28ade513126881775b20",
+        "configuration": "Debug",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_allocation_only",
+        "probe_schema": 1,
+        "processor_count": 16,
+        "runtime": ".NET 8.0.34"
+      },
+      "report_sha256": "267bc702a5c1bdb61fb2b53a205801e0b9407d2fe7dccb5bd59dc0af655304b1",
+      "log_sha256": "5a1cc841ca6e56c96621fb8c0f90484e73c0017e1a53bb33f3889707cfcc30de",
+      "exit_code": 0,
+      "environment_sha256": "21d41018e09bba07888ac730fc9e1d58afce0bbe2f4796af66fec8e5f6094df2",
+      "p3_aggregate": {
+        "wall_s": 128.624,
+        "decision_s": 15.453094400000001,
+        "submit_s": 88.8970764,
+        "residual_s": 24.27382919999998,
+        "decision_bytes": 3472247952,
+        "submit_bytes": 22262979992
+      }
+    },
+    "post": {
+      "assembly": {
+        "architecture": "X64",
+        "assembly_mvid": "b8921ccb-da8f-4ca5-8b26-f6bce4c78931",
+        "assembly_sha256": "788f93d85a29e3872e3c60ea38cd9a0b5c45862af01eb71df3a4688e2935e2f2",
+        "configuration": "Debug",
+        "mutation_diagnostics": false,
+        "os": "Microsoft Windows 10.0.26300",
+        "preview_borrow_diagnostics": false,
+        "preview_copy_diagnostics": false,
+        "probe_mode": "decision_allocation_only",
+        "probe_schema": 1,
+        "processor_count": 16,
+        "runtime": ".NET 8.0.34"
+      },
+      "report_sha256": "517285a0ab91f994461ba961dece5b4157eab722578ea9d1a6780a540003740e",
+      "log_sha256": "36f7ed9aa2c5a6bed4fcfafb7ac244f25effd9e54fbc539c1cd50c417902c042",
+      "exit_code": 0,
+      "environment_sha256": "21d41018e09bba07888ac730fc9e1d58afce0bbe2f4796af66fec8e5f6094df2",
+      "p3_aggregate": {
+        "wall_s": 102.45400000000001,
+        "decision_s": 12.8159142,
+        "submit_s": 68.3214657,
+        "residual_s": 21.31662010000001,
+        "decision_bytes": 3471895768,
+        "submit_bytes": 18649664648
+      }
+    }
+  },
+  "runs": [
+    {
+      "seed": 16811,
+      "parity": {
+        "winner": "hostile",
+        "final_tu": 2160,
+        "iterations": 2705,
+        "timeline_steps": 432,
+        "manual_turns": 88,
+        "ai_turns": 1341,
+        "final_roster_digest": "3836b6627404c83c927f8bb261b0d6dc5f399c96205e4e52e983b0833a506431",
+        "termination_reason": "battle_ended",
+        "battle_ended": true,
+        "ordered_decisions_sha256": "877a384d60d39dc0244fb6420b7e8334b5a3e795e45cc5a5c246b24999de3116"
+      },
+      "position_timed_refreshes_skipped": 1048,
+      "pre": {
+        "elapsed_s": 58.891,
+        "wall": {
+          "calls": 1,
+          "inclusive_s": 58.8907761,
+          "self_s": 0.0001456,
+          "inclusive_bytes": 15674868616,
+          "self_bytes": 16744,
+          "max_s": 58.8907761
+        },
+        "split": {
+          "residual": {
+            "wall_s": 11.1897957,
+            "allocated_bytes": 2653397640
+          },
+          "decision": {
+            "wall_s": 6.717863,
+            "allocated_bytes": 1710948888
+          },
+          "submit": {
+            "wall_s": 40.9831174,
+            "allocated_bytes": 11310522088
+          }
+        },
+        "process_cpu_s": 64.734375,
+        "gc_pause_s": 13.095802,
+        "gc_collections": [
+          938,
+          937,
+          1
+        ],
+        "observation_calls": {
+          "call.on_equipment_position_committed": {
+            "calls": 1094,
+            "seconds": 16.6466523,
+            "allocated_bytes": 4618313184
+          },
+          "call.on_equipment_position_committed/outside_ai": {
+            "calls": 46,
+            "seconds": 1.9e-06,
+            "allocated_bytes": 0
+          },
+          "all_refreshes": {
+            "calls": 5363,
+            "seconds": 28.6348011,
+            "allocated_bytes": 9044178216
+          },
+          "refreshes/outside_position": {
+            "calls": 3267,
+            "seconds": 17.198560099999998,
+            "allocated_bytes": 5396109672
+          },
+          "refreshes/outside_position/outside_ai": {
+            "calls": 609,
+            "seconds": 3.1770510000000005,
+            "allocated_bytes": 1004942224
+          },
+          "call.concealment_advance_time": {
+            "calls": 2997,
+            "seconds": 15.572048599999999,
+            "allocated_bytes": 5011757456
+          },
+          "call.concealment_advance_time/outside_ai": {
+            "calls": 608,
+            "seconds": 3.1790231999999996,
+            "allocated_bytes": 1010773640
+          },
+          "call.concealment_emit_sound": {
+            "calls": 1311,
+            "seconds": 0.022216500000000004,
+            "allocated_bytes": 915568
+          },
+          "call.concealment_emit_sound/ai_submit": {
+            "calls": 1311,
+            "seconds": 0.022216500000000004,
+            "allocated_bytes": 915568
+          },
+          "refreshes/outside_position/ai_submit": {
+            "calls": 2658,
+            "seconds": 14.021509100000001,
+            "allocated_bytes": 4391167448
+          },
+          "call.on_equipment_position_committed/ai_submit": {
+            "calls": 1048,
+            "seconds": 16.6466504,
+            "allocated_bytes": 4618313184
+          },
+          "refreshes/position_direct": {
+            "calls": 1048,
+            "seconds": 5.7602525,
+            "allocated_bytes": 1824034272
+          },
+          "refreshes/position_direct/ai_submit": {
+            "calls": 1048,
+            "seconds": 5.7602525,
+            "allocated_bytes": 1824034272
+          },
+          "call.concealment_advance_time/ai_submit": {
+            "calls": 2389,
+            "seconds": 12.393025399999999,
+            "allocated_bytes": 4000983816
+          },
+          "refreshes/position_timed": {
+            "calls": 1048,
+            "seconds": 5.6759885,
+            "allocated_bytes": 1824034272
+          },
+          "refreshes/position_timed/ai_submit": {
+            "calls": 1048,
+            "seconds": 5.6759885,
+            "allocated_bytes": 1824034272
+          }
+        }
+      },
+      "post": {
+        "elapsed_s": 55.217,
+        "wall": {
+          "calls": 1,
+          "inclusive_s": 55.215406,
+          "self_s": 0.0002047,
+          "inclusive_bytes": 13857415584,
+          "self_bytes": 16744,
+          "max_s": 55.215406
+        },
+        "split": {
+          "residual": {
+            "wall_s": 11.6967547,
+            "allocated_bytes": 2653393320
+          },
+          "decision": {
+            "wall_s": 6.8449132,
+            "allocated_bytes": 1713979464
+          },
+          "submit": {
+            "wall_s": 36.6737381,
+            "allocated_bytes": 9490042800
+          }
+        },
+        "process_cpu_s": 60.65625,
+        "gc_pause_s": 13.197194,
+        "gc_collections": [
+          830,
+          829,
+          1
+        ],
+        "observation_calls": {
+          "call.on_equipment_position_committed": {
+            "calls": 1094,
+            "seconds": 11.7309917,
+            "allocated_bytes": 2797851360
+          },
+          "call.on_equipment_position_committed/outside_ai": {
+            "calls": 46,
+            "seconds": 4.2e-06,
+            "allocated_bytes": 0
+          },
+          "all_refreshes": {
+            "calls": 4315,
+            "seconds": 24.831198699999998,
+            "allocated_bytes": 7220143952
+          },
+          "refreshes/outside_position": {
+            "calls": 3267,
+            "seconds": 18.4839888,
+            "allocated_bytes": 5396109680
+          },
+          "refreshes/outside_position/outside_ai": {
+            "calls": 609,
+            "seconds": 3.7195964000000004,
+            "allocated_bytes": 1004942224
+          },
+          "call.concealment_advance_time": {
+            "calls": 2997,
+            "seconds": 10.9252888,
+            "allocated_bytes": 3187840416
+          },
+          "call.concealment_advance_time/outside_ai": {
+            "calls": 608,
+            "seconds": 3.7360356999999995,
+            "allocated_bytes": 1010773640
+          },
+          "call.concealment_emit_sound": {
+            "calls": 1311,
+            "seconds": 0.0209773,
+            "allocated_bytes": 915568
+          },
+          "call.concealment_emit_sound/ai_submit": {
+            "calls": 1311,
+            "seconds": 0.0209773,
+            "allocated_bytes": 915568
+          },
+          "refreshes/outside_position/ai_submit": {
+            "calls": 2658,
+            "seconds": 14.7643924,
+            "allocated_bytes": 4391167456
+          },
+          "call.on_equipment_position_committed/ai_submit": {
+            "calls": 1048,
+            "seconds": 11.730987500000001,
+            "allocated_bytes": 2797851360
+          },
+          "refreshes/position_direct": {
+            "calls": 1048,
+            "seconds": 6.347209899999999,
+            "allocated_bytes": 1824034272
+          },
+          "refreshes/position_direct/ai_submit": {
+            "calls": 1048,
+            "seconds": 6.347209899999999,
+            "allocated_bytes": 1824034272
+          },
+          "call.concealment_advance_time/ai_submit": {
+            "calls": 2389,
+            "seconds": 7.1892531,
+            "allocated_bytes": 2177066776
+          }
+        }
+      }
+    },
+    {
+      "seed": 16812,
+      "parity": {
+        "winner": "hostile",
+        "final_tu": 1920,
+        "iterations": 2456,
+        "timeline_steps": 384,
+        "manual_turns": 88,
+        "ai_turns": 1210,
+        "final_roster_digest": "1e41f1cbcea34fdf54720d3f2453a052c9f9e349e44d6099c905cc301f3b963d",
+        "termination_reason": "battle_ended",
+        "battle_ended": true,
+        "ordered_decisions_sha256": "c4bbee28aa084bf911f4483f2dd1f80bbb8e4763d34f4def4f23e04fb9256ca5"
+      },
+      "position_timed_refreshes_skipped": 983,
+      "pre": {
+        "elapsed_s": 69.733,
+        "wall": {
+          "calls": 1,
+          "inclusive_s": 69.7331175,
+          "self_s": 1.87e-05,
+          "inclusive_bytes": 15208477048,
+          "self_bytes": 16744,
+          "max_s": 69.7331175
+        },
+        "split": {
+          "residual": {
+            "wall_s": 13.0669918,
+            "allocated_bytes": 2494712800
+          },
+          "decision": {
+            "wall_s": 8.7406573,
+            "allocated_bytes": 1761299064
+          },
+          "submit": {
+            "wall_s": 47.9254684,
+            "allocated_bytes": 10952465184
+          }
+        },
+        "process_cpu_s": 75.5625,
+        "gc_pause_s": 17.455781,
+        "gc_collections": [
+          909,
+          908,
+          0
+        ],
+        "observation_calls": {
+          "call.on_equipment_position_committed": {
+            "calls": 1029,
+            "seconds": 19.6030197,
+            "allocated_bytes": 4510338544
+          },
+          "call.on_equipment_position_committed/outside_ai": {
+            "calls": 46,
+            "seconds": 1.8e-06,
+            "allocated_bytes": 0
+          },
+          "all_refreshes": {
+            "calls": 4987,
+            "seconds": 33.3933728,
+            "allocated_bytes": 8848396728
+          },
+          "refreshes/outside_position": {
+            "calls": 3021,
+            "seconds": 19.6387684,
+            "allocated_bytes": 5256039736
+          },
+          "refreshes/outside_position/outside_ai": {
+            "calls": 561,
+            "seconds": 3.7479098000000004,
+            "allocated_bytes": 977890112
+          },
+          "call.concealment_advance_time": {
+            "calls": 2753,
+            "seconds": 18.788621600000003,
+            "allocated_bytes": 4870578000
+          },
+          "call.concealment_advance_time/outside_ai": {
+            "calls": 560,
+            "seconds": 3.7664206,
+            "allocated_bytes": 983009592
+          },
+          "call.concealment_emit_sound": {
+            "calls": 1244,
+            "seconds": 0.0307824,
+            "allocated_bytes": 906624
+          },
+          "call.concealment_emit_sound/ai_submit": {
+            "calls": 1244,
+            "seconds": 0.0307824,
+            "allocated_bytes": 906624
+          },
+          "refreshes/outside_position/ai_submit": {
+            "calls": 2460,
+            "seconds": 15.8908586,
+            "allocated_bytes": 4278149624
+          },
+          "call.on_equipment_position_committed/ai_submit": {
+            "calls": 983,
+            "seconds": 19.6030179,
+            "allocated_bytes": 4510338544
+          },
+          "refreshes/position_direct": {
+            "calls": 983,
+            "seconds": 6.8068448,
+            "allocated_bytes": 1796178496
+          },
+          "refreshes/position_direct/ai_submit": {
+            "calls": 983,
+            "seconds": 6.8068448,
+            "allocated_bytes": 1796178496
+          },
+          "call.concealment_advance_time/ai_submit": {
+            "calls": 2193,
+            "seconds": 15.022201000000003,
+            "allocated_bytes": 3887568408
+          },
+          "refreshes/position_timed": {
+            "calls": 983,
+            "seconds": 6.9477595999999995,
+            "allocated_bytes": 1796178496
+          },
+          "refreshes/position_timed/ai_submit": {
+            "calls": 983,
+            "seconds": 6.9477595999999995,
+            "allocated_bytes": 1796178496
+          }
+        }
+      },
+      "post": {
+        "elapsed_s": 47.237,
+        "wall": {
+          "calls": 1,
+          "inclusive_s": 47.2373554,
+          "self_s": 1.37e-05,
+          "inclusive_bytes": 13412256384,
+          "self_bytes": 16744,
+          "max_s": 47.2373554
+        },
+        "split": {
+          "residual": {
+            "wall_s": 9.6047921,
+            "allocated_bytes": 2494710952
+          },
+          "decision": {
+            "wall_s": 5.9754049,
+            "allocated_bytes": 1757916304
+          },
+          "submit": {
+            "wall_s": 31.6571584,
+            "allocated_bytes": 9159629128
+          }
+        },
+        "process_cpu_s": 52.015625,
+        "gc_pause_s": 10.076159,
+        "gc_collections": [
+          802,
+          801,
+          0
+        ],
+        "observation_calls": {
+          "call.on_equipment_position_committed": {
+            "calls": 1029,
+            "seconds": 10.0355429,
+            "allocated_bytes": 2717512488
+          },
+          "call.on_equipment_position_committed/outside_ai": {
+            "calls": 46,
+            "seconds": 2.5e-06,
+            "allocated_bytes": 0
+          },
+          "all_refreshes": {
+            "calls": 4004,
+            "seconds": 21.297987,
+            "allocated_bytes": 7052218232
+          },
+          "refreshes/outside_position": {
+            "calls": 3021,
+            "seconds": 15.9477209,
+            "allocated_bytes": 5256039736
+          },
+          "refreshes/outside_position/outside_ai": {
+            "calls": 561,
+            "seconds": 2.9109639,
+            "allocated_bytes": 977890112
+          },
+          "call.concealment_advance_time": {
+            "calls": 2753,
+            "seconds": 9.182749600000001,
+            "allocated_bytes": 3074509456
+          },
+          "call.concealment_advance_time/outside_ai": {
+            "calls": 560,
+            "seconds": 2.9070607,
+            "allocated_bytes": 983009592
+          },
+          "call.concealment_emit_sound": {
+            "calls": 1244,
+            "seconds": 0.0183802,
+            "allocated_bytes": 906624
+          },
+          "call.concealment_emit_sound/ai_submit": {
+            "calls": 1244,
+            "seconds": 0.0183802,
+            "allocated_bytes": 906624
+          },
+          "refreshes/outside_position/ai_submit": {
+            "calls": 2460,
+            "seconds": 13.036757,
+            "allocated_bytes": 4278149624
+          },
+          "call.on_equipment_position_committed/ai_submit": {
+            "calls": 983,
+            "seconds": 10.035540399999999,
+            "allocated_bytes": 2717512488
+          },
+          "refreshes/position_direct": {
+            "calls": 983,
+            "seconds": 5.3502661,
+            "allocated_bytes": 1796178496
+          },
+          "refreshes/position_direct/ai_submit": {
+            "calls": 983,
+            "seconds": 5.3502661,
+            "allocated_bytes": 1796178496
+          },
+          "call.concealment_advance_time/ai_submit": {
+            "calls": 2193,
+            "seconds": 6.2756889000000005,
+            "allocated_bytes": 2091499864
+          }
+        }
+      }
+    }
+  ]
+}

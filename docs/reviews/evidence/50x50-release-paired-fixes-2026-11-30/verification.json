@@ -1,0 +1,283 @@
+{
+  "commit": "d1049c03ab5c387157f33eae897028680fe31256",
+  "branch": "main",
+  "dirty_paths_at_freeze": 494,
+  "frozen_before_file_count": 4204,
+  "frozen_before_source_manifest_sha256": "a493086da77328d0ef5863d1e51bcfca36e0c2759b6c2a2d2a1cd9ae4e8ea964",
+  "frozen_after_source_manifest_sha256": "bfd2b47e6d6fa784edd262e909195f5a39a6f27dadbe4029cf1803813c4548a7",
+  "changed_file_sha256_before_after": {
+    "scripts/systems/battle/core/BattleAttackActionContext.cs": [
+      "a464ff0ce7a22ecd4d3ca3c6c395ca00ac1be46f7ad2246adb874517180e5b30",
+      "9a49ba99e8f378120bb897c331b0eab5954a53a3d95337253c65f6ce56d06bb0"
+    ],
+    "scripts/systems/battle/core/BattleRootDamageCommandState.Profession.cs": [
+      "96e9d71364d0128fe1cfa0e8eafe8371528e448ccb73c3ec0cb41370362e4e80",
+      "159635bc3611bd39cd573f165b10e808037b3c53614ec4deb930fcba81f4f186"
+    ],
+    "scripts/systems/battle/core/BattleUnitGeometryState.cs": [
+      "ec68db7d831ba70ee34acdd991d777bde58611a5895159a9a3da3e29e441d157",
+      "763845aed676b415a696668dbd6eaa83e0505f615cd146d284632522ea942fbc"
+    ],
+    "scripts/player/progression/equipment_abilities/EquipmentAbilityRuntimeDefinitions.cs": [
+      "e8a6276f8baf497d860575fe3d3c3ff6584efc6b60c7a9f06879022b3deea9f1",
+      "1ced2e3113c86f8e27e303bdcaa09497210ac835aeec19c11c4a07ccfb2e0425"
+    ],
+    "scripts/systems/battle/rules/BattleEquipmentDefenseCommandPreviewRules.Expected.cs": [
+      "eaba20aabc0e5c3b3994402e5a35413f832dd89ff43e4209b3516fbdc47e3e4a",
+      "2a52e6e5105be86128d370baed026c1a1c57e0a5f50d9fc2764cc4c5367da3a0"
+    ],
+    "scripts/systems/battle/rules/BattleEquipmentDefenseCommandPreviewRules.Ambush.cs": [
+      "7f563d2ed5fca85331d8fe7965a0db42b1dbd989dac63cb4369100de8f08a2cd",
+      "b3490fc016243c775444260ac7b1145e74c81024249f4ba0bde55c41c47416fa"
+    ],
+    "scripts/systems/battle/rules/BattleEquipmentDefenseRules.cs": [
+      "85a1435ebe44f442472d1d13acc72c1d28a16d4255d11ea800eb2c687edfdbaf",
+      "1facbd04e0900ef12cdad77ce798a6af3482e1c70268ba80e9ee9dc7b772c977"
+    ],
+    "scripts/systems/battle/rules/BattleEquipmentHuntRules.cs": [
+      "c39a3401cc105f42f980ce785ac2f986ec1cee7447ca7534520fa9da15b2a604",
+      "e1054ba494323963273ee50f8af4da4bcaf4978617269d597fec1ec5f02caae3"
+    ],
+    "scripts/systems/battle/rules/BattleObservationRules.cs": [
+      "00759c43078d02c2212e96907814c217196601684ac2c46a92886bd142e15b6d",
+      "4fa14730a4911621666fb10f5037a36e8222261576dfa70def806125614ea2bd"
+    ],
+    "scripts/systems/battle/rules/BattleSkillLineOfSightRules.cs": [
+      "5f06b81ae9282208425e3f5644a4ddb0e6ab4da30e1c642e90fda468e29f9872",
+      "bfa245ceb4fb153577196206d4d4cc8e751ac804585db34ecf4f9b1ceefcb23b"
+    ],
+    "scripts/systems/battle/rules/BattleStealthBenefitPreviewRules.cs": [
+      "717dcbdefc48173f289b2471c963a328f53a24ab9ce874755c9c3e88d117d36c",
+      "3169ba31be8946f55e87dab63286563d4dfb92e11aefda7ba241f7594f67c2de"
+    ],
+    "scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.cs": [
+      "7ba97588918b74357951a401185e2e7f3349a37c25c4e689f3fda9305d9e2214",
+      "21cd2f1897a10e8c0127d3432c30ed10b58162cb6164ea6ec3dfbf5f6f9d4863"
+    ],
+    "scripts/systems/battle/runtime/equipment/BattleEquipmentAttackModifierResolver.cs": [
+      "838a6f5b4beab2d025dd14803e82dceec6cab40f005e9917536abda220726144",
+      "f7cdb39eea2268f9170312d313a7ab4d0851847b80f31b25d824e291d6368d1c"
+    ],
+    "scripts/systems/battle/runtime/equipment/BattleEquipmentHealingRuntime.cs": [
+      "f47ad5737e3e3639981a4ef55c9588c5c39eeb7891f73dc773a94aaa6d8cab78",
+      "d3626acaad3526ddab14e0494a657f78a462cf6f2eadebad3d80e48963a40a14"
+    ],
+    "scripts/systems/battle/runtime/equipment/BattleEquipmentMovingAreaRuntimeService.cs": [
+      "7843c771789e38a0c1e6ad1e6f29cc0c3a068346b000b5806834556279992a7b",
+      "730f7933a2c428aa7d9ac741d5c60c72362e2badbb4a6ae0f08bf26754c833b6"
+    ],
+    "scripts/systems/battle/runtime/equipment/BattleEquipmentSpatialRuntime.cs": [
+      "f0dcd2f418c8342ac113bea7307a06a3c975a1c0e2664a35b7eefed99e645624",
+      "13d0ce9d9dc49dd6f8d39a84a682427013832ac645cfdc5d31ea580c1c9f5ec0"
+    ],
+    "scripts/systems/battle/runtime/equipment/BattleEquipmentTemporalRuntimeService.cs": [
+      "1602afaca496c5aa1f41845034bc4b0056d685cf3bb5e9a2c502573fa631bf6d",
+      "4d5a16de9ab9ac0a07781295240f242f9982bedafb18a2fb81370f9deb9d5600"
+    ],
+    "scripts/systems/battle/runtime/movement/BattleConcealmentService.cs": [
+      "cc3ec0d9b41433d2502849fa25a1964c9dd1f09af96d63448d421fe89565f7e7",
+      "7eec078b557cd5267b9876685dee7ba86bb6712bf6a62e792e7cd17f24cb7562"
+    ],
+    "tests/battle_runtime/ai/run_equipment_defense_ai_damage_projection_regression.cs": [
+      "577ce9672693b74daebbd094bac496b8b07969f30e3ed533103443f00f2141ec",
+      "c9b8773a875bbd985d80f07cc033bea91ee80d5577730084ac22305761365cce"
+    ],
+    "tests/battle_runtime/runtime/run_observation_target_line_cache_regression.cs": [
+      null,
+      "3c8543d795ee53faa5d0703f6c6198d9ec9fa0adafa23d42f937036861974183"
+    ]
+  },
+  "fixture_version": 3,
+  "processes_per_side": 1,
+  "fixed_godot_and_battle_seed_per_pass": 16811,
+  "profiler_attachment": "none",
+  "headless_executable": "godot_console.exe",
+  "godot": "4.6.2-stable (official)",
+  "after_observed_host_modules": [
+    {
+      "ModuleName": "godot.exe",
+      "FileName": "C:\\Users\\14344\\AppData\\Local\\Programs\\Godot\\4.6.2-net\\Godot_v4.6.2-stable_mono_win64\\godot.exe"
+    },
+    {
+      "ModuleName": "coreclr.dll",
+      "FileName": "C:\\Users\\14344\\AppData\\Local\\Microsoft\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\coreclr.dll"
+    },
+    {
+      "ModuleName": "GodotSharp.dll",
+      "FileName": "C:\\Users\\14344\\AppData\\Local\\Programs\\Godot\\4.6.2-net\\Godot_v4.6.2-stable_mono_win64\\GodotSharp\\Api\\Debug\\GodotSharp.dll"
+    }
+  ],
+  "timing_source": "RunPass.elapsed_seconds and AiTraceRecorder inclusive timing samples",
+  "allocation_source": "GC.GetAllocatedBytesForCurrentThread measured-loop delta in bytes",
+  "release_build_exit_codes": {
+    "before": 0,
+    "after": 0
+  },
+  "release_full_compile_warnings": [
+    "CS8034",
+    "CS0649"
+  ],
+  "before_after": {
+    "before": {
+      "benchmark_json": "before.json",
+      "report_sha256": "44ec61b6181c02a5f17cd4ad958ecad5dfe9e0a213725b80b70cb7b929c64654",
+      "console_exit_code": 0,
+      "console_lifetime_seconds": 777.060177,
+      "build_configuration": "Release",
+      "assembly_mvid": "1885c003-bda0-46d9-b071-e4007fbb1070",
+      "deployed_release_sha256": {
+        "magic.dll": "63563b781f17ff373b4879b8065a26f9a9781bc0076b95c0f521df3decbc4713",
+        "magic.pdb": "5fd6bfae3f74ca5adbbee7d78b18a5da2c46479959937bb51ca4e8bc1b329222",
+        "magic.runtimeconfig.json": "2fa0b19e9ba0d01bf6fc57c18cbd4b03f808c229ac05316e321b62824c1aea9c"
+      },
+      "restored_debug_sha256": {
+        "magic.dll": "c38d6074aa6296a6242bee70950b5836230d181a8624f9886ee9400b0a865628",
+        "magic.pdb": "5772ccdac7ef62f018d5e0061f90467c01403f1b32f70047e0f9f0a4dc9bb9c0",
+        "magic.runtimeconfig.json": "0b539cd55c434f10c9e5913db2d3a936cd8364449499f28ef21a1108f828e7e9"
+      },
+      "restoration_verified": true,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0",
+      "progress_checkpoints": 22,
+      "progress_text_sha256": "7a528eedea642e09ec1d2f0882cf72de2a118d2f60ad4091653b1e00fdac5109"
+    },
+    "after": {
+      "benchmark_json": "after.json",
+      "report_sha256": "2a6bcf24c1b4abae4392d772b097293219291d0f6c5b76535efb898fd1795913",
+      "console_exit_code": 0,
+      "console_lifetime_seconds": 484.271117,
+      "build_configuration": "Release",
+      "assembly_mvid": "a53962ca-b346-4528-addb-000c75e8b339",
+      "deployed_release_sha256": {
+        "magic.dll": "20dbb48c18b678b2b1af93c0a9ddab3b6e8a658bd2bedb1cfa2c6a65748c225a",
+        "magic.pdb": "1cc4dcb6132cec67280cefec02041b0cbf8ae6c1fcafeec44d973cb96733e1b5",
+        "magic.runtimeconfig.json": "2fa0b19e9ba0d01bf6fc57c18cbd4b03f808c229ac05316e321b62824c1aea9c"
+      },
+      "restored_debug_sha256": {
+        "magic.dll": "c38d6074aa6296a6242bee70950b5836230d181a8624f9886ee9400b0a865628",
+        "magic.pdb": "5772ccdac7ef62f018d5e0061f90467c01403f1b32f70047e0f9f0a4dc9bb9c0",
+        "magic.runtimeconfig.json": "0b539cd55c434f10c9e5913db2d3a936cd8364449499f28ef21a1108f828e7e9"
+      },
+      "restoration_verified": true,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0",
+      "progress_checkpoints": 22,
+      "progress_text_sha256": "7a528eedea642e09ec1d2f0882cf72de2a118d2f60ad4091653b1e00fdac5109"
+    }
+  },
+  "paired_workload_checks": {
+    "all_progress_checkpoints_equal": true,
+    "identical_terminal_metrics_movement_counters_and_probe_call_counts": true
+  },
+  "debug_build_exit_code": 0,
+  "debug_build_warnings": 0,
+  "content_json_offline_build_exit_code": 0,
+  "content_json_offline_build_warnings": 0,
+  "regression_options": [
+    "--jobs",
+    "1",
+    "--fail-on-output-error",
+    "--lifecycle-correctness",
+    "--test-timeout-seconds",
+    "240"
+  ],
+  "regressions": {
+    "tests/battle_runtime/runtime/run_observation_target_line_cache_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/ai/run_equipment_defense_ai_damage_projection_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/rules/run_battle_state_cow_preview_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_battle_concealment_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_observation_senses_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_equipment_observation_sense_skill_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_charge_obstruction_transaction_scenario_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_command_start_equipment_damage_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_profession_defense_traits_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_equipment_fatal_intercept_runtime_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_equipment_mitigation_aura_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_equipment_hunt_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/rules/run_hunt_capture_v3_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_equipment_status_binding_trait_gate_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/rules/run_equipment_movement_aura_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_equipment_spatial_runtime_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_equipment_temporal_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_equipment_heal_attribute_modifier_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    },
+    "tests/battle_runtime/runtime/run_equipment_aura_movement_regression.cs": {
+      "exit_code": 0,
+      "shutdown": "[lifecycle] shutdown-report reason=TestComplete requested=0 effective=0 phase=QuitRequested barrier_skipped=False duplicates=0 failures=0"
+    }
+  },
+  "after_independent_release_rebuild": {
+    "command": [
+      "dotnet",
+      "build",
+      "magic.csproj",
+      "-t:Rebuild",
+      "-c",
+      "Release",
+      "-v",
+      "minimal",
+      "-p:UseSharedCompilation=false"
+    ],
+    "exit_code": 0,
+    "warnings": [
+      "CS0649",
+      "CS8034"
+    ],
+    "identity_matches_measured_files": {
+      "magic.dll": true,
+      "magic.pdb": true,
+      "magic.runtimeconfig.json": true
+    }
+  }
+}

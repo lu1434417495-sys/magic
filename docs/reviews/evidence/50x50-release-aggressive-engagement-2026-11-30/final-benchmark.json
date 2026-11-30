@@ -1,0 +1,713 @@
+{
+	"ai_mutation_guard_abort_process": false,
+	"ai_mutation_guard_enabled": false,
+	"assembly": {
+		"architecture": "X64",
+		"assembly_mvid": "ad6aedbf-bc81-428d-8048-4b34d2d0bafa",
+		"assembly_path": "E:\\game\\magic\\.godot\\mono\\temp\\bin\\Debug\\magic.dll",
+		"assembly_sha256": "b9d998cba67edda6209dba0465c384dda978f1ec1fdb507382a608748552a08a",
+		"configuration": "Release",
+		"mutation_diagnostics": false,
+		"os": "Microsoft Windows 10.0.26300",
+		"preview_borrow_diagnostics": false,
+		"preview_copy_diagnostics": false,
+		"probe_mode": "decision_and_distance_band",
+		"probe_schema": 1,
+		"processor_count": 32,
+		"runtime": ".NET 8.0.34"
+	},
+	"completion_policy": "bounded_ai_turns_diagnostic",
+	"fixture_version": 3,
+	"generated_at_unix": 1796037908,
+	"git_commit": "d1049c0",
+	"godot_version": "4.6.2-stable (official)",
+	"measurement_note": "Bounded large-scale diagnostic benchmark (50x50 = 2500 cells, 120 AI entities: 72 regular + 48 complex high-tier with 5-6 skills, equipment abilities, 2x2 multi-tile units, 3 active 7-layer prismatic_sphere barriers, and 4 active timed terrain field patches). Distinct from full-battle ai_baseline.json.",
+	"mp_meditation_method_id": "basic_meditation",
+	"scenarios": {
+		"large_scale_50x50_120u": {
+			"active_barrier_count": 0,
+			"active_terrain_field_cells": 0,
+			"ai_decisions_total": 6555,
+			"cell_count": 2500,
+			"completion_policy": "bounded_ai_turns_diagnostic",
+			"complex_decisions_total": 2993,
+			"complex_entity_count": 48,
+			"decision_probe": {
+				"caches": {
+					"distance_field": {
+						"first_query_cross_step_hits": 196,
+						"first_query_misses": 1601,
+						"first_query_other_hits": 0,
+						"hits": 241,
+						"misses": 2449
+					},
+					"path_result": {
+						"first_query_cross_step_hits": 0,
+						"first_query_misses": 1807,
+						"first_query_other_hits": 0,
+						"hits": 0,
+						"misses": 2724
+					},
+					"topology": {
+						"first_query_cross_step_hits": 1432,
+						"first_query_misses": 0,
+						"first_query_other_hits": 0,
+						"hits": 1432,
+						"misses": 0
+					}
+				},
+				"decision_allocated_bytes": 279390007152,
+				"decisions_with_distance_band_query": 1807,
+				"settled_search_nodes": 263521,
+				"threat_projection": {
+					"allocated_bytes": 21369162752,
+					"budget_estimates": 41521,
+					"call_count": 119000,
+					"fast_budget_estimates": 41521,
+					"guard_estimates": 17404,
+					"max_usec": 765612.0,
+					"non_damage_skips": 14020,
+					"profile_builds": 18169,
+					"range_rejects": 786864,
+					"skill_range_skips": 191090,
+					"total_usec": 50074619.7
+				},
+				"timings": {
+					"actor_grid_bake": {
+						"call_count": 1432,
+						"max_usec": 24925.4,
+						"total_usec": 1798789.9
+					},
+					"decision_wall": {
+						"call_count": 6555,
+						"max_usec": 15687593.7,
+						"total_usec": 747173026.3
+					},
+					"distance_band": {
+						"call_count": 2724,
+						"max_usec": 25772.2,
+						"total_usec": 3468099.8
+					},
+					"distance_band_with_search": {
+						"call_count": 2690,
+						"max_usec": 25772.2,
+						"total_usec": 3455561.6
+					},
+					"distance_field_lookup": {
+						"call_count": 2690,
+						"max_usec": 3916.2,
+						"total_usec": 107423.6
+					},
+					"enumerate_goals": {
+						"call_count": 2724,
+						"max_usec": 1168.3,
+						"total_usec": 47013.8
+					},
+					"materialize": {
+						"call_count": 5448,
+						"max_usec": 13300.8,
+						"total_usec": 16246.4
+					},
+					"move_cost_signature": {
+						"call_count": 1454,
+						"max_usec": 16057.3,
+						"total_usec": 1358960.9
+					},
+					"search": {
+						"call_count": 2690,
+						"max_usec": 10997.5,
+						"total_usec": 83592.0
+					},
+					"sort_candidates": {
+						"call_count": 2690,
+						"max_usec": 457.9,
+						"total_usec": 2884.8
+					},
+					"sort_goals": {
+						"call_count": 2724,
+						"max_usec": 42.8,
+						"total_usec": 4162.1
+					},
+					"topology_lookup": {
+						"call_count": 1432,
+						"max_usec": 4.4,
+						"total_usec": 1038.6
+					}
+				}
+			},
+			"entity_count": 120,
+			"gc_summary": {
+				"gen0_delta": 27190,
+				"gen1_delta": 25677,
+				"gen2_delta": 380,
+				"total_allocated_bytes": 449548002232
+			},
+			"hotspots": [
+				{
+					"avg_usec": 113588,
+					"call_count": 6555,
+					"max_usec": 15687192,
+					"name": "advance:choose_command",
+					"p50_usec": 37319,
+					"p95_usec": 301619,
+					"self_usec": 162412,
+					"total_usec": 744570150
+				},
+				{
+					"avg_usec": 113563,
+					"call_count": 6555,
+					"max_usec": 15687152,
+					"name": "choose:impl",
+					"p50_usec": 37295,
+					"p95_usec": 301597,
+					"self_usec": 46364636,
+					"total_usec": 744407738
+				},
+				{
+					"avg_usec": 91295,
+					"call_count": 6555,
+					"max_usec": 1360198,
+					"name": "advance:issue_ai_command",
+					"p50_usec": 74865,
+					"p95_usec": 234167,
+					"self_usec": 560299657,
+					"total_usec": 598442563
+				},
+				{
+					"avg_usec": 8272,
+					"call_count": 46952,
+					"max_usec": 4661667,
+					"name": "preview:skill",
+					"p50_usec": 2138,
+					"p95_usec": 32506,
+					"self_usec": 319930617,
+					"total_usec": 388400049
+				},
+				{
+					"avg_usec": 27994,
+					"call_count": 11692,
+					"max_usec": 13209646,
+					"name": "decide:ground_skill",
+					"p50_usec": 151,
+					"p95_usec": 80481,
+					"self_usec": 14032802,
+					"total_usec": 327313976
+				},
+				{
+					"avg_usec": 5794,
+					"call_count": 38314,
+					"max_usec": 833032,
+					"name": "build_skill_score_input",
+					"p50_usec": 183,
+					"p95_usec": 33027,
+					"self_usec": 8196808,
+					"total_usec": 222027519
+				},
+				{
+					"avg_usec": 9033,
+					"call_count": 20401,
+					"max_usec": 833153,
+					"name": "ground_skill:score_input",
+					"p50_usec": 299,
+					"p95_usec": 42667,
+					"self_usec": 2943544,
+					"total_usec": 184297651
+				},
+				{
+					"avg_usec": 4580,
+					"call_count": 38314,
+					"max_usec": 832746,
+					"name": "score_input:ground_control",
+					"p50_usec": 3,
+					"p95_usec": 28695,
+					"self_usec": 175491150,
+					"total_usec": 175491150
+				},
+				{
+					"avg_usec": 5504,
+					"call_count": 22916,
+					"max_usec": 2457245,
+					"name": "ground_skill:formal_preview",
+					"p50_usec": 1110,
+					"p95_usec": 12884,
+					"self_usec": 4695177,
+					"total_usec": 126147111
+				},
+				{
+					"avg_usec": 9703,
+					"call_count": 7091,
+					"max_usec": 245313,
+					"name": "decide:move_to_range",
+					"p50_usec": 490,
+					"p95_usec": 56240,
+					"self_usec": 39789305,
+					"total_usec": 68808253
+				},
+				{
+					"avg_usec": 1458,
+					"call_count": 46952,
+					"max_usec": 56375,
+					"name": "preview:skill.orchestrator",
+					"p50_usec": 625,
+					"p95_usec": 3098,
+					"self_usec": 5499390,
+					"total_usec": 68469432
+				},
+				{
+					"avg_usec": 365,
+					"call_count": 138140,
+					"max_usec": 765617,
+					"name": "score_input:post_threat_projection",
+					"p50_usec": 5,
+					"p95_usec": 332,
+					"self_usec": 50497783,
+					"total_usec": 50497783
+				},
+				{
+					"avg_usec": 1993,
+					"call_count": 21789,
+					"max_usec": 39548,
+					"name": "preview:unit_skill",
+					"p50_usec": 1324,
+					"p95_usec": 9517,
+					"self_usec": 11130790,
+					"total_usec": 43432519
+				},
+				{
+					"avg_usec": 1203,
+					"call_count": 21135,
+					"max_usec": 34432,
+					"name": "preview:unit_skill.hit_preview",
+					"p50_usec": 818,
+					"p95_usec": 2187,
+					"self_usec": 25440498,
+					"total_usec": 25440498
+				},
+				{
+					"avg_usec": 763,
+					"call_count": 25163,
+					"max_usec": 56248,
+					"name": "preview:ground_skill",
+					"p50_usec": 434,
+					"p95_usec": 767,
+					"self_usec": 12141903,
+					"total_usec": 19206510
+				},
+				{
+					"avg_usec": 172,
+					"call_count": 99826,
+					"max_usec": 49304,
+					"name": "build_action_score_input",
+					"p50_usec": 22,
+					"p95_usec": 370,
+					"self_usec": 786253,
+					"total_usec": 17234133
+				},
+				{
+					"avg_usec": 35144,
+					"call_count": 383,
+					"max_usec": 75144,
+					"name": "build_screening_context",
+					"p50_usec": 36593,
+					"p95_usec": 62496,
+					"self_usec": 13460234,
+					"total_usec": 13460234
+				},
+				{
+					"avg_usec": 350,
+					"call_count": 31857,
+					"max_usec": 26757,
+					"name": "candidate:context.evaluate_request",
+					"p50_usec": 9,
+					"p95_usec": 718,
+					"self_usec": 1916690,
+					"total_usec": 11180206
+				},
+				{
+					"avg_usec": 6561,
+					"call_count": 1363,
+					"max_usec": 98160,
+					"name": "decide:retreat",
+					"p50_usec": 1112,
+					"p95_usec": 32779,
+					"self_usec": 3091946,
+					"total_usec": 8943197
+				},
+				{
+					"avg_usec": 4360,
+					"call_count": 1957,
+					"max_usec": 50536,
+					"name": "move_path:grid_resolve",
+					"p50_usec": 2133,
+					"p95_usec": 16640,
+					"self_usec": 8532982,
+					"total_usec": 8532982
+				}
+			],
+			"layers": {
+				"advance:bind_ai_helpers": {
+					"complex": {
+						"avg_usec": 289,
+						"call_count": 2993,
+						"max_usec": 18133,
+						"p50_usec": 175,
+						"p95_usec": 403,
+						"total_usec": 866832
+					},
+					"overall": {
+						"avg_usec": 176,
+						"call_count": 6555,
+						"max_usec": 18133,
+						"p50_usec": 109,
+						"p95_usec": 310,
+						"total_usec": 1154139
+					},
+					"regular": {
+						"avg_usec": 80,
+						"call_count": 3562,
+						"max_usec": 1283,
+						"p50_usec": 62,
+						"p95_usec": 173,
+						"total_usec": 287307
+					}
+				},
+				"advance:choose_command": {
+					"complex": {
+						"avg_usec": 189820,
+						"call_count": 2993,
+						"max_usec": 15687192,
+						"p50_usec": 63607,
+						"p95_usec": 638675,
+						"total_usec": 568133435
+					},
+					"overall": {
+						"avg_usec": 113588,
+						"call_count": 6555,
+						"max_usec": 15687192,
+						"p50_usec": 37319,
+						"p95_usec": 301619,
+						"total_usec": 744570150
+					},
+					"regular": {
+						"avg_usec": 49533,
+						"call_count": 3562,
+						"max_usec": 481804,
+						"p50_usec": 35079,
+						"p95_usec": 142169,
+						"total_usec": 176436715
+					}
+				},
+				"advance:create_ai_context": {
+					"complex": {
+						"avg_usec": 4,
+						"call_count": 2993,
+						"max_usec": 2458,
+						"p50_usec": 4,
+						"p95_usec": 5,
+						"total_usec": 14390
+					},
+					"overall": {
+						"avg_usec": 4,
+						"call_count": 6555,
+						"max_usec": 2458,
+						"p50_usec": 4,
+						"p95_usec": 5,
+						"total_usec": 27277
+					},
+					"regular": {
+						"avg_usec": 3,
+						"call_count": 3562,
+						"max_usec": 106,
+						"p50_usec": 3,
+						"p95_usec": 5,
+						"total_usec": 12887
+					}
+				},
+				"build_action_score_input": {
+					"complex": {
+						"avg_usec": 146,
+						"call_count": 44270,
+						"max_usec": 49304,
+						"p50_usec": 27,
+						"p95_usec": 362,
+						"total_usec": 6485031
+					},
+					"overall": {
+						"avg_usec": 172,
+						"call_count": 99826,
+						"max_usec": 49304,
+						"p50_usec": 22,
+						"p95_usec": 370,
+						"total_usec": 17234133
+					},
+					"regular": {
+						"avg_usec": 193,
+						"call_count": 55556,
+						"max_usec": 28596,
+						"p50_usec": 21,
+						"p95_usec": 378,
+						"total_usec": 10749102
+					}
+				},
+				"build_skill_score_input": {
+					"complex": {
+						"avg_usec": 7615,
+						"call_count": 28705,
+						"max_usec": 833032,
+						"p50_usec": 201,
+						"p95_usec": 37671,
+						"total_usec": 218612726
+					},
+					"overall": {
+						"avg_usec": 5794,
+						"call_count": 38314,
+						"max_usec": 833032,
+						"p50_usec": 183,
+						"p95_usec": 33027,
+						"total_usec": 222027519
+					},
+					"regular": {
+						"avg_usec": 355,
+						"call_count": 9609,
+						"max_usec": 24430,
+						"p50_usec": 152,
+						"p95_usec": 303,
+						"total_usec": 3414793
+					}
+				},
+				"build_unit_action_plan": {
+					"complex": {
+						"avg_usec": 0,
+						"call_count": 0,
+						"max_usec": 0,
+						"p50_usec": 0,
+						"p95_usec": 0,
+						"total_usec": 0
+					},
+					"overall": {
+						"avg_usec": 0,
+						"call_count": 0,
+						"max_usec": 0,
+						"p50_usec": 0,
+						"p95_usec": 0,
+						"total_usec": 0
+					},
+					"regular": {
+						"avg_usec": 0,
+						"call_count": 0,
+						"max_usec": 0,
+						"p50_usec": 0,
+						"p95_usec": 0,
+						"total_usec": 0
+					}
+				},
+				"movement:distance_band_path_targets": {
+					"complex": {
+						"avg_usec": 1483,
+						"call_count": 995,
+						"max_usec": 25770,
+						"p50_usec": 1579,
+						"p95_usec": 2761,
+						"total_usec": 1476319
+					},
+					"overall": {
+						"avg_usec": 1271,
+						"call_count": 2724,
+						"max_usec": 25770,
+						"p50_usec": 1386,
+						"p95_usec": 2610,
+						"total_usec": 3463369
+					},
+					"regular": {
+						"avg_usec": 1149,
+						"call_count": 1729,
+						"max_usec": 17895,
+						"p50_usec": 1331,
+						"p95_usec": 2520,
+						"total_usec": 1987050
+					}
+				},
+				"movement_query_setup:rebuild_snapshot": {
+					"complex": {
+						"avg_usec": 167,
+						"call_count": 588,
+						"max_usec": 12105,
+						"p50_usec": 42,
+						"p95_usec": 558,
+						"total_usec": 98217
+					},
+					"overall": {
+						"avg_usec": 132,
+						"call_count": 1203,
+						"max_usec": 12105,
+						"p50_usec": 43,
+						"p95_usec": 459,
+						"total_usec": 159403
+					},
+					"regular": {
+						"avg_usec": 99,
+						"call_count": 615,
+						"max_usec": 1220,
+						"p50_usec": 44,
+						"p95_usec": 330,
+						"total_usec": 61186
+					}
+				},
+				"preview:skill": {
+					"complex": {
+						"avg_usec": 8655,
+						"call_count": 33899,
+						"max_usec": 4661667,
+						"p50_usec": 1533,
+						"p95_usec": 39798,
+						"total_usec": 293423151
+					},
+					"overall": {
+						"avg_usec": 8272,
+						"call_count": 46952,
+						"max_usec": 4661667,
+						"p50_usec": 2138,
+						"p95_usec": 32506,
+						"total_usec": 388400049
+					},
+					"regular": {
+						"avg_usec": 7276,
+						"call_count": 13053,
+						"max_usec": 155673,
+						"p50_usec": 5071,
+						"p95_usec": 18763,
+						"total_usec": 94976898
+					}
+				}
+			},
+			"map_size": "50x50",
+			"max_ai_turns": 100000,
+			"max_iterations": 200000,
+			"measured_runs": 1,
+			"regular_decisions_total": 3562,
+			"regular_entity_count": 72,
+			"runs_meta": [
+				{
+					"active_barrier_count": 0,
+					"active_terrain_field_cells": 0,
+					"ai_decisions": 6555,
+					"battle_ended": true,
+					"complex_decisions": 2993,
+					"elapsed_seconds": 1445.273,
+					"faction_terminal_metrics": {
+						"enemy": {
+							"actual_damage_taken": 11046,
+							"alive_count": 17,
+							"death_count": 43
+						},
+						"player": {
+							"actual_damage_taken": 12230,
+							"alive_count": 0,
+							"death_count": 60
+						}
+					},
+					"final_tu": 6370,
+					"gc_gen0_delta": 27190,
+					"gc_gen1_delta": 25677,
+					"gc_gen2_delta": 380,
+					"iterations": 10483,
+					"movement_actor_workspace_build_count": 0,
+					"movement_actor_workspace_entry_count": 0,
+					"movement_actor_workspace_reuse_count": 0,
+					"movement_path_cache_hit_count": 0,
+					"movement_path_cache_miss_count": 2724,
+					"movement_snapshot_rebuild_count": 1203,
+					"regular_decisions": 3562,
+					"termination_reason": "battle_ended",
+					"timeline_steps": 1274,
+					"total_allocated_bytes": 449548002232,
+					"winner_faction_id": "hostile"
+				}
+			],
+			"tiers": {
+				"complex": {
+					"ai_step_total": {
+						"avg_usec": 278774,
+						"call_count": 2993,
+						"max_usec": 15792465,
+						"p50_usec": 146878,
+						"p95_usec": 862504,
+						"total_usec": 834372929
+					},
+					"choose_command": {
+						"avg_usec": 189820,
+						"call_count": 2993,
+						"max_usec": 15687192,
+						"p50_usec": 63607,
+						"p95_usec": 638675,
+						"total_usec": 568133435
+					},
+					"gc_alloc_per_decision": {
+						"avg_bytes": 88065749,
+						"decision_count": 2993,
+						"max_bytes": 4353875552,
+						"p50_bytes": 47997984,
+						"p95_bytes": 259407120,
+						"total_bytes": 263580789128
+					}
+				},
+				"overall": {
+					"ai_step_total": {
+						"avg_usec": 205312,
+						"call_count": 6555,
+						"max_usec": 15792465,
+						"p50_usec": 127299,
+						"p95_usec": 528515,
+						"total_usec": 1345825031
+					},
+					"choose_command": {
+						"avg_usec": 113588,
+						"call_count": 6555,
+						"max_usec": 15687192,
+						"p50_usec": 37319,
+						"p95_usec": 301619,
+						"total_usec": 744570150
+					},
+					"gc_alloc_per_decision": {
+						"avg_bytes": 64470976,
+						"decision_count": 6555,
+						"max_bytes": 4353875552,
+						"p50_bytes": 39618760,
+						"p95_bytes": 151496312,
+						"total_bytes": 422607249976
+					}
+				},
+				"regular": {
+					"ai_step_total": {
+						"avg_usec": 143585,
+						"call_count": 3562,
+						"max_usec": 914072,
+						"p50_usec": 121516,
+						"p95_usec": 307197,
+						"total_usec": 511452102
+					},
+					"choose_command": {
+						"avg_usec": 49533,
+						"call_count": 3562,
+						"max_usec": 481804,
+						"p50_usec": 35079,
+						"p95_usec": 142169,
+						"total_usec": 176436715
+					},
+					"gc_alloc_per_decision": {
+						"avg_bytes": 44645272,
+						"decision_count": 3562,
+						"max_bytes": 220926776,
+						"p50_bytes": 37891880,
+						"p95_bytes": 94201872,
+						"total_bytes": 159026460848
+					}
+				}
+			},
+			"trace_balanced": true,
+			"trace_truncated": false,
+			"warmup_ai_turns": 0
+		}
+	},
+	"schema_version": 1
+}

@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$([System.IO.Path]::GetTempPath())magic-perfview-analyzer\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$([System.IO.Path]::GetTempPath())magic-perfview-analyzer\bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>
