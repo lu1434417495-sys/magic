@@ -10,7 +10,7 @@
   "entries": [
     {
       "skill_id": "equipment_viper_toxin_paralysis",
-      "icon_id": "",
+      "icon_id": "equipment_viper_toxin_paralysis",
       "display_name": "麻痹毒触",
       "description": "毒爪手套装备技能。消耗1 AP，以敏捷接触相邻敌人；命中后目标进行成长体质豁免，失败麻痹30 TU。与其他混合毒和解毒共享每日三次。",
       "learn_source": "innate",
@@ -119,7 +119,7 @@
     },
     {
       "skill_id": "equipment_viper_toxin_lethal",
-      "icon_id": "",
+      "icon_id": "equipment_viper_toxin_lethal",
       "display_name": "致命毒触",
       "description": "毒爪手套装备技能。消耗1 AP，以敏捷接触相邻敌人；命中造成2D6毒伤。与其他混合毒和解毒共享每日三次。",
       "learn_source": "innate",
@@ -233,7 +233,7 @@
     },
     {
       "skill_id": "equipment_viper_paralysis_cloud",
-      "icon_id": "",
+      "icon_id": "equipment_viper_paralysis_cloud",
       "display_name": "麻痹毒雾",
       "description": "潜行靴装备技能。消耗2 AP，使自身1格内所有其他存活生物进行成长体质豁免，失败麻痹30 TU；可能误伤友军。每日一次。",
       "learn_source": "innate",

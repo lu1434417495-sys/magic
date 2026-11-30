@@ -118,7 +118,7 @@
     },
     {
       "skill_id": "equipment_scorpion_antidote",
-      "icon_id": "",
+      "icon_id": "equipment_scorpion_antidote",
       "display_name": "拔毒",
       "description": "1 AP，为自身或相邻友方恢复2D8生命并移除一个可移除的中毒来源；每日一次。",
       "learn_source": "innate",
