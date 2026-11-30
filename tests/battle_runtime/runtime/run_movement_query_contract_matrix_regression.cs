@@ -18,6 +18,7 @@ public partial class run_movement_query_contract_matrix_regression : LifecycleTe
             TestPathTargetBudgetsPrefixAndCacheIsolation();
             TestInvalidMoveCostAndUnreachableFailures();
             TestApproachScreeningAndLocalCostQueries();
+            TestBoundedCrossTurnPathTargetContracts();
             TestSpatialMovementPathTargetsAndBudgets();
         }
         catch (Exception exception)
@@ -580,6 +581,110 @@ public partial class run_movement_query_contract_matrix_regression : LifecycleTe
         }
     }
 
+    private void TestBoundedCrossTurnPathTargetContracts()
+    {
+        BattleState state = BuildState("movement_matrix_bounded_cross_turn", new Vector2I(50, 50));
+        using var grid = new BattleGridService();
+        using var service = new BattleMovementQueryService();
+        try
+        {
+            BattleUnitState actor = BuildUnit("bounded_cross_turn_actor", "player", Vector2I.Zero, 2);
+            BattleUnitState target = BuildUnit(
+                "bounded_cross_turn_target",
+                "enemy",
+                new Vector2I(49, 49),
+                1
+            );
+            InstallUnit(grid, state, actor);
+            InstallUnit(grid, state, target);
+            service.Setup(107, state, grid, null);
+
+            MovementPathTargetResult boundedOneNode =
+                service.CollectDistanceBandPathTargetsTyped(
+                    actor.unit_id,
+                    target.unit_id,
+                    1,
+                    1,
+                    2,
+                    1,
+                    0,
+                    0,
+                    false,
+                    true,
+                    useBoundedCrossTurn: true
+                );
+            _test.True(
+                boundedOneNode.Ok,
+                "bounded cross-turn search returns its partial result instead of falling back to the legacy budget failure."
+            );
+            _test.True(
+                boundedOneNode.BudgetExhausted,
+                "bounded cross-turn search exposes explicit node-budget exhaustion."
+            );
+            _test.Eq(
+                boundedOneNode.SearchVisitedCount,
+                1,
+                "bounded cross-turn search honors a one-node limit exactly."
+            );
+            _test.Eq(
+                boundedOneNode.UnreachableDestinationCount,
+                0,
+                "goals omitted by a truncated bounded search must not be reported as unreachable."
+            );
+
+            MovementPathTargetResult legacy = service.CollectDistanceBandPathTargetsTyped(
+                actor.unit_id,
+                target.unit_id,
+                1,
+                1,
+                2,
+                0,
+                0,
+                0,
+                false,
+                true
+            );
+            _test.True(legacy.Ok, "legacy exhaustive query remains valid when the opt-in is omitted.");
+            _test.True(
+                legacy.ReachedDestinationCount > 0,
+                "legacy exhaustive query still reaches the long diagonal distance band."
+            );
+
+            MovementPathTargetResult bounded = service.CollectDistanceBandPathTargetsTyped(
+                actor.unit_id,
+                target.unit_id,
+                1,
+                1,
+                2,
+                0,
+                0,
+                0,
+                false,
+                true,
+                useBoundedCrossTurn: true
+            );
+            _test.True(bounded.Ok, "default bounded cross-turn query succeeds.");
+            _test.True(
+                bounded.ReachedDestinationCount > 0 && bounded.Candidates.Count > 0,
+                "default bounded cross-turn search reaches the long diagonal distance band."
+            );
+            _test.True(
+                bounded.SearchVisitedCount <= ActorNavigationGrid.DefaultCrossTurnMaxNodes,
+                "default bounded cross-turn search stays within its 384-node cap."
+            );
+
+            BattleMovementQueryService.CacheDiagnostics diagnostics = service.CaptureCacheDiagnostics();
+            _test.True(
+                diagnostics.PathTargetCacheMissCount >= 3,
+                "bounded-cross-turn opt-in has an isolated cached result from the otherwise matching legacy query."
+            );
+        }
+        finally
+        {
+            BattleTestFixture.DisposeBattleState(state);
+        }
+    }
+
     private void TestSpatialMovementPathTargetsAndBudgets()
     {
         BattleState state = BuildState("movement_matrix_spatial", new Vector2I(7, 1));
@@ -630,7 +735,8 @@ public partial class run_movement_query_contract_matrix_regression : LifecycleTe
                 0,
                 0,
                 false,
-                true
+                true,
+                useBoundedCrossTurn: true
             );
             _test.True(phased.Ok, "Spatial path-target query succeeds through occupied transit cells.");
             _test.Eq(phased.ReachedDestinationCount, 1, "Spatial query reaches the only one-cell-band destination.");

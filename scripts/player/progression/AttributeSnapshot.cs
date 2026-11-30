@@ -109,6 +109,8 @@ public class AttributeSnapshot
         return new Dictionary<StringName, int>(_values);
     }
 
+    internal Dictionary<StringName, int>.Enumerator EnumerateValuesTyped() => _values.GetEnumerator();
+
     internal AttributeSnapshot DuplicateForPreviewExact()
     {
         // Performance contract: preview copies preserve the already-derived snapshot

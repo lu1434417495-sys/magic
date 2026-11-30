@@ -25,6 +25,8 @@ public partial class run_sandstorm_attack_ray_disadvantage_regression
 
     public override void _Initialize()
     {
+        TestSingleCellFitMatchesGeneralFootprint();
+        TestBooleanLineQueriesMatchCompleteRayOracle();
         TestSupercoverIncludesCornerAdjacentCells();
         TestAnyClearFootprintRayAvoidingDustPreventsDisadvantage();
         TestStableCumulativeFieldAttribution();
@@ -36,6 +38,199 @@ public partial class run_sandstorm_attack_ray_disadvantage_regression
         TestDisadvantageSourcesOrBeforeAdvantageCancellation();
         TestActualFactUsesLogicalAttackIdentity();
         RequestTestExit(_test.Finish("Sandstorm attack ray disadvantage regression"));
+    }
+
+    private void TestBooleanLineQueriesMatchCompleteRayOracle()
+    {
+        using var grid = new BattleGridService();
+
+        void AssertOracle(
+            string scenario,
+            BattleState state,
+            BattleUnitState source,
+            BattleUnitState target,
+            bool expected,
+            params (Vector2I From, bool Expected)[] fixedStarts
+        )
+        {
+            BattleUnitReadView sourceView = source;
+            BattleUnitReadView targetView = target;
+            IReadOnlyList<BattleSkillLineOfSightRay> rays =
+                BattleSkillLineOfSightRules.EnumerateClearTargetLines(
+                    state,
+                    grid,
+                    sourceView,
+                    targetView
+                );
+            bool actual = BattleSkillLineOfSightRules.HasClearTargetLine(
+                state,
+                grid,
+                sourceView,
+                targetView
+            );
+            _test.Eq(actual, expected, $"{scenario}: unit-to-unit LOS should match the fixture expectation.");
+            _test.Eq(actual, rays.Count > 0, $"{scenario}: unit-to-unit LOS should match the complete-ray oracle.");
+
+            foreach ((Vector2I from, bool fixedExpected) in fixedStarts)
+            {
+                bool oracle = rays.Any(ray => ray.SourceCell == from);
+                bool fixedActual = BattleSkillLineOfSightRules.HasClearLineFromCellToUnit(
+                    state,
+                    grid,
+                    sourceView,
+                    from,
+                    targetView
+                );
+                _test.Eq(fixedActual, fixedExpected, $"{scenario}: fixed-start LOS from {from} should match the fixture expectation.");
+                _test.Eq(fixedActual, oracle, $"{scenario}: fixed-start LOS from {from} should match the filtered complete-ray oracle.");
+            }
+        }
+
+        BattleState laterState = BuildState(new Vector2I(6, 4));
+        BattleUnitState laterSource = BuildUnit("later_source", new Vector2I(0, 0));
+        SetFootprint(laterSource, new Vector2I(1, 2), new Vector2I(0, 0), new Vector2I(0, 1));
+        BattleUnitState laterTarget = BuildUnit("later_target", new Vector2I(4, 0));
+        SetFootprint(laterTarget, new Vector2I(1, 2), new Vector2I(4, 0), new Vector2I(4, 1));
+        laterState.GetCell(new Vector2I(4, 0)).SetBaseTerrain("deep_water");
+        PutLosWall(laterState, new Vector2I(0, 0), Vector2I.Right, "block_early_source");
+        AssertOracle(
+            "multi-cell later-only success",
+            laterState,
+            laterSource,
+            laterTarget,
+            true,
+            (new Vector2I(0, 0), false),
+            (new Vector2I(0, 1), true)
+        );
+        IReadOnlyList<BattleSkillLineOfSightRay> laterRays =
+            BattleSkillLineOfSightRules.EnumerateClearTargetLines(
+                laterState,
+                grid,
+                laterSource,
+                laterTarget
+            );
+        _test.True(
+            laterRays.Count == 1
+                && laterRays[0].SourceCell == new Vector2I(0, 1)
+                && laterRays[0].TargetCell == new Vector2I(4, 1),
+            "only the final source and target endpoint pair should remain clear."
+        );
+
+        Vector2I projectedStart = new(1, 1);
+        BattleUnitState projectedSource = BuildUnit("projected_source", projectedStart);
+        bool projectedOracle = BattleSkillLineOfSightRules.EnumerateClearTargetLines(
+            laterState,
+            grid,
+            projectedSource,
+            laterTarget
+        ).Count > 0;
+        bool projectedActual = BattleSkillLineOfSightRules.HasClearLineFromCellToUnit(
+            laterState,
+            grid,
+            laterSource,
+            projectedStart,
+            laterTarget
+        );
+        _test.True(!laterSource.GetOccupiedCoordsTyped().Contains(projectedStart),
+            "the projected fixed start should remain outside the source footprint.");
+        _test.Eq(projectedActual, projectedOracle,
+            "fixed-start LOS outside the source footprint should match the old one-cell projected-source oracle.");
+        _test.True(projectedActual,
+            "the projected fixed start should retain its later clear target endpoint.");
+
+        PutLosWall(laterState, new Vector2I(0, 1), Vector2I.Right, "block_later_source");
+        AssertOracle(
+            "multi-cell all blocked",
+            laterState,
+            laterSource,
+            laterTarget,
+            false,
+            (new Vector2I(0, 0), false),
+            (new Vector2I(0, 1), false)
+        );
+
+        (string Name, Vector2I Origin, Vector2I Direction)[] diagonalBlockers =
+        {
+            ("source-x", new Vector2I(1, 1), Vector2I.Right),
+            ("source-y", new Vector2I(1, 1), Vector2I.Down),
+            ("x-diagonal", new Vector2I(2, 1), Vector2I.Down),
+            ("y-diagonal", new Vector2I(1, 2), Vector2I.Right),
+        };
+        foreach ((string name, Vector2I origin, Vector2I direction) in diagonalBlockers)
+        {
+            BattleState state = BuildState(new Vector2I(4, 4));
+            BattleUnitState source = BuildUnit($"diagonal_source_{name}", new Vector2I(1, 1));
+            BattleUnitState target = BuildUnit($"diagonal_target_{name}", new Vector2I(2, 2));
+            PutLosWall(state, origin, direction, $"diagonal_{name}");
+            AssertOracle(
+                $"diagonal {name} edge blocked",
+                state,
+                source,
+                target,
+                false,
+                (source.GetAnchorCoord(), false)
+            );
+        }
+
+        BattleState sameState = BuildState(new Vector2I(3, 3));
+        BattleUnitState sameSource = BuildUnit("same_source", new Vector2I(1, 1));
+        BattleUnitState sameTarget = BuildUnit("same_target", new Vector2I(1, 1));
+        AssertOracle(
+            "start equals end",
+            sameState,
+            sameSource,
+            sameTarget,
+            true,
+            (sameSource.GetAnchorCoord(), true)
+        );
+        IReadOnlyList<BattleSkillLineOfSightRay> sameRays =
+            BattleSkillLineOfSightRules.EnumerateClearTargetLines(sameState, grid, sameSource, sameTarget);
+        _test.True(
+            sameRays.Count == 1
+                && sameRays[0].SupercoverCells.SequenceEqual(new[] { sameSource.GetAnchorCoord() }),
+            "start equals end should retain its single ordered supercover cell."
+        );
+    }
+
+    private void TestSingleCellFitMatchesGeneralFootprint()
+    {
+        using var grid = new BattleGridService();
+        Vector2I origin = Vector2I.Zero;
+        BattleUnitState walker = BuildUnit("walker", origin);
+        BattleState state = BuildState(Vector2I.One);
+
+        void Check(BattleState board, Vector2I coord, BattleUnitState unit, bool expected, string scenario)
+        {
+            bool general = grid.CanFitFootprintIgnoringOccupants(board, coord, Vector2I.One, unit);
+            bool single = grid.CanFitSingleCellIgnoringOccupants(board, coord, unit);
+            _test.Eq(general, expected, $"General footprint admission for {scenario}.");
+            _test.Eq(single, general, $"Single-cell admission must match the general footprint for {scenario}.");
+        }
+
+        Check(null, origin, walker, false, "a missing board");
+        state.SetCell(new BattleCellState { coord = Vector2I.Right });
+        Check(state, Vector2I.Right, walker, false, "an indexed cell outside the map");
+        BattleCellState cell = state.GetCell(origin);
+        cell.SetOccupant("blocker");
+        Check(state, origin, walker, true, "an occupied land cell");
+
+        cell.SetPassable(false);
+        Check(state, origin, null, false, "unitless admission on impassable land");
+        Check(state, origin, walker, true, "land admission with a unit");
+
+        cell.SetBaseTerrain("deep_water");
+        cell.SetPassable(true);
+        Check(state, origin, null, true, "unitless admission on passable deep water");
+        Check(state, origin, walker, false, "deep water without movement tags");
+        foreach (string tag in new[] { "wade", "amphibious", "swim", "water_walk", "fly" })
+        {
+            BattleUnitState unit = BuildUnit("water_probe", origin);
+            unit.AddMovementTagTyped(tag);
+            Check(state, origin, unit, tag != "wade", $"deep water with {tag}");
+        }
+
+        state.RemoveCell(origin);
+        Check(state, origin, walker, false, "a missing cell inside the map");
     }
 
     private void TestSupercoverIncludesCornerAdjacentCells()
@@ -383,6 +578,31 @@ public partial class run_sandstorm_attack_ray_disadvantage_regression
                 new Vector2IList(occupied)
             )
         );
+    }
+
+    private static void PutLosWall(
+        BattleState state,
+        Vector2I origin,
+        Vector2I direction,
+        StringName id
+    )
+    {
+        bool installed = state.PutTemporaryEdgeFeature(
+            new BattleTemporaryEdgeFeatureState
+            {
+                OriginCoord = origin,
+                Direction = direction,
+                BindingId = id,
+                ActionId = id,
+                CreatedAtTu = 0,
+                ExpiresAtTu = 100,
+                Feature = BattleEdgeFeatureState.MakeWall(),
+            },
+            refreshExisting: false,
+            maxActiveEdges: 16
+        );
+        if (!installed)
+            throw new InvalidOperationException($"Could not install LOS wall '{id}'.");
     }
 
     private static BattleTerrainEffectState AddDust(

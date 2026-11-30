@@ -3,19 +3,25 @@ using Godot;
 
 public class EquipmentState
 {
+    private static readonly StringName EmptyStringName = new("");
     private readonly Dictionary<StringName, EquipmentEntryState> _equipped_slots = new();
     private readonly Dictionary<StringName, StringName> _slot_to_entry_slot = new();
+
+    private static bool IsEmpty(StringName value) => value == null || value.IsEmpty;
+
+    internal Dictionary<StringName, EquipmentEntryState>.Enumerator EnumerateEntriesTyped() =>
+        _equipped_slots.GetEnumerator();
 
     public StringName GetEquippedItemId(StringName slot_id)
     {
         var e = GetEntryForSlot(slot_id);
-        return e != null ? e.item_id : new StringName("");
+        return e != null ? e.item_id : EmptyStringName;
     }
 
     public StringName GetEquippedInstanceId(StringName slot_id)
     {
         var e = GetEntryForSlot(slot_id);
-        return e != null ? e.instance_id : new StringName("");
+        return e != null ? e.instance_id : EmptyStringName;
     }
 
     public EquipmentInstanceState GetEquippedInstance(StringName slot_id)
@@ -26,8 +32,7 @@ public class EquipmentState
 
     public EquipmentEntryState GetEntry(StringName entry_slot_id)
     {
-        var n = ProgressionDataUtils.to_string_name(entry_slot_id);
-        return n != "" && _equipped_slots.TryGetValue(n, out var entry)
+        return !IsEmpty(entry_slot_id) && _equipped_slots.TryGetValue(entry_slot_id, out var entry)
             ? entry
             : null;
     }
@@ -35,7 +40,7 @@ public class EquipmentState
     public EquipmentEntryState GetEntryForSlot(StringName slot_id)
     {
         var es = ResolveEntrySlotForSlot(slot_id);
-        return es == "" ? null : GetEntry(es);
+        return IsEmpty(es) ? null : GetEntry(es);
     }
 
     public IReadOnlyList<StringName> GetOccupiedSlotIdsForEntryTyped(StringName entry_slot_id)
@@ -51,11 +56,11 @@ public class EquipmentState
         EquipmentInstanceState equipment_instance = null
     )
     {
-        var ne = ProgressionDataUtils.to_string_name(entry_slot_id);
-        var ni = ProgressionDataUtils.to_string_name(item_id);
+        var ne = entry_slot_id ?? EmptyStringName;
+        var ni = item_id ?? EmptyStringName;
         if (!EquipmentRules.IsValidSlot(ne))
             return false;
-        if (ni == "")
+        if (IsEmpty(ni))
         {
             ClearEntrySlot(ne);
             return true;
@@ -73,20 +78,20 @@ public class EquipmentState
 
     public void ClearSlot(StringName slot_id)
     {
-        var es = ResolveEntrySlotForSlot(ProgressionDataUtils.to_string_name(slot_id));
-        if (es != "")
+        var es = ResolveEntrySlotForSlot(slot_id ?? EmptyStringName);
+        if (!IsEmpty(es))
             ClearEntrySlot(es);
     }
 
     public void ClearEntrySlot(StringName entry_slot_id)
     {
-        var n = ProgressionDataUtils.to_string_name(entry_slot_id);
+        var n = entry_slot_id ?? EmptyStringName;
         var entry = GetEntry(n);
         if (entry != null)
         {
             foreach (var o in entry.occupied_slot_ids)
             {
-                var os = ProgressionDataUtils.to_string_name(o);
+                var os = o ?? EmptyStringName;
                 if (
                     _slot_to_entry_slot.TryGetValue(os, out StringName entrySlot)
                     && entrySlot == n
@@ -99,11 +104,11 @@ public class EquipmentState
 
     public EquipmentInstanceState PopEquippedInstance(StringName entry_slot_id)
     {
-        var ne = ProgressionDataUtils.to_string_name(entry_slot_id);
+        var ne = entry_slot_id ?? EmptyStringName;
         var entry = GetEntry(ne);
         if (entry == null)
             return null;
-        if (entry.item_id == "")
+        if (IsEmpty(entry.item_id))
         {
             ClearEntrySlot(ne);
             return null;
@@ -120,10 +125,10 @@ public class EquipmentState
 
     private StringName ResolveEntrySlotForSlot(StringName slot_id)
     {
-        var n = ProgressionDataUtils.to_string_name(slot_id);
+        var n = slot_id ?? EmptyStringName;
         if (!EquipmentRules.IsValidSlot(n))
-            return new StringName("");
-        return _slot_to_entry_slot.TryGetValue(n, out StringName ev) ? ev : new StringName("");
+            return EmptyStringName;
+        return _slot_to_entry_slot.TryGetValue(n, out StringName ev) ? ev : EmptyStringName;
     }
 
     public StringName GetEntrySlotForSlot(StringName slot_id) =>
@@ -132,10 +137,11 @@ public class EquipmentState
     public IReadOnlyList<StringName> GetEntrySlotIdsTyped()
     {
         var r = new List<StringName>();
+        if (_equipped_slots.Count == 0)
+            return r;
         foreach (var sid in EquipmentRules.GetAllSlotIdsTyped())
         {
-            var e = GetEntry(sid);
-            if (e != null && !e.IsEmpty())
+            if (_equipped_slots.TryGetValue(sid, out var e) && e != null && !e.IsEmpty())
                 r.Add(sid);
         }
         return r;
@@ -144,8 +150,10 @@ public class EquipmentState
     public IReadOnlyList<StringName> GetFilledSlotIdsTyped()
     {
         var r = new List<StringName>();
+        if (_slot_to_entry_slot.Count == 0)
+            return r;
         foreach (var sid in EquipmentRules.GetAllSlotIdsTyped())
-            if (ResolveEntrySlotForSlot(sid) != "")
+            if (!IsEmpty(ResolveEntrySlotForSlot(sid)))
                 r.Add(sid);
         return r;
     }
@@ -155,9 +163,13 @@ public class EquipmentState
     public EquipmentState DuplicateState()
     {
         var state = new EquipmentState();
-        foreach (StringName entrySlotId in GetEntrySlotIdsTyped())
+        if (_equipped_slots.Count == 0)
+            return state;
+        foreach (StringName entrySlotId in EquipmentRules.GetAllSlotIdsTyped())
         {
-            EquipmentEntryState entry = GetEntry(entrySlotId)?.DuplicateState();
+            if (!_equipped_slots.TryGetValue(entrySlotId, out var sourceEntry) || sourceEntry == null || sourceEntry.IsEmpty())
+                continue;
+            EquipmentEntryState entry = sourceEntry.DuplicateState();
             if (entry == null || entry.IsEmpty())
                 continue;
             state._equipped_slots[entrySlotId] = entry;
@@ -194,9 +206,9 @@ public class EquipmentState
         var displacedEntrySlotIds = new HashSet<StringName>();
         foreach (StringName rawSlotId in occupiedSlotIds ?? System.Array.Empty<StringName>())
         {
-            StringName slotId = ProgressionDataUtils.to_string_name(rawSlotId);
+            StringName slotId = rawSlotId ?? EmptyStringName;
             StringName entrySlotId = state.ResolveEntrySlotForSlot(slotId);
-            if (entrySlotId != "")
+            if (!IsEmpty(entrySlotId))
                 displacedEntrySlotIds.Add(entrySlotId);
         }
         foreach (StringName entrySlotId in displacedEntrySlotIds)
@@ -280,7 +292,7 @@ public class EquipmentState
         {
             foreach (var rs in occupied)
             {
-                var sid = ProgressionDataUtils.to_string_name(rs);
+                var sid = rs ?? EmptyStringName;
                 if (!EquipmentRules.IsValidSlot(sid) || !seen.Add(sid))
                     continue;
                 validated.Add(sid);
@@ -300,20 +312,20 @@ public class EquipmentState
     {
         if (equipment_instance == null)
             return null;
-        var ni = ProgressionDataUtils.to_string_name(item_id);
+        var ni = item_id ?? EmptyStringName;
         return equipment_instance.item_id == ni ? equipment_instance.DuplicateState() : null;
     }
 
     private void _store_entry(StringName entry_slot_id, EquipmentEntryState entry)
     {
-        var n = ProgressionDataUtils.to_string_name(entry_slot_id);
+        var n = entry_slot_id ?? EmptyStringName;
         ClearEntrySlot(n);
         var ne = _normalize_entry_object(entry);
         if (ne == null)
             return;
         foreach (var os in ne.occupied_slot_ids)
         {
-            var osn = ProgressionDataUtils.to_string_name(os);
+            var osn = os ?? EmptyStringName;
             if (
                 _slot_to_entry_slot.TryGetValue(osn, out StringName existingEntry)
                 && existingEntry != n
@@ -330,7 +342,7 @@ public class EquipmentState
             return;
         _slot_to_entry_slot[entry_slot_id] = entry_slot_id;
         foreach (var os in entry.occupied_slot_ids)
-            _slot_to_entry_slot[ProgressionDataUtils.to_string_name(os)] = entry_slot_id;
+            _slot_to_entry_slot[os ?? EmptyStringName] = entry_slot_id;
     }
 
     private static EquipmentEntryState _normalize_entry_object(EquipmentEntryState entry)

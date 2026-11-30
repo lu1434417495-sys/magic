@@ -169,11 +169,16 @@ public partial class BattleDamageResolver
         bool conditionalBonusOnly = false
     )
     {
-        if (HasIncomingDamageConversionSource(workingSet.TargetPreview))
+        bool hasIncomingDamageConversionSource =
+            HasIncomingDamageConversionSource(workingSet.TargetPreview);
+        bool hasSequentialEquipmentSource = HasSequentialEquipmentSource(workingSet.SourcePreview);
+        if (hasIncomingDamageConversionSource)
             return ResolveIncomingConversionGateBranches(workingSet, effectDefinition,
-                damageContext, rollMode, saveMode, conditionalBonusOnly);
+                damageContext, rollMode, saveMode, conditionalBonusOnly,
+                hasIncomingDamageConversionSource, hasSequentialEquipmentSource);
         return ResolveDamagePreviewCoreSinglePathResolved(workingSet, effectDefinition,
-            damageContext, rollMode, saveMode, conditionalBonusOnly);
+            damageContext, rollMode, saveMode, conditionalBonusOnly,
+            hasIncomingDamageConversionSource, hasSequentialEquipmentSource);
     }
 
     private DamageResolutionContext PrepareDamagePreviewContext(
@@ -276,7 +281,8 @@ public partial class BattleDamageResolver
             targetPreview,
             effectDefinition,
             previewContext,
-            out IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> equipmentBaseRolls
+            out IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> equipmentBaseRolls,
+            previewHasSequentialEquipmentSource: false
         );
         if (
             damageOutcome.InvalidDamageTag
@@ -329,7 +335,9 @@ public partial class BattleDamageResolver
         DamageResolutionContext damageContext,
         BattleDamagePreviewRollMode rollMode,
         BattleDamagePreviewSaveMode saveMode,
-        bool conditionalBonusOnly = false
+        bool conditionalBonusOnly,
+        bool hasIncomingDamageConversionSource,
+        bool hasSequentialEquipmentSource
     )
     {
         BattleUnitState sourcePreview = workingSet.SourcePreview;
@@ -368,7 +376,8 @@ public partial class BattleDamageResolver
         else
         {
             damageOutcome = ResolveDamageOutcome(sourcePreview, targetPreview,
-                effectDefinition, previewContextFlags, out equipmentBaseRolls);
+                effectDefinition, previewContextFlags, out equipmentBaseRolls,
+                previewHasSequentialEquipmentSource: hasSequentialEquipmentSource);
         }
         if (damageOutcome.InvalidDamageTag)
         {
@@ -407,11 +416,12 @@ public partial class BattleDamageResolver
             resolvedSaveMode
         );
         if (!resourceSiphonMp && ((damageOutcome.IncomingConversions?.Count ?? 0) > 0
-            || (saveEstimate.HasSave && (HasIncomingDamageConversionSource(targetPreview) || HasSequentialEquipmentSource(sourcePreview) || equipmentBaseRolls.Count > 0
+            || (saveEstimate.HasSave && (hasIncomingDamageConversionSource || hasSequentialEquipmentSource || equipmentBaseRolls.Count > 0
                 || BattleProfessionDefenseRules.HasRelevantFeature(targetPreview)
                 || (damageOutcome.Event.ImmunityRecoveryTiers?.Count ?? 0) > 0))))
             return ResolveIncomingConversionPreview(workingSet, effectDefinition,
-                previewContextFlags, damageOutcome, saveEstimate, resolvedRollMode, resolvedSaveMode,equipmentBaseRolls,conditionalBonusOnly);
+                previewContextFlags, damageOutcome, saveEstimate, resolvedRollMode, resolvedSaveMode,
+                equipmentBaseRolls, conditionalBonusOnly, hasSequentialEquipmentSource);
         damageOutcome = WithDamagePreviewSaveEstimate(damageOutcome, saveEstimate, resolvedSaveMode);
         if (resourceSiphonMp)
             damageOutcome = ResolveResourceSiphonMpPreview(
@@ -485,7 +495,8 @@ public partial class BattleDamageResolver
                 damageResult,
                 equipmentBaseRolls,
                 out followupBudget,
-                normalBonuses
+                normalBonuses,
+                hasSequentialEquipmentSource
             );
         commandDamageScope.Dispose();
         preSaveDamage += followupBudget;

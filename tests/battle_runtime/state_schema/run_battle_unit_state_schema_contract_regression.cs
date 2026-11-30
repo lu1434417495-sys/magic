@@ -20,6 +20,9 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
         TestEquipmentDefenseDetachedCloneIsolation();
         TestProjectionGraphsAreDeeplyIsolated();
         TestDetachedExtensionsAffectPreviewBranchSignature();
+        TestPreviewBranchSignatureIsStableAcrossEquivalentTypedCopies();
+        TestPreviewBranchSignatureChangesForNestedGameplayValues();
+        TestPreviewBranchSignatureDoesNotNormalizeBorrowedShieldInPlace();
         TestCombatResourceStrictLoadAndClonePreserveRaw();
         TestRootReaderPreservesEstablishedCoercions();
         TestDetachedOwnerSnapshotsPreserveFlatValues();
@@ -807,6 +810,127 @@ public partial class run_battle_unit_state_schema_contract_regression : Lifecycl
             defenseSignature != chargeSignature && defenseSignature != temporalSignature,
             "defense 的独立状态变化不应与其他 detached 扩展折叠成同一 signature。"
         );
+    }
+
+    private void TestPreviewBranchSignatureIsStableAcrossEquivalentTypedCopies()
+    {
+        BattleUnitState first = BuildSignatureUnitWithNestedMapOrder(reversed: false);
+        BattleUnitState second = BuildSignatureUnitWithNestedMapOrder(reversed: true);
+
+        _test.Eq(
+            PreviewBranchSignature(first),
+            PreviewBranchSignature(second),
+            "语义相同但 typed nested dictionary 插入顺序不同的独立 unit copy 应得到相同 preview branch signature。"
+        );
+    }
+
+    private void TestPreviewBranchSignatureChangesForNestedGameplayValues()
+    {
+        BattleUnitState baseline = BuildUnit();
+        string baselineSignature = PreviewBranchSignature(baseline);
+
+        BattleUnitState skillLevelChanged = baseline.clone();
+        skillLevelChanged.SetKnownSkillLevelsTyped(
+            new Dictionary<StringName, int> { ["slash"] = 3 }
+        );
+        _test.True(
+            PreviewBranchSignature(skillLevelChanged) != baselineSignature,
+            "known skill level 的 nested gameplay value 变化应改变 preview branch signature。"
+        );
+
+        BattleUnitState statusChanged = baseline.clone();
+        statusChanged.SetStatusEffect(
+            new BattleStatusEffectState
+            {
+                status_id = "burning",
+                source_unit_id = "source",
+                power = 3,
+                @params = new GDictionary { ["element"] = "fire" },
+                stacks = 3,
+                duration = 20,
+            }
+        );
+        _test.True(
+            PreviewBranchSignature(statusChanged) != baselineSignature,
+            "status stacks 的 nested gameplay value 变化应改变 preview branch signature。"
+        );
+
+        BattleUnitState shieldChanged = baseline.clone();
+        shieldChanged.ReplaceShieldStateTyped(
+            5,
+            8,
+            30,
+            "ward",
+            "schema_unit",
+            "ward_skill"
+        );
+        _test.True(
+            PreviewBranchSignature(shieldChanged) != baselineSignature,
+            "shield remaining value 的 nested gameplay value 变化应改变 preview branch signature。"
+        );
+    }
+
+    private void TestPreviewBranchSignatureDoesNotNormalizeBorrowedShieldInPlace()
+    {
+        BattleUnitState unit = BuildMinimalUnit();
+        var live = new BattleState { battle_id = "borrowed_signature" };
+        live.SetUnit(unit);
+        var rawShield = new BattleUnitShieldSnapshot(12, 8, 30, "ward", unit.unit_id, "ward_skill");
+        unit.RestoreShieldForMutationSnapshotExact(rawShield);
+        BattleState preview = BattleDetachedPreviewState.Create(live).State;
+        var branch = new BattleFatalInterceptPreviewBranch { BattleState = preview };
+
+        string signature = BattleDamagePreviewBranchSignature.Build(branch);
+
+        _test.Eq(unit.CaptureShieldForMutationSnapshotExact(), rawShield,
+            "签名读取借用单位时必须保留原始护盾状态。");
+        BattleUnitState canonical = BuildMinimalUnit();
+        canonical.ReplaceShieldStateTyped(8, 8, 30, "ward", canonical.unit_id, "ward_skill");
+        var canonicalLive = new BattleState { battle_id = live.battle_id };
+        canonicalLive.SetUnit(canonical);
+        var canonicalBranch = new BattleFatalInterceptPreviewBranch
+        {
+            BattleState = BattleDetachedPreviewState.Create(canonicalLive).State,
+        };
+        _test.Eq(BattleDamagePreviewBranchSignature.Build(canonicalBranch), signature,
+            "未规范化的护盾值应按相同的规范化结果归并。");
+    }
+
+    private static BattleUnitState BuildSignatureUnitWithNestedMapOrder(bool reversed)
+    {
+        BattleUnitState unit = BuildUnit();
+        var saveDc = new Dictionary<StringName, int>();
+        var saveBonus = new Dictionary<StringName, int>();
+        var knownSkillLevels = new Dictionary<StringName, int>();
+        var knownSkillLockHitBonuses = new Dictionary<StringName, int>();
+
+        if (reversed)
+        {
+            saveDc["constitution"] = 0;
+            saveDc["wisdom"] = 3;
+            saveBonus["frightened"] = 6;
+            knownSkillLevels["slash"] = 2;
+            knownSkillLockHitBonuses["slash"] = 3;
+        }
+        else
+        {
+            saveDc["wisdom"] = 3;
+            saveDc["constitution"] = 0;
+            saveBonus["frightened"] = 6;
+            knownSkillLevels["slash"] = 2;
+            knownSkillLockHitBonuses["slash"] = 3;
+        }
+
+        unit.ReplaceSaveModifiersTyped(
+            new GStringNameArray { "charm" },
+            new GStringNameArray { "fear" },
+            new GStringNameArray { "poison" },
+            saveDc,
+            saveBonus
+        );
+        unit.SetKnownSkillLevelsTyped(knownSkillLevels);
+        unit.SetKnownSkillLockHitBonusesTyped(knownSkillLockHitBonuses);
+        return unit;
     }
 
     private void TestRootReaderPreservesEstablishedCoercions()

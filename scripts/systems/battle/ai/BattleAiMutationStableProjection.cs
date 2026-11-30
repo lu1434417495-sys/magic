@@ -19,6 +19,9 @@ internal static class BattleAiMutationStableProjection
         map.Set("harmony_tier", StableValue.FromInteger(header.HarmonyResonanceTier));
         map.Set("primal_aspect", StableValue.FromInteger((int)header.PrimalAspect));
         BattlePracticeMutableValues values = snapshot.Values;
+        map.Set("meditation_recovery_percent", StableValue.FromInteger(header.MeditationRecoveryPercent));
+        map.Set("next_meditation_recovery_at_tu", StableValue.FromInteger(values.NextMeditationRecoveryAtTu));
+        map.Set("meditation_recovery_remainder", StableValue.FromInteger(values.MeditationRecoveryRemainder));
         map.Set("mana_above_waterline", StableValue.FromBool(values.ManaAboveWaterline));
         map.Set("mana_low_desperation", StableValue.FromBool(values.ManaLowDesperation));
         map.Set("aura_active", StableValue.FromBool(values.AuraActive));

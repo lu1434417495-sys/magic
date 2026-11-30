@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 #if CONTENT_JSON_OFFLINE
 using StringName = ContentValidationName;
 #else
@@ -44,58 +46,85 @@ internal enum DamageCategoryKind
 public static class DamageTagContentRules
 {
     private static readonly StringName DamageTagPhysicalSlash = "physical_slash";
-
     private static readonly StringName DamageTagPhysicalPierce = "physical_pierce";
-
     private static readonly StringName DamageTagPhysicalBlunt = "physical_blunt";
+    private static readonly StringName DamageTagFire = "fire";
+    private static readonly StringName DamageTagFreeze = "freeze";
+    private static readonly StringName DamageTagLightning = "lightning";
+    private static readonly StringName DamageTagNegativeEnergy = "negative_energy";
+    private static readonly StringName DamageTagForce = "force";
+    private static readonly StringName DamageTagPsychic = "psychic";
+    private static readonly StringName DamageTagRadiant = "radiant";
+    private static readonly StringName DamageTagThunder = "thunder";
+    private static readonly StringName DamageTagMagic = "magic";
+    private static readonly StringName DamageTagAcid = "acid";
+    private static readonly StringName DamageTagPoison = "poison";
+
+    private static readonly Dictionary<StringName, DamageTagKind> DamageTagKindByName = new()
+    {
+        [DamageTagPhysicalSlash] = DamageTagKind.PhysicalSlash,
+        [DamageTagPhysicalPierce] = DamageTagKind.PhysicalPierce,
+        [DamageTagPhysicalBlunt] = DamageTagKind.PhysicalBlunt,
+        [DamageTagFire] = DamageTagKind.Fire,
+        [DamageTagFreeze] = DamageTagKind.Freeze,
+        [DamageTagLightning] = DamageTagKind.Lightning,
+        [DamageTagNegativeEnergy] = DamageTagKind.NegativeEnergy,
+        [DamageTagForce] = DamageTagKind.Force,
+        [DamageTagPsychic] = DamageTagKind.Psychic,
+        [DamageTagRadiant] = DamageTagKind.Radiant,
+        [DamageTagThunder] = DamageTagKind.Thunder,
+        [DamageTagMagic] = DamageTagKind.Magic,
+        [DamageTagAcid] = DamageTagKind.Acid,
+        [DamageTagPoison] = DamageTagKind.Poison,
+    };
+
+    private static readonly StringName MitigationTierNormal = "normal";
+    private static readonly StringName MitigationTierHalf = "half";
+    private static readonly StringName MitigationTierDouble = "double";
+    private static readonly StringName MitigationTierImmune = "immune";
+
+    private static readonly StringName DamageCategoryPhysical = "physical";
+    private static readonly StringName DamageCategorySpell = "spell";
+    private static readonly StringName DamageCategoryMagic = "magic";
+    private static readonly StringName DamageCategoryEnergy = "energy";
 
     internal static DamageTagKind ToDamageTagKind(StringName value)
     {
-        if (value == DamageTagPhysicalSlash)
-            return DamageTagKind.PhysicalSlash;
-        if (value == DamageTagPhysicalPierce)
-            return DamageTagKind.PhysicalPierce;
-        if (value == DamageTagPhysicalBlunt)
-            return DamageTagKind.PhysicalBlunt;
-        return value.ToString() switch
-        {
-            "fire" => DamageTagKind.Fire,
-            "freeze" => DamageTagKind.Freeze,
-            "lightning" => DamageTagKind.Lightning,
-            "negative_energy" => DamageTagKind.NegativeEnergy,
-            "force" => DamageTagKind.Force,
-            "psychic" => DamageTagKind.Psychic,
-            "radiant" => DamageTagKind.Radiant,
-            "thunder" => DamageTagKind.Thunder,
-            "magic" => DamageTagKind.Magic,
-            "acid" => DamageTagKind.Acid,
-            "poison" => DamageTagKind.Poison,
-            _ => DamageTagKind.Unknown,
-        };
+        if (value is null)
+            throw new NullReferenceException();
+        return DamageTagKindByName.TryGetValue(value, out DamageTagKind kind)
+            ? kind
+            : DamageTagKind.Unknown;
     }
 
     internal static DamageMitigationTierKind ToMitigationTierKind(StringName value)
     {
-        return value.ToString() switch
-        {
-            "normal" => DamageMitigationTierKind.Normal,
-            "half" => DamageMitigationTierKind.Half,
-            "double" => DamageMitigationTierKind.Double,
-            "immune" => DamageMitigationTierKind.Immune,
-            _ => DamageMitigationTierKind.Unknown,
-        };
+        if (value is null)
+            throw new NullReferenceException();
+        if (value == MitigationTierNormal)
+            return DamageMitigationTierKind.Normal;
+        if (value == MitigationTierHalf)
+            return DamageMitigationTierKind.Half;
+        if (value == MitigationTierDouble)
+            return DamageMitigationTierKind.Double;
+        if (value == MitigationTierImmune)
+            return DamageMitigationTierKind.Immune;
+        return DamageMitigationTierKind.Unknown;
     }
 
     internal static DamageCategoryKind ToDamageCategoryKind(StringName value)
     {
-        return value.ToString() switch
-        {
-            "physical" => DamageCategoryKind.Physical,
-            "spell" => DamageCategoryKind.Spell,
-            "magic" => DamageCategoryKind.Magic,
-            "energy" => DamageCategoryKind.Energy,
-            _ => DamageCategoryKind.Unknown,
-        };
+        if (value is null)
+            throw new NullReferenceException();
+        if (value == DamageCategoryPhysical)
+            return DamageCategoryKind.Physical;
+        if (value == DamageCategorySpell)
+            return DamageCategoryKind.Spell;
+        if (value == DamageCategoryMagic)
+            return DamageCategoryKind.Magic;
+        if (value == DamageCategoryEnergy)
+            return DamageCategoryKind.Energy;
+        return DamageCategoryKind.Unknown;
     }
 
     internal static bool IsPhysicalDamageTag(DamageTagKind kind)

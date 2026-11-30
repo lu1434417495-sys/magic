@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 internal sealed class EnemyAiBrainDefinition
@@ -21,6 +22,9 @@ internal sealed class EnemyAiBrainDefinition
         {
             if (state == null || !stateMap.TryAdd(state.StateId, state))
                 throw new ArgumentException($"Duplicate or null enemy AI state {state?.StateId}.", nameof(states));
+            PursuesCombat |= state.Actions.Any(action => action?.Kind == EnemyAiActionKind.MoveToRange)
+                || state.GenerationSlots.Any(slot => slot != null && slot.ActionFamilies.Any(
+                    family => EnemyAiGenerationKinds.ToActionFamily(family) == EnemyAiActionFamily.MoveToRange));
         }
         States = EnemyDefinitionCollections.FreezeDictionary(stateMap);
         TransitionRules = EnemyDefinitionCollections.FreezeList(transitionRules);
@@ -29,6 +33,8 @@ internal sealed class EnemyAiBrainDefinition
     internal StringName BrainId { get; }
     internal StringName DefaultStateId { get; }
     internal BattleAiScoreProfileDefinition ScoreProfile { get; }
+    // A brain that authors a combat approach in any state can resume it from a passive state.
+    internal bool PursuesCombat { get; }
     internal IReadOnlyDictionary<StringName, EnemyAiStateDefinition> States { get; }
     internal IReadOnlyList<EnemyAiStateDefinition> StateOrder { get; }
     internal IReadOnlyList<EnemyAiTransitionRuleDefinition> TransitionRules { get; }

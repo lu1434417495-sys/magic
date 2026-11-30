@@ -9,6 +9,13 @@ using GVector2IArray = Godot.Collections.Array<Godot.Vector2I>;
 
 internal sealed partial class BattleSkillTargetValidationService
 {
+    private static readonly StringName EmptyStringName = new("");
+    private static readonly StringName StatusBlackStarBrandElite = new("black_star_brand_elite");
+    private static readonly StringName SourceSelectorSource = new("source");
+    private static readonly StringName SourceSelectorAttacker = new("attacker");
+    private static readonly StringName SourceSelectorOwner = new("owner");
+    private static readonly StringName SourceSelectorCaster = new("caster");
+
     private WeakReference<IBattleSkillTargetValidationRuntimePort> _runtimeRef;
     private Func<BattleUnitState, StringName, int> _getScopedSkillLevel;
 
@@ -821,7 +828,7 @@ internal sealed partial class BattleSkillTargetValidationService
             if (entry.Profile is EquipmentTemporaryAllyDefenseDefinition temporary && temporary.SingleTarget)
             {
                 bool self = source.UnitId == target.UnitId;
-                if ((self ? !temporary.IncludeSource : !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "ally"))
+                if ((self ? !temporary.IncludeSource : !BattleTargetTeamRules.IsUnitValidForFilter(source, target, BattleTypedNames.TargetFilterAlly))
                     || !source.InDefenseReach(Runtime?.GetState(), Runtime?.GetGridService(), target, temporary.Radius)) return false;
                 continue;
             }
@@ -832,7 +839,7 @@ internal sealed partial class BattleSkillTargetValidationService
                 _ => -1,
             };
             if (radius >= 0 && (source.UnitId == target.UnitId
-                || !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "ally")
+                || !BattleTargetTeamRules.IsUnitValidForFilter(source, target, BattleTypedNames.TargetFilterAlly)
                 || !source.InDefenseReach(Runtime?.GetState(), Runtime?.GetGridService(), target, radius))) return false;
         }
         return true;
@@ -1047,7 +1054,7 @@ internal sealed partial class BattleSkillTargetValidationService
         if (
             activeUnit == null
             || targetUnit == null
-            || activeUnit.unit_id == ""
+            || BattleSkillTargetPlanRules.StringNameIsEmpty(activeUnit.unit_id)
             || activeUnit.unit_id != targetUnit.unit_id
         )
         {
@@ -1095,7 +1102,7 @@ internal sealed partial class BattleSkillTargetValidationService
         if (
             !activeUnit.IsValid
             || !targetUnit.IsValid
-            || activeUnit.UnitId == ""
+            || BattleSkillTargetPlanRules.StringNameIsEmpty(activeUnit.UnitId)
             || activeUnit.UnitId != targetUnit.UnitId
         )
         {
@@ -1237,7 +1244,7 @@ internal sealed partial class BattleSkillTargetValidationService
     )
     {
         string stealthMessage = BattleEquipmentStealthRules.GetBlockReason(Runtime?.GetState(),
-            Runtime?.GetGridService(), active_unit, skillDefinition?.SkillId ?? "", target_unit);
+            Runtime?.GetGridService(), active_unit, skillDefinition?.SkillId ?? EmptyStringName, target_unit);
         if (stealthMessage != "") return stealthMessage;
         string lineOfSightMessage = GetFacingLockLineOfSightValidationMessage(
             new BattleUnitReadView(active_unit), new BattleUnitReadView(target_unit), skillDefinition, cast_variant);
@@ -1301,7 +1308,7 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             return targetStatusRequirementMessage;
         }
-        StringName skillId = skillDefinition?.SkillId ?? new StringName("");
+        StringName skillId = skillDefinition?.SkillId ?? EmptyStringName;
         if (
             Runtime.IsBlackCrownSealSkill(skillId)
             && !Runtime.IsBlackCrownSealTargetEligible(active_unit, target_unit)
@@ -1344,7 +1351,7 @@ internal sealed partial class BattleSkillTargetValidationService
         CombatCastVariantDefinition cast_variant = null
     )
     {
-        string stealthMessage = active_unit.StealthBlockReason(Runtime?.GetState(), Runtime?.GetGridService(), skillDefinition?.SkillId ?? "", target_unit);
+        string stealthMessage = active_unit.StealthBlockReason(Runtime?.GetState(), Runtime?.GetGridService(), skillDefinition?.SkillId ?? EmptyStringName, target_unit);
         if (stealthMessage != "") return stealthMessage;
         string lineOfSightMessage = GetFacingLockLineOfSightValidationMessage(
             active_unit, target_unit, skillDefinition, cast_variant);
@@ -1411,7 +1418,7 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             return targetStatusRequirementMessage;
         }
-        StringName skillId = skillDefinition?.SkillId ?? new StringName("");
+        StringName skillId = skillDefinition?.SkillId ?? EmptyStringName;
         if (Runtime.IsBlackCrownSealSkill(skillId))
         {
             if (
@@ -1437,7 +1444,7 @@ internal sealed partial class BattleSkillTargetValidationService
         {
             if (
                 !BattleSkillTargetPlanRules._is_unit_valid_for_effect(active_unit, target_unit, BattleTypedNames.TargetFilterEnemy)
-                || !target_unit.HasStatusEffect("black_star_brand_elite")
+                || !target_unit.HasStatusEffect(StatusBlackStarBrandElite)
             )
             {
                 return "折冠只能对已被黑星烙印的 elite / boss 施放。";
@@ -1636,10 +1643,8 @@ internal sealed partial class BattleSkillTargetValidationService
                 continue;
             }
 
-            StringName requiredStatusId = ProgressionDataUtils.to_string_name(
-                effectDefinition.RequiredTargetStatusId
-            );
-            if (requiredStatusId == "")
+            StringName requiredStatusId = effectDefinition.RequiredTargetStatusId;
+            if (BattleSkillTargetPlanRules.StringNameIsEmpty(requiredStatusId))
                 return "";
 
             sawRelevantRequirement = true;
@@ -1706,10 +1711,8 @@ internal sealed partial class BattleSkillTargetValidationService
                 continue;
             }
 
-            StringName requiredStatusId = ProgressionDataUtils.to_string_name(
-                effectDefinition.RequiredTargetStatusId
-            );
-            if (requiredStatusId == "")
+            StringName requiredStatusId = effectDefinition.RequiredTargetStatusId;
+            if (BattleSkillTargetPlanRules.StringNameIsEmpty(requiredStatusId))
                 return "";
 
             sawRelevantRequirement = true;
@@ -1746,7 +1749,7 @@ internal sealed partial class BattleSkillTargetValidationService
         return TargetStatusSourceRequirementPasses(
             effectDefinition,
             statusEntry.source_unit_id,
-            sourceUnit?.unit_id ?? new StringName("")
+            sourceUnit?.unit_id ?? EmptyStringName
         );
     }
 
@@ -1775,19 +1778,18 @@ internal sealed partial class BattleSkillTargetValidationService
         StringName sourceUnitId
     )
     {
-        StringName sourceSelector = ProgressionDataUtils.to_string_name(
-            effectDefinition?.RequiredTargetStatusSourceSelector ?? new StringName("")
-        );
-        if (sourceSelector == "")
+        StringName sourceSelector = effectDefinition?.RequiredTargetStatusSourceSelector;
+        if (BattleSkillTargetPlanRules.StringNameIsEmpty(sourceSelector))
             return true;
         if (
-            sourceSelector == "source"
-            || sourceSelector == "attacker"
-            || sourceSelector == "owner"
-            || sourceSelector == "caster"
+            sourceSelector == SourceSelectorSource
+            || sourceSelector == SourceSelectorAttacker
+            || sourceSelector == SourceSelectorOwner
+            || sourceSelector == SourceSelectorCaster
         )
         {
-            return sourceUnitId != "" && ProgressionDataUtils.to_string_name(statusSourceUnitId) == sourceUnitId;
+            return !BattleSkillTargetPlanRules.StringNameIsEmpty(sourceUnitId)
+                && (statusSourceUnitId ?? EmptyStringName) == sourceUnitId;
         }
         return false;
     }
@@ -1798,9 +1800,7 @@ internal sealed partial class BattleSkillTargetValidationService
     {
         if (effectDefinition?.EffectKind == BattleEffectKind.AdvanceStatusTicks)
             return "目标没有符合来源条件、尚可提前结算的持续伤害。";
-        StringName requiredStatusId = ProgressionDataUtils.to_string_name(
-            effectDefinition?.RequiredTargetStatusId ?? new StringName("")
-        );
+        StringName requiredStatusId = effectDefinition?.RequiredTargetStatusId ?? EmptyStringName;
         int requiredStacks = Math.Max(effectDefinition?.RequiredTargetStatusMinStacks ?? 0, 1);
         return $"目标缺少所需状态 {requiredStatusId} 至少 {requiredStacks} 层。";
     }

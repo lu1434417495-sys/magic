@@ -28,6 +28,8 @@ public partial class BattleCellState
         "flow_direction",
     };
 
+    private static readonly StringName EmptyStringName = new("");
+
     public Vector2I coord { get; internal set; } = Vector2I.Zero;
     public int stack_layer { get; internal set; }
     public StringName base_terrain { get; internal set; } = BattleTerrainRules.ToStringName(BattleTerrainKind.Land);
@@ -36,7 +38,7 @@ public partial class BattleCellState
     public int current_height { get; internal set; }
     public bool passable { get; internal set; } = true;
     public int move_cost { get; internal set; } = 1;
-    public StringName occupant_unit_id { get; internal set; } = "";
+    public StringName occupant_unit_id { get; internal set; } = EmptyStringName;
     public List<StringName> prop_ids = new();
     public List<StringName> terrain_effect_ids = new();
     public List<BattleTerrainEffectState> timed_terrain_effects = new();
@@ -54,7 +56,7 @@ public partial class BattleCellState
 
     public void ClearOccupant()
     {
-        occupant_unit_id = "";
+        occupant_unit_id = EmptyStringName;
     }
 
     public void SetPassable(bool value)
@@ -727,12 +729,16 @@ public partial class BattleCellState
         cell.terrain_effect_ids?.Clear();
     }
 
-    private static List<StringName> DuplicateStringNameList(IEnumerable<StringName> values)
+    private static List<StringName> DuplicateStringNameList(List<StringName> values)
     {
-        var duplicated = new List<StringName>();
-        foreach (StringName value in values ?? Array.Empty<StringName>())
+        if (values == null || values.Count == 0)
         {
-            duplicated.Add(new StringName(value.ToString()));
+            return new List<StringName>();
+        }
+        var duplicated = new List<StringName>(values.Count);
+        for (int i = 0; i < values.Count; i++)
+        {
+            duplicated.Add(values[i] ?? EmptyStringName);
         }
         return duplicated;
     }

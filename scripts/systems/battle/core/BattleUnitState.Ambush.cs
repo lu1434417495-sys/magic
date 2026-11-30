@@ -34,4 +34,13 @@ internal sealed class BattleAmbushUsageState : IBattleUnitStateComponent
     }
     internal IReadOnlyList<string> CaptureConsumedGroups() => _consumedGroups.Select(g => g.ToString()).OrderBy(g => g, System.StringComparer.Ordinal).ToArray();
     internal IReadOnlyList<string> CaptureSnapshotTokens() => new[] { $"action_serial:{AcceptedActionSerial}" }.Concat(CaptureConsumedGroups()).ToArray();
+
+    internal void AppendPreviewSignature(BattlePreviewSignatureWriter writer)
+    {
+        writer.Append(AcceptedActionSerial);
+        writer.BeginSequence();
+        if (_consumedGroups.Count > 0)
+            foreach (string group in CaptureConsumedGroups()) writer.Append(group);
+        writer.EndSequence();
+    }
 }

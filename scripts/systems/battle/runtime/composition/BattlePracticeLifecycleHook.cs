@@ -13,6 +13,7 @@ internal sealed class BattlePracticeLifecycleHook : IBattleLifecycleHook
         {
             if (!unit.PracticeState.IsInitialized)
                 continue;
+            BattleMeditationRecoveryRules.Initialize(unit, state.timeline?.current_tu ?? 0);
             BattlePracticeAffixRules.RefreshManaWaterline(unit);
             if (state.enemy_unit_ids.Contains(unit.unit_id)
                 && runtime.GetSkillDefinitionTyped(BattlePracticeAffixRules.AuraActivationSkillId) != null
@@ -43,7 +44,8 @@ internal sealed class BattlePracticeLifecycleHook : IBattleLifecycleHook
         BattlePracticeAffixRules.RefreshManaWaterline(unit);
     }
 
-    public void OnPositionCommitted(BattleRuntimeModule runtime, BattleState state, BattleUnitState unit)
+    public void OnPositionCommitted(BattleRuntimeModule runtime, BattleState state, BattleUnitState unit,
+        BattleConcealmentService.PositionObservationRefresh? positionRefresh)
     {
         if (unit == null || !unit.PracticeState.IsInitialized) return;
         ref BattlePracticeMutableValues v = ref unit.PracticeState.Values;
@@ -73,13 +75,15 @@ internal sealed class BattlePracticeLifecycleHook : IBattleLifecycleHook
         foreach (BattleUnitState unit in state.UnitIndex.Values)
         {
             if (unit.IsAlive() && (unit.PracticeState.Values.AuraActive
-                || unit.PracticeState.Values.StaggeredDamagePool > 0))
+                || unit.PracticeState.Values.StaggeredDamagePool > 0
+                || BattleMeditationRecoveryRules.HasMissingMp(unit)))
                 return true;
         }
         return false;
     }
 
-    public void OnProcessTimedEffects(BattleRuntimeModule runtime, BattleState state, BattleEventBatch batch)
+    public void OnProcessTimedEffects(BattleRuntimeModule runtime, BattleState state, BattleEventBatch batch,
+        BattleConcealmentService.PositionObservationRefresh? positionRefresh = null)
     {
         if (state == null) return;
         int nowTu = state.timeline?.current_tu ?? 0;
@@ -89,6 +93,8 @@ internal sealed class BattlePracticeLifecycleHook : IBattleLifecycleHook
             ReconcileUnitState(unit, nowTu, batch);
             ProcessAuraUpkeepTicks(unit, nowTu, batch);
             ProcessStaggerPoolTicks(unit, nowTu, batch);
+            if (unit.IsAlive() && BattleMeditationRecoveryRules.ApplyDueRecovery(unit, nowTu))
+                batch?.AddChangedUnitId(unit.unit_id);
             if (!unit.IsAlive())
             {
                 runtime.HandleUnitDefeatedByRuntimeEffect(unit, null, batch,

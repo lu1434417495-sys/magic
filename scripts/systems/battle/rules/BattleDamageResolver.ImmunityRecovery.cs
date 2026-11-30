@@ -72,7 +72,8 @@ public partial class BattleDamageResolver
 
     private void CompleteImmunityRecovery(DefensePacketFrame packet)
     {
-        if (packet?.Target?.IsAlive() != true || packet.ImmunityRecoveryCompleted) return;
+        if (packet?.Target?.IsAlive() != true || packet.ImmunityRecoveryCompleted
+            || packet.ImmunityRecoveries.Count == 0) return;
         packet.ImmunityRecoveryCompleted = true;
         int maxHp = Math.Max(packet.Target.attribute_snapshot?.GetValue(AttributeService.HP_MAX) ?? 0, 1);
         var activeRecoveries = new HashSet<StringName>((_equipment_ability_damage_query?.CollectImmunityRecoveries(packet.Target)

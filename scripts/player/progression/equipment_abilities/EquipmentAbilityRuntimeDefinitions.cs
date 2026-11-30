@@ -1165,6 +1165,8 @@ internal sealed class EquipmentAbilityReadOnlySet<T> : IReadOnlySet<T>
 
     public IEnumerator<T> GetEnumerator() => _values.GetEnumerator();
 
+    internal HashSet<T>.Enumerator GetValueEnumerator() => _values.GetEnumerator();
+
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     public static EquipmentAbilityReadOnlySet<T> From(IEnumerable<T> values) => new(values);

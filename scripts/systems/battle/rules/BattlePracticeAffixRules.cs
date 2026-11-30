@@ -4,6 +4,9 @@ using Godot;
 
 internal static class BattlePracticeAffixRules
 {
+    private static readonly StringName EmptyStringName = "";
+    private static readonly StringName TagSpell = "spell";
+
     internal static readonly StringName AuraActivationSkillId = "aura_activation";
 
     internal const int WaterlineHighPercent = 50;
@@ -86,13 +89,13 @@ internal static class BattlePracticeAffixRules
         if (stamina > 0 && practice.HasAffix(PracticeAffixKind.StaminaSustain))
             stamina = Math.Max(0, (stamina * 90 + 50) / 100); // 炼精续脉常驻体力损耗 -10%
 
-        if (IsMartial(skill) && practice.Values.DualFountainNextMartialDiscount)
+        if (practice.Values.DualFountainNextMartialDiscount && IsMartial(skill))
         {
             if (stamina > 0) stamina = Math.Max(0, stamina - Math.Min(15, (stamina * 20 + 50) / 100));
             if (aura > 0) aura = Math.Max(0, aura - Math.Min(15, (aura * 20 + 50) / 100));
         }
 
-        if (stamina > 0 && IsMartial(skill) && practice.Values.HarmonySpellEdgeReady)
+        if (stamina > 0 && practice.Values.HarmonySpellEdgeReady && IsMartial(skill))
             stamina = Math.Max(0, (stamina * 80 + 50) / 100); // 心气相通三重【法相锋芒】体力 -20%
 
         return baseCosts with { MpCost = mp, StaminaCost = stamina, AuraCost = aura };
@@ -165,9 +168,9 @@ internal static class BattlePracticeAffixRules
             return "技能或目标无效。";
         if (BattleStatusSemanticTable.IsHardControlled(unit))
             return "硬控期间无法切换斗气激发。";
-        if (command.skill_variant_id != "")
+        if (command.skill_variant_id is not null && !command.skill_variant_id.IsEmpty)
             return "斗气激发没有可选施放方式。";
-        if (command.target_unit_id != "" && command.target_unit_id != unit.UnitId)
+        if (command.target_unit_id is not null && !command.target_unit_id.IsEmpty && command.target_unit_id != unit.UnitId)
             return "斗气激发只能以自身为目标。";
         foreach (StringName targetId in command.target_unit_ids)
         {
@@ -261,7 +264,7 @@ internal static class BattlePracticeAffixRules
     }
 
     internal static bool IsSpell(SkillDefinition skill) =>
-        skill != null && (skill.HasTag("spell") || (skill.CombatProfile?.MpCost ?? 0) > 0);
+        skill != null && (skill.HasTag(TagSpell) || (skill.CombatProfile?.MpCost ?? 0) > 0);
 
     internal static bool IsMartial(SkillDefinition skill) =>
         skill != null && !IsSpell(skill) && !IsAuraActivationSkill(skill)
@@ -280,7 +283,7 @@ internal static class BattlePracticeAffixRules
         }
         foreach (CombatEffectDefinition effect in skill.CombatProfile.EffectDefinitions)
         {
-            DamageTagKind tag = DamageTagContentRules.ToDamageTagKind(effect.DamageTag ?? "");
+            DamageTagKind tag = DamageTagContentRules.ToDamageTagKind(effect.DamageTag ?? EmptyStringName);
             if (tag == DamageTagKind.Unknown)
                 continue;
             values.DecreeSpellTagMask |= 1U << (int)tag;

@@ -13,17 +13,26 @@ internal sealed record BattleHuntSegmentPlan(StringName SourceUnitId, StringName
 /// <summary>Pure hunt queries; writes occur only at successful command and lifecycle boundaries.</summary>
 internal static partial class BattleEquipmentHuntRules
 {
+    private static readonly StringName EmptyStringName = "";
+    private static readonly StringName AttrPerceptionModifier = "perception_modifier";
+    private static readonly StringName OriginKindPlayerCommand = "player_command";
+    private static readonly StringName WeaponProfileEquipped = "equipped";
+    private static readonly StringName WeaponProfileNatural = "natural";
+
     internal static BattleHuntSegmentPlan CaptureSegment(BattleState state, BattleUnitState owner,
         BattleUnitState target, BattleAttackActionContext action, BattleDamageOriginKind origin)
     {
-        var sources = new List<BattleHuntSegmentSource>();
-        if (IsQualifiedWeaponSegment(owner, target, action, action?.DeliveryKind ?? BattleAttackDeliveryKind.Unknown, origin))
+        List<BattleHuntSegmentSource> sources = null;
+        if (state != null
+            && state.GetEquipmentTargetMarksTyped().Count > 0
+            && IsQualifiedWeaponSegment(owner, target, action, action?.DeliveryKind ?? BattleAttackDeliveryKind.Unknown, origin))
             foreach (var source in GetActiveProfiles(state, owner))
                 if (GetActiveMark(state, owner, source.Profile.LogicalGroupId)?.TargetUnitId == target.unit_id
                     && MeetsProgress(state, owner, action, source.Profile))
-                    sources.Add(new(source, Specialized(source.Profile, target), action.RootDamageState.AcceptedCharacterLevels.GetValueOrDefault(owner.unit_id, Math.Clamp(owner.CharacterLevel, 1, 20)),
-                        Math.Max(new BattleUnitReadView(owner).GetAttributeValue("perception_modifier", 0), 0)));
-        return new(owner?.unit_id ?? "", target?.unit_id ?? "", sources.AsReadOnly());
+                    (sources ??= new List<BattleHuntSegmentSource>()).Add(new(source, Specialized(source.Profile, target), action.RootDamageState.AcceptedCharacterLevels.GetValueOrDefault(owner.unit_id, Math.Clamp(owner.CharacterLevel, 1, 20)),
+                        Math.Max(new BattleUnitReadView(owner).GetAttributeValue(AttrPerceptionModifier, 0), 0)));
+        return new(owner?.unit_id ?? EmptyStringName, target?.unit_id ?? EmptyStringName,
+            sources != null ? sources.AsReadOnly() : Array.Empty<BattleHuntSegmentSource>());
     }
     internal static void ProjectBindings(BattleUnitState unit,
         IReadOnlyDictionary<StringName, EquipmentAbilityBindingDefinition> index)
@@ -35,49 +44,118 @@ internal static partial class BattleEquipmentHuntRules
         unit.EquipmentTemporalState.HuntBindings = bindings.AsReadOnly();
     }
 
-    internal static IReadOnlyList<BattleHuntProfileSource> GetActiveProfiles(BattleState state, BattleUnitState owner)
+    private static bool CanHaveActiveHuntProfiles(BattleUnitState owner) =>
+        owner?.IsAlive() == true
+        && owner.EquipmentTemporalState.HuntBindings.Count > 0
+        && owner.GetEquipmentAbilitySourcesReadViewTyped().Count > 0;
+
+    private static bool TryResolveActiveBindingKey(
+        BattleState state,
+        BattleUnitState owner,
+        EquipmentAbilityBindingDefinition b,
+        bool resolveStringKey,
+        out string key
+    )
     {
-        if (owner?.IsAlive() != true || owner.EquipmentTemporalState.HuntBindings.Count == 0)
-            return Array.Empty<BattleHuntProfileSource>();
-        var result = new List<BattleHuntProfileSource>();
+        key = "";
+        if (!PassesTraitGate(owner, b.RequiredEffectiveTraitIds, requirePresent: true)
+            || !PassesTraitGate(owner, b.ExcludedEffectiveTraitIds, requirePresent: false))
+            return false;
+        if (b.ActivationStatusId is not null && !b.ActivationStatusId.IsEmpty)
+        {
+            var status = owner.GetStatusEffect(b.ActivationStatusId);
+            if (status == null || status.stacks <= 0 || status.duration == 0) return false;
+            var boundStatuses = owner.EquipmentTemporalState.BoundStatuses;
+            if (boundStatuses.Count == 0) return false;
+            int now = BattleObservationRules.Now(state);
+            foreach (var bound in boundStatuses.Values)
+            {
+                if (bound.StatusId != b.ActivationStatusId || bound.ExpiresAtTu <= now) continue;
+                string boundEffectiveKey = bound.EffectiveKey;
+                if (boundEffectiveKey == null) continue;
+                foreach (var source in owner.GetEquipmentAbilitySourcesReadViewTyped())
+                {
+                    if (source?.AbilityIds == null) continue;
+                    bool hasBinding = false;
+                    foreach (var id in source.AbilityIds)
+                        if (id == bound.BindingId) { hasBinding = true; break; }
+                    if (!hasBinding) continue;
+                    StringName sourceKey = source.EffectiveInstanceKey;
+                    bool keyMatches = boundEffectiveKey.Length == 0
+                        ? (sourceKey is not null && sourceKey.IsEmpty)
+                        : (sourceKey is not null && !sourceKey.IsEmpty && sourceKey.ToString() == boundEffectiveKey);
+                    if (keyMatches) key = boundEffectiveKey;
+                }
+            }
+            return key != "";
+        }
+        StringName matchedKey = null;
+        foreach (var source in owner.GetEquipmentAbilitySourcesReadViewTyped())
+            if (source?.AbilityIds != null)
+                foreach (var id in source.AbilityIds)
+                    if (id == b.BindingId) { matchedKey = source.EffectiveInstanceKey; break; }
+        if (matchedKey is null || matchedKey.IsEmpty) return false;
+        if (resolveStringKey) key = matchedKey.ToString();
+        return true;
+    }
+
+    private static bool PassesTraitGate(
+        BattleUnitState owner,
+        IReadOnlySet<StringName> traitIds,
+        bool requirePresent
+    )
+    {
+        if (traitIds.Count == 0)
+            return true;
+        if (traitIds is EquipmentAbilityReadOnlySet<StringName> projected)
+        {
+            HashSet<StringName>.Enumerator enumerator = projected.GetValueEnumerator();
+            while (enumerator.MoveNext())
+                if (owner.HasEffectiveTrait(enumerator.Current) != requirePresent)
+                    return false;
+            return true;
+        }
+        foreach (StringName id in traitIds)
+            if (owner.HasEffectiveTrait(id) != requirePresent)
+                return false;
+        return true;
+    }
+
+    internal static bool HasActiveHuntForm(BattleState state, BattleUnitState owner)
+    {
+        if (!CanHaveActiveHuntProfiles(owner)) return false;
         foreach (var b in owner.EquipmentTemporalState.HuntBindings)
         {
-            bool traits = true;
-            foreach (var id in b.RequiredEffectiveTraitIds) traits &= owner.HasEffectiveTrait(id);
-            foreach (var id in b.ExcludedEffectiveTraitIds) traits &= !owner.HasEffectiveTrait(id);
-            if (!traits) continue;
-            string key = "";
-            foreach (var source in owner.GetEquipmentAbilitySourcesReadViewTyped())
-                if (source?.AbilityIds != null)
-                    foreach (var id in source.AbilityIds)
-                        if (id == b.BindingId) { key = source.EffectiveInstanceKey.ToString(); break; }
-            if (b.ActivationStatusId != "")
-            {
-                var status = owner.GetStatusEffect(b.ActivationStatusId);
-                if (status == null || status.stacks <= 0 || status.duration == 0) continue;
-                key = "";
-                foreach (var bound in owner.EquipmentTemporalState.BoundStatuses.Values)
-                    if (bound.StatusId == b.ActivationStatusId && bound.ExpiresAtTu > BattleObservationRules.Now(state))
-                    {
-                        foreach (var source in owner.GetEquipmentAbilitySourcesReadViewTyped())
-                            if (source?.EffectiveInstanceKey.ToString() == bound.EffectiveKey
-                                && source.AbilityIds != null)
-                                foreach (var id in source.AbilityIds)
-                                    if (id == bound.BindingId) key = bound.EffectiveKey;
-                    }
-            }
-            if (key == "") continue;
-            foreach (var profile in b.GetProfiles<EquipmentHuntProfileDefinition>()) result.Add(new(b.BindingId, key, profile));
+            if (!TryResolveActiveBindingKey(state, owner, b, resolveStringKey: false, out _)) continue;
+            foreach (var profile in b.GetProfiles<EquipmentHuntProfileDefinition>())
+                if (profile.FormStatusId != "") return true;
         }
-        return result.AsReadOnly();
+        return false;
+    }
+
+    internal static IReadOnlyList<BattleHuntProfileSource> GetActiveProfiles(BattleState state, BattleUnitState owner)
+    {
+        if (!CanHaveActiveHuntProfiles(owner))
+            return Array.Empty<BattleHuntProfileSource>();
+        List<BattleHuntProfileSource> result = null;
+        foreach (var b in owner.EquipmentTemporalState.HuntBindings)
+        {
+            if (!TryResolveActiveBindingKey(state, owner, b, resolveStringKey: true, out string key)) continue;
+            foreach (var profile in b.GetProfiles<EquipmentHuntProfileDefinition>())
+                (result ??= new List<BattleHuntProfileSource>()).Add(new(b.BindingId, key, profile));
+        }
+        return result != null ? result.AsReadOnly() : Array.Empty<BattleHuntProfileSource>();
     }
 
     internal static BattleEquipmentTargetMarkState GetActiveMark(BattleState state, BattleUnitState owner, string logicalGroupId)
     {
         if (state == null || owner?.IsAlive() != true) return null;
-        foreach (var mark in state.GetEquipmentTargetMarksTyped())
+        var marks = state.GetEquipmentTargetMarksTyped();
+        if (marks.Count == 0) return null;
+        int now = BattleObservationRules.Now(state);
+        foreach (var mark in marks)
             if (mark.SourceUnitId == owner.unit_id && mark.LogicalGroupId == logicalGroupId
-                && mark.ExpiresAtTu > BattleObservationRules.Now(state)
+                && mark.ExpiresAtTu > now
                 && state.TryResolveUnitReadOnly(mark.TargetUnitId, out BattleUnitState target)
                 && target?.IsAlive() == true) return mark;
         return null;
@@ -85,14 +163,34 @@ internal static partial class BattleEquipmentHuntRules
 
     internal static EquipmentHuntProfileDefinition FindDesignateProfile(BattleState state, BattleUnitState owner, StringName skillId)
     {
-        foreach (var source in GetActiveProfiles(state, owner))
-            if (source.Profile.DesignateSkillId == skillId.ToString()) return source.Profile;
+        if (!CanHaveActiveHuntProfiles(owner)) return null;
+        string skillIdText = null;
+        foreach (var b in owner.EquipmentTemporalState.HuntBindings)
+        {
+            if (!TryResolveActiveBindingKey(state, owner, b, resolveStringKey: false, out _)) continue;
+            foreach (var profile in b.GetProfiles<EquipmentHuntProfileDefinition>())
+            {
+                string designateSkillId = profile.DesignateSkillId;
+                if (skillId is not null)
+                {
+                    if (skillId.IsEmpty)
+                    {
+                        if (designateSkillId == "") return profile;
+                        continue;
+                    }
+                    if (string.IsNullOrEmpty(designateSkillId)) continue;
+                }
+                skillIdText ??= skillId.ToString();
+                if (designateSkillId == skillIdText) return profile;
+            }
+        }
         return null;
     }
 
     internal static bool IsValidPrey(BattleState state, BattleGridService grid, BattleUnitState owner, BattleUnitState target, int range)
         => owner?.IsAlive() == true && target?.IsAlive() == true && owner.faction_id != target.faction_id
-            && owner.faction_id != "" && target.faction_id != ""
+            && owner.faction_id is not null && !owner.faction_id.IsEmpty
+            && target.faction_id is not null && !target.faction_id.IsEmpty
             && BattleGridDistanceService.GetDistanceBetweenUnits(owner, target) <= range
             && BattleObservationRules.CanTarget(state, grid, owner, target)
             && BattleSkillLineOfSightRules.EnumerateClearTargetLines(state, grid, new BattleUnitReadView(owner), new BattleUnitReadView(target)).Count > 0;
@@ -131,9 +229,12 @@ internal static partial class BattleEquipmentHuntRules
             && token.Policy == EquipmentHuntRetargetPolicyKind.PreserveMarkExpiry)
             return token.OriginalMarkExpiresAtTu;
         int duration = profile.MarkDurationTu;
-        foreach (var source in GetActiveProfiles(state, owner))
-            if (source.Profile.LogicalGroupId == profile.LogicalGroupId)
-                duration = Math.Max(duration, source.Profile.MarkDurationTu);
+        if (CanHaveActiveHuntProfiles(owner))
+            foreach (var b in owner.EquipmentTemporalState.HuntBindings)
+                if (TryResolveActiveBindingKey(state, owner, b, resolveStringKey: false, out _))
+                    foreach (var p in b.GetProfiles<EquipmentHuntProfileDefinition>())
+                        if (p.LogicalGroupId == profile.LogicalGroupId)
+                            duration = Math.Max(duration, p.MarkDurationTu);
         return checked(BattleObservationRules.Now(state) + duration);
     }
 
@@ -163,15 +264,21 @@ internal static partial class BattleEquipmentHuntRules
     internal static void ReconcileMarks(BattleState state)
     {
         if (state == null) return;
-        foreach (var mark in state.GetEquipmentTargetMarksTyped())
+        var marks = state.GetEquipmentTargetMarksTyped();
+        if (marks.Count == 0) return;
+        int now = BattleObservationRules.Now(state);
+        foreach (var mark in marks)
         {
             if (mark.LogicalGroupId == "") continue;
             var owner = state.GetUnit(mark.SourceUnitId);
             bool active = false;
-            foreach (var p in GetActiveProfiles(state, owner))
-                if (p.Profile.LogicalGroupId == mark.LogicalGroupId && p.Profile.DesignateSkillId != "") active = true;
+            if (CanHaveActiveHuntProfiles(owner))
+                foreach (var b in owner.EquipmentTemporalState.HuntBindings)
+                    if (TryResolveActiveBindingKey(state, owner, b, resolveStringKey: false, out _))
+                        foreach (var p in b.GetProfiles<EquipmentHuntProfileDefinition>())
+                            if (p.LogicalGroupId == mark.LogicalGroupId && p.DesignateSkillId != "") active = true;
             // Death removal remains at the final death boundary, which first captures continuation eligibility.
-            if (active && mark.ExpiresAtTu > BattleObservationRules.Now(state)) continue;
+            if (active && mark.ExpiresAtTu > now) continue;
             state.RemoveEquipmentTargetMark(mark.SourceUnitId, mark.SourceEquipmentInstanceId, mark.BindingId, mark.StateKey);
         }
     }
@@ -194,12 +301,14 @@ internal static partial class BattleEquipmentHuntRules
     internal static bool IsQualifiedWeaponSegment(BattleUnitState owner, BattleUnitState target,
         BattleAttackActionContext action, BattleAttackDeliveryKind delivery, BattleDamageOriginKind origin)
         => owner?.IsAlive() == true && owner.SummonState?.IsSummoned != true && target != null && owner.unit_id != target.unit_id
-            && owner.faction_id != "" && target.faction_id != "" && owner.faction_id != target.faction_id
-            && action?.Origin?.OriginKind == "player_command" && action.SegmentRole == BattleAttackSegmentRole.Primary
+            && owner.faction_id is not null && !owner.faction_id.IsEmpty
+            && target.faction_id is not null && !target.faction_id.IsEmpty
+            && owner.faction_id != target.faction_id
+            && action?.Origin?.OriginKind == OriginKindPlayerCommand && action.SegmentRole == BattleAttackSegmentRole.Primary
             && origin == BattleDamageOriginKind.MainDirectEffect
             && delivery is BattleAttackDeliveryKind.MeleeWeapon or BattleAttackDeliveryKind.RangedWeapon
             && owner.GetWeaponProjectionReadViewTyped().Values.ProfileKind is var kind
-            && (kind == "equipped" || kind == "natural");
+            && (kind == WeaponProfileEquipped || kind == WeaponProfileNatural);
 
     private static bool Specialized(EquipmentHuntProfileDefinition p, BattleUnitState target)
         => p.SpecializedCreatureTag != "" && target.HasCreatureTypeTag(p.SpecializedCreatureTag);
@@ -241,41 +350,54 @@ internal static partial class BattleEquipmentHuntRules
         BattleUnitState target, BattleAttackActionContext action, BattleAttackDeliveryKind delivery, string replacementGroup = null, bool firstWeaponStage = true)
     {
         if (owner?.IsAlive() != true || owner.SummonState?.IsSummoned == true || target == null
-            || owner.faction_id == "" || target.faction_id == "" || owner.faction_id == target.faction_id
-            || action?.Origin?.OriginKind != "player_command" || action.SegmentRole != BattleAttackSegmentRole.Primary) return 0;
+            || owner.faction_id is null || owner.faction_id.IsEmpty
+            || target.faction_id is null || target.faction_id.IsEmpty
+            || owner.faction_id == target.faction_id
+            || action?.Origin?.OriginKind != OriginKindPlayerCommand || action.SegmentRole != BattleAttackSegmentRole.Primary) return 0;
         bool qualifiedWeapon = IsQualifiedWeaponSegment(owner, target, action, delivery, BattleDamageOriginKind.MainDirectEffect);
         int bonus = 0;
-        foreach (var source in GetActiveProfiles(state, owner))
+        if (CanHaveActiveHuntProfiles(owner))
         {
-            var p = source.Profile;
-            if (replacementGroup != null && AttackGroup(p) != replacementGroup) continue;
-            if (qualifiedWeapon && GetActiveMark(state, owner, p.LogicalGroupId)?.TargetUnitId == target.unit_id
-                && MeetsProgress(state, owner, action, p))
-                bonus = Math.Max(bonus, Specialized(p, target) ? Math.Max(p.AttackBonus, p.SpecializedAttackBonus) : p.AttackBonus);
-            if (p.LowestVisibleHpAttackBonus > 0 && BattleGridDistanceService.GetDistanceBetweenUnits(owner, target) <= p.AuraRadius && BattleObservationRules.CanTarget(state, grid, owner, target))
+            foreach (var b in owner.EquipmentTemporalState.HuntBindings)
             {
-                bool lowest = true;
-                foreach (var enemy in state.Units())
-                    if (enemy.IsAlive() && enemy.faction_id != owner.faction_id && enemy.GetCurrentHp() < target.GetCurrentHp()
-                        && BattleGridDistanceService.GetDistanceBetweenUnits(owner, enemy) <= p.AuraRadius
-                        && BattleObservationRules.CanTarget(state, grid, owner, enemy)) { lowest = false; break; }
-                if (lowest) bonus = Math.Max(bonus, p.LowestVisibleHpAttackBonus);
+                if (!TryResolveActiveBindingKey(state, owner, b, resolveStringKey: false, out _)) continue;
+                foreach (var p in b.GetProfiles<EquipmentHuntProfileDefinition>())
+                {
+                    if (qualifiedWeapon && firstWeaponStage && CaptureAttackCandidate(state, owner, target, action, p))
+                        bonus = Math.Max(bonus, p.CaptureAttackBonus);
+                    if (replacementGroup != null && AttackGroup(p) != replacementGroup) continue;
+                    if (qualifiedWeapon && GetActiveMark(state, owner, p.LogicalGroupId)?.TargetUnitId == target.unit_id
+                        && MeetsProgress(state, owner, action, p))
+                        bonus = Math.Max(bonus, Specialized(p, target) ? Math.Max(p.AttackBonus, p.SpecializedAttackBonus) : p.AttackBonus);
+                    if (p.LowestVisibleHpAttackBonus > 0 && BattleGridDistanceService.GetDistanceBetweenUnits(owner, target) <= p.AuraRadius && BattleObservationRules.CanTarget(state, grid, owner, target))
+                    {
+                        bool lowest = true;
+                        foreach (var enemy in state.EnumerateUnitsReadOnly())
+                            if (enemy.IsAlive() && enemy.faction_id != owner.faction_id && enemy.GetCurrentHp() < target.GetCurrentHp()
+                                && BattleGridDistanceService.GetDistanceBetweenUnits(owner, enemy) <= p.AuraRadius
+                                && BattleObservationRules.CanTarget(state, grid, owner, enemy)) { lowest = false; break; }
+                        if (lowest) bonus = Math.Max(bonus, p.LowestVisibleHpAttackBonus);
+                    }
+                }
             }
         }
-        if (qualifiedWeapon)
-            foreach (var source in GetActiveProfiles(state, owner))
-                if (firstWeaponStage && CaptureAttackCandidate(state, owner, target, action, source.Profile)) bonus = Math.Max(bonus, source.Profile.CaptureAttackBonus);
-        foreach (var ally in state.Units())
+        if (state != null && state.GetEquipmentTargetMarksTyped().Count > 0)
         {
-            if (!ally.IsAlive() || ally.faction_id != owner.faction_id) continue;
-            foreach (var source in GetActiveProfiles(state, ally))
+            foreach (var ally in state.EnumerateUnitsReadOnly())
             {
-                var p = source.Profile;
-                if (replacementGroup != null && AttackGroup(p) != replacementGroup) continue;
-                if (p.AlliedPreyAttackBonus > 0 && GetActiveMark(state, ally, p.LogicalGroupId)?.TargetUnitId == target.unit_id
-                    && BattleObservationRules.CanTarget(state, grid, owner, target)
-                    && BattleEquipmentDefenseRules.InReach(state, grid, ally, owner, p.AuraRadius))
-                    bonus = Math.Max(bonus, p.AlliedPreyAttackBonus);
+                if (!ally.IsAlive() || ally.faction_id != owner.faction_id || !CanHaveActiveHuntProfiles(ally)) continue;
+                foreach (var b in ally.EquipmentTemporalState.HuntBindings)
+                {
+                    if (!TryResolveActiveBindingKey(state, ally, b, resolveStringKey: false, out _)) continue;
+                    foreach (var p in b.GetProfiles<EquipmentHuntProfileDefinition>())
+                    {
+                        if (replacementGroup != null && AttackGroup(p) != replacementGroup) continue;
+                        if (p.AlliedPreyAttackBonus > 0 && GetActiveMark(state, ally, p.LogicalGroupId)?.TargetUnitId == target.unit_id
+                            && BattleObservationRules.CanTarget(state, grid, owner, target)
+                            && BattleEquipmentDefenseRules.InReach(state, grid, ally, owner, p.AuraRadius))
+                            bonus = Math.Max(bonus, p.AlliedPreyAttackBonus);
+                    }
+                }
             }
         }
         return bonus;
@@ -283,12 +405,19 @@ internal static partial class BattleEquipmentHuntRules
 
     internal static int ArmorClassBonus(BattleState state, BattleGridService grid, BattleUnitState owner, BattleUnitState attacker)
     {
-        if (owner == null || attacker == null || !BattleObservationRules.CanTarget(state, grid, owner, attacker)) return 0;
+        if (state == null || owner == null || attacker == null
+            || state.GetEquipmentTargetMarksTyped().Count == 0
+            || !CanHaveActiveHuntProfiles(owner)
+            || !BattleObservationRules.CanTarget(state, grid, owner, attacker)) return 0;
         int bonus = 0;
-        foreach (var source in GetActiveProfiles(state, owner))
-            if (GetActiveMark(state, owner, source.Profile.LogicalGroupId)?.TargetUnitId == attacker.unit_id
-                && GetProgress(state, owner, source.Profile.LogicalGroupId).Points >= source.Profile.RequiredProgress)
-                bonus = Math.Max(bonus, source.Profile.ConditionalArmorClassBonus);
+        foreach (var b in owner.EquipmentTemporalState.HuntBindings)
+        {
+            if (!TryResolveActiveBindingKey(state, owner, b, resolveStringKey: false, out _)) continue;
+            foreach (var p in b.GetProfiles<EquipmentHuntProfileDefinition>())
+                if (GetActiveMark(state, owner, p.LogicalGroupId)?.TargetUnitId == attacker.unit_id
+                    && GetProgress(state, owner, p.LogicalGroupId).Points >= p.RequiredProgress)
+                    bonus = Math.Max(bonus, p.ConditionalArmorClassBonus);
+        }
         return bonus;
     }
 

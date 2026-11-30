@@ -5,6 +5,9 @@ using Godot;
 
 internal static class BattleEquipmentDefenseRules
 {
+    private static readonly StringName FilterAlly = "ally";
+    private static readonly StringName FilterEnemy = "enemy";
+
     internal static int GetCriticalDowngradeChance(BattleState state, BattleUnitState unit)
     {
         int chance = 0;
@@ -32,7 +35,7 @@ internal static class BattleEquipmentDefenseRules
         {
             if (target?.IsAlive() != true || (profile.SingleTarget && target.unit_id != selected?.unit_id)) continue;
             bool self = target.unit_id == source.unit_id;
-            if (self ? !profile.IncludeSource : !BattleTargetTeamRules.IsUnitValidForFilter(source, target, "ally")) continue;
+            if (self ? !profile.IncludeSource : !BattleTargetTeamRules.IsUnitValidForFilter(source, target, FilterAlly)) continue;
             if ((self || BattleObservationRules.CanTarget(state, grid, source, target))
                 && InReach(state, grid, source, target, profile.Radius)) yield return target;
         }
@@ -47,7 +50,7 @@ internal static class BattleEquipmentDefenseRules
     }
 
     internal static bool StatusImmune(BattleUnitState unit, StringName statusId) =>
-        statusId != "" && ActiveTimedGrants(unit).Any(g => g.StatusImmunityIds.Contains(statusId));
+        statusId is not null && !statusId.IsEmpty && ActiveTimedGrants(unit).Any(g => g.StatusImmunityIds.Contains(statusId));
 
     internal static bool OpportunityImmune(BattleUnitState unit) =>
         ActiveTimedGrants(unit).Any(g => g.OpportunityAttackImmunity);
@@ -75,7 +78,7 @@ internal static class BattleEquipmentDefenseRules
     internal static void RevokeSourceBoundGrants(BattleState state, StringName sourceUnitId,
         BattleEventBatch batch = null)
     {
-        if (state == null || sourceUnitId == "") return;
+        if (state == null || sourceUnitId is null || sourceUnitId.IsEmpty) return;
         int now = state.timeline?.current_tu ?? 0;
         foreach (var unit in state.GetUnitsTyped())
         {
@@ -95,7 +98,9 @@ internal static class BattleEquipmentDefenseRules
     }
 
     internal static string BudgetKey(BattleEquipmentDefenseSource source) =>
-        source.Profile.ReplacementGroupId != "" ? source.Profile.ReplacementGroupId.ToString() : source.BindingId + ":" + source.Profile.ProfileId;
+        source.Profile.ReplacementGroupId is not null && !source.Profile.ReplacementGroupId.IsEmpty
+            ? source.Profile.ReplacementGroupId.ToString()
+            : source.BindingId + ":" + source.Profile.ProfileId;
 
     internal static string CooldownKey(BattleEquipmentDefenseSource source) =>
         CooldownKey(source.BindingId, source.Profile);
@@ -125,7 +130,7 @@ internal static class BattleEquipmentDefenseRules
                 bonus = rangedWeapon.ArmorClassBonus;
             if (source.Profile is EquipmentAdjacentArmorClassDefenseDefinition adjacent && state != null)
             {
-                string filter = adjacent.TeamFilter == EquipmentDefenseTeamFilterKind.Ally ? "ally" : "enemy";
+                StringName filter = adjacent.TeamFilter == EquipmentDefenseTeamFilterKind.Ally ? FilterAlly : FilterEnemy;
                 int count = state.EnumerateUnitsReadOnly().Count(other => other?.IsAlive() == true && other.unit_id != unit.unit_id
                     && BattleTargetTeamRules.IsUnitValidForFilter(unit, other, filter)
                     && BattleGridDistanceService.GetDistanceBetweenUnits(unit, other) <= adjacent.Radius);
@@ -192,7 +197,7 @@ internal static class BattleEquipmentDefenseRules
         foreach (var unit in state.EnumerateUnitsReadOnly())
         {
             if (unit?.IsAlive() != true || unit.unit_id == target.unit_id
-                || !BattleTargetTeamRules.IsUnitValidForFilter(unit, target, "ally")) continue;
+                || !BattleTargetTeamRules.IsUnitValidForFilter(unit, target, FilterAlly)) continue;
             foreach (var source in ActiveSources(unit))
                 if (source.Profile is EquipmentFortressFormDefenseDefinition form && FormActive(unit, source, state)
                     && InReach(state, grid, unit, target, form.AuraRadius)) yield return (unit, source, form);
@@ -203,12 +208,30 @@ internal static class BattleEquipmentDefenseRules
         BattleEventBatch batch = null)
     {
         if (state == null) return;
-        foreach (var unit in state.EnumerateUnitsReadOnly())
+        var units = new List<BattleUnitState>(state.UnitCount);
+        var activeAuras = new List<(BattleUnitState Protector, EquipmentFortressFormDefenseDefinition Form)>();
+        foreach (BattleUnitState unit in state.EnumerateUnitsReadOnly(snapshotMembership: false))
+        {
+            if (unit == null) continue;
+            units.Add(unit);
+            if (!unit.IsAlive()) continue;
+            foreach (BattleEquipmentDefenseSource source in ActiveSources(unit))
+            {
+                if (source.Profile is EquipmentFortressFormDefenseDefinition form
+                    && FormActive(unit, source, state))
+                    activeAuras.Add((unit, form));
+            }
+        }
+        foreach (BattleUnitState unit in units)
         {
             bool forcedMove = false;
             bool prone = false;
-            foreach (var aura in FortressAuras(state, unit, grid))
+            if (unit.IsAlive()) foreach (var aura in activeAuras)
             {
+                if (aura.Protector.unit_id == unit.unit_id
+                    || !BattleTargetTeamRules.IsUnitValidForFilter(aura.Protector, unit, FilterAlly)
+                    || !InReach(state, grid, aura.Protector, unit, aura.Form.AuraRadius))
+                    continue;
                 forcedMove |= aura.Form.ForcedMoveImmune;
                 prone |= aura.Form.ProneImmune;
             }
@@ -278,7 +301,7 @@ internal static class BattleEquipmentDefenseRules
 
     internal static bool InFront(BattleUnitState attacker, BattleUnitState defender) =>
         attacker?.IsAlive() == true && defender?.IsAlive() == true
-        && BattleTargetTeamRules.IsUnitValidForFilter(attacker, defender, "enemy")
+        && BattleTargetTeamRules.IsUnitValidForFilter(attacker, defender, FilterEnemy)
         && BattleFacingRules.CenterTwice(attacker) != BattleFacingRules.CenterTwice(defender)
         && BattleFacingRules.GetAttackSide(attacker, defender) == BattleAttackSide.Front;
 

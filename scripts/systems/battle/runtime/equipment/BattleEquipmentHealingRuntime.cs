@@ -80,6 +80,7 @@ internal static class BattleEquipmentHealingRuntime
     {
         if (state == null || equipment == null) return;
         int now = state.timeline?.current_tu ?? 0;
+        var bindingBuffer = new List<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>();
         foreach (var unit in state.GetUnitsTyped())
         {
             if (unit == null) continue;
@@ -87,7 +88,7 @@ internal static class BattleEquipmentHealingRuntime
             var areaKeys = new HashSet<string>(StringComparer.Ordinal);
             var stationaryKeys = new HashSet<string>(StringComparer.Ordinal);
             if (unit.IsAlive())
-                foreach (var active in equipment.CollectActiveBindings(unit))
+                foreach (var active in equipment.CollectActiveBindings(unit, bindingBuffer))
                 {
                     foreach (var p in active.Binding.GetProfiles<EquipmentHealingAreaDefinition>())
                         areaKeys.Add(Key(active.Source, active.Binding.BindingId, p.ProfileId));

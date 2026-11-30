@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using Godot;
 
@@ -115,7 +116,7 @@ internal sealed class BattleConcealmentState : IBattleUnitStateComponent
     internal Dictionary<Vector2I, BattleEquipmentIlluminationResult> FrozenIlluminationCells = new();
     // Detached observation views freeze faction knowledge before removing unknown observers.
     // Formal battle owners leave this null; it never grants or changes runtime discovery.
-    internal IReadOnlyDictionary<StringName, BattleObservationResult> FrozenObservationProjection;
+    internal FrozenDictionary<StringName, BattleObservationResult> FrozenObservationProjection;
 
     internal BattleFactionObservationState ForFaction(StringName faction)
     {
@@ -133,8 +134,7 @@ internal sealed class BattleConcealmentState : IBattleUnitStateComponent
             InvisibleSearchDc = InvisibleSearchDc, Hidden = Hidden?.Clone(), Invisible = Invisible?.Clone(),
             IlluminationBindings = IlluminationBindings,
             FrozenIlluminationCells = new(FrozenIlluminationCells),
-            FrozenObservationProjection = FrozenObservationProjection == null ? null
-                : new Dictionary<StringName, BattleObservationResult>(FrozenObservationProjection),
+            FrozenObservationProjection = FrozenObservationProjection,
         };
         foreach (var entry in Observations) copy.Observations.Add(entry.Key, entry.Value.Clone());
         foreach (var source in SoundSuppressions) copy.SoundSuppressions.Add(source.Clone());
@@ -145,7 +145,8 @@ internal sealed class BattleConcealmentState : IBattleUnitStateComponent
         return copy;
     }
 
-    internal Dictionary<string, object> ToPlainSnapshot()
+    internal Dictionary<string, object> ToPlainSnapshot(
+        IReadOnlyDictionary<StringName, BattleObservationResult> frozenProjection = null)
     {
         static object SourceValue(BattleConcealmentSource s) => s == null ? null : new Dictionary<string, object>
         {
@@ -202,14 +203,15 @@ internal sealed class BattleConcealmentState : IBattleUnitStateComponent
             });
         }
         Dictionary<string, object> frozen = null;
-        if (FrozenObservationProjection != null)
+        frozenProjection ??= FrozenObservationProjection;
+        if (frozenProjection != null)
         {
             frozen = new();
-            var factions = new List<StringName>(FrozenObservationProjection.Keys);
+            var factions = new List<StringName>(frozenProjection.Keys);
             factions.Sort((a, b) => string.CompareOrdinal(a.ToString(), b.ToString()));
             foreach (var faction in factions)
             {
-                var observation = FrozenObservationProjection[faction];
+                var observation = frozenProjection[faction];
                 frozen.Add(faction.ToString(), new Dictionary<string, object>
                 {
                     ["kind"] = (int)observation.Kind, ["last_known_coord"] = observation.LastKnownCoord,
@@ -230,6 +232,132 @@ internal sealed class BattleConcealmentState : IBattleUnitStateComponent
             ["illumination_binding_ids"] = IlluminationBindingIds(),
             ["frozen_illumination_cells"] = FrozenIlluminationSnapshot(),
         };
+    }
+
+    internal void AppendPreviewSignature(
+        BattlePreviewSignatureWriter writer,
+        IReadOnlyDictionary<StringName, BattleObservationResult> frozenProjection = null)
+    {
+        if (writer == null)
+            return;
+
+        writer.Append(CurrentTu);
+        writer.Append(AcceptedActionSerial);
+        writer.Append(HideAttemptActionSerial);
+        AppendSource(writer, Hidden);
+        AppendSource(writer, Invisible);
+        writer.Append(HideTotal);
+        writer.Append(InvisibleSearchDc);
+        writer.AppendNameMap(Observations, static (w, value) =>
+        {
+            w.Append(value.DiscoveredHidden);
+            w.Append(value.SearchLocatedUntilTu);
+            AppendNullableCoord(w, value.LastKnownCoord);
+            w.Append(value.LastKnownTu);
+            w.AppendNames(value.KnownCreatureTypeTags);
+        });
+        AppendSources(writer, SoundSuppressions);
+        AppendSources(writer, PerceptionObscurities);
+        writer.BeginSequence();
+        foreach (BattleObservationSenseSource source in ObservationSenses)
+        {
+            writer.Append(source.SourceKey);
+            writer.Append(source.OwnerUnitId);
+            writer.Append(source.ExpiresAtTu);
+            writer.Append(source.Radius);
+            writer.Append(source.SeeInvisible);
+            writer.Append(source.IgnoreMagicalDarkness);
+        }
+        writer.EndSequence();
+        AppendFields(writer, SmokeFields);
+        AppendFields(writer, DarknessFields);
+
+        writer.BeginSequence();
+        if (IlluminationBindings.Count > 0)
+            foreach (StringName bindingId in IlluminationBindingIds()) writer.Append(bindingId);
+        writer.EndSequence();
+
+        writer.BeginSequence();
+        if (FrozenIlluminationCells.Count > 0)
+        {
+            var coords = new List<Vector2I>(FrozenIlluminationCells.Keys);
+            coords.Sort(static (left, right) =>
+                left.X != right.X ? left.X.CompareTo(right.X) : left.Y.CompareTo(right.Y));
+            foreach (Vector2I coord in coords)
+            {
+                writer.Append(coord);
+                BattleEquipmentIlluminationResult value = FrozenIlluminationCells[coord];
+                writer.Append(value.IsBright);
+                writer.Append(value.SuppressesMagicalDarkness);
+                writer.Append(value.BrightExpiresAtTu);
+                writer.Append(value.SuppressionExpiresAtTu);
+            }
+        }
+        writer.EndSequence();
+
+        // A detached projection is an observation override, not another source of
+        // truth. Match ToPlainSnapshot's null-coalescing precedence exactly.
+        frozenProjection ??= FrozenObservationProjection;
+        if (frozenProjection == null)
+        {
+            writer.AppendNull();
+            return;
+        }
+        writer.AppendNameMap(frozenProjection, static (w, value) =>
+        {
+            w.Append((int)value.Kind);
+            AppendNullableCoord(w, value.LastKnownCoord);
+            w.Append(value.LastKnownTu);
+        });
+    }
+
+    private static void AppendSource(BattlePreviewSignatureWriter writer, BattleConcealmentSource source)
+    {
+        if (source == null)
+        {
+            writer.AppendNull();
+            return;
+        }
+        writer.Append(source.SourceKey);
+        writer.Append(source.ExpiresAtTu);
+        writer.Append(source.Power);
+        writer.Append(source.Radius);
+        writer.Append(source.UntilNextAcceptedActionEnd);
+        writer.Append(source.EndAfterActionSerial);
+    }
+
+    private static void AppendSources(BattlePreviewSignatureWriter writer, List<BattleConcealmentSource> sources)
+    {
+        writer.BeginSequence();
+        foreach (BattleConcealmentSource source in sources)
+            AppendSource(writer, source);
+        writer.EndSequence();
+    }
+
+    private static void AppendFields(BattlePreviewSignatureWriter writer, List<BattleConcealmentField> fields)
+    {
+        writer.BeginSequence();
+        foreach (BattleConcealmentField field in fields)
+        {
+            writer.Append(field.SourceKey);
+            writer.Append(field.CreatorUnitId);
+            writer.Append(field.SmokeGroupId);
+            writer.Append(field.SmokeSubgroupId);
+            writer.Append(field.ExpiresAtTu);
+            writer.BeginSequence();
+            foreach (Vector2I cell in field.Cells)
+                writer.Append(cell);
+            writer.EndSequence();
+        }
+        writer.EndSequence();
+    }
+
+    private static void AppendNullableCoord(BattlePreviewSignatureWriter writer, Vector2I? coord)
+    {
+        if (coord.HasValue)
+            writer.Append(coord.Value);
+        else
+            writer.AppendNull();
     }
 
     private List<StringName> IlluminationBindingIds()

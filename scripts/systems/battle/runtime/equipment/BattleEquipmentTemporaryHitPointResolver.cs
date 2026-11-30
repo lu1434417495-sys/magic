@@ -18,20 +18,21 @@ internal sealed class BattleEquipmentTemporaryHitPointResolver
 
     internal bool ResolveDamageThreshold(BattleEquipmentAbilityDamageAppliedContext context)
     {
-        BattleState state = context?.BattleState;
-        BattleUnitState hurt = context?.SourceUnit;
-        if (state == null || hurt?.IsAlive() != true || context.TargetUnit == null || context.HpDamage <= 0
+        if (context == null || context.HpDamage <= 0) return false;
+        BattleState state = context.BattleState;
+        BattleUnitState hurt = context.SourceUnit;
+        if (state == null || hurt?.IsAlive() != true || context.TargetUnit == null
             || (context.IsPreview && !context.IsBranchLocalProjection)
-            || !BattleTargetTeamRules.IsUnitValidForFilter(hurt, context.TargetUnit, "enemy")) return false;
+            || !BattleTargetTeamRules.IsUnitValidForFilter(hurt, context.TargetUnit, BattleTypedNames.TargetFilterEnemy)) return false;
 
         int maxHp = MaxHp(hurt);
         var groups = new SortedDictionary<string, TemporaryHpCandidate>(StringComparer.Ordinal);
-        var activeBindings = new List<ActiveEquipmentAbilityBinding>();
-        foreach (StringName id in state.GetUnitIdsTyped(sorted: true))
+        foreach (BattleUnitState holder in state.EnumerateUnitsReadOnly(snapshotMembership: false))
         {
-            if (!state.TryResolveUnitReadOnly(id, out BattleUnitState holder) || holder?.IsAlive() != true
-                || !BattleTargetTeamRules.IsUnitValidForFilter(holder, hurt, "ally")) continue;
-            _collectActiveBindings(holder, BindingCapability.TemporaryHp, destination: activeBindings);
+            if (holder?.IsAlive() != true
+                || !BattleTargetTeamRules.IsUnitValidForFilter(holder, hurt, BattleTypedNames.TargetFilterAlly)) continue;
+            IReadOnlyList<ActiveEquipmentAbilityBinding> activeBindings =
+                _collectActiveBindings(holder, BindingCapability.TemporaryHp);
             foreach (var active in activeBindings)
             foreach (var profile in active.Binding.GetProfiles<EquipmentTemporaryHitPointDefinition>())
             {
@@ -253,10 +254,10 @@ internal sealed class BattleEquipmentTemporaryHitPointResolver
         var identity = TemporaryHpIdentity(holder, active, profile);
         int attribute = Math.Clamp(holder.attribute_snapshot?.GetValue(profile.AttributeModifierId) ?? 0,
             0, profile.AttributeMaximum);
-        foreach (BattleUnitState target in state.EnumerateUnitsReadOnly())
+        foreach (BattleUnitState target in state.EnumerateUnitsReadOnly(snapshotMembership: false))
         {
             if (profile.GrantedSelectedTarget && target?.unit_id != preferred?.unit_id) continue;
-            if (target?.IsAlive() != true || !BattleTargetTeamRules.IsUnitValidForFilter(holder, target, "ally")
+            if (target?.IsAlive() != true || !BattleTargetTeamRules.IsUnitValidForFilter(holder, target, BattleTypedNames.TargetFilterAlly)
                 || BattleGridDistanceService.GetDistanceBetweenUnits(holder, target) > profile.Radius) continue;
             int amount = (int)Math.Clamp((long)MaxHp(target) * profile.TargetMaxHpPercent / 100
                 + (long)attribute * profile.AttributeMultiplier, profile.Minimum, profile.Maximum);

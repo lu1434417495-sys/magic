@@ -24,6 +24,10 @@ internal enum BattleWeaponGripKind
 
 public partial class BattleUnitState
 {
+    private static readonly StringName EmptyStringName = new("");
+    private static readonly StringName ControlModeManual = "manual";
+    private static readonly StringName PhysicalBluntDamageTag = "physical_blunt";
+    private static readonly StringName WeaponRangeTypeMelee = "melee";
     private static readonly StringName WeaponProfileKindNone = "none";
     private static readonly StringName WeaponProfileKindUnarmed = "unarmed";
     private static readonly StringName WeaponProfileKindNatural = "natural";
@@ -76,7 +80,7 @@ public partial class BattleUnitState
             BattleWeaponProfileKind.Unarmed => WeaponProfileKindUnarmed,
             BattleWeaponProfileKind.Natural => WeaponProfileKindNatural,
             BattleWeaponProfileKind.Equipped => WeaponProfileKindEquipped,
-            _ => new StringName(""),
+            _ => EmptyStringName,
         };
     }
 
@@ -100,7 +104,7 @@ public partial class BattleUnitState
             BattleWeaponGripKind.None => WeaponGripNone,
             BattleWeaponGripKind.OneHanded => WeaponGripOneHanded,
             BattleWeaponGripKind.TwoHanded => WeaponGripTwoHanded,
-            _ => new StringName(""),
+            _ => EmptyStringName,
         };
     }
 
@@ -115,16 +119,16 @@ public partial class BattleUnitState
         return BattleWeaponGripKind.Unknown;
     }
 
-    public StringName unit_id = "";
-    public StringName source_member_id = "";
-    public StringName enemy_template_id = "";
-    public StringName encounter_actor_id = "";
+    public StringName unit_id = EmptyStringName;
+    public StringName source_member_id = EmptyStringName;
+    public StringName enemy_template_id = EmptyStringName;
+    public StringName encounter_actor_id = EmptyStringName;
     public string display_name = "";
-    public StringName battle_sprite_asset_id = "";
-    public StringName faction_id = "";
-    public StringName control_mode = "manual";
-    public StringName ai_brain_id = "";
-    public StringName ai_state_id = "";
+    public StringName battle_sprite_asset_id = EmptyStringName;
+    public StringName faction_id = EmptyStringName;
+    public StringName control_mode = ControlModeManual;
+    public StringName ai_brain_id = EmptyStringName;
+    public StringName ai_state_id = EmptyStringName;
     private BattleCognitionKind _baseCognitionKind =
         BattleCognitionKind.Sapient;
     internal BattleAiBlackboard ai_blackboard = new();
@@ -160,7 +164,7 @@ public partial class BattleUnitState
         get => BattleTypedNames.ToControlMode(control_mode);
         set => control_mode = BattleTypedNames.ToStringName(value);
     }
-    public StringName versatility_pick = "";
+    public StringName versatility_pick = EmptyStringName;
     private BattleUnitWeaponProjectionState _weaponProjectionState = new();
     private BattleUnitCooldownState _cooldownState = new();
     private BattleStatusEffectCollection _statusEffects = new();
@@ -1153,7 +1157,7 @@ public partial class BattleUnitState
             return;
         }
         CombatResourceState.SpendSkillCosts(costs, includeAp);
-        if (includeCooldown && costs.SkillId != "" && costs.CooldownTurns > 0)
+        if (includeCooldown && !IsEmpty(costs.SkillId) && costs.CooldownTurns > 0)
             SetCooldownTyped(costs.SkillId, costs.CooldownTurns);
     }
 
@@ -1313,7 +1317,7 @@ public partial class BattleUnitState
 
     public int GetAuraMax()
     {
-        return attribute_snapshot?.GetValue("aura_max") ?? 0;
+        return attribute_snapshot?.GetValue(AttributeService.AURA_MAX) ?? 0;
     }
 
     public void SyncDefaultCombatResourceUnlocks()
@@ -1456,7 +1460,7 @@ public partial class BattleUnitState
         if (_knownSkillState != null)
             return _knownSkillState.TryGetFirstActiveSkill(out skillId);
 
-        skillId = new StringName("");
+        skillId = EmptyStringName;
         return false;
     }
 
@@ -1728,7 +1732,7 @@ public partial class BattleUnitState
     {
         if (IsEmpty(damageTag))
         {
-            damageTag = "physical_blunt";
+            damageTag = PhysicalBluntDamageTag;
         }
         dice = dice == null || dice.IsEmpty()
             ? new WeaponDice
@@ -1743,9 +1747,9 @@ public partial class BattleUnitState
             {
                 weapon_profile_kind = WeaponProfileKindUnarmed,
                 weapon_damage_nature = DamageNatureKind.Nonmagical,
-                weapon_profile_type_id = "unarmed",
-                weapon_range_type = "melee",
-                weapon_family = "unarmed",
+                weapon_profile_type_id = WeaponProfileKindUnarmed,
+                weapon_range_type = WeaponRangeTypeMelee,
+                weapon_family = WeaponProfileKindUnarmed,
                 weapon_current_grip = WeaponGripOneHanded,
                 weapon_attack_range = attackRange,
                 weapon_one_handed_dice = dice,
@@ -1846,11 +1850,11 @@ public partial class BattleUnitState
             {
                 status.RebuildSourceContributionAggregateTyped();
                 status.remove_on_source_deactivated = false;
-                status.source_provenance_unit_id = "";
-                status.source_provenance_source_kind = "";
-                status.source_provenance_effective_key = "";
-                status.source_provenance_binding_id = "";
-                status.source_provenance_action_id = "";
+                status.source_provenance_unit_id = EmptyStringName;
+                status.source_provenance_source_kind = EmptyStringName;
+                status.source_provenance_effective_key = EmptyStringName;
+                status.source_provenance_binding_id = EmptyStringName;
+                status.source_provenance_action_id = EmptyStringName;
                 return;
             }
         }
@@ -1863,7 +1867,7 @@ public partial class BattleUnitState
         foreach (BattleStatusEffectState status in GetStatusEffectsTyped())
             if (status.remove_on_source_deactivated
                 && status.source_provenance_unit_id == sourceUnitId
-                && status.source_provenance_binding_id != ""
+                && !IsEmpty(status.source_provenance_binding_id)
                 && BattleEquipmentAbilitySourceState.ToSourceKind(status.source_provenance_source_kind)
                     != EquipmentAbilitySourceKind.Unknown)
                 removals.Add(status);
@@ -1920,7 +1924,7 @@ public partial class BattleUnitState
 
     private void ApplyOnRemovedStatusTransitionTyped(BattleStatusEffectState removed)
     {
-        StringName successorId = ToStringName(removed?.on_removed_status_id ?? "");
+        StringName successorId = ToStringName(removed?.on_removed_status_id);
         if (IsEmpty(successorId) || successorId == removed.status_id)
             return;
 
@@ -2631,12 +2635,12 @@ public partial class BattleUnitState
 
     private static bool IsEmpty(StringName value)
     {
-        return value == null || string.IsNullOrEmpty(value.ToString());
+        return value == null || value.IsEmpty;
     }
 
     private static StringName ToStringName(StringName value)
     {
-        return value ?? new StringName("");
+        return value ?? EmptyStringName;
     }
 
     private static StringName ToStringName<TValue>(TValue rawValue)
@@ -2659,7 +2663,7 @@ public partial class BattleUnitState
     )
     {
         if (values == null || !values.ContainsKey(key))
-            return fallback ?? "";
+            return fallback ?? EmptyStringName;
         return ToStringName(values[key]);
     }
 

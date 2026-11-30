@@ -169,6 +169,20 @@ public partial class run_battle_ai_charge_path_aoe_behavior_regression : Lifecyc
             "路径 AOE 评分应把沿途命中转成正向 hit payoff。"
         );
         _test.True(
+            decision?.score_input?.estimated_enemy_damage > 0,
+            $"只有敌方目标时，路径 AOE 预计伤害应计入敌方分量。 enemy={decision?.score_input?.estimated_enemy_damage}, total={decision?.score_input?.estimated_damage}"
+        );
+        _test.Eq(
+            decision?.score_input?.estimated_ally_damage ?? -1,
+            0,
+            "只有敌方目标时，路径 AOE 不应产生友方预计伤害。"
+        );
+        _test.Eq(
+            decision?.score_input?.estimated_enemy_damage ?? -1,
+            decision?.score_input?.estimated_damage ?? -2,
+            "只有敌方目标时，路径 AOE 敌方预计伤害应等于预计总伤害。"
+        );
+        _test.True(
             runtime.PreviewCommand(decision?.command)?.allowed == true,
             "旋风斩路径 AOE Action 生成的命令必须通过 preview_command。"
         );
@@ -254,19 +268,53 @@ public partial class run_battle_ai_charge_path_aoe_behavior_regression : Lifecyc
         runtime.SetupStateForTests(state);
         runtime._build_ai_action_plans();
 
+        BattleAiContext context = BuildAiContext(runtime, spinner);
+        context.trace_enabled = true;
         BattleAiDecision decision = runtime._ai_service
-            .ChooseCommand(BuildAiContext(runtime, spinner), captureTrace: false)
+            .ChooseCommand(context, captureTrace: false)
             ?.Decision;
-        _test.True(decision?.command != null, "运行时自动 Action plan 应能产出 AI 指令。");
+        string diagnostics = BuildRuntimeDecisionDiagnostics(context, decision);
+        _test.True(
+            decision?.command != null,
+            $"运行时自动 Action plan 应能产出 AI 指令。{diagnostics}"
+        );
         _test.Eq(
             decision?.command?.skill_id ?? (StringName)"",
             (StringName)"warrior_whirlwind_slash",
-            "未在 brain .tres 手写列出的 warrior_whirlwind_slash 应通过自动装配参与决策。"
+            $"未在 brain .tres 手写列出的 warrior_whirlwind_slash 应通过自动装配参与决策。{diagnostics}"
         );
         _test.True(
             decision?.score_input != null && decision.score_input.path_step_hit_count >= 2,
-            "运行时选择旋风斩时应携带路径 AOE 评分指标。"
+            $"运行时选择旋风斩时应携带路径 AOE 评分指标。{diagnostics}"
         );
+    }
+
+    private static string BuildRuntimeDecisionDiagnostics(
+        BattleAiContext context,
+        BattleAiDecision decision
+    )
+    {
+        BattleAiScoreInput score = decision?.score_input ?? decision?.skill_score_input;
+        var traces = new List<string>();
+        foreach (AiActionTrace trace in context?.GetActionTracesTyped() ?? Array.Empty<AiActionTrace>())
+        {
+            string opportunity = trace.Metadata.TryGetValue(
+                "combat_opportunity",
+                out object rawOpportunity
+            )
+                ? rawOpportunity?.ToString() ?? "null"
+                : "unclassified";
+            traces.Add(
+                $"{trace.ActionId}[opportunity={opportunity},eval={trace.EvaluationCount},"
+                    + $"candidates={trace.CandidateCount},blocks={string.Join(",", trace.BlockReasons)}]"
+            );
+        }
+        return
+            $" selected_action={decision?.action_id}, command={decision?.command?.command_type},"
+            + $" skill={decision?.command?.skill_id}, intent={score?.action_intent},"
+            + $" hit={score?.estimated_hit_rate_percent}, enemy_damage={score?.estimated_enemy_damage},"
+            + $" ally_damage={score?.estimated_ally_damage}, path_hits={score?.path_step_hit_count},"
+            + $" path_payoff={score?.path_step_payoff_score}; traces={string.Join(";", traces)}";
     }
 
     private void TestWhirlwindMissDoesNotGainChargeDistanceMastery()

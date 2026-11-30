@@ -106,6 +106,16 @@ public partial class BattleAiScoreService
         int currentDistanceValue = -1
     )
     {
+        if (positionObjectiveKind == BattlePositionObjectiveKind.DistanceFloorProgress)
+        {
+            // Only the shortfall to the floor earns progress. Keep the actual distances in the trace.
+            return BuildDistanceBandProgressScore(
+                Math.Min(distanceValue, desiredMinDistance),
+                desiredMinDistance,
+                desiredMinDistance,
+                Math.Min(currentDistanceValue, desiredMinDistance)
+            );
+        }
         if (distanceValue < 0 || desiredMinDistance < 0 || desiredMaxDistance < 0)
         {
             return 0;

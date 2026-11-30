@@ -15,7 +15,8 @@ internal sealed record BattlePracticeFrozenHeader(
     bool AuraAttuning,
     ulong EffectiveAffixMask,
     int HarmonyResonanceTier,
-    PrimalAspectKind PrimalAspect
+    PrimalAspectKind PrimalAspect,
+    int MeditationRecoveryPercent = 0
 )
 {
     internal static readonly BattlePracticeFrozenHeader Empty = new(
@@ -28,6 +29,8 @@ internal sealed record BattlePracticeFrozenHeader(
 
 internal record struct BattlePracticeMutableValues
 {
+    public long NextMeditationRecoveryAtTu;
+    public int MeditationRecoveryRemainder;
     public bool ManaAboveWaterline;
     public bool ManaLowDesperation;
     public bool AuraActive;

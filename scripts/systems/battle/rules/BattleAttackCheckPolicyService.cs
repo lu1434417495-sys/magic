@@ -10,6 +10,26 @@ internal class BattleAttackCheckPolicyService
     private static readonly StringName ROUTE_FORCE_HIT_NO_CRIT_PREVIEW = "force_hit_no_crit_preview";
     private static readonly StringName ROLL_KIND_SPELL_ATTACK = "spell_attack";
     private static readonly StringName ROLL_KIND_REPEAT_WEAPON_STAGE = "repeat_weapon_stage";
+    private static readonly StringName SOURCE_DOMAIN_OBSERVATION = "observation";
+    private static readonly StringName SOURCE_DOMAIN_EQUIPMENT = "equipment";
+    private static readonly StringName SOURCE_DOMAIN_IDENTITY_TRAIT = "identity_trait";
+    private static readonly StringName SOURCE_DOMAIN_SKILL_STATUS_STACK = "skill_status_stack";
+    private static readonly StringName SOURCE_DOMAIN_STATUS = "status";
+    private static readonly StringName SOURCE_DOMAIN_TERRAIN = "terrain";
+    private static readonly StringName SOURCE_ID_UNSEEN_TARGET = "unseen_target";
+    private static readonly StringName SOURCE_ID_REAR_ATTACK = "rear_attack";
+    private static readonly StringName STACK_KEY_VISUAL_OBSCUREMENT = "visual_obscurement";
+    private static readonly StringName STACK_KEY_EQUIPMENT_REAR_ATTACK = "equipment_rear_attack";
+    private static readonly StringName STACK_MODE_MAX = "max";
+    private static readonly StringName ENDPOINT_MODE_ATTACKER = "attacker";
+    private static readonly StringName ENDPOINT_MODE_TARGET = "target";
+    private static readonly StringName TARGET_TEAM_FILTER_ANY = "any";
+    private static readonly StringName FOOTPRINT_MODE_ANY_CELL = "any_cell";
+    private static readonly StringName COVERAGE_MODE_ENDPOINT = "endpoint";
+    private static readonly StringName DELIVERY_FILTER_ANY = "any";
+    private static readonly StringName APPLIES_TO_ATTACK_ROLL = "attack_roll";
+    private static readonly StringName APPLIES_TO_ATTACK_ADVANTAGE = "attack_advantage";
+    private static readonly StringName APPLIES_TO_ATTACK_DISADVANTAGE = "attack_disadvantage";
 
     private const int RepeatAttackPreviewStageGuard = 32;
     private BattleHitResolver _hitResolver;
@@ -69,18 +89,18 @@ internal class BattleAttackCheckPolicyService
         if (_observationGrid != null && context.attacker_view.VisualAttackDisadvantage(context.battle_state, _observationGrid, context.target_view))
             filteredSpecs.Add(new BattleAttackRollModifierSpec
             {
-                source_domain = "observation", source_id = "unseen_target", source_instance_id = "unseen_target",
-                label = "无法清楚看见目标", applies_to = "attack_disadvantage", modifier_delta = 1,
-                stack_key = "visual_obscurement", stack_mode = "max",
+                source_domain = SOURCE_DOMAIN_OBSERVATION, source_id = SOURCE_ID_UNSEEN_TARGET, source_instance_id = "unseen_target",
+                label = "无法清楚看见目标", applies_to = APPLIES_TO_ATTACK_DISADVANTAGE, modifier_delta = 1,
+                stack_key = STACK_KEY_VISUAL_OBSCUREMENT, stack_mode = STACK_MODE_MAX,
             });
         if (context.delivery_kind == BattleAttackDeliveryKind.MeleeWeapon)
         {
             int bonus = BattleEquipmentStealthRules.RearAttackBonus(context.attacker_view, context.target_view);
             if (bonus > 0) filteredSpecs.Add(new BattleAttackRollModifierSpec
             {
-                source_domain = "equipment", source_id = "rear_attack", source_instance_id = "rear_attack",
-                label = "背击", applies_to = "attack_roll", modifier_delta = bonus,
-                stack_key = "equipment_rear_attack", stack_mode = "max",
+                source_domain = SOURCE_DOMAIN_EQUIPMENT, source_id = SOURCE_ID_REAR_ATTACK, source_instance_id = "rear_attack",
+                label = "背击", applies_to = APPLIES_TO_ATTACK_ROLL, modifier_delta = bonus,
+                stack_key = STACK_KEY_EQUIPMENT_REAR_ATTACK, stack_mode = STACK_MODE_MAX,
             });
         }
 
@@ -620,14 +640,9 @@ internal class BattleAttackCheckPolicyService
             {
                 continue;
             }
-            StringName stackKeyName = spec.stack_key;
-            if (IsEmpty(stackKeyName))
-            {
-                stackKeyName = new StringName(
-                    $"__unique_{index}_{spec.source_domain}_{spec.source_id}_{spec.source_instance_id}"
-                );
-            }
-            string stackKey = stackKeyName.ToString();
+            string stackKey = IsEmpty(spec.stack_key)
+                ? $"__unique_{index}_{spec.source_domain}_{spec.source_id}_{spec.source_instance_id}"
+                : spec.stack_key.ToString();
             if (!grouped.ContainsKey(stackKey))
             {
                 grouped[stackKey] = new List<BattleAttackRollModifierSpec>();
@@ -761,19 +776,19 @@ internal class BattleAttackCheckPolicyService
         }
         return new BattleAttackRollModifierSpec
         {
-            source_domain = "identity_trait",
+            source_domain = SOURCE_DOMAIN_IDENTITY_TRAIT,
             source_id = BattleInnateTraitRules.NearbyAllyMeleeAttackStatusId,
             source_instance_id = attacker.UnitId.ToString(),
             label = "邻近协同",
             modifier_delta = bonus,
             stack_key = BattleInnateTraitRules.NearbyAllyMeleeAttackStatusId,
-            stack_mode = "max",
-            endpoint_mode = "attacker",
-            target_team_filter = "any",
-            footprint_mode = "any_cell",
-            coverage_mode = "endpoint",
-            attack_delivery_filter = "any",
-            applies_to = "attack_roll",
+            stack_mode = STACK_MODE_MAX,
+            endpoint_mode = ENDPOINT_MODE_ATTACKER,
+            target_team_filter = TARGET_TEAM_FILTER_ANY,
+            footprint_mode = FOOTPRINT_MODE_ANY_CELL,
+            coverage_mode = COVERAGE_MODE_ENDPOINT,
+            attack_delivery_filter = DELIVERY_FILTER_ANY,
+            applies_to = APPLIES_TO_ATTACK_ROLL,
         };
     }
 
@@ -785,7 +800,7 @@ internal class BattleAttackCheckPolicyService
         BattleUnitReadView attacker = context?.attacker_view ?? default;
         StringName statusId = profile?.AttackRollBonusStatusId ?? default;
         int divisor = profile?.AttackRollBonusStatusStackDivisor ?? 0;
-        if (!attacker.IsValid || statusId == "" || divisor <= 0)
+        if (!attacker.IsValid || IsEmpty(statusId) || divisor <= 0)
         {
             return null;
         }
@@ -797,17 +812,17 @@ internal class BattleAttackCheckPolicyService
         }
         return new BattleAttackRollModifierSpec
         {
-            source_domain = "skill_status_stack",
+            source_domain = SOURCE_DOMAIN_SKILL_STATUS_STACK,
             source_id = statusId,
             source_instance_id = context.skill_definition.SkillId.ToString(),
             label = $"{statusId}层数",
             modifier_delta = bonus,
             stack_key = context.skill_definition.SkillId,
-            stack_mode = "max",
-            target_team_filter = "any",
-            endpoint_mode = "target",
-            footprint_mode = "any_cell",
-            applies_to = "attack_roll",
+            stack_mode = STACK_MODE_MAX,
+            target_team_filter = TARGET_TEAM_FILTER_ANY,
+            endpoint_mode = ENDPOINT_MODE_TARGET,
+            footprint_mode = FOOTPRINT_MODE_ANY_CELL,
+            applies_to = APPLIES_TO_ATTACK_ROLL,
         };
     }
 
@@ -836,17 +851,17 @@ internal class BattleAttackCheckPolicyService
                 candidates.Add(
                     new BattleAttackRollModifierSpec
                     {
-                        source_domain = "status",
+                        source_domain = SOURCE_DOMAIN_STATUS,
                         source_id = status.StatusId,
                         source_instance_id = status.SourceUnitId.ToString(),
                         label = ResolveStatusModifierLabel(status),
                         modifier_delta = 0,
                         stack_key = status.StatusId,
-                        stack_mode = "max",
-                        target_team_filter = "any",
-                        endpoint_mode = "target",
-                        footprint_mode = "any_cell",
-                        applies_to = "attack_advantage",
+                        stack_mode = STACK_MODE_MAX,
+                        target_team_filter = TARGET_TEAM_FILTER_ANY,
+                        endpoint_mode = ENDPOINT_MODE_TARGET,
+                        footprint_mode = FOOTPRINT_MODE_ANY_CELL,
+                        applies_to = APPLIES_TO_ATTACK_ADVANTAGE,
                     }
                 );
             }
@@ -863,17 +878,17 @@ internal class BattleAttackCheckPolicyService
             candidates.Add(
                 new BattleAttackRollModifierSpec
                 {
-                    source_domain = "status",
+                    source_domain = SOURCE_DOMAIN_STATUS,
                     source_id = status.StatusId,
                     source_instance_id = status.SourceUnitId.ToString(),
                     label = ResolveStatusModifierLabel(status),
                     modifier_delta = -penalty,
                     stack_key = status.StatusId,
-                    stack_mode = "max",
-                    target_team_filter = "any",
-                    endpoint_mode = "target",
-                    footprint_mode = "any_cell",
-                    applies_to = "attack_roll",
+                    stack_mode = STACK_MODE_MAX,
+                    target_team_filter = TARGET_TEAM_FILTER_ANY,
+                    endpoint_mode = ENDPOINT_MODE_TARGET,
+                    footprint_mode = FOOTPRINT_MODE_ANY_CELL,
+                    applies_to = APPLIES_TO_ATTACK_ROLL,
                 }
             );
         }
@@ -892,17 +907,17 @@ internal class BattleAttackCheckPolicyService
             candidates.Add(
                 new BattleAttackRollModifierSpec
                 {
-                    source_domain = "status",
+                    source_domain = SOURCE_DOMAIN_STATUS,
                     source_id = status.StatusId,
                     source_instance_id = status.SourceUnitId.ToString(),
                     label = ResolveStatusModifierLabel(status),
                     modifier_delta = bonusPerStack * stacks,
                     stack_key = status.StatusId,
-                    stack_mode = "max",
-                    target_team_filter = "any",
-                    endpoint_mode = "target",
-                    footprint_mode = "any_cell",
-                    applies_to = "attack_roll",
+                    stack_mode = STACK_MODE_MAX,
+                    target_team_filter = TARGET_TEAM_FILTER_ANY,
+                    endpoint_mode = ENDPOINT_MODE_TARGET,
+                    footprint_mode = FOOTPRINT_MODE_ANY_CELL,
+                    applies_to = APPLIES_TO_ATTACK_ROLL,
                 }
             );
         }
@@ -974,7 +989,7 @@ internal class BattleAttackCheckPolicyService
                 }
                 if (IsEmpty(spec.source_domain))
                 {
-                    spec.source_domain = "terrain";
+                    spec.source_domain = SOURCE_DOMAIN_TERRAIN;
                 }
                 if (IsEmpty(spec.source_id))
                 {
@@ -1536,6 +1551,6 @@ internal class BattleAttackCheckPolicyService
 
     private static bool IsEmpty(StringName value)
     {
-        return value == null || string.IsNullOrEmpty(value.ToString());
+        return value == null || value.IsEmpty;
     }
 }

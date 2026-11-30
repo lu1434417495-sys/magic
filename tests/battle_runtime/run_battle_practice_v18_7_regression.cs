@@ -13,6 +13,8 @@ public partial class run_battle_practice_v18_7_regression : LifecycleTestSceneTr
         try
         {
             ReservedMpSetsWaterline();
+            MeditationRecoveryUsesStrictWaterlines();
+            MeditationRecoveryCarriesFractionsAndMarksChanges();
             TurtlePulsePausesUpkeep();
             PracticeStateIsDetached();
             EndingStaggerCannotKill();
@@ -26,6 +28,69 @@ public partial class run_battle_practice_v18_7_regression : LifecycleTestSceneTr
         {
             RequestTestExit(_test.Finish("Battle practice v18.7 regression"));
         }
+    }
+
+    private void MeditationRecoveryUsesStrictWaterlines()
+    {
+        foreach (var (start, expected) in new[] { (500, 510), (501, 521), (900, 920), (901, 931), (995, 1000) })
+        {
+            var unit = BuildUnit("mage", 0);
+            unit.attribute_snapshot.SetValue(AttributeService.MP_MAX, 1000);
+            unit.attribute_snapshot.SetValue(AttributeService.MP_MAX_UNRESERVED, 2000);
+            unit.SetCurrentMp(start);
+            unit.PracticeState.InitializeFrozen(
+                BattlePracticeFrozenHeader.Empty with
+                {
+                    ActiveMeditationId = "basic_meditation",
+                    MeditationRecoveryPercent = 100,
+                },
+                startAuraActive: false);
+            BattleMeditationRecoveryRules.Initialize(unit, 10);
+            _test.False(BattleMeditationRecoveryRules.ApplyDueRecovery(unit, 109), "First pulse requires 100 TU.");
+            _test.True(BattleMeditationRecoveryRules.ApplyDueRecovery(unit, 110), "First pulse is due at 100 elapsed TU.");
+            _test.Eq(unit.GetCurrentMp(), expected, $"Recovery at effective waterline {start}/1000.");
+            _test.False(BattleMeditationRecoveryRules.ApplyDueRecovery(unit, 110), "Same TU cannot pay twice.");
+        }
+
+        var smallPool = BuildUnit("small_pool", 0);
+        smallPool.attribute_snapshot.SetValue(AttributeService.MP_MAX, 10);
+        smallPool.SetCurrentMp(6);
+        smallPool.PracticeState.InitializeFrozen(
+            BattlePracticeFrozenHeader.Empty with { ActiveMeditationId = "basic_meditation", MeditationRecoveryPercent = 100 },
+            startAuraActive: false);
+        BattleMeditationRecoveryRules.Initialize(smallPool, 0);
+        BattleMeditationRecoveryRules.ApplyDueRecovery(smallPool, 100);
+        _test.Eq(smallPool.GetCurrentMp(), 8, "Apply the minimum one MP before doubling.");
+    }
+
+    private void MeditationRecoveryCarriesFractionsAndMarksChanges()
+    {
+        var unit = BuildUnit("mage", 0);
+        unit.attribute_snapshot.SetValue(AttributeService.MP_MAX, 420);
+        unit.SetCurrentMp(0);
+        unit.PracticeState.InitializeFrozen(
+            BattlePracticeFrozenHeader.Empty with { ActiveMeditationId = "meditation_clear_stream", MeditationRecoveryPercent = 135 },
+            startAuraActive: false);
+        var noMeditation = BuildUnit("no_method", 0);
+        var state = new BattleState();
+        state.SetUnit(unit);
+        state.SetUnit(noMeditation);
+        var hook = new BattlePracticeLifecycleHook();
+        hook.OnBattleInitialized(null, state);
+        using var batch = new BattleEventBatch();
+        state.timeline.current_tu = 100;
+        hook.OnProcessTimedEffects(null, state, batch);
+        _test.Eq(unit.GetCurrentMp(), 5, "First 5.67 MP pulse pays five whole MP.");
+        _test.True(batch.changed_unit_ids.Contains(unit.unit_id), "Recovery marks the affected unit.");
+        state.timeline.current_tu = 200;
+        hook.OnProcessTimedEffects(null, state, batch);
+        _test.Eq(unit.GetCurrentMp(), 11, "The next pulse includes fractional carry.");
+        _test.Eq(noMeditation.GetCurrentMp(), 40, "A unit without a meditation method does not recover MP.");
+
+        unit.SetCurrentMp(210);
+        state.timeline.current_tu = 400;
+        hook.OnProcessTimedEffects(null, state, batch);
+        _test.Eq(unit.GetCurrentMp(), 227, "Catch-up pulses recalculate the waterline after each recovery.");
     }
 
     private void ReservedMpSetsWaterline()

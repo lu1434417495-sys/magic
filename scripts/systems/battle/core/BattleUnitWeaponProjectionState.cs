@@ -77,6 +77,25 @@ internal readonly record struct BattleWeaponProjectionValues(
     StringName PhysicalDamageTag
 )
 {
+    private static readonly StringName EmptyStringName = new("");
+
+    private static readonly BattleWeaponProjectionValues ClearValues = new(
+        BattleUnitState.ToStringName(BattleWeaponProfileKind.None),
+        EmptyStringName,
+        EmptyStringName,
+        EmptyStringName,
+        EmptyStringName,
+        EmptyStringName,
+        BattleUnitState.ToStringName(BattleWeaponGripKind.None),
+        0,
+        BattleWeaponDiceValues.PresentEmpty,
+        BattleWeaponDiceValues.PresentEmpty,
+        false,
+        false,
+        false,
+        EmptyStringName
+    );
+
     internal DamageNatureKind DamageNature { get; init; }
     internal WeaponMaterialKind Material { get; init; }
 
@@ -97,7 +116,7 @@ internal readonly record struct BattleWeaponProjectionValues(
         : this(
             profileKind,
             itemId,
-            new StringName(""),
+            EmptyStringName,
             profileTypeId,
             rangeType,
             family,
@@ -116,23 +135,7 @@ internal readonly record struct BattleWeaponProjectionValues(
     internal BattleWeaponDiceValues ActiveDice =>
         UsesTwoHands ? TwoHandedDice : OneHandedDice;
 
-    internal static BattleWeaponProjectionValues Clear =>
-        new(
-            BattleUnitState.ToStringName(BattleWeaponProfileKind.None),
-            new StringName(""),
-            new StringName(""),
-            new StringName(""),
-            new StringName(""),
-            new StringName(""),
-            BattleUnitState.ToStringName(BattleWeaponGripKind.None),
-            0,
-            BattleWeaponDiceValues.PresentEmpty,
-            BattleWeaponDiceValues.PresentEmpty,
-            false,
-            false,
-            false,
-            new StringName("")
-        );
+    internal static BattleWeaponProjectionValues Clear => ClearValues;
 }
 
 internal readonly record struct BattleUnitWeaponProjectionReadView(
@@ -165,6 +168,7 @@ internal readonly record struct BattleUnitWeaponProjectionSnapshot(
 
 internal sealed class BattleUnitWeaponProjectionState
 {
+    private static readonly StringName EmptyStringName = new("");
     private BattleWeaponProjectionValues _values =
         BattleWeaponProjectionValues.Clear;
 
@@ -266,7 +270,9 @@ internal sealed class BattleUnitWeaponProjectionState
         };
     }
 
-    internal void NormalizeCanonicalInPlace()
+    internal void NormalizeCanonicalInPlace() => _values = ReadCanonical();
+
+    internal BattleWeaponProjectionValues ReadCanonical()
     {
         StringName profileKind = NormalizeProfileKind(
             _values.ProfileKind
@@ -276,8 +282,7 @@ internal sealed class BattleUnitWeaponProjectionState
             == BattleUnitState.ToStringName(BattleWeaponProfileKind.None)
         )
         {
-            Clear();
-            return;
+            return BattleWeaponProjectionValues.Clear;
         }
 
         StringName currentGrip = NormalizeGrip(_values.CurrentGrip);
@@ -318,7 +323,7 @@ internal sealed class BattleUnitWeaponProjectionState
             usesTwoHands = false;
         }
 
-        _values = _values with
+        return _values with
         {
             ProfileKind = profileKind,
             RangeType = NormalizeStringName(_values.RangeType),
@@ -399,5 +404,5 @@ internal sealed class BattleUnitWeaponProjectionState
     }
 
     private static StringName NormalizeStringName(StringName value) =>
-        value ?? new StringName("");
+        value ?? EmptyStringName;
 }

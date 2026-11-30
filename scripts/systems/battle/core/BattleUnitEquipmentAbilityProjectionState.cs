@@ -454,7 +454,8 @@ internal sealed class BattleUnitEquipmentAbilityProjectionState
         {
             if (
                 modifier != null
-                && modifier.ModifierId != ""
+                && modifier.ModifierId != null
+                && !modifier.ModifierId.IsEmpty
                 && BattleCognitionContentRules.IsKnown(
                     modifier.Ceiling
                 )

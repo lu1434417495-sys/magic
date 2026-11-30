@@ -116,36 +116,48 @@ public class BattleTerrainEffectState
         "field_lifetime_updated_tu",
     };
 
+    private static readonly StringName EmptyStringName = new("");
+    private static readonly StringName DefaultEffectType = "damage";
+    private static readonly StringName DefaultLifetimePolicy = "timed";
+    private static readonly StringName LifetimePolicyBattle = "battle";
+    private static readonly StringName DefaultStackBehavior = "refresh";
+    private static readonly StringName DefaultTargetTeamFilter = "any";
+
+    private static readonly HashSet<string> FormalParamKeySet = new(
+        FormalParamKeys,
+        StringComparer.Ordinal
+    );
+
     public int source_skill_level { get; set; }
     public int field_created_tu { get; set; }
     public long field_creation_sequence { get; set; }
     public int placement_height { get; set; }
     public int field_lifetime_updated_tu { get; set; }
     public int GetRemainingTuAt(int currentTu) => Math.Max(remaining_tu - Math.Max(currentTu - field_lifetime_updated_tu, 0), 0);
-    public bool IsActiveAt(int currentTu) => lifetime_policy == "battle" || GetRemainingTuAt(currentTu) > 0;
+    public bool IsActiveAt(int currentTu) => lifetime_policy == LifetimePolicyBattle || GetRemainingTuAt(currentTu) > 0;
 
-    public StringName field_instance_id { get; set; } = "";
-    public StringName effect_id { get; set; } = "";
-    public StringName effect_type { get; set; } = "damage";
+    public StringName field_instance_id { get; set; } = EmptyStringName;
+    public StringName effect_id { get; set; } = EmptyStringName;
+    public StringName effect_type { get; set; } = DefaultEffectType;
     internal BattleTerrainEffectRuntimeKind RuntimeEffectKind
     {
         get => BattleTypedNames.ToTerrainEffectRuntimeKind(effect_type);
         set => effect_type = BattleTypedNames.ToStringName(value);
     }
-    public StringName lifetime_policy { get; set; } = "timed";
+    public StringName lifetime_policy { get; set; } = DefaultLifetimePolicy;
     public int move_cost_delta { get; set; }
-    public StringName applied_status_id { get; set; } = "";
+    public StringName applied_status_id { get; set; } = EmptyStringName;
     public int applied_status_duration_tu { get; set; }
-    public StringName render_overlay_id { get; set; } = "";
+    public StringName render_overlay_id { get; set; } = EmptyStringName;
     public int overlay_priority { get; set; }
     public string display_name { get; set; } = "";
     public List<StringName> effect_tags { get; set; } = new();
     public BattleAttackRollModifierSpec accuracy_modifier_spec { get; set; }
-    public StringName does_not_stack_with_status_id { get; set; } = "";
+    public StringName does_not_stack_with_status_id { get; set; } = EmptyStringName;
     public List<StringName> does_not_stack_with_status_ids { get; set; } = new();
-    public StringName contact_status_id { get; set; } = "";
+    public StringName contact_status_id { get; set; } = EmptyStringName;
     public int contact_status_duration_tu { get; set; }
-    public StringName contact_stack_behavior { get; set; } = "refresh";
+    public StringName contact_stack_behavior { get; set; } = DefaultStackBehavior;
     public int contact_stack_limit { get; set; }
     public string contact_status_display_label { get; set; } = "";
     public bool contact_counts_as_debuff_override { get; set; }
@@ -155,8 +167,8 @@ public class BattleTerrainEffectState
     public bool contact_dispellable_harmful_magic { get; set; }
     public bool contact_dispellable_beneficial_magic { get; set; }
     public int contact_save_dc { get; set; }
-    public StringName contact_save_ability { get; set; } = "";
-    public StringName contact_save_tag { get; set; } = "";
+    public StringName contact_save_ability { get; set; } = EmptyStringName;
+    public StringName contact_save_tag { get; set; } = EmptyStringName;
     public bool contact_apply_on_save_failure { get; set; }
     public int contact_tick_interval_tu { get; set; }
     public int contact_timeline_damage_dice_count { get; set; }
@@ -165,9 +177,9 @@ public class BattleTerrainEffectState
     public int contact_damage_dice_count { get; set; }
     public int contact_damage_dice_sides { get; set; }
     public int contact_damage_flat_bonus { get; set; }
-    public StringName contact_damage_tag { get; set; } = "";
-    public StringName contact_blocked_by_trait_id { get; set; } = "";
-    public StringName terrain_contact_mode { get; set; } = "";
+    public StringName contact_damage_tag { get; set; } = EmptyStringName;
+    public StringName contact_blocked_by_trait_id { get; set; } = EmptyStringName;
+    public StringName terrain_contact_mode { get; set; } = EmptyStringName;
     internal CombatTerrainContactMode TerrainContactModeKind =>
         CombatTerrainContactModeRules.ToMode(terrain_contact_mode);
     public int terrain_remaining_effective_triggers { get; set; }
@@ -175,15 +187,15 @@ public class BattleTerrainEffectState
     public bool terrain_recheck_from_inside { get; set; }
     public int terrain_max_active_instances_per_source { get; set; }
     public bool terrain_replace_existing_from_source { get; set; }
-    public StringName source_unit_id { get; set; } = "";
-    public StringName source_skill_id { get; set; } = "";
-    public StringName target_team_filter { get; set; } = "any";
+    public StringName source_unit_id { get; set; } = EmptyStringName;
+    public StringName source_skill_id { get; set; } = EmptyStringName;
+    public StringName target_team_filter { get; set; } = DefaultTargetTeamFilter;
     public int power { get; set; }
-    public StringName damage_tag { get; set; } = "";
+    public StringName damage_tag { get; set; } = EmptyStringName;
     public int remaining_tu { get; set; }
     public int tick_interval_tu { get; set; }
     public int next_tick_at_tu { get; set; }
-    public StringName stack_behavior { get; set; } = "refresh";
+    public StringName stack_behavior { get; set; } = DefaultStackBehavior;
     private readonly Dictionary<string, object> _params = new(System.StringComparer.Ordinal);
     public GDictionary @params
     {
@@ -427,19 +439,215 @@ public class BattleTerrainEffectState
     )
     {
         var duplicated = new List<BattleTerrainEffectState>();
-        foreach (
-            BattleTerrainEffectState effectState in
-            effect_states ?? System.Array.Empty<BattleTerrainEffectState>()
-        )
+        if (effect_states == null)
+        {
+            return duplicated;
+        }
+        foreach (BattleTerrainEffectState effectState in effect_states)
         {
             if (effectState == null)
                 continue;
-            using GodotProjectionLease<GDictionary> lease = effectState.ToDictionaryLease();
-            BattleTerrainEffectState copy = FromDictionary(lease.Value);
+            BattleTerrainEffectState copy = effectState.TryDuplicateValid();
             if (copy != null)
                 duplicated.Add(copy);
         }
         return duplicated;
+    }
+
+    internal BattleTerrainEffectState TryDuplicateValid()
+    {
+        if (HasAnyFormalParamKey(_params))
+        {
+            using GodotProjectionLease<GDictionary> lease = ToDictionaryLease();
+            return FromDictionary(lease.Value);
+        }
+
+        if (
+            IsEmpty(field_instance_id)
+            || IsEmpty(effect_id)
+            || IsEmpty(effect_type)
+            || IsEmpty(target_team_filter)
+            || IsEmpty(stack_behavior)
+        )
+        {
+            return null;
+        }
+        if (!CombatTargetTeamContentRules.IsValidSkillTargetTeamFilter(target_team_filter))
+        {
+            return null;
+        }
+        if (
+            field_creation_sequence < 0
+            || remaining_tu < 0
+            || tick_interval_tu < 0
+            || next_tick_at_tu < 0
+            || source_skill_level < 0
+            || field_created_tu < 0
+            || field_lifetime_updated_tu < 0
+        )
+        {
+            return null;
+        }
+
+        bool hasContactMode = !IsEmpty(terrain_contact_mode);
+        var copy = new BattleTerrainEffectState
+        {
+            field_instance_id = field_instance_id,
+            source_skill_level = source_skill_level,
+            field_created_tu = field_created_tu,
+            field_creation_sequence = field_creation_sequence,
+            placement_height = placement_height,
+            field_lifetime_updated_tu = field_lifetime_updated_tu,
+
+            effect_id = effect_id,
+            effect_type = effect_type,
+            applied_status_id = applied_status_id ?? EmptyStringName,
+            applied_status_duration_tu = applied_status_duration_tu,
+            render_overlay_id = render_overlay_id ?? EmptyStringName,
+            overlay_priority = overlay_priority,
+            display_name = display_name ?? "",
+            effect_tags = DuplicateNonEmptyStringNameList(effect_tags),
+            accuracy_modifier_spec = TryDuplicateValidAccuracyModifierSpec(accuracy_modifier_spec),
+            does_not_stack_with_status_id = does_not_stack_with_status_id ?? EmptyStringName,
+            does_not_stack_with_status_ids = DuplicateNonEmptyStringNameList(
+                does_not_stack_with_status_ids
+            ),
+            contact_status_id = contact_status_id ?? EmptyStringName,
+            contact_status_duration_tu =
+                contact_status_duration_tu > 0 ? contact_status_duration_tu : 0,
+            contact_stack_behavior = !IsEmpty(contact_stack_behavior)
+                ? contact_stack_behavior
+                : EmptyStringName,
+            contact_stack_limit = contact_stack_limit > 0 ? contact_stack_limit : 0,
+            contact_status_display_label = contact_status_display_label ?? "",
+            contact_counts_as_debuff_override = contact_counts_as_debuff_override,
+            contact_counts_as_debuff =
+                contact_counts_as_debuff_override && contact_counts_as_debuff,
+            contact_undispellable = contact_undispellable,
+            contact_dispellable_magic = contact_dispellable_magic,
+            contact_dispellable_harmful_magic = contact_dispellable_harmful_magic,
+            contact_dispellable_beneficial_magic = contact_dispellable_beneficial_magic,
+            contact_save_dc = contact_save_dc > 0 ? contact_save_dc : 0,
+            contact_save_ability = contact_save_ability ?? EmptyStringName,
+            contact_save_tag = contact_save_tag ?? EmptyStringName,
+            contact_apply_on_save_failure = contact_apply_on_save_failure,
+            contact_tick_interval_tu = contact_tick_interval_tu > 0 ? contact_tick_interval_tu : 0,
+            contact_timeline_damage_dice_count =
+                contact_timeline_damage_dice_count > 0 ? contact_timeline_damage_dice_count : 0,
+            contact_timeline_damage_dice_sides =
+                contact_timeline_damage_dice_sides > 0 ? contact_timeline_damage_dice_sides : 0,
+            contact_timeline_damage_flat_bonus =
+                contact_timeline_damage_flat_bonus > 0 ? contact_timeline_damage_flat_bonus : 0,
+            contact_damage_dice_count =
+                contact_damage_dice_count > 0 ? contact_damage_dice_count : 0,
+            contact_damage_dice_sides =
+                contact_damage_dice_sides > 0 ? contact_damage_dice_sides : 0,
+            contact_damage_flat_bonus =
+                contact_damage_flat_bonus > 0 ? contact_damage_flat_bonus : 0,
+            contact_damage_tag = contact_damage_tag ?? EmptyStringName,
+            contact_blocked_by_trait_id = contact_blocked_by_trait_id ?? EmptyStringName,
+            terrain_contact_mode = hasContactMode ? terrain_contact_mode : EmptyStringName,
+            terrain_remaining_effective_triggers = hasContactMode
+                ? terrain_remaining_effective_triggers
+                : 0,
+            terrain_requires_ground_contact = terrain_requires_ground_contact,
+            terrain_recheck_from_inside = hasContactMode && terrain_recheck_from_inside,
+            terrain_max_active_instances_per_source = terrain_max_active_instances_per_source,
+            terrain_replace_existing_from_source = terrain_replace_existing_from_source,
+            source_unit_id = source_unit_id ?? EmptyStringName,
+            source_skill_id = source_skill_id ?? EmptyStringName,
+            target_team_filter = target_team_filter,
+            power = power,
+            damage_tag = damage_tag ?? EmptyStringName,
+            remaining_tu = remaining_tu,
+            tick_interval_tu = tick_interval_tu,
+            next_tick_at_tu = next_tick_at_tu,
+            stack_behavior = stack_behavior,
+            lifetime_policy = !IsEmpty(lifetime_policy) ? lifetime_policy : DefaultLifetimePolicy,
+            move_cost_delta = move_cost_delta,
+        };
+        if (_params.Count > 0)
+        {
+            copy.SetParamsTyped(_params);
+        }
+        return copy;
+    }
+
+    private static bool IsEmpty(StringName value) => value == null || value.IsEmpty;
+
+    private static bool HasAnyFormalParamKey(Dictionary<string, object> parameters)
+    {
+        if (parameters == null || parameters.Count == 0)
+        {
+            return false;
+        }
+        foreach (string key in parameters.Keys)
+        {
+            if (FormalParamKeySet.Contains(key))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static List<StringName> DuplicateNonEmptyStringNameList(List<StringName> values)
+    {
+        if (values == null || values.Count == 0)
+        {
+            return new List<StringName>();
+        }
+        var result = new List<StringName>(values.Count);
+        for (int i = 0; i < values.Count; i++)
+        {
+            StringName value = values[i];
+            if (!IsEmpty(value))
+            {
+                result.Add(value);
+            }
+        }
+        return result;
+    }
+
+    private static BattleAttackRollModifierSpec TryDuplicateValidAccuracyModifierSpec(
+        BattleAttackRollModifierSpec spec
+    )
+    {
+        if (spec == null)
+        {
+            return null;
+        }
+        if (
+            !CombatTargetTeamContentRules.IsValidSkillTargetTeamFilter(spec.target_team_filter)
+            || spec.StackModeKind == BattleAttackRollModifierStackMode.Unknown
+            || spec.EndpointModeKind == BattleAttackRollModifierEndpointMode.Unknown
+            || spec.FootprintModeKind == BattleAttackRollModifierFootprintMode.Unknown
+            || spec.CoverageModeKind == BattleAttackRollModifierCoverageMode.Unknown
+            || spec.DeliveryFilterKind == BattleAttackRollModifierDeliveryFilter.Unknown
+            || spec.AppliesToKind == BattleAttackRollModifierApplyTarget.Unknown
+        )
+        {
+            return null;
+        }
+        return new BattleAttackRollModifierSpec
+        {
+            source_domain = spec.source_domain ?? EmptyStringName,
+            source_id = spec.source_id ?? EmptyStringName,
+            source_instance_id = spec.source_instance_id ?? "",
+            label = spec.label ?? "",
+            modifier_delta = spec.modifier_delta,
+            stack_key = spec.stack_key ?? EmptyStringName,
+            stack_mode = spec.stack_mode,
+            roll_kind_filter = spec.roll_kind_filter ?? EmptyStringName,
+            endpoint_mode = spec.endpoint_mode,
+            distance_min_exclusive = spec.distance_min_exclusive,
+            distance_max_inclusive = spec.distance_max_inclusive,
+            target_team_filter = spec.target_team_filter,
+            footprint_mode = spec.footprint_mode,
+            coverage_mode = spec.coverage_mode,
+            attack_delivery_filter = spec.attack_delivery_filter,
+            applies_to = spec.applies_to,
+        };
     }
 
     internal BattleTerrainEffectState DuplicateForMutationSnapshotExact()
@@ -552,7 +760,7 @@ public class BattleTerrainEffectState
         Dictionary<string, object> projected = RuntimePlainPayload.CloneDictionary(_params);
         projected["lifetime_policy"] = lifetime_policy.ToString();
         projected["move_cost_delta"] = move_cost_delta;
-        if (render_overlay_id != "")
+        if (!IsEmpty(render_overlay_id))
         {
             projected["render_overlay_id"] = render_overlay_id.ToString();
         }
@@ -595,7 +803,7 @@ public class BattleTerrainEffectState
                 ["attack_delivery_filter"] = accuracy_modifier_spec.attack_delivery_filter.ToString(),
             };
         }
-        if (does_not_stack_with_status_id != "")
+        if (!IsEmpty(does_not_stack_with_status_id))
         {
             projected["does_not_stack_with_status_id"] = does_not_stack_with_status_id.ToString();
         }
@@ -606,7 +814,7 @@ public class BattleTerrainEffectState
                 statusIds.Add(statusId.ToString());
             projected["does_not_stack_with_status_ids"] = statusIds;
         }
-        if (contact_status_id != "")
+        if (!IsEmpty(contact_status_id))
         {
             projected["contact_status_id"] = contact_status_id.ToString();
         }
@@ -614,7 +822,7 @@ public class BattleTerrainEffectState
         {
             projected["contact_status_duration_tu"] = contact_status_duration_tu;
         }
-        if (contact_stack_behavior != "")
+        if (!IsEmpty(contact_stack_behavior))
         {
             projected["contact_stack_behavior"] = contact_stack_behavior.ToString();
         }
@@ -651,11 +859,11 @@ public class BattleTerrainEffectState
         {
             projected["contact_save_dc"] = contact_save_dc;
         }
-        if (contact_save_ability != "")
+        if (!IsEmpty(contact_save_ability))
         {
             projected["contact_save_ability"] = contact_save_ability.ToString();
         }
-        if (contact_save_tag != "")
+        if (!IsEmpty(contact_save_tag))
         {
             projected["contact_save_tag"] = contact_save_tag.ToString();
         }
@@ -694,18 +902,18 @@ public class BattleTerrainEffectState
         {
             projected["contact_damage_flat_bonus"] = contact_damage_flat_bonus;
         }
-        if (contact_damage_tag != null && contact_damage_tag != "")
+        if (!IsEmpty(contact_damage_tag))
         {
             projected["contact_damage_tag"] = contact_damage_tag.ToString();
         }
-        if (contact_blocked_by_trait_id != "")
+        if (!IsEmpty(contact_blocked_by_trait_id))
         {
             projected["contact_blocked_by_trait_id"] = contact_blocked_by_trait_id.ToString();
         }
         projected["terrain_requires_ground_contact"] = terrain_requires_ground_contact;
         projected["terrain_max_active_instances_per_source"] = terrain_max_active_instances_per_source;
         projected["terrain_replace_existing_from_source"] = terrain_replace_existing_from_source;
-        if (terrain_contact_mode != null && terrain_contact_mode != "")
+        if (!IsEmpty(terrain_contact_mode))
         {
             projected["terrain_contact_mode"] = terrain_contact_mode.ToString();
             projected["terrain_remaining_effective_triggers"] =
@@ -759,7 +967,7 @@ public class BattleTerrainEffectState
     private static StringName ReadLifetimePolicy(GDictionary parameters)
     {
         StringName lifetimePolicy = GetStringName(parameters, "lifetime_policy");
-        return lifetimePolicy != "" ? lifetimePolicy : new StringName("timed");
+        return !IsEmpty(lifetimePolicy) ? lifetimePolicy : DefaultLifetimePolicy;
     }
 
     private static BattleAttackRollModifierSpec ParseAccuracyModifierSpec(GDictionary parameters)

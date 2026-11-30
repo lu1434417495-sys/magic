@@ -27,6 +27,7 @@ internal readonly record struct BattleUnitKnownSkillSnapshot(
 
 internal readonly struct BattleKnownActiveSkillReadView
 {
+    private static readonly StringName EmptyStringName = new("");
     private static readonly StringNameList Empty = new();
     private readonly StringNameList _values;
 
@@ -50,7 +51,7 @@ internal readonly struct BattleKnownActiveSkillReadView
     {
         if (Values.Count == 0)
         {
-            skillId = new StringName("");
+            skillId = EmptyStringName;
             return false;
         }
 
@@ -62,7 +63,7 @@ internal readonly struct BattleKnownActiveSkillReadView
         Values.GetEnumerator();
 
     private static bool IsEmpty(StringName value) =>
-        value == null || string.IsNullOrEmpty(value.ToString());
+        value == null || value.IsEmpty;
 }
 
 internal readonly struct BattleKnownSkillLevelReadView
@@ -103,6 +104,7 @@ internal readonly record struct BattleUnitKnownSkillReadView(
 
 internal sealed class BattleUnitKnownSkillState
 {
+    private static readonly StringName EmptyStringName = new("");
     private StringNameList _activeSkillIds = new();
     private BattleStringNameIntMap _skillLevels = new();
     private BattleStringNameIntMap _lockHitBonuses = new();
@@ -134,7 +136,7 @@ internal sealed class BattleUnitKnownSkillState
     )
     {
         _activeSkillIds = new StringNameList();
-        if (skillIds == null)
+        if (skillIds == null || (skillIds is ICollection<StringName> col && col.Count == 0))
         {
             MarkActionPlanChanged();
             return;
@@ -168,8 +170,8 @@ internal sealed class BattleUnitKnownSkillState
     internal int GetSkillLevel(StringName skillId, int fallback = 0) =>
         !IsEmpty(skillId)
         && _skillLevels != null
-        && _skillLevels.ContainsKey(skillId)
-            ? _skillLevels.Get(skillId, fallback)
+        && _skillLevels.TryGetValue(skillId, out int level)
+            ? level
             : fallback;
 
     internal bool HasSkillLevel(StringName skillId) =>
@@ -182,15 +184,24 @@ internal sealed class BattleUnitKnownSkillState
         bool preserveZero
     )
     {
-        _skillLevels = new BattleStringNameIntMap();
-        if (values == null)
+        if (values == null || values.Count == 0)
         {
+            _skillLevels = new BattleStringNameIntMap();
             MarkActionPlanChanged();
             return;
         }
 
-        foreach (KeyValuePair<StringName, int> entry in values)
-            SetSkillLevelNormalized(entry.Key, entry.Value, preserveZero);
+        _skillLevels = new BattleStringNameIntMap(values.Count);
+        if (values is Dictionary<StringName, int> dict)
+        {
+            foreach (KeyValuePair<StringName, int> entry in dict)
+                SetSkillLevelNormalized(entry.Key, entry.Value, preserveZero);
+        }
+        else
+        {
+            foreach (KeyValuePair<StringName, int> entry in values)
+                SetSkillLevelNormalized(entry.Key, entry.Value, preserveZero);
+        }
         MarkActionPlanChanged();
     }
 
@@ -247,9 +258,19 @@ internal sealed class BattleUnitKnownSkillState
         IReadOnlyDictionary<StringName, int> values
     )
     {
-        _lockHitBonuses = new BattleStringNameIntMap();
-        if (values == null)
+        if (values == null || values.Count == 0)
+        {
+            _lockHitBonuses = new BattleStringNameIntMap();
             return;
+        }
+
+        _lockHitBonuses = new BattleStringNameIntMap(values.Count);
+        if (values is Dictionary<StringName, int> dict)
+        {
+            foreach (KeyValuePair<StringName, int> entry in dict)
+                SetLockHitBonusNormalized(entry.Key, entry.Value);
+            return;
+        }
 
         foreach (KeyValuePair<StringName, int> entry in values)
             SetLockHitBonusNormalized(entry.Key, entry.Value);
@@ -323,10 +344,10 @@ internal sealed class BattleUnitKnownSkillState
     }
 
     private static StringName Normalize(StringName value) =>
-        value ?? new StringName("");
+        value ?? EmptyStringName;
 
     private static bool IsEmpty(StringName value) =>
-        value == null || string.IsNullOrEmpty(value.ToString());
+        value == null || value.IsEmpty;
 
     private void MarkActionPlanChanged() =>
         _actionPlanRevision = unchecked(_actionPlanRevision + 1);

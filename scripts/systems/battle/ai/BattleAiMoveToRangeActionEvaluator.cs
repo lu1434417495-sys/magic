@@ -334,6 +334,7 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
                 )
                 {
                     BattleAiCandidateRequest request = BuildCandidateRequest(
+                        context,
                         query,
                         query?.GetUnitSnapshot(target?.unit_id ?? new StringName(""))
                     );
@@ -369,11 +370,12 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
     }
 
     private BattleAiCandidateRequest BuildCandidateRequest(
+        BattleAiContext context,
         BattleAiQueryService query,
         BattleAiUnitSnapshot focusTarget
     )
     {
-        if (query == null)
+        if (context == null || query == null)
         {
             return null;
         }
@@ -385,13 +387,30 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
             return null;
         }
 
-        bool aoeSetupEnabled = HasGroundAoeSetupSkill(query);
-        int effectiveAttackRange = ResolveEffectiveAttackRange(query, aoeSetupEnabled);
+        List<BattleAvailableSkillEntry> castableRangeEntries = ResolveCastableRangeSkillEntries(
+            context,
+            allowAllKnownWhenEmpty: false
+        );
+        var eligibleRangeSkillIds = new List<StringName>(castableRangeEntries.Count);
+        foreach (BattleAvailableSkillEntry entry in castableRangeEntries)
+        {
+            eligibleRangeSkillIds.Add(entry.EntryRef.SkillId);
+        }
+        bool aoeSetupEnabled = HasGroundAoeSetupSkill(query, eligibleRangeSkillIds);
+        int effectiveAttackRange = ResolveEffectiveAttackRange(
+            query,
+            eligibleRangeSkillIds,
+            aoeSetupEnabled
+        );
         int resolvedMinDistance = Mathf.Max(desired_min_distance, 0);
         int resolvedMaxDistance = desired_max_distance;
         if (effectiveAttackRange >= 0)
         {
             resolvedMaxDistance = effectiveAttackRange;
+        }
+        if (resolvedMaxDistance >= 0 && resolvedMinDistance > resolvedMaxDistance)
+        {
+            resolvedMinDistance = resolvedMaxDistance;
         }
         resolvedMaxDistance = Mathf.Max(resolvedMaxDistance, resolvedMinDistance);
 
@@ -424,7 +443,7 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
             new MoveToRangeTacticalParams
             {
                 TargetSelector = target_selector,
-                RangeSkillIds = new List<StringName>(range_skill_ids),
+                RangeSkillIds = eligibleRangeSkillIds,
                 PositionObjectiveKind = "distance_band_progress",
                 AoeSetupEnabled = aoeSetupEnabled,
                 AoeSetupMinTargetCount = Mathf.Max(aoe_setup_min_target_count, 1),
@@ -1752,6 +1771,57 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         return distanceContract;
     }
 
+    private List<BattleAvailableSkillEntry> ResolveCastableRangeSkillEntries(
+        BattleAiContext context,
+        bool allowAllKnownWhenEmpty
+    )
+    {
+        var castableEntries = new List<BattleAvailableSkillEntry>();
+        if (context?.unit_state == null)
+        {
+            return castableEntries;
+        }
+        if (!allowAllKnownWhenEmpty && range_skill_ids.Count == 0)
+        {
+            return castableEntries;
+        }
+
+        var seenSkillIds = new HashSet<StringName>();
+        foreach (
+            BattleAvailableSkillEntry entry in _helper.ResolveAvailableSkillEntries(
+                context,
+                range_skill_ids
+            )
+        )
+        {
+            if (entry == null)
+            {
+                continue;
+            }
+            StringName skillId = entry.EntryRef.SkillId;
+            if (skillId == "" || seenSkillIds.Contains(skillId))
+            {
+                continue;
+            }
+            SkillDefinition skillDefinition = _helper.GetSkillDefinition(context, entry);
+            if (skillDefinition?.CombatProfile == null)
+            {
+                continue;
+            }
+            if (
+                BattleSkillCastBlockReasonKinds.IsBlocked(
+                    _helper.GetSkillCastBlockReason(context, skillDefinition, entry)
+                )
+            )
+            {
+                continue;
+            }
+            seenSkillIds.Add(skillId);
+            castableEntries.Add(entry);
+        }
+        return castableEntries;
+    }
+
     private int ResolveEffectiveAttackRange(BattleAiContext context)
     {
         if (context?.unit_state == null)
@@ -1759,57 +1829,45 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
             return -1;
         }
 
-        int bestGroundAoeCastRange = -1;
-        int bestFallbackRange = -1;
-        foreach (StringName skillId in _resolve_known_skill_ids(context, range_skill_ids))
+        int bestRange = -1;
+        foreach (
+            BattleAvailableSkillEntry entry in ResolveCastableRangeSkillEntries(
+                context,
+                allowAllKnownWhenEmpty: true
+            )
+        )
         {
-            if (skillId == "")
-            {
-                continue;
-            }
-            SkillDefinition skillDefinition = _get_skill_definition(context, skillId);
+            SkillDefinition skillDefinition = _helper.GetSkillDefinition(context, entry);
             if (skillDefinition?.CombatProfile == null)
             {
                 continue;
             }
-            if (
-                BattleSkillCastBlockReasonKinds.IsBlocked(
-                    _get_skill_cast_block_reason(context, skillDefinition)
-                )
-            )
-            {
-                continue;
-            }
-            if (
+            int skillRange =
                 enable_aoe_setup_positioning
                 && IsGroundAoeSkill(context.unit_state, skillDefinition, context.skill_catalog)
-            )
-            {
-                bestGroundAoeCastRange = Mathf.Max(
-                    bestGroundAoeCastRange,
-                    BattleRangeService.GetEffectiveSkillRange(
+                    ? BattleRangeService.GetEffectiveSkillRange(
                         context.unit_state,
                         skillDefinition,
                         context.skill_catalog
                     )
-                );
-            }
-            bestFallbackRange = Mathf.Max(
-                bestFallbackRange,
-                BattleRangeService.GetEffectiveSkillDistanceContractRange(
-                    context.unit_state,
-                    skillDefinition,
-                    context.skill_catalog
-                )
-            );
+                    : BattleRangeService.GetEffectiveSkillDistanceContractRange(
+                        context.unit_state,
+                        skillDefinition,
+                        context.skill_catalog
+                    );
+            bestRange = Mathf.Max(bestRange, skillRange);
         }
-        return bestGroundAoeCastRange >= 0 ? bestGroundAoeCastRange : bestFallbackRange;
+        return bestRange;
     }
 
-    private int ResolveEffectiveAttackRange(BattleAiQueryService query, bool useGroundAoeCastRange)
+    private static int ResolveEffectiveAttackRange(
+        BattleAiQueryService query,
+        IReadOnlyList<StringName> eligibleRangeSkillIds,
+        bool useGroundAoeCastRange
+    )
     {
         int bestRange = -1;
-        foreach (StringName skillId in range_skill_ids)
+        foreach (StringName skillId in eligibleRangeSkillIds ?? Array.Empty<StringName>())
         {
             if (skillId == "")
             {
@@ -1832,13 +1890,16 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         return bestRange;
     }
 
-    private bool HasGroundAoeSetupSkill(BattleAiQueryService query)
+    private bool HasGroundAoeSetupSkill(
+        BattleAiQueryService query,
+        IReadOnlyList<StringName> eligibleRangeSkillIds
+    )
     {
         if (!enable_aoe_setup_positioning || query == null)
         {
             return false;
         }
-        foreach (StringName skillId in range_skill_ids)
+        foreach (StringName skillId in eligibleRangeSkillIds ?? Array.Empty<StringName>())
         {
             if (skillId == "")
             {
@@ -2089,21 +2150,6 @@ internal sealed class BattleAiMoveToRangeActionEvaluator
         SkillDefinition skillDefinition,
         StringName expectedTag
     ) => skillDefinition != null && expectedTag != "" && skillDefinition.HasTag(expectedTag);
-
-    private SkillDefinition _get_skill_definition(
-        BattleAiContext context,
-        StringName skillId
-    ) => _helper.GetSkillDefinition(context, skillId);
-
-    private BattleSkillCastBlockReasonKind _get_skill_cast_block_reason(
-        BattleAiContext context,
-        SkillDefinition skillDefinition
-    ) => _helper.GetSkillCastBlockReason(context, skillDefinition);
-
-    private List<StringName> _resolve_known_skill_ids(
-        BattleAiContext context,
-        IEnumerable<StringName> preferredSkillIds
-    ) => _helper.ResolveKnownSkillIds(context, preferredSkillIds);
 
     private Dictionary<string, object> _resolve_desired_distance_contract_typed(
         BattleAiContext context,

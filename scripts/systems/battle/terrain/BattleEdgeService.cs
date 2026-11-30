@@ -129,6 +129,78 @@ public sealed class BattleEdgeService
         return GetEdgeFaceFromCache(state.ProjectRuntimeEdgeFaces(), from_coord, to_coord);
     }
 
+    internal IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> GetRuntimeEdgeFacesReadOnly(
+        BattleState state
+    )
+    {
+        if (state == null)
+        {
+            return null;
+        }
+        EnsureRuntimeEdgeFaces(state);
+        return state.ProjectRuntimeEdgeFaces();
+    }
+
+    internal static BattleEdgeFaceState GetEdgeFaceInCache(
+        IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> edgeFaces,
+        int fromX,
+        int fromY,
+        int toX,
+        int toY
+    )
+    {
+        if (edgeFaces == null)
+        {
+            return null;
+        }
+        int dx = toX - fromX;
+        int dy = toY - fromY;
+        Vector3I key;
+        if (dx == 1 && dy == 0)
+        {
+            key = new Vector3I(fromX, fromY, DirectionIndexEast);
+        }
+        else if (dx == -1 && dy == 0)
+        {
+            key = new Vector3I(toX, toY, DirectionIndexEast);
+        }
+        else if (dx == 0 && dy == 1)
+        {
+            key = new Vector3I(fromX, fromY, DirectionIndexSouth);
+        }
+        else if (dx == 0 && dy == -1)
+        {
+            key = new Vector3I(toX, toY, DirectionIndexSouth);
+        }
+        else
+        {
+            return null;
+        }
+        if (edgeFaces is Dictionary<Vector3I, BattleEdgeFaceState> concrete)
+        {
+            return concrete.TryGetValue(key, out BattleEdgeFaceState concreteFace)
+                ? concreteFace
+                : null;
+        }
+        return edgeFaces.TryGetValue(key, out BattleEdgeFaceState edgeFace)
+            ? edgeFace
+            : null;
+    }
+
+    internal static bool IsTraversableInCache(
+        IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> edgeFaces,
+        int fromX,
+        int fromY,
+        int toX,
+        int toY
+    )
+    {
+        BattleEdgeFaceState edgeFace = GetEdgeFaceInCache(edgeFaces, fromX, fromY, toX, toY);
+        return edgeFace != null
+            && !edgeFace.feature_blocks_move
+            && edgeFace.height_difference <= 1;
+    }
+
     private BattleEdgeFaceState GetEdgeFaceFromCache(
         IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> edge_faces,
         Vector2I from_coord,

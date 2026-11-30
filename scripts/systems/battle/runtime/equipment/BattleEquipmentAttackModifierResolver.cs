@@ -1275,19 +1275,18 @@ internal sealed partial class BattleEquipmentAttackModifierResolver
         }
 
         var seen = new HashSet<(StringName SourceUnitId, StringName BindingId, StringName AuraId)>();
-        var activeBindings = new List<ActiveEquipmentAbilityBinding>();
-        foreach (StringName sourceUnitId in state.GetUnitIdsTyped(sorted: true))
+        var bindingBuffer = new List<ActiveEquipmentAbilityBinding>();
+        foreach (BattleUnitState sourceUnit in state.EnumerateUnitsReadOnly(snapshotMembership: false))
         {
-            if (
-                !state.TryResolveUnitReadOnly(sourceUnitId, out BattleUnitState sourceUnit)
-                || sourceUnit == null
-                || !sourceUnit.IsAlive()
-            )
-            {
+            if (sourceUnit?.IsAlive() != true)
                 continue;
-            }
-
-            _collectActiveBindings(sourceUnit, BindingCapability.MitigationAura, destination: activeBindings);
+            IReadOnlyList<ActiveEquipmentAbilityBinding> activeBindings =
+                _collectActiveBindings(
+                    sourceUnit,
+                    BindingCapability.MitigationAura,
+                    trigger: null,
+                    destination: bindingBuffer
+                );
             foreach (ActiveEquipmentAbilityBinding activeBinding in activeBindings)
             {
                 EquipmentAbilityBindingDefinition binding = activeBinding.Binding;

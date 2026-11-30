@@ -5,6 +5,30 @@ using System.IO;
 using System.Numerics;
 using Godot;
 
+public sealed record PracticeMethodCandidateSnapshot(
+    StringName SkillId,
+    string DisplayName,
+    int Tier,
+    int Level,
+    StringName PrimaryAttributeId,
+    StringName SecondaryAttributeId,
+    int VelocityPercent,
+    int RecoveryPercent,
+    StringName InnateAffixId,
+    string InnateAffixDisplayName,
+    bool IsActive,
+    StringName IconId = null,
+    string Description = ""
+);
+
+public sealed record PracticeAffixOptionSnapshot(
+    StringName AffixId,
+    string DisplayName,
+    string TierLabel,
+    string TrackLabel,
+    bool IsWorldSecret
+);
+
 public sealed record PracticeSlotSnapshot(
     int SlotIndex,
     int UnlockLevel,
@@ -13,8 +37,13 @@ public sealed record PracticeSlotSnapshot(
     StringName DefaultAffixId,
     StringName SelectedAffixId,
     string DisplayName,
-    bool IsOverride
-);
+    bool IsOverride,
+    IReadOnlyList<PracticeAffixOptionSnapshot> AllowedOverrides = null
+)
+{
+    public IReadOnlyList<PracticeAffixOptionSnapshot> AllowedOverrides { get; init; } =
+        AllowedOverrides ?? Array.Empty<PracticeAffixOptionSnapshot>();
+}
 
 public sealed record PracticeHarmonySnapshot(
     int Tier,
@@ -27,6 +56,8 @@ public sealed class PracticeTrackSnapshot
     public PracticeGrowthResource Resource { get; init; }
     public StringName SkillId { get; init; }
     public string DisplayName { get; init; }
+    public StringName IconId { get; init; } = new StringName("");
+    public string Description { get; init; } = "";
     public int Tier { get; init; }
     public int Level { get; init; }
     public int Capacity { get; init; }
@@ -43,6 +74,11 @@ public sealed class PracticeTrackSnapshot
     public int PostBattleWeaknessSteps { get; init; }
     public IReadOnlyList<StringName> LearnedMethodIds { get; init; } = Array.Empty<StringName>();
     public IReadOnlyList<StringName> ComprehendedAffixIds { get; init; } = Array.Empty<StringName>();
+    public IReadOnlyList<PracticeMethodCandidateSnapshot> LearnedMethods { get; init; } =
+        Array.Empty<PracticeMethodCandidateSnapshot>();
+    public IReadOnlyList<PracticeAffixOptionSnapshot> ComprehendedAffixes { get; init; } =
+        Array.Empty<PracticeAffixOptionSnapshot>();
+    public int SwitchAttunementSteps { get; init; }
     public bool IsAttuning => AttunementRemainingSteps > 0;
     public IReadOnlyList<PracticeSlotSnapshot> Slots { get; init; } =
         Array.Empty<PracticeSlotSnapshot>();
@@ -51,6 +87,7 @@ public sealed class PracticeTrackSnapshot
     public PracticeHarmonySnapshot Harmony { get; init; } = new(0, false, PrimalAspectKind.None);
     internal BigInteger WorkFine { get; init; }
     internal BigInteger RecoveryFine { get; init; }
+    internal int MethodRecoveryPercent { get; init; }
     internal int StepMasteryCentipoints { get; init; }
     internal ulong EffectiveAffixMask { get; init; }
     internal bool HasAffix(PracticeAffixKind kind) => (EffectiveAffixMask & (1UL << (int)kind)) != 0;
@@ -131,11 +168,14 @@ public sealed partial class PracticeGrowthService
         HarmonyEvaluationResult harmony = ResolveHarmony(member, permanent);
         var comprehended = new List<StringName>(member.progression.PracticeState.ComprehendedAffixIds);
         comprehended.Sort(static (a, b) => StringComparer.Ordinal.Compare(a.ToString(), b.ToString()));
+        IReadOnlyList<StringName> learnedMethodIds = GetLearnedPracticeSkills(member.progression, facts.TrackType);
         return new PracticeTrackSnapshot
         {
             Resource = resource,
             SkillId = facts.SkillId,
             DisplayName = skill.DisplayName,
+            IconId = skill?.IconId ?? new StringName(""),
+            Description = skill?.Description ?? "",
             Tier = facts.Tier,
             Level = facts.Level,
             Capacity = facts.Capacity,
@@ -143,6 +183,7 @@ public sealed partial class PracticeGrowthService
             CurveFlags = curveFlags,
             WorkFine = work,
             RecoveryFine = PracticeGrowthRules.QuantizeWork(recovery),
+            MethodRecoveryPercent = facts.Method.RecoveryPercent,
             DailyWork = (decimal)work / (decimal)PracticeGrowthRules.FineUnitsPerWork,
             DailyRecovery = recovery,
             Current = resource == PracticeGrowthResource.Mp ? member.current_mp : member.current_aura,
@@ -154,9 +195,25 @@ public sealed partial class PracticeGrowthService
             NextFocusStep = member.progression.PracticeState.NextFocusStep,
             AttunementRemainingSteps = track.AttunementRemainingSteps,
             PostBattleWeaknessSteps = member.progression.PracticeState.PostBattleWeaknessSteps,
-            LearnedMethodIds = GetLearnedPracticeSkills(member.progression, facts.TrackType),
+            LearnedMethodIds = learnedMethodIds,
             ComprehendedAffixIds = comprehended.AsReadOnly(),
-            Slots = BuildSlotSnapshots(facts.Method, facts.Level, track.AttunementRemainingSteps > 0, methodState),
+            LearnedMethods = BuildLearnedMethodCandidates(member.progression, learnedMethodIds, facts.SkillId),
+            ComprehendedAffixes = BuildComprehendedAffixSnapshots(comprehended),
+            SwitchAttunementSteps = ResolveSwitchAttunementSteps(
+                member,
+                (effectiveMask & (1UL << (int)PracticeAffixKind.GrandOverflow)) != 0,
+                harmony.Tier
+            ),
+            Slots = BuildSlotSnapshots(
+                facts.Method,
+                facts.Tier,
+                facts.Level,
+                resource,
+                track.AttunementRemainingSteps > 0,
+                methodState,
+                member.progression.PracticeState.ComprehendedAffixIds,
+                comprehended
+            ),
             ActiveAffixIds = new ReadOnlyCollection<StringName>(affixIds),
             EffectiveAffixMask = effectiveMask,
             Harmony = new PracticeHarmonySnapshot(harmony.Tier, harmony.IsSkewedFallback, harmony.PrimalAspect),
@@ -168,6 +225,24 @@ public sealed partial class PracticeGrowthService
                 ResolveHighestLearnedTier(member.progression, facts.TrackType)
             ),
         };
+    }
+
+    internal const int StandardAttunementSteps = 15;
+    internal const int FastAttunementSteps = 3;
+
+    internal static int ResolveSwitchAttunementSteps(
+        PartyMemberState member,
+        bool hasGrandOverflow,
+        int harmonyTier
+    )
+    {
+        bool fastAttunement = member != null
+            && (member.race_id == "human"
+                || member.progression?.PracticeState.ComprehendedAffixIds.Contains("af_grand_overflow") == true
+                || hasGrandOverflow);
+        if (fastAttunement)
+            return FastAttunementSteps;
+        return harmonyTier >= 3 ? (StandardAttunementSteps + 1) / 2 : StandardAttunementSteps;
     }
 
     internal PracticeCurveFlags ResolveActiveCurveFlags(
@@ -396,14 +471,119 @@ public sealed partial class PracticeGrowthService
         );
     }
 
+    private IReadOnlyList<PracticeMethodCandidateSnapshot> BuildLearnedMethodCandidates(
+        UnitProgress progress,
+        IReadOnlyList<StringName> learnedMethodIds,
+        StringName activeSkillId
+    )
+    {
+        var candidates = new List<PracticeMethodCandidateSnapshot>(learnedMethodIds.Count);
+        foreach (StringName id in learnedMethodIds)
+        {
+            SkillDefinition skillDef = GetSkillDefinition(id);
+            if (skillDef == null || !_practice.Methods.TryGetValue(id, out PracticeMethodDefinition methodDef))
+                continue;
+            UnitSkillProgress skillProgress = progress.GetSkillProgress(id);
+            int tier = GetPracticeTier(id);
+            int level = skillProgress?.skill_level ?? 0;
+            StringName primaryAttributeId = UnitBaseAttributes.ToStringName(methodDef.PrimaryAttribute);
+            StringName secondaryAttributeId = methodDef.SecondaryAttribute is UnitBaseAttributeKind sec
+                ? UnitBaseAttributes.ToStringName(sec)
+                : new StringName("");
+            StringName innateAffixId = methodDef.DefaultSlotAffixIds.Count > 0
+                ? methodDef.DefaultSlotAffixIds[0]
+                : new StringName("");
+            string innateAffixDisplayName = innateAffixId != ""
+                && _practice.Affixes.TryGetValue(innateAffixId, out PracticeAffixDefinition innateAffix)
+                ? innateAffix.DisplayName
+                : innateAffixId.ToString();
+            candidates.Add(new PracticeMethodCandidateSnapshot(
+                id,
+                skillDef.DisplayName,
+                tier,
+                level,
+                primaryAttributeId,
+                secondaryAttributeId,
+                methodDef.VelocityPercent,
+                methodDef.RecoveryPercent,
+                innateAffixId,
+                innateAffixDisplayName,
+                id == activeSkillId,
+                skillDef.IconId,
+                skillDef.Description ?? ""
+            ));
+        }
+        candidates.Sort(static (a, b) =>
+        {
+            int activeCmp = b.IsActive.CompareTo(a.IsActive);
+            if (activeCmp != 0)
+                return activeCmp;
+            int tierCmp = b.Tier.CompareTo(a.Tier);
+            if (tierCmp != 0)
+                return tierCmp;
+            int levelCmp = b.Level.CompareTo(a.Level);
+            if (levelCmp != 0)
+                return levelCmp;
+            return StringComparer.Ordinal.Compare(a.SkillId.ToString(), b.SkillId.ToString());
+        });
+        return new ReadOnlyCollection<PracticeMethodCandidateSnapshot>(candidates);
+    }
+
+    private IReadOnlyList<PracticeAffixOptionSnapshot> BuildComprehendedAffixSnapshots(
+        IReadOnlyList<StringName> sortedComprehended
+    )
+    {
+        var result = new List<PracticeAffixOptionSnapshot>(sortedComprehended.Count);
+        foreach (StringName affixId in sortedComprehended)
+        {
+            if (_practice.Affixes.TryGetValue(affixId, out PracticeAffixDefinition affix))
+                result.Add(BuildAffixOptionSnapshot(affixId, affix));
+        }
+        return new ReadOnlyCollection<PracticeAffixOptionSnapshot>(result);
+    }
+
+    private static PracticeAffixOptionSnapshot BuildAffixOptionSnapshot(
+        StringName affixId,
+        PracticeAffixDefinition affix
+    )
+    {
+        string tierLabel = affix.Tier switch
+        {
+            PracticeAffixTierKind.Basic => "基础",
+            PracticeAffixTierKind.Intermediate => "进阶",
+            PracticeAffixTierKind.Advanced => "高阶",
+            PracticeAffixTierKind.Keystone => "枢要",
+            _ => "",
+        };
+        string trackLabel = affix.Track switch
+        {
+            PracticeAffixTrackKind.Mp => "冥想",
+            PracticeAffixTrackKind.Aura => "斗气",
+            PracticeAffixTrackKind.Dual => "双轨",
+            _ => "",
+        };
+        return new PracticeAffixOptionSnapshot(
+            affixId,
+            affix.DisplayName,
+            tierLabel,
+            trackLabel,
+            affix.IsWorldSecret
+        );
+    }
+
     private IReadOnlyList<PracticeSlotSnapshot> BuildSlotSnapshots(
         PracticeMethodDefinition method,
+        int methodTier,
         int level,
+        PracticeGrowthResource resource,
         bool isAttuning,
-        PracticeMethodState methodState
+        PracticeMethodState methodState,
+        IReadOnlySet<StringName> comprehendedSet,
+        IReadOnlyList<StringName> sortedComprehended
     )
     {
         var result = new List<PracticeSlotSnapshot>(method.DefaultSlotAffixIds.Count);
+        PracticeMethodState validationState = methodState ?? new PracticeMethodState { MethodId = method.SkillId };
         for (int index = 0; index < method.DefaultSlotAffixIds.Count; index++)
         {
             StringName defaultId = method.DefaultSlotAffixIds[index];
@@ -412,6 +592,22 @@ public sealed partial class PracticeGrowthService
                 : methodState.ResolveSlotAffix(method, index);
             _practice.Affixes.TryGetValue(selectedId, out PracticeAffixDefinition affix);
             bool unlocked = level >= method.UnlockLevels[index];
+            bool isOverride = index > 0 && methodState != null && methodState.GetCustomSlotAffix(index) != "";
+            IReadOnlyList<PracticeAffixOptionSnapshot> allowedOverrides = index > 0 && unlocked
+                ? BuildAllowedOverrides(
+                    method,
+                    methodTier,
+                    level,
+                    resource,
+                    validationState,
+                    comprehendedSet,
+                    sortedComprehended,
+                    index,
+                    defaultId,
+                    selectedId,
+                    isOverride
+                )
+                : Array.Empty<PracticeAffixOptionSnapshot>();
             result.Add(new PracticeSlotSnapshot(
                 index,
                 method.UnlockLevels[index],
@@ -420,10 +616,66 @@ public sealed partial class PracticeGrowthService
                 defaultId,
                 selectedId,
                 affix?.DisplayName ?? selectedId.ToString(),
-                index > 0 && methodState != null && methodState.GetCustomSlotAffix(index) != ""
+                isOverride,
+                allowedOverrides
             ));
         }
         return new ReadOnlyCollection<PracticeSlotSnapshot>(result);
+    }
+
+    private IReadOnlyList<PracticeAffixOptionSnapshot> BuildAllowedOverrides(
+        PracticeMethodDefinition method,
+        int methodTier,
+        int level,
+        PracticeGrowthResource resource,
+        PracticeMethodState validationState,
+        IReadOnlySet<StringName> comprehendedSet,
+        IReadOnlyList<StringName> sortedComprehended,
+        int slotIndex,
+        StringName defaultId,
+        StringName selectedId,
+        bool isOverride
+    )
+    {
+        var allowed = new List<(PracticeAffixTierKind Tier, PracticeAffixOptionSnapshot Snapshot)>();
+        var seen = new HashSet<StringName>();
+        foreach (StringName affixId in sortedComprehended)
+        {
+            if (affixId == "" || !seen.Add(affixId))
+                continue;
+            if (affixId == defaultId && !(isOverride && selectedId == defaultId))
+                continue;
+            if (!_practice.Affixes.TryGetValue(affixId, out PracticeAffixDefinition affixDef))
+                continue;
+            if (!PracticeSlotRules.ValidateSlotOverride(
+                    method,
+                    methodTier,
+                    level,
+                    validationState,
+                    comprehendedSet,
+                    _practice.Affixes,
+                    resource,
+                    slotIndex,
+                    affixId,
+                    out _
+                ))
+                continue;
+            allowed.Add((affixDef.Tier, BuildAffixOptionSnapshot(affixId, affixDef)));
+        }
+        allowed.Sort(static (a, b) =>
+        {
+            int tierCmp = a.Tier.CompareTo(b.Tier);
+            if (tierCmp != 0)
+                return tierCmp;
+            return StringComparer.Ordinal.Compare(
+                a.Snapshot.AffixId.ToString(),
+                b.Snapshot.AffixId.ToString()
+            );
+        });
+        var snapshots = new List<PracticeAffixOptionSnapshot>(allowed.Count);
+        foreach (var entry in allowed)
+            snapshots.Add(entry.Snapshot);
+        return new ReadOnlyCollection<PracticeAffixOptionSnapshot>(snapshots);
     }
 
     private int ResolveHighestLearnedTier(UnitProgress progress, StringName trackType)

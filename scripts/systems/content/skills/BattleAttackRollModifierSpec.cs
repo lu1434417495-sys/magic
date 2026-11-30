@@ -53,6 +53,8 @@ internal enum BattleAttackRollModifierDeliveryFilter
 
 public class BattleAttackRollModifierSpec
 {
+    private static readonly StringName EmptyStringName = "";
+    private static readonly StringName TargetTeamFilterAny = "any";
     private static readonly StringName StackModeAdd = "add";
     private static readonly StringName StackModeExclusive = "exclusive";
     private static readonly StringName StackModeMax = "max";
@@ -90,19 +92,19 @@ public class BattleAttackRollModifierSpec
         "applies_to",
     };
 
-    public StringName source_domain { get; set; } = "";
-    public StringName source_id { get; set; } = "";
+    public StringName source_domain { get; set; } = EmptyStringName;
+    public StringName source_id { get; set; } = EmptyStringName;
     public string source_instance_id { get; set; } = "";
     public string label { get; set; } = "";
     public int modifier_delta { get; set; }
-    public StringName stack_key { get; set; } = "";
-    public StringName stack_mode { get; set; } = "add";
-    public StringName roll_kind_filter { get; set; } = "";
-    public StringName endpoint_mode { get; set; } = "either";
+    public StringName stack_key { get; set; } = EmptyStringName;
+    public StringName stack_mode { get; set; } = StackModeAdd;
+    public StringName roll_kind_filter { get; set; } = EmptyStringName;
+    public StringName endpoint_mode { get; set; } = EndpointModeEither;
     public int distance_min_exclusive { get; set; } = -1;
     public int distance_max_inclusive { get; set; } = -1;
-    public StringName target_team_filter { get; set; } = "any";
-    public StringName footprint_mode { get; set; } = "any_cell";
+    public StringName target_team_filter { get; set; } = TargetTeamFilterAny;
+    public StringName footprint_mode { get; set; } = FootprintModeAnyCell;
     public StringName coverage_mode { get; set; } = CoverageModeEndpoint;
     public StringName attack_delivery_filter { get; set; } = DeliveryFilterAny;
     public StringName applies_to { get; set; } = ApplyTargetAttackRoll;
@@ -285,7 +287,7 @@ public class BattleAttackRollModifierSpec
     {
         if (payload == null)
             return null;
-        StringName targetTeamFilter = ReadStringNameWithDefault(payload, "target_team_filter", "any");
+        StringName targetTeamFilter = ReadStringNameWithDefault(payload, "target_team_filter", TargetTeamFilterAny);
         if (!CombatTargetTeamContentRules.IsValidSkillTargetTeamFilter(targetTeamFilter))
         {
             return null;
@@ -342,14 +344,14 @@ public class BattleAttackRollModifierSpec
         }
         return new BattleAttackRollModifierSpec
         {
-            source_domain = ReadStringNameWithDefault(payload, "source_domain", ""),
-            source_id = ReadStringNameWithDefault(payload, "source_id", ""),
+            source_domain = ReadStringNameWithDefault(payload, "source_domain", EmptyStringName),
+            source_id = ReadStringNameWithDefault(payload, "source_id", EmptyStringName),
             source_instance_id = ReadStringWithDefault(payload, "source_instance_id", ""),
             label = ReadStringWithDefault(payload, "label", ""),
             modifier_delta = ReadIntWithDefault(payload, "modifier_delta", 0),
-            stack_key = ReadStringNameWithDefault(payload, "stack_key", ""),
+            stack_key = ReadStringNameWithDefault(payload, "stack_key", EmptyStringName),
             stack_mode = stackMode,
-            roll_kind_filter = ReadStringNameWithDefault(payload, "roll_kind_filter", ""),
+            roll_kind_filter = ReadStringNameWithDefault(payload, "roll_kind_filter", EmptyStringName),
             endpoint_mode = endpointMode,
             distance_min_exclusive = ReadIntWithDefault(payload, "distance_min_exclusive", -1),
             distance_max_inclusive = ReadIntWithDefault(payload, "distance_max_inclusive", -1),
@@ -383,7 +385,7 @@ public class BattleAttackRollModifierSpec
             BattleAttackRollModifierStackMode.Exclusive => StackModeExclusive,
             BattleAttackRollModifierStackMode.Max => StackModeMax,
             BattleAttackRollModifierStackMode.Min => StackModeMin,
-            _ => "",
+            _ => EmptyStringName,
         };
     }
 
@@ -408,7 +410,7 @@ public class BattleAttackRollModifierSpec
             BattleAttackRollModifierEndpointMode.Attacker => EndpointModeAttacker,
             BattleAttackRollModifierEndpointMode.Target => EndpointModeTarget,
             BattleAttackRollModifierEndpointMode.Both => EndpointModeBoth,
-            _ => "",
+            _ => EmptyStringName,
         };
     }
 
@@ -424,7 +426,7 @@ public class BattleAttackRollModifierSpec
         return mode switch
         {
             BattleAttackRollModifierFootprintMode.AnyCell => FootprintModeAnyCell,
-            _ => "",
+            _ => EmptyStringName,
         };
     }
 
@@ -446,7 +448,7 @@ public class BattleAttackRollModifierSpec
             BattleAttackRollModifierApplyTarget.AttackRoll => ApplyTargetAttackRoll,
             BattleAttackRollModifierApplyTarget.AttackAdvantage => ApplyTargetAttackAdvantage,
             BattleAttackRollModifierApplyTarget.AttackDisadvantage => ApplyTargetAttackDisadvantage,
-            _ => "",
+            _ => EmptyStringName,
         };
     }
 
@@ -464,7 +466,7 @@ public class BattleAttackRollModifierSpec
         {
             BattleAttackRollModifierCoverageMode.Endpoint => CoverageModeEndpoint,
             BattleAttackRollModifierCoverageMode.AttackRay => CoverageModeAttackRay,
-            _ => "",
+            _ => EmptyStringName,
         };
 
     private static BattleAttackRollModifierDeliveryFilter ToDeliveryFilter(StringName value)
@@ -481,7 +483,7 @@ public class BattleAttackRollModifierSpec
         {
             BattleAttackRollModifierDeliveryFilter.Any => DeliveryFilterAny,
             BattleAttackRollModifierDeliveryFilter.RangedAttack => DeliveryFilterRangedAttack,
-            _ => "",
+            _ => EmptyStringName,
         };
 
 #if !CONTENT_JSON_OFFLINE

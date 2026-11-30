@@ -121,7 +121,7 @@ internal sealed class BattleDetachedPreviewState
 
         foreach (BattleUnitState required in deduped)
         {
-            BattleUnitState clone = required.DuplicateForPreview();
+            BattleUnitState clone = sourcePreviewState.DuplicateUnitForPreview(required);
             if (clone == null)
                 continue;
             BattlePreviewCopyDiagnostics.RecordUnitClone();
@@ -189,7 +189,7 @@ internal sealed class BattleDetachedPreviewState
                 StringName normalizedId = ProgressionDataUtils.to_string_name(unit.unit_id);
                 if (normalizedId != "" && requiredIds != null && requiredIds.Contains(normalizedId))
                     continue;
-                BattleUnitState unitClone = unit.DuplicateForPreview();
+                BattleUnitState unitClone = sourceState.DuplicateUnitForPreview(unit);
                 if (unitClone != null)
                 {
                     BattlePreviewCopyDiagnostics.RecordUnitClone();
@@ -205,7 +205,9 @@ internal sealed class BattleDetachedPreviewState
 
         foreach (BattleUnitState required in deduped)
         {
-            BattleUnitState clone = required.DuplicateForPreview();
+            BattleUnitState clone = sourceState != null
+                ? sourceState.DuplicateUnitForPreview(required)
+                : required.DuplicateForPreview();
             if (clone != null)
             {
                 BattlePreviewCopyDiagnostics.RecordUnitClone();

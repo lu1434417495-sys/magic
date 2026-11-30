@@ -85,6 +85,13 @@ internal sealed class BattleAiRetreatActionEvaluator
         if (retreatDestinations.Count == 0)
             return Fail(context, trace, "no_reachable_destination");
 
+        // The grid previews a move to the current anchor at zero cost. Only score it here.
+        Vector2I origin = actor.GetAnchorCoord();
+        BattleCommand originCommand = EnemyAiActionHelper.BuildMoveCommand(context, origin);
+        BattlePreview originPreview = context.PreviewCommand(originCommand);
+        if (originPreview?.allowed != true)
+            return Fail(context, trace, "origin_preview_rejected");
+
         IEnumerable<BattleUnitState> focusTargets = action.UseDynamicThreatSafeDistance
             ? new[] { dynamicFocusTarget }
             : targets;
@@ -118,15 +125,17 @@ internal sealed class BattleAiRetreatActionEvaluator
                 context,
                 "retreat",
                 action.ActionId.ToString(),
-                null,
-                null,
-                BuildPositionMetadata(
-                    focusTarget,
-                    actor.GetAnchorCoord(),
-                    resolvedSafeDistance,
-                    includeMoveCost: true
-                )
+                originCommand,
+                originPreview,
+                BuildPositionMetadata(focusTarget, origin, resolvedSafeDistance)
             );
+            if (bestScoreInput == null)
+                return Fail(context, trace, "origin_score_unavailable");
+            if (trace != null)
+            {
+                trace.Metadata["origin_position_score"] = BattleAiScoreProjection.BuildPlain(bestScoreInput);
+                trace.Metadata["focus_target_coord"] = focusTarget.GetAnchorCoord();
+            }
             BattleAiDecision bestDecision = null;
             foreach ((Vector2I destination, int moveCost) in retreatDestinations)
             {
@@ -149,12 +158,7 @@ internal sealed class BattleAiRetreatActionEvaluator
                     action.ActionId.ToString(),
                     command,
                     preview,
-                    BuildPositionMetadata(
-                        focusTarget,
-                        destination,
-                        resolvedSafeDistance,
-                        includeMoveCost: false
-                    )
+                    BuildPositionMetadata(focusTarget, destination, resolvedSafeDistance)
                 );
                 if (trace != null)
                 {
@@ -194,28 +198,23 @@ internal sealed class BattleAiRetreatActionEvaluator
             }
         }
 
-        EnemyAiActionHelper.FinalizeActionTrace(context, trace);
-        return null;
+        return Fail(context, trace, "no_improving_destination");
     }
 
     private static Dictionary<string, object> BuildPositionMetadata(
         BattleUnitState focusTarget,
         Vector2I anchor,
-        int safeDistance,
-        bool includeMoveCost
+        int safeDistance
     )
     {
-        var metadata = new Dictionary<string, object>(StringComparer.Ordinal)
+        return new Dictionary<string, object>(StringComparer.Ordinal)
         {
             ["position_target_unit_id"] = focusTarget?.unit_id ?? new StringName(""),
             ["position_anchor_coord"] = anchor,
             ["desired_min_distance"] = safeDistance,
-            ["desired_max_distance"] = safeDistance,
-            ["position_objective_kind"] = "distance_band_progress",
+            ["desired_max_distance"] = -1,
+            ["position_objective_kind"] = BattleTypedNames.PositionDistanceFloorProgress,
         };
-        if (includeMoveCost)
-            metadata["move_cost"] = 0;
-        return metadata;
     }
 
     private static BattleAiDecision Fail(

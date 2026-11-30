@@ -12,13 +12,19 @@ internal readonly record struct BattleTerrainAttackDisadvantageResolution(
 
 internal static class BattleTerrainAttackDisadvantageRules
 {
+    private static readonly StringName TerrainSourceDomain = "terrain";
+
     private sealed class FieldCoverage
     {
         internal BattleTerrainEffectState State;
         internal BattleAttackRollModifierSpec Spec;
+        internal string InstanceId;
+        internal Vector2I FirstCoord;
         internal readonly HashSet<Vector2I> Cells = new();
         internal bool IsConsistent = true;
     }
+
+    private static bool IsEmpty(StringName value) => value == null || value.IsEmpty;
 
     internal static BattleTerrainAttackDisadvantageResolution Resolve(
         BattleAttackCheckPolicyContext context,
@@ -61,12 +67,12 @@ internal static class BattleTerrainAttackDisadvantageRules
 
             List<Vector2I> affectedRayCells = CollectAffectedRayCells(rays, cumulativeCells);
             BattleAttackRollModifierSpec spec = field.Spec.Clone();
-            if (spec.source_domain == "")
-                spec.source_domain = "terrain";
-            if (spec.source_id == "")
+            if (IsEmpty(spec.source_domain))
+                spec.source_domain = TerrainSourceDomain;
+            if (IsEmpty(spec.source_id))
                 spec.source_id = field.State.effect_id;
             if (string.IsNullOrEmpty(spec.source_instance_id))
-                spec.source_instance_id = field.State.field_instance_id.ToString();
+                spec.source_instance_id = field.InstanceId;
             if (string.IsNullOrWhiteSpace(spec.label))
                 spec.label = "沙尘：攻击劣势";
             var contribution = new BattleTerrainAttackDisadvantageContribution(
@@ -90,20 +96,21 @@ internal static class BattleTerrainAttackDisadvantageRules
     )
     {
         int currentTu = Math.Max(state.timeline?.current_tu ?? 0, 0);
-        var byInstance = new Dictionary<string, FieldCoverage>(StringComparer.Ordinal);
-        foreach (BattleState.BattleCellEntry entry in state.CellEntries(sorted: true))
+        var byInstance = new Dictionary<StringName, FieldCoverage>();
+        foreach (BattleState.BattleCellEntry entry in state.EnumerateCellEntriesReadOnly())
         {
-            foreach (
-                BattleTerrainEffectState effect in
-                    entry.Cell?.timed_terrain_effects
-                    ?? new List<BattleTerrainEffectState>()
-            )
+            List<BattleTerrainEffectState> effects = entry.Cell?.timed_terrain_effects;
+            if (effects == null || effects.Count == 0)
+            {
+                continue;
+            }
+            foreach (BattleTerrainEffectState effect in effects)
             {
                 BattleAttackRollModifierSpec spec = effect?.accuracy_modifier_spec;
                 if (
                     effect == null
                     || !effect.IsActiveAt(currentTu)
-                    || effect.field_instance_id == ""
+                    || IsEmpty(effect.field_instance_id)
                     || spec?.CoverageModeKind != BattleAttackRollModifierCoverageMode.AttackRay
                     || spec.AppliesToKind != BattleAttackRollModifierApplyTarget.AttackDisadvantage
                     || spec.DeliveryFilterKind
@@ -114,15 +121,30 @@ internal static class BattleTerrainAttackDisadvantageRules
                     continue;
                 }
 
-                string instanceId = effect.field_instance_id.ToString();
-                if (!byInstance.TryGetValue(instanceId, out FieldCoverage field))
+                StringName instanceKey = effect.field_instance_id;
+                if (!byInstance.TryGetValue(instanceKey, out FieldCoverage field))
                 {
-                    field = new FieldCoverage { State = effect, Spec = spec.Clone() };
-                    byInstance.Add(instanceId, field);
+                    field = new FieldCoverage
+                    {
+                        State = effect,
+                        Spec = spec.Clone(),
+                        InstanceId = instanceKey.ToString(),
+                        FirstCoord = entry.Coord,
+                    };
+                    byInstance.Add(instanceKey, field);
                 }
-                else if (!SameFieldMetadata(field.State, effect))
+                else
                 {
-                    field.IsConsistent = false;
+                    if (!SameFieldMetadata(field.State, effect))
+                    {
+                        field.IsConsistent = false;
+                    }
+                    if (CompareCoords(entry.Coord, field.FirstCoord) < 0)
+                    {
+                        field.FirstCoord = entry.Coord;
+                        field.State = effect;
+                        field.Spec = spec.Clone();
+                    }
                 }
                 field.Cells.Add(entry.Coord);
             }
@@ -151,8 +173,8 @@ internal static class BattleTerrainAttackDisadvantageRules
         return sequence != 0
             ? sequence
             : string.CompareOrdinal(
-                left.State.field_instance_id.ToString(),
-                right.State.field_instance_id.ToString()
+                left.InstanceId,
+                right.InstanceId
             );
     }
 

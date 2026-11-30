@@ -85,10 +85,11 @@ public partial class BattleDamageResolver
     private AppliedDamageResult MergeEquipmentFollowupPreview(BattleUnitState source,BattleUnitState target,
         CombatEffectDefinition effect,DamageResolutionContext context,AppliedDamageResult primary,
         IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> baseRolls,out int followupBudget,
-        IReadOnlyList<BattleNormalWeaponHitPacket> normalBonuses = null)
+        IReadOnlyList<BattleNormalWeaponHitPacket> normalBonuses,
+        bool hasSequentialEquipmentSource)
     {
         followupBudget = 0;
-        if (!HasSequentialEquipmentSource(source) && (baseRolls?.Count ?? 0) == 0 && (normalBonuses?.Count ?? 0) == 0) return primary;
+        if (!hasSequentialEquipmentSource && (baseRolls?.Count ?? 0) == 0 && (normalBonuses?.Count ?? 0) == 0) return primary;
         return ResolveEquipmentFollowupPreviewBranches(source,target,effect,context,primary,baseRolls,out followupBudget,normalBonuses);
     }
     private static DamagePreviewSaveEstimate AddEquipmentFollowupPreviewBudget(DamagePreviewSaveEstimate save,int damage) => save with

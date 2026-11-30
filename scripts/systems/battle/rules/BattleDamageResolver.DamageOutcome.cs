@@ -121,7 +121,8 @@ public partial class BattleDamageResolver
         CombatEffectDefinition effectDefinition,
         DamageResolutionContext damageContext,
         out IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> extraEquipmentBonusRolls,
-        int sourceEffectOrdinal = 0
+        int sourceEffectOrdinal = 0,
+        bool? previewHasSequentialEquipmentSource = null
     )
     {
         extraEquipmentBonusRolls = Array.Empty<EquipmentAbilityTaggedBonusDamageRoll>();
@@ -228,7 +229,8 @@ public partial class BattleDamageResolver
                 damageContext,
                 damageTag,
                 !DicePoolRollIsEmpty(weaponRoll),
-                rollMode
+                rollMode,
+                previewHasSequentialEquipmentSource
             );
         // §8.4：每次主直接伤害结算查询一次 per-effect 加骰，与 weapon-hit 旧 query
         // 的 tagged roll 按同一 damage tag 合并，进入本段相同倍率/save/mitigation 管线。
@@ -242,12 +244,12 @@ public partial class BattleDamageResolver
                 damageTag,
                 !DicePoolRollIsEmpty(weaponRoll),
                 sourceEffectOrdinal,
-                rollMode
+                rollMode,
+                previewHasSequentialEquipmentSource
             )
         );
         bool sequentialEquipment = damageContext.DamageOriginKind == BattleDamageOriginKind.MainDirectEffect
-            && _equipment_ability_damage_query is IBattleEquipmentChargeDamagePort chargePort
-            && chargePort.HasSequentialDamageSource(sourceUnit);
+            && (previewHasSequentialEquipmentSource ?? HasSequentialEquipmentSource(sourceUnit));
         if (!sequentialEquipment)
             bonusDamageRoll = CombineDicePoolRolls(bonusDamageRoll,
                 FindEquipmentAbilityBonusDamageRoll(equipmentBonusRolls, damageTag));

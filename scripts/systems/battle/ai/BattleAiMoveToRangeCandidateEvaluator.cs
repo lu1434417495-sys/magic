@@ -230,11 +230,10 @@ internal sealed class BattleAiMoveToRangeCandidateEvaluator
             actorFootprint,
             targetUnitId
         );
-        if (
+        bool isWithinDesiredBand =
             currentDistance >= desiredMinDistance
-            && currentDistance <= desiredMaxDistance
-            && !tacticalParams.AoeSetupEnabled
-        )
+            && currentDistance <= desiredMaxDistance;
+        if (isWithinDesiredBand && !tacticalParams.AoeSetupEnabled)
         {
             return null;
         }
@@ -270,7 +269,8 @@ internal sealed class BattleAiMoveToRangeCandidateEvaluator
             pathBudget.MaxDestinations,
             pathBudget.PathTreeMinDestinationCount,
             pathBudget.IncludeOrigin,
-            pathBudget.PreferProgress
+            pathBudget.PreferProgress,
+            useBoundedCrossTurn: true
         );
         if (pathCandidateResult == null || !pathCandidateResult.Ok)
         {
@@ -280,12 +280,60 @@ internal sealed class BattleAiMoveToRangeCandidateEvaluator
         }
 
         var pathCandidates = pathCandidateResult.Candidates;
+        if (pathCandidates.Count == 0)
+        {
+            return null;
+        }
+
         int evaluatedCount = 0;
         int bestPathCost = MoveToRangeScoreOrdering.InfiniteTieBreaker;
         int bestPathLength = MoveToRangeScoreOrdering.InfiniteTieBreaker;
         int[] bestFacts = null;
         BattleAiDecision bestDecision = null;
         StringName positionObjectiveKind = tacticalParams.PositionObjectiveKind;
+
+        if (isWithinDesiredBand)
+        {
+            BattleCommand stayPutCommand = command_factory.Invoke(actorId, actorCoord);
+            if (stayPutCommand == null)
+            {
+                return Fail("MoveToRange stay-put command factory returned null.");
+            }
+            BattlePreview stayPutPreview = BuildFastMovePreview(actorSnapshot, actorCoord, 0);
+            var stayPutScoreMetadata = BuildScoreMetadata(
+                actionIntent,
+                focusTargetId,
+                actorCoord,
+                desiredMinDistance,
+                desiredMaxDistance,
+                positionObjectiveKind,
+                0,
+                runtimeMetadata
+            );
+            BattleAiScoreInput stayPutScoreInput = query.BuildActionScoreInput(
+                BattleTypedNames.ToStringName(BattleAiActionKind.Move),
+                actionLabel,
+                scoreBucketId,
+                stayPutCommand,
+                stayPutPreview,
+                stayPutScoreMetadata
+            );
+            if (stayPutScoreInput == null)
+            {
+                return Fail("MoveToRange stay-put score callback returned null.");
+            }
+            int[] stayPutFacts = stayPutScoreInput.ToMoveToRangeOrderingFacts();
+            if (
+                stayPutFacts == null
+                || stayPutFacts.Length < MoveToRangeScoreOrdering.RequiredFactCount
+            )
+            {
+                return Fail("MoveToRange stay-put score input returned invalid ordering facts.");
+            }
+            bestFacts = stayPutFacts;
+            bestPathCost = 0;
+            bestPathLength = 0;
+        }
 
         foreach (MovementPathTargetCandidate pathCandidate in pathCandidates)
         {

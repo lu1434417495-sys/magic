@@ -6,8 +6,6 @@ using Godot;
 public partial class CharacterManagementModule
 {
     private const int FocusMasteryCentipoints = 12_000;
-    private const int StandardAttunementSteps = 15;
-    private const int FastAttunementSteps = 3;
     private PracticeCatalogDefinition _practice_definitions;
 
     internal void ConfigurePractice(PracticeCatalogDefinition definitions) =>
@@ -178,12 +176,14 @@ public partial class CharacterManagementModule
             return true;
 
         PracticeTrackSnapshot previous = GetPracticeSnapshot(memberId, resource);
-        bool fastAttunement = member.race_id == "human"
-            || progress.PracticeState.ComprehendedAffixIds.Contains("af_grand_overflow")
-            || (previous?.HasAffix(PracticeAffixKind.GrandOverflow) ?? false);
         track.ActiveMethodId = targetMethodId;
-        track.AttunementRemainingSteps = previous == null ? 0 : fastAttunement ? FastAttunementSteps
-            : previous.Harmony.Tier >= 3 ? (StandardAttunementSteps + 1) / 2 : StandardAttunementSteps;
+        track.AttunementRemainingSteps = previous == null
+            ? 0
+            : PracticeGrowthService.ResolveSwitchAttunementSteps(
+                member,
+                previous.HasAffix(PracticeAffixKind.GrandOverflow),
+                previous.Harmony.Tier
+            );
         RepricePracticeCurves(member, service);
         return true;
     }

@@ -23,6 +23,9 @@ internal readonly struct BattleOccupiedCoordReadView
 
     internal bool Contains(Vector2I coord) => Values.Contains(coord);
 
+    internal bool HasSameStorage(BattleOccupiedCoordReadView other) =>
+        object.ReferenceEquals(_values, other._values);
+
     public List<Vector2I>.Enumerator GetEnumerator() =>
         Values.GetEnumerator();
 

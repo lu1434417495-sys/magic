@@ -1648,6 +1648,28 @@ public partial class BattleAiContext : IBattleAiScoreContext
         }
     }
 
+    internal void RecordScoredActionPolicy(BattleAiDecision decision, string opportunity, StringName rejection)
+    {
+        if (!trace_enabled || decision?.command == null)
+            return;
+        AiActionTrace trace = _action_trace_entries.Find(entry => entry.TraceId == decision.action_trace_id);
+        if (trace == null)
+        {
+            decision.action_trace_id = NextActionTraceId(decision.action_id);
+            trace = new AiActionTrace(decision.action_trace_id,
+                decision.action_id.ToString(), decision.score_bucket_id.ToString());
+            trace.ApplyBestDecision(decision);
+            RecordActionTrace(trace);
+        }
+        if (opportunity != null)
+            trace.Metadata["combat_opportunity"] = opportunity;
+        if (!IsEmpty(rejection))
+        {
+            trace.GateRejected = true;
+            trace.GateRejectionReason = rejection.ToString();
+        }
+    }
+
     internal BattleAiTurnTraceProjection BuildTurnTraceTyped(BattleAiDecision decision)
     {
         string resolvedBrainId = unit_state != null ? unit_state.ai_brain_id.ToString() : "";

@@ -13,6 +13,97 @@ internal sealed class BattleConcealmentService
     private readonly Func<int> _rollD20;
     private readonly Func<BattleUnitState, AbilityCheckKind, int> _checkBonus;
     private readonly Action<BattleUnitState> _changed;
+    private readonly BattleSkillLineOfSightRules.TargetLineCache _targetLineCache = new();
+    private ulong _observationWriteVersion;
+
+    // One synchronous position commit, spanning its position hook and timed hooks.
+    internal sealed class PositionObservationRefresh
+    {
+        private readonly record struct UnitFacts(
+            BattleUnitState Unit, BattleConcealmentState Concealment, StringName Faction,
+            Vector2I Anchor, bool Alive, int OccupiedCoords, int MovementTags, int CreatureTags
+        );
+
+        private BattleConcealmentService _owner;
+        private int _tu;
+        private long _terrainRevision;
+        private long _occupancyRevision;
+        private Vector2I _mapSize;
+        private ulong _observationVersion;
+        private List<UnitFacts> _units;
+        private List<Vector2I> _coords;
+        private List<StringName> _tags;
+
+        internal void Capture(BattleConcealmentService owner)
+        {
+            _owner = null;
+            BattleState state = owner._state;
+            if (state.IsDetachedPreview) return;
+
+            _units = new List<UnitFacts>(state.UnitIndex.Count);
+            _coords = new List<Vector2I>(state.UnitIndex.Count);
+            _tags = new List<StringName>(state.UnitIndex.Count);
+            foreach (BattleUnitState unit in state.Units())
+            {
+                if (!HasPlainObservation(unit.ConcealmentState)) return;
+                var coords = unit.GetOccupiedCoordsReadViewTyped();
+                var movementTags = unit.GetMovementTagsReadViewTyped().Tags;
+                var creatureTags = unit.GetCreatureTypeTagsReadViewTyped().Tags;
+                _units.Add(CaptureUnit(unit, coords.Count, movementTags.Count, creatureTags.Count));
+                foreach (Vector2I coord in coords) _coords.Add(coord);
+                foreach (StringName tag in movementTags) _tags.Add(tag);
+                foreach (StringName tag in creatureTags) _tags.Add(tag);
+            }
+
+            _owner = owner;
+            _tu = owner.Now;
+            _terrainRevision = state.TerrainTopologyRevision;
+            _occupancyRevision = state.OccupancyRevision;
+            _mapSize = state.map_size;
+            _observationVersion = owner._observationWriteVersion;
+        }
+
+        internal bool Matches(BattleConcealmentService owner)
+        {
+            BattleState state = owner._state;
+            if (!ReferenceEquals(_owner, owner)
+                || _tu != owner.Now
+                || _terrainRevision != state.TerrainTopologyRevision
+                || _occupancyRevision != state.OccupancyRevision
+                || _mapSize != state.map_size
+                || _observationVersion != owner._observationWriteVersion)
+                return false;
+
+            int unitIndex = 0;
+            int coordIndex = 0;
+            int tagIndex = 0;
+            foreach (BattleUnitState unit in state.Units())
+            {
+                var coords = unit.GetOccupiedCoordsReadViewTyped();
+                var movementTags = unit.GetMovementTagsReadViewTyped().Tags;
+                var creatureTags = unit.GetCreatureTypeTagsReadViewTyped().Tags;
+                if (unitIndex == _units.Count || !HasPlainObservation(unit.ConcealmentState)
+                    || _units[unitIndex++] != CaptureUnit(unit, coords.Count, movementTags.Count, creatureTags.Count))
+                    return false;
+                foreach (Vector2I coord in coords)
+                    if (_coords[coordIndex++] != coord) return false;
+                foreach (StringName tag in movementTags)
+                    if (_tags[tagIndex++] != tag) return false;
+                foreach (StringName tag in creatureTags)
+                    if (_tags[tagIndex++] != tag) return false;
+            }
+            return unitIndex == _units.Count;
+        }
+
+        // Without concealed or frozen targets, faction resolution is visible.
+        // Last-known writes then depend on the same sight geometry and unit facts.
+        private static bool HasPlainObservation(BattleConcealmentState state) =>
+            state.Hidden == null && state.Invisible == null && state.FrozenObservationProjection == null;
+
+        private static UnitFacts CaptureUnit(BattleUnitState unit, int coords, int movementTags, int creatureTags) =>
+            new(unit, unit.ConcealmentState, unit.faction_id, unit.GetAnchorCoord(),
+                unit.IsAlive(), coords, movementTags, creatureTags);
+    }
 
     internal BattleConcealmentService(BattleState state, BattleGridService grid, Func<int> rollD20,
         Func<BattleUnitState, AbilityCheckKind, int> checkBonus = null, Action<BattleUnitState> changed = null)
@@ -270,15 +361,18 @@ internal sealed class BattleConcealmentService
         _changed?.Invoke(actor);
     }
 
-    internal void OnPositionChanged(BattleUnitState actor, bool ordinaryFootstep = true)
+    internal void OnPositionChanged(BattleUnitState actor, bool ordinaryFootstep = true,
+        PositionObservationRefresh positionRefresh = null)
     {
         if (ordinaryFootstep) EmitSound(actor, BattleSoundKind.Footstep);
         RefreshObservations();
+        positionRefresh?.Capture(this);
     }
 
     internal void OnCollision(BattleUnitState observer, BattleUnitState blocker)
     {
         if (observer == null || blocker == null) return;
+        _observationWriteVersion++;
         var memory = blocker.ConcealmentState.ForFaction(observer.faction_id);
         memory.DiscoveredHidden = true;
         if (BattleConcealmentRules.IsInvisible(blocker)) memory.SearchLocatedUntilTu = checked(Now + 60);
@@ -286,8 +380,9 @@ internal sealed class BattleConcealmentService
         _changed?.Invoke(blocker);
     }
 
-    internal void AdvanceTime()
+    internal void AdvanceTime(PositionObservationRefresh positionRefresh = null)
     {
+        bool expired = false;
         foreach (var actor in _state.Units())
         {
             var c = actor.ConcealmentState;
@@ -300,14 +395,19 @@ internal sealed class BattleConcealmentService
             changed |= c.ObservationSenses.RemoveAll(x => x.ExpiresAtTu <= Now) > 0;
             changed |= c.SmokeFields.RemoveAll(x => x.ExpiresAtTu <= Now) > 0;
             changed |= c.DarknessFields.RemoveAll(x => x.ExpiresAtTu <= Now) > 0;
-            if (changed) _changed?.Invoke(actor);
+            if (changed)
+            {
+                expired = true;
+                _changed?.Invoke(actor);
+            }
         }
-        RefreshObservations();
+        if (expired || positionRefresh?.Matches(this) != true) RefreshObservations();
     }
 
     internal void EmitSound(BattleUnitState actor, BattleSoundKind kind)
     {
         if (actor == null || (kind != BattleSoundKind.ExplicitLoud && IsSoundSuppressed(actor))) return;
+        _observationWriteVersion++;
         int radius = kind == BattleSoundKind.Footstep ? 2 : 6;
         foreach (var observer in _state.AliveUnits())
             if (observer.faction_id != actor.faction_id && _grid.GetDistanceBetweenUnits(observer, actor) <= radius
@@ -329,6 +429,7 @@ internal sealed class BattleConcealmentService
 
     internal void RefreshObservations()
     {
+        _observationWriteVersion++;
         foreach (var target in _state.Units())
         {
             target.ConcealmentState.CurrentTu = Now;
@@ -336,23 +437,52 @@ internal sealed class BattleConcealmentService
             foreach (var observer in _state.AliveUnits())
             {
                 if (observer.faction_id == target.faction_id) continue;
-                bool path = BattleObservationRules.HasObservablePath(_state, _grid, observer, target);
+                bool path = BattleObservationRules.HasObservablePath(
+                    _state,
+                    _grid,
+                    observer,
+                    target,
+                    _targetLineCache
+                );
                 var memory = target.ConcealmentState.ForFaction(observer.faction_id);
                 if (hidden && !memory.DiscoveredHidden
                     && BattleStealthBenefitPreviewRules.DetectsHidden(_state, _grid, observer, target,
                         target.ConcealmentState.HideTotal, Bonus(observer, AbilityCheckKind.Perception)
                             + BattleStealthBenefitPreviewRules.CheckBonus(_state, _grid, observer, AbilityCheckKind.Perception, target)
-                            - BattleStealthBenefitPreviewRules.CheckBonus(_state, _grid, observer, AbilityCheckKind.Perception)))
+                            - BattleStealthBenefitPreviewRules.CheckBonus(_state, _grid, observer, AbilityCheckKind.Perception),
+                        _targetLineCache))
                 {
                     memory.DiscoveredHidden = true;
                     _changed?.Invoke(target);
                 }
-                var observed = BattleObservationRules.ResolveForFaction(_state, _grid, observer.faction_id, target);
+                var observed = BattleObservationRules.ResolveForFaction(
+                    _state,
+                    _grid,
+                    observer.faction_id,
+                    target,
+                    _targetLineCache
+                );
                 if (path && observed.CanTarget) Remember(memory, target.GetAnchorCoord());
                 if (path && observed.IsVisible)
-                    memory.KnownCreatureTypeTags = new System.Collections.Generic.List<StringName>(target.GetCreatureTypeTagsReadViewTyped().Tags).AsReadOnly();
+                    UpdateKnownCreatureTypeTags(memory, target.GetCreatureTypeTagsReadViewTyped().Tags);
             }
         }
+    }
+
+    private static void UpdateKnownCreatureTypeTags(
+        BattleFactionObservationState memory,
+        IReadOnlyList<StringName> currentTags
+    )
+    {
+        IReadOnlyList<StringName> knownTags = memory.KnownCreatureTypeTags;
+        if (knownTags.Count == currentTags.Count)
+        {
+            int index = 0;
+            while (index < currentTags.Count && knownTags[index] == currentTags[index])
+                index++;
+            if (index == currentTags.Count) return;
+        }
+        memory.KnownCreatureTypeTags = new List<StringName>(currentTags).AsReadOnly();
     }
 
     private void Remember(BattleFactionObservationState memory, Vector2I coord)

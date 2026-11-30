@@ -86,7 +86,8 @@ public partial class BattleDamageResolver
         DamageResolutionContext damageContext,
         StringName fallbackDamageTag,
         bool resultIncludesWeaponDamage,
-        StringName rollMode = default
+        StringName rollMode,
+        bool? previewHasSequentialEquipmentSource
     )
     {
         if (
@@ -115,7 +116,7 @@ public partial class BattleDamageResolver
         return AggregateEquipmentAbilityBonusDiceResults(
             diceResults,
             fallbackDamageTag,
-            rollMode, HasSequentialEquipmentSource(sourceUnit) || diceResults is List<BattleEquipmentAbilityBonusDamageDiceResult> ambushResults && ambushResults.Exists(d => d.AmbushCandidate != null || d.MovementAttackCandidate != null)
+            rollMode, (previewHasSequentialEquipmentSource ?? HasSequentialEquipmentSource(sourceUnit)) || diceResults is List<BattleEquipmentAbilityBonusDamageDiceResult> ambushResults && ambushResults.Exists(d => d.AmbushCandidate != null || d.MovementAttackCandidate != null)
         );
     }
 
@@ -133,7 +134,8 @@ public partial class BattleDamageResolver
         StringName primaryDamageTag,
         bool resultIncludesWeaponDamage,
         int sourceEffectOrdinal,
-        StringName rollMode = default
+        StringName rollMode,
+        bool? previewHasSequentialEquipmentSource
     )
     {
         IBattleEquipmentDamageQuery equipmentAbilityDamageQuery =
@@ -200,7 +202,7 @@ public partial class BattleDamageResolver
             diceResults,
             primaryDamageTag,
             rollMode,
-            HasSequentialEquipmentSource(sourceUnit)
+            (previewHasSequentialEquipmentSource ?? HasSequentialEquipmentSource(sourceUnit))
                 || diceResults.Any(d => d.AmbushCandidate != null || d.MovementAttackCandidate != null)
         );
     }

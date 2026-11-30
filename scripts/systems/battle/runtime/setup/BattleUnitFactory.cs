@@ -396,21 +396,59 @@ internal sealed class BattleUnitFactory
         if (us.source_member_id == "")
         {
             EnemyTemplateDefinition template = _runtime?.GetEnemyTemplateTyped(us.enemy_template_id);
-            WeaponProjection baseline = template?.Weapon?.ToRuntimeProjection();
-            if (baseline == null || baseline.IsEmpty())
+            if (template != null)
             {
-                us.ClearWeaponProjection();
-            }
-            else
-            {
-                us.ApplyWeaponProjectionTyped(EquipmentWeaponProfileOverlayService.ApplyOverlays(
-                    us, baseline, GetEquipmentAbilityBindingIndex(), _runtime.GetItemDefIndexTyped()));
+                WeaponProjection baseline = ResolveEnemyWeaponProjectionBaseline(us, template);
+                if (baseline == null || baseline.IsEmpty())
+                {
+                    us.ClearWeaponProjection();
+                }
+                else
+                {
+                    us.ApplyWeaponProjectionTyped(EquipmentWeaponProfileOverlayService.ApplyOverlays(
+                        us, baseline, GetEquipmentAbilityBindingIndex(), _runtime.GetItemDefIndexTyped()));
+                }
             }
             _runtime?.ReconcileRangedEquipmentSources(us);
             return;
         }
         _apply_member_weapon_projection(us, us.source_member_id, us.GetEquipmentView());
         _runtime?.ReconcileRangedEquipmentSources(us);
+    }
+
+    private WeaponProjection ResolveEnemyWeaponProjectionBaseline(
+        BattleUnitState unit,
+        EnemyTemplateDefinition template
+    )
+    {
+        WeaponProjection baseline = template?.Weapon?.ToRuntimeProjection();
+        if (baseline == null || baseline.IsEmpty())
+            return baseline;
+        StringName attackItemId = ProgressionDataUtils.to_string_name(template.AttackEquipmentItemId);
+        EquipmentState equipmentView = unit?.GetEquipmentView();
+        if (attackItemId == "" || equipmentView == null)
+            return baseline;
+        IReadOnlyDictionary<StringName, ItemDefinition> itemDefs = _runtime?.GetItemDefIndexTyped();
+        bool foundEquippedAttackItem = false;
+        bool hasActiveEquippedAttackItem = false;
+        foreach (StringName slotId in equipmentView.GetEntrySlotIdsTyped())
+        {
+            EquipmentEntryState entry = equipmentView.GetEntry(slotId);
+            if (entry == null || entry.IsEmpty() || entry.item_id != attackItemId)
+                continue;
+            foundEquippedAttackItem = true;
+            ItemDefinition itemDef = itemDefs != null && itemDefs.TryGetValue(entry.item_id, out ItemDefinition found)
+                ? found
+                : null;
+            if (EquipmentRules.IsActiveEquipmentEntry(slotId, equipmentView, entry, itemDef))
+            {
+                hasActiveEquippedAttackItem = true;
+                break;
+            }
+        }
+        if (foundEquippedAttackItem && !hasActiveEquippedAttackItem)
+            return WeaponProjection.CreateUnarmed();
+        return baseline;
     }
 
     internal IReadOnlyList<StringName> RefreshEquipmentProjection(BattleUnitState us)
@@ -872,7 +910,8 @@ internal sealed class BattleUnitFactory
             aura?.IsAttuning == true,
             affixMask,
             harmony?.Tier ?? 0,
-            harmony?.PrimalAspect ?? PrimalAspectKind.None
+            harmony?.PrimalAspect ?? PrimalAspectKind.None,
+            mp?.MethodRecoveryPercent ?? 0
         );
 
         unit.PracticeState.InitializeFrozen(header, startAuraActive: false);

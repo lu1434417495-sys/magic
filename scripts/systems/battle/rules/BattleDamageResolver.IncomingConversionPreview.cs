@@ -29,7 +29,8 @@ public partial class BattleDamageResolver
                 if ((outcome.IncomingConversions?.Count ?? 0) > 0)
                     core = ResolveIncomingConversionPreview(branch, null, branchContext, outcome,
                         DamagePreviewSaveEstimate.None(outcome.ResolvedDamage),
-                        BattleDamagePreviewRollMode.Average, BattleDamagePreviewSaveMode.Expected);
+                        BattleDamagePreviewRollMode.Average, BattleDamagePreviewSaveMode.Expected,
+                        hasSequentialEquipmentSource: HasSequentialEquipmentSource(branch.SourcePreview));
                 else
                 {
                     int preSave = outcome.ResolvedDamage;
@@ -79,7 +80,8 @@ public partial class BattleDamageResolver
     private DamagePreviewCoreResult ResolveIncomingConversionGateBranches(
         BattleDamagePreviewWorkingSet workingSet, CombatEffectDefinition effect,
         DamageResolutionContext context, BattleDamagePreviewRollMode rollMode,
-        BattleDamagePreviewSaveMode saveMode, bool conditionalBonusOnly)
+        BattleDamagePreviewSaveMode saveMode, bool conditionalBonusOnly,
+        bool hasIncomingDamageConversionSource, bool hasSequentialEquipmentSource)
     {
         var pending = new Stack<(BattleIncomingDamageConversionRollSnapshot Rolls, int Probability)>();
         pending.Push((new BattleIncomingDamageConversionRollSnapshot(), 10000));
@@ -99,7 +101,8 @@ public partial class BattleDamageResolver
                 var core = ResolveDamagePreviewCoreSinglePathResolved(branch, effect,
                     (context ?? DamageResolutionContext.Empty()).WithBattleState(branch.BattleState)
                         .WithDetachedPreviewMode().WithIncomingConversionRollSnapshot(rolls),
-                    rollMode, saveMode, conditionalBonusOnly);
+                    rollMode, saveMode, conditionalBonusOnly,
+                    hasIncomingDamageConversionSource, hasSequentialEquipmentSource);
                 cores.Add((core, probability));
                 if (branch.HasContinuationState)
                     AppendScaledContinuationBranches(continuations, branch.ContinuationBranches, probability);
@@ -127,7 +130,8 @@ public partial class BattleDamageResolver
         DamagePreviewSaveEstimate saveEstimate, BattleDamagePreviewRollMode rollMode,
         BattleDamagePreviewSaveMode saveMode,
         IReadOnlyList<EquipmentAbilityTaggedBonusDamageRoll> equipmentBaseRolls = null,
-        bool conditionalBonusOnly = false)
+        bool conditionalBonusOnly = false,
+        bool hasSequentialEquipmentSource = false)
     {
         var cores = new List<(DamagePreviewCoreResult Core, int Probability)>();
         var continuations = new List<BattleFatalInterceptPreviewBranch>();
@@ -157,8 +161,25 @@ public partial class BattleDamageResolver
         }
         else
         {
-            saveBranches.Add((true, successProbability, false));
-            saveBranches.Add((false, 10000 - successProbability, false));
+            if (saveEstimate.RerollCandidate == null
+                && saveEstimate.DamageOnSaveSuccess == saveEstimate.DamageOnSaveFailure
+                // A save can still change the follow-up packets or recovery when
+                // the primary packet deals no damage in either branch.
+                && (original.Event.ImmunityRecoveryTiers?.Count ?? 0) == 0
+                && (original.IncomingConversions?.Count ?? 0) == 0
+                && (effect?.SavePartialOnSuccess == true
+                    || (!hasSequentialEquipmentSource && (equipmentBaseRolls?.Count ?? 0) == 0
+                        && (conditionalBonusOnly || _equipment_ability_damage_query is not IBattleEquipmentNormalWeaponHitPort))))
+            {
+                // Keep the representative save result aligned with the old
+                // success-first branch ordering while avoiding the duplicate trial.
+                saveBranches.Add((successProbability > 0, 10000, false));
+            }
+            else
+            {
+                saveBranches.Add((true, successProbability, false));
+                saveBranches.Add((false, 10000 - successProbability, false));
+            }
         }
         foreach ((bool saveSuccess, int saveProbability, bool consumeReroll) in saveBranches)
         {
@@ -220,7 +241,7 @@ public partial class BattleDamageResolver
                 var damage = ApplyDamageToTargetResult(branch.TargetPreview,
                     outcome.ToDamageApplicationInput(suppressDamageApplicationHook: true),
                     branch.SourcePreview, branchContext);
-                damage = MergeEquipmentFollowupPreview(branch.SourcePreview,branch.TargetPreview,effect,branchContext,damage,equipmentBaseRolls,out int followupBudget,normalBonuses);
+                damage = MergeEquipmentFollowupPreview(branch.SourcePreview,branch.TargetPreview,effect,branchContext,damage,equipmentBaseRolls,out int followupBudget,normalBonuses,hasSequentialEquipmentSource);
                 commandDamageScope.Dispose();
                 outcome = outcome.WithResolvedDamage(outcome.ResolvedDamage + followupBudget);
                 branchEstimate = AddEquipmentFollowupPreviewBudget(branchEstimate,followupBudget);

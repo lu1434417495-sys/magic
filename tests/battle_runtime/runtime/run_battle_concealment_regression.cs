@@ -21,6 +21,8 @@ public partial class run_battle_concealment_regression : LifecycleTestSceneTree
             TestFrozenReciprocalObservation();
             TestObservedLanding();
             TestBarrierPropagation();
+            TestPositionObservationRefreshInvalidatesChangedBoardFacts();
+            TestPositionObservationRefreshRetainsExpiryAndFootsteps();
             RequestTestExit(_test.Finish("Battle concealment regression"));
         }
         catch (Exception exception)
@@ -243,17 +245,38 @@ public partial class run_battle_concealment_regression : LifecycleTestSceneTree
         state.ReplaceEnvironmentSnapshot(BattleEnvironmentSnapshot.FromGlobalTags(new StringName[] { "night" }));
         var actor = Unit(state, "actor", "player", new(1, 1));
         var enemy = Unit(state, "enemy", "red", new(2, 1));
+        var ally = Unit(state, "ally", "player", new(2, 2));
         var service = new BattleConcealmentService(state, grid, () => 20);
         service.GrantInvisibility(actor, "veil");
+        service.GrantInvisibility(ally, "ally_veil");
         service.TryHide(enemy, "cloak");
         _test.Eq(BattleObservationRules.ResolveForFaction(state, grid, "red", actor).Kind,
             BattleObservationKind.LocatedInvisible, "未知敌人仍可近身定位我方隐形者。");
+        _test.Eq(BattleObservationRules.ResolveForFaction(state, grid, "red", ally).Kind,
+            BattleObservationKind.LocatedInvisible, "未知敌人仍可近身定位保留的友方隐形者。");
         var first = BattleObservationRules.CreateObservedPreviewState(state, grid, actor);
         _test.True(first.GetUnit(enemy.unit_id) == null, "观察裁剪移除未知敌方观察者。");
         var second = BattleObservationRules.CreateObservedPreviewState(first.State, grid, first.GetUnit(actor.unit_id));
         _test.Eq(BattleObservationRules.ResolveForFaction(second.State, grid, "red", second.GetUnit(actor.unit_id)).Kind,
             BattleObservationKind.LocatedInvisible, "双重观察克隆保留裁剪前的反向察觉，不能凭缺失观察者获得未察觉资格。");
+        first.State.TryResolveUnitReadOnly(ally.unit_id, out var borrowedAlly);
+        _test.Eq(BattleObservationRules.ResolveForFaction(first.State, grid, "red", borrowedAlly).Kind,
+            BattleObservationKind.LocatedInvisible, "初始裁剪后借用的友方仍保留被移除观察者的反向察觉。");
+        var forked = BattleDetachedPreviewState.Fork(first.State, borrowedAlly);
+        _test.Eq(BattleObservationRules.ResolveForFaction(forked.State, grid, "red", forked.GetUnit(ally.unit_id)).Kind,
+            BattleObservationKind.LocatedInvisible, "按同 ID 所需单位投影的 Fork 物化借用友方的反向察觉。");
+        var fullCopy = BattleDetachedPreviewState.CreateFullCopy(first.State);
+        _test.Eq(BattleObservationRules.ResolveForFaction(fullCopy.State, grid, "red", fullCopy.GetUnit(ally.unit_id)).Kind,
+            BattleObservationKind.LocatedInvisible, "完整拷贝物化借用友方的反向察觉。");
+        var writableAlly = first.GetUnit(ally.unit_id);
+        _test.Eq(BattleObservationRules.ResolveForFaction(first.State, grid, "red", writableAlly).Kind,
+            BattleObservationKind.LocatedInvisible, "首次写入物化友方时继承反向察觉。");
+        first.State.SetUnit(ally.DuplicateForPreview());
+        first.State.TryResolveUnitReadOnly(ally.unit_id, out var replacementAlly);
+        _test.Eq(BattleObservationRules.ResolveForFaction(first.State, grid, "red", replacementAlly).Kind,
+            BattleObservationKind.Unknown, "同 ID 替代单位不继承被替代单位的冻结观察。");
         _test.True(actor.ConcealmentState.FrozenObservationProjection == null, "观察冻结不写回正式单位。");
+        _test.True(ally.ConcealmentState.FrozenObservationProjection == null, "已物化的友方观察不写回借用的正式单位。");
     }
 
     private void TestObservedLanding()
@@ -300,6 +323,56 @@ public partial class run_battle_concealment_regression : LifecycleTestSceneTree
         _test.False(BattleObservationRules.HasSoundPropagationPath(state, grid, actor, listener), "普通声音线索被正式屏障裁剪。");
         _test.True(BattleObservationRules.GetObservedLandingBlockReason(state, grid, actor, new(4, 1), 4).Length > 0,
             "影步不能越过正式屏障。");
+    }
+
+    private void TestPositionObservationRefreshInvalidatesChangedBoardFacts()
+    {
+        using var grid = new BattleGridService();
+        var state = Board();
+        var actor = Unit(state, "actor", "player", new(1, 1));
+        var observer = Unit(state, "observer", "red", new(3, 1));
+        var service = new BattleConcealmentService(state, grid, () => 20);
+        var positionRefresh = new BattleConcealmentService.PositionObservationRefresh();
+
+        grid.SetBaseTerrain(state, new(2, 1), "deep_water");
+        service.OnPositionChanged(actor, ordinaryFootstep: false, positionRefresh: positionRefresh);
+        var memory = actor.ConcealmentState.Observations[observer.faction_id];
+        _test.False(memory.LastKnownCoord.HasValue, "位置提交时，深水阻断的视线不会更新坐标记忆。");
+
+        grid.SetBaseTerrain(state, new(2, 1), "land");
+        service.AdvanceTime(positionRefresh: positionRefresh);
+        _test.Eq(memory.LastKnownCoord, actor.GetAnchorCoord(), "同 TU 内打开视线会更新坐标记忆。");
+
+        var tagRefresh = new BattleConcealmentService.PositionObservationRefresh();
+        service.OnPositionChanged(actor, ordinaryFootstep: false, positionRefresh: tagRefresh);
+        actor.AddCreatureTypeTagTyped("undead");
+        service.AdvanceTime(positionRefresh: tagRefresh);
+        _test.True(memory.KnownCreatureTypeTags.Contains((StringName)"undead"),
+            "同TU内变更的生物标签不能复用过期观察记忆。");
+    }
+
+    private void TestPositionObservationRefreshRetainsExpiryAndFootsteps()
+    {
+        using var grid = new BattleGridService();
+        var state = Board();
+        var actor = Unit(state, "actor", "player", new(1, 1));
+        var observer = Unit(state, "observer", "red", new(3, 2));
+        var service = new BattleConcealmentService(state, grid, () => 20);
+        var positionRefresh = new BattleConcealmentService.PositionObservationRefresh();
+
+        service.OnPositionChanged(actor, ordinaryFootstep: false, positionRefresh: positionRefresh);
+        service.GrantInvisibility(actor, "veil", 10);
+        actor.SetAnchorCoord(new(1, 2));
+        _test.False(BattleObservationRules.ResolveForFaction(state, grid, observer.faction_id, actor).CanTarget,
+            "脚步测试位置超出邻接定位范围。");
+        service.OnPositionChanged(actor, ordinaryFootstep: true);
+        _test.Eq(actor.ConcealmentState.Observations[observer.faction_id].LastKnownCoord, new Vector2I(1, 2),
+            "普通脚步在移动后独立记录最新位置，不依赖位置检查缓存。");
+
+        state.timeline.current_tu = 10;
+        service.AdvanceTime(positionRefresh: positionRefresh);
+        _test.False(BattleConcealmentRules.IsInvisible(actor),
+            "未改动普通棋盘事实的刷新复用仍须处理到期隐形。");
     }
 
     private static BattleState Board()

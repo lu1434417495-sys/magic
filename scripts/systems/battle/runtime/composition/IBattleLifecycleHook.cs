@@ -28,7 +28,8 @@ internal interface IBattleLifecycleHook
     void OnProcessTimedEffects(
         BattleRuntimeModule runtime,
         BattleState state,
-        BattleEventBatch batch
+        BattleEventBatch batch,
+        BattleConcealmentService.PositionObservationRefresh positionRefresh
     ) { }
 
     bool HasActiveTimedAuras(BattleRuntimeModule runtime, BattleState state) => false;
@@ -68,7 +69,8 @@ internal interface IBattleLifecycleHook
     void OnPositionCommitted(
         BattleRuntimeModule runtime,
         BattleState state,
-        BattleUnitState unit
+        BattleUnitState unit,
+        BattleConcealmentService.PositionObservationRefresh positionRefresh
     ) { }
 
     void OnUnitDefeatedByRuntimeEffect(
@@ -111,6 +113,7 @@ internal sealed class BattleLifecycleHookPipeline
     private readonly List<IBattleLifecycleHook> _hooks = new();
 
     public IReadOnlyList<IBattleLifecycleHook> Hooks => _hooks;
+    internal bool HasRegisteredHooks { get; private set; }
 
     public BattleLifecycleHookPipeline(IEnumerable<IBattleLifecycleHook> hooks)
     {
@@ -130,6 +133,7 @@ internal sealed class BattleLifecycleHookPipeline
     {
         ArgumentNullException.ThrowIfNull(hook);
         InsertOrdered(hook);
+        HasRegisteredHooks = true;
     }
 
     private void InsertOrdered(IBattleLifecycleHook hook)
@@ -188,12 +192,13 @@ internal sealed class BattleLifecycleHookPipeline
     public void OnProcessTimedEffects(
         BattleRuntimeModule runtime,
         BattleState state,
-        BattleEventBatch batch
+        BattleEventBatch batch,
+        BattleConcealmentService.PositionObservationRefresh positionRefresh
     )
     {
         for (int index = 0; index < _hooks.Count; index++)
         {
-            _hooks[index].OnProcessTimedEffects(runtime, state, batch);
+            _hooks[index].OnProcessTimedEffects(runtime, state, batch, HasRegisteredHooks ? null : positionRefresh);
         }
     }
 
@@ -274,12 +279,13 @@ internal sealed class BattleLifecycleHookPipeline
     public void OnPositionCommitted(
         BattleRuntimeModule runtime,
         BattleState state,
-        BattleUnitState unit
+        BattleUnitState unit,
+        BattleConcealmentService.PositionObservationRefresh positionRefresh
     )
     {
         for (int index = 0; index < _hooks.Count; index++)
         {
-            _hooks[index].OnPositionCommitted(runtime, state, unit);
+            _hooks[index].OnPositionCommitted(runtime, state, unit, HasRegisteredHooks ? null : positionRefresh);
         }
     }
 

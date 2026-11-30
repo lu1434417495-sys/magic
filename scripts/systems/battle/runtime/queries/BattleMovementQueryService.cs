@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using Godot.Collections;
+using AiProbe = BattleAiDecisionProbe;
 
 internal sealed partial class BattleMovementQueryService : IDisposable
 {
@@ -28,15 +29,14 @@ internal sealed partial class BattleMovementQueryService : IDisposable
     private readonly System.Collections.Generic.Dictionary<StringName, UnitInfo> _units = new();
     private readonly System.Collections.Generic.Dictionary<DistanceFromAnchorToTargetKey, int> _distanceFromAnchorToTargetCache =
         new();
-    private readonly System.Collections.Generic.Dictionary<PathTargetQueryCacheKey, MovementPathTargetResult> _pathTargetQueryCache =
+    private readonly System.Collections.Generic.Dictionary<PathTargetQueryCacheKey, CachedPathTarget> _pathTargetQueryCache =
         new();
     private readonly System.Collections.Generic.Dictionary<ActorPathWorkspaceKey, ActorPathWorkspace> _actorPathWorkspaces =
         new();
     private readonly System.Collections.Generic.Dictionary<StringName, long> _moveCostSignatureCache =
         new();
 
-    // L1 battle-lifetime static topology & reverse-Dijkstra heuristic cache (invalidates ONLY on TerrainTopologyRevision).
-    private readonly MacroNavigationField _macroNavigationField = new();
+    private readonly MacroNavigationField _macroNavigationField;
     // L2 per-activation pre-baked ActorNavigationGrid cache (invalidates on TerrainTopologyRevision / OccupancyRevision / CurrentTu / MoveCostSig).
     private readonly System.Collections.Generic.Dictionary<ActorNavGridCacheKey, ActorNavigationGrid> _actorNavGrids =
         new();
@@ -89,8 +89,11 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         int MaxDestinations,
         int PathTreeMinDestinationCount,
         bool IncludeOrigin,
-        bool PreferProgress
+        bool PreferProgress,
+        bool UseBoundedCrossTurn
     );
+
+    private readonly record struct CachedPathTarget(MovementPathTargetResult Result, long BuiltInDecision);
 
     private readonly record struct ActorPathWorkspaceKey(
         StringName UnitId,
@@ -232,6 +235,11 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         public int RelaxCount;
         public bool BudgetExhausted;
         public bool InvalidMoveCost;
+    }
+
+    internal BattleMovementQueryService()
+    {
+        _macroNavigationField = new MacroNavigationField(ClearActorNavGrids);
     }
 
     internal void BeginBattle(long battleEpoch)
@@ -377,6 +385,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         Func<StringName, Vector2I, Vector2I, int> customProvider = useBakedCosts
             ? null
             : _moveCostProvider;
+        using AiProbe.Sample bake = AiProbe.BeginStage(AiProbe.Stage.ActorGridBake);
         // Never materialize dirty derived edge faces onto a live root BattleState during read-only AI queries.
         BattleState bakeState = _state.runtime_edges_dirty
             ? BattleDetachedPreviewState.Create(_state).State
@@ -454,6 +463,25 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         if (goalAnchors.Count == 0)
             return new List<ActorNavigationGrid.CrossTurnApproachCandidate>();
 
+        return SearchCrossTurnApproach(
+            navGrid, unit, target, goalAnchors, resolvedMin, resolvedMax,
+            currentTurnMoveBudget, maxNodes, allyCrowdPenalty, includeOrigin
+        ).Candidates;
+    }
+
+    private ActorNavigationGrid.CrossTurnApproachSearchResult SearchCrossTurnApproach(
+        ActorNavigationGrid navGrid,
+        UnitInfo unit,
+        UnitInfo target,
+        IReadOnlyList<Vector2I> goalAnchors,
+        int resolvedMin,
+        int resolvedMax,
+        int currentTurnMoveBudget,
+        int maxNodes,
+        int allyCrowdPenalty,
+        bool includeOrigin
+    )
+    {
         MacroNavigationField.MacroDistanceField macroField = null;
         if (!navGrid.IsPhaseActive && !navGrid.UsesCustomMoveCostProvider && navGrid.MacroTopology != null)
         {
@@ -470,6 +498,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             );
         }
 
+        using AiProbe.Sample search = AiProbe.BeginStage(AiProbe.Stage.Search);
         return navGrid.FindCrossTurnApproachTargets(
             unit.Coord,
             goalAnchors,
@@ -781,9 +810,11 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         int pathTreeMinDestinationCount,
         bool includeOrigin,
         bool preferProgress,
-        BattleVirtualBoardOverlay overlay = null
+        BattleVirtualBoardOverlay overlay = null,
+        bool useBoundedCrossTurn = false
     )
     {
+        using AiProbe.Sample probe = AiProbe.BeginDistanceBand();
         AiTraceRecorder.Enter("movement:distance_band_path_targets");
         try
         {
@@ -798,7 +829,8 @@ internal sealed partial class BattleMovementQueryService : IDisposable
                 pathTreeMinDestinationCount,
                 includeOrigin,
                 preferProgress,
-                overlay
+                overlay,
+                useBoundedCrossTurn
             );
         }
         finally
@@ -818,7 +850,8 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         int pathTreeMinDestinationCount,
         bool includeOrigin,
         bool preferProgress,
-        BattleVirtualBoardOverlay overlay = null
+        BattleVirtualBoardOverlay overlay,
+        bool useBoundedCrossTurn
     )
     {
         EnsureSnapshotFresh();
@@ -852,14 +885,17 @@ internal sealed partial class BattleMovementQueryService : IDisposable
                 maxDestinations,
                 pathTreeMinDestinationCount,
                 includeOrigin,
-                preferProgress
+                preferProgress,
+                useBoundedCrossTurn
             );
-            if (_pathTargetQueryCache.TryGetValue(cacheKey, out MovementPathTargetResult cachedResult))
+            if (_pathTargetQueryCache.TryGetValue(cacheKey, out CachedPathTarget cached))
             {
                 _pathTargetCacheHitCount += 1;
-                return ClonePathTargetResult(cachedResult);
+                AiProbe.RecordCache(AiProbe.Cache.PathResult, hit: true, cached.BuiltInDecision);
+                return ClonePathTargetResult(cached.Result);
             }
             _pathTargetCacheMissCount += 1;
+            AiProbe.RecordCache(AiProbe.Cache.PathResult, hit: false);
         }
         MovementPathTargetResult result = CollectDistanceBandPathTargetsFromBudget(
             unit,
@@ -870,7 +906,8 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             overlay,
             budget,
             useActorPathWorkspace: canUseCache && budget.MaxNodes == 0,
-            moveCostSignature: moveCostSignature
+            moveCostSignature: moveCostSignature,
+            useBoundedCrossTurn: useBoundedCrossTurn
         );
         CachePathTargetResult(canUseCache, cacheKey, result);
         return result;
@@ -885,7 +922,8 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         BattleVirtualBoardOverlay overlay,
         PathSearchBudget budget,
         bool useActorPathWorkspace = false,
-        long moveCostSignature = 0
+        long moveCostSignature = 0,
+        bool useBoundedCrossTurn = false
     )
     {
         List<Vector2I> destinations = CollectDistanceBandDestinationList(
@@ -902,6 +940,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         int currentDistance = DistanceFromAnchorToTarget(unit.Coord, unit.FootprintSize, target);
         if (destinations.Count == 0)
         {
+            using AiProbe.Sample materialize = AiProbe.BeginStage(AiProbe.Stage.Materialize);
             return new MovementPathTargetResult
             {
                 Ok = true,
@@ -922,11 +961,29 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             return MovementPathTargetResult.Failure("missing_unit");
         }
 
-        var destinationSet = new HashSet<Vector2I>(destinations);
-        PathTargetSearchResult searchResult =
-            navGrid.IsPhaseActive
-                ? BuildSpatialPathTargets(navGrid, unit, target, destinations, maxCost, overlay, budget, resolvedMin, resolvedMax)
-                : useActorPathWorkspace
+        bool useCrossTurnSearch = useBoundedCrossTurn
+            && overlay == null
+            && !navGrid.IsPhaseActive
+            && !navGrid.UsesCustomMoveCostProvider;
+        PathTargetSearchResult searchResult;
+        if (useCrossTurnSearch)
+        {
+            searchResult = BuildBoundedCrossTurnPathTargets(
+                navGrid, unit, target, destinations, budget, currentDistance, resolvedMin, resolvedMax
+            );
+        }
+        else if (navGrid.IsPhaseActive)
+        {
+            using AiProbe.Sample search = AiProbe.BeginStage(AiProbe.Stage.Search);
+            searchResult = BuildSpatialPathTargets(
+                navGrid, unit, target, destinations, maxCost, overlay, budget, resolvedMin, resolvedMax
+            );
+        }
+        else
+        {
+            using AiProbe.Sample search = AiProbe.BeginStage(AiProbe.Stage.Search);
+            var destinationSet = new HashSet<Vector2I>(destinations);
+            searchResult = useActorPathWorkspace
                 ? BuildPathTargetCandidatesFromActorWorkspace(
                     navGrid,
                     unit,
@@ -952,26 +1009,45 @@ internal sealed partial class BattleMovementQueryService : IDisposable
                     resolvedMin,
                     resolvedMax
                 );
+        }
+        AiProbe.AddExpandedNodes(searchResult.VisitedCount);
         if (searchResult.InvalidMoveCost)
         {
             return MovementPathTargetResult.Failure("invalid_move_cost");
         }
-        if (searchResult.BudgetExhausted)
+        if (searchResult.BudgetExhausted && !useCrossTurnSearch)
         {
             return MovementPathTargetResult.Failure("budget_exhausted");
         }
 
+        // A bounded AI search can still offer reached goals. Unvisited goals have unknown reachability.
+        int unreachable = searchResult.BudgetExhausted
+            ? 0
+            : Math.Max(destinations.Count - searchResult.ReachedDestinationCount, 0);
+        using (AiProbe.BeginStage(AiProbe.Stage.Sort))
+        {
+            searchResult.Candidates.Sort(
+                (left, right) =>
+                    ComparePathTargetCandidates(
+                        left,
+                        right,
+                        currentDistance,
+                        resolvedMin,
+                        resolvedMax,
+                        budget.PreferProgress
+                    )
+            );
+        }
+
+        using AiProbe.Sample materialization = AiProbe.BeginStage(AiProbe.Stage.Materialize);
         var result = new MovementPathTargetResult
         {
             Ok = true,
             RejectReason = EmptyStringName,
             DestinationCount = destinations.Count,
             ReachedDestinationCount = searchResult.ReachedDestinationCount,
-            UnreachableDestinationCount = Math.Max(
-                destinations.Count - searchResult.ReachedDestinationCount,
-                0
-            ),
-            PathRejectCount = Math.Max(destinations.Count - searchResult.ReachedDestinationCount, 0),
+            UnreachableDestinationCount = unreachable,
+            PathRejectCount = unreachable,
             SkippedOriginCount = searchResult.SkippedOriginCount,
             VisitedCount = visitedDestinationCount + searchResult.VisitedCount,
             SearchVisitedCount = searchResult.VisitedCount,
@@ -980,17 +1056,6 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             BudgetExhausted = searchResult.BudgetExhausted,
         };
 
-        searchResult.Candidates.Sort(
-            (left, right) =>
-                ComparePathTargetCandidates(
-                    left,
-                    right,
-                    currentDistance,
-                    resolvedMin,
-                    resolvedMax,
-                    budget.PreferProgress
-                )
-        );
         int maxCandidates = Math.Max(budget.MaxDestinations, 0);
         foreach (PathTargetCandidate candidate in searchResult.Candidates)
         {
@@ -1012,6 +1077,62 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         return result;
     }
 
+    private PathTargetSearchResult BuildBoundedCrossTurnPathTargets(
+        ActorNavigationGrid navGrid,
+        UnitInfo unit,
+        UnitInfo target,
+        IReadOnlyList<Vector2I> destinations,
+        PathSearchBudget budget,
+        int currentDistance,
+        int resolvedMin,
+        int resolvedMax
+    )
+    {
+        using BattleAiTraceSpan trace = new("movement:distance_band_cross_turn");
+        int maxNodes = budget.MaxNodes > 0
+            ? Math.Min(budget.MaxNodes, ActorNavigationGrid.DefaultCrossTurnMaxNodes)
+            : ActorNavigationGrid.DefaultCrossTurnMaxNodes;
+        ActorNavigationGrid.CrossTurnApproachSearchResult search = SearchCrossTurnApproach(
+            navGrid, unit, target, destinations, resolvedMin, resolvedMax,
+            budget.MaxCost, maxNodes, ActorNavigationGrid.DefaultCrossTurnAllyCrowdPenalty,
+            budget.IncludeOrigin
+        );
+        var result = new PathTargetSearchResult
+        {
+            VisitedCount = search.VisitedCount,
+            ReachedDestinationCount = search.ReachedGoalCount,
+            SkippedOriginCount = search.SkippedOriginCount,
+            RelaxCount = search.RelaxCount,
+            BudgetExhausted = search.BudgetExhausted,
+        };
+        var bestByLanding = new System.Collections.Generic.Dictionary<Vector2I, PathTargetCandidate>();
+        foreach (ActorNavigationGrid.CrossTurnApproachCandidate approach in search.Candidates)
+        {
+            Vector2I landing = approach.CurrentTurnLandingCoord;
+            int distance = DistanceFromAnchorToTarget(landing, unit.FootprintSize, target);
+            var candidate = new PathTargetCandidate(
+                approach.DestinationCoord,
+                landing,
+                approach.TotalPathCost,
+                approach.TotalPathLength,
+                approach.CurrentTurnSpentCost,
+                distance,
+                GetDistanceGap(distance, resolvedMin, resolvedMax)
+            );
+            if (
+                !bestByLanding.TryGetValue(landing, out PathTargetCandidate existing)
+                || IsBetterPathTargetCandidate(
+                    candidate, existing, currentDistance, resolvedMin, resolvedMax, budget.PreferProgress
+                )
+            )
+            {
+                bestByLanding[landing] = candidate;
+            }
+        }
+        result.Candidates.AddRange(bestByLanding.Values);
+        return result;
+    }
+
     private void CachePathTargetResult(
         bool canUseCache,
         PathTargetQueryCacheKey cacheKey,
@@ -1026,13 +1147,17 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         {
             _pathTargetQueryCache.Clear();
         }
-        _pathTargetQueryCache[cacheKey] = ClonePathTargetResult(result);
+        _pathTargetQueryCache[cacheKey] = new CachedPathTarget(
+            ClonePathTargetResult(result),
+            AiProbe.CurrentDecisionId
+        );
     }
 
     private static MovementPathTargetResult ClonePathTargetResult(
         MovementPathTargetResult source
     )
     {
+        using AiProbe.Sample materialization = AiProbe.BeginStage(AiProbe.Stage.Materialize);
         if (source == null)
         {
             return null;
@@ -1215,35 +1340,39 @@ internal sealed partial class BattleMovementQueryService : IDisposable
             return coords;
         }
 
-        foreach (Vector2I occupiedCoord in target.OccupiedCoords)
+        using (AiProbe.BeginStage(AiProbe.Stage.EnumerateGoals))
         {
-            for (int y = occupiedCoord.Y - resolvedMax; y <= occupiedCoord.Y + resolvedMax; y++)
+            foreach (Vector2I occupiedCoord in target.OccupiedCoords)
             {
-                for (int x = occupiedCoord.X - resolvedMax; x <= occupiedCoord.X + resolvedMax; x++)
+                for (int y = occupiedCoord.Y - resolvedMax; y <= occupiedCoord.Y + resolvedMax; y++)
                 {
-                    var coord = new Vector2I(x, y);
-                    if (!seen.Add(coord))
+                    for (int x = occupiedCoord.X - resolvedMax; x <= occupiedCoord.X + resolvedMax; x++)
                     {
-                        continue;
-                    }
-                    if (!navGrid.CanPlaceWithOverlay(coord, overlay, allowUnitTransit: false))
-                    {
-                        continue;
-                    }
-                    int distance = DistanceFromAnchorToTarget(coord, unit.FootprintSize, target);
-                    if (distance < resolvedMin || distance > resolvedMax)
-                    {
-                        continue;
-                    }
-                    coords.Add(coord);
-                    if (maxDestinations > 0 && coords.Count >= maxDestinations)
-                    {
-                        visitedCount = seen.Count;
-                        return coords;
+                        var coord = new Vector2I(x, y);
+                        if (!seen.Add(coord))
+                        {
+                            continue;
+                        }
+                        if (!navGrid.CanPlaceWithOverlay(coord, overlay, allowUnitTransit: false))
+                        {
+                            continue;
+                        }
+                        int distance = DistanceFromAnchorToTarget(coord, unit.FootprintSize, target);
+                        if (distance < resolvedMin || distance > resolvedMax)
+                        {
+                            continue;
+                        }
+                        coords.Add(coord);
+                        if (maxDestinations > 0 && coords.Count >= maxDestinations)
+                        {
+                            visitedCount = seen.Count;
+                            return coords;
+                        }
                     }
                 }
             }
         }
+        using AiProbe.Sample sort = AiProbe.BeginStage(AiProbe.Stage.SortGoals);
         coords.Sort(
             (left, right) =>
             {
@@ -1294,9 +1423,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         _moveCostSignatureCache.Clear();
         ClearActorNavGrids();
         _boardHasEquipmentSourcesKnown = false;
-        // CRITICAL: _macroNavigationField (L1) is NOT cleared here!
-        // It invalidates automatically ONLY when _state.TerrainTopologyRevision changes,
-        // achieving >90% cross-step cache hit rate across ordinary unit moves (OccupancyRevision).
+        // L1 owns static topology and validates any cached distance field against the current goals.
 
         if (_state == null)
         {
@@ -1389,6 +1516,7 @@ internal sealed partial class BattleMovementQueryService : IDisposable
         {
             return cachedSignature;
         }
+        using AiProbe.Sample compute = AiProbe.BeginStage(AiProbe.Stage.MoveCostSignature);
         long signature = ComputeMoveCostCacheSignature(normalizedUnitId);
         _moveCostSignatureCache[normalizedUnitId] = signature;
         return signature;

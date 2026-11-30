@@ -12,23 +12,25 @@ public enum BattleEquipmentRangedAugmentMode
 
 public class BattleCommand
 {
-    public StringName command_type = "";
-    public StringName unit_id = "";
-    public StringName skill_entry_id = "";
-    public StringName skill_id = "";
-    public StringName skill_variant_id = "";
+    private static readonly StringName EmptyStringName = new("");
+
+    public StringName command_type = EmptyStringName;
+    public StringName unit_id = EmptyStringName;
+    public StringName skill_entry_id = EmptyStringName;
+    public StringName skill_id = EmptyStringName;
+    public StringName skill_variant_id = EmptyStringName;
     public int windup_tier;
-    public StringName target_unit_id = "";
+    public StringName target_unit_id = EmptyStringName;
     public Vector2I source_retreat_direction = Vector2I.Zero;
     public Vector2I forced_move_destination_coord = new(-1, -1);
     private readonly List<StringName> _targetUnitIds = new();
     public Vector2I target_coord = new(-1, -1);
     internal BattleFacing Facing { get; set; } = BattleFacing.East;
     private readonly List<Vector2I> _targetCoords = new();
-    public StringName equipment_operation = "";
-    public StringName equipment_slot_id = "";
-    public StringName equipment_item_id = "";
-    public StringName equipment_instance_id = "";
+    public StringName equipment_operation = EmptyStringName;
+    public StringName equipment_slot_id = EmptyStringName;
+    public StringName equipment_item_id = EmptyStringName;
+    public StringName equipment_instance_id = EmptyStringName;
     public EquipmentInstanceState equipment_instance;
     private readonly List<StringName> _equipmentOccupiedSlotIds = new();
     private readonly List<IBattleCommandAugment> _augments = new();
@@ -185,7 +187,7 @@ public class BattleCommand
         }
         foreach (StringName value in values)
         {
-            _equipmentOccupiedSlotIds.Add(ProgressionDataUtils.to_string_name(value));
+            _equipmentOccupiedSlotIds.Add(value ?? EmptyStringName);
         }
     }
 
@@ -198,7 +200,7 @@ public class BattleCommand
         }
         foreach (StringName value in values)
         {
-            _targetUnitIds.Add(ProgressionDataUtils.to_string_name(value));
+            _targetUnitIds.Add(value ?? EmptyStringName);
         }
     }
 
@@ -209,7 +211,7 @@ public class BattleCommand
 
     internal void AddTargetUnitId(StringName value)
     {
-        _targetUnitIds.Add(ProgressionDataUtils.to_string_name(value));
+        _targetUnitIds.Add(value ?? EmptyStringName);
     }
 
     internal void SetTargetCoords(IEnumerable<Vector2I> values)

@@ -11,6 +11,8 @@ internal readonly record struct BattleEquipmentSpellSource(
 
 internal sealed class BattleEquipmentSpellCast : IBattleUnitStateComponent
 {
+    private static readonly StringName EmptyStringName = new("");
+
     string IBattleUnitStateComponent.ComponentKey => "equipment_spell_cast";
     void IBattleUnitStateComponent.CloneForPreview(BattleUnitState targetUnit)
     {
@@ -23,7 +25,7 @@ internal sealed class BattleEquipmentSpellCast : IBattleUnitStateComponent
     internal IReadOnlyList<BattleTemporarySkillObservationFact> TemporarySkillObservations = Array.Empty<BattleTemporarySkillObservationFact>();
     internal bool CanProvideTemporaryObservation;
     internal int ObservationSkillLevel;
-    internal StringName SkillId = "";
+    internal StringName SkillId = EmptyStringName;
     internal bool IsSpell;
     internal bool IsEquipmentTriggered;
     internal bool IsDirectSpell;
@@ -34,8 +36,8 @@ internal sealed class BattleEquipmentSpellCast : IBattleUnitStateComponent
     internal HashSet<StringName> ReadySources = new();
     internal HashSet<StringName> DamagedEnemies = new();
     internal HashSet<StringName> BonusTargets = new();
-    internal StringName OptionalModifierId = "";
-    internal StringName PreparedModifierId = "";
+    internal StringName OptionalModifierId = EmptyStringName;
+    internal StringName PreparedModifierId = EmptyStringName;
     internal int PreparedBaseMpCost;
     internal int PaidMp;
     internal int FrozenWillpowerModifier;
@@ -45,8 +47,8 @@ internal sealed class BattleEquipmentSpellCast : IBattleUnitStateComponent
     internal bool Committed;
     internal bool ResolutionCompleted;
     internal bool CompletionSettled;
-    internal StringName InsightRequestedTargetId = "";
-    internal StringName InsightTargetId = "";
+    internal StringName InsightRequestedTargetId = EmptyStringName;
+    internal StringName InsightTargetId = EmptyStringName;
     internal CombatEffectDefinition InsightEffect;
     internal int InsightEffectIndex = -1;
     internal EquipmentSpellModifierDefinition InsightProfile;
@@ -186,7 +188,7 @@ internal sealed class BattleEquipmentSpellCast : IBattleUnitStateComponent
     }
 
     internal bool Applies(EquipmentSpellModifierDefinition m, StringName tag) =>
-        IsSpell && (m.DamageTag == "" || m.DamageTag == tag);
+        IsSpell && (m.DamageTag == null || m.DamageTag.IsEmpty || m.DamageTag == tag);
     internal int DirectHealBonus()
     {
         if (!IsSpell || IsEquipmentTriggered) return 0;
@@ -221,7 +223,7 @@ internal sealed class BattleEquipmentSpellCast : IBattleUnitStateComponent
     internal int MpCost(int cost)
     {
         int normal = NormalMpCost(cost);
-        if (!IsSpell || IsEquipmentTriggered || PreparedModifierId == "" || normal <= 0) return normal;
+        if (!IsSpell || IsEquipmentTriggered || PreparedModifierId == null || PreparedModifierId.IsEmpty || normal <= 0) return normal;
         foreach (var source in Sources)
             if (source.Modifier.ModifierId == PreparedModifierId && source.Modifier.PreparedMpCostReductionPercent > 0)
                 return Math.Max(1, (int)(((long)normal * (100 - source.Modifier.PreparedMpCostReductionPercent) + 99) / 100));
@@ -234,7 +236,7 @@ internal sealed class BattleEquipmentSpellCast : IBattleUnitStateComponent
         foreach (var source in Sources)
             if (IsSpell && (BattleEquipmentSpellEffectRules.HasUnion(source.Modifier)
                     ? BattleEquipmentSpellEffectRules.AllHostileMatch(source.Modifier, HostilePrimaryEffects)
-                    : source.Modifier.DamageTag == "" || Tags.Contains(source.Modifier.DamageTag)))
+                    : source.Modifier.DamageTag == null || source.Modifier.DamageTag.IsEmpty || Tags.Contains(source.Modifier.DamageTag)))
                 reduction = Math.Max(reduction, source.Modifier.MpCostReductionPercent);
         return cost <= 0 ? 0 : Math.Max(1, (int)(((long)cost * (100 - reduction) + 99) / 100));
     }

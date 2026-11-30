@@ -1162,6 +1162,7 @@ public sealed partial class BattleRuntimeModule : IDisposable
                         using (BattleAiDecisionProbe.BeginDetail(BattleAiDecisionProbe.Detail.IssueAiCommand))
                         using (new BattleAiTraceSpan("advance:issue_ai_command"))
                         {
+                            AiCommandSubmissionObserver?.Invoke(decision.command, decision.action_id);
                             decisionBatch = IssueCommand(decision.command);
                         }
                         using (new BattleAiTraceSpan("advance:ai_trace_after_command"))

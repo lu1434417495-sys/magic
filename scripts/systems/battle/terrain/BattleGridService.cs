@@ -18,6 +18,16 @@ public sealed partial class BattleGridService : IDisposable
     internal void NotifyUnitPositionCommitted(BattleState state, BattleUnitState unit) => UnitPositionCommitted?.Invoke(state, unit);
     private static readonly StringName JumpStrengthAttribute = "strength";
     private static readonly StringName ClimbMovementTag = "climb";
+    private static readonly StringName DeepWaterTerrainId = BattleTerrainRules.ToStringName(
+        BattleTerrainKind.DeepWater
+    );
+
+    internal enum SingleCellEntryCapability : byte
+    {
+        UseCellPassable = 0,
+        BlocksDeepWaterOnly = 1,
+        CanEnterAnyTerrain = 2,
+    }
     private const int MinRuntimeHeight = BattleCellState.MinRuntimeHeight;
     private const int MaxRuntimeHeight = BattleCellState.MaxRuntimeHeight;
     private const double JumpRedistributionFactor = 0.7;
@@ -49,6 +59,86 @@ public sealed partial class BattleGridService : IDisposable
     internal BattleCellState GetCellState(BattleState state, Vector2I coord)
     {
         return GetCellForWrite(state, coord);
+    }
+
+    internal BattleCellState GetCellStateReadOnly(BattleState state, Vector2I coord)
+    {
+        return GetCellReadOnly(state, coord);
+    }
+
+    internal IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> GetRuntimeEdgeFacesReadOnly(
+        BattleState state
+    )
+    {
+        return _edgeService?.GetRuntimeEdgeFacesReadOnly(state);
+    }
+
+    internal BattleEdgeFaceState GetEdgeFaceInCache(
+        IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> edgeFaces,
+        int fromX,
+        int fromY,
+        int toX,
+        int toY
+    )
+    {
+        return _edgeService != null
+            ? BattleEdgeService.GetEdgeFaceInCache(edgeFaces, fromX, fromY, toX, toY)
+            : null;
+    }
+
+    internal bool CanCrossEdgeBetweenInCache(
+        BattleState state,
+        IReadOnlyDictionary<Vector3I, BattleEdgeFaceState> edgeFaces,
+        int fromX,
+        int fromY,
+        int toX,
+        int toY
+    )
+    {
+        return state != null
+            && _edgeService != null
+            && BattleEdgeService.IsTraversableInCache(edgeFaces, fromX, fromY, toX, toY);
+    }
+
+    internal static SingleCellEntryCapability ResolveSingleCellEntryCapability(
+        BattleUnitReadView unitView
+    )
+    {
+        if (!unitView.IsValid)
+        {
+            return SingleCellEntryCapability.UseCellPassable;
+        }
+        return BattleTerrainRules.CanUnitEnterTerrain(
+            DeepWaterTerrainId,
+            unitView.GetMovementTags()
+        )
+            ? SingleCellEntryCapability.CanEnterAnyTerrain
+            : SingleCellEntryCapability.BlocksDeepWaterOnly;
+    }
+
+    internal static bool CanFitSingleCellIgnoringOccupantsFast(
+        BattleState state,
+        int mapWidth,
+        int mapHeight,
+        int x,
+        int y,
+        SingleCellEntryCapability entryCapability
+    )
+    {
+        if (state == null || x < 0 || y < 0 || x >= mapWidth || y >= mapHeight)
+        {
+            return false;
+        }
+        if (!state.TryResolveCellReadOnly(new Vector2I(x, y), out BattleCellState cell) || cell == null)
+        {
+            return false;
+        }
+        return entryCapability switch
+        {
+            SingleCellEntryCapability.CanEnterAnyTerrain => true,
+            SingleCellEntryCapability.BlocksDeepWaterOnly => cell.base_terrain != DeepWaterTerrainId,
+            _ => cell.passable,
+        };
     }
 
     internal BattleCellReadView GetCellView(BattleState state, Vector2I coord)
@@ -608,6 +698,24 @@ public sealed partial class BattleGridService : IDisposable
             unit_state,
             ignore_occupants: true
         );
+    }
+
+    internal bool CanFitSingleCellIgnoringOccupants(
+        BattleState state,
+        Vector2I coord,
+        BattleUnitReadView unitView
+    )
+    {
+        if (!IsInside(state, coord))
+        {
+            return false;
+        }
+        BattleCellState cell = GetCell(state, coord);
+        if (cell == null)
+        {
+            return false;
+        }
+        return unitView.IsValid ? CanUnitEnterCell(cell, unitView) : cell.passable;
     }
 
     private bool CanPlaceFootprintCore(

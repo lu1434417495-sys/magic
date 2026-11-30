@@ -214,7 +214,7 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
                         }
                         if (choices.Count > 1) branch.Action.DefenseEvent?.Dispose();
                     }
-                    branches = MergeExpectedBranches(next, sourceId, targetId);
+                    branches = MergeExpectedBranches(next);
                     peakBranches = Math.Max(peakBranches, branches.Count);
                 }
             }
@@ -264,15 +264,32 @@ internal static partial class BattleEquipmentDefenseCommandPreviewRules
         return result;
     }
 
-    private static List<ExpectedBranch> MergeExpectedBranches(List<ExpectedBranch> branches, StringName sourceId, StringName targetId)
+    private static List<ExpectedBranch> MergeExpectedBranches(List<ExpectedBranch> branches)
     {
         if (branches.Count < 2) return branches;
-        var merged = new Dictionary<string, ExpectedBranch>(StringComparer.Ordinal);
-        foreach (var branch in branches)
+        var signatureBranches = new BattleFatalInterceptPreviewBranch[branches.Count];
+        for (int index = 0; index < branches.Count; index++)
         {
-            var key = new StringBuilder(BattleDamagePreviewBranchSignature.Build(new BattleFatalInterceptPreviewBranch {
-                BattleState = branch.State, SourceUnit = branch.State.GetUnit(sourceId), TargetUnit = branch.State.GetUnit(targetId),
-                RootDamageState = branch.Action.RootDamageState }));
+            ExpectedBranch branch = branches[index];
+            signatureBranches[index] = new BattleFatalInterceptPreviewBranch
+            {
+                BattleState = branch.State,
+                RootDamageState = branch.Action.RootDamageState,
+            };
+        }
+        BattleDamagePreviewBranchSignature.SignatureScope signatureScope =
+            BattleDamagePreviewBranchSignature.BuildScope(signatureBranches);
+        // Expected-branch merging historically ignores cell state. The shared continuation
+        // signature scope intentionally includes modified cells, so only reuse its unit delta
+        // when doing so preserves this caller's existing key contract.
+        if (!signatureScope.UseSharedRootDelta || signatureScope.CellCoords.Count != 0)
+            signatureScope = null;
+        var merged = new Dictionary<string, ExpectedBranch>(StringComparer.Ordinal);
+        for (int branchIndex = 0; branchIndex < branches.Count; branchIndex++)
+        {
+            ExpectedBranch branch = branches[branchIndex];
+            var key = new StringBuilder(BattleDamagePreviewBranchSignature.Build(
+                signatureBranches[branchIndex], signatureScope));
             key.Append('|').Append(branch.Stopped).Append('|').Append(branch.Cancelled);
             key.Append('|').Append(branch.Action.PreviewEffectOrdinalOffset);
             foreach (var barrier in branch.State.LayeredBarrierStore.ValuesSorted())

@@ -126,6 +126,34 @@ internal sealed class BattleTemporarySkillState : IBattleUnitStateComponent
         }).ToList(),
     };
 
+    internal void AppendPreviewSignature(BattlePreviewSignatureWriter writer)
+    {
+        writer.Append(_nextGrantId);
+        writer.BeginSequence();
+        foreach (BattleObservedSkill observation in _observations)
+        {
+            writer.Append(observation.SkillId);
+            writer.Append(observation.Level);
+            writer.Append(observation.ObservedAtTu);
+        }
+        writer.EndSequence();
+        writer.BeginSequence();
+        foreach (BattleTemporarySkillGrant grant in _grants)
+        {
+            writer.Append(grant.GrantId);
+            writer.Append(grant.SkillId);
+            writer.Append(grant.SkillLevel);
+            writer.Append(grant.RemainingUses);
+            writer.Append(grant.ExpiresAtTu);
+            writer.Append((int)grant.Kind);
+            writer.Append(grant.SourceBindingId);
+            writer.Append(grant.SourceEquipmentInstanceId);
+            writer.Append(grant.SourceEffectiveInstanceKey);
+            writer.Append(grant.RequiredTraitId);
+        }
+        writer.EndSequence();
+    }
+
     private void MarkActionPlanChanged() =>
         _actionPlanRevision = unchecked(_actionPlanRevision + 1);
 }

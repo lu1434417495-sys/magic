@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 public partial class BattleDamageResolver
@@ -39,7 +38,7 @@ public partial class BattleDamageResolver
         };
         BattlePreShieldSpellAbsorptionReservation spellAbsorption =
             _equipmentSpellAbsorptionPort?.TryReserveSpellAbsorption(absorptionContext);
-        bool hasRedirect = FindRedirect(context?.BattleState, attacker, target) != null;
+        bool hasRedirect = HasRedirectCandidate(context?.BattleState, attacker, target);
         bool hasGuard = BattleEquipmentCommandSupportRules.HasEligibleGuard(
             context?.BattleState,
             attacker,
@@ -70,19 +69,54 @@ public partial class BattleDamageResolver
         BattleUnitState attacker, BattleUnitState target)
     {
         if (state == null || target?.IsAlive() != true || attacker?.unit_id == target.unit_id) return null;
-        foreach (var protector in state.EnumerateUnitsReadOnly().Where(u => u?.IsAlive() == true && u.unit_id != target.unit_id)
-            .OrderBy(u => u.unit_id.ToString(), StringComparer.Ordinal))
+        (BattleUnitState Unit, BattleEquipmentDefenseSource Source)? winner = null;
+        foreach (BattleUnitState protector in state.EnumerateUnitsReadOnly(snapshotMembership: false))
         {
-            if (!BattleTargetTeamRules.IsUnitValidForFilter(protector, target, "ally")) continue;
-            foreach (var source in BattleEquipmentDefenseRules.ActiveSources(protector).OrderBy(s => s.Key, StringComparer.Ordinal))
-                if (source.Profile is EquipmentDamageRedirectDefenseDefinition redirect
-                    && protector.EquipmentDefenseState.Preparations.TryGetValue(source.Key, out var preparation)
-                    && preparation.TargetUnitId == target.unit_id
-                    && BattleEquipmentDefenseRules.InReach(state, _defenseGrid, protector, target, redirect.TargetRadius))
-                    return (protector, source);
+            if (!IsRedirectProtector(protector, target)) continue;
+            foreach (BattleEquipmentDefenseSource source in BattleEquipmentDefenseRules.ActiveSources(protector))
+                if (IsEligibleRedirect(state, protector, target, source))
+                {
+                    if (!winner.HasValue || CompareRedirectCandidates(protector, source,
+                        winner.Value.Unit, winner.Value.Source) < 0)
+                        winner = (protector, source);
+                }
         }
-        return null;
+        return winner;
     }
+
+    private static int CompareRedirectCandidates(BattleUnitState leftProtector,
+        BattleEquipmentDefenseSource leftSource, BattleUnitState rightProtector,
+        BattleEquipmentDefenseSource rightSource)
+    {
+        int compare = leftProtector.unit_id == rightProtector.unit_id ? 0
+            : string.CompareOrdinal(leftProtector.unit_id.ToString(), rightProtector.unit_id.ToString());
+        return compare != 0 ? compare : string.CompareOrdinal(leftSource.Key, rightSource.Key);
+    }
+
+    private bool HasRedirectCandidate(BattleState state, BattleUnitState attacker, BattleUnitState target)
+    {
+        if (state == null || target?.IsAlive() != true || attacker?.unit_id == target.unit_id) return false;
+        foreach (BattleUnitState protector in state.EnumerateUnitsReadOnly(snapshotMembership: false))
+        {
+            if (!IsRedirectProtector(protector, target)) continue;
+            foreach (BattleEquipmentDefenseSource source in BattleEquipmentDefenseRules.ActiveSources(protector))
+                if (IsEligibleRedirect(state, protector, target, source)) return true;
+        }
+        return false;
+    }
+
+    private static bool IsRedirectProtector(BattleUnitState protector, BattleUnitState target) =>
+        protector?.IsAlive() == true
+        && protector.unit_id != target.unit_id
+        && protector.EquipmentDefenseState.Preparations.Count > 0
+        && BattleTargetTeamRules.IsUnitValidForFilter(protector, target, BattleTypedNames.TargetFilterAlly);
+
+    private bool IsEligibleRedirect(BattleState state, BattleUnitState protector, BattleUnitState target,
+        BattleEquipmentDefenseSource source) =>
+        source.Profile is EquipmentDamageRedirectDefenseDefinition redirect
+        && protector.EquipmentDefenseState.Preparations.TryGetValue(source.Key, out var preparation)
+        && preparation.TargetUnitId == target.unit_id
+        && BattleEquipmentDefenseRules.InReach(state, _defenseGrid, protector, target, redirect.TargetRadius);
 
     private bool HasGuardCandidateOrWinner(
         BattleUnitState attacker,

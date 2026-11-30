@@ -46,7 +46,7 @@
               "kind": "move_to_range",
               "payload": {
                 "action_id": "vanguard_close_in",
-                "action_intent": "positioning",
+                "action_intent": "offense",
                 "ai_evaluation_mode": "inline_decide",
                 "aoe_setup_friendly_fire_penalty": 1000,
                 "aoe_setup_improvement_weight": 220,

@@ -5,13 +5,13 @@ internal sealed partial class BattleRootDamageCommandState
 {
     private readonly HashSet<StringName> _professionDefenseRecipients = new();
     private readonly Dictionary<StringName, long> _professionDamageRecipients = new();
-    private readonly Dictionary<StringName, long> _professionInitialDeathSequences = new();
+    private readonly Dictionary<StringName, long> _professionInitialDeathSequences;
 
     internal bool HasProfessionDefenseUse(StringName target) => _professionDefenseRecipients.Contains(target);
     internal void RecordProfessionDefenseUse(StringName target) => _professionDefenseRecipients.Add(target);
     internal IReadOnlyDictionary<StringName, long> ProfessionDamageRecipients => _professionDamageRecipients;
 
-    internal void CaptureProfessionInitialDeathSequence(BattleUnitState unit) =>
+    private void CaptureProfessionInitialDeathSequence(BattleUnitState unit) =>
         _professionInitialDeathSequences.TryAdd(unit.unit_id, unit.IsAlive() ? unit.ProfessionDeathSequence : -1);
 
     internal void RecordProfessionDirectHpLoss(BattleUnitState unit, long deathSequenceBeforeDamage)
@@ -24,7 +24,6 @@ internal sealed partial class BattleRootDamageCommandState
     {
         clone._professionDefenseRecipients.UnionWith(_professionDefenseRecipients);
         foreach (var pair in _professionDamageRecipients) clone._professionDamageRecipients.Add(pair.Key, pair.Value);
-        foreach (var pair in _professionInitialDeathSequences) clone._professionInitialDeathSequences.Add(pair.Key, pair.Value);
     }
 
     private void AppendProfessionReservations(List<string> result)

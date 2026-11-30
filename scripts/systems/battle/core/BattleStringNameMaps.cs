@@ -5,7 +5,25 @@ using GDictionary = Godot.Collections.Dictionary;
 
 public sealed class BattleStringNameIntMap : IEnumerable<KeyValuePair<StringName, int>>
 {
-    private readonly Dictionary<StringName, int> _values = new();
+    private static readonly StringName EmptyStringName = new("");
+    private readonly Dictionary<StringName, int> _values;
+
+    public BattleStringNameIntMap()
+    {
+        _values = new Dictionary<StringName, int>();
+    }
+
+    internal BattleStringNameIntMap(int capacity)
+    {
+        _values = capacity > 0
+            ? new Dictionary<StringName, int>(capacity)
+            : new Dictionary<StringName, int>();
+    }
+
+    private BattleStringNameIntMap(Dictionary<StringName, int> source)
+    {
+        _values = new Dictionary<StringName, int>(source);
+    }
 
     public int Count => _values.Count;
 
@@ -21,8 +39,13 @@ public sealed class BattleStringNameIntMap : IEnumerable<KeyValuePair<StringName
 
     public int this[string key]
     {
-        get => Get(new StringName(key ?? ""));
-        set => Put(new StringName(key ?? ""), value);
+        get => string.IsNullOrEmpty(key) ? 0 : Get(new StringName(key));
+        set
+        {
+            if (string.IsNullOrEmpty(key))
+                return;
+            Put(new StringName(key), value);
+        }
     }
 
     public int this[Variant key]
@@ -35,13 +58,13 @@ public sealed class BattleStringNameIntMap : IEnumerable<KeyValuePair<StringName
 
     public bool ContainsKey(StringName key) => !IsEmpty(key) && _values.ContainsKey(key);
 
-    public bool ContainsKey(string key) => ContainsKey(new StringName(key ?? ""));
+    public bool ContainsKey(string key) => !string.IsNullOrEmpty(key) && ContainsKey(new StringName(key));
 
     public bool ContainsKey(Variant key) => ContainsKey(ToStringName(key));
 
     public bool Remove(StringName key) => !IsEmpty(key) && _values.Remove(key);
 
-    public bool Remove(string key) => Remove(new StringName(key ?? ""));
+    public bool Remove(string key) => !string.IsNullOrEmpty(key) && Remove(new StringName(key));
 
     public bool Remove(Variant key) => Remove(ToStringName(key));
 
@@ -64,20 +87,23 @@ public sealed class BattleStringNameIntMap : IEnumerable<KeyValuePair<StringName
     public void ReplaceWithTyped(IReadOnlyDictionary<StringName, int> values)
     {
         _values.Clear();
-        if (values == null)
+        if (values == null || values.Count == 0)
             return;
+        _values.EnsureCapacity(values.Count);
+        if (values is Dictionary<StringName, int> dict)
+        {
+            foreach (KeyValuePair<StringName, int> entry in dict)
+                Put(entry.Key, entry.Value);
+            return;
+        }
         foreach (KeyValuePair<StringName, int> entry in values)
             Put(entry.Key, entry.Value);
     }
 
     public Dictionary<StringName, int> ToTypedDictionary() => new(_values);
 
-    public BattleStringNameIntMap Clone()
-    {
-        var clone = new BattleStringNameIntMap();
-        clone.ReplaceWithTyped(_values);
-        return clone;
-    }
+    public BattleStringNameIntMap Clone() =>
+        _values.Count == 0 ? new BattleStringNameIntMap() : new BattleStringNameIntMap(_values);
 
     public GDictionary ProjectPayload()
     {
@@ -126,7 +152,7 @@ public sealed class BattleStringNameIntMap : IEnumerable<KeyValuePair<StringName
     }
 
     private static bool IsEmpty(StringName value) =>
-        string.IsNullOrEmpty(value.ToString());
+        value == null || value.IsEmpty;
 
     private static bool IsStringNamePayloadType(Variant.Type type) =>
         type == Variant.Type.String || type == Variant.Type.StringName;
@@ -137,14 +163,25 @@ public sealed class BattleStringNameIntMap : IEnumerable<KeyValuePair<StringName
         {
             Variant.Type.StringName => value.AsStringName(),
             Variant.Type.String => new StringName(value.AsString()),
-            _ => new StringName(""),
+            _ => EmptyStringName,
         };
     }
 }
 
 internal sealed class BattleStringNameMap : IEnumerable<KeyValuePair<StringName, StringName>>
 {
-    private readonly Dictionary<StringName, StringName> _values = new();
+    private static readonly StringName EmptyStringName = new("");
+    private readonly Dictionary<StringName, StringName> _values;
+
+    internal BattleStringNameMap()
+    {
+        _values = new Dictionary<StringName, StringName>();
+    }
+
+    private BattleStringNameMap(Dictionary<StringName, StringName> source)
+    {
+        _values = new Dictionary<StringName, StringName>(source);
+    }
 
     public int Count => _values.Count;
 
@@ -160,8 +197,13 @@ internal sealed class BattleStringNameMap : IEnumerable<KeyValuePair<StringName,
 
     public StringName this[string key]
     {
-        get => Get(new StringName(key ?? ""));
-        set => Put(new StringName(key ?? ""), value);
+        get => string.IsNullOrEmpty(key) ? default : Get(new StringName(key));
+        set
+        {
+            if (string.IsNullOrEmpty(key))
+                return;
+            Put(new StringName(key), value);
+        }
     }
 
     public StringName this[Variant key]
@@ -174,13 +216,13 @@ internal sealed class BattleStringNameMap : IEnumerable<KeyValuePair<StringName,
 
     public bool ContainsKey(StringName key) => !IsEmpty(key) && _values.ContainsKey(key);
 
-    public bool ContainsKey(string key) => ContainsKey(new StringName(key ?? ""));
+    public bool ContainsKey(string key) => !string.IsNullOrEmpty(key) && ContainsKey(new StringName(key));
 
     public bool ContainsKey(Variant key) => ContainsKey(ToStringName(key));
 
     public bool Remove(StringName key) => !IsEmpty(key) && _values.Remove(key);
 
-    public bool Remove(string key) => Remove(new StringName(key ?? ""));
+    public bool Remove(string key) => !string.IsNullOrEmpty(key) && Remove(new StringName(key));
 
     public bool Remove(Variant key) => Remove(ToStringName(key));
 
@@ -203,20 +245,23 @@ internal sealed class BattleStringNameMap : IEnumerable<KeyValuePair<StringName,
     public void ReplaceWithTyped(IReadOnlyDictionary<StringName, StringName> values)
     {
         _values.Clear();
-        if (values == null)
+        if (values == null || values.Count == 0)
             return;
+        _values.EnsureCapacity(values.Count);
+        if (values is Dictionary<StringName, StringName> dict)
+        {
+            foreach (KeyValuePair<StringName, StringName> entry in dict)
+                Put(entry.Key, entry.Value);
+            return;
+        }
         foreach (KeyValuePair<StringName, StringName> entry in values)
             Put(entry.Key, entry.Value);
     }
 
     public Dictionary<StringName, StringName> ToTypedDictionary() => new(_values);
 
-    public BattleStringNameMap Clone()
-    {
-        var clone = new BattleStringNameMap();
-        clone.ReplaceWithTyped(_values);
-        return clone;
-    }
+    public BattleStringNameMap Clone() =>
+        _values.Count == 0 ? new BattleStringNameMap() : new BattleStringNameMap(_values);
 
     public GDictionary ProjectPayload()
     {
@@ -266,7 +311,7 @@ internal sealed class BattleStringNameMap : IEnumerable<KeyValuePair<StringName,
     }
 
     private static bool IsEmpty(StringName value) =>
-        string.IsNullOrEmpty(value.ToString());
+        value == null || value.IsEmpty;
 
     private static bool IsStringNamePayloadType(Variant.Type type) =>
         type == Variant.Type.String || type == Variant.Type.StringName;
@@ -277,7 +322,7 @@ internal sealed class BattleStringNameMap : IEnumerable<KeyValuePair<StringName,
         {
             Variant.Type.StringName => value.AsStringName(),
             Variant.Type.String => new StringName(value.AsString()),
-            _ => new StringName(""),
+            _ => EmptyStringName,
         };
     }
 }

@@ -30,6 +30,29 @@ internal sealed class BattleEquipmentDefenseState : IBattleUnitStateComponent
     }
     object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
 
+    // The common preview path has no prepared defense ledger. Keep that path
+    // allocation-free while using the canonical stable projection for rare nested state.
+    internal void AppendPreviewSignature(BattlePreviewSignatureWriter writer)
+    {
+        writer.Append(EvaluatedAtTu);
+        writer.Append(MovementEpoch);
+        writer.Append(ActivationStartMovementEpoch);
+        writer.Append(NormalActivationSequence);
+        writer.Append(NormalActivationActive);
+        writer.Append(Stationary);
+        writer.Append(StationaryBreakReason);
+        writer.Append(SacrificeAttackBonus);
+        writer.Append(SacrificeBonusExpiresAfterActivation);
+        writer.Append(AuraForcedMoveImmune);
+        writer.Append(AuraProneImmune);
+        bool hasLedger = Sources.Count != 0 || Preparations.Count != 0 || CooldownUntilTu.Count != 0
+            || SpentOpportunityGroups.Count != 0 || FormExpiresAtTu.Count != 0
+            || TimedGrants.Count != 0;
+        writer.Append(hasLedger);
+        if (hasLedger)
+            writer.AppendValue(ToPlainSnapshot());
+    }
+
     internal int EvaluatedAtTu { get; set; }
     internal long MovementEpoch { get; private set; }
     internal long ActivationStartMovementEpoch { get; private set; }

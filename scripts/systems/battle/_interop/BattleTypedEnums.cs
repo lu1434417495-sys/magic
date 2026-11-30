@@ -176,6 +176,7 @@ internal enum BattlePositionObjectiveKind
     DistanceBand,
     DistanceBandProgress,
     DistanceFloor,
+    DistanceFloorProgress,
 }
 
 internal enum BattleTargetFilter
@@ -352,6 +353,7 @@ internal static class BattleTypedNames
     internal static readonly StringName PositionDistanceBand = "distance_band";
     internal static readonly StringName PositionDistanceBandProgress = "distance_band_progress";
     internal static readonly StringName PositionDistanceFloor = "distance_floor";
+    internal static readonly StringName PositionDistanceFloorProgress = "distance_floor_progress";
     internal static readonly StringName PositionNone = "none";
     internal static readonly StringName TargetFilterAlly = "ally";
     internal static readonly StringName TargetFilterAny = "any";
@@ -874,6 +876,8 @@ internal static class BattleTypedNames
             return BattlePositionObjectiveKind.DistanceBandProgress;
         if (value == PositionDistanceFloor)
             return BattlePositionObjectiveKind.DistanceFloor;
+        if (value == PositionDistanceFloorProgress)
+            return BattlePositionObjectiveKind.DistanceFloorProgress;
         return BattlePositionObjectiveKind.Unknown;
     }
 
@@ -886,6 +890,7 @@ internal static class BattleTypedNames
             BattlePositionObjectiveKind.DistanceBand => PositionDistanceBand,
             BattlePositionObjectiveKind.DistanceBandProgress => PositionDistanceBandProgress,
             BattlePositionObjectiveKind.DistanceFloor => PositionDistanceFloor,
+            BattlePositionObjectiveKind.DistanceFloorProgress => PositionDistanceFloorProgress,
             _ => Empty,
         };
     }

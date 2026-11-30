@@ -197,30 +197,49 @@ internal sealed partial class BattleRootDamageCommandState
         _attackResolutions.AsReadOnly();
     private readonly HashSet<string> _reservedTargetGroups =
         new(StringComparer.Ordinal);
-    private readonly Dictionary<StringName, HashSet<StringName>> _startStatuses = new();
+    private readonly Dictionary<StringName, HashSet<StringName>> _startStatuses;
     private readonly HashSet<string> _reservedCommandReactions = new(StringComparer.Ordinal);
 
     internal BattleRootDamageCommandState(BattleState state = null, StringName ambushActorId = default, BattleAmbushCommandPlan ambushPlan = null)
     {
         RegisterAmbushPlan(ambushActorId, ambushPlan);
-        if (state == null) return;
+        if (state == null)
+        {
+            _professionInitialDeathSequences = new();
+            return;
+        }
+        _professionInitialDeathSequences = new(state.UnitCount);
+        Dictionary<StringName, HashSet<StringName>> startStatuses = null;
         // A root-command snapshot only reads these initial facts. In a detached preview,
         // GetUnitsTyped() routes through Units() and materializes every borrowed unit for
         // write; the read-only enumeration keeps unrelated units borrowed.
-        foreach (BattleUnitState unit in state.EnumerateUnitsReadOnly())
+        foreach (BattleUnitState unit in state.EnumerateUnitsReadOnly(snapshotMembership: false))
         {
             if (unit == null) continue;
             CaptureProfessionInitialDeathSequence(unit);
-            var statuses = new HashSet<StringName>();
+            if (unit.GetStatusEffectCountTyped() == 0) continue;
+            HashSet<StringName> statuses = null;
             foreach (BattleStatusEffectState status in unit.GetStatusEffectsTyped())
                 if (status != null && status.status_id != "" && status.stacks > 0)
-                    statuses.Add(status.status_id);
-            _startStatuses[unit.unit_id] = statuses;
+                    (statuses ??= new()).Add(status.status_id);
+            if (statuses != null)
+                (startStatuses ??= new())[unit.unit_id] = statuses;
         }
+        _startStatuses = startStatuses;
+    }
+
+    private BattleRootDamageCommandState(
+        Dictionary<StringName, HashSet<StringName>> startStatuses,
+        Dictionary<StringName, long> professionInitialDeathSequences
+    )
+    {
+        // Branches share command-start facts. Reservations and subsequent damage facts stay branch-local.
+        _startStatuses = startStatuses;
+        _professionInitialDeathSequences = professionInitialDeathSequences;
     }
 
     internal bool TargetHadStatus(StringName targetUnitId, StringName statusId) =>
-        _startStatuses.TryGetValue(targetUnitId, out HashSet<StringName> statuses)
+        _startStatuses?.TryGetValue(targetUnitId, out HashSet<StringName> statuses) == true
             && statuses.Contains(statusId);
 
     internal bool TryReserveCommandReaction(string sourceKey, StringName reactionId) =>
@@ -243,7 +262,11 @@ internal sealed partial class BattleRootDamageCommandState
 
     internal BattleRootDamageCommandState Clone()
     {
-        var clone = new BattleRootDamageCommandState { OrdinaryMeleeCommand = OrdinaryMeleeCommand, HuntCaptureRoot = HuntCaptureRoot };
+        var clone = new BattleRootDamageCommandState(_startStatuses, _professionInitialDeathSequences)
+        {
+            OrdinaryMeleeCommand = OrdinaryMeleeCommand,
+            HuntCaptureRoot = HuntCaptureRoot,
+        };
         CopyMovementFollowupKillsTo(clone);
         CopyProfessionFactsTo(clone);
         foreach (var entry in _movementAttackPlans) clone._movementAttackPlans.Add(entry.Key, entry.Value.Clone());
@@ -252,8 +275,6 @@ internal sealed partial class BattleRootDamageCommandState
         foreach (var entry in _ambushPlans) clone._ambushPlans.Add(entry.Key, entry.Value.Clone());
         foreach (string key in _reservedTargetGroups)
             clone._reservedTargetGroups.Add(key);
-        foreach (var entry in _startStatuses)
-            clone._startStatuses.Add(entry.Key, new HashSet<StringName>(entry.Value));
         foreach (string key in _reservedCommandReactions)
             clone._reservedCommandReactions.Add(key);
         clone._attackResolutions.AddRange(_attackResolutions);
@@ -276,9 +297,10 @@ internal sealed partial class BattleRootDamageCommandState
         foreach (var plan in HuntPlans.Values) result.Add("hunt_root::" + plan.Signature());
         foreach (var entry in _ambushPlans)
             foreach (var reservation in entry.Value.CaptureReservations()) result.Add($"{entry.Key}:{reservation}");
-        foreach (var entry in _startStatuses)
-            foreach (StringName status in entry.Value)
-                result.Add($"start_status::{entry.Key}::{status}");
+        if (_startStatuses != null)
+            foreach (var entry in _startStatuses)
+                foreach (StringName status in entry.Value)
+                    result.Add($"start_status::{entry.Key}::{status}");
         foreach (string key in _reservedCommandReactions)
             result.Add($"reaction::{key}");
         foreach (BattleAttackResolutionFact fact in _attackResolutions)

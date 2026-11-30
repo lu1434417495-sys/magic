@@ -67,10 +67,13 @@ public sealed partial class BattleRuntimeModule
         _equipmentLifecycleHooks.OnReconcile(this, _state, batch);
     }
 
-    internal void ProcessTimedEquipmentEffects(BattleEventBatch batch)
+    internal void ProcessTimedEquipmentEffects(
+        BattleEventBatch batch,
+        BattleConcealmentService.PositionObservationRefresh positionRefresh = null
+    )
     {
         ReconcileEquipmentTemporalState(batch);
-        _equipmentLifecycleHooks.OnProcessTimedEffects(this, _state, batch);
+        _equipmentLifecycleHooks.OnProcessTimedEffects(this, _state, batch, positionRefresh);
     }
 
     internal void ExpireEquipmentDefenseEffects(BattleEventBatch batch)
@@ -197,10 +200,13 @@ public sealed partial class BattleRuntimeModule
         {
             return;
         }
-        _equipmentLifecycleHooks.OnPositionCommitted(this, state, unit);
+        var positionRefresh = CurrentEquipmentEventBatch != null && !_equipmentLifecycleHooks.HasRegisteredHooks
+            ? new BattleConcealmentService.PositionObservationRefresh()
+            : null;
+        _equipmentLifecycleHooks.OnPositionCommitted(this, state, unit, positionRefresh);
         if (_attackActionCoordinator?.CurrentRootBatch is BattleEventBatch batch)
         {
-            ProcessTimedEquipmentEffects(batch);
+            ProcessTimedEquipmentEffects(batch, positionRefresh);
         }
     }
 
@@ -631,7 +637,8 @@ public sealed partial class BattleRuntimeModule
         public void OnProcessTimedEffects(
             BattleRuntimeModule runtime,
             BattleState state,
-            BattleEventBatch batch
+            BattleEventBatch batch,
+            BattleConcealmentService.PositionObservationRefresh positionRefresh
         )
         {
             runtime._equipmentTemporalRuntime?.ProcessAuras(state, batch);
@@ -690,7 +697,8 @@ public sealed partial class BattleRuntimeModule
         public void OnProcessTimedEffects(
             BattleRuntimeModule runtime,
             BattleState state,
-            BattleEventBatch batch
+            BattleEventBatch batch,
+            BattleConcealmentService.PositionObservationRefresh positionRefresh
         )
         {
             BattleEquipmentHealingRuntime.Process(state, runtime._grid_service, batch);
@@ -758,7 +766,8 @@ public sealed partial class BattleRuntimeModule
         public void OnProcessTimedEffects(
             BattleRuntimeModule runtime,
             BattleState state,
-            BattleEventBatch batch
+            BattleEventBatch batch,
+            BattleConcealmentService.PositionObservationRefresh positionRefresh
         )
         {
             runtime.AdvanceSpatialRuntime(batch);
@@ -824,10 +833,11 @@ public sealed partial class BattleRuntimeModule
         public void OnProcessTimedEffects(
             BattleRuntimeModule runtime,
             BattleState state,
-            BattleEventBatch batch
+            BattleEventBatch batch,
+            BattleConcealmentService.PositionObservationRefresh positionRefresh
         )
         {
-            runtime.Concealment?.AdvanceTime();
+            runtime.Concealment?.AdvanceTime(positionRefresh);
         }
 
         public void OnActivationAccepted(
@@ -867,10 +877,11 @@ public sealed partial class BattleRuntimeModule
         public void OnPositionCommitted(
             BattleRuntimeModule runtime,
             BattleState state,
-            BattleUnitState unit
+            BattleUnitState unit,
+            BattleConcealmentService.PositionObservationRefresh positionRefresh
         )
         {
-            runtime.Concealment?.OnPositionChanged(unit, ordinaryFootstep: false);
+            runtime.Concealment?.OnPositionChanged(unit, ordinaryFootstep: false, positionRefresh: positionRefresh);
             BattleEquipmentDefenseRules.RefreshAuraImmunities(state, runtime._grid_service);
             runtime._equipmentTemporalRuntime?.Reconcile(state);
             BattleEquipmentHealingRuntime.Reconcile(

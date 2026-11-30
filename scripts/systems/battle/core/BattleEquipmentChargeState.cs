@@ -49,6 +49,22 @@ internal sealed class BattleEquipmentChargeState : IBattleUnitStateComponent
     }
     object IBattleUnitStateComponent.CaptureMutationStableValue() => ToPlainSnapshot();
 
+    // Empty charge ledgers are frequent in detached AI previews. Stream their scalar
+    // state directly; retain the established projection for the uncommon nested ledgers.
+    internal void AppendPreviewSignature(BattlePreviewSignatureWriter writer)
+    {
+        writer.Append(BattleStartProcessed);
+        writer.Append(Activation);
+        writer.Append(NextPackageId);
+        writer.Append(NextSequence);
+        writer.Append(NextCommandId);
+        bool hasLedger = Pools.Count != 0 || NextMoveChargeTu.Count != 0 || Commands.Count != 0
+            || ChargeOpportunitySourceKeys.Count != 0;
+        writer.Append(hasLedger);
+        if (hasLedger)
+            writer.AppendValue(ToPlainSnapshot());
+    }
+
     internal Dictionary<StringName, BattleEquipmentChargePool> Pools { get; } = new();
     internal Dictionary<StringName, int> NextMoveChargeTu { get; } = new();
     internal List<BattleEquipmentMeleeCommandState> Commands { get; } = new();

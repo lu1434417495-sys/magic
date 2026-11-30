@@ -16,6 +16,12 @@ internal sealed class BattleAiTypedActionHelper
     private static readonly StringName SelectorLowestHpAlly = "lowest_hp_ally";
     private static readonly StringName SelectorSelf = "self";
     private static readonly StringName SelectorNearestRoleThreatEnemy = "nearest_role_threat_enemy";
+    private static readonly StringName PositionObjectiveNone = "none";
+    private static readonly StringName TagOutput = "output";
+    private static readonly StringName TagMelee = "melee";
+    private static readonly StringName TagBow = "bow";
+    private static readonly StringName TagWeapon = "weapon";
+    private static readonly StringName AttrHpMax = "hp_max";
 
     private const int HpBasisPointsDenominator = 10000;
     private const int RoleThreatMinEffectiveRange = 4;
@@ -76,7 +82,7 @@ internal sealed class BattleAiTypedActionHelper
             foreach (BattleAvailableSkillEntry entry in availabilityView.SkillEntries)
             {
                 if (entry?.IsSelectable == true
-                    && (context.RestrictedSkillEntryId == "" || entry.EntryRef.SkillEntryId == context.RestrictedSkillEntryId))
+                    && (IsEmpty(context.RestrictedSkillEntryId) || entry.EntryRef.SkillEntryId == context.RestrictedSkillEntryId))
                     results.Add(entry);
             }
             return results;
@@ -85,14 +91,14 @@ internal sealed class BattleAiTypedActionHelper
         var seen = new HashSet<StringName>();
         foreach (StringName rawSkillId in preferred)
         {
-            StringName skillId = ProgressionDataUtils.to_string_name(rawSkillId);
+            StringName skillId = rawSkillId ?? EmptyStringName;
             if (IsEmpty(skillId) || seen.Contains(skillId))
                 continue;
             seen.Add(skillId);
             foreach (BattleAvailableSkillEntry entry in availabilityView.SkillEntries)
             {
                 if (entry?.IsSelectable == true && entry.EntryRef.SkillId == skillId
-                    && (context.RestrictedSkillEntryId == "" || entry.EntryRef.SkillEntryId == context.RestrictedSkillEntryId))
+                    && (IsEmpty(context.RestrictedSkillEntryId) || entry.EntryRef.SkillEntryId == context.RestrictedSkillEntryId))
                 {
                     results.Add(entry);
                 }
@@ -111,7 +117,7 @@ internal sealed class BattleAiTypedActionHelper
         BattleAvailableSkillEntry entry
     )
     {
-        return entry?.SkillDefinition ?? GetSkillDefinition(context, entry?.EntryRef.SkillId ?? "");
+        return entry?.SkillDefinition ?? GetSkillDefinition(context, entry?.EntryRef.SkillId ?? EmptyStringName);
     }
 
     private static List<StringName> CopyStringNameList(IEnumerable<StringName> values)
@@ -119,10 +125,9 @@ internal sealed class BattleAiTypedActionHelper
         var result = new List<StringName>();
         foreach (StringName value in values ?? Array.Empty<StringName>())
         {
-            StringName normalizedValue = ProgressionDataUtils.to_string_name(value);
-            if (!IsEmpty(normalizedValue))
+            if (!IsEmpty(value))
             {
-                result.Add(normalizedValue);
+                result.Add(value);
             }
         }
         return result;
@@ -230,11 +235,11 @@ internal sealed class BattleAiTypedActionHelper
         IReadOnlyList<BattleUnitState> candidates
     )
     {
-        StringName targetUnitId = actor?.SummonState?.CommandTargetUnitId ?? "";
+        StringName targetUnitId = actor?.SummonState?.CommandTargetUnitId ?? EmptyStringName;
         SanitizedBattleView view = BattleAiSanitizedEvalBridge.ResolveSanitizedView(context);
         if (
             actor?.SummonState?.IsSummoned != true
-            || targetUnitId == ""
+            || IsEmpty(targetUnitId)
             || !view.IsValid
             || context.grid_service == null
         )
@@ -312,7 +317,7 @@ internal sealed class BattleAiTypedActionHelper
     )
     {
         BattleUnitState actor = context?.unit_state;
-        int skillLevel = actor != null ? GetSkillLevel(actor, skillDefinition?.SkillId ?? "") : 0;
+        int skillLevel = actor != null ? GetSkillLevel(actor, skillDefinition?.SkillId ?? EmptyStringName) : 0;
         return GetUnitCastVariantDefinitions(context, skillDefinition, skillLevel);
     }
 
@@ -368,11 +373,11 @@ internal sealed class BattleAiTypedActionHelper
             if (frontlineUnit != null)
                 metadata["position_target_unit_id"] = frontlineUnit.unit_id;
             else
-                metadata["position_objective_kind"] = new StringName("none");
+                metadata["position_objective_kind"] = PositionObjectiveNone;
         }
         else
         {
-            metadata["position_objective_kind"] = new StringName("none");
+            metadata["position_objective_kind"] = PositionObjectiveNone;
         }
         return metadata;
     }
@@ -384,7 +389,7 @@ internal sealed class BattleAiTypedActionHelper
     )
     {
         int skillLevel =
-            activeUnit != null ? GetSkillLevel(activeUnit, skillDefinition?.SkillId ?? "") : 0;
+            activeUnit != null ? GetSkillLevel(activeUnit, skillDefinition?.SkillId ?? EmptyStringName) : 0;
         return CollectUnitSkillEffectDefinitions(skillDefinition, castVariant, skillLevel, activeUnit != null);
     }
 
@@ -445,9 +450,9 @@ internal sealed class BattleAiTypedActionHelper
         context,
         new BattleSkillEntryRef(
             BattleSkillEntryIds.KnownSkill(skillId),
-            ProgressionDataUtils.to_string_name(skillId),
+            skillId ?? EmptyStringName,
             BattleSkillEntrySourceKind.KnownSkill,
-            ""
+            EmptyStringName
         ),
         targetUnit,
         skillVariantId
@@ -641,19 +646,18 @@ internal sealed class BattleAiTypedActionHelper
             StringName rawSkillId in threatUnit.GetKnownActiveSkillsViewTyped()
         )
         {
-            StringName skillId = ProgressionDataUtils.to_string_name(rawSkillId);
-            if (IsEmpty(skillId))
+            if (IsEmpty(rawSkillId))
                 continue;
-            SkillDefinition skillDefinition = GetSkillDefinition(context, skillId);
+            SkillDefinition skillDefinition = GetSkillDefinition(context, rawSkillId);
             if (!IsHostileThreatSkill(skillDefinition))
                 continue;
-            if (!SkillHasTag(skillDefinition, "melee") && !SkillHasTag(skillDefinition, "weapon"))
+            if (!SkillHasTag(skillDefinition, TagMelee) && !SkillHasTag(skillDefinition, TagWeapon))
                 continue;
             int effectiveRange = BattleRangeService.GetEffectiveSkillRange(
                 threatUnit,
                 skillDefinition
             );
-            if (effectiveRange <= 0 && SkillHasTag(skillDefinition, "melee"))
+            if (effectiveRange <= 0 && SkillHasTag(skillDefinition, TagMelee))
                 effectiveRange = 1;
             if (effectiveRange > RoleThreatMaxContactRange)
                 continue;
@@ -675,10 +679,9 @@ internal sealed class BattleAiTypedActionHelper
             StringName rawSkillId in threatUnit.GetKnownActiveSkillsViewTyped()
         )
         {
-            StringName skillId = ProgressionDataUtils.to_string_name(rawSkillId);
-            if (IsEmpty(skillId))
+            if (IsEmpty(rawSkillId))
                 continue;
-            SkillDefinition skillDefinition = GetSkillDefinition(context, skillId);
+            SkillDefinition skillDefinition = GetSkillDefinition(context, rawSkillId);
             if (!IsHostileThreatSkill(skillDefinition))
                 continue;
             bestRange = Math.Max(
@@ -750,10 +753,10 @@ internal sealed class BattleAiTypedActionHelper
             return false;
         }
         if (
-            SkillHasTag(skillDefinition, "output")
-            || SkillHasTag(skillDefinition, "melee")
-            || SkillHasTag(skillDefinition, "bow")
-            || SkillHasTag(skillDefinition, "weapon")
+            SkillHasTag(skillDefinition, TagOutput)
+            || SkillHasTag(skillDefinition, TagMelee)
+            || SkillHasTag(skillDefinition, TagBow)
+            || SkillHasTag(skillDefinition, TagWeapon)
         )
         {
             return true;
@@ -837,7 +840,7 @@ internal sealed class BattleAiTypedActionHelper
     {
         if (unit?.attribute_snapshot == null)
             return HpBasisPointsDenominator;
-        int hpMax = Math.Max(unit.attribute_snapshot.GetValue("hp_max"), 1);
+        int hpMax = Math.Max(unit.attribute_snapshot.GetValue(AttrHpMax), 1);
         int currentHp = Math.Clamp(unit.GetCurrentHp(), 0, hpMax);
         return Math.Clamp(
             (currentHp * HpBasisPointsDenominator) / hpMax,
@@ -865,6 +868,6 @@ internal sealed class BattleAiTypedActionHelper
 
     private static bool IsEmpty(StringName value)
     {
-        return value == null || string.IsNullOrEmpty(value.ToString());
+        return value == null || value.IsEmpty;
     }
 }

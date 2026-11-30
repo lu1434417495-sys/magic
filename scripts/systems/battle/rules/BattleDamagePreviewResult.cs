@@ -1,7 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using Godot;
 
 internal sealed class BattleDamagePreviewWorkingSet
@@ -185,10 +183,10 @@ internal sealed class BattleDamagePreviewWorkingSet
         var normalizedBranches = new List<BattleFatalInterceptPreviewBranch>(
             _continuationBranches.Count
         );
-        var indexBySignature = new Dictionary<string, int>(StringComparer.Ordinal);
+        var indexBySignature = new Dictionary<UInt128, int>();
         foreach (BattleFatalInterceptPreviewBranch branch in _continuationBranches)
         {
-            string signature = BattleDamagePreviewBranchSignature.Build(branch, signatureScope);
+            UInt128 signature = BattleDamagePreviewBranchSignature.BuildHash(branch, signatureScope);
             if (indexBySignature.TryGetValue(signature, out int existingIndex))
             {
                 BattleFatalInterceptPreviewBranch existing =
@@ -332,6 +330,7 @@ internal static class BattleDamagePreviewBranchSignature
     internal sealed class SignatureScope
     {
         internal bool UseSharedRootDelta;
+        internal readonly Dictionary<StringName, string> NameTexts = new();
         internal IReadOnlyList<StringName> UnitIds = Array.Empty<StringName>();
         internal IReadOnlyList<Vector2I> CellCoords = Array.Empty<Vector2I>();
         internal bool IncludeEquipmentTargetMarks;
@@ -347,7 +346,8 @@ internal static class BattleDamagePreviewBranchSignature
         if (branches == null || branches.Count == 0)
             return scope;
 
-        BattleState commonRoot = branches[0]?.BattleState?.PreviewRootState;
+        BattleState firstState = branches[0]?.BattleState;
+        BattleState commonRoot = firstState?.PreviewRootState;
         bool canUseSharedRootDelta = commonRoot != null;
         var unitKeySet = new HashSet<StringName>();
         var cellKeySet = new HashSet<Vector2I>();
@@ -362,6 +362,7 @@ internal static class BattleDamagePreviewBranchSignature
             }
             if (
                 !ReferenceEquals(state.PreviewRootState, commonRoot)
+                || !state.SharesBorrowedObservationProjectionsWith(firstState)
                 || state.PreviewUnitsClearedFromRoot
                 || state.PreviewCellsClearedFromRoot
             )
@@ -402,199 +403,199 @@ internal static class BattleDamagePreviewBranchSignature
             BattleState state = branch?.BattleState;
             if (state == null)
                 continue;
-            foreach (StringName unitId in state.CollectModifiedAndDeletedUnitIds())
-                unitKeySet.Add(unitId);
+            state.AppendModifiedAndDeletedUnitIdsTo(unitKeySet);
             foreach (Vector2I coord in state.CollectModifiedAndDeletedCellCoords())
                 cellKeySet.Add(coord);
         }
 
-        var sortedUnitIds = new List<StringName>(unitKeySet);
-        sortedUnitIds.Sort((left, right) => string.CompareOrdinal(left.ToString(), right.ToString()));
         var sortedCellCoords = new List<Vector2I>(cellKeySet);
         sortedCellCoords.Sort(CompareCoords);
 
         scope.UseSharedRootDelta = true;
-        scope.UnitIds = sortedUnitIds;
+        scope.UnitIds = SortUnitIds(unitKeySet, scope.NameTexts);
         scope.CellCoords = sortedCellCoords;
         return scope;
     }
 
-    internal static string Build(BattleFatalInterceptPreviewBranch branch) =>
-        Build(branch, null);
-
-    internal static string Build(
-        BattleFatalInterceptPreviewBranch branch,
-        SignatureScope scope
-    )
+    private static StringName[] SortUnitIds(ICollection<StringName> unitIds,
+        Dictionary<StringName, string> nameTexts)
     {
-        var builder = new StringBuilder(512);
+        var ids = new StringName[unitIds.Count];
+        var names = new string[ids.Length];
+        unitIds.CopyTo(ids, 0);
+        for (int index = 0; index < ids.Length; index++)
+        {
+            StringName id = ids[index];
+            if (!nameTexts.TryGetValue(id, out string name))
+                nameTexts.Add(id, name = id.ToString());
+            names[index] = name;
+        }
+        Array.Sort(names, ids, StringComparer.Ordinal);
+        return ids;
+    }
+
+    internal static string Build(BattleFatalInterceptPreviewBranch branch, SignatureScope scope = null) =>
+        BuildHash(branch, scope).ToString("X32");
+
+    internal static UInt128 BuildHash(BattleFatalInterceptPreviewBranch branch, SignatureScope scope = null)
+    {
         BattleState state = branch?.BattleState;
         if (state == null)
-            return "state:null";
-        BattleEnvironmentSnapshot environment = state.GetEnvironmentSnapshot();
-        AppendText(builder, state.battle_id.ToString());
-        AppendInt(builder, environment?.WorldStep ?? -1);
-        AppendValue(builder, state.PredeterminedRolls.ToPlainSnapshot());
-        AppendValue(builder, state.CaptureTemporarySkillModes());
-        AppendValue(builder, state.CaptureEquipmentResourcePlainSnapshot());
-        AppendValue(builder, state.EquipmentRetaliationState.ToPlainSnapshot());
+            return 0;
+
+        var nameTexts = scope?.NameTexts ?? new Dictionary<StringName, string>();
+        using var writer = new BattlePreviewSignatureWriter(nameTexts);
+        writer.Append(state.battle_id);
+        writer.Append(state.GetEnvironmentSnapshot()?.WorldStep ?? -1);
+        writer.AppendValue(state.PredeterminedRolls.ToPlainSnapshot());
+        writer.AppendValue(state.CaptureTemporarySkillModes());
+        writer.AppendValue(state.CaptureEquipmentResourcePlainSnapshot());
+        writer.AppendValue(state.EquipmentRetaliationState.ToPlainSnapshot());
+        writer.BeginSequence();
         foreach (var usage in state.CaptureEquipmentPeriodUses())
         {
-            AppendInt(builder, (int)usage.Key.Owner.Kind);
-            AppendText(builder, usage.Key.Owner.PrimaryId.ToString());
-            AppendText(builder, usage.Key.Owner.SecondaryId.ToString());
-            AppendText(builder, usage.Key.UsageId.ToString());
-            AppendInt(builder, usage.UsedCount);
-            AppendInt(builder, usage.CooldownUntilTu);
+            writer.Append((int)usage.Key.Owner.Kind);
+            writer.Append(usage.Key.Owner.PrimaryId);
+            writer.Append(usage.Key.Owner.SecondaryId);
+            writer.Append(usage.Key.UsageId);
+            writer.Append(usage.UsedCount);
+            writer.Append(usage.CooldownUntilTu);
         }
-        foreach (
-            string reservation in branch.RootDamageState?.CaptureReservations()
-                ?? Array.Empty<string>()
-        )
-        {
-            AppendText(builder, reservation);
-        }
+        writer.EndSequence();
 
-        // Read-only unit serialization: never privatize untouched units during signature construction.
-        IReadOnlyList<StringName> unitIds =
-            scope != null && scope.UseSharedRootDelta
-                ? scope.UnitIds
-                : state.GetUnitIdsTyped(sorted: true);
+        writer.BeginSequence();
+        if (branch.RootDamageState != null)
+            foreach (string reservation in branch.RootDamageState.CaptureReservations())
+                writer.Append(reservation);
+        writer.EndSequence();
+
+        IReadOnlyList<StringName> unitIds = scope?.UseSharedRootDelta == true
+            ? scope.UnitIds
+            : SortUnitIds(state.GetUnitIdsTyped(), nameTexts);
+        writer.BeginSequence();
         foreach (StringName unitId in unitIds)
         {
-            AppendText(builder, unitId.ToString());
+            writer.Append(unitId);
             if (!state.TryResolveUnitReadOnly(unitId, out BattleUnitState unit) || unit == null)
             {
-                builder.Append("unit_missing;");
+                writer.AppendNull();
                 continue;
             }
-            BattlePreviewCopyDiagnostics.RecordSignatureUnitSerialized();
-            AppendValue(builder, unit.BuildPlainSnapshotDetached());
-            AppendValue(builder, unit.EquipmentSpellCast?.ToPlainSnapshot());
-            AppendValue(builder, unit.pending_cast?.CostTransaction?.EquipmentSpellCast?.ToPlainSnapshot());
-            AppendValue(builder, unit.EquipmentRangedRuntimeState?.ToPlainSnapshot());
-            AppendValue(builder, unit.EquipmentRangedCommandState?.ToPlainSnapshot());
-            AppendValue(
-                builder,
-                unit.pending_cast?.CostTransaction?.EquipmentRangedCommandState?.ToPlainSnapshot()
-            );
-            var charges = new List<KeyValuePair<StringName, int>>(
-                unit.GetPerBattleChargesTyped()
-            );
-            charges.Sort(
-                (left, right) => string.CompareOrdinal(
-                    left.Key.ToString(),
-                    right.Key.ToString()
-                )
-            );
-            builder.Append("charges[");
-            foreach (KeyValuePair<StringName, int> charge in charges)
-            {
-                AppendText(builder, charge.Key.ToString());
-                AppendInt(builder, charge.Value);
-            }
-            builder.Append(']');
-        }
 
-        if (scope != null && scope.CellCoords.Count > 0)
+            BattlePreviewCopyDiagnostics.RecordSignatureUnitSerialized();
+            writer.BeginSequence();
+            unit.AppendDamagePreviewSignature(state, writer);
+            writer.EndSequence();
+        }
+        writer.EndSequence();
+
+        writer.BeginSequence();
+        if (scope != null)
         {
-            builder.Append("cells[");
             foreach (Vector2I coord in scope.CellCoords)
             {
-                builder.Append('v').Append(coord.X).Append(',').Append(coord.Y).Append(';');
+                writer.Append(coord);
                 if (!state.TryResolveCellReadOnly(coord, out BattleCellState cell) || cell == null)
                 {
-                    builder.Append("cell_missing;");
+                    writer.AppendNull();
                     continue;
                 }
-                AppendText(builder, cell.base_terrain.ToString());
-                AppendInt(builder, cell.current_height);
-                builder.Append(cell.passable ? "p1;" : "p0;");
-                AppendText(builder, cell.occupant_unit_id.ToString());
-                builder.Append("te[");
-                foreach (StringName effectId in cell.terrain_effect_ids ?? new StringNameList())
-                    AppendText(builder, effectId.ToString());
-                builder.Append("]tte[");
-                foreach (BattleTerrainEffectState timed in cell.timed_terrain_effects ?? new List<BattleTerrainEffectState>())
-                {
-                    if (timed == null)
-                        continue;
-                    AppendText(builder, timed.field_instance_id.ToString());
-                    AppendText(builder, timed.effect_id.ToString());
-                    AppendInt(builder, timed.remaining_tu);
-                    AppendInt(builder, timed.move_cost_delta);
-                }
-                builder.Append(']');
-            }
-            builder.Append(']');
-        }
 
-        if (scope == null ? state.EquipmentTargetMarkCount > 0 : scope.IncludeEquipmentTargetMarks)
+                writer.BeginSequence();
+                writer.Append(cell.base_terrain);
+                writer.Append(cell.current_height);
+                writer.Append(cell.passable);
+                writer.Append(cell.occupant_unit_id);
+                writer.AppendNames(cell.terrain_effect_ids);
+                writer.BeginSequence();
+                if (cell.timed_terrain_effects != null)
+                {
+                    foreach (BattleTerrainEffectState timed in cell.timed_terrain_effects)
+                    {
+                        if (timed == null)
+                            continue;
+                        writer.Append(timed.field_instance_id);
+                        writer.Append(timed.effect_id);
+                        writer.Append(timed.remaining_tu);
+                        writer.Append(timed.move_cost_delta);
+                    }
+                }
+                writer.EndSequence();
+                writer.EndSequence();
+            }
+        }
+        writer.EndSequence();
+
+        writer.BeginSequence();
+        if (scope?.IncludeEquipmentTargetMarks ?? state.EquipmentTargetMarkCount > 0)
         {
             var marks = new List<BattleEquipmentTargetMarkState>(state.GetEquipmentTargetMarksTyped());
             marks.Sort((left, right) =>
             {
-                int c = string.CompareOrdinal(left.SourceUnitId.ToString(), right.SourceUnitId.ToString());
-                if (c != 0) return c;
-                c = string.CompareOrdinal(left.SourceEquipmentInstanceId.ToString(), right.SourceEquipmentInstanceId.ToString());
-                if (c != 0) return c;
-                c = string.CompareOrdinal(left.BindingId.ToString(), right.BindingId.ToString());
-                if (c != 0) return c;
-                c = string.CompareOrdinal(left.StateKey.ToString(), right.StateKey.ToString());
-                if (c != 0) return c;
-                return string.CompareOrdinal(left.TargetUnitId.ToString(), right.TargetUnitId.ToString());
+                int comparison = CompareNames(left.SourceUnitId, right.SourceUnitId);
+                if (comparison != 0) return comparison;
+                comparison = CompareNames(left.SourceEquipmentInstanceId, right.SourceEquipmentInstanceId);
+                if (comparison != 0) return comparison;
+                comparison = CompareNames(left.BindingId, right.BindingId);
+                if (comparison != 0) return comparison;
+                comparison = CompareNames(left.StateKey, right.StateKey);
+                if (comparison != 0) return comparison;
+                return CompareNames(left.TargetUnitId, right.TargetUnitId);
             });
-            builder.Append("marks[");
             foreach (BattleEquipmentTargetMarkState mark in marks)
             {
-                AppendText(builder, mark.SourceUnitId.ToString());
-                AppendText(builder, mark.SourceEquipmentInstanceId.ToString());
-                AppendText(builder, mark.BindingId.ToString());
-                AppendText(builder, mark.StateKey.ToString());
-                AppendText(builder, mark.TargetUnitId.ToString());
-                AppendInt(builder, mark.ExpiresAtTu);
+                writer.Append(mark.SourceUnitId);
+                writer.Append(mark.SourceEquipmentInstanceId);
+                writer.Append(mark.BindingId);
+                writer.Append(mark.StateKey);
+                writer.Append(mark.TargetUnitId);
+                writer.Append(mark.ExpiresAtTu);
             }
-            builder.Append(']');
         }
+        writer.EndSequence();
 
-        if (scope == null ? state.LayeredBarrierFieldCount > 0 : scope.IncludeLayeredBarriers)
+        writer.BeginSequence();
+        if (scope?.IncludeLayeredBarriers ?? state.LayeredBarrierFieldCount > 0)
         {
-            builder.Append("barriers[");
-            foreach (
-                KeyValuePair<StringName, BattleBarrierInstanceState> entry
-                in state.SnapshotLayeredBarrierEntriesReadOnly()
-            )
+            foreach (var entry in state.SnapshotLayeredBarrierEntriesReadOnly())
             {
-                AppendText(builder, entry.Key.ToString());
-                AppendText(builder, entry.Value?.SourceUnitId.ToString() ?? "");
-                AppendInt(builder, entry.Value?.RadiusCells ?? 0);
-                builder.Append('v').Append(entry.Value?.AnchorCoord.X ?? 0).Append(',').Append(entry.Value?.AnchorCoord.Y ?? 0).Append(';');
-                foreach (BattleBarrierLayerState layer in entry.Value?.GetLayersTyped() ?? new List<BattleBarrierLayerState>())
+                writer.Append(entry.Key);
+                writer.Append(entry.Value?.SourceUnitId);
+                writer.Append(entry.Value?.RadiusCells ?? 0);
+                writer.Append(entry.Value?.AnchorCoord ?? default);
+                writer.BeginSequence();
+                if (entry.Value != null)
                 {
-                    if (layer == null)
-                        continue;
-                    AppendText(builder, layer.LayerId.ToString());
-                    builder.Append(layer.Broken ? "b1;" : "b0;");
+                    foreach (BattleBarrierLayerState layer in entry.Value.GetLayersTyped())
+                    {
+                        if (layer == null)
+                            continue;
+                        writer.Append(layer.LayerId);
+                        writer.Append(layer.Broken);
+                    }
                 }
+                writer.EndSequence();
             }
-            builder.Append(']');
         }
+        writer.EndSequence();
 
-        if (scope == null ? state.TemporaryEdgeFeatureCount > 0 : scope.IncludeTemporaryEdgeFeatures)
+        writer.BeginSequence();
+        if (scope?.IncludeTemporaryEdgeFeatures ?? state.TemporaryEdgeFeatureCount > 0)
         {
-            builder.Append("temp_edges[");
             foreach (BattleTemporaryEdgeFeatureState feature in state.GetTemporaryEdgeFeaturesTyped())
             {
-                builder.Append('v').Append(feature.OriginCoord.X).Append(',').Append(feature.OriginCoord.Y).Append(';');
-                builder.Append('v').Append(feature.Direction.X).Append(',').Append(feature.Direction.Y).Append(';');
-                AppendText(builder, feature.SourceUnitId.ToString());
-                AppendInt(builder, feature.ExpiresAtTu);
-                AppendText(builder, feature.Feature?.feature_kind.ToString() ?? "");
+                writer.Append(feature.OriginCoord);
+                writer.Append(feature.Direction);
+                writer.Append(feature.SourceUnitId);
+                writer.Append(feature.ExpiresAtTu);
+                writer.Append(feature.Feature?.feature_kind);
             }
-            builder.Append(']');
         }
+        writer.EndSequence();
+        return writer.Finish();
 
-        return builder.ToString();
+        int CompareNames(StringName left, StringName right) =>
+            string.CompareOrdinal(writer.GetNameText(left), writer.GetNameText(right));
     }
 
     private static int CompareCoords(Vector2I left, Vector2I right)
@@ -602,90 +603,6 @@ internal static class BattleDamagePreviewBranchSignature
         int yCompare = left.Y.CompareTo(right.Y);
         return yCompare != 0 ? yCompare : left.X.CompareTo(right.X);
     }
-
-    private static void AppendValue(StringBuilder builder, object value)
-    {
-        switch (value)
-        {
-            case null:
-                builder.Append("null;");
-                return;
-            case bool flag:
-                builder.Append(flag ? "b1;" : "b0;");
-                return;
-            case byte or sbyte or short or ushort or int or uint or long or ulong:
-                builder.Append('i').Append(value).Append(';');
-                return;
-            case float or double or decimal:
-                builder.Append('f').Append(value).Append(';');
-                return;
-            case StringName name:
-                AppendText(builder, name.ToString());
-                return;
-            case string text:
-                AppendText(builder, text);
-                return;
-            case Vector2I coord:
-                builder.Append('v').Append(coord.X).Append(',').Append(coord.Y).Append(';');
-                return;
-            case IReadOnlyDictionary<string, object> typed:
-                AppendTypedDictionary(builder, typed);
-                return;
-            case IDictionary dictionary:
-                AppendDictionary(builder, dictionary);
-                return;
-            case IEnumerable sequence:
-                builder.Append("array[");
-                foreach (object entry in sequence)
-                    AppendValue(builder, entry);
-                builder.Append(']');
-                return;
-            default:
-                AppendText(builder, value.ToString());
-                return;
-        }
-    }
-
-    private static void AppendTypedDictionary(
-        StringBuilder builder,
-        IReadOnlyDictionary<string, object> values
-    )
-    {
-        var keys = new List<string>(values?.Keys ?? Array.Empty<string>());
-        keys.Sort(StringComparer.Ordinal);
-        builder.Append("map{");
-        foreach (string key in keys)
-        {
-            AppendText(builder, key);
-            values.TryGetValue(key, out object value);
-            AppendValue(builder, value);
-        }
-        builder.Append('}');
-    }
-
-    private static void AppendDictionary(StringBuilder builder, IDictionary values)
-    {
-        var entries = new List<(string Key, object Value)>();
-        foreach (DictionaryEntry entry in values ?? new System.Collections.Hashtable())
-            entries.Add((entry.Key?.ToString() ?? "", entry.Value));
-        entries.Sort((left, right) => string.CompareOrdinal(left.Key, right.Key));
-        builder.Append("map{");
-        foreach ((string key, object value) in entries)
-        {
-            AppendText(builder, key);
-            AppendValue(builder, value);
-        }
-        builder.Append('}');
-    }
-
-    private static void AppendText(StringBuilder builder, string value)
-    {
-        string text = value ?? "";
-        builder.Append('s').Append(text.Length).Append(':').Append(text).Append(';');
-    }
-
-    private static void AppendInt(StringBuilder builder, int value) =>
-        builder.Append('i').Append(value).Append(';');
 }
 
 internal sealed class BattleDamagePreviewScoreResult

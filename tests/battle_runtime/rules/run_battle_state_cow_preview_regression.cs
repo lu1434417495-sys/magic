@@ -815,6 +815,8 @@ public partial class run_battle_state_cow_preview_regression : LifecycleTestScen
         BattleDetachedPreviewState branchB = null;
         BattleDetachedPreviewState branchC = null;
         BattleDetachedPreviewState branchD = null;
+        BattleDetachedPreviewState observed = null;
+        BattleDetachedPreviewState unobserved = null;
         try
         {
             workingSet = BattleDamagePreviewWorkingSet.CreateDetached(hero, foe, root);
@@ -883,9 +885,26 @@ public partial class run_battle_state_cow_preview_regression : LifecycleTestScen
                 10000,
                 "Separate branches must conserve total probability."
             );
+
+            using var grid = new BattleGridService();
+            observed = BattleObservationRules.CreateObservedPreviewState(root, grid, hero);
+            unobserved = BattleDetachedPreviewState.Create(root);
+            var observedBranch = new BattleFatalInterceptPreviewBranch { BattleState = observed.State };
+            var unobservedBranch = new BattleFatalInterceptPreviewBranch { BattleState = unobserved.State };
+            var scope = BattleDamagePreviewBranchSignature.BuildScope(new[]
+            {
+                observedBranch, unobservedBranch,
+            });
+            _test.True(BattleDamagePreviewBranchSignature.Build(observedBranch, scope)
+                != BattleDamagePreviewBranchSignature.Build(unobservedBranch, scope),
+                "A branch with frozen observations must remain distinct from one using live observation rules.");
+            _test.Eq(observed.State.OwnedUnitOverlayCount, 0,
+                "Serializing borrowed observations must keep the observed roster borrowed.");
         }
         finally
         {
+            BattleTestFixture.DisposeBattleState(unobserved?.State);
+            BattleTestFixture.DisposeBattleState(observed?.State);
             BattleTestFixture.DisposeBattleState(branchD?.State);
             BattleTestFixture.DisposeBattleState(branchC?.State);
             BattleTestFixture.DisposeBattleState(branchB?.State);

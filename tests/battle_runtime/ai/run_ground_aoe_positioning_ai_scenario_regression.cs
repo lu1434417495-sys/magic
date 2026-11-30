@@ -119,8 +119,6 @@ public partial class run_ground_aoe_positioning_ai_scenario_regression : Lifecyc
                 "The selected future cast center should avoid the allied screen.");
             _test.Eq(metadata?.aoe_setup_center ?? new Vector2I(-1, -1), new Vector2I(7, 3),
                 "The selected cross center should be the ally-safe midpoint between the enemies.");
-            _test.Eq(metadata?.aoe_setup_anchor ?? new Vector2I(-1, -1), new Vector2I(2, 2),
-                "AOE metadata should retain the path-search destination beyond this command's first step.");
             _test.Eq(metadata?.aoe_setup_move_target ?? new Vector2I(-1, -1), new Vector2I(2, 3),
                 "AOE metadata should separately retain the executable first step that immediately unlocks the safe cast center.");
             _test.False(metadata?.aoe_setup_future_discounted ?? true,
@@ -175,6 +173,26 @@ public partial class run_ground_aoe_positioning_ai_scenario_regression : Lifecyc
                 "Real command execution should move the caster to the scored AOE setup position.");
             _test.Eq(caster.GetCurrentMovePoints(), movePointsBefore - 1,
                 "Real command execution should consume the canonical one movement point.");
+            if (metadata?.aoe_setup_anchor is Vector2I routeDestination)
+            {
+                BattleGridService grid = runtime._grid_service;
+                _test.True(
+                    grid.CanUnitStepBetweenAnchors(state, caster, caster.GetAnchorCoord(), routeDestination),
+                    "AOE metadata should retain a legal route destination beyond the executed first step."
+                );
+                int enemyDistance = Math.Min(
+                    grid.GetDistance(routeDestination, enemyNorth.GetAnchorCoord()),
+                    grid.GetDistance(routeDestination, enemySouth.GetAnchorCoord())
+                );
+                _test.True(
+                    enemyDistance >= moveAction.DesiredMinDistance && enemyDistance <= moveAction.DesiredMaxDistance,
+                    "The retained route destination should satisfy the authored enemy distance band."
+                );
+            }
+            else
+            {
+                _test.Fail("AOE metadata must include the route destination.");
+            }
         }
         finally
         {

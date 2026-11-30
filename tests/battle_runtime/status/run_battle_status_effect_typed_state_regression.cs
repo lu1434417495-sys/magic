@@ -15,6 +15,7 @@ public partial class run_battle_status_effect_typed_state_regression : Lifecycle
     {
         TestCollectionRejectsMalformedPayloads();
         TestCollectionRoundTripsValidStatus();
+        TestCollectionSortsStatusIdsOrdinally();
         TestBattleUnitStatusProjectionIsNotLiveOwner();
 
         RequestTestExit(_test.Finish("Battle status effect typed state regression"));
@@ -62,6 +63,31 @@ public partial class run_battle_status_effect_typed_state_regression : Lifecycle
         _test.Eq(status?.power ?? -1, 3, "roundtrip should preserve power.");
         _test.Eq(status?.stacks ?? -1, 2, "roundtrip should preserve stacks.");
         _test.Eq(status?.duration ?? -1, 10, "roundtrip should preserve duration.");
+    }
+
+    private void TestCollectionSortsStatusIdsOrdinally()
+    {
+        var collection = new BattleStatusEffectCollection();
+        _test.Eq(collection.GetSortedStatusEffectIds().Count, 0, "empty collection has no status IDs.");
+
+        collection.Set(new BattleStatusEffectState { status_id = "z", power = 3, stacks = 1, duration = 10 });
+        _test.Eq(string.Join(",", collection.GetSortedStatusEffectIds()), "z", "single status keeps its ID.");
+
+        collection.Set(new BattleStatusEffectState { status_id = "a", power = 2, stacks = 1, duration = 10 });
+        _test.Eq(string.Join(",", collection.GetSortedStatusEffectIds()), "a,z", "two IDs sort ordinally.");
+
+        collection.Set(new BattleStatusEffectState { status_id = "\u00E4", power = 4, stacks = 1, duration = 10 });
+        collection.Set(new BattleStatusEffectState { status_id = "A", power = 1, stacks = 1, duration = 10 });
+        _test.Eq(
+            string.Join(",", collection.GetSortedStatusEffectIds()),
+            "A,a,z,\u00E4",
+            "status IDs sort ordinally across case and non-ASCII characters."
+        );
+        _test.Eq(
+            string.Join(",", collection.GetStatusEffects().ConvertAll(status => status.power)),
+            "1,2,3,4",
+            "ordered IDs retain their matching status values."
+        );
     }
 
     private void TestBattleUnitStatusProjectionIsNotLiveOwner()

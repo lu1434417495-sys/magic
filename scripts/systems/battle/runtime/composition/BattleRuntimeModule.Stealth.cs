@@ -5,6 +5,8 @@ using Godot;
 
 public sealed partial class BattleRuntimeModule
 {
+    private static readonly StringName ExplorationModifierKindAbilityCheckBonus = "ability_check_bonus";
+
     private BattleConcealmentService _concealment;
     internal BattleImmediateWeaponAttackService GetImmediateWeaponAttackService() => _immediateWeaponAttackService;
     internal void DrainBeforeMovementContinues(BattleEventBatch batch) => _attackActionCoordinator.DrainBeforeMovementContinues(batch);
@@ -18,20 +20,42 @@ public sealed partial class BattleRuntimeModule
     private void ReconcileEquipmentStealthState()
     {
         if (_state == null || _equipment_ability_runtime_service == null) return;
+        var bindingBuffer = new List<BattleEquipmentAbilityRuntimeService.ActiveEquipmentAbilityBinding>(8);
+        HashSet<string> keys = null;
         foreach (var unit in _state.GetUnitsTyped())
         {
-            var sources = new List<BattleEquipmentStealthSource>();
-            var bonuses = new List<AbilityCheckEquipmentBonus>();
-            var ownerKeys = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var active in _equipment_ability_runtime_service.CollectActiveBindings(unit))
+            List<BattleEquipmentStealthSource> sources = null;
+            List<AbilityCheckEquipmentBonus> bonuses = null;
+            var invisible = unit.ConcealmentState.Invisible;
+            string expectedAmbushOwnerKey = invisible != null && invisible.SourceKey.StartsWith("ambush:", StringComparison.Ordinal)
+                ? invisible.SourceKey.Substring(7)
+                : null;
+            bool ambushOwnerStillActive = false;
+            _equipment_ability_runtime_service.CollectActiveBindings(
+                unit,
+                bindingBuffer,
+                BattleEquipmentAbilityRuntimeService.BindingCapability.None
+            );
+            foreach (var active in bindingBuffer)
             {
-                string ownerKey = BattleEquipmentAbilityRuntimeService.ChargeSourceKey(active);
-                ownerKeys.Add(ownerKey);
-                foreach (var p in active.Binding.GetProfiles<EquipmentStealthProfileDefinition>())
-                    if (p.RequiredStatusId == "" || unit.HasStatusEffect(p.RequiredStatusId))
-                        sources.Add(new(ownerKey + ":stealth:" + p.ProfileId, ownerKey, active.Binding.BindingId, p));
+                string ownerKey = null;
+                if (expectedAmbushOwnerKey != null && !ambushOwnerStillActive)
+                {
+                    ownerKey = _equipment_ability_runtime_service.GetOrCreateChargeSourceKey(active);
+                    if (ownerKey == expectedAmbushOwnerKey) ambushOwnerStillActive = true;
+                }
+                var stealthProfiles = active.Binding.GetProfiles<EquipmentStealthProfileDefinition>();
+                if (stealthProfiles.Count > 0)
+                {
+                    foreach (var p in stealthProfiles)
+                        if (p.RequiredStatusId is null || p.RequiredStatusId.IsEmpty || unit.HasStatusEffect(p.RequiredStatusId))
+                        {
+                            ownerKey ??= _equipment_ability_runtime_service.GetOrCreateChargeSourceKey(active);
+                            (sources ??= new List<BattleEquipmentStealthSource>()).Add(new(ownerKey + ":stealth:" + p.ProfileId, ownerKey, active.Binding.BindingId, p));
+                        }
+                }
                 foreach (var p in active.Binding.GetProfiles<EquipmentExplorationModifierDefinition>())
-                    if (p.Kind == "ability_check_bonus") bonuses.Add(new()
+                    if (p.Kind == ExplorationModifierKindAbilityCheckBonus) (bonuses ??= new List<AbilityCheckEquipmentBonus>()).Add(new()
                     {
                         BindingId = active.Binding.BindingId, ModifierId = p.ModifierId,
                         SourceEquipmentInstanceId = active.Source.SourceEquipmentInstanceId,
@@ -40,15 +64,31 @@ public sealed partial class BattleRuntimeModule
                         RequiredTargetCreatureTag = p.RequiredTargetCreatureTag,
                     });
             }
-            var keys = sources.Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
-            foreach (var old in unit.EquipmentStealthState.Sources)
-                if (!keys.Contains(old.Key)) Concealment?.RemoveSource(unit, old.Key);
+            var oldSources = unit.EquipmentStealthState.Sources;
+            if (oldSources.Count > 0)
+            {
+                if (sources == null)
+                {
+                    foreach (var old in oldSources) Concealment?.RemoveSource(unit, old.Key);
+                }
+                else
+                {
+                    if (keys == null) keys = new HashSet<string>(StringComparer.Ordinal);
+                    else keys.Clear();
+                    foreach (var s in sources) keys.Add(s.Key);
+                    foreach (var old in oldSources)
+                        if (!keys.Contains(old.Key)) Concealment?.RemoveSource(unit, old.Key);
+                }
+            }
             // Completion invisibility is owned by the original ability source, not its item id.
-            var invisible = unit.ConcealmentState.Invisible;
-            if (invisible != null && invisible.SourceKey.StartsWith("ambush:", StringComparison.Ordinal)
-                && !ownerKeys.Contains(invisible.SourceKey.Substring(7))) Concealment?.RemoveSource(unit, invisible.SourceKey);
-            unit.EquipmentStealthState.Sources = sources.AsReadOnly();
-            unit.EquipmentStealthState.CheckBonuses = bonuses.AsReadOnly();
+            if (expectedAmbushOwnerKey != null && !ambushOwnerStillActive)
+                Concealment?.RemoveSource(unit, invisible.SourceKey);
+            unit.EquipmentStealthState.Sources = sources != null
+                ? sources.AsReadOnly()
+                : Array.Empty<BattleEquipmentStealthSource>();
+            unit.EquipmentStealthState.CheckBonuses = bonuses != null
+                ? bonuses.AsReadOnly()
+                : Array.Empty<AbilityCheckEquipmentBonus>();
         }
     }
 
@@ -98,7 +138,7 @@ public sealed partial class BattleRuntimeModule
                     break;
                 case EquipmentStealthOperationKind.Invisibility:
                     Concealment.GrantInvisibility(actor, source.Key, p.DurationTu, GetBattleAbilityCheckBonus(actor, AbilityCheckKind.Stealth));
-                    if (p.EffectGroupId != "") actor.EquipmentStealthState.EffectGroups[p.EffectGroupId] = source.Key;
+                    if (p.EffectGroupId is not null && !p.EffectGroupId.IsEmpty) actor.EquipmentStealthState.EffectGroups[p.EffectGroupId] = source.Key;
                     changed = true;
                     break;
                 case EquipmentStealthOperationKind.SuppressSound:

@@ -415,9 +415,11 @@ public partial class BattleAiScoreService
             scoreInput.estimated_shield_absorbed += estimatedShieldAbsorbed;
             if (targetUnit.faction_id == actor.faction_id)
             {
+                scoreInput.estimated_ally_damage += estimatedDamage;
                 rawPayoff -= estimatedDamage * _scoreProfile.DamageWeight;
                 continue;
             }
+            scoreInput.estimated_enemy_damage += estimatedDamage;
             rawPayoff += estimatedDamage * _scoreProfile.DamageWeight;
             rawPayoff += estimatedShieldAbsorbed * Math.Max(_scoreProfile.ShieldAbsorbedWeight, 0);
             int targetPriorityBonus = ResolveTargetRoleThreatBonus(

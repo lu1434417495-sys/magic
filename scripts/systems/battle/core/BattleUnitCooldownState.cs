@@ -148,6 +148,9 @@ internal sealed class BattleUnitCooldownState
     internal BattleUnitCooldownSnapshot CaptureRaw() =>
         new(_cooldowns?.Clone(), _lastTurnTu);
 
+    internal BattleUnitCooldownSnapshot ReadForPreviewSignature() =>
+        new(_cooldowns, _lastTurnTu);
+
     internal void RestoreRaw(BattleUnitCooldownSnapshot snapshot)
     {
         _cooldowns = snapshot.Cooldowns?.Clone();
