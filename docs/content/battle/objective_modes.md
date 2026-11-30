@@ -6,12 +6,12 @@
 
 ## 文档定位
 
-本文回答“九种模式实际要给玩家玩什么”，用于关卡、敌方编队、任务文本和 `.tres` 遭遇资源制作。它不重新定义 C# 运行时、终局优先级或存档格式；若本文与当前实现冲突，以运行时文档、源码和回归为准。
+本文回答“九种模式实际要给玩家玩什么”，用于关卡、敌方编队、任务文本和 strict JSON 遭遇内容制作。它不重新定义 C# 运行时、终局优先级或存档格式；若本文与当前实现冲突，以运行时文档、源码和回归为准。
 
 文中内容分为两类：
 
-- **当前正式样例**：已经进入 `battle_encounter_content_seed.tres`，可以被内容系统加载和显式启动。
-- **后续内容池**：已经按当前九种模式能力设计，但尚未制作 `.tres`、敌方编队或世界入口，不能当成已实现内容。
+- **当前正式样例**：已经进入 `data/configs/json/battle_encounters/`，可以被内容系统加载和显式启动。
+- **后续内容池**：已经按当前九种模式能力设计，但尚未制作 strict JSON encounter、敌方编队或世界入口，不能当成已实现内容。
 
 当前不保留旧 encounter/save schema 兼容，也不把任何模式暗中回退为歼灭。
 
@@ -405,14 +405,14 @@ Boss 模式要求玩家判断“直接斩首”还是“先拆护卫”。杂兵
 | 节点作业 | 解除四座符文锚 | 四节点分布在四边，玩家选择分兵或按路线连续处理；节点仍各交互一次、顺序不限 |
 | 区域占领 | 三灵脉争夺 | 左、右、上三块互不重叠区域，较高目标分鼓励换点；仍无总时限和到时领先 |
 
-这些内容进入正式 seed 前，仍必须分别补齐 encounter `.tres`、需要的新 roster/敌人内容、世界入口、验证和聚焦回归。
+这些内容进入正式 JSON domain 前，仍必须分别补齐 encounter JSON、需要的新 roster/敌人内容、世界入口、验证和聚焦回归。
 
-## `.tres` 制作清单
+## Strict JSON 制作清单
 
 每个正式遭遇至少确认：
 
 1. `encounter_id`、`display_name`、`roster_profile_id` 非空且稳定。
-2. objective 使用九种正式 Resource 之一，不用字符串或空目标表示默认歼灭。
+2. `objective.kind` 使用九种正式 closed kind 之一；payload 形状必须匹配该 kind，不能用缺失或随意字符串把目标默认为歼灭。
 3. Boss/Intercept 的 roster actor 在每个成长阶段唯一且数量为 1。
 4. Rescue/Escort/Defense 的目标恰好对应一个 encounter-owned scenario actor。
 5. Escape/Escort/Intercept 的出口 id、地图边和纵深完整，实际地图容量满足 footprint。
@@ -424,13 +424,14 @@ Boss 模式要求玩家判断“直接斩首”还是“先拆护卫”。杂兵
 
 ## 当前正式文件索引
 
-- Seed：`data/configs/battle_encounters/battle_encounter_content_seed.tres`
-- 歼灭：`wolf_wilds.tres`、`wolf_den.tres`、`mist_hollow.tres`
-- Boss：`red_dragon_lair.tres`
-- 逃离：`mist_hollow_escape.tres`
-- 拯救：`mist_hollow_rescue.tres`
-- 护送：`mist_hollow_escort.tres`
-- 截击：`mist_hollow_intercept.tres`
-- 防守：`mist_hollow_defense.tres`
-- 节点作业：`mist_hollow_node_operation.tres`
-- 区域占领：`mist_hollow_control.tres`
+- 生产 domain：`data/configs/json/battle_encounters/`
+- 当前核心样例：`data/configs/json/battle_encounters/core.json`
+- 歼灭：`wolf_wilds`、`wolf_den`、`mist_hollow`
+- Boss：`red_dragon_lair`
+- 逃离：`mist_hollow_escape`
+- 拯救：`mist_hollow_rescue`
+- 护送：`mist_hollow_escort`
+- 截击：`mist_hollow_intercept`
+- 防守：`mist_hollow_defense`
+- 节点作业：`mist_hollow_node_operation`
+- 区域占领：`mist_hollow_control`

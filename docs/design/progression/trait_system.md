@@ -5,7 +5,7 @@
 
 ## 定位
 
-本文记录当前通用人物 trait、装备随机 trait、effective trait 合并和战斗投影链。内容目录、未来 trait 类型和扩展阶段不属于本文；相关历史方案仍在 [`../../proposals/progression/`](../../proposals/progression/) 中。
+本文记录当前通用人物 trait、装备随机 trait、effective trait 合并和战斗投影链。内容目录、未来 trait 类型和扩展阶段不属于本文；历史推导保存在 [原 Trait 方案](../../archive/design/trait_system_plan.md)和 [原实现细则](../../archive/design/trait_system_implementation_plan.md)中。
 
 ## 当前所有权
 

@@ -30,6 +30,8 @@
 ## 角色成长
 
 - [`progression/character_module.md`](progression/character_module.md)：Party、CharacterManagement、成长与奖励主链。
+- [七职业 1–20 阶](progression/profession_ranks_1_20.md)说明晋升条件、核心容量与技能书供给。
+- [冥想与斗气修炼资源闭环](progression/practice_growth.md)说明 v18.7 容量增长、功法管理与战斗投影。
 - [`progression/elf_initial_identity.md`](progression/elf_initial_identity.md)：精灵谱系初始选择、独立成长度保存、MP 解锁边界与移动容量。
 - [`progression/half_elf_initial_identity.md`](progression/half_elf_initial_identity.md)：半精灵三支的固定 18 岁创建、成长属性、分支能力及存档边界。
 - [`progression/dwarf_initial_identity.md`](progression/dwarf_initial_identity.md)：矮人三支的初始属性、生命与披甲收益、通用推拉抵抗及独立成长边界。
@@ -49,7 +51,7 @@
 
 - [`battle/runtime_module.md`](battle/runtime_module.md)：战斗模块拓扑、生命周期和世界写回。
 - [`battle/unit_state_codec.md`](battle/unit_state_codec.md)：单位根字段单一声明、canonical/detached 投影、strict 解码与 AI exact 边界。
-- [`battle/objective_runtime.md`](battle/objective_runtime.md)：正式 BattleEncounter、P0 歼灭目标、原子终局和 typed outcome。
+- [`battle/objective_runtime.md`](battle/objective_runtime.md)：正式 BattleEncounter、九种战斗目标、原子终局和 typed outcome。
 - [`battle/skill_runtime.md`](battle/skill_runtime.md)：技能内容、可用性、preview、execution 与 AI 共用边界。
 - [`battle/equipment_ability_runtime.md`](battle/equipment_ability_runtime.md)：装备能力内容 ABI、战斗投影和 typed action 执行链。
 - [`battle/weapon_dice_and_equipment.md`](battle/weapon_dice_and_equipment.md)：武器 profile、武器骰和战斗内换装口径。

@@ -12,11 +12,11 @@
 
 ## 修炼与成长
 
-- [修炼软阈值与战斗候选交互页](progression/cultivation-soft-threshold/index.html)：项目内维护的 HTML 阅读与试算入口；资源实现见 [修炼资源闭环](../design/progression/practice_growth.md)，战斗候选见 [v17 完整设计](progression/practice_combat_parameters_v17.md) 与 [参数 JSON](progression/practice_combat_v17.json)。
+- 当前生产规则见 [v18.7 修炼资源闭环](../design/progression/practice_growth.md)。[v16–v17 历史交互试算](progression/cultivation-soft-threshold/index.html)和 [v17 候选参数](progression/practice_combat_parameters_v17.md)保留早期资源公式、逐法激发和专长设计供比较。
 
 ## 跨系统迁移与架构整治
 
-- [`migrations/gd_cleanup.md`](migrations/gd_cleanup.md)：内部 Godot 类型传播的清理提案。Phase A-G 已于 2026-08-15 全部落地：四条窗口输入链改为 detached typed DTO 直达 UI、`ShopWindow` 以 typed C# event 提交、低幸运据点奖励 port 改 typed input/result、`GodotVariantReadExtensions` 收敛到唯一真实边界方法、`scripts/` 下 `dynamic` 归零、`[GlobalClass]` 逐类取证后删除 3 个纯 C# UI 类。
+- [`migrations/gd_cleanup.md`](../archive/implementation-plans/landed/gd_cleanup.md)：内部 Godot 类型传播的清理提案。Phase A-G 已于 2026-08-15 全部落地：四条窗口输入链改为 detached typed DTO 直达 UI、`ShopWindow` 以 typed C# event 提交、低幸运据点奖励 port 改 typed input/result、`GodotVariantReadExtensions` 收敛到唯一真实边界方法、`scripts/` 下 `dynamic` 归零、`[GlobalClass]` 逐类取证后删除 3 个纯 C# UI 类。
 - [`migrations/runtime_hub_decoupling.md`](migrations/runtime_hub_decoupling.md)：两个运行时 hub 的封装收敛与解耦，分阶段。`GameRuntimeFacade` 阶段已完成（internal 字段 52→23）；`BattleRuntimeModule` 按消费者解耦进行中（1/8，已完成 `BattleTimelineDriver`），配 `battle_runtime_isolated` 层 + analyzer 禁则防回潮。开工前先读文档开头三条度量纠正（namespace 无访问控制、internal 声明数≠字段数、按字段名 grep 会误报）。
 
 功能落地后：

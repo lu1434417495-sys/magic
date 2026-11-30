@@ -97,7 +97,7 @@
 
 毒雾一次失败豁免额外 `1D6`，均值 3.5；中毒 −2 攻击检定通常使普通 d20 命中率下降约 10 个百分点，但上下限、优势/劣势与自动命中会改变该值，不能写成固定减伤 10%。
 
-设计覆盖职业等级 1–20；当前生产职业配置 `max_rank=5`，等级 10/20 的强度只可作为后续外推验证。固定 DC14/15/16 在高豁免敌人面前会衰减，这是控制定位的限制，不能预先声称全等级平衡。HP +5 是单件基础值，满套防御价值主要来自条件毒免、控制和净化。
+设计覆盖职业等级 1–20，生产配置亦已补齐。等级 10/20 的强度仍待实际验证。固定 DC14/15/16 在高豁免敌人面前会衰减，这是控制定位的限制，不能预先声称全等级平衡。HP +5 是单件基础值，满套防御价值主要来自条件毒免、控制和净化。
 
 ## 5. 毒域共用入口
 
@@ -192,11 +192,11 @@ A4/A4b 的节流账本由战斗级 owner 按 `(装备实例, binding, reaction, 
 | 既有毒武器 | [毒蛇晨星回归](../../../tests/battle_runtime/runtime/run_viper_morningstar_weapon_ability_regression.cs):44–46 | 可参考真实命中、附毒与毒素豁免；它不证明本套存在，本轮未重跑该测试 |
 | 每命令每目标附伤 | [BattleRootDamageCommandState](../../../scripts/systems/battle/core/BattleAttackActionContext.cs):64–91；当前 `add_damage_dice.once_per_command_target` | 复用命令去重 owner；补 poison 分量实际 HP fact、全命令首个合格目标和起手中毒快照，不用 ActionId 或全包总伤冒充 |
 | 条件豁免 +2 | [EquipmentCheckAuraDefinition](../../../scripts/player/progression/equipment_abilities/EquipmentCheckAuraDefinition.cs):6–17 | 复用 SelfOnly、SaveTags、SaveBonus，不把毒素 +2 写成所有体质 +2 |
-| 毒伤转治疗 | [HealFromFactActionPayloadDefinition](../../../scripts/player/progression/equipment_abilities/EquipmentAbilityRuntimeDefinitions.cs):458–465、[动作执行器](../../../scripts/systems/battle/runtime/BattleEquipmentDirectEffectActionResolver.cs):212–242 | 已有百分比/封顶治疗；新增 §8 精确 fact 与包完成反应。现有 [incoming conversion](../../../scripts/player/progression/equipment_abilities/EquipmentIncomingDamageConversionDefinition.cs)仅转换伤害类型 |
+| 毒伤转治疗 | [HealFromFactActionPayloadDefinition](../../../scripts/player/progression/equipment_abilities/EquipmentAbilityRuntimeDefinitions.cs):458–465、[动作执行器](../../../scripts/systems/battle/runtime/equipment/BattleEquipmentDirectEffectActionResolver.cs):212–242 | 已有百分比/封顶治疗；新增 §8 精确 fact 与包完成反应。现有 [incoming conversion](../../../scripts/player/progression/equipment_abilities/EquipmentIncomingDamageConversionDefinition.cs)仅转换伤害类型 |
 | 毒状态免疫 | [BattleStatusApplicationRules](../../../scripts/systems/battle/rules/BattleStatusApplicationRules.cs):21–27 | SaveTag + 状态语义免疫两条路径必须一致；poisoned 当前没有 poison application immunity 声明，不能声称已覆盖无豁免中毒 |
-| 移动毒雾 | [EquipmentAbilityRuntimeService](../../../scripts/systems/battle/runtime/BattleEquipmentAbilityRuntimeService.cs):866–925；[TerrainEffectSystem](../../../scripts/systems/battle/terrain/BattleTerrainEffectSystem.cs) | 当前入半径反应不含“来源走近敌人”和持续区内每目标节流；新增通用 moving-area 接触 owner，复用 canonical 距离/屏障/伤害/豁免 |
-| 召唤 | [SummonUnitsActionPayloadDefinition](../../../scripts/player/progression/equipment_abilities/EquipmentAbilityRuntimeDefinitions.cs):747–778；[BattleEquipmentSummonResolver](../../../scripts/systems/battle/runtime/BattleEquipmentSummonResolver.cs):176–220、412–498 | 已有内联数量/上限/TU/认知及单类天生武器；当前逐只创建不证明整次原子回滚。需补额外毒段技能、批量召唤 preview/原子性和统一指挥 |
-| 召唤 AI | [BattleAiDecisionBindingService](../../../scripts/systems/battle/runtime/BattleAiDecisionBindingService.cs):43–53 | AI 模式缺 brain 不会建立行动计划；现有狼/鸦内联配置不能直接充当可行动蛇模板，必须测试真正接敌与攻击 |
+| 移动毒雾 | [EquipmentAbilityRuntimeService](../../../scripts/systems/battle/runtime/equipment/BattleEquipmentAbilityRuntimeService.cs):866–925；[TerrainEffectSystem](../../../scripts/systems/battle/terrain/BattleTerrainEffectSystem.cs) | 当前入半径反应不含“来源走近敌人”和持续区内每目标节流；新增通用 moving-area 接触 owner，复用 canonical 距离/屏障/伤害/豁免 |
+| 召唤 | [SummonUnitsActionPayloadDefinition](../../../scripts/player/progression/equipment_abilities/EquipmentAbilityRuntimeDefinitions.cs):747–778；[BattleEquipmentSummonResolver](../../../scripts/systems/battle/runtime/equipment/BattleEquipmentSummonResolver.cs):176–220、412–498 | 已有内联数量/上限/TU/认知及单类天生武器；当前逐只创建不证明整次原子回滚。需补额外毒段技能、批量召唤 preview/原子性和统一指挥 |
+| 召唤 AI | [BattleAiDecisionBindingService](../../../scripts/systems/battle/runtime/ai/BattleAiDecisionBindingService.cs):43–53 | AI 模式缺 brain 不会建立行动计划；现有狼/鸦内联配置不能直接充当可行动蛇模板，必须测试真正接敌与攻击 |
 | 探索检定 | [AbilityCheckService](../../../scripts/systems/progression/AbilityCheckService.cs):5–16；[EquipmentExplorationModifierResolver](../../../scripts/systems/progression/EquipmentExplorationModifierResolver.cs) | 自然/感知可复用；巧手/隐匿/医疗、追踪和热源信息不能偷换为属性 |
 | 日次数与获取 | [GameSession.UniqueEquipment](../../../scripts/systems/persistence/GameSession.UniqueEquipment.cs):11–23；当前装备实例 usage/writeback | 本套尚未注册；新增内容注册及获取测试，确保换装、转移与存读档不刷新次数 |
 

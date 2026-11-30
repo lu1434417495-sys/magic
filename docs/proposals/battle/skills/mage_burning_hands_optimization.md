@@ -10,10 +10,10 @@
 
 - 当前全等级消耗 2AP/70MP；0～4级冷却10TU，5～7级5TU。对20/30/40TU正常行动间隔而言，这些冷却都允许下次激活再施放，5级降冷却通常没有增加施放次数。
 - 2、4、6级与前一级战斗参数相同，缺少直接的升级回报。
-- 锥形以所选相邻格为中心，再向外扩展：0～4级在无遮挡、非地图边缘时最多覆盖4格，5级起最多9格。几何格数不等于实际敌人数。[目标收集](../../../../scripts/systems/battle/runtime/BattleTargetCollectionService.cs:128)、[锥形几何](../../../../scripts/systems/battle/terrain/BattleGridService.cs:299)。
+- 锥形以所选相邻格为中心，再向外扩展：0～4级在无遮挡、非地图边缘时最多覆盖4格，5级起最多9格。几何格数不等于实际敌人数。[目标收集](../../../../scripts/systems/battle/runtime/skills/BattleTargetCollectionService.cs:128)、[锥形几何](../../../../scripts/systems/battle/terrain/BattleGridService.cs:299)。
 - 燃烧持续20/20/30TU，完整单层来源分别造成2/4/6点原始周期伤害；在40TU行动间隔下，下次激活前已结束。同源最多3层，但每跳是 `max(power, stacks)`，不是 `power × stacks`。[来源合并](../../../../scripts/systems/battle/rules/BattleStatusSemanticTable.cs:485)、[周期伤害](../../../../scripts/systems/battle/rules/BattleStatusSemanticTable.cs:834)。
 - 熟练度省略配置后使用 `skill_damage_dice_max + per_target_rank`，依赖高伤骰或暴击且确有伤害/护盾吸收。旧曲线0→5需要14100点，不能把“能触发熟练度”当成培养节奏合理。
-- 正式JSON没有动画样式和预设，当前地面表现捕获不接受 `None`。已有火球播放器只接受火球样式，不能直接换色成为喷焰。[捕获入口](../../../../scripts/systems/battle/runtime/BattleGroundImpactPresentationCapture.cs:49)。
+- 正式JSON没有动画样式和预设，当前地面表现捕获不接受 `None`。已有火球播放器只接受火球样式，不能直接换色成为喷焰。[捕获入口](../../../../scripts/systems/battle/runtime/presentation_capture/BattleGroundImpactPresentationCapture.cs:49)。
 
 ## 推荐参数
 
@@ -53,7 +53,7 @@
 
 建议显式使用现有 `damage_dealt + per_target_rank + mastery_base_amount = 1`：每次施放每个实际受到HP伤害或正护盾吸收的敌人，普通/精英/首领计1/2/3点；同次施放同目标只计一次。半伤有实际收益也计入。空喷、免疫零伤、失败命令、友伤、预览及之后的燃烧跳伤均不重复给主动技能熟练度。
 
-当前地面路径由 [CollectPlannedTargets](../../../../scripts/systems/battle/rules/BattleSkillTargetPlanRules.cs:157) 按单位ID去重，再在 [BattleGroundEffectService](../../../../scripts/systems/battle/runtime/BattleGroundEffectService.cs:646) 对每个目标结算并记录一次熟练度。这里保留逐目标奖励，不把整次范围施法压成一个最高目标奖励；也不假定 `RecordTargetResult` 自身能对任意重复调用去重。
+当前地面路径由 [CollectPlannedTargets](../../../../scripts/systems/battle/rules/BattleSkillTargetPlanRules.cs:157) 按单位ID去重，再在 [BattleGroundEffectService](../../../../scripts/systems/battle/runtime/ground/BattleGroundEffectService.cs:646) 对每个目标结算并记录一次熟练度。这里保留逐目标奖励，不把整次范围施法压成一个最高目标奖励；也不假定 `RecordTargetResult` 自身能对任意重复调用去重。
 
 | 升级 | 当前需求 | 建议需求 | 建议从0级累计 |
 |---|---:|---:|---:|
@@ -69,7 +69,7 @@
 
 晋升解锁后5→7另需760点，相同每场6～8点假设约95～127场。若每场只伤到1人且仅领取2点评级，则每场3点，0→5约220场；若不领取评级，只按2～4点直接成长，则165～330场。以上是明确频率假设，不是游戏遥测；2次施放需要足够法力，不能假定所有初学者都拥有160MP。
 
-评级按本场使用过的技能各生成一次奖励，不乘施法次数；评分小于2、2～3、4～5、至少6分别给0/2/4/6点，仍须实际领取。[评级owner](../../../../scripts/systems/battle/runtime/BattleSkillMasteryService.cs:466)。本技能未限制 `mastery_sources`，通用 [GrantSkillMastery](../../../../scripts/systems/progression/ProgressionService.cs:182) 不额外拒绝来源；训练、阅读/任务等只有实际生产入口发奖时才另计，本轮不把生成书籍文案当成已经存在的奖励或训练投放。
+评级按本场使用过的技能各生成一次奖励，不乘施法次数；评分小于2、2～3、4～5、至少6分别给0/2/4/6点，仍须实际领取。[评级owner](../../../../scripts/systems/battle/runtime/skills/BattleSkillMasteryService.cs:466)。本技能未限制 `mastery_sources`，通用 [GrantSkillMastery](../../../../scripts/systems/progression/ProgressionService.cs:182) 不额外拒绝来源；训练、阅读/任务等只有实际生产入口发奖时才另计，本轮不把生成书籍文案当成已经存在的奖励或训练投放。
 
 非核心上限5、绝对上限7、`advanced`及一次性属性成长预算180保持：智力110、感知20、意志50。晋升与触发锁沿用正式成长owner；把技能设为核心不等于已经发放属性成长或直接解锁7级。达到当前上限后不囤积下一等级进度。现有角色等级和熟练度字段保留，较高的旧进度可能在下次正常入账时按新曲线连续升级；本方案不新增存档迁移或回算历史奖励。
 

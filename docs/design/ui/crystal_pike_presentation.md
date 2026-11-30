@@ -25,4 +25,4 @@
 
 `tests/world_map/runtime/run_crystal_pike_presentation_regression.cs` 从正式技能命令进入原生棋盘播放器，覆盖 0 级半径 1、7 级半径 2、四向、近远距离、高低地形、豁免、护盾、击倒、屏障裁剪、真实中断、长帧和接触前后取消。它检查范围事实、接触前后生命显示、真实标记、单次目标结算、TU 门控、终态恢复与临时资源清理；这是受控运行时场景，不是自然玩家旅程。
 
-设置 `MAGIC_CRYSTAL_PIKE_CAPTURE_DIR` 可保存各分支阶段 PNG。设置 `MAGIC_CRYSTAL_PIKE_SEQUENCE=1` 时，仅为 East 向正常释放保存 40 fps 正常速度连续帧；其他方向和分支保存蓄势、上冲、接触、恢复及结束关键帧。`MAGIC_CRYSTAL_PIKE_DIRECTIONS_ONLY=1` 与 `MAGIC_CRYSTAL_PIKE_BRANCHES_ONLY=1` 可分别只运行四向或结果分支。统一证据目录为 `docs/reviews/evidence/2026-09-22-ground-trio/crystal-pike/`。
+设置 `MAGIC_CRYSTAL_PIKE_CAPTURE_DIR` 可保存各分支阶段 PNG。设置 `MAGIC_CRYSTAL_PIKE_SEQUENCE=1` 时，仅为 East 向正常释放保存 40 fps 正常速度连续帧；其他方向和分支保存蓄势、上冲、接触、恢复及结束关键帧。`MAGIC_CRYSTAL_PIKE_DIRECTIONS_ONLY=1` 与 `MAGIC_CRYSTAL_PIKE_BRANCHES_ONLY=1` 可分别只运行四向或结果分支。将截图目录设为 `%TEMP%\magic-animation\<task-id>\captures`，并按[截图保管约定](../../reviews/evidence/README.md)在复核后清理。

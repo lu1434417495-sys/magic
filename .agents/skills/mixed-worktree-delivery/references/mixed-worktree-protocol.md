@@ -57,3 +57,5 @@ An absent `index.lock` and successful read-only commands establish readability o
 ## Validation claims
 
 Record the precise command and result. If a build or test reads unstaged or untracked code, say so; it validates the current filesystem, not necessarily the staged commit. For commit-level evidence, validate a clean materialization of the commit or explain why the local result is broader.
+
+A clean checkout omits production media kept outside Git. When validating a test commit there, make the required media, import sidecars, and matching import cache available without copying dirty runtime or content files into that checkout. Verify that process content starts successfully before classifying runner failures. Treat any borrowed media or cache as read-only and detach it before cleaning up the temporary checkout.

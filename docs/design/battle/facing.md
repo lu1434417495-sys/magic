@@ -6,7 +6,7 @@
 
 `BattleUnitState.Facing` 是真实面向的唯一存储，通过 `SetFacing` 写入。`BattleFacing` 按棋盘轴定义 East、South、West、North；在等距画面中分别朝右前、左前、左后、右后。单位放置完成后，开战编排使其朝向存活敌方单位占地中心的平均位置。主轴决定方向；斜向等距时优先保留两个候选方向中的当前面向，否则按 X 轴决定。
 
-面向进入只读 view、gameplay/preview clone、单位 canonical codec、plain snapshot、AI mutation snapshot 和 detached AI/board snapshot。单位 codec 当前为 74 个必填字段，`facing` 为 0–3 的整数，缺失或非法值被拒绝；没有旧 payload 迁移。角色持久存档不保存战斗面向，存档版本不变。
+面向进入只读 view、gameplay/preview clone、单位 canonical codec、plain snapshot、AI mutation snapshot 和 detached AI/board snapshot。单位 codec 的必填字段 `facing` 为 0–3 的整数，缺失或非法值被拒绝；没有旧 payload 迁移。角色持久存档不保存战斗面向，存档版本不变。
 
 ## 行动怎样改变面向
 

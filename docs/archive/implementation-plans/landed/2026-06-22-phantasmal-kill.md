@@ -743,7 +743,7 @@ Expected: runners and build pass.
 
 **Files:**
 - Modify if relationships changed: `docs/design/project_context_units.md`
-- Read-only check: `docs/discussions/phantasmal_kill_design.md`
+- Read-only check: `docs/archive/design/phantasmal_kill_design.md`
 
 **Interfaces:**
 - Produces: verified implementation branch matching the design document and repository context map

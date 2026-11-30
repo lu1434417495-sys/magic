@@ -103,7 +103,7 @@
 - **零增长时**：说明该技能的实际成长触发方式，仍展示本场真实贡献；不能为让提示好看而在 UI 发放隐藏熟练度。
 - **受伤或资源不足时**：保留人物资源详情与已发现的恢复/补给入口；不能设计必须先花光资金买两本书、然后无力恢复的前期预算。
 
-依据：[BattleSkillMasteryService](../../../scripts/systems/battle/runtime/BattleSkillMasteryService.cs)、[重击配置](../../../data/configs/json/skills/warrior_07.json)。本稿没有实测胜率或每场收益。
+依据：[BattleSkillMasteryService](../../../scripts/systems/battle/runtime/skills/BattleSkillMasteryService.cs)、[重击配置](../../../data/configs/json/skills/warrior_07.json)。本稿没有实测胜率或每场收益。
 
 ### J5. 明确成长目标：同时展示数量与练习门槛
 

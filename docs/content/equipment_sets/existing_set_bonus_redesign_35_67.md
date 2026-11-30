@@ -4,7 +4,7 @@
 >
 > 除第 53 节外，本文只重设计套装阈值层，不代表 `GearSetDef`、阈值 evaluator、derived trait/source、装备能力、UI、AI、preview、存档或 focused regression 已落地；凤凰重生的当前真相见 [装备套装系统](../../design/progression/equipment_sets.md)。
 >
-> 审计基线：2026-08-08 当前 checkout；原物品文档、[set_bonus_design.md](set_bonus_design.md) 与 [dragon_scale_set_full_landing.md](../../proposals/inventory/dragon_scale_set_full_landing.md)。
+> 审计基线：2026-08-08 当前 checkout；原物品文档、[set_bonus_design.md](set_bonus_design.md) 与 [dragon_scale_set_full_landing.md](../../archive/implementation-plans/landed/dragon_scale_set_full_landing.md)。
 
 ## 1. 冻结边界
 

@@ -6,7 +6,7 @@
 
 十件世界唯一传奇覆盖头、身、手、足、披风、项链、双戒、饰品与徽章，不占武器槽；耐久 200，基础买价合计 129,000。固定合计 AC +11、HP +50、MP +200、意志 +2、攻击 +2、移动容量 +1、意志豁免 +1、宗教检定 +6，头和身的敏捷 AC 上限均为 1。复用既有对应槽位图标与通用战斗表现。
 
-生产文件为 `data/configs/json/` 下 `items/lightbringer_set.json`、`traits/lightbringer_set.json`、`gear_sets/lightbringer_set.json`、`equipment_abilities/lightbringer_set.json` 和 `skills/equipment_lightbringer.json`。新世界唯一池已登记十件，正式取出门槛为主角最高单职业 rank ≥12；设计上限是 20，当前职业配置最高 rank 5，后期自然获取仍依赖成长内容扩充。本次不补发旧档实例。
+生产文件为 `data/configs/json/` 下 `items/lightbringer_set.json`、`traits/lightbringer_set.json`、`gear_sets/lightbringer_set.json`、`equipment_abilities/lightbringer_set.json` 和 `skills/equipment_lightbringer.json`。新世界唯一池已登记十件，正式取出门槛为主角最高单职业 rank ≥12；设计与当前职业配置上限均为20，本轮仍未验收后期自然获取、构筑或长期平衡。本次不补发旧档实例。
 
 | 件数 | 正式收益 |
 |---:|---|

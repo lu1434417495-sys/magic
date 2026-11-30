@@ -67,7 +67,7 @@ UnitProgress 是技能/职业成长 owner：
 
 - `SkillDef` / `CombatSkillDef`：技能 id、等级上限、消耗、目标、效果、special profile id。
 - `ProfessionDefinition`：职业 id、rank gate、promotion requirement、granted skills、属性成长；由 `professions` strict JSON domain 唯一投影。
-- 职业等级上限：当前七个生产职业配置 `max_rank = 5`，由 `ProfessionDefinition.MaxRank` 限制实际晋升；**每个职业的设计最高等级为 20 级**。当前配置与设计规范的区别见 [技能驱动晋升](skill_driven_promotion.md)，完整成长设计不得以当前 5 级配置替代 20 级上限。
+- 职业等级上限为 **20 阶**。七个生产职业均配置 `max_rank = 20`，并由 `ProfessionDefinition.MaxRank` 约束晋升。逐阶条件与技能书供给见 [七职业 1–20 阶](profession_ranks_1_20.md)。
 - `AchievementDef`：触发条件、progress key、reward。
 - `QuestDefinition`：provider、objectives、rewards、accept/complete/claim 条件；由 `quests` strict JSON domain 唯一投影。
 - identity catalog：race/subrace/age/bloodline/faith/barrier/ascension/stage advancement 等 typed 定义。
@@ -240,7 +240,7 @@ AchievementProgressState 记录 progress、unlocked、claimed/reward state。事
 
 ## 实现级补充：奖励队列
 
-PendingCharacterReward 必须通过 `PartyState.BuildSaveSnapshotPlain()` 的 canonical schema 序列化。当前持久化契约是 PartyState v9、UnitProgress v2、顶层 SaveVersion 26、索引版本 5；v25及更早存档被明确拒绝，文件不删除，不提供兼容迁移。后续源码物理迁移不得隐式改变版本、类型名、字段或 payload key。奖励确认流程：
+PendingCharacterReward 必须通过 `PartyState.BuildSaveSnapshotPlain()` 的 canonical schema 序列化。当前持久化契约为 PartyState v9 和 UnitProgress v4，顶层存档与索引版本见 [SaveSchemaVersions](../../../scripts/systems/persistence/SaveSchemaVersions.cs)。版本不符时拒绝读取并保留原存档文件。后续源码物理迁移不得隐式改变版本、类型名、字段或 payload key。奖励确认流程：
 
 1. peek active reward。
 2. UI 展示 reward choices。

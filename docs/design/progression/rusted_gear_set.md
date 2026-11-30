@@ -4,7 +4,7 @@
 
 ## 内容与获取
 
-十件占四护甲和六饰品槽，保留主副手武器。无随机词条，传奇唯一实例耐久 200；基础买价合计 119000，卖价合计 59500。新世界通过 `GameSession.UniqueEquipment` 的唯一池登记，主角最高单职业 rank ≥12 才能取出，旧档不补发。职业设计范围为 12–20；目前职业生产成长上限仍为 5，不能把受控等级夹具称为自然成长验证。
+十件占四护甲和六饰品槽，保留主副手武器。无随机词条，传奇唯一实例耐久 200；基础买价合计 119000，卖价合计 59500。新世界通过 `GameSession.UniqueEquipment` 的唯一池登记，主角最高单职业 rank ≥12 才能取出，旧档不补发。职业设计与当前生产配置范围为 1–20；不能把受控等级夹具称为自然成长、收集或平衡验证。
 
 生产内容位于 `data/configs/json/{items,traits,gear_sets,equipment_abilities}/rusted_gear_set.json` 和 `data/configs/json/skills/equipment_rusted_gear.json`。静态总量为护甲 AC +10、HP +40、MP +10、攻击 +1、移动容量 +1、力量豁免 +3、体质豁免 +3；头和身的敏捷 AC 上限为 3。
 

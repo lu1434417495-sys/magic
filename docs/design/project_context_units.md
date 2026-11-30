@@ -127,7 +127,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 - 负责：启动入口、世界预设入口、存档选择、显示设置、建卡入口。主页的游戏设置和退出游戏均保留在主菜单中；主页主题与背景阅读遮罩仅由登录场景持有，不改变子窗口主题。退出请求交给 `scripts/systems/lifecycle/ApplicationLifetimeCoordinator.cs` 的统一关闭管线，菜单不直接终止 SceneTree。
 - 启动显示：`project.godot` 以全屏创建主窗口；登录入口调用 `DisplaySettingsService.ApplyStartupSettings`，每次打开均使用当前显示器的系统分辨率全屏，已保存的窗口模式和尺寸不覆盖启动策略。启动后仍可通过设置手动切换窗口模式和尺寸。全屏每次应用时重新查询屏幕尺寸，不先切回窗口模式。`DisplaySettingsWindow` 展示该尺寸并只在窗口模式开放分辨率选择。`tests/e2e/run_cold_boot_e2e.cs` 验证已有窗口模式配置时的启动行为，原生运行时额外验证实际窗口模式和尺寸。
 - 显示布局：`DisplaySettingsService` 保留所选物理分辨率，CanvasItems 的逻辑高度在高分屏限制为 1080（4K 为 2 倍 UI）；建卡各阶段的正文位于滚动容器，底部操作行独立保留在可视区。`UiDisplayLabels` 只处理玩家可见名称，不改变运行时标识或规则。
-- 建卡呈现：`CharacterCreationWindow.Appearance` 与专用 `character_creation_theme.tres` 拥有当前章节标题、局部样式、选项布局及阶段淡入；插画背景由场景引用，`Layout` 按视口调整右侧阅读区和渐变遮罩。界面仅在确认当前选择后展示下一阶段，没有步骤导航或未来阶段标签；各阶段提供确认当前选择与放弃创建。种族 / 年龄选项以原生 Button 接收指针与键盘确认，继续调用窗口原有身份选择与 payload 流程。该窗口的样式不修改其他选择卡片或全局主题。详见 `docs/design/ui/character_creation_presentation.md`。
+- 建卡呈现：`CharacterCreationWindow.Appearance` 与专用 `character_creation_theme.tres` 拥有当前章节标题、局部样式、选项布局及阶段淡入；插画背景由场景引用，`Layout` 按视口调整右侧阅读区和渐变遮罩。界面仅在确认当前选择后展示下一阶段，没有步骤导航或未来阶段标签；各阶段提供当前确认及放弃创建，后续阶段也可返回修改前序选择。返回保留草稿中的原始六维与重掷次数。种族 / 年龄选项以原生 Button 接收指针与键盘确认，继续调用窗口原有身份选择与 payload 流程。该窗口的样式不修改其他选择卡片或全局主题。详见 `docs/design/ui/character_creation_presentation.md`。
 - 适合：开始菜单、建卡 UI、预设入口、存档列表、显示设置。
 - 邻接单元：CU-02、CU-03、CU-14。
 
@@ -357,9 +357,16 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 
 - 文件：
   - `scripts/ui/WorldMapView.cs`
+  - `scripts/ui/WorldMapRenderSnapshot.cs`（单帧只读渲染快照：缓存阵营迷雾集合、预解析任务目标与可见遭遇 CR 档位）
+  - `scripts/ui/WorldMapHoverTooltip.cs`
+  - `scripts/ui/WorldMapMinimap.cs`
+  - `scripts/ui/WorldMapLegendOverlay.cs`
+  - `scripts/ui/WorldMapChronicleSkin.cs`、`WorldMapChronicleFrame.cs`、`WorldMapChronicleDivider.cs`（上述三件浮层共享的配色、面板框饰与分隔线）
+  - `scenes/ui/styles/chronicle_hud_bar.tres`、`scenes/ui/styles/chronicle_hud_card.tres`（大地图 HUD 顶/底栏与浮卡共享样式资产）
+  - `assets/ui/world_map/*.png`（羊皮纸底图、罗盘、角饰与面板纹理，由 `tools/assets/process_chronicle_ui_textures.py` 处理）
   - `assets/main/basic_map/*.png`
-- 负责：大地图绘制、据点/事件/遭遇/NPC/资源点图标、选中反馈、点击表现。
-- 适合：地图视觉、事件图标、地图交互表现。
+- 负责：大地图绘制（含单帧只读渲染快照、多格据点统一城墙/领地外框与已访问/未访问等级徽记、暗黑编年史风格遭遇/NPC/事件图章与已探索残影、邻格 bitmask 羽化战争迷雾与烛火暖金视野等高线）、缩放平移与 HUD 安全区居中、悬停高亮与就地信息卡、虚线路径预览、离屏任务方向箭头、编年史小地图/全图总览与图例浮层。
+- 适合：地图视觉、事件图标、地图交互与空间指引表现。
 - 邻接单元：CU-05、CU-06。
 
 ### CU-08 据点窗口与人物信息窗口
@@ -811,7 +818,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 - 装备战斗资源：`EquipmentBattleResourceProfileDefinition` 经严格发布校验进入 `BattleState.EquipmentResources` 的佩戴者／套装／池账本；`BattleEquipmentResourceRules` 统一档位、费用、目标与绝对时钟查询，正式成本提交和最终原生伤害事实分别负责支出与收入。`BattleState.NormalWeaponHitBonuses` 保存正常行动武器附伤额度；detached 复制、伤害分支签名和 AI mutation guard 包含两类账本。`GameRuntimeBattleSelection` 保留玩家实际看到的资源报价并在提交重验。具体读集与生命周期见 [锈蚀齿轮](progression/rusted_gear_set.md)。
 - 装备协同与命令准备：授予技能后置的协同动作由 `BattleEquipmentAbilityRuntimeService.CoordinatedAttacks` 冻结候选并借用 `BattleImmediateWeaponAttackService`，preview/AI 消费逐行动者正式命中与伤害摘要。`BattleEquipmentTemporalState` 持有保护／追击准备，`BattleEquipmentCommandSupportRuntime` 在伤害包提交或普通主动武器根命令完成时消费；来源失效和战斗结束清理。具体合同见 [装备能力运行时](battle/equipment_ability_runtime.md)。
 
-- 隐匿与观察边界：`BattleConcealmentService` 维护战斗内隐匿、魔法隐形、阵营观察、声音线索、搜索与浓烟；`BattleObservationRules` 向目标合法性、路径预览、AI 和 HUD 提供观察投影，真实移动仍使用完整占用并在碰撞时揭示。`BattleObservedLogProjection` 隔离玩家日志中的未知身份，原始日志仍留作诊断。装备操作由 `EquipmentStealthProfileDefinition` 声明，CU-15 的 `BattleRuntimeModule.Stealth` 负责提交、来源清理与生命周期衔接。
+- 隐匿与观察边界：`BattleConcealmentService` 维护战斗内隐匿、魔法隐形、阵营观察、声音线索、搜索与浓烟；`BattleObservationRules` 向目标合法性、路径预览、AI 和 HUD 提供观察投影，真实移动仍使用完整占用并在碰撞时揭示。观察预览在裁剪名册前冻结阵营观察结果，借用单位的冻结结果由 `BattleState` 的预览 backing 持有，分支共用不可变数据，单位物化时继承对应结果。`BattleObservedLogProjection` 隔离玩家日志中的未知身份，原始日志仍留作诊断。装备操作由 `EquipmentStealthProfileDefinition` 声明，CU-15 的 `BattleRuntimeModule.Stealth` 负责提交、来源清理与生命周期衔接。
 - 装备照明边界：`EquipmentIlluminationAuraDefinition` 经 CU-13 内容链进入 immutable binding，`BattleUnitFactory` 与 CU-15 初始化／召唤入口安装候选投影。`BattleEquipmentIlluminationRules` 从实时来源、状态及绝对期限查询亮光与局部压暗，`BattleObservationRules.GetIllumination` 仲裁魔法黑暗、普通光和月光；detached 只保留隐藏源的匿名覆盖。CU-18 的 `BattleBoardRenderSnapshot`、units-only 光照更新与 HUD 共用查询，具体合同见 `docs/design/progression/lightbringer_set.md`。
 - 背刺与移动反应边界：`BattleAmbushCommandPlan` 在提交时冻结资格和伤害档位，`BattleEquipmentAmbushRules` 消费正常行动额度；根命令排空后的隐形由 `BattleAttackActionCoordinator` 完成回调提交。蓄力计划随 `SkillCostTransaction` 保留；借机攻击由 `BattleMovementService.Opportunity` 执行，穿单位中转占用由 `BattleGridService.UnitTransit` 管理。具体内容和入口读集见[暗影刺客套装](progression/shadow_assassin_set.md)。
 
@@ -837,7 +844,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/systems/battle/rules/IBattleDamageApplicationHook.cs`
   - `scripts/systems/battle/ai/*.cs`
   - `scripts/enemies/definitions/*.cs`
-  - `scripts/enemies/actions/*.cs`
+  - `scripts/enemies/definitions/*ActionDefinition.cs`
   - `scripts/systems/battle/sim/BattleSimContentProvider.cs`
   - `scripts/systems/battle/sim/BattleSimFormalCombatFixture.cs`
   - `scripts/systems/battle/sim/BattleSimProfileDefinition.cs`
@@ -932,7 +939,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 
 - 十项方向技能（电网术至雪幕致盲）沿现有冻结地面事实链路，各自拥有独立播放器、效果节点和 shader；没有统一替换到范围爆发播放器。规范、独立视觉与聚焦验证读集见 [十项方向技能](battle/skills/directional_ten_normalization.md)。
 
-- 十项范围材质动画由 `scripts/ui/BattleOrganicBurstPresentationPlayer.cs` 共用冻结事实的单次接触与清理，`BattleOrganicBurstEffect.cs` 把局部阶段交给各自 code-owned shader；预设/严格资格、动作事实、棋盘、制作预览仍沿既有 CU-13 → CU-15 → CU-18 链路。读集见 `docs/design/battle/skills/ten_skill_normalization.md` 与 `docs/content/ui/battle_animation_templates.md`，正式命令/原生验证入口为 `tests/world_map/runtime/run_ten_skill_presentation_regression.cs`。
+- 十项范围材质动画由 `scripts/ui/battle_presentation/ground_impact/BattleOrganicBurstPresentationPlayer.cs` 共用冻结事实的单次接触与清理，`BattleOrganicBurstEffect.cs` 把局部阶段交给各自 code-owned shader；预设/严格资格、动作事实、棋盘、制作预览仍沿既有 CU-13 → CU-15 → CU-18 链路。读集见 `docs/design/battle/skills/ten_skill_normalization.md` 与 `docs/content/ui/battle_animation_templates.md`，正式命令/原生验证入口为 `tests/world_map/runtime/run_ten_skill_presentation_regression.cs`。
 
 - 球形闪电、暴雪迷界与炫尘术：复用冻结的单次地面接触事实，独立播放器与 shader 消费实际格位、高差、伤害和状态；制作预览沿用正式播放器。生产规范、成长与聚焦验证读集见 [三技能规范化](battle/skills/ball_whiteout_glitter_normalization.md)。
 
@@ -997,19 +1004,19 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
   - `scripts/ui/BattleSkillTooltipPanel.cs`
   - `scripts/ui/BattleMapPanel.Equipment.cs`
   - `scripts/ui/BattleMapPanel.Movement.cs`
-  - `scripts/ui/BattleActionPresentationPlayer.cs`
-  - `scripts/ui/BattleShadowStrikeEffect.cs`
-  - `scripts/ui/BattleChainPresentationPlayer.cs`
-  - `scripts/ui/BattleLightningEffect.cs`
-  - `scripts/ui/BattleHeavyBlowPresentationPlayer.cs`
+  - `scripts/ui/battle_presentation/actions/BattleActionPresentationPlayer.cs`
+  - `scripts/ui/battle_presentation/actions/BattleShadowStrikeEffect.cs`
+  - `scripts/ui/battle_presentation/actions/BattleChainPresentationPlayer.cs`
+  - `scripts/ui/battle_presentation/actions/BattleLightningEffect.cs`
+  - `scripts/ui/battle_presentation/actions/BattleHeavyBlowPresentationPlayer.cs`
   - `scripts/ui/BattleHeavyBlowVisualProfile.cs`
-  - `scripts/ui/BattleHeavyBlowEffect.cs`
+  - `scripts/ui/battle_presentation/actions/BattleHeavyBlowEffect.cs`
   - `scripts/ui/BattleWindupIndicator.cs`
   - `scripts/ui/BattleWindupChargeCells.cs`（消费 detached 准备量，每 5 TU 一格；满格释放仍由真实动作事实驱动）
   - `scripts/ui/BattleBoardController.Windup.cs`
   - `scripts/ui/IBattleActionPresentationPlayer.cs`
   - `scripts/ui/BattlePresentationParticipantPlayer.cs`
-  - `scripts/ui/BattleReactionSequencePresentationPlayer.cs`（来袭动作接触同帧交接反击，接触前保持反击前的珠数与生命；转交的来袭飘字归序列清理）
+  - `scripts/ui/battle_presentation/actions/BattleReactionSequencePresentationPlayer.cs`（来袭动作接触同帧交接反击，接触前保持反击前的珠数与生命；转交的来袭飘字归序列清理）
   - `scripts/ui/BattleOrbitVisual.cs`、`scripts/ui/BattleOrbitVisualProjection.cs`（只由 detached 状态层数驱动的常驻环绕，详见 `docs/design/ui/arcane_orbit_presentation.md`）
   - `scripts/systems/battle/core/BattleOrbitPresentation.cs`、`scripts/systems/battle/core/BattleStatusVisualSnapshot.cs`（召唤/反击及原始状态显示事实；运行层不读取动画预设）
   - `scripts/systems/battle/core/BattlePresentationParticipantTimeline.cs`
@@ -1314,6 +1321,7 @@ HeadlessGameTestSession -> GameSession + GameRuntimeFacade -> GameTextCommandRun
 ### 只改战斗规则、伤害、AI、terrain effect
 
 - 必带：CU-15、CU-16
+- 排查战斗脑在攻击、恢复与接敌之间的选择时，先读 `BattleAiDecisionEngine` 和[跨动作排序](battle/balance_simulation.md#候选动作比较顺序)，再顺着对应的伤害、走位或恢复策略核对正式预览。
 - AI definition/evaluator 改动必补：CU-20；若触及 process snapshot 或 BattleSim profile，再补 CU-02
 - 按需补：CU-13、CU-17、CU-18、CU-19
 

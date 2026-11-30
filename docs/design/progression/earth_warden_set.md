@@ -31,7 +31,7 @@
 
 ## 获取与明确范围
 
-`minimum_main_character_highest_profession_rank=12`；新档唯一池只mint十个原始成员，商店与掉落转移原实例，普通随机装备生成拒绝复制。最高单职业rank属于主角，不接受队友等级、角色总等级或多个职业相加代替。无旧档补发。职业设计上限rank20，当前rank5内容限制仍阻断自然晋升到获取门槛。
+`minimum_main_character_highest_profession_rank=12`；新档唯一池只mint十个原始成员，商店与掉落转移原实例，普通随机装备生成拒绝复制。最高单职业rank属于主角，不接受队友等级、角色总等级或多个职业相加代替。无旧档补发。职业设计与当前生产配置上限均为rank20；rank12门槛的规则验证不替代自然获取或平衡验收。
 
 v2复杂震反替换为邻敌威压，自动全钝击吸收替换为主动临时生命，种子三选一缩为治疗花。六件位移距离减半、倒地豁免优势、世界震感、灾害预警、荆棘场与真正树干掩体均未实现；本版不把它们写作有效能力。数值及取舍见`docs/proposals/inventory/earth_warden_balanced_landing_v3.md`。
 

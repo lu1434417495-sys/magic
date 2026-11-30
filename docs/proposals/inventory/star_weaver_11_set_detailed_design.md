@@ -19,7 +19,7 @@
 - `data/configs/json/{gear_sets,items,traits,equipment_abilities,skills}`、`scripts/`、`tests/` 未发现 `star_weaver`、星辰织者或星辰编织者的实现命中。
 - `GameSession.UniqueEquipment.cs` 当前注册目录没有本套。当前目录已有 `ancient_emperor_set` 的未提交生产内容，故不再将古代帝王当作候选。
 - 旧内容来自 [Set 11 护甲](../../content/equipment_sets/sets_11_to_15_armor.md)、[Set 11 饰品](../../content/equipment_sets/sets_11_to_20_accessories.md)、[旧套装奖励](../../content/equipment_sets/set_bonus_design.md)及[既有奖励重设稿](../../content/equipment_sets/existing_set_bonus_redesign_01_34.md)。这些文件是设计输入，不是生产内容。
-- 通用旧稿曾建议处理 Set 11/95 的相同 tag，后来的 [套装系统提案](gear_set_system.md)已经撤销“必须靠 tag 改名才能计数”的说法。当前成员计算确实由显式 `MemberItemIds` 决定。但两套旧稿还共用四个护甲物品 ID，这是独立的内容身份冲突，正式导入前仍需消歧。
+- 通用旧稿曾建议处理 Set 11/95 的相同 tag，后来的 [套装系统提案](../../archive/design/gear_set_system.md)已经撤销“必须靠 tag 改名才能计数”的说法。当前成员计算确实由显式 `MemberItemIds` 决定。但两套旧稿还共用四个护甲物品 ID，这是独立的内容身份冲突，正式导入前仍需消歧。
 
 因此，本套满足“尚未落地”。下文所有数值、ID、新接口和获取安排都是本次提议，不代表游戏已经支持。
 

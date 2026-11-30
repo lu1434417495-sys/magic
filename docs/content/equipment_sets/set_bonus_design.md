@@ -240,7 +240,7 @@ class SetThresholdEffect:
 
 **主题**：以龙之道还龙之身，屠龙者终成龙的守护。
 
-> **完整落地说明**：本节阈值效果与 `sets_06_to_10.md` 的四件基础属性、单件特殊效果一并交付，不允许只落静态 modifier。旧稿的 `resistance_fire +10` 与当前抗性 schema 冲突，数值直接废止；正式内容通过 threshold trait 的 `damage_resistance_entries` 授予 `fire=half`，不换算为百分比或固定 DR。套装 membership、derived battle source、dragon breath 条件 tier、fear save、每日用量 owner、preview/AI/save/UI 的字段级方案见 [龙鳞铠甲套装完整落地方案](../../proposals/inventory/dragon_scale_set_full_landing.md)。
+> **完整落地说明**：本节阈值效果与 `sets_06_to_10.md` 的四件基础属性、单件特殊效果一并交付，不允许只落静态 modifier。旧稿的 `resistance_fire +10` 与当前抗性 schema 冲突，数值直接废止；正式内容通过 threshold trait 的 `damage_resistance_entries` 授予 `fire=half`，不换算为百分比或固定 DR。套装 membership、derived battle source、dragon breath 条件 tier、fear save、每日用量 owner、preview/AI/save/UI 的字段级方案见 [龙鳞铠甲套装完整落地方案](../../archive/implementation-plans/landed/dragon_scale_set_full_landing.md)。
 
 #### 2件套 · 龙之威慑
 > *"龙鳞不只是防御，它是警告——告诉所有龙，有人曾经撕下过它们的逆鳞。"*

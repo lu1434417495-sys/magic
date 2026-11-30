@@ -281,4 +281,4 @@
 - 本路线图的唯一优先级仍是「尽快形成一个可持续游玩的单机版本」。
 - 聚落仍采用窗口交付，不进入城内可行走地图。
 - 战斗命中模型已切到 BAB + 降序 AC + d20（见 `docs/proposals/battle/skill_runtime_expansion.md`），经济闭环的数值校准基于此口径。
-- 信仰系统（`faith_system_plan.md`）、装备耐久（`../discussions/equipment_durability_plan.md`，已并入 `equipment_system_plan.md`）、D&D 武器系统（`../discussions/dnd_weapon_system_initial_plan.md`，已被 `dnd35e_combat_system_vision.md` 取代）均为计划内但本轮不开工的系统。
+- 信仰系统（`faith_system_plan.md`）、装备耐久（`../discussions/equipment_durability_plan.md`，已并入 `equipment_system_plan.md`）、D&D 武器系统（[武器系统初稿](dnd_weapon_system_initial_plan.md)，后续方案见 [3.5e 战斗总案](../../proposals/battle/dnd35e_combat_vision.md)）均为计划内但本轮不开工的系统。

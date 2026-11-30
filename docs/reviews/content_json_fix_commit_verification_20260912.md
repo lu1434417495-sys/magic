@@ -58,5 +58,5 @@ CLI 的关键 entry 数为 skills 706、traits 246、items 134、quests 37、ene
 - 本次没有运行数值 BattleSim、benchmark、完整应用 E2E 或外部 CI，不声明这些通过。
 - 原 DG-5/DG-6 缺口按历史纠偏记录保留，不补写倒签 PASS。图标清单是按迁移提交重建的字段级历史证据，不伪装成当时已留存的产物。
 - 模板仍使用单个 selector；已消除死声明并加入可达性校验，没有顺带引入多模板组合或兼容格式。
-- `docs/proposals/progression/human_race_subrace_design.md` 和核对期间新增的 `tests/e2e/ui_audit_capture.cs` 不属于本批修复，保留未提交。
+- `docs/archive/implementation-plans/landed/human_race_subrace_design.md` 和核对期间新增的 `tests/e2e/ui_audit_capture.cs` 不属于本批修复，保留未提交。
 - 仅本地提交，没有推送远端。

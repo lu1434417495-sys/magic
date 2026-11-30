@@ -1,6 +1,6 @@
 # 三种地面技能与持续控制场
 
-生产内容在 `data/configs/json/skills/mage_04.json` 和 `mage_05.json`。数值和升级意图见 [重设计方案](../../proposals/battle/skills/mage_ground_trio_redesign.md)；本页记录运行时归属，验收结果单独记录在评审报告。
+生产内容在 `data/configs/json/skills/mage_04.json` 和 `mage_05.json`。数值和升级意图见 [重设计方案](../../archive/implementation-plans/landed/mage_ground_trio_redesign.md)；本页记录运行时归属，验收结果单独记录在评审报告。
 
 ## 技能身份
 

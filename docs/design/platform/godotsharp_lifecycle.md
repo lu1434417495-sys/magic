@@ -5,9 +5,7 @@
 核对日期：2026-10-09
 决策：采用方案 B——JSON-backed plain C# 内容快照、engine-asset catalog、短生命周期投影租约与显式退出屏障
 
-版本注记（2026-07-23）：本文中的 version 12 是 2026-07-10 生命周期迁移的历史验收基线，
-不是当前存档版本。显式 `BattleEncounter` / encounter anchor schema 落地后，当前 save/index
-版本为 `16 / 4`，并按项目兼容策略严格拒绝旧版本，不提供 migration 或 fallback。
+生命周期迁移在 2026-07-10 使用存档 v12 验收。当前存档和索引版本为 `34 / 5`，由 [SaveSchemaVersions](../../../scripts/systems/persistence/SaveSchemaVersions.cs) 统一定义。正式读取严格校验版本。
 
 内容源注记（2026-08-23）：全部 gameplay/config content 已改为 strict JSON direct-load。
 `.tres` 只用于 engine-asset catalog 及其测试 fixture；`ProcessContentHost` 不再拥有 authored content root。
@@ -62,7 +60,7 @@ finalizer drain”。
 
 ## 技术依据
 
-- 仓库内原始问题、taxonomy 与“创建点声明 ownership、consumer 只审计”的讨论：`life.md`；
+- 仓库内原始问题、taxonomy 与“创建点声明 ownership、consumer 只审计”的讨论见[GodotSharp 生命周期与所有权](../../discussions/godotsharp_lifecycle_ownership.md)。
 - Godot 4.6.2 `GodotObject` finalizer/Dispose 实现：
   <https://github.com/godotengine/godot/blob/4.6.2-stable/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs>；
 - Godot shutdown tracker 使用弱引用并在引擎卸载时 Dispose 仍存活 wrapper：
@@ -598,7 +596,7 @@ domain 的 wrapper/resource-in-use 计数必须精确记录为 baseline，不能
 ## Save、snapshot 与兼容边界
 
 - 生命周期迁移落地时 `GameSession.SaveVersion` / `SaveSerializer` 使用 version 12；当前正式值为
-  save/index `16 / 4`。
+  save/index `34 / 5`。
 - 生命周期内部 state/definition 迁移不改变当时 serialized key、value 类型和 required field；
   后续显式 battle encounter schema 已通过正式版本升级落地。
 - save adapter 在边界把 plain state 投影为当前 Godot Dictionary shape；load adapter立即归一化为 plain
@@ -757,7 +755,7 @@ Resource；阶段 5 才执行本 spec 的全部静态、行为和稳定性合同
    和 256 KiB/轮。
 4. AI 子集与完整回归各运行 10 轮、`jobs=16`，runner 无 finalizer retry 参数或实现；`jobs=16` 指 16 个
    独立 Godot 进程，不代表单进程 AI worker。
-5. Phase 6 当时以 save version 12 golden payload 验收；当前回归应使用 save/index `16 / 4`，并继续
+5. Phase 6 当时以 save version 12 golden payload 验收；当前回归应使用 save/index `34 / 5`，并继续
    校验 text/headless snapshot、AI fingerprint 和战斗结果。
 
 ## 落地文件边界
@@ -821,7 +819,7 @@ coordinator participant、测试退出/量测 helper 与累计 lifecycle gate �
 - 采用方案 B，不采用持续 suppress/quarantine，也暂不采用离线内容编译。
 - 最终状态不保留 project-level Godot wrapper suppress fallback。
 - V1 无运行时内容热重载。
-- 生命周期架构不自行改变 save schema；当前正式 save/index 为 `16 / 4`，旧版本无兼容路径。
+- 生命周期架构不自行改变 save schema；当前正式 save/index 为 `34 / 5`，旧版本无兼容路径。
 - strict JSON 是 gameplay/config 的 immutable authoring source，runtime 只消费 plain snapshot；
   engine-asset catalog 只发布 typed path descriptors，资源按需 resolve 为 borrowed Resource。
 - process shutdown 必须在 Godot 存活时完成 owner drain 与 GC barrier。

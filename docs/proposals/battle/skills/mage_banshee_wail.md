@@ -183,8 +183,8 @@
 ## 当前证据入口
 
 - [生产技能](../../../../data/configs/json/skills/mage_01.json)
-- [范围收集](../../../../scripts/systems/battle/runtime/BattleTargetCollectionService.cs)、[范围格计算](../../../../scripts/systems/battle/terrain/BattleGridService.cs)
+- [范围收集](../../../../scripts/systems/battle/runtime/skills/BattleTargetCollectionService.cs)、[范围格计算](../../../../scripts/systems/battle/terrain/BattleGridService.cs)
 - [失败豁免附状态](../../../../scripts/systems/battle/rules/BattleDamageResolver.DtoHelpers.cs)、[marked倍率](../../../../scripts/systems/battle/rules/BattleDamageResolver.SaveBranch.cs)
-- [强劣势状态](../../../../scripts/systems/battle/core/BattleState.cs)、[状态字段与刷新](../../../../scripts/systems/battle/rules/BattleStatusSemanticTable.cs)、[反击查询](../../../../scripts/systems/battle/runtime/BattleCounterattackQueryService.cs)
-- [熟练度](../../../../scripts/systems/battle/runtime/BattleSkillMasteryService.cs)、[等级推进](../../../../scripts/systems/progression/ProgressionService.cs)、[上限](../../../../scripts/systems/progression/SkillEffectiveMaxLevelRules.cs)
-- [地面表现捕获](../../../../scripts/systems/battle/runtime/BattleGroundImpactPresentationCapture.cs)、[公共表现组件](../../../design/ui/battle_presentation_components.md)
+- [强劣势状态](../../../../scripts/systems/battle/core/BattleState.cs)、[状态字段与刷新](../../../../scripts/systems/battle/rules/BattleStatusSemanticTable.cs)、[反击查询](../../../../scripts/systems/battle/runtime/reactions/BattleCounterattackQueryService.cs)
+- [熟练度](../../../../scripts/systems/battle/runtime/skills/BattleSkillMasteryService.cs)、[等级推进](../../../../scripts/systems/progression/ProgressionService.cs)、[上限](../../../../scripts/systems/progression/SkillEffectiveMaxLevelRules.cs)
+- [地面表现捕获](../../../../scripts/systems/battle/runtime/presentation_capture/BattleGroundImpactPresentationCapture.cs)、[公共表现组件](../../../design/ui/battle_presentation_components.md)

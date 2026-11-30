@@ -38,7 +38,7 @@
 
 ## 存档兼容
 
-半精灵加入 growth profile 后，旧的 v23 半精灵成员可能没有匹配的 `racial_growth_profile_id`；当时 owning save version 升至 24，并在解码阶段以 `save_version_mismatch` 拒绝 v23。矮人必需成长身份随后升至25，提夫林初始身份将当前 owning save version 升至26，因此v25及更早版本均严格拒绝；不按年龄回填 G、不迁移旧成员、不补发成熟属性。当前版本 26 的存档必须保存 profile ID、G 点数和年度边界字段，并通过 `IdentityPayloadValidator` 校验 race/subrace/profile、年龄 profile 和 G 范围。
+半精灵加入 growth profile 后，旧的 v23 半精灵成员可能没有匹配的 `racial_growth_profile_id`；当时 owning save version 升至 24，并在解码阶段以 `save_version_mismatch` 拒绝 v23。矮人与提夫林初始身份分别在 v25、v26 引入。正式读取依 [SaveSchemaVersions](../../../scripts/systems/persistence/SaveSchemaVersions.cs) 校验顶层版本，成员必须保存 profile ID、G 点数和年度边界字段，并通过 `IdentityPayloadValidator` 校验 race/subrace/profile、年龄 profile 和 G 范围。
 
 ## 验证入口与证据边界
 

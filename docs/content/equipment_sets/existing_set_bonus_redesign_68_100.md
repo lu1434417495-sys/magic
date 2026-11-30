@@ -26,7 +26,7 @@
 - `docs/content/equipment_sets/set_bonus_design.md:1859-2694`：中央 2/4 奖励和终极机制。
 - `sets_61_to_70*.md`、`sets_71_to_80*.md`、`sets_81_to_90*.md`、`sets_91_to_100*.md`：十件成员、单件能力、价格和成员文档中的旧“设计预留”。
 - `existing_set_attribute_optimization.md`：当前合法字段、离散 mitigation tier、同字段最高值和 typed owner 审计。
-- `docs/proposals/inventory/dragon_scale_set_full_landing.md`：membership、threshold source、usage、TU 和伤害段合同。
+- `docs/archive/implementation-plans/landed/dragon_scale_set_full_landing.md`：membership、threshold source、usage、TU 和伤害段合同。
 - `PartyEquipmentService.BuildAttributeModifiersTyped()`、`ItemDefinition`、装备能力 runtime 与 battle damage/status owner：当前实现能力边界。
 
 价格只用于同带宽强度校准，不据此宣称完成数值平衡：

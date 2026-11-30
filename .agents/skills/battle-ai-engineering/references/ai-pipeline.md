@@ -56,6 +56,8 @@ Do not copy the current parameter list into this skill. The current design docum
 - Separate candidate generation, legality, utility facts, and score aggregation.
 - Prefer small typed records to weak dictionaries or general-purpose parameter bags.
 - Reuse availability and canonical battle services shared by manual commands.
+- For offensive skill discovery, inspect the imported target mode and selection default together. Ground damage can select a coordinate with the default `single_unit` selection value, and `any` damage can hit enemies and allies. Use the same effect filter for attack and approach, then check the intended victim and friendly damage in the formal preview. Exercise a lone enemy and an immune enemy with production content.
 - Define behavior for no target, no path, unaffordable action, stale entry, and preview rejection.
 - Keep tie-breaking stable and explicit; do not rely on dictionary or filesystem enumeration order.
+- For optional moves that must improve the position, score the current footprint at zero movement cost with the same focus, objective, and scorer as the destinations. Test ties and verify what distance alone should contribute once the minimum has been reached.
 - Keep objective-specific behavior in typed objective facts/evaluators rather than parsing UI or report payloads.

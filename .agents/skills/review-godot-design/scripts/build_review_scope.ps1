@@ -175,7 +175,14 @@ $explicitPaths = [Collections.Generic.List[object]]::new()
 foreach ($pathValue in @($explicitPathMap.Values | Sort-Object)) {
 	$hasWildcard = [Management.Automation.WildcardPattern]::ContainsWildcardCharacters($pathValue)
 	$fullReference = Join-Path $repositoryFullPath $pathValue
-	$exists = if ($hasWildcard) {
+	$exists = if ($pathValue -match '^(?<directory>[^*?]+?)/\*\*/(?<leaf>[^/]+)$') {
+		$searchDirectory = Join-Path $repositoryFullPath $Matches.directory
+		$leafPattern = $Matches.leaf
+		$match = Get-ChildItem -LiteralPath $searchDirectory -Recurse -ErrorAction SilentlyContinue |
+			Where-Object { $_.Name -like $leafPattern } |
+			Select-Object -First 1
+		$null -ne $match
+	} elseif ($hasWildcard) {
 		@(Get-ChildItem -Path $fullReference -ErrorAction SilentlyContinue).Count -gt 0
 	} else {
 		Test-Path -LiteralPath $fullReference

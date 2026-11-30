@@ -87,7 +87,7 @@ LoginScreen / Save
 
 - `SettlementDefinition.TemplateId` 来自 JSON `settlement_id`；`tier` 取 `VILLAGE=0`、`TOWN=1`、`CITY=2`、`CAPITAL=3`、`WORLD_STRONGHOLD=4`、`METROPOLIS=5`。
 - `SettlementDistributionDefinition.CountryId` 是固定据点的国家归属 id；空字符串表示该据点没有国家归属。它与 `FactionId` 是两个独立维度。
-- 据点 footprint 由 tier 决定：村 `1x1`，镇/城 `2x2`，主城 `3x3`，世界据点 `4x4`，都会 `5x5`。
+- 据点 footprint 由 tier 决定：村 `2x2`，镇/城 `3x3`，主城 `4x4`，世界据点 `5x5`，都会 `6x6`。
 - `facility_slots` 定义设施在据点 footprint 内的本地坐标和 slot tag；`guaranteed_facility_ids` 必定尝试放置；`optional_facility_pool` 最多放置 `max_optional_facilities` 个。
 - `FacilityDefinition.TemplateId` 来自 JSON `facility_id`；`InteractionType` 通过固定表映射为服务 action id，例如 `party_warehouse -> service:warehouse`、`service_contract_board -> service:contract_board`、`service_stagecoach -> service:stagecoach`。
 - `FacilityNpcDefinition` 可绑定服务 NPC；服务窗口展示和 action dispatch 依赖 `ServiceType`、`InteractionScriptId`、`LocalSlotId`。
@@ -102,7 +102,7 @@ LoginScreen / Save
 
 世界生成输出和存档中的世界数据是 `Dictionary`。根世界和每个子地图的 `world_data` 使用同一主体 schema：
 
-根字段名称与 required/optional/array/string 分类由 `WorldRuntimeSaveSchema` 唯一声明，`WorldRuntimeData` 的 canonical 读写和 `SaveSerializer` 的磁盘边界校验共同消费。nested settlement、event、resource node、mounted submap 与 return-stack entry 的字段集合归各自 typed record；serializer 只负责递归顺序与可定位错误，不再复制 record 字段表。当前顶层存档版本为 `SaveVersion 26`，存档索引版本为 `SaveIndexVersion 5`；两者只接受当前精确版本。存档版本25及更早、索引版本4及更早数据不会迁移，旧 world 路径字段也不会被别名接纳。版本21引入[角色晋升历史结构](../progression/skill_driven_promotion.md)；版本26来自[提夫林必需成长身份](../progression/tiefling_initial_identity.md)，世界字段结构不变。
+根字段名称与 required/optional/array/string 分类由 `WorldRuntimeSaveSchema` 唯一声明，`WorldRuntimeData` 的 canonical 读写和 `SaveSerializer` 的磁盘边界校验共同消费。nested settlement、event、resource node、mounted submap 与 return-stack entry 的字段集合归各自 typed record；serializer 只负责递归顺序与可定位错误，不再复制 record 字段表。当前顶层存档版本为 `SaveVersion 34`，存档索引版本为 `SaveIndexVersion 5`；两者只接受当前精确版本。低于当前版本的存档与索引不迁移，旧 world 路径字段也不会被别名接纳。版本21引入[角色晋升历史结构](../progression/skill_driven_promotion.md)；版本26来自[提夫林必需成长身份](../progression/tiefling_initial_identity.md)，世界字段结构不变。
 
 | key | 类型 | 说明 |
 |---|---|---|

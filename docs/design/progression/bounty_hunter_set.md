@@ -7,7 +7,7 @@
 
 `bounty_hunter_set` 为十件世界唯一套装，阈值为 2/4/6/8/10。主用控制型战士，近战盗贼可用，普通远程武器也能积累和兑现；不设穿戴职业限制。静态合计 AC +9、HP 上限 +80、体力上限 +20、移动容量 +2。买价合计 116000，基础卖价合计 58000；装备体力上限变化不恢复当前体力。
 
-生产入口为 `data/configs/json/` 下 `items/gear_sets/traits/equipment_abilities/bounty_hunter_set.json` 及 `skills/equipment_bounty_hunter.json`。普通图标复用已注册素材，无本套专属新美术。十个物品实例由新世界唯一池生成，获取候选要求主角最高单职业 rank ≥12，不把多职业等级相加。当前职业生产上限仍为 rank 5；受控 rank 11/12 探针不表示自然 12–20 级获取旅程已经开放。
+生产入口为 `data/configs/json/` 下 `items/gear_sets/traits/equipment_abilities/bounty_hunter_set.json` 及 `skills/equipment_bounty_hunter.json`。普通图标复用已注册素材，无本套专属新美术。十个物品实例由新世界唯一池生成，获取候选要求主角最高单职业 rank ≥12，不把多职业等级相加。当前职业生产配置最高 rank 为20；受控 rank 11/12 探针不表示自然 12–20 级获取、构筑或平衡旅程已经验收。
 
 ## 玩家规则
 

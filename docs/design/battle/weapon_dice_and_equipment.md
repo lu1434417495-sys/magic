@@ -33,7 +33,7 @@
   - 承载物品/敌方/空手/天生武器到战斗单位的投影数据。
 - `scripts/systems/progression/CharacterManagementModule.cs`
   - 玩家侧装备投影从当前成员 `EquipmentState` 与 typed item catalog 生成。
-- `scripts/systems/battle/runtime/BattleUnitFactory.cs`
+- `scripts/systems/battle/runtime/setup/BattleUnitFactory.cs`
   - 战斗开始时把成员装备与武器投影写入 `BattleUnitState`。
 - `scripts/systems/battle/rules/EquipmentWeaponProfileOverlayService.cs`
   - 装备能力 weapon profile overlay 的唯一合成点：玩家侧在 `BattleUnitFactory._apply_member_weapon_projection(...)` 取得 base projection 后、敌方侧在 `EncounterRosterBuilder.ApplyEnemyWeaponProjection(...)` 取得模板 base 后，按 priority → 装备槽位顺序 → binding id → overlay id 稳定排序合成 range/dice/damage tag/grip 改写，再由 owner 单次 `ApplyWeaponProjectionTyped(...)` 写回；每次从 fresh base 重算，重复刷新幂等。
@@ -79,7 +79,7 @@ base_damage = weapon_dice_if_add_weapon_dice
 当前采用完整战斗换装方案。
 
 - 命令类型：`BattleCommand.TYPE_CHANGE_EQUIPMENT`
-- 规则实现：`scripts/systems/battle/runtime/BattleChangeEquipmentResolver.cs`
+- 规则实现：`scripts/systems/battle/runtime/equipment/BattleChangeEquipmentResolver.cs`
 - 玩家 UI 入口：`scripts/systems/battle/presentation/BattleHudAdapter.cs` 暴露换装快照，`scripts/ui/BattleMapPanel.cs` 发送换装命令。
 - Headless 入口：`scripts/systems/game_runtime/headless/GameTextCommandRunner.cs`
   - `battle equip <slot_id> <item_id> [instance_id=...]`
@@ -122,7 +122,7 @@ base_damage = weapon_dice_if_add_weapon_dice
 
 ## 敌方攻击装备与掉落
 
-- `scripts/enemies/EnemyTemplateDef.cs`
+- `scripts/enemies/definitions/EnemyTemplateDefinition.cs`
   - `attack_equipment_item_id` 是非 `beast` 敌人的攻击装备来源。
   - 非 `beast` 模板必须显式引用一个具有有效 `WeaponProfileDefinition` 的 item ID。
   - 旧 `attribute_overrides.weapon_attack_range` / `weapon_physical_damage_tag` 是配置错误。
@@ -139,7 +139,7 @@ base_damage = weapon_dice_if_add_weapon_dice
   - damage tag: `physical_blunt`
   - range: `1`
 - 敌人的攻击装备只影响战斗投影，不自动成为死亡掉落。
-- 敌人死亡掉落只读 `EnemyTemplateDef.drop_entries`；如果要让攻击装备掉落，必须显式写进掉落表或实现单独缴械 / 掉落规则。
+- 敌人死亡掉落只读 `EnemyTemplateDefinition.DropEntries`；如果要让攻击装备掉落，必须显式写进掉落表或实现单独缴械 / 掉落规则。
 
 ## 推荐回归
 

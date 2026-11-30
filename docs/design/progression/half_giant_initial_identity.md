@@ -43,7 +43,7 @@
 
 复用已有profile ID、G、年度游标与年龄字段；骰数属于内容定义，不写入存档。本次不增加持久字段、不提升SaveVersion，不提供旧格式迁移，也不自动更改旧人物种族。当前schema版本仍由 `SaveSchemaVersions.cs` 唯一决定。
 
-职业等级设计上限为20；生产战士配置目前仍为5。本次仅落地种族与共享成长机制，不扩展职业晋升内容。原设计的战士0—20级生命算例保留在[第五版设计记录](../../proposals/progression/half_giant_race_design.md)，骰池及属性不变，因此同骰池列的HP数值不变，阶段G标签应按本页新版门槛读取。
+职业等级设计与当前生产战士配置上限均为20。本次仅落地种族与共享成长机制，不评估完整职业晋升、自然长周期旅程或平衡。原设计的战士0—20级生命算例保留在[第五版设计记录](../../archive/design/half_giant_race_design.md)，骰池及属性不变，因此同骰池列的HP数值不变，阶段G标签应按本页新版门槛读取。
 
 聚焦回归入口：`run_half_giant_identity_regression`、`run_half_giant_creation_window_regression`、`run_racial_hit_point_growth_regression`、`run_racial_growth_acquisition_regression` 和 `run_racial_growth_presentation_regression`。这些分别覆盖正式身份/推拉、创建、生命骰、自然/奖励/保存回滚和成长呈现。执行结果以本次交付记录为准；不等于完整常规套件、自然玩家旅程或平衡模拟。
 

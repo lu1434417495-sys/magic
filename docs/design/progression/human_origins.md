@@ -21,7 +21,7 @@
 - 出身定义拥有允许的种族、默认选择、是否允许自选属性、属性修正和 trait 引用。自选属性不能与固定基础属性修正并存；引用在内容发布前校验。
 - `PartyMemberState.origin_id` 保存唯一出身，`versatility_pick` 保存允许自选时的一项六维属性。固定分支和没有出身的成员不能携带自选加点。
 - 创建时有出身候选的种族必须选定一项。无建卡界面的新游戏默认角色显式使用内容定义的默认出身。一般成员可无出身，不会把现有 `common_human` 自动解释为自由民。
-- 存档版本为 22，严格保存 `origin_id`；旧版存档按现行版本政策拒绝，不迁移、不自动补发。
+- `origin_id` 自存档 v22 起为必填字段。正式读取按 [SaveSchemaVersions](../../../scripts/systems/persistence/SaveSchemaVersions.cs) 校验顶层版本。
 
 ## 规则入口
 
@@ -39,6 +39,6 @@
 - `tests/progression/core/run_human_mastery_gain_regression.cs`：各来源双倍收益、收据、统计、非人类对照及拒绝非法授予。
 - `tests/world_map/ui/run_character_creation_window_payload_regression.cs`：出身选择、属性预览和建卡 payload。
 
-原设计理由与尚未执行的平衡观察见 [人类出身设计](../../proposals/progression/human_race_subrace_design.md)。
+原设计理由与尚未执行的平衡观察见 [人类出身设计](../../archive/implementation-plans/landed/human_race_subrace_design.md)。
 
 2026-10-04 验证：C# 构建通过（0 警告、0 错误）；人类出身、人类熟练度、建卡服务、属性来源、身份 JSON、trait JSON、trait 闭集规则共 7 个聚焦回归通过，进程均正常退出。原生建卡回归通过，已检查 1280×720 出身控件滚动可达性及 3840×2160 自由民／固定分支画面。未执行全量回归、完整游戏旅程或战斗平衡模拟。

@@ -213,9 +213,9 @@ H'(d) = H0 + round(max(0, Q − d/m) × 0.7) + A
 生产实现按以下边界连接，能力不是只写trait标签：
 
 1. **身份与内容：** 在兔裔亚种授予`rabbit_powerful_hindlegs`与`racial_rabbit_leap`；trait增加typed `jump_distance_bonus=2`、`jump_arc_height_bonus=1`，默认均为0，严格校验非负。沿trait JSON／import／immutable Definition贯通，不改基础ROLL。新动作放生产skills的身份固有区，沿[RacialSkillGrantService](../../../scripts/systems/progression/RacialSkillGrantService.cs)授予1级。
-2. **派生状态：** [BattleTraitPassiveProjectionService](../../../scripts/systems/battle/runtime/BattleTraitPassiveProjectionService.cs)按有效trait聚合两项最高值，发布成plain typed跳跃修正；战斗state与read view读同一事实，refresh重新构建而不是累加，clone／snapshot／预览完整携带。
-3. **共同参数：** `BattleGridService`继续拥有力量、体型、预算与弧线合法性；提取窄范围typed跳跃参数／修正规则供[BattleRangeService](../../../scripts/systems/battle/rules/BattleRangeService.cs)和[BattleGroundRelocationService](../../../scripts/systems/battle/runtime/BattleGroundRelocationService.cs)共同消费。施法者、技能当前等级、解锁effect与variant必须一致，不能各处复制＋2常数。
-4. **门禁与执行：** [BattleRuntimeSkillTurnResolver](../../../scripts/systems/battle/runtime/BattleRuntimeSkillTurnResolver.cs)和`BattleGroundSkillValidationService`把移动受阻与站立前置接到自主ground Jump；preview、AI和正式执行在扣费之前拒绝不合法落点。[BattleAiGroundRepositionActionEvaluator](../../../scripts/systems/battle/ai/BattleAiGroundRepositionActionEvaluator.cs)先用修正后的有效范围枚举，再走共同预览。
+2. **派生状态：** [BattleTraitPassiveProjectionService](../../../scripts/systems/battle/runtime/setup/BattleTraitPassiveProjectionService.cs)按有效trait聚合两项最高值，发布成plain typed跳跃修正；战斗state与read view读同一事实，refresh重新构建而不是累加，clone／snapshot／预览完整携带。
+3. **共同参数：** `BattleGridService`继续拥有力量、体型、预算与弧线合法性；提取窄范围typed跳跃参数／修正规则供[BattleRangeService](../../../scripts/systems/battle/rules/BattleRangeService.cs)和[BattleGroundRelocationService](../../../scripts/systems/battle/runtime/ground/BattleGroundRelocationService.cs)共同消费。施法者、技能当前等级、解锁effect与variant必须一致，不能各处复制＋2常数。
+4. **门禁与执行：** [BattleRuntimeSkillTurnResolver](../../../scripts/systems/battle/runtime/timeline/BattleRuntimeSkillTurnResolver.cs)和`BattleGroundSkillValidationService`把移动受阻与站立前置接到自主ground Jump；preview、AI和正式执行在扣费之前拒绝不合法落点。[BattleAiGroundRepositionActionEvaluator](../../../scripts/systems/battle/ai/BattleAiGroundRepositionActionEvaluator.cs)先用修正后的有效范围枚举，再走共同预览。
 5. **实际可用入口：** 创建后动作进入已知主动技能。[BattleHudAdapter](../../../scripts/systems/battle/presentation/BattleHudAdapter.cs)保留全部canonical槽位，`BattleMapPanel.SkillGrid`按每页20项提供页码与前后页按钮，使超过20项时蹬地跃与既有技能都可达。身份动作不占练习／装备槽，但会占一个可见技能按钮。
 6. **显示与保存：** 角色特性说明标出跳距＋2／弧高＋1；目标预览消费修正后的实际范围与资源。身份与种族授予来源按正式成员字段保存，战斗派生参数以`trait_passive_status`状态随clone、read view与codec传递；刷新按当前身份清理重建而不累计。SaveVersion已升至28并拒绝旧版本，不增加旧档迁移。
 
@@ -229,8 +229,8 @@ H'(d) = H0 + round(max(0, Q − d/m) × 0.7) + A
 
 当前已经实际产生坠落伤害的入口是：
 
-- [BattleGroundEffectService](../../../scripts/systems/battle/runtime/BattleGroundEffectService.cs)：单位脚下地形高度降低，以降低前后高差调用坠落伤害。
-- [BattleChargeResolver](../../../scripts/systems/battle/runtime/BattleChargeResolver.cs)：冲锋将阻挡者侧推／前推到低处，`ApplyPushFallDamage`结算真实落差。
+- [BattleGroundEffectService](../../../scripts/systems/battle/runtime/ground/BattleGroundEffectService.cs)：单位脚下地形高度降低，以降低前后高差调用坠落伤害。
+- [BattleChargeResolver](../../../scripts/systems/battle/runtime/movement/BattleChargeResolver.cs)：冲锋将阻挡者侧推／前推到低处，`ApplyPushFallDamage`结算真实落差。
 
 基础伤害由[BattleDamageResolver.ResolveFallDamageResult](../../../scripts/systems/battle/rules/BattleDamageResolver.cs)给出：
 
@@ -252,7 +252,7 @@ trait的局部typed减层值已经有效trait投影进入battle state／read vie
 
 **生产规则：常驻“强力推击”，由自己作为来源结算的正距离`Knockback`技能效果，请求＋1格。** 加成自动参与已有击退，不另收AP／体力、不另设冷却；原技能费用、命中／豁免、体型上限、屏障和逐格通行条件不变。
 
-现有[BattleSpecialSkillResolver.ApplyForcedMoveEffect](../../../scripts/systems/battle/runtime/BattleSpecialSkillResolver.cs)已处理通用击退；[BattleForcedMoveResistanceRules](../../../scripts/systems/battle/rules/BattleForcedMoveResistanceRules.cs)消费目标推拉抵抗。固定顺序为：
+现有[BattleSpecialSkillResolver.ApplyForcedMoveEffect](../../../scripts/systems/battle/runtime/skills/BattleSpecialSkillResolver.cs)已处理通用击退；[BattleForcedMoveResistanceRules](../../../scripts/systems/battle/rules/BattleForcedMoveResistanceRules.cs)消费目标推拉抵抗。固定顺序为：
 
 ```text
 若 mode == Knockback 且 authored_distance > 0：
@@ -309,7 +309,7 @@ trait的局部typed减层值已经有效trait投影进入battle state／read vie
 
 HP沿[AttributeService](../../../scripts/systems/attributes/AttributeService.cs)的普通百分比公式，同层百分比加法聚合后向下取整；没有其他百分比时，基础HP18得到21。不要再走`character_hp_max_percent_bonus`叠第二遍。获得／刷新上限不等于即时治疗。
 
-推拉抵抗沿[BattleTraitPassiveProjectionService](../../../scripts/systems/battle/runtime/BattleTraitPassiveProjectionService.cs)及[距离规则](../../../scripts/systems/battle/rules/BattleForcedMoveResistanceRules.cs)，同类最高值生效；不减冲锋碰撞、主动移动、传送或坠落。比如普通推1格可抵成0，牛裔推距先＋1则仍可推1格，直接在当前战斗规则中形成差异。
+推拉抵抗沿[BattleTraitPassiveProjectionService](../../../scripts/systems/battle/runtime/setup/BattleTraitPassiveProjectionService.cs)及[距离规则](../../../scripts/systems/battle/rules/BattleForcedMoveResistanceRules.cs)，同类最高值生效；不减冲锋碰撞、主动移动、传送或坠落。比如普通推1格可抵成0，牛裔推距先＋1则仍可推1格，直接在当前战斗规则中形成差异。
 
 这项定位是耐打和抗推，不包含搬物、拖队友或改变障碍。与矮人有机制重合，本版通过体质侧重及与其他半兽人的比较明确其定位，不新增第二套耐久机制。
 
@@ -356,7 +356,7 @@ HP沿[AttributeService](../../../scripts/systems/attributes/AttributeService.cs)
 - 力量实数参与现有跳跃预算；相应力量攻击／伤害仍按技能和武器规则取值。牛的推距固定＋1、虎的追加武器骰固定1枚，不随力量点数再放大。
 - 无其他修正时，`体力上限=24＋5×体质＋力量＋敏捷`。体质每点增加5体力，力量／敏捷每点增加1体力；没有因此增加体力恢复率。
 - 无其他修正时，`AP=max(1,1＋floor(敏捷/10))`。敏捷还影响基础AC和行动间隔；AC受护甲敏捷上限等现有规则约束，行动间隔按共同表取值。
-- 感知、意志调整值由[BattleSaveResolver](../../../scripts/systems/battle/rules/BattleSaveResolver.cs)用于配置为对应`save_ability`的豁免；意志还由[BattleCastingTimeService](../../../scripts/systems/battle/runtime/BattleCastingTimeService.cs)用于受伤后的读条维持检定。感知不增加狐的方位减罚数值、狼的协同半径或命中加值；本案不新增视距、历史追踪、恐惧免疫、通用控制抗性或额外保命次数。
+- 感知、意志调整值由[BattleSaveResolver](../../../scripts/systems/battle/rules/BattleSaveResolver.cs)用于配置为对应`save_ability`的豁免；意志还由[BattleCastingTimeService](../../../scripts/systems/battle/runtime/timeline/BattleCastingTimeService.cs)用于受伤后的读条维持检定。感知不增加狐的方位减罚数值、狼的协同半径或命中加值；本案不新增视距、历史追踪、恐惧免疫、通用控制抗性或额外保命次数。
 - 共同智力－2进入正式最终属性，但`PracticeGrowthService`的练习成长公式读取RAW基础智力与意志，所以不会降低该服务的学习速度；不能把最终智力修正写成所有学习来源的统一惩罚。
 - 半兽人d10，`出生持久HP=max(1,16＋2×体质调整值)`。熊再由普通HP百分比池加20%；不增加生命骰，不在刷新或读档时重新生成持久HP。
 

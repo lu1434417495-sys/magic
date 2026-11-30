@@ -203,7 +203,7 @@
 - [远程 modifier 定义](../../../scripts/player/progression/equipment_abilities/EquipmentRangedModifierDefinition.cs) 和[武器投影 overlay](../../../scripts/systems/battle/rules/EquipmentWeaponProfileOverlayService.cs)：已有射程/命中字段，但没有本套相对高度与基础骰俯击合同。
 - [攻击修正 policy](../../../scripts/systems/battle/rules/BattleAttackCheckPolicyService.cs) 和[地形攻击劣势](../../../scripts/systems/battle/rules/BattleTerrainAttackDisadvantageRules.cs)：按来源贡献构建修正，观察劣势独立于地形劣势。
 - [武器骰构造](../../../scripts/systems/battle/rules/BattleDamageResolver.DtoHelpers.cs) 的 `RollWeaponDice` 已把技能 `WeaponDiceMultiplier` 乘入骰数；[伤害组成](../../../scripts/systems/battle/rules/BattleDamageResolver.DamageOutcome.cs) 分开掷普通武器骰和 critical weapon dice，俯击不能从最终骰池再次整体翻倍。
-- [远程后置补伤](../../../scripts/systems/battle/runtime/BattleEquipmentRangedRuntimeService.cs) 已区分普通缩放与 `FixedEquipmentSupplement`；本套标记要求后者，并新增自己的触发资格，不能改写银月月标的消费行为。
+- [远程后置补伤](../../../scripts/systems/battle/runtime/equipment/BattleEquipmentRangedRuntimeService.cs) 已区分普通缩放与 `FixedEquipmentSupplement`；本套标记要求后者，并新增自己的触发资格，不能改写银月月标的消费行为。
 - [按层坠落减免](../../../scripts/systems/battle/rules/BattleInnateTraitRules.cs)、[坠落伤害入口](../../../scripts/systems/battle/rules/BattleDamageResolver.cs) 与[世界唯一获取门禁](../../../scripts/systems/inventory/WorldUniqueEquipmentAcquisitionRules.cs) 支持相应基础路径；本套仍缺内容注册。
 - [标记状态](../../../scripts/systems/battle/core/BattleEquipmentTargetMarkState.cs) 已有逻辑组、来源与绝对到期；[分离预览](../../../scripts/systems/battle/rules/BattleDetachedPreviewState.cs) 已复制现有 marks。
 
